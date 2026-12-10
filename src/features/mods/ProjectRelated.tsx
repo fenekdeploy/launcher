@@ -4,7 +4,7 @@ import type { ModsHit, ModsVersion } from '../../lib/contracts';
 import { strings } from '../../lib/strings';
 import { ProjectIcon } from './CatalogTile';
 import { isolate } from './helpers';
-import { modrinthPage } from './versions';
+import { displayVersionNumber, modrinthPage } from './versions';
 import catalog from './Catalog.module.css';
 import styles from './Project.module.css';
 
@@ -49,7 +49,9 @@ export function ProjectDependencies({
           {t.title}
         </h3>
         {forVersion !== null && (
-          <span className={styles.hint}>{t.forVersion({ number: isolate(forVersion) })}</span>
+          <span className={styles.hint}>
+            {t.forVersion({ number: isolate(displayVersionNumber(forVersion)) })}
+          </span>
         )}
       </div>
       <ul className={styles.items}>

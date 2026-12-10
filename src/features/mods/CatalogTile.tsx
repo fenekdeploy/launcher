@@ -96,6 +96,11 @@ export function CatalogTile({ hit, onAdd, busy = false, onOpen }: TileProps) {
               <StatusBadge tone="warning" label={t.importing} />
             ) : (
               <>
+                {hit.sources.includes('studio') && (
+                  <span className={[styles.loaderChip, styles.studioChip].join(' ')}>
+                    {t.sources.studio}
+                  </span>
+                )}
                 {hit.sources.includes('own') && hit.kind !== 'modpack' && (
                   <span className={styles.loaderChip}>{t.project.madeByPlayer}</span>
                 )}

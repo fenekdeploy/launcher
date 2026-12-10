@@ -92,7 +92,14 @@ const LOADERS: &[&str] = &[
 ];
 /// Where the catalog's projects come from; `packwiz` is a pack read from
 /// its `pack.toml` (stage 5), `own` a player's own pack (stage 6).
-const SOURCES: &[&str] = &["modrinth", "curseforge", "packwiz", "own", "external"];
+const SOURCES: &[&str] = &[
+    "modrinth",
+    "curseforge",
+    "packwiz",
+    "own",
+    "external",
+    "studio",
+];
 
 /// mods.lapi.sh on the way in use, or the server a test build was made for
 /// (`LAUNCHER_MODS_URL` at build time; release builds never set it).

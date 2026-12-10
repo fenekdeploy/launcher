@@ -1,5 +1,6 @@
 import { type Ref, useId, useState } from 'react';
 import { Button } from '../../components/Button';
+import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
 import type { InstanceSummary, ModsProject, ModsVersion } from '../../lib/contracts';
@@ -12,7 +13,7 @@ import { categoryName, categoryOf } from './catalogCategories';
 import { Bookmark } from './favs/Bookmark';
 import { ProjectIcon } from './CatalogTile';
 import { compact, isolate, pcOnlyNames, phoneRiskNames, userFacingPhoneRisks } from './helpers';
-import { dayOf } from './versions';
+import { dayOf, displayVersionNumber } from './versions';
 import { ReportForm } from './ReportForm';
 import { onPhone } from '../instances/onPhone';
 import catalog from './Catalog.module.css';
@@ -49,8 +50,10 @@ interface Props {
   onChooseInstallation: () => void;
 }
 
+type Hint = string | { primary: string; secondary: string };
+
 /** The hint under the main button: which version it is, or why there is none. */
-function hintOf(offer: Offer, instance: InstanceSummary | null, kind: ModsProject['kind']) {
+function hintOf(offer: Offer, instance: InstanceSummary | null, kind: ModsProject['kind']): Hint {
   const t = strings.mods.project;
   const names = strings.mods.loaderNames as Record<string, string | undefined>;
   switch (offer.state) {
@@ -63,20 +66,29 @@ function hintOf(offer: Offer, instance: InstanceSummary | null, kind: ModsProjec
     case 'installed':
       return t.installedIn({
         name: isolate(instance?.displayName ?? ''),
-        number: isolate(offer.number),
+        number: isolate(displayVersionNumber(offer.number)),
       });
-    case 'pack':
-      return offer.version === undefined
-        ? (offer.reason ?? t.noVersions)
-        : t.latestPack({ date: dayOf(offer.version.published) });
+    case 'pack': {
+      if (offer.version === undefined) return offer.reason ?? t.noVersions;
+      const date = dayOf(offer.version.published);
+      return {
+        primary: t.latestPackTitle,
+        secondary: date !== '' ? t.updatedOn({ date }) : '',
+      };
+    }
     case 'add':
     case 'update': {
       const game = isolate(gameVersionName(instance?.versionId ?? ''));
       const date = dayOf(offer.version.published);
       const loader = instance?.loader?.kind;
-      return kind === 'mod' && loader !== undefined
-        ? t.latest({ game, loader: names[loader] ?? loader, date })
-        : t.latestGame({ game, date });
+      const primary =
+        kind === 'mod' && loader !== undefined
+          ? t.latestFor({ game, loader: names[loader] ?? loader })
+          : t.latestGameFor({ game });
+      return {
+        primary,
+        secondary: date !== '' ? t.updatedOn({ date }) : '',
+      };
     }
   }
 }
@@ -111,20 +123,26 @@ export function ProjectCard({
   const [error, setError] = useState<string | null>(null);
   const title = project.title || project.slug;
   const own = project.sources.some((s) => s.source === 'own');
+  const studio = project.sources.some((s) => s.source === 'studio');
   const authors = project.authors.map((a) => a.name).filter((name) => name !== '');
   const shownAuthors = authors.slice(0, AUTHORS).join(', ');
   const categories = project.categoryIds
     .map((id) => categoryOf(project.kind, id))
     .filter((category) => category !== null)
     .slice(0, CATEGORIES);
-  const links = project.sources.filter(
-    (s): s is { source: ModsProject['sources'][number]['source']; url: string } =>
-      s.url !== null && s.source !== 'own',
-  );
-  const sources = project.sources
-    .filter((s) => s.source !== 'external')
-    .map((s) => strings.mods.sources[s.source])
-    .join(', ');
+  // First-party Fenek Studio projects hide linked Modrinth/CurseForge mirrors in UI.
+  const links = studio
+    ? []
+    : project.sources.filter(
+        (s): s is { source: ModsProject['sources'][number]['source']; url: string } =>
+          s.url !== null && s.source !== 'own' && s.source !== 'studio',
+      );
+  const sources = studio
+    ? strings.mods.sources.studio
+    : project.sources
+        .filter((s) => s.source !== 'external')
+        .map((s) => strings.mods.sources[s.source])
+        .join(', ');
   const hint = hintOf(offer, instance, project.kind);
   const version = offer.state === 'add' || offer.state === 'update' ? offer.version : null;
   const keep = version !== null && version.saved !== 'all';
@@ -157,6 +175,12 @@ export function ProjectCard({
 
       <ul className={styles.chips}>
         <li className={catalog.chip}>{t.kinds[project.kind]}</li>
+        {studio && (
+          <li className={[catalog.chip, styles.chipStudio].join(' ')}>
+            <Icon name="shieldCheck" size={14} />
+            {strings.mods.sources.studio}
+          </li>
+        )}
         {own && (
           <li className={catalog.chip}>
             {project.kind === 'modpack' ? t.playerPack : t.madeByPlayer}
@@ -197,7 +221,7 @@ export function ProjectCard({
               <Icon name="downloads" size={18} />
               {offer.version === undefined
                 ? strings.mods.pack.install
-                : t.installVersion({ number: isolate(offer.version.number) })}
+                : t.installVersion({ number: isolate(displayVersionNumber(offer.version.number)) })}
             </Button>
           </span>
         ) : offer.state === 'none' ? (
@@ -226,19 +250,26 @@ export function ProjectCard({
           >
             <Icon name={offer.state === 'update' ? 'update' : 'plus'} size={18} />
             {offer.state === 'update'
-              ? t.updateTo({ number: isolate(offer.version.number) })
-              : t.addVersion({ number: isolate(offer.version.number) })}
+              ? t.updateTo({ number: isolate(displayVersionNumber(offer.version.number)) })
+              : t.addVersion({ number: isolate(displayVersionNumber(offer.version.number)) })}
           </Button>
         )}
-        {hint !== '' && (
-          <p
-            id={hintId}
-            className={[styles.hint, offer.state === 'installed' && styles.installed]
-              .filter(Boolean)
-              .join(' ')}
-          >
-            {offer.state === 'installed' && <Icon name="check" size={18} />}
-            {hint}
+        {typeof hint === 'string' ? (
+          hint !== '' && (
+            <p
+              id={hintId}
+              className={[styles.hint, offer.state === 'installed' && styles.installed]
+                .filter(Boolean)
+                .join(' ')}
+            >
+              {offer.state === 'installed' && <Icon name="check" size={18} />}
+              {hint}
+            </p>
+          )
+        ) : (
+          <p id={hintId} className={styles.metaHint}>
+            <span className={styles.metaPrimary}>{hint.primary}</span>
+            {hint.secondary !== '' && <span className={styles.metaDate}>{hint.secondary}</span>}
           </p>
         )}
         {version !== null && version.nativeCompat === 'os_incompatible' && (
@@ -381,7 +412,26 @@ export function ProjectCard({
         {sources !== '' && (
           <>
             <dt>{t.facts.source}</dt>
-            <dd>{checked ? t.sourceChecked({ sources }) : sources}</dd>
+            <dd className={styles.sourceValue}>
+              <span>{sources}</span>
+              {checked && (
+                <HelpTip
+                  label={t.sourceCheckedLabel}
+                  trigger={(tipProps) => (
+                    <button
+                      type="button"
+                      className={styles.verifiedBadge}
+                      aria-label={t.sourceCheckedLabel}
+                      {...tipProps}
+                    >
+                      <Icon name="shieldCheck" size={14} />
+                    </button>
+                  )}
+                >
+                  {t.sourceCheckedTip}
+                </HelpTip>
+              )}
+            </dd>
           </>
         )}
         {versions !== null && (

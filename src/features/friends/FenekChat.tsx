@@ -79,6 +79,7 @@ function ShowButton({
     <Button
       size="small"
       onClick={() => {
+        void ipc.statsFenek('show').catch(() => undefined);
         onShow(way);
       }}
     >
@@ -194,6 +195,10 @@ export function FenekChat({
   const box = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     let shown = true;
+    void ipc.statsFenek('opened').catch(() => undefined);
+    if (given !== null) {
+      void ipc.statsFenek('from_crash').catch(() => undefined);
+    }
     ipc.fenekStatus().then(
       (answer) => {
         if (shown) setHere(answer);
@@ -204,7 +209,7 @@ export function FenekChat({
     return () => {
       shown = false;
     };
-  }, []);
+  }, [given]);
 
   // The newest line stays in sight.
   useLayoutEffect(() => {
@@ -476,8 +481,10 @@ export function FenekChat({
                       <Button
                         size="small"
                         onClick={() => {
-                          if (line.project !== null)
+                          if (line.project !== null) {
+                            void ipc.statsFenek('project').catch(() => undefined);
                             onProject({ kind: line.project.kind, slug: line.project.slug });
+                          }
                         }}
                       >
                         <Icon name="mods" size={16} />
@@ -492,7 +499,10 @@ export function FenekChat({
                           <Button
                             size="small"
                             onClick={() => {
-                              if (line.action !== '') onAction(line.action, questionBefore(index));
+                              if (line.action !== '') {
+                                void ipc.statsFenek('action').catch(() => undefined);
+                                onAction(line.action, questionBefore(index));
+                              }
                             }}
                           >
                             {t.actions[line.action]}

@@ -89,7 +89,11 @@ function DecorCard({
           </span>
         </span>
         <span className={[styles.hint, styles.decorLine].join(' ')}>
-          {item.texture.frames > 1 && <Icon name="animated" size={14} />}
+          {item.texture.frames > 1 && (
+            <span className={styles.decorIcon} title={strings.accounts.skins.create.animation}>
+              <Icon name="animated" size={14} />
+            </span>
+          )}
           {locked ? (
             <>
               <Icon name={item.unlock === 'special' ? 'verified' : 'star'} size={14} />
@@ -197,6 +201,28 @@ export function DecorPicker({ catalog, tried, open, onTry, trophies }: PickerPro
   const filters = DECOR_FILTERS.filter(
     (f) => f === 'all' || (f === 'trophies' ? trophies !== undefined : groups.has(f)),
   ).map((f) => ({ value: f, label: d.filters[f] }));
+  const unlockedHelp = useMemo(
+    () => (
+      <span className={styles.decorHelp}>
+        <span>{d.unlockedHelp}</span>
+        <span className={styles.decorLegend}>
+          <span className={styles.decorLegendItem}>
+            <Icon name="animated" size={14} />
+            {strings.accounts.skins.create.animation}
+          </span>
+          <span className={styles.decorLegendItem}>
+            <Icon name="star" size={14} />
+            {d.reward}
+          </span>
+          <span className={styles.decorLegendItem}>
+            <Icon name="verified" size={14} />
+            {d.special}
+          </span>
+        </span>
+      </span>
+    ),
+    [d],
+  );
   return (
     <>
       <div className={styles.fitBar}>
@@ -228,7 +254,7 @@ export function DecorPicker({ catalog, tried, open, onTry, trophies }: PickerPro
             open: unlocked.toLocaleString(numberLocale()),
             all: all.toLocaleString(numberLocale()),
           })}{' '}
-          <HelpTip label={d.tab}>{d.unlockedHelp}</HelpTip>
+          <HelpTip label={d.tab}>{unlockedHelp}</HelpTip>
         </span>
       </div>
       {filter === 'trophies' && trophies !== undefined && trophies !== null && (

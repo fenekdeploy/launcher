@@ -565,8 +565,87 @@
 }
 .rstageTag {
   position: absolute;
+  z-index: 2;
   inset-block-start: var(--space-2);
   inset-inline-start: var(--space-2);
+}
+.rstageTools {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  display: flex;
+  gap: 0.25rem;
+}
+.rstageBtn {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.rstageBtn:hover {
+  border-color: var(--color-accent);
+  background: var(--color-hover);
+}
+.viewSwitch {
+  display: flex;
+  justify-self: stretch;
+  flex-wrap: nowrap;
+}
+.viewSwitch > button {
+  flex: 1 1 auto;
+  padding-inline: var(--space-2);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+.expanded {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+}
+.expandedStage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  overflow: hidden;
+}
+.expandedSwitch {
+  justify-self: center;
+  inline-size: min(26rem, 100%);
+}
+.expandedHint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+.advDetailPic {
+  display: grid;
+  place-items: center;
+}
+.advDetailPic > span {
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+  border-radius: var(--radius-md);
+}
+.advDetailPic img {
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+}
+.advDetailTags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
 }
 .rrow {
   display: flex;
@@ -610,9 +689,20 @@
   align-items: center;
   gap: var(--space-2);
   margin-inline-start: auto;
+  padding: 0.25rem 0.25rem 0.25rem var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
   color: var(--color-text-muted);
+  font: inherit;
   font-size: var(--font-size-sm);
   font-weight: 400;
+  cursor: pointer;
+}
+.wholeTab:hover {
+  border-color: var(--color-accent);
+  background: var(--color-hover);
+  color: var(--color-text);
 }
 .wholeTab > span {
   inline-size: 36px;

@@ -24,16 +24,26 @@ const DATA_VERSION: i32 = 4189;
 /// A fixed seed: every phone gets the same land.
 const SEED: i64 = 20_261_206;
 
+fn marker_places<R: Runtime>(app: &AppHandle<R>) -> Vec<PathBuf> {
+    let path = app.path();
+    [path.app_data_dir(), path.app_local_data_dir()]
+        .into_iter()
+        .filter_map(Result::ok)
+        .flat_map(|dir| [dir.join("files").join(ASKED), dir.join(ASKED)])
+        .collect()
+}
+
+/// Whether Test Lab left the marker file, checked at start before statistics begin
+/// without taking it (`lab_play_take` takes it once the page is ready).
+pub fn is_pending<R: Runtime>(app: &AppHandle<R>) -> bool {
+    marker_places(app).iter().any(|place| place.is_file())
+}
+
 /// Whether Test Lab asked for the real game: the file is taken, so a second start of the
 /// launcher on the same phone plays nothing.
 #[tauri::command]
 pub fn lab_play_take<R: Runtime>(app: AppHandle<R>) -> bool {
-    let path = app.path();
-    let places: Vec<PathBuf> = [path.app_data_dir(), path.app_local_data_dir()]
-        .into_iter()
-        .filter_map(Result::ok)
-        .flat_map(|dir| [dir.join("files").join(ASKED), dir.join(ASKED)])
-        .collect();
+    let places = marker_places(&app);
     let taken = places
         .iter()
         .any(|place| place.is_file() && std::fs::remove_file(place).is_ok());

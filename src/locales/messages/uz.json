@@ -322,7 +322,8 @@
         "versions": "Sizda {mine} versiyasi bor. {needed} yoki yangirog‘i kerak.",
         "update": "Yangilash",
         "later": "Keyinroq"
-      }
+      },
+      "helpTip": "Ko‘rishlar stavkangizga ko‘paytiriladi va to‘lovdan oldin qisqa vaqt ushlab turiladi. Kuniga 10 tagacha video yuborishingiz va bir vaqtda 50 tagacha faol videoga ega bo‘lishingiz mumkin."
     },
     "palette": {
       "find": "Qidiriş",
@@ -808,7 +809,7 @@
       "addLauncher": "Launcher akkaunti",
       "addLauncherHint": "Döstlar, çatlar, olamlar va qiyofalar. Bepul, faqat email kerak.",
       "addName": "Akkauntsiz ism",
-      "addNameHint": "Demo yoki oflayn rejim uçun istalgan nik, akkauntga kiriş şart emas.",
+      "addNameHint": "Demo rejimi uchun istalgan nik; oʻyin sotib olingan Microsoft akkauntiga kirilgandan keyin oflayn rejim ochiladi.",
       "whoPlays": "Kim bölib öynaysiz",
       "colPlayer": "Öyinçi",
       "colGame": "Öyin",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "Kadr 50 dan 10000 millisekundgacha davom etishi kerak.",
           "bad_model": "Oddiy yoki ingichka qo‘llarni tanlang.",
           "too_large": "Fayl juda katta: qiyofa 2 MB gacha, plash 1 MB gacha, GIF yoki APNG esa 8 MB gacha bo‘lishi mumkin.",
-          "too_many_frames": "Animatsiya juda uzun: ko‘pi bilan 256 ta kadr, katta o‘lchamlarda esa kamroq bo‘lishi mumkin (512×512 uchun 64 ta).",
+          "too_many_frames": "Animatsiya juda uzun: ko‘pi bilan 32 ta kadr bo‘lishi mumkin.",
           "rate_limited": "Juda ko‘p fayl yuklandi: soatiga ko‘pi bilan 10 ta yuklash mumkin. Keyinroq qayta urining.",
           "uploads_blocked": "Bu akkauntdagi rasm qoidalarni buzgani uchun yuklash bloklangan. Garderobdagi narsalarni kiyish mumkin.",
           "invalid": "Faylni qayta tanlang.",
@@ -1624,7 +1625,8 @@
             "3": "Chuqur"
           },
           "capeOutlineOn": "Bor",
-          "capeOutlineOff": "Yo‘q"
+          "capeOutlineOff": "Yo‘q",
+          "sizeTip": "64 × 64 — Minecraft qiyofasining oddiy formati. 128 va 256 pikselli HD qiyofalar va animatsiyalar o‘yinda Fenek qiyofalar modidan foydalanadigan barchaga ko‘rinadi."
         },
         "editor": {
           "title": "Qiyofa muharriri",
@@ -4577,7 +4579,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Öyinçilar mod töplamlari",
-        "external": "Boshqa sayt"
+        "external": "Boshqa sayt",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Havola ochilsinmi?",
@@ -4681,7 +4684,7 @@
           "title": "Boğliqliklar",
           "forVersion": "{number} versiyasi uçun",
           "required": "Zarur",
-          "requiredComes": "Zarur, birga qöşiladi",
+          "requiredComes": "Zarur · o‘zi o‘rnatiladi",
           "optional": "Ixtiyoriy",
           "incompatible": "U bilan birga işlamaydi",
           "inInstallation": "Öyin nusxasida bor",
@@ -4795,7 +4798,13 @@
         "osIncompatible": "Bu tizim uchun emas",
         "osIncompatibleFact": "Operatsion tizimingizga mos emas deb belgilangan.",
         "osIncompatibleHere": "Bu mod operatsion tizimingizga mos emas deb belgilangan va ishga tushmasligi mumkin.",
-        "madeByPlayer": "O‘yinchi yaratgan"
+        "madeByPlayer": "O‘yinchi yaratgan",
+        "latestFor": "Minecraft {game} · {loader} uchun eng yangisi",
+        "latestGameFor": "Minecraft {game} uchun eng yangisi",
+        "latestPackTitle": "Eng yangi versiya",
+        "updatedOn": "Yangilangan: {date}",
+        "sourceCheckedLabel": "Katalog tekshirgan",
+        "sourceCheckedTip": "Katalog tekshirgan: fayl serverlarimizda saqlanadi va xavfsizlik tekshiruvidan o‘tgan."
       },
       "add": {
         "title": "{title} — {name}ga qöşiş",
@@ -5726,7 +5735,8 @@
         "moveUp": "Yuqoriga",
         "moveDown": "Pastga",
         "dragHint": "Tartibni o‘zgartirish uchun sudrang",
-        "copyLink": "Havolani nusxalash"
+        "copyLink": "Havolani nusxalash",
+        "helpTip": "Modlarni papkalarga ajrating, moslarini bir bosishda o‘rnating, 8 belgili kod orqali papkalarni ulashing yoki Modrinth’dagi ochiq kolleksiyani import qiling."
       },
       "ownShare": {
         "button": "Ulashish",
@@ -8425,10 +8435,10 @@
       "microsoftButton": "Microsoft orqali kirish",
       "launcherText": "HD qiyofa, do‘stlar, chat va port ochmasdan do‘stlar bilan birga o‘ynaladigan olamlar",
       "msWaitShort": "Brauzerda kirishni yakunlang.",
-      "nickNote": "Akkauntsiz, faqat nik bilan o‘yin demo yoki oflayn rejimda ishlaydi. Istalgan payt akkaunt qo‘shishingiz mumkin.",
+      "nickNote": "Microsoft akkauntisiz, faqat nik bilan o‘yin demo rejimda ishlaydi. Minecraft sotib olingan Microsoft akkauntini qo‘shganingizdan keyin oflayn rejim ochiladi.",
       "perkServers": "Istalgan server",
       "doneTitle": "Kirdingiz, {name}",
-      "msDoneLead": "Nik va qiyofangiz Minecraft profilingizdan olinadi. Ularni minecraft.net saytida o‘zgartiring — Launcher o‘zgarishlarni avtomatik qo‘llaydi.",
+      "msDoneLead": "Nik va qiyofangiz Minecraft profilingizdan olinadi. Ularni bevosita Launcher ichida o‘zgartirishingiz mumkin: qiyofani «Qiyofalar», nikni esa «Akkauntlar» bo‘limida.",
       "msKind": "Microsoft akkaunti",
       "owned": "Java Edition sotib olingan",
       "fullGame": "To‘liq o‘yin",
@@ -9041,7 +9051,9 @@
       "playersAll": "Ruxsat berish",
       "playersFriends": "Do‘stlardan",
       "playersPin": "PIN-kod bilan",
-      "playersHelp": "O‘yinchilar o‘zlari, ko‘pincha sun’iy intellekt yordamida yaratgan modlar va resurs to‘plamlarini ulashishlari mumkin. «Do‘stlardan» tanlansa, ular katalogda yashiriladi, lekin do‘stlar o‘zlarinikini yubora oladi. «PIN-kod bilan» tanlansa ham ular yashiriladi, do‘stdan kelgan fayl esa faqat PIN-kod kiritilgandan keyin o‘rnatiladi."
+      "playersHelp": "O‘yinchilar o‘zlari, ko‘pincha sun’iy intellekt yordamida yaratgan modlar va resurs to‘plamlarini ulashishlari mumkin. «Do‘stlardan» tanlansa, ular katalogda yashiriladi, lekin do‘stlar o‘zlarinikini yubora oladi. «PIN-kod bilan» tanlansa ham ular yashiriladi, do‘stdan kelgan fayl esa faqat PIN-kod kiritilgandan keyin o‘rnatiladi.",
+      "helpTip": "Kunlik o‘yin vaqti cheklovlari, uyqu vaqti va o‘yinchilar uchun modlar qoidalarini PIN-kod bilan himoyalang. PIN-kodni o‘rnatishda ko‘rsatiladigan tiklash kodini yozib oling.",
+      "limitTip": "Ish va dam olish kunlaridagi cheklovlar barcha sinxronlangan qurilmalardagi jami o‘yin vaqtini hisobga oladi. «Qo‘shimcha vaqt» orqali bugun uchun yana vaqt qo‘shishingiz mumkin."
     },
     "fromComputer": {
       "waitLine": "«{world}» olami uyda Wi-Fi’ga ulanganingizda yuklanadi ({size})",
@@ -9111,7 +9123,7 @@
       "cloudChange": "Özgartirish",
       "cloudUsed": "Band",
       "cloudWorlds": "Olamlar",
-      "cloudFolder": "Olamlar OneDrive xizmatingizdagi «Apps/{app}» jildida saqlanadi. Launcher boshqa fayllaringizni köra olmaydi.",
+      "cloudFolder": "Olamlar OneDrive xizmatingizdagi «Apps/{app}» jildida saqlanadi. Launcher boshqa fayllaringizni koʻra olmaydi.",
       "pickTitle": "Olamlarni qayerda saqlash kerak",
       "pickGoogle": "Google Drive",
       "pickNone": "Bulutsiz",
@@ -9135,7 +9147,7 @@
       "connectTo": "{cloud} xizmatini ulash",
       "waitTitle": "{cloud} xizmatiga kiring",
       "waitSignIn": "Brauzerda {account} akkauntingizga kiring",
-      "waitAllow": "Launcherga o‘z jildidan foydalanishga ruxsat bering",
+      "waitAllow": "Launcherga oʻz jildidan foydalanishga ruxsat bering",
       "waitClose": "Hammasi tayyor bo‘lgach, bu oyna o‘zi yopiladi.",
       "reopen": "Qayta ochish",
       "cloudList": "Bulutdagi olamlar",
@@ -9164,7 +9176,9 @@
         "up": "Olamlar {cloud} bulutiga yuborilmoqda",
         "down": "Olamlar {cloud} bulutidan yuklab olinmoqda",
         "move": "Olamlar {cloud} bulutiga ko‘chirilmoqda"
-      }
+      },
+      "worldsTip": "Yakka oʻyin olamlari Google Drive yoki OneDrive hisobingizdagi ilovaga ajratilgan jild orqali sinxronlanadi. Buning uchun oʻyin nusxalarini sinxronlash ham yoqilgan boʻlishi kerak.",
+      "devicesTip": "Bitta Fenek akkauntiga 20 tagacha qurilma ulash mumkin. Eski qurilmani istalgan payt «Unutish» tugmasi bilan uzishingiz mumkin."
     },
     "helpTip": "Izoh",
     "helpTipFor": "Izoh: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "«{name}» olami yopildi: unda 30 daqiqa davomida hech kim bo‘lmadi. Olam saqlandi.",
         "whyAwake": "Do‘stlar shu kompyuterda ochilgan olamda o‘ynayapti",
         "updateReady": "Qayta ishga tushirib, {version} versiyasiga yangilash",
-        "updateAvailable": "{version} yangilanishi mavjud"
+        "updateAvailable": "{version} yangilanishi mavjud",
+        "keepSignIn": "Akkauntga kirilmoqda"
       },
       "friends": {
         "calling": "sizga qo‘ng‘iroq qilyapti",
@@ -9617,6 +9632,21 @@
         "settings": "Sozlamalarda ochish",
         "close": "Yopish",
         "tip": "Bu bepul. Android 7–9 da bu vazifani Chrome bajaradi, shuning uchun Chrome brauzerini yangila. Google Play bo‘lmasa, telefon tizimini yangila yoki telefon ishlab chiqaruvchisining ilovalar do‘konidan WebView o‘rnat."
+      },
+      "authCallback": {
+        "subtitle": "Launcherga kirish",
+        "okTitle": "Kirish bajarildi",
+        "okBodyDesktop": "Launcher avtomatik ravishda oldinga chiqadi. Bu varaqni yopishingiz mumkin.",
+        "okBodyAndroid": "Launcherga qaytishingiz mumkin. U avtomatik ochilmagan bo‘lsa, quyidagi tugmani bosing.",
+        "cancelTitle": "Kirish tugallanmadi",
+        "cancelBodyDesktop": "Kirish bekor qilindi yoki rad etildi. Launcherga qayting — bu varaqni yopishingiz mumkin.",
+        "cancelBodyAndroid": "Kirish bekor qilindi yoki rad etildi. Qayta urinish uchun Launcherga qayting.",
+        "invalidTitle": "Havola endi yaroqsiz",
+        "invalidBodyDesktop": "Bu so‘rovning muddati tugagan yoki undan foydalanib bo‘lingan. Varaqni yoping va Launcherda kirishni qaytadan boshlang.",
+        "invalidBodyAndroid": "Bu so‘rovning muddati tugagan yoki undan foydalanib bo‘lingan. Launcherda kirishni qaytadan boshlang.",
+        "returnButton": "Fenekka qaytish",
+        "openButton": "Fenekni ochish",
+        "closeTab": "Bu varaqni yopishingiz mumkin."
       }
     },
     "accountSafety": {
@@ -9706,7 +9736,7 @@
     "achievements": {
       "title": "Yutuqlar",
       "count": "{total} tadan {done} ta",
-      "newCount": "{count, plural, one {# ta yangi} other {# ta yangi}}",
+      "newCount": "{count, plural, one {# ta yangi yutuq} other {# ta yangi yutuq}}",
       "stripMore": "Minecraft {game} · modlar {mods}",
       "stripGame": "Minecraft {game}",
       "open": "Yutuqlarni ochish",
@@ -9858,8 +9888,22 @@
         "wearFailed": "Kiyib bo‘lmadi. Bir daqiqadan so‘ng qayta urinib ko‘ring.",
         "trophy": "Sovrin",
         "trophiesGot": "{count, plural, one {+# ta sovrin} other {+# ta sovrin}}",
-        "wholeTab": "Butun varaq uchun"
-      }
+        "wholeTab": "Butun varaq uchun",
+        "modAll": "{mod} · Barcha yutuqlar",
+        "modOne": "{mod} · Mod yutug‘i",
+        "modWholeHow": "{mod} modidagi barcha yutuqlarni qo‘lga kiriting.",
+        "modOneHow": "{mod} modida bu yutuqni qo‘lga kiriting.",
+        "wholeTabHow": "«{tab}» varaqasidagi barcha yutuqlarni qo‘lga kiriting.",
+        "viewMode": "Ko‘rish rejimi",
+        "viewClose": "Yaqindan",
+        "viewFull": "Butun qiyofa",
+        "viewItem": "Faqat buyum",
+        "zoomIn": "Yaqinlashtirish",
+        "zoomOut": "Uzoqlashtirish",
+        "expand": "Kattalashtirish",
+        "controlsHint": "Chap tugma bilan tortish — aylantirish · o‘ng tugma bilan tortish — surish · g‘ildirak — masshtab · ikki marta bosish — asliga qaytarish"
+      },
+      "helpTip": "Uchta varaqda Launcher, Minecraft va modlar yutuqlari jamlangan. Istalgan mukofot yoki sovrinni bosib, 3D ko‘rinishda taqib ko‘ring: 3 tagacha sovrin taqish va nik yonida 3 tagacha nishon ko‘rsatish mumkin."
     }
   },
   "errors": {
@@ -10001,7 +10045,7 @@
     "Creating the installation folder": "Öyin nusxasi jildini yaratiş",
     "Creating the launcher data folder": "Launcher ma’lumotlari jildini yaratiş",
     "Creating the new data folder": "Yangi ma’lumotlar jildini yaratiş",
-    "Creating the server pack": "Server uçun Mod töplami yaratiş",
+    "Creating the server pack": "Server to‘plamini yaratish",
     "Deleting a screenshot": "Skrinshotni o‘chirish",
     "Deleting the file": "Faylni o‘chirish",
     "Deleting the old data folder": "Eski ma’lumotlar jildini o‘chirish",
@@ -10428,7 +10472,7 @@
     "The server file does not match Mojang's checksum.": "Server faylining nazorat yiğindisi Mojang bergan qiymatga mos emas.",
     "Couldn’t read the server list.": "Serverlar röyxatini öqib bölmadi.",
     "Couldn’t save the server list.": "Serverlar röyxatini saqlab bölmadi.",
-    "Couldn’t save the server pack.": "Server töplamini yozib bölmadi.",
+    "Couldn’t save the server pack.": "Server to‘plamini saqlab bo‘lmadi.",
     "The server pack would be too large.": "Server töplami haddan taşqari katta bölib ketadi.",
     "The server pack would have too many files.": "Server töplamidagi fayllar soni haddan taşqari köp bölib ketadi.",
     "The server started but isn’t responding.": "Server işga tuşdi, lekin javob bermayapti.",
@@ -10911,7 +10955,7 @@
     "The achievements screen stopped.": "Yutuqlar oynasi ishlamay qoldi.",
     "Choose who gets it.": "Kimga yuborishni tanlang.",
     "Couldn’t prepare the file for sharing.": "Faylni yuborishga tayyorlab boʻlmadi.",
-    "Couldn’t prepare the file.": "Faylni tayyorlab boʻlmadi.",
+    "Couldn’t prepare the file.": "Faylni tayyorlab bo‘lmadi.",
     "Give it a name between 2 and 80 characters long.": "2–80 belgidan iborat nom bering.",
     "The description is too long.": "Tavsif juda uzun.",
     "The picture must be a PNG, JPEG or WebP picture.": "Rasm PNG, JPEG yoki WebP formatida bo‘lishi kerak.",

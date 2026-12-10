@@ -177,11 +177,18 @@ export function WardrobeCard({
           className={styles.cardConfirm}
           role="alertdialog"
           aria-label={w.removeQuestion({ name })}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              event.stopPropagation();
+              close();
+            }
+          }}
         >
           <p dir="auto">{w.removeQuestion({ name })}</p>
-          <div className={[forms.actions, styles.cardConfirmActions].join(' ')}>
+          <div className={styles.cardOverlayActions}>
             <Button
-              variant="primary"
+              variant="danger"
               size="small"
               aria-disabled={busy || undefined}
               onClick={() => {
@@ -225,6 +232,13 @@ function RenameForm({
         if (name === kept) onClose();
         else void onSave(name);
       }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          onClose();
+        }
+      }}
     >
       <label className={styles.cardRenameLabel}>
         {w.nameLabel}
@@ -242,13 +256,6 @@ function RenameForm({
             // Cut by characters, not by UTF-16 units, so a cut never splits one.
             setText(firstChars(event.target.value, WARDROBE_NAME_CHARS + 1));
           }}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') {
-              event.preventDefault();
-              event.stopPropagation();
-              onClose();
-            }
-          }}
         />
       </label>
       {name === null && (
@@ -256,7 +263,7 @@ function RenameForm({
           {strings.accounts.skins.problems.bad_name}
         </p>
       )}
-      <div className={forms.actions}>
+      <div className={styles.cardOverlayActions}>
         <Button type="submit" variant="primary" size="small" aria-disabled={busy || undefined}>
           {w.save}
         </Button>

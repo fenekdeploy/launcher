@@ -322,7 +322,8 @@
         "versions": "Versi kamu {mine}. Cari Uang perlu versi {needed} atau yang lebih baru.",
         "update": "Perbarui",
         "later": "Nanti"
-      }
+      },
+      "helpTip": "Jumlah tayangan dikalikan dengan tarif kamu, lalu hasilnya ditahan sebentar sebelum dibayarkan. Kamu bisa mengajukan hingga 10 video per hari dan memiliki hingga 50 video aktif sekaligus."
     },
     "palette": {
       "find": "Cari",
@@ -807,7 +808,7 @@
       "addMicrosoftHint": "Game lengkap jika kamu memiliki Minecraft. Kamu akan masuk melalui browser.",
       "addLauncher": "Akun Launcher",
       "addName": "Nama tanpa akun",
-      "addNameHint": "Nama pemain apa saja untuk mode demo atau luring, tanpa perlu masuk.",
+      "addNameHint": "Nama pemain apa saja untuk mode demo; mode luring tersedia setelah kamu menambahkan Akun Microsoft yang memiliki Minecraft.",
       "whoPlays": "Main sebagai siapa",
       "colPlayer": "Pemain",
       "colGame": "Game",
@@ -979,7 +980,7 @@
           "bad_frames": "Animasi harus berisi 1 hingga 32 bingkai, tersusun dari atas ke bawah.",
           "bad_frame_ms": "Durasi tiap bingkai harus 50 hingga 10000 milidetik.",
           "bad_model": "Pilih lengan klasik atau ramping.",
-          "too_many_frames": "Animasi terlalu panjang: maksimal 256 bingkai, atau lebih sedikit untuk bingkai besar (64 pada ukuran 512×512).",
+          "too_many_frames": "Animasi terlalu panjang. Maksimal 32 frame.",
           "rate_limited": "Terlalu banyak unggahan: maksimal 10 per jam. Coba lagi nanti.",
           "uploads_blocked": "Unggahan diblokir karena gambar dari Akun ini melanggar aturan. Kamu masih bisa memakai item dari lemari.",
           "invalid": "Pilih file lagi.",
@@ -1614,7 +1615,8 @@
           "defaultName": "Skin saya",
           "newAccount": "Fitur membuat Skin lewat deskripsi terbuka sehari setelah kamu mendaftar, atau langsung setelah kamu mengonfirmasi email. “Acak” dan “Per Bagian” sudah bisa dipakai sekarang.",
           "onlySkin": "Untuk saat ini, deskripsi hanya bisa menghasilkan Skin. Jubah dan set akan hadir nanti.",
-          "wordsElsewhere": "Kamu bisa membuat Skin lewat deskripsi di Launcher. Di sini, kamu menyusun Skin dari bagian yang kami sediakan langsung di browser."
+          "wordsElsewhere": "Kamu bisa membuat Skin lewat deskripsi di Launcher. Di sini, kamu menyusun Skin dari bagian yang kami sediakan langsung di browser.",
+          "sizeTip": "64 × 64 adalah format Skin Minecraft klasik. Format HD 128 dan 256 piksel serta animasi terlihat di dalam game oleh semua pemain yang memakai Mod Skin Fenek."
         },
         "editor": {
           "open": "Editor",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Modpack Pemain",
-        "external": "Situs Lain"
+        "external": "Situs Lain",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Buka tautan ini?",
@@ -4739,7 +4742,7 @@
           "title": "Dependensi",
           "forVersion": "Untuk versi {number}",
           "required": "Wajib",
-          "requiredComes": "Wajib, ikut ditambahkan",
+          "requiredComes": "Wajib · dipasang otomatis",
           "optional": "Opsional",
           "incompatible": "Tidak kompatibel",
           "inInstallation": "Ada di Instalasi",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Bukan untuk sistem ini",
         "osIncompatibleFact": "Ditandai tidak kompatibel dengan sistem operasi kamu.",
         "osIncompatibleHere": "Mod ini ditandai tidak kompatibel dengan sistem operasi kamu dan mungkin tidak bisa dijalankan di sini.",
-        "madeByPlayer": "Dibuat oleh pemain"
+        "madeByPlayer": "Dibuat oleh pemain",
+        "latestFor": "Terbaru untuk Minecraft {game} · {loader}",
+        "latestGameFor": "Terbaru untuk Minecraft {game}",
+        "latestPackTitle": "Versi terbaru",
+        "updatedOn": "Diperbarui {date}",
+        "sourceCheckedLabel": "Diperiksa oleh katalog",
+        "sourceCheckedTip": "Diperiksa oleh katalog: file disimpan di Server kami dan telah lolos pemeriksaan keamanan."
       },
       "add": {
         "title": "Tambah {title} ke {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Naikkan",
         "moveDown": "Turunkan",
         "dragHint": "Seret untuk mengubah urutan",
-        "copyLink": "Salin tautan"
+        "copyLink": "Salin tautan",
+        "helpTip": "Kelompokkan Mod ke dalam folder, pasang semua yang cocok dengan sekali klik, bagikan folder lewat kode 8 karakter, atau impor koleksi publik Modrinth."
       },
       "ownShare": {
         "button": "Bagikan",
@@ -8593,7 +8603,7 @@
       "microsoftText": "Sudah beli game: game lengkap dan akses ke semua Server",
       "microsoftButton": "Masuk dengan Microsoft",
       "msWaitShort": "Selesaikan proses masuk di browser.",
-      "nickNote": "Dengan Nama Pemain saja tanpa Akun, game berjalan dalam mode demo atau offline. Kamu bisa menambahkan Akun kapan saja.",
+      "nickNote": "Dengan Nama Pemain saja tanpa Akun Microsoft, game berjalan dalam mode demo. Mode offline tersedia setelah kamu menambahkan Akun Microsoft yang sudah membeli Minecraft.",
       "perkServers": "Semua Server",
       "doneTitle": "Kamu sudah masuk, {name}",
       "msKind": "Akun Microsoft",
@@ -8672,7 +8682,7 @@
       "privacy": "Kebijakan Privasi",
       "packsLoading": "Memuat katalog…",
       "launcherText": "Skin HD, teman, obrolan, dan Dunia bersama teman tanpa atur port",
-      "msDoneLead": "Nama Pemain dan Skin kamu diambil dari profil Minecraft. Ubah di minecraft.net, lalu Launcher akan memperbaruinya otomatis.",
+      "msDoneLead": "Nama Pemain dan Skin kamu diambil dari profil Minecraft. Kamu bisa mengubah keduanya langsung di Launcher: Skin di bagian Skin, dan Nama Pemain di Akun.",
       "addLauncherText": "Teman, obrolan, Dunia bersama teman tanpa atur port, dan Skin HD dengan Nama Pemain ini. Kamu juga bisa menambahkannya nanti di Akun.",
       "laDoneLead": "Ini Nama Pemain untuk Akun Launcher kamu. Skin HD dan daftar temanmu sudah terhubung dengannya."
     },
@@ -9210,7 +9220,9 @@
       "playersAll": "Izinkan",
       "playersFriends": "Dari teman",
       "playersPin": "Dengan PIN",
-      "playersHelp": "Pemain bisa berbagi Mod dan Paket Sumber buatan sendiri, sering kali dengan bantuan AI. Pilihan “Dari teman” menyembunyikannya dari katalog, tetapi teman tetap bisa mengirim karya mereka. Pilihan “Dengan PIN” juga menyembunyikannya, dan file dari teman hanya bisa dipasang setelah PIN dimasukkan."
+      "playersHelp": "Pemain bisa berbagi Mod dan Paket Sumber buatan sendiri, sering kali dengan bantuan AI. Pilihan “Dari teman” menyembunyikannya dari katalog, tetapi teman tetap bisa mengirim karya mereka. Pilihan “Dengan PIN” juga menyembunyikannya, dan file dari teman hanya bisa dipasang setelah PIN dimasukkan.",
+      "helpTip": "Lindungi batas waktu bermain harian, waktu tidur, dan aturan Mod pemain dengan PIN. Catat kode pemulihan yang muncul saat kamu mengatur PIN.",
+      "limitTip": "Batas Senin–Jumat dan akhir pekan menghitung total waktu bermain di semua perangkat yang disinkronkan. Gunakan Tambah waktu untuk memberi tambahan waktu bermain hari ini."
     },
     "fromComputer": {
       "waitLine": "Dunia “{world}” akan diunduh saat kamu di rumah dan terhubung ke Wi-Fi ({size})",
@@ -9280,7 +9292,7 @@
       "cloudChange": "Ganti",
       "cloudUsed": "Terpakai",
       "cloudWorlds": "Dunia",
-      "cloudFolder": "Dunia disimpan di folder “Aplikasi/{app}” di OneDrive kamu. Launcher tidak bisa melihat file kamu yang lain.",
+      "cloudFolder": "Dunia disimpan di folder “Apps/{app}” di OneDrive kamu. Launcher tidak bisa melihat file kamu yang lain.",
       "pickTitle": "Tempat menyimpan Dunia",
       "pickGoogle": "Google Drive",
       "pickNone": "Tanpa cloud",
@@ -9333,7 +9345,9 @@
         "up": "Mengirim Dunia ke {cloud}",
         "down": "Mengunduh Dunia dari {cloud}",
         "move": "Memindahkan Dunia ke {cloud}"
-      }
+      },
+      "worldsTip": "Dunia pemain tunggal disinkronkan lewat folder khusus aplikasi di Google Drive atau OneDrive kamu. Sinkronisasi Instalasi harus diaktifkan.",
+      "devicesTip": "Kamu bisa menyinkronkan hingga 20 perangkat dalam satu Akun Fenek. Untuk memutuskan koneksi perangkat lama, tekan “Lupakan” kapan saja."
     },
     "helpTip": "Penjelasan",
     "helpTipFor": "Penjelasan: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Dunia «{name}» ditutup karena kosong selama 30 menit. Dunia sudah disimpan.",
         "whyAwake": "Teman sedang bermain di Dunia yang dibuka di komputer ini",
         "updateReady": "Mulai ulang untuk memperbarui ke {version}",
-        "updateAvailable": "Pembaruan {version} tersedia"
+        "updateAvailable": "Pembaruan {version} tersedia",
+        "keepSignIn": "Sedang masuk"
       },
       "friends": {
         "calling": "sedang menelepon Anda",
@@ -9617,6 +9632,21 @@
         "settings": "Buka di Setelan",
         "close": "Tutup",
         "tip": "Gratis, kok. Di Android 7–9, tugas ini dijalankan oleh Chrome, jadi perbarui Chrome. Tidak ada Google Play? Perbarui sistem ponselmu atau unduh WebView dari toko aplikasi produsen ponselmu."
+      },
+      "authCallback": {
+        "subtitle": "Masuk ke Launcher",
+        "okTitle": "Berhasil masuk",
+        "okBodyDesktop": "Launcher akan otomatis tampil di depan. Kamu bisa menutup tab ini.",
+        "okBodyAndroid": "Kamu bisa kembali ke Launcher. Kalau tidak terbuka otomatis, ketuk tombol di bawah.",
+        "cancelTitle": "Belum selesai masuk",
+        "cancelBodyDesktop": "Proses masuk dibatalkan atau ditolak. Kembali ke Launcher — kamu bisa menutup tab ini.",
+        "cancelBodyAndroid": "Proses masuk dibatalkan atau ditolak. Kembali ke Launcher untuk mencoba lagi.",
+        "invalidTitle": "Tautan tidak berlaku lagi",
+        "invalidBodyDesktop": "Permintaan ini sudah kedaluwarsa atau sudah digunakan. Tutup tab ini dan coba masuk lagi dari Launcher.",
+        "invalidBodyAndroid": "Permintaan ini sudah kedaluwarsa atau sudah digunakan. Coba masuk lagi dari Launcher.",
+        "returnButton": "Kembali ke Fenek",
+        "openButton": "Buka Fenek",
+        "closeTab": "Kamu bisa menutup tab ini."
       }
     },
     "accountSafety": {
@@ -9706,7 +9736,7 @@
     "achievements": {
       "title": "Pencapaian",
       "count": "{done} dari {total}",
-      "newCount": "{count, plural, other {# baru}}",
+      "newCount": "{count} baru",
       "stripMore": "Minecraft {game} · Mod {mods}",
       "stripGame": "Minecraft {game}",
       "open": "Buka pencapaian",
@@ -9806,7 +9836,7 @@
         },
         "loaders": {
           "name": "Semua Mod Loader",
-          "how": "Main dengan {count, plural, other {# Mod Loader berbeda}}"
+          "how": "Main dengan {count, plural, =1 {# Mod Loader} other {# Mod Loader berbeda}}"
         },
         "report": {
           "name": "Penolong",
@@ -9858,8 +9888,22 @@
         "wearFailed": "Gagal memakai. Coba lagi satu menit lagi.",
         "trophy": "Trofi",
         "trophiesGot": "{count, plural, other {+# trofi}}",
-        "wholeTab": "Seluruh tab"
-      }
+        "wholeTab": "Seluruh tab",
+        "modAll": "{mod} · Semua kemajuan",
+        "modOne": "{mod} · Kemajuan Mod",
+        "modWholeHow": "Selesaikan semua kemajuan di Mod {mod}.",
+        "modOneHow": "Raih kemajuan ini di Mod {mod}.",
+        "wholeTabHow": "Selesaikan semua kemajuan di tab “{tab}”.",
+        "viewMode": "Tampilan pratinjau",
+        "viewClose": "Dari dekat",
+        "viewFull": "Skin utuh",
+        "viewItem": "Item saja",
+        "zoomIn": "Perbesar",
+        "zoomOut": "Perkecil",
+        "expand": "Perluas pratinjau",
+        "controlsHint": "Seret untuk memutar · seret dengan klik kanan untuk menggeser · gulir untuk memperbesar atau memperkecil · klik dua kali untuk mengatur ulang"
+      },
+      "helpTip": "Tiga tab menampilkan pencapaian Launcher, Minecraft, dan Mod. Klik hadiah atau trofi mana saja untuk mencobanya dalam 3D. Kamu bisa memakai hingga 3 trofi dan menampilkan hingga 3 lencana di samping Nama Pemain kamu."
     }
   },
   "errors": {
@@ -10007,7 +10051,7 @@
     "Creating the installation folder": "Membuat folder Instalasi",
     "Creating the launcher data folder": "Membuat folder data Launcher",
     "Creating the new data folder": "Membuat folder data baru",
-    "Creating the server pack": "Membuat Modpack Server",
+    "Creating the server pack": "Membuat paket Server",
     "Deleting a screenshot": "Menghapus Tangkapan Layar",
     "Deleting the file": "Menghapus file",
     "Deleting the installation": "Menghapus Instalasi",
@@ -10438,7 +10482,7 @@
     "The server file does not match Mojang's checksum.": "Checksum file Server tidak cocok dengan checksum dari Mojang.",
     "Couldn’t read the server list.": "Daftar Server tidak dapat dibaca.",
     "Couldn’t save the server list.": "Daftar Server tidak dapat disimpan.",
-    "Couldn’t save the server pack.": "Modpack Server tidak dapat ditulis.",
+    "Couldn’t save the server pack.": "Tidak dapat menyimpan paket Server.",
     "The server pack would be too large.": "Ukuran Modpack Server akan melebihi batas.",
     "The server pack would have too many files.": "Modpack Server akan berisi terlalu banyak file.",
     "The server started but isn’t responding.": "Server sudah berjalan, tetapi tidak merespons.",

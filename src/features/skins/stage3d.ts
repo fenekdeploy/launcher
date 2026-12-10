@@ -2,6 +2,7 @@
 // loaded from the network). Textures come in as canvases cut from the core's
 // `data:` URLs; their frames change here by the wall clock, as in the game.
 import type { PlayerAnimation, SkinViewer } from 'skinview3d';
+import type { DecorSlot, TrophyPlace } from '../../lib/contracts';
 import { DecorOnStage, type StageDecor } from './decor3d';
 import { frameAt } from './textures';
 
@@ -24,6 +25,69 @@ const ANGLES: Record<Exclude<ViewAngle, 'spin'>, number> = {
   threeQuarter: Math.PI / 5,
   back: Math.PI,
 };
+
+/** Where the camera aims and stands when focusing on a specific body zone. */
+export interface StageFocus {
+  target: [number, number, number];
+  distance: number;
+  /** Starting Y rotation of the character (radians); keeps the focused side facing the camera. */
+  yaw?: number;
+  /** Vertical camera elevation angle (radians; positive looks slightly downward). */
+  pitch?: number;
+}
+
+/** Camera focus for a cosmetic's slot on the character. */
+export function focusForSlot(slot: DecorSlot): StageFocus {
+  switch (slot) {
+    case 'head':
+      return { target: [0, 13.5, 0], distance: 26, yaw: 0.35, pitch: 0.12 };
+    case 'face':
+      return { target: [0, 12, 0], distance: 22, yaw: 0.25, pitch: 0.05 };
+    case 'neck':
+      return { target: [0, 7.5, 0], distance: 24, yaw: 0.3, pitch: 0.06 };
+    case 'shoulder':
+      return { target: [0, 7, 0], distance: 26, yaw: 0.45, pitch: 0.1 };
+    case 'chest':
+      return { target: [0, 4.5, 0], distance: 26, yaw: 0.3, pitch: 0.05 };
+    case 'back':
+      return { target: [0, 3, 0], distance: 34, yaw: Math.PI - 0.45, pitch: 0.1 };
+    case 'tail':
+      return { target: [0, -3.5, 0], distance: 28, yaw: Math.PI - 0.55, pitch: 0.08 };
+    case 'waist':
+      return { target: [0, -2.5, 0], distance: 25, yaw: 0.4, pitch: 0.08 };
+    case 'arm':
+      return { target: [0, 1, 0], distance: 26, yaw: 0.65, pitch: 0.06 };
+  }
+}
+
+/** Camera focus for a trophy's placement on the character. */
+export function focusForTrophy(place: TrophyPlace): StageFocus {
+  switch (place) {
+    case 'head':
+      return { target: [0, 13.5, 0], distance: 24, yaw: 0.35, pitch: 0.12 };
+    case 'chest':
+      return { target: [0, 4.5, 0], distance: 24, yaw: 0.3, pitch: 0.05 };
+    case 'back':
+      return { target: [0, 3.5, 0], distance: 30, yaw: Math.PI - 0.45, pitch: 0.1 };
+    case 'hip_right':
+      return { target: [0, -4.4, 0], distance: 18, yaw: 0.65, pitch: 0.08 };
+    case 'hip_left':
+      return { target: [0, -4.4, 0], distance: 18, yaw: -0.65, pitch: 0.08 };
+  }
+}
+
+function sameFocus(a: StageFocus | null, b: StageFocus | null): boolean {
+  if (a === b) return true;
+  if (a === null || b === null) return false;
+  return (
+    a.target[0] === b.target[0] &&
+    a.target[1] === b.target[1] &&
+    a.target[2] === b.target[2] &&
+    a.distance === b.distance &&
+    a.yaw === b.yaw &&
+    a.pitch === b.pitch
+  );
+}
 
 /** A texture ready for the character: its frames and how long each shows. */
 export interface Frames {
@@ -97,6 +161,10 @@ export class Stage3D {
   private readonly decor: DecorOnStage;
   private scene: Scene | null = null;
   private view: ViewAngle = 'spin';
+  private zoom = 0.7;
+  private focus: StageFocus | null = null;
+  private solo = false;
+  private soloKey = '';
   private hovered = false;
   private shownSkin = '';
   private shownCape = '';
@@ -105,6 +173,23 @@ export class Stage3D {
   private readonly timer: ReturnType<typeof setInterval>;
   private readonly onVisibility = () => {
     this.viewer.renderPaused = document.hidden;
+  };
+  /** Keep pan targets within the figure's bounds so users never lose the character off-screen. */
+  private readonly onControlsChange = () => {
+    const t = this.viewer.controls.target;
+    const c = this.viewer.camera.position;
+    const limit = this.solo
+      ? { x: 8, minY: -8, maxY: 8, z: 8 }
+      : { x: 10, minY: -18, maxY: 22, z: 10 };
+    const cx = Math.min(Math.max(t.x, -limit.x), limit.x);
+    const cy = Math.min(Math.max(t.y, limit.minY), limit.maxY);
+    const cz = Math.min(Math.max(t.z, -limit.z), limit.z);
+    if (cx !== t.x || cy !== t.y || cz !== t.z) {
+      c.x += cx - t.x;
+      c.y += cy - t.y;
+      c.z += cz - t.z;
+      t.set(cx, cy, cz);
+    }
   };
 
   private constructor(
@@ -115,9 +200,15 @@ export class Stage3D {
     height: number,
   ) {
     this.lib = lib;
-    this.viewer = new lib.SkinViewer({ canvas, width, height, zoom: 0.7 });
+    this.viewer = new lib.SkinViewer({ canvas, width, height, zoom: this.zoom });
     this.decor = new DecorOnStage(three, this.viewer.playerObject);
     this.viewer.autoRotateSpeed = 0.6;
+    const controls = this.viewer.controls;
+    controls.enablePan = true;
+    controls.screenSpacePanning = true;
+    controls.minDistance = 6;
+    controls.maxDistance = 140;
+    controls.addEventListener('change', this.onControlsChange);
     this.timer = setInterval(() => {
       this.showFrames(false);
     }, 40);
@@ -136,10 +227,12 @@ export class Stage3D {
     const before = this.scene;
     this.scene = next;
     const v = this.viewer;
-    if (before?.animation !== next.animation) {
-      v.animation = animationOf(this.lib, next.animation);
+    if (!this.solo) {
+      if (before?.animation !== next.animation) {
+        v.animation = animationOf(this.lib, next.animation);
+      }
+      if (v.animation !== null) v.animation.paused = !next.moving;
     }
-    if (v.animation !== null) v.animation.paused = !next.moving;
     if (next.moving) {
       this.stillAt = null;
     } else if (this.stillAt === null) {
@@ -159,7 +252,15 @@ export class Stage3D {
       before.cape?.key !== next.cape?.key;
     if (before?.decor !== next.decor) this.decor.set(next.decor ?? []);
     this.showFrames(forceSkin, forceCape);
-    if (before?.layer2 !== next.layer2 || forceSkin) {
+    if (this.solo) {
+      this.applySoloBody(true);
+      const decorKey = (next.decor ?? []).map((d) => d.key).join('|');
+      if (decorKey !== this.soloKey) {
+        this.soloKey = decorKey;
+        this.frameSolo(true);
+      }
+    } else if (before?.layer2 !== next.layer2 || forceSkin) {
+      v.playerObject.skin.setInnerLayerVisible(true);
       v.playerObject.skin.setOuterLayerVisible(next.layer2);
     }
     this.applyRotation();
@@ -169,7 +270,7 @@ export class Stage3D {
     this.view = view;
     if (view !== 'spin') {
       this.viewer.playerWrapper.rotation.y = ANGLES[view];
-      this.viewer.resetCameraPose();
+      this.applyCamera(false);
     }
     this.applyRotation();
   }
@@ -177,7 +278,44 @@ export class Stage3D {
   /** How near the camera is (skinview3d's zoom, 0.7 at first): less shows room around the
    * character for wings and tall hats. */
   setZoom(zoom: number) {
-    this.viewer.zoom = zoom;
+    this.zoom = zoom;
+    if (!this.solo && this.focus === null) this.applyCamera(false);
+  }
+
+  /** Focuses the camera on a specific body zone (`null` returns to full-body framing). */
+  setFocus(focus: StageFocus | null) {
+    if (sameFocus(this.focus, focus)) return;
+    this.focus = focus;
+    if (!this.solo) this.applyCamera(true);
+  }
+
+  /** Hides the character body and centres the camera directly on the 3D cosmetic or trophy. */
+  setSolo(solo: boolean) {
+    if (solo === this.solo) return;
+    this.solo = solo;
+    if (solo) {
+      this.applySoloBody(true);
+      this.soloKey = (this.scene?.decor ?? []).map((d) => d.key).join('|');
+      this.frameSolo(true);
+    } else {
+      this.soloKey = '';
+      this.viewer.playerObject.position.set(0, 0, 0);
+      this.applySoloBody(false);
+      this.applyCamera(true);
+    }
+    this.applyRotation();
+  }
+
+  /** Multiplies the current camera distance from its target (< 1 zooms in, > 1 zooms out). */
+  zoomBy(factor: number) {
+    const c = this.viewer.controls;
+    const offset = this.viewer.camera.position.clone().sub(c.target);
+    const len = offset.length();
+    if (len <= 0.001) return;
+    const next = Math.min(Math.max(len * factor, c.minDistance), c.maxDistance);
+    offset.multiplyScalar(next / len);
+    this.viewer.camera.position.copy(c.target).add(offset);
+    c.update();
   }
 
   /** Turns the character by a step (the arrow keys); it stops spinning. */
@@ -189,8 +327,11 @@ export class Stage3D {
 
   /** The camera as it was, the character facing it (a double click). */
   reset() {
-    this.viewer.resetCameraPose();
-    if (this.view !== 'spin') this.viewer.playerWrapper.rotation.y = ANGLES[this.view];
+    if (this.solo) {
+      this.frameSolo(true);
+    } else {
+      this.applyCamera(true);
+    }
   }
 
   /** The pointer over the character stops it spinning. */
@@ -227,8 +368,83 @@ export class Stage3D {
   dispose() {
     clearInterval(this.timer);
     document.removeEventListener('visibilitychange', this.onVisibility);
+    this.viewer.controls.removeEventListener('change', this.onControlsChange);
     this.decor.dispose();
     this.viewer.dispose();
+  }
+
+  private distanceForZoom(zoom: number): number {
+    const fovRad = ((this.viewer.fov / 180) * Math.PI) / 2;
+    return Math.min(Math.max(4.5 + 16.5 / Math.tan(fovRad) / zoom, 10), 140);
+  }
+
+  private applyCamera(resetYaw: boolean) {
+    const v = this.viewer;
+    const focus = this.focus;
+    const target: [number, number, number] = focus?.target ?? [0, 0, 0];
+    const distance = focus?.distance ?? this.distanceForZoom(this.zoom);
+    const pitch = focus?.pitch ?? 0;
+    v.controls.minDistance = focus === null ? 8 : 6;
+    v.controls.target.set(target[0], target[1], target[2]);
+    v.camera.position.set(
+      target[0],
+      target[1] + Math.sin(pitch) * distance,
+      target[2] + Math.cos(pitch) * distance,
+    );
+    v.camera.lookAt(target[0], target[1], target[2]);
+    if (resetYaw) {
+      if (focus?.yaw !== undefined) {
+        v.playerWrapper.rotation.y = focus.yaw;
+      } else if (this.view !== 'spin') {
+        v.playerWrapper.rotation.y = ANGLES[this.view];
+      }
+    }
+    v.controls.update();
+  }
+
+  private applySoloBody(hide: boolean) {
+    const v = this.viewer;
+    if (hide) {
+      v.animation = null;
+      v.playerObject.resetJoints();
+      v.playerObject.skin.setInnerLayerVisible(false);
+      v.playerObject.skin.setOuterLayerVisible(false);
+      v.playerObject.cape.visible = false;
+      v.playerObject.elytra.visible = false;
+      v.playerObject.ears.visible = false;
+    } else {
+      v.playerObject.skin.setInnerLayerVisible(true);
+      v.playerObject.skin.setOuterLayerVisible(this.scene?.layer2 ?? true);
+      if (this.scene !== null) {
+        const back = this.scene.animation === 'fly' ? 'elytra' : this.scene.back;
+        v.playerObject.cape.visible = this.scene.cape !== null && back === 'cape';
+        v.playerObject.elytra.visible = this.scene.cape !== null && back === 'elytra';
+        v.animation = animationOf(this.lib, this.scene.animation);
+        v.animation.paused = !this.scene.moving;
+      }
+    }
+  }
+
+  private frameSolo(resetYaw: boolean) {
+    const v = this.viewer;
+    const bounds = this.decor.bounds();
+    if (bounds !== null) {
+      v.playerObject.position.set(-bounds.center[0], -bounds.center[1], -bounds.center[2]);
+    } else {
+      v.playerObject.position.set(0, 0, 0);
+    }
+    const fovHalf = ((v.fov / 180) * Math.PI) / 2;
+    const distance =
+      bounds === null ? 24 : Math.min(Math.max((bounds.radius / Math.sin(fovHalf)) * 1.4, 7), 85);
+    const pitch = 0.14;
+    v.controls.minDistance = bounds === null ? 4 : Math.max(bounds.radius * 0.8, 3.5);
+    v.controls.target.set(0, 0, 0);
+    v.camera.position.set(0, Math.sin(pitch) * distance, Math.cos(pitch) * distance);
+    v.camera.lookAt(0, 0, 0);
+    if (resetYaw) {
+      v.playerWrapper.rotation.y = this.focus?.yaw ?? 0.35;
+    }
+    v.controls.update();
   }
 
   private applyRotation() {
@@ -255,7 +471,12 @@ export class Stage3D {
       const frame = scene.skin.frames[index];
       if (frame !== undefined && (forceSkin || key !== this.shownSkin)) {
         v.loadSkin(frame, { model: scene.slim ? 'slim' : 'default' });
-        v.playerObject.skin.setOuterLayerVisible(scene.layer2);
+        if (this.solo) {
+          v.playerObject.skin.setInnerLayerVisible(false);
+          v.playerObject.skin.setOuterLayerVisible(false);
+        } else {
+          v.playerObject.skin.setOuterLayerVisible(scene.layer2);
+        }
         this.shownSkin = key;
       }
     }
@@ -270,6 +491,10 @@ export class Stage3D {
       const frame = scene.cape.frames[index];
       if (frame !== undefined && (forceCape || key !== this.shownCape)) {
         v.loadCape(frame, { backEquipment: back });
+        if (this.solo) {
+          v.playerObject.cape.visible = false;
+          v.playerObject.elytra.visible = false;
+        }
         this.shownCape = key;
       }
     }

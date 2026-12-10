@@ -199,6 +199,12 @@
   white-space: nowrap;
 }
 
+.chipStudio {
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
 .chipWarning {
   background: var(--color-warning-bg);
   color: var(--color-warning-text);
@@ -226,6 +232,27 @@
 .action > .hint,
 .keep {
   text-align: center;
+}
+
+.metaHint {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  margin: 0;
+  text-align: center;
+}
+
+.metaPrimary {
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.metaDate {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.3;
 }
 
 .mainAction {
@@ -309,6 +336,38 @@
 .facts dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+.sourceValue {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.verifiedBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--color-success-text) 24%, transparent);
+  border-radius: 999px;
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+  cursor: help;
+  vertical-align: middle;
+  transition: background-color var(--motion-duration) ease-out;
+}
+
+.verifiedBadge:hover {
+  background: color-mix(in srgb, var(--color-success-text) 16%, var(--color-success-bg));
+}
+
+.verifiedBadge:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* ---------------------------------------------------- Dependencies, similar */

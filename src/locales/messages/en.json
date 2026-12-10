@@ -325,7 +325,8 @@
       "kinds": {
         "vkpost": "VK posts",
         "twitchclip": "Twitch clips"
-      }
+      },
+      "helpTip": "Views are multiplied by your rate and held briefly before payout. You can submit up to 10 videos per day and keep up to 50 active videos at once."
     },
     "palette": {
       "find": "Find",
@@ -840,7 +841,7 @@
       "addLauncher": "Fenek account",
       "addLauncherHint": "Friends, chats, worlds and skins. It's free and only needs an email.",
       "addName": "Name only",
-      "addNameHint": "Any nick for demo or offline mode, no sign-in needed.",
+      "addNameHint": "Any nick for demo mode; offline mode unlocks once you add a Microsoft account with the game.",
       "whoPlays": "Who’s playing",
       "colPlayer": "Player",
       "colGame": "Game",
@@ -1004,7 +1005,7 @@
           "bad_frame_ms": "A frame must last 50 to 10000 milliseconds.",
           "bad_model": "Choose classic or slim arms.",
           "too_large": "The file is too big. Skins can be up to 2 MB, capes up to 1 MB, and GIF or APNG files up to 8 MB.",
-          "too_many_frames": "The animation is too long. It can have up to 256 frames, or fewer for large frames (64 at 512×512).",
+          "too_many_frames": "The animation is too long. It can have up to 32 frames.",
           "rate_limited": "Too many uploads. You can upload up to 10 an hour, so please try again later.",
           "uploads_blocked": "Uploads are blocked because a picture on this account broke the rules. You can still wear things from your wardrobe.",
           "invalid": "Pick the file again.",
@@ -1636,7 +1637,8 @@
           "redo": "Redo",
           "shade": "Saturation and brightness",
           "hue": "Hue",
-          "hex": "HEX"
+          "hex": "HEX",
+          "sizeTip": "64 × 64 is the classic Minecraft skin format. HD 128 and 256 px formats and animations are shown in-game to everyone using the Fenek skins mod."
         },
         "editor": {
           "title": "Skin editor",
@@ -4637,7 +4639,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Player modpacks",
-        "external": "Other site"
+        "external": "Other site",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Open this link?",
@@ -4723,6 +4726,10 @@
         "latest": "Latest for Minecraft {game} and {loader}. Updated {date}.",
         "latestGame": "Latest for Minecraft {game}. Updated {date}.",
         "latestPack": "Newest version. Updated {date}.",
+        "latestFor": "Latest for Minecraft {game} · {loader}",
+        "latestGameFor": "Latest for Minecraft {game}",
+        "latestPackTitle": "Newest version",
+        "updatedOn": "Updated {date}",
         "noneFor": "No versions for Minecraft {game} yet.",
         "installedIn": "Already in “{name}”: version {number}.",
         "installedRow": "Installed",
@@ -4747,13 +4754,15 @@
           "graphics": "Graphics"
         },
         "sourceChecked": "{sources}, checked by the catalog",
+        "sourceCheckedLabel": "Checked by the catalog",
+        "sourceCheckedTip": "Checked by the catalog: the file is stored on our servers and passed a safety check.",
         "versionsRange": "{count}, from {from} to {to}",
         "versionsFor": "{count}, for {game}",
         "deps": {
           "title": "Dependencies",
           "forVersion": "For version {number}",
           "required": "Required",
-          "requiredComes": "Required, added along with it",
+          "requiredComes": "Required · auto-installed",
           "optional": "Optional",
           "incompatible": "Doesn’t work with it",
           "inInstallation": "In the installation",
@@ -5400,7 +5409,7 @@
         "link": "Anyone with the link",
         "linkTip": "Anyone who has the link can install it. It won’t show up in catalog search.",
         "all": "Everyone, in the catalog",
-        "allTip": "It shows up in the catalog under “By players” once the file has been checked.",
+        "allTip": "It shows up in the catalog under “From players” once the file has been checked.",
         "share": "Share",
         "sharing": "Sharing…",
         "cancel": "Cancel",
@@ -5849,7 +5858,8 @@
         "moveUp": "Move up",
         "moveDown": "Move down",
         "dragHint": "Drag to change the order",
-        "copyLink": "Copy link"
+        "copyLink": "Copy link",
+        "helpTip": "Organize mods into folders, install all fitting items in one click, share folders by 8-character code, or import a public Modrinth collection."
       },
       "filterToggle": "Filters"
     },
@@ -6576,7 +6586,20 @@
         "wearFailed": "Couldn't put it on. Try again in a minute.",
         "trophy": "Trophy",
         "trophiesGot": "{count, plural, one {+# trophy} other {+# trophies}}",
-        "wholeTab": "Whole tab"
+        "wholeTab": "Whole tab",
+        "wholeTabHow": "Complete every advancement in “{tab}”.",
+        "viewMode": "Preview view",
+        "viewClose": "Close-up",
+        "viewFull": "Full skin",
+        "viewItem": "Item only",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "expand": "Larger preview",
+        "controlsHint": "Drag to turn · right-drag to move · scroll to zoom · double-click to reset",
+        "modAll": "{mod} · All advancements",
+        "modOne": "{mod} · Mod advancement",
+        "modWholeHow": "Complete every advancement in {mod}.",
+        "modOneHow": "Earn this advancement in {mod}."
       },
       "groups": {
         "start": "Getting started",
@@ -6675,7 +6698,8 @@
           "name": "Artist",
           "how": "Given by the Fenek team for art made for Fenek"
         }
-      }
+      },
+      "helpTip": "Three tabs track Launcher, Minecraft and Mods achievements. Click any reward or trophy to try it on in 3D, wear up to 3 trophies, and show up to 3 badges next to your nick."
     },
     "advancements": {
       "title": "Advancements",
@@ -8770,10 +8794,10 @@
       "microsoftButton": "Sign in with Microsoft",
       "launcherText": "HD skin, friends, chat and worlds with friends, no ports",
       "msWaitShort": "Finish signing in in your browser.",
-      "nickNote": "With just a nick and no account, the game runs in demo or offline mode. You can add an account any time.",
+      "nickNote": "With just a nick and no Microsoft account, the game runs in demo mode. Offline mode unlocks once you add a Microsoft account that owns Minecraft.",
       "perkServers": "Any servers",
       "doneTitle": "You’re signed in, {name}",
-      "msDoneLead": "Your nick and skin come from your Minecraft profile. Change them on minecraft.net and the launcher will pick up the changes automatically.",
+      "msDoneLead": "Your nick and skin come from your Minecraft profile. You can change both right in the launcher: your skin in Skins, and your nick in Accounts.",
       "msKind": "Microsoft account",
       "owned": "Java Edition owned",
       "fullGame": "Full game",
@@ -9386,7 +9410,9 @@
       "hoursMinutes": "{h} h {m} min",
       "multiplayerOff": "Playing on servers is turned off in Microsoft Family settings",
       "chatOff": "In-game chat is turned off in Microsoft Family settings",
-      "howToTurnOn": "How to turn it on"
+      "howToTurnOn": "How to turn it on",
+      "helpTip": "Protect daily play-time limits, bedtime hours and players’ mod rules with a PIN. Write down the recovery code shown when you set the PIN.",
+      "limitTip": "Weekday and weekend limits count total play time across all synced devices. Use More time to give extra minutes for today."
     },
     "fromComputer": {
       "waitLine": "“{world}” will download when you’re home on Wi-Fi ({size})",
@@ -9509,7 +9535,9 @@
         "move": "Moving worlds to {cloud}"
       },
       "moveClose": "Done",
-      "move": "Move"
+      "move": "Move",
+      "worldsTip": "Single-player worlds sync through your own Google Drive or OneDrive app folder and require Installations sync to be turned on.",
+      "devicesTip": "You can sync up to 20 devices on one Fenek account. Forget an old device at any time to disconnect it."
     },
     "helpTip": "Explanation",
     "helpTipFor": "Help: {name}",
@@ -9539,6 +9567,7 @@
         "worldOpen": "“{name}” is open: {players} playing",
         "keepGame": "The game is running",
         "keepWork": "The launcher is preparing files",
+        "keepSignIn": "Signing in",
         "keepFriends": "Connected to friends",
         "whyAwake": "Friends are playing in a world hosted on this computer",
         "channelName": "In the background",
@@ -9793,6 +9822,21 @@
         "settings": "Open in Settings",
         "close": "Close",
         "tip": "It's free. On Android 7 to 9, Chrome does this job, so update Chrome. No Google Play? Update the phone's system, or get WebView from your phone maker's app store."
+      },
+      "authCallback": {
+        "subtitle": "Launcher sign-in",
+        "okTitle": "Signed in",
+        "okBodyDesktop": "The launcher will return to the front automatically. You can close this tab.",
+        "okBodyAndroid": "You can return to the launcher. If it didn't open automatically, tap the button below.",
+        "cancelTitle": "Sign-in wasn't completed",
+        "cancelBodyDesktop": "Sign-in was cancelled or declined. Return to the launcher — you can close this tab.",
+        "cancelBodyAndroid": "Sign-in was cancelled or declined. Return to the launcher to try again.",
+        "invalidTitle": "Link is no longer valid",
+        "invalidBodyDesktop": "This request has expired or was already used. Close this tab and start sign-in again in the launcher.",
+        "invalidBodyAndroid": "This request has expired or was already used. Start sign-in again from the launcher.",
+        "returnButton": "Return to Fenek",
+        "openButton": "Open Fenek",
+        "closeTab": "You can close this tab."
       }
     },
     "accountSafety": {

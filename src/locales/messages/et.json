@@ -322,7 +322,8 @@
         "versions": "Teil on {mine}, kuid vaja on versiooni {needed} või uuemat.",
         "update": "Uuenda",
         "later": "Hiljem"
-      }
+      },
+      "helpTip": "Vaatamiste arv korrutatakse teie tasumääraga ja teenitud raha hoitakse enne väljamakset veidi aega ootel. Päevas saate esitada kuni 10 videot ja korraga võib teil olla kuni 50 aktiivset videot."
     },
     "palette": {
       "find": "Otsi",
@@ -808,7 +809,7 @@
       "addLauncher": "Käivitaja konto",
       "addLauncherHint": "Sõbrad, vestlused, maailmad ja välimused. Tasuta, vaja on ainult e-posti aadressi.",
       "addName": "Nimi ilma kontota",
-      "addNameHint": "Vabalt valitud kasutajanimi demo või võrguühenduseta režiimi jaoks. Sisse logima ei pea.",
+      "addNameHint": "Demo jaoks sobib iga kasutajanimi. Võrguühenduseta saab mängida siis, kui lisad Microsofti konto, millele on mäng ostetud.",
       "whoPlays": "Kes mängib",
       "colPlayer": "Mängija",
       "colGame": "Mäng",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "Kaader peab kestma 50 kuni 10000 millisekundit.",
           "bad_model": "Vali tavalised või peenikesed käed.",
           "too_large": "Fail on liiga suur: välimus võib olla kuni 2 MB, keep kuni 1 MB ning GIF- või APNG-fail kuni 8 MB.",
-          "too_many_frames": "Animatsioon on liiga pikk: lubatud on kuni 256 kaadrit, suurte kaadrite puhul vähem (suurusel 512×512 kuni 64).",
+          "too_many_frames": "Animatsioon on liiga pikk: lubatud on kuni 32 kaadrit.",
           "rate_limited": "Liiga palju üleslaadimisi: tunnis saab üles laadida kuni 10 faili. Proovi hiljem uuesti.",
           "uploads_blocked": "Üleslaadimine on blokeeritud, sest selle konto pilt rikkus reegleid. Garderoobi esemeid saad endiselt kanda.",
           "invalid": "Vali fail uuesti.",
@@ -1624,7 +1625,8 @@
             "3": "Sügav"
           },
           "capeOutlineOn": "Sees",
-          "capeOutlineOff": "Väljas"
+          "capeOutlineOff": "Väljas",
+          "sizeTip": "64 × 64 on Minecrafti tavaline välimuse vorming. HD-välimusi suurusega 128 ja 256 px ning animatsioone näevad mängus kõik, kes kasutavad Feneki välimuste modi."
         },
         "editor": {
           "title": "Välimuse redaktor",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Mängijate modipakid",
-        "external": "Muu sait"
+        "external": "Muu sait",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Kas avada link?",
@@ -4739,7 +4742,7 @@
           "title": "Sõltuvused",
           "forVersion": "Versioonile {number}",
           "required": "Nõutav",
-          "requiredComes": "Nõutav, lisatakse koos sellega",
+          "requiredComes": "Nõutav · paigaldatakse automaatselt",
           "optional": "Valikuline",
           "incompatible": "Ei tööta sellega koos",
           "inInstallation": "Paigalduses olemas",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Ei sobi sellele süsteemile",
         "osIncompatibleFact": "Märgitud teie operatsioonisüsteemiga ühildumatuks.",
         "osIncompatibleHere": "See mod on märgitud teie operatsioonisüsteemiga ühildumatuks ega pruugi käivituda.",
-        "madeByPlayer": "Mängija loodud"
+        "madeByPlayer": "Mängija loodud",
+        "latestFor": "Uusim Minecraft {game} jaoks · {loader}",
+        "latestGameFor": "Uusim Minecraft {game} jaoks",
+        "latestPackTitle": "Uusim versioon",
+        "updatedOn": "Uuendatud {date}",
+        "sourceCheckedLabel": "Kataloogis kontrollitud",
+        "sourceCheckedTip": "Kataloogis kontrollitud: fail on meie serverites ja läbinud turvakontrolli."
       },
       "add": {
         "title": "Lisa {title} paigaldusse {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Liiguta üles",
         "moveDown": "Liiguta alla",
         "dragHint": "Järjestuse muutmiseks lohista",
-        "copyLink": "Kopeeri link"
+        "copyLink": "Kopeeri link",
+        "helpTip": "Koondage modid kaustadesse, paigaldage kõik sobivad ühe klõpsuga, jagage kaustu 8-märgilise koodiga või importige avalik Modrinthi kollektsioon."
       },
       "ownShare": {
         "button": "Jaga",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "Logi sisse Microsoftiga",
       "launcherText": "HD-välimus, sõbrad, vestlus ja ühised maailmad ilma porte avamata",
       "msWaitShort": "Lõpeta sisselogimine brauseris.",
-      "nickNote": "Ainult kasutajanimega, ilma kontota, töötab mäng demo- või võrguta režiimis. Konto saad lisada igal ajal.",
+      "nickNote": "Ainult kasutajanimega, ilma Microsofti kontota, töötab mäng demorežiimis. Võrguta režiim avaneb, kui lisad Microsofti konto, millega on Minecraft ostetud.",
       "perkServers": "Kõik serverid",
       "doneTitle": "Oled sisse logitud, {name}",
-      "msDoneLead": "Su kasutajanimi ja välimus pärinevad Minecrafti profiilist. Neid saad muuta lehel minecraft.net ning käivitaja võtab muudatused ise üle.",
+      "msDoneLead": "Su kasutajanimi ja välimus pärinevad Minecrafti profiilist. Mõlemat saad muuta otse käivitajas: välimust jaotises „Välimused“ ja kasutajanime jaotises „Kontod“.",
       "msKind": "Microsofti konto",
       "owned": "Java Edition ostetud",
       "fullGame": "Täismäng",
@@ -9210,7 +9220,9 @@
       "playersAll": "Luba",
       "playersFriends": "Sõpradelt",
       "playersPin": "PIN-koodiga",
-      "playersHelp": "Mängijad saavad jagada enda tehtud mode ja ressursipakke, mis on sageli loodud tehisaru abil. Valik „Sõpradelt“ peidab need kataloogis, kuid sõbrad saavad endiselt enda omi saata. Valik „PIN-koodiga“ peidab need samuti ning sõbra saadetud faili paigaldamiseks tuleb sisestada PIN-kood."
+      "playersHelp": "Mängijad saavad jagada enda tehtud mode ja ressursipakke, mis on sageli loodud tehisaru abil. Valik „Sõpradelt“ peidab need kataloogis, kuid sõbrad saavad endiselt enda omi saata. Valik „PIN-koodiga“ peidab need samuti ning sõbra saadetud faili paigaldamiseks tuleb sisestada PIN-kood.",
+      "helpTip": "Kaitske PIN-koodiga päevase mänguaja piiranguid, uneaega ja mängijate modide reegleid. Kirjutage üles PIN-koodi määramisel kuvatav taastekood.",
+      "limitTip": "Argipäevade ja nädalavahetuse piirangud arvestavad mänguaega kõigis sünkroonitud seadmetes kokku. Nupuga „Anna lisaaega“ saab tänaseks mänguminuteid juurde anda."
     },
     "fromComputer": {
       "waitLine": "Maailm „{world}” laaditakse alla, kui oled kodus Wi-Fi-võrgus ({size})",
@@ -9280,7 +9292,7 @@
       "cloudChange": "Muuda",
       "cloudUsed": "Kasutatud",
       "cloudWorlds": "Maailmad",
-      "cloudFolder": "Maailmu hoitakse sinu OneDrive’i kaustas „Rakendused/{app}“. Käivitaja ei näe sinu teisi faile.",
+      "cloudFolder": "Maailmu hoitakse sinu OneDrive’i kaustas „Apps/{app}“. Käivitaja ei näe sinu teisi faile.",
       "pickTitle": "Kus maailmu hoida",
       "pickGoogle": "Google Drive",
       "pickNone": "Ilma pilveta",
@@ -9304,7 +9316,7 @@
       "connectTo": "Ühenda {cloud}",
       "waitTitle": "Logige pilve {cloud} sisse",
       "waitSignIn": "Logige brauseris oma {account} kontole sisse",
-      "waitAllow": "Lubage käivitajal oma kausta kasutada",
+      "waitAllow": "Luba käivitajal oma kausta kasutada",
       "waitClose": "Kui kõik on valmis, sulgub see aken ise.",
       "reopen": "Ava uuesti",
       "cloudList": "Maailmad pilves",
@@ -9333,7 +9345,9 @@
         "up": "Maailmade saatmine pilve {cloud}",
         "down": "Maailmade allalaadimine pilvest {cloud}",
         "move": "Maailmade teisaldamine pilve {cloud}"
-      }
+      },
+      "worldsTip": "Üksikmängumaailmu sünkroonitakse sinu Google Drive’i või OneDrive’i eraldi rakendusekausta kaudu. Selleks peab paigalduste sünkroonimine olema sisse lülitatud.",
+      "devicesTip": "Ühe Feneki kontoga saad sünkroonida kuni 20 seadet. Vana seadme ühenduse saad igal ajal katkestada nupuga „Unusta“."
     },
     "helpTip": "Selgitus",
     "helpTipFor": "Selgitus: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Maailm „{name}” suleti: seal polnud 30 minutit kedagi. Maailm on salvestatud.",
         "whyAwake": "Sõbrad mängivad selles arvutis avatud maailmas",
         "updateReady": "Taaskäivita ja uuenda versioonile {version}",
-        "updateAvailable": "Uuendus {version} on saadaval"
+        "updateAvailable": "Uuendus {version} on saadaval",
+        "keepSignIn": "Sisselogimine"
       },
       "friends": {
         "calling": "helistab teile",
@@ -9617,6 +9632,21 @@
         "settings": "Ava seadetes",
         "close": "Sulge",
         "tip": "See on tasuta. Androidi versioonides 7–9 teeb seda tööd Chrome, nii et uuenda Chrome’i. Kui Google Playd pole, uuenda telefoni süsteemi või paigalda WebView telefoni tootja rakenduste poest."
+      },
+      "authCallback": {
+        "subtitle": "Käivitajasse sisselogimine",
+        "okTitle": "Sisse logitud",
+        "okBodyDesktop": "Käivitaja tuleb automaatselt esiplaanile tagasi. Võite selle vahekaardi sulgeda.",
+        "okBodyAndroid": "Võite käivitajasse tagasi minna. Kui see ei avanenud automaatselt, puudutage allolevat nuppu.",
+        "cancelTitle": "Sisselogimine jäi pooleli",
+        "cancelBodyDesktop": "Sisselogimine tühistati või lükati tagasi. Minge tagasi käivitajasse — selle vahekaardi võite sulgeda.",
+        "cancelBodyAndroid": "Sisselogimine tühistati või lükati tagasi. Uuesti proovimiseks minge tagasi käivitajasse.",
+        "invalidTitle": "Link ei kehti enam",
+        "invalidBodyDesktop": "See päring on aegunud või juba kasutatud. Sulgege vahekaart ja alustage käivitajas uuesti sisselogimist.",
+        "invalidBodyAndroid": "See päring on aegunud või juba kasutatud. Alustage käivitajas uuesti sisselogimist.",
+        "returnButton": "Tagasi Fenekisse",
+        "openButton": "Avage Fenek",
+        "closeTab": "Võite selle vahekaardi sulgeda."
       }
     },
     "accountSafety": {
@@ -9845,7 +9875,7 @@
         "wear": "Pane selga",
         "worn": "Seljas",
         "wearAll": "Pane kõik selga",
-        "wearInstead": "Pane see asemele",
+        "wearInstead": "Pange see asemele",
         "later": "Hiljem",
         "newOne": "Uus kaunistus",
         "newMany": "{count, plural, one {# uus kaunistus} other {# uut kaunistust}}",
@@ -9858,8 +9888,22 @@
         "wearFailed": "Selgapanemine ebaõnnestus. Proovige minuti pärast uuesti.",
         "trophy": "Trofee",
         "trophiesGot": "{count, plural, one {+# trofee} other {+# trofeed}}",
-        "wholeTab": "Kogu vahekaardi eest"
-      }
+        "wholeTab": "Kogu vahekaardi eest",
+        "modAll": "{mod} · Kõik saavutused",
+        "modOne": "{mod} · Modi saavutus",
+        "modWholeHow": "Teenige kõik modi {mod} saavutused.",
+        "modOneHow": "Teenige see saavutus modis {mod}.",
+        "wholeTabHow": "Täitke kõik vahekaardi „{tab}” saavutused.",
+        "viewMode": "Eelvaate vaade",
+        "viewClose": "Lähivaade",
+        "viewFull": "Kogu välimus",
+        "viewItem": "Ainult ese",
+        "zoomIn": "Suurenda",
+        "zoomOut": "Vähenda",
+        "expand": "Suurem eelvaade",
+        "controlsHint": "Lohistage pööramiseks · paremklahviga lohistage liigutamiseks · kerige suumimiseks · topeltklõpsake lähtestamiseks"
+      },
+      "helpTip": "Kolmel vahekaardil on käivitaja, Minecrafti ja modide saavutused. Klõpsake auhinnal või trofeel, et seda 3D-vaates proovida. Korraga saate kanda kuni 3 trofeed ja näidata kasutajanime kõrval kuni 3 märki."
     }
   },
   "errors": {
@@ -10436,7 +10480,7 @@
     "The server file does not match Mojang's checksum.": "Serverifaili kontrollsumma ei vasta Mojangi omale.",
     "Couldn’t read the server list.": "Serverite loendit ei õnnestunud lugeda.",
     "Couldn’t save the server list.": "Serverite loendit ei õnnestunud salvestada.",
-    "Couldn’t save the server pack.": "Serveri modipakki ei õnnestunud kirjutada.",
+    "Couldn’t save the server pack.": "Serveri modipakki ei õnnestunud salvestada.",
     "The server pack would be too large.": "Serveri modipakk tuleks liiga suur.",
     "The server pack would have too many files.": "Serveri modipakis oleks liiga palju faile.",
     "The server started but isn’t responding.": "Server käivitus, kuid ei vasta.",

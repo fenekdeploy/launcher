@@ -16,6 +16,14 @@ export interface TryAction {
   onSelect: () => void;
 }
 
+/** A locked item included in a trial, removable directly from the try bar. */
+export interface TryLockedItem {
+  key: string;
+  name: string;
+  special?: boolean | undefined;
+  onRemove: () => void;
+}
+
 interface TryBarProps {
   title: string;
   /** Who made it and its license: a quiet line under the title. */
@@ -24,7 +32,11 @@ interface TryBarProps {
   help: string;
   /** Facts that stay in sight: a full wardrobe, a smaller skin in Minecraft. */
   notes: readonly string[];
+  /** Locked cosmetics/trophies in the trial, shown once as removable chips. */
+  locked?: readonly TryLockedItem[] | undefined;
   busy: boolean;
+  /** True when nothing in the current trial is unlocked to wear. */
+  wearDisabled?: boolean | undefined;
   onCancel: () => void;
   onWear: () => void;
   /** "To wardrobe": the one ordinary button beside "Wear". */
@@ -48,7 +60,9 @@ export function TryBar({
   credit,
   help,
   notes,
+  locked = [],
   busy,
+  wearDisabled = false,
   onCancel,
   onWear,
   keep,
@@ -58,6 +72,7 @@ export function TryBar({
   sticky = false,
 }: TryBarProps) {
   const w = strings.accounts.skins.wardrobe;
+  const d = strings.accounts.skins.decor;
   const m = strings.accounts.skins.minecraft;
   // "Report" stays last, apart from what is done with the skin.
   const more: TryAction[] = [
@@ -103,6 +118,30 @@ export function TryBar({
               {note}
             </p>
           ))}
+          {locked.length > 0 && (
+            <div className={styles.tryLocked}>
+              <p className={styles.hint}>
+                {d.lockedNote({ name: locked.map((item) => item.name).join(', ') })}
+              </p>
+              <div className={styles.tryLockedChips}>
+                {locked.map((item) => (
+                  <span key={item.key} className={styles.tryLockedChip}>
+                    <Icon name={item.special === true ? 'verified' : 'star'} size={13} />
+                    <span dir="auto">{item.name}</span>
+                    <button
+                      type="button"
+                      className={styles.tryLockedRemove}
+                      aria-label={`${w.trying.cancel}: ${item.name}`}
+                      title={w.trying.cancel}
+                      onClick={item.onRemove}
+                    >
+                      <Icon name="x" size={12} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
         <div className={styles.tryActions}>
           {more.length > 0 && (
@@ -125,7 +164,14 @@ export function TryBar({
             />
           )}
           {keep !== undefined && action(keep, onPhone())}
-          <Button variant="primary" aria-disabled={busy || undefined} onClick={onWear}>
+          <Button
+            variant="primary"
+            disabled={wearDisabled}
+            aria-disabled={busy || undefined}
+            onClick={() => {
+              if (!busy && !wearDisabled) onWear();
+            }}
+          >
             <Icon name="check" size={18} />
             {w.wear}
           </Button>

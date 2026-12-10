@@ -27,6 +27,7 @@ interface SegmentedProps<T extends string | boolean> {
   compact?: boolean;
   /** The choices share the whole width, for a card. */
   fill?: boolean;
+  className?: string | undefined;
   onChange: (value: T) => void;
 }
 
@@ -42,6 +43,7 @@ export function Segmented<T extends string | boolean>({
   pending = false,
   compact = false,
   fill = false,
+  className,
   onChange,
 }: SegmentedProps<T>) {
   const buttons = useRef(new Map<T, HTMLButtonElement>());
@@ -60,6 +62,7 @@ export function Segmented<T extends string | boolean>({
         compact && styles.compact,
         fill && styles.fill,
         onPhone() && options.some((option) => option.icon !== undefined) && styles.tiles,
+        className,
       ]
         .filter(Boolean)
         .join(' ')}

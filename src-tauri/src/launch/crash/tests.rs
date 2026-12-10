@@ -1764,3 +1764,79 @@ fn cross_platform_mod_native_unsatisfied_link_errors_are_diagnosed() {
     assert_eq!(d.kind, CrashKind::MissingNativeLibrary);
     assert_eq!(d.actions, vec![CrashAction::Repair]);
 }
+
+#[test]
+fn openjdk_nashorn_in_classpath_is_not_java_too_new() {
+    // Forge 1.18+ ships `org/openjdk/nashorn/nashorn-core`; JNA dumps the full
+    // classpath when a Windows-only native fails on Linux, which must not match `jdk/nashorn`.
+    let lines = output(concat!(
+        "java.lang.UnsatisfiedLinkError: Unable to load library 'imm32':\n",
+        "\tSuppressed: java.io.IOException: Native library (linux-x86-64/libimm32.so) not found in resource path ",
+        "(/root/shared/maven/org/openjdk/nashorn/nashorn-core/15.4/nashorn-core-15.4.jar:/root/shared/maven/net/java/dev/jna/jna/5.12.1/jna-5.12.1.jar)\n",
+    ));
+    let report = concat!(
+        "---- Minecraft Crash Report ----\n",
+        "Description: Initializing game\n\n",
+        "java.lang.UnsatisfiedLinkError: Unable to load library 'imm32'\n",
+        "\tat io.github.reserveword.imblocker.IMManager.<clinit>(IMManager.java:21) ~[IMBlocker_4.0.5+1.20.jar%23335!/:4.0.5] {re:classloading}\n",
+    );
+    let d = diagnose(&CrashInput {
+        crash_report: Some(RunFile {
+            name: "crash-client.txt",
+            text: report,
+        }),
+        ..input(failed(255), &lines)
+    })
+    .expect("diagnosis");
+    assert_ne!(d.kind, CrashKind::JavaTooNew);
+    assert_eq!(d.kind, CrashKind::GameCrash);
+
+    // Genuine removed JDK Nashorn class error must still diagnose as JavaTooNew.
+    let real_nashorn = output(
+        "java.lang.NoClassDefFoundError: jdk/nashorn/api/scripting/NashornScriptEngineFactory\n",
+    );
+    let d = diagnose(&input(failed(1), &real_nashorn)).expect("real nashorn");
+    assert_eq!(d.kind, CrashKind::JavaTooNew);
+}
+
+#[test]
+fn skipped_language_file_malformed_json_is_not_corrupt_config() {
+    let lines = output(
+        "[Render thread/WARN] net.minecraft.client.resources.language.ClientLanguage: \
+         Skipped language file: jujutsucraft:lang/en_us.json \
+         (com.google.gson.JsonSyntaxException: com.google.gson.stream.MalformedJsonException: \
+         Unterminated object at line 526 column 49)\n",
+    );
+    let d = diagnose(&input(failed(1), &lines)).expect("diagnosis");
+    assert_ne!(d.kind, CrashKind::CorruptConfig);
+    assert_eq!(d.kind, CrashKind::Unknown);
+}
+
+#[test]
+fn external_sigkill_ignores_earlier_nonfatal_stdout_warnings() {
+    let sigkill = ExitInfo {
+        code: None,
+        signal: Some(9),
+    };
+    let sandbox = std::path::Path::new("/work/instances/abc/game");
+    let lines = output(concat!(
+        "[Render thread/WARN]: Skipped language file: mod:lang/en_us.json (com.google.gson.stream.MalformedJsonException: bad)\n",
+        "[Render thread/WARN]: java.nio.file.AccessDeniedException: /etc/some-unrelated-file\n",
+        "[Render thread/WARN]: Error loading config file optional.json\n",
+    ));
+    let d = diagnose(&CrashInput {
+        sandbox: Some(sandbox),
+        ..input(sigkill, &lines)
+    })
+    .expect("sigkill diagnosis");
+    assert_eq!(d.kind, CrashKind::Killed);
+    assert_eq!(detail(&d, "signal"), "9");
+
+    // An explicit OutOfMemoryError before SIGKILL still diagnoses as OutOfMemory.
+    let oom_lines = output(concat!(
+        "[Render thread/WARN]: Error loading config file optional.json\n",
+        "java.lang.OutOfMemoryError: Java heap space\n",
+    ));
+    let d = diagnose(&input(sigkill, &oom_lines)).expect("oom before sigkill");
+    assert_eq!(d.kind, CrashKind::OutOfMemory);
+}

@@ -306,6 +306,7 @@ export function AdvancementCard({
   plain = false,
   place,
   reward,
+  onOpen,
 }: {
   item: AdvancementItem;
   icons: Record<string, string>;
@@ -314,16 +315,36 @@ export function AdvancementCard({
   /** Where and when it was first taken: the world, the installation and the day. */
   place?: string | undefined;
   reward?: ReactNode;
+  /** Opens a detail / 3D try-on dialog when the card is clicked. */
+  onOpen?: (() => void) | undefined;
 }) {
   const secret = item.title === null;
+  const interactive = onOpen !== undefined;
+  const titleText = item.title ?? t.secret;
   return (
-    <div className={styles.card}>
+    <div
+      className={[styles.card, interactive && styles.cardInteractive].filter(Boolean).join(' ')}
+      onClick={
+        interactive
+          ? (event) => {
+              if ((event.target as Element).closest('details, summary, button, a') !== null) return;
+              onOpen();
+            }
+          : undefined
+      }
+    >
       <Picture icon={item.icon} icons={icons} secret={secret} muted={!plain && !item.done} />
       <div className={styles.words}>
         <span className={styles.titleLine}>
-          <span className={styles.title} dir="auto">
-            {item.title ?? t.secret}
-          </span>
+          {interactive ? (
+            <button type="button" className={styles.titleButton} onClick={onOpen} dir="auto">
+              {titleText}
+            </button>
+          ) : (
+            <span className={styles.title} dir="auto">
+              {titleText}
+            </span>
+          )}
           {item.frame === 'goal' && <Tag>{t.goal}</Tag>}
           {item.frame === 'challenge' && <Tag>{t.challenge}</Tag>}
         </span>

@@ -63,11 +63,27 @@ pub async fn achievements_view<R: Runtime>(
             "This language does not exist.",
         ));
     }
-    tauri::async_runtime::spawn_blocking(move || {
-        achievements::view(&app.state::<AppState>(), &language)
+    let friends = std::sync::Arc::clone(&app.state::<std::sync::Arc<crate::friends::Friends>>());
+    let signed_in = friends.view().signed_in;
+    let root = app.state::<AppState>().data_root();
+    let viewing = app.clone();
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        achievements::view_with_tabs_changed(&viewing.state::<AppState>(), &language)
     })
     .await
-    .map_err(|_| LauncherError::internal("The achievements screen stopped."))
+    .map_err(|_| LauncherError::internal("The achievements screen stopped."))?;
+    let Some((view, tabs_changed)) = result else {
+        return Ok(None);
+    };
+    // Whole-tab cosmetics check `tab/<root>` on the server: push right away when
+    // viewing the screen records a newly completed tab (or an earlier push failed).
+    if signed_in
+        && let Some(root) = &root
+        && (tabs_changed || achievements::account::has_unsent_tabs(root))
+    {
+        achievements::account::push(&friends, &app, root).await;
+    }
+    Ok(Some(view))
 }
 
 /// The player opened the achievements: what was new is seen.

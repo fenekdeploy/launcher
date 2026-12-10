@@ -322,7 +322,8 @@
         "versions": "Jums ir {mine}, bet nepieciešama {needed} vai jaunāka versija.",
         "update": "Atjaunināt",
         "later": "Vēlāk"
-      }
+      },
+      "helpTip": "Skatījumu skaitu reizina ar jūsu likmi, un naudu pirms izmaksas uz īsu brīdi aiztur. Dienā varat iesniegt līdz 10 video, un vienlaikus var būt līdz 50 aktīviem video."
     },
     "palette": {
       "find": "Meklēt",
@@ -808,7 +809,7 @@
       "addLauncher": "Palaidēja konts",
       "addLauncherHint": "Draugi, tērzēšana, pasaules un izskati. Bez maksas, vajag tikai e-pastu.",
       "addName": "Vārds bez konta",
-      "addNameHint": "Jebkurš segvārds demo vai bezsaistes režīmam, bez pierakstīšanās.",
+      "addNameHint": "Jebkurš segvārds demo režīmam; bezsaistes režīms būs pieejams, kad pievienosi Microsoft kontu ar iegādātu Minecraft.",
       "whoPlays": "Kas spēlēs",
       "colPlayer": "Spēlētājs",
       "colGame": "Spēle",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "Kadra ilgumam jābūt no 50 līdz 10000 milisekundēm.",
           "bad_model": "Izvēlies parastas vai slaidas rokas.",
           "too_large": "Fails ir pārāk liels: izskats drīkst būt līdz 2 MB, apmetnis — līdz 1 MB, bet GIF vai APNG — līdz 8 MB.",
-          "too_many_frames": "Animācija ir pārāk gara: tajā drīkst būt līdz 256 kadriem, bet lieliem kadriem — mazāk (64, ja izmērs ir 512×512).",
+          "too_many_frames": "Animācija ir pārāk gara: tajā drīkst būt līdz 32 kadriem.",
           "rate_limited": "Pārāk daudz augšupielāžu: atļautas ne vairāk kā 10 stundā. Mēģini vēlāk.",
           "uploads_blocked": "Augšupielāde bloķēta, jo šī konta attēls pārkāpa noteikumus. Joprojām vari uzvilkt lietas no garderobes.",
           "invalid": "Izvēlies failu vēlreiz.",
@@ -1624,7 +1625,8 @@
             "3": "Dziļš"
           },
           "capeOutlineOn": "Ir",
-          "capeOutlineOff": "Nav"
+          "capeOutlineOff": "Nav",
+          "sizeTip": "64 × 64 ir klasiskais Minecraft izskata formāts. HD izskati 128 un 256 pikseļu izmērā un animācijas spēlē ir redzami visiem, kas izmanto Fenek izskatu modu."
         },
         "editor": {
           "title": "Izskatu redaktors",
@@ -4460,7 +4462,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Spēlētāju modu pakas",
-        "external": "Cita vietne"
+        "external": "Cita vietne",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Atvērt šo saiti?",
@@ -4564,7 +4567,7 @@
           "title": "Atkarības",
           "forVersion": "Versijai {number}",
           "required": "Obligāta",
-          "requiredComes": "Obligāta, tiks pievienota kopā",
+          "requiredComes": "Obligāta · instalējas pati",
           "optional": "Neobligāta",
           "incompatible": "Nedarbojas kopā",
           "inInstallation": "Ir instalācijā",
@@ -4678,7 +4681,13 @@
         "osIncompatible": "Nav šai sistēmai",
         "osIncompatibleFact": "Atzīmēts kā nesaderīgs ar jūsu operētājsistēmu.",
         "osIncompatibleHere": "Šis mods ir atzīmēts kā nesaderīgs ar jūsu operētājsistēmu un var nepalaisties.",
-        "madeByPlayer": "Izveidojis spēlētājs"
+        "madeByPlayer": "Izveidojis spēlētājs",
+        "latestFor": "Jaunākā Minecraft {game} · {loader}",
+        "latestGameFor": "Jaunākā Minecraft {game}",
+        "latestPackTitle": "Jaunākā versija",
+        "updatedOn": "Atjaunināta {date}",
+        "sourceCheckedLabel": "Pārbaudīts katalogā",
+        "sourceCheckedTip": "Pārbaudīts katalogā: fails glabājas mūsu serveros un ir izturējis drošības pārbaudi."
       },
       "add": {
         "title": "Pievienot {title} instalācijai «{name}»",
@@ -5609,7 +5618,8 @@
         "saveInstalledDone": "{count, plural, zero {Saglabāts # projektu} one {Saglabāts # projekts} other {Saglabāti # projekti}} mapē “{folder}”",
         "installedCount": "{count, plural, zero {Instalēts # projektu} one {Instalēts # projekts} other {Instalēti # projekti}}",
         "undone": "{count, plural, zero {Noņemts # failu} one {Noņemts # fails} other {Noņemti # faili}}",
-        "pairsHint": "{count, plural, zero {Aprēķināts no mapē esošajiem # modiem, resursu pakām un šeideriem.} one {Aprēķināts no mapē esošā # moda, resursu pakas vai šeidera.} other {Aprēķināts no mapē esošajiem # modiem, resursu pakām un šeideriem.}}"
+        "pairsHint": "{count, plural, zero {Aprēķināts no mapē esošajiem # modiem, resursu pakām un šeideriem.} one {Aprēķināts no mapē esošā # moda, resursu pakas vai šeidera.} other {Aprēķināts no mapē esošajiem # modiem, resursu pakām un šeideriem.}}",
+        "helpTip": "Sakārtojiet modus mapēs, instalējiet visus saderīgos ar vienu klikšķi, kopīgojiet mapes ar 8 rakstzīmju kodu vai importējiet publisku Modrinth kolekciju."
       },
       "ownShare": {
         "button": "Dalīties",
@@ -8419,10 +8429,10 @@
       "microsoftButton": "Pierakstīties ar Microsoft",
       "launcherText": "HD izskats, draugi, čats un pasaules ar draugiem bez portu iestatīšanas",
       "msWaitShort": "Pabeidz pierakstīšanos pārlūkā.",
-      "nickNote": "Tikai ar segvārdu, bez konta, spēle darbojas demonstrācijas vai bezsaistes režīmā. Kontu vari pievienot jebkurā laikā.",
+      "nickNote": "Tikai ar segvārdu, bez Microsoft konta, spēle darbojas demonstrācijas režīmā. Bezsaistes režīms kļūst pieejams, kad pievieno Microsoft kontu, ar kuru ir nopirkts Minecraft.",
       "perkServers": "Visi serveri",
       "doneTitle": "Esi pierakstījies, {name}",
-      "msDoneLead": "Tavs segvārds un izskats ir no Minecraft profila. Tos vari mainīt vietnē minecraft.net, un palaidējs izmaiņas pārņems automātiski.",
+      "msDoneLead": "Tavs segvārds un izskats ir no Minecraft profila. Abus vari mainīt tepat palaidējā: izskatu sadaļā «Izskati», bet segvārdu sadaļā «Konti».",
       "msKind": "Microsoft konts",
       "owned": "Java Edition nopirkta",
       "fullGame": "Pilna spēle",
@@ -9035,7 +9045,9 @@
       "playersAll": "Atļaut",
       "playersFriends": "No draugiem",
       "playersPin": "Ar PIN",
-      "playersHelp": "Spēlētāji var dalīties ar pašu veidotiem modiem un resursu pakām, kas bieži tapuši ar mākslīgā intelekta palīdzību. Izvēloties “No draugiem”, tie katalogā netiek rādīti, taču draugi joprojām var sūtīt savus. Izvēloties “Ar PIN”, tie arī netiek rādīti, un drauga atsūtītu failu var instalēt tikai pēc PIN ievadīšanas."
+      "playersHelp": "Spēlētāji var dalīties ar pašu veidotiem modiem un resursu pakām, kas bieži tapuši ar mākslīgā intelekta palīdzību. Izvēloties “No draugiem”, tie katalogā netiek rādīti, taču draugi joprojām var sūtīt savus. Izvēloties “Ar PIN”, tie arī netiek rādīti, un drauga atsūtītu failu var instalēt tikai pēc PIN ievadīšanas.",
+      "helpTip": "Aizsargājiet ar PIN dienas spēles laika ierobežojumus, gulētiešanas laiku un spēlētāju modu noteikumus. Pierakstiet atkopšanas kodu, kas tiek parādīts, iestatot PIN.",
+      "limitTip": "Darbdienu un brīvdienu ierobežojumos tiek ieskaitīts kopējais spēles laiks visās sinhronizētajās ierīcēs. Ar pogu “Piešķirt vēl laiku” varat pievienot papildu minūtes šodienai."
     },
     "fromComputer": {
       "waitLine": "Pasaule “{world}” tiks lejupielādēta mājās, pieslēdzoties Wi-Fi ({size})",
@@ -9105,7 +9117,7 @@
       "cloudChange": "Mainīt",
       "cloudUsed": "Aizņemts",
       "cloudWorlds": "Pasaules",
-      "cloudFolder": "Pasaules glabājas tava OneDrive mapē “Programmas/{app}”. Palaidējs neredz citus tavus failus.",
+      "cloudFolder": "Pasaules glabājas OneDrive mapē “Apps/{app}”. Palaidējs neredz citus failus.",
       "pickTitle": "Kur glabāt pasaules",
       "pickGoogle": "Google Drive",
       "pickNone": "Bez mākoņa",
@@ -9129,7 +9141,7 @@
       "connectTo": "Pievienot {cloud}",
       "waitTitle": "Pierakstieties {cloud}",
       "waitSignIn": "Pārlūkā pierakstieties {account} kontā",
-      "waitAllow": "Atļaujiet palaidējam izmantot savu mapi",
+      "waitAllow": "Atļaujiet palaidējam piekļūt tā mapei",
       "waitClose": "Kad viss būs gatavs, šis logs aizvērsies pats.",
       "reopen": "Atvērt vēlreiz",
       "cloudList": "Pasaules mākonī",
@@ -9158,7 +9170,9 @@
         "up": "Augšupielādē pasaules mākonī {cloud}",
         "down": "Lejupielādē pasaules no mākoņa {cloud}",
         "move": "Pārvieto pasaules uz mākoni {cloud}"
-      }
+      },
+      "worldsTip": "Vienspēlētāja pasaules tiek sinhronizētas atsevišķā lietotnes mapē jūsu Google Drive vai OneDrive. Lai tas darbotos, jāieslēdz instalāciju sinhronizācija.",
+      "devicesTip": "Ar vienu Fenek kontu var sinhronizēt līdz 20 ierīcēm. Vecu ierīci jebkurā brīdī var atvienot ar pogu “Aizmirst”."
     },
     "helpTip": "Paskaidrojums",
     "helpTipFor": "Paskaidrojums: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Pasaule «{name}» aizvērta: tajā 30 minūtes neviena nebija. Pasaule ir saglabāta.",
         "whyAwake": "Draugi spēlē pasaulē, kas atvērta šajā datorā",
         "updateReady": "Pārstartēt un atjaunināt uz {version}",
-        "updateAvailable": "Pieejams atjauninājums {version}"
+        "updateAvailable": "Pieejams atjauninājums {version}",
+        "keepSignIn": "Notiek pierakstīšanās"
       },
       "friends": {
         "calling": "jums zvana",
@@ -9617,6 +9632,21 @@
         "settings": "Atvērt iestatījumos",
         "close": "Aizvērt",
         "tip": "Tas ir bez maksas. Android 7–9 šo uzdevumu veic Chrome, tāpēc atjaunini Chrome. Nav Google Play? Atjaunini telefona sistēmu vai instalē WebView no telefona ražotāja lietotņu veikala."
+      },
+      "authCallback": {
+        "subtitle": "Pieteikšanās palaidējā",
+        "okTitle": "Esat pieteicies",
+        "okBodyDesktop": "Palaidējs automātiski parādīsies priekšplānā. Šo cilni var aizvērt.",
+        "okBodyAndroid": "Varat atgriezties palaidējā. Ja tas neatvērās automātiski, pieskarieties pogai zemāk.",
+        "cancelTitle": "Pieteikšanās nav pabeigta",
+        "cancelBodyDesktop": "Pieteikšanās tika atcelta vai noraidīta. Atgriezieties palaidējā — šo cilni var aizvērt.",
+        "cancelBodyAndroid": "Pieteikšanās tika atcelta vai noraidīta. Atgriezieties palaidējā, lai mēģinātu vēlreiz.",
+        "invalidTitle": "Saite vairs nav derīga",
+        "invalidBodyDesktop": "Šī pieprasījuma derīguma termiņš ir beidzies vai tas jau ir izmantots. Aizveriet šo cilni un sāciet pieteikšanos palaidējā no jauna.",
+        "invalidBodyAndroid": "Šī pieprasījuma derīguma termiņš ir beidzies vai tas jau ir izmantots. Sāciet pieteikšanos palaidējā no jauna.",
+        "returnButton": "Atgriezties Fenek",
+        "openButton": "Atvērt Fenek",
+        "closeTab": "Šo cilni var aizvērt."
       }
     },
     "accountSafety": {
@@ -9774,7 +9804,7 @@
         },
         "versions_5": {
           "name": "Katra versija ir laba",
-          "how": "Izspēlēt {count, plural, zero {# dažādu versiju} one {# versiju} other {# dažādas versijas}}"
+          "how": "Spēlēt {count, plural, zero {# dažādu versiju} one {# versiju} other {# dažādas versijas}}"
         },
         "friend": {
           "name": "Ne viens pats",
@@ -9845,7 +9875,7 @@
         "wear": "Uzvilkt",
         "worn": "Uzvilkts",
         "wearAll": "Uzvilkt visu",
-        "wearInstead": "Uzvilkt vietā",
+        "wearInstead": "Uzvilkt pašreizējā vietā",
         "later": "Vēlāk",
         "newOne": "Jauns rotājums",
         "newMany": "{count, plural, zero {# jaunu rotājumu} one {# jauns rotājums} other {# jauni rotājumi}}",
@@ -9858,8 +9888,22 @@
         "wearFailed": "Neizdevās uzvilkt. Pēc minūtes mēģiniet vēlreiz.",
         "trophy": "Trofeja",
         "trophiesGot": "{count, plural, zero {+# trofeju} one {+# trofeja} other {+# trofejas}}",
-        "wholeTab": "Par visu cilni"
-      }
+        "wholeTab": "Par visu cilni",
+        "modAll": "{mod} · Visi sasniegumi",
+        "modOne": "{mod} · Moda sasniegums",
+        "modWholeHow": "Iegūstiet visus moda {mod} sasniegumus.",
+        "modOneHow": "Iegūstiet šo sasniegumu modā {mod}.",
+        "wholeTabHow": "Iegūstiet visus sasniegumus cilnē “{tab}”.",
+        "viewMode": "Priekšskatījuma skats",
+        "viewClose": "Tuvplāns",
+        "viewFull": "Viss izskats",
+        "viewItem": "Tikai priekšmets",
+        "zoomIn": "Tuvināt",
+        "zoomOut": "Tālināt",
+        "expand": "Palielināt",
+        "controlsHint": "Velciet, lai pagrieztu · velciet ar labo pogu, lai pārvietotu · ritiniet, lai tuvinātu · dubultklikšķis — atiestatīt"
+      },
+      "helpTip": "Trīs cilnēs apkopoti palaidēja, Minecraft un modu sasniegumi. Noklikšķiniet uz jebkuras balvas vai trofejas, lai to pielaikotu 3D skatā. Varat uzlikt līdz 3 trofejām un pie segvārda parādīt līdz 3 nozīmītēm."
     }
   },
   "errors": {
@@ -10007,7 +10051,7 @@
     "Creating the installation folder": "Instalācijas mapes izveide",
     "Creating the launcher data folder": "Palaidēja datu mapes izveide",
     "Creating the new data folder": "Jaunās datu mapes izveide",
-    "Creating the server pack": "Servera modu pakas izveide",
+    "Creating the server pack": "Servera pakas izveide",
     "Deleting a screenshot": "Ekrānuzņēmuma dzēšana",
     "Deleting the file": "Faila dzēšana",
     "Deleting the installation": "Instalācijas dzēšana",
@@ -10436,7 +10480,7 @@
     "The server file does not match Mojang's checksum.": "Servera fails neatbilst Mojang kontrolsummai.",
     "Couldn’t read the server list.": "Neizdevās nolasīt serveru sarakstu.",
     "Couldn’t save the server list.": "Neizdevās saglabāt serveru sarakstu.",
-    "Couldn’t save the server pack.": "Neizdevās ierakstīt servera modu paku.",
+    "Couldn’t save the server pack.": "Neizdevās saglabāt servera paku.",
     "The server pack would be too large.": "Servera modu paka būtu pārāk liela.",
     "The server pack would have too many files.": "Servera modu pakā būtu pārāk daudz failu.",
     "The server started but isn’t responding.": "Serveris palaidās, bet neatbild.",

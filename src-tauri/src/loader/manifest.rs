@@ -967,6 +967,48 @@ pub struct Resolver<'a> {
 }
 
 impl Resolver<'_> {
+    /// Resolves symbolic loader version aliases (`recommended`, `latest`, or
+    /// `<game>-recommended` / `<game>-latest`) that older CurseForge modpacks
+    /// put in `manifest.json` into a concrete build id from loader metadata.
+    async fn resolve_version(
+        &self,
+        kind: LoaderKind,
+        game: &str,
+        version: &str,
+    ) -> LauncherResult<String> {
+        let bare = version
+            .strip_prefix(game)
+            .and_then(|rest| rest.strip_prefix('-'))
+            .unwrap_or(version);
+        let latest = if bare.eq_ignore_ascii_case("recommended") {
+            false
+        } else if bare.eq_ignore_ascii_case("latest") {
+            true
+        } else {
+            return Ok(version.to_owned());
+        };
+        let versions = if kind == LoaderKind::OptiFine {
+            let releases = self
+                .optifine
+                .ok_or_else(|| LauncherError::internal("OptiFine builds aren’t available here."))?;
+            super::optifine::loader_versions(releases, game).await?
+        } else {
+            super::meta::loader_versions(self.loaders, kind, game).await?
+        };
+        let picked = if latest {
+            versions.first()
+        } else {
+            versions
+                .iter()
+                .find(|v| v.recommended)
+                .or_else(|| versions.iter().find(|v| v.stable))
+                .or_else(|| versions.first())
+        };
+        picked
+            .map(|v| v.id.clone())
+            .ok_or_else(|| not_for_game(kind))
+    }
+
     /// Resolves and stores the manifest of a loader version for a game version.
     pub async fn resolve(
         &self,
@@ -977,32 +1019,32 @@ impl Resolver<'_> {
         if !valid_version(game) {
             return Err(LauncherError::invalid_input("Choose a Minecraft version."));
         }
+        let version = self
+            .resolve_version(choice.kind, game, &choice.version)
+            .await?;
         let manifest = match choice.kind {
             LoaderKind::Fabric
             | LoaderKind::Quilt
             | LoaderKind::LegacyFabric
             | LoaderKind::Ornithe
             | LoaderKind::OrnitheQuilt
-            | LoaderKind::Babric => {
-                self.meta_profile(choice.kind, game, &choice.version)
-                    .await?
-            }
+            | LoaderKind::Babric => self.meta_profile(choice.kind, game, &version).await?,
             LoaderKind::Forge if super::legacy_forge::jar_mod_game(game) => {
-                self.jar_mod_forge(game, &choice.version).await?
+                self.jar_mod_forge(game, &version).await?
             }
             LoaderKind::Forge | LoaderKind::NeoForge | LoaderKind::Cleanroom => {
-                self.installer(choice.kind, game, &choice.version).await?
+                self.installer(choice.kind, game, &version).await?
             }
             LoaderKind::OptiFine => {
                 let releases = self.optifine.ok_or_else(|| {
                     LauncherError::internal("OptiFine builds aren’t available here.")
                 })?;
-                super::optifine::resolve(releases, self.root, game, &choice.version).await?
+                super::optifine::resolve(releases, self.root, game, &version).await?
             }
-            LoaderKind::LiteLoader => super::liteloader::resolve(game, &choice.version)?,
-            LoaderKind::ModLoader => super::modloader::resolve(game, &choice.version)?,
-            LoaderKind::Lwjgl3ify => self.lwjgl3ify(game, &choice.version).await?,
-            LoaderKind::LabyMod => self.labymod(game, &choice.version).await?,
+            LoaderKind::LiteLoader => super::liteloader::resolve(game, &version)?,
+            LoaderKind::ModLoader => super::modloader::resolve(game, &version)?,
+            LoaderKind::Lwjgl3ify => self.lwjgl3ify(game, &version).await?,
+            LoaderKind::LabyMod => self.labymod(game, &version).await?,
         };
         let sha1 = store(self.root, &manifest)?;
         Ok((manifest, sha1))
@@ -1022,13 +1064,16 @@ impl Resolver<'_> {
         if !valid_version(game) {
             return Err(LauncherError::invalid_input("Choose a Minecraft version."));
         }
+        let version = self
+            .resolve_version(choice.kind, game, &choice.version)
+            .await?;
         let manifest = match choice.kind {
             LoaderKind::Fabric
             | LoaderKind::Quilt
             | LoaderKind::LegacyFabric
             | LoaderKind::Ornithe
             | LoaderKind::OrnitheQuilt => {
-                self.meta_profile_of(choice.kind, game, &choice.version, "server")
+                self.meta_profile_of(choice.kind, game, &version, "server")
                     .await?
             }
             LoaderKind::Forge if super::legacy_forge::jar_mod_game(game) => {
@@ -1037,7 +1082,7 @@ impl Resolver<'_> {
                 ));
             }
             LoaderKind::Forge | LoaderKind::NeoForge => {
-                self.installer_of(choice.kind, game, &choice.version, InstallSide::Server)
+                self.installer_of(choice.kind, game, &version, InstallSide::Server)
                     .await?
             }
             LoaderKind::OptiFine => {
@@ -3571,5 +3616,88 @@ mod tests {
             manifest.installer.as_ref().unwrap().path,
             "net/minecraftforge/forge/1.7.10-10.13.4.1614-1.7.10/forge-1.7.10-10.13.4.1614-1.7.10-installer.jar"
         );
+    }
+
+    #[tokio::test]
+    async fn forge_recommended_and_latest_aliases_resolve_to_concrete_builds() {
+        use std::collections::HashMap;
+
+        struct MapFetch(HashMap<String, Vec<u8>>);
+        impl Fetch for MapFetch {
+            fn fetch<'a>(
+                &'a self,
+                url: &'a str,
+                _etag: Option<&'a str>,
+                _last_modified: Option<&'a str>,
+                _max_bytes: usize,
+            ) -> crate::catalog::source::FetchFuture<'a> {
+                Box::pin(async move {
+                    match self.0.get(url) {
+                        Some(body) => Ok(crate::catalog::source::Fetched {
+                            not_modified: false,
+                            etag: None,
+                            last_modified: None,
+                            body: body.clone(),
+                        }),
+                        None => Err(LauncherError::new(
+                            ErrorCode::UnsupportedVersionMetadata,
+                            "Missing mock metadata file.",
+                        )),
+                    }
+                })
+            }
+        }
+
+        let temp = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(temp.path().to_path_buf()).unwrap();
+        let rec_zip = b"forge-1.4.7-rec".to_vec();
+        let rec_sha1 = sha1_hex(&rec_zip);
+        let lat_zip = b"forge-1.4.7-latest".to_vec();
+        let lat_sha1 = sha1_hex(&lat_zip);
+
+        let mut files = HashMap::new();
+        files.insert(
+            "https://files.minecraftforge.net/net/minecraftforge/forge/maven-metadata.json"
+                .to_owned(),
+            br#"{"1.4.7":["1.4.7-6.6.2.534","1.4.7-6.6.2.535"]}"#.to_vec(),
+        );
+        files.insert(
+            "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json"
+                .to_owned(),
+            br#"{"promos":{"1.4.7-recommended":"6.6.2.534","1.4.7-latest":"6.6.2.535"}}"#.to_vec(),
+        );
+        let rec_url = "https://maven.minecraftforge.net/net/minecraftforge/forge/1.4.7-6.6.2.534/forge-1.4.7-6.6.2.534-universal.zip";
+        files.insert(format!("{rec_url}.sha1"), rec_sha1.into_bytes());
+        files.insert(rec_url.to_owned(), rec_zip);
+        let lat_url = "https://maven.minecraftforge.net/net/minecraftforge/forge/1.4.7-6.6.2.535/forge-1.4.7-6.6.2.535-universal.zip";
+        files.insert(format!("{lat_url}.sha1"), lat_sha1.into_bytes());
+        files.insert(lat_url.to_owned(), lat_zip);
+
+        let fetch = MapFetch(files);
+        let resolver = Resolver {
+            loaders: &fetch,
+            mojang: &fetch,
+            optifine: None,
+            root: &root,
+        };
+
+        let rec = LoaderChoice {
+            kind: LoaderKind::Forge,
+            version: "1.4.7-recommended".into(),
+        };
+        let (manifest, _) = resolver.resolve(&rec, "1.4.7").await.unwrap();
+        assert_eq!(manifest.version, "1.4.7-6.6.2.534");
+        assert_eq!(manifest.jar_mods.len(), 1);
+        assert_eq!(
+            manifest.jar_mods[0].path,
+            "net/minecraftforge/forge/1.4.7-6.6.2.534/forge-1.4.7-6.6.2.534-universal.zip"
+        );
+
+        let lat = LoaderChoice {
+            kind: LoaderKind::Forge,
+            version: "latest".into(),
+        };
+        let (manifest, _) = resolver.resolve(&lat, "1.4.7").await.unwrap();
+        assert_eq!(manifest.version, "1.4.7-6.6.2.535");
     }
 }

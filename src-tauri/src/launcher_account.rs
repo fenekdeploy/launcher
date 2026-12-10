@@ -1091,7 +1091,7 @@ impl LauncherAccount {
         self.cancel_handoff();
         let state = app.state::<AppState>();
         let listener = match crate::auth::loopback::LoopbackServer::bind().await {
-            Ok(listener) => listener,
+            Ok(listener) => listener.with_language(lang),
             Err(_) => {
                 state.set_launcher_account_status(|s| {
                     s.signing_in = false;
@@ -1225,6 +1225,7 @@ impl LauncherAccount {
                             Some(mode),
                         )
                     {
+                        crate::tray::ensure_stay_now(&handle).await;
                         let origin = server.clone();
                         done_url_str = tauri::async_runtime::spawn_blocking(move || {
                             crate::auth::phone::handoff_browser(browser_url.as_str(), &origin)

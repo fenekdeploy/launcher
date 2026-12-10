@@ -322,7 +322,8 @@
         "versions": "您目前使用的是 {mine}，需要 {needed} 或更新版本才能使用「賺取獎勵」。",
         "update": "更新",
         "later": "稍後"
-      }
+      },
+      "helpTip": "收益以觀看次數乘上你的費率計算，會暫時保留一小段時間後再付款。每天最多可提交 10 部影片，同時最多可有 50 部影片持續計算收益。"
     },
     "palette": {
       "find": "搜尋",
@@ -808,7 +809,7 @@
       "addLauncher": "啟動器帳號",
       "addLauncherHint": "使用好友、聊天、世界與外觀功能。免費，只需電子郵件。",
       "addName": "僅用名稱",
-      "addNameHint": "不需登入，自選玩家名稱即可使用試玩或離線模式。",
+      "addNameHint": "試玩模式可自選玩家名稱；新增已購買 Minecraft 的 Microsoft 帳號後，即可使用離線模式。",
       "whoPlays": "選擇玩家",
       "colPlayer": "玩家",
       "colGame": "遊戲",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "每格的顯示時間必須介於 50 至 10000 毫秒。",
           "bad_model": "請選擇經典或纖細手臂。",
           "too_large": "檔案太大：外觀上限為 2 MB，披風為 1 MB，GIF 或 APNG 檔案為 8 MB。",
-          "too_many_frames": "動畫太長：最多可有 256 格，影格較大時上限會降低（512×512 時為 64 格）。",
+          "too_many_frames": "動畫太長：最多只能有 32 格。",
           "rate_limited": "上傳次數過多：每小時最多可上傳 10 次。請稍後再試。",
           "uploads_blocked": "此帳號的圖片違反規則，已禁止上傳。你仍可穿戴衣櫥裡的項目。",
           "invalid": "請重新選擇檔案。",
@@ -1624,7 +1625,8 @@
             "3": "深邃"
           },
           "capeOutlineOn": "開啟",
-          "capeOutlineOff": "關閉"
+          "capeOutlineOff": "關閉",
+          "sizeTip": "64 × 64 是 Minecraft 的經典外觀格式。使用 Fenek 外觀模組的玩家，都能在遊戲中看到 128 和 256 像素的 HD 外觀及動畫。"
         },
         "editor": {
           "title": "外觀編輯器",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "玩家模組包",
-        "external": "其他網站"
+        "external": "其他網站",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "要開啟這個連結嗎？",
@@ -4739,7 +4742,7 @@
           "title": "相依項目",
           "forVersion": "適用於版本 {number}",
           "required": "必要",
-          "requiredComes": "必要，會一併加入",
+          "requiredComes": "必要 · 自動安裝",
           "optional": "選用",
           "incompatible": "無法一起使用",
           "inInstallation": "已在實例中",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "不適用於此系統",
         "osIncompatibleFact": "已標示為與你的作業系統不相容。",
         "osIncompatibleHere": "這個模組已標示為與你的作業系統不相容，可能無法在此啟動。",
-        "madeByPlayer": "由玩家製作"
+        "madeByPlayer": "由玩家製作",
+        "latestFor": "適用於 Minecraft {game} · {loader} 的最新版本",
+        "latestGameFor": "適用於 Minecraft {game} 的最新版本",
+        "latestPackTitle": "最新版本",
+        "updatedOn": "更新於 {date}",
+        "sourceCheckedLabel": "已通過目錄檢查",
+        "sourceCheckedTip": "已通過目錄檢查：檔案儲存於我們的伺服器，並已通過安全檢查。"
       },
       "add": {
         "title": "將 {title} 加入 {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "上移",
         "moveDown": "下移",
         "dragHint": "拖曳以調整順序",
-        "copyLink": "複製連結"
+        "copyLink": "複製連結",
+        "helpTip": "將模組分類放進資料夾，一鍵安裝所有適用項目、透過 8 字元代碼分享資料夾，或匯入公開的 Modrinth 收藏集。"
       },
       "ownShare": {
         "button": "分享",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "使用 Microsoft 登入",
       "launcherText": "HD 外觀、好友、聊天，不用設定連接埠就能和朋友一起玩世界",
       "msWaitShort": "請在瀏覽器中完成登入。",
-      "nickNote": "只用玩家名稱、不登入帳號時，遊戲會以試玩或離線模式執行。你隨時都能新增帳號。",
+      "nickNote": "只用玩家名稱、未登入 Microsoft 帳戶時，遊戲會以試玩模式執行。新增已購買 Minecraft 的 Microsoft 帳戶後，就能使用離線模式。",
       "perkServers": "所有伺服器",
       "doneTitle": "{name}，你已登入",
-      "msDoneLead": "玩家名稱和外觀來自你的 Minecraft 個人檔案。在 minecraft.net 更改後，啟動器就會自動更新。",
+      "msDoneLead": "玩家名稱和外觀來自你的 Minecraft 個人檔案。你可以直接在啟動器中更改：到「外觀」更換外觀，到「帳號」更改玩家名稱。",
       "msKind": "Microsoft 帳戶",
       "owned": "已購買 Java Edition",
       "fullGame": "完整遊戲",
@@ -9210,7 +9220,9 @@
       "playersAll": "允許",
       "playersFriends": "僅限朋友",
       "playersPin": "需輸入 PIN 碼",
-      "playersHelp": "玩家可以分享自己製作的模組和資源包，其中不少是透過 AI 協助製作的。選擇「僅限朋友」會在目錄中隱藏這些內容，但朋友仍可傳送自己製作的檔案。選擇「需輸入 PIN 碼」也會隱藏這些內容，而且朋友傳來的檔案必須輸入 PIN 碼才能安裝。"
+      "playersHelp": "玩家可以分享自己製作的模組和資源包，其中不少是透過 AI 協助製作的。選擇「僅限朋友」會在目錄中隱藏這些內容，但朋友仍可傳送自己製作的檔案。選擇「需輸入 PIN 碼」也會隱藏這些內容，而且朋友傳來的檔案必須輸入 PIN 碼才能安裝。",
+      "helpTip": "使用 PIN 碼保護每日遊戲時間限制、就寢時間與玩家的模組規則。請記下設定 PIN 碼時顯示的復原碼。",
+      "limitTip": "平日與週末的時間限制會合計所有已同步裝置上的遊戲時間。使用「增加時間」可延長今天的遊戲時間。"
     },
     "fromComputer": {
       "waitLine": "回家連上 Wi-Fi 後，就會下載世界「{world}」（{size}）",
@@ -9333,7 +9345,9 @@
         "up": "正在上傳世界至 {cloud}",
         "down": "正在從 {cloud} 下載世界",
         "move": "正在將世界搬移至 {cloud}"
-      }
+      },
+      "worldsTip": "單人遊戲世界會透過你自己的 Google Drive 或 OneDrive 中的應用程式專用資料夾同步，且必須先開啟實例同步。",
+      "devicesTip": "一個 Fenek 帳號最多可同步 20 台裝置。隨時都能按「忘記」，中斷舊裝置的連結。"
     },
     "helpTip": "說明",
     "helpTipFor": "說明：{name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "世界「{name}」已連續 30 分鐘無人遊玩，已儲存並關閉。",
         "whyAwake": "好友正在這台電腦開放的世界中遊玩",
         "updateReady": "重新啟動並更新至 {version}",
-        "updateAvailable": "有可用更新：{version}"
+        "updateAvailable": "有可用更新：{version}",
+        "keepSignIn": "正在登入"
       },
       "friends": {
         "calling": "正在打電話給您",
@@ -9617,6 +9632,21 @@
         "settings": "在設定中開啟",
         "close": "關閉",
         "tip": "更新是免費的。Android 7～9 由 Chrome 負責顯示畫面，請更新 Chrome。沒有 Google Play？可以更新手機系統，或到手機製造商的應用程式商店安裝 WebView。"
+      },
+      "authCallback": {
+        "subtitle": "啟動器登入",
+        "okTitle": "已登入",
+        "okBodyDesktop": "啟動器會自動回到前景。您可以關閉此分頁。",
+        "okBodyAndroid": "您可以返回啟動器。如果沒有自動開啟，請點選下方按鈕。",
+        "cancelTitle": "未完成登入",
+        "cancelBodyDesktop": "登入已取消或遭拒。請返回啟動器，您可以關閉此分頁。",
+        "cancelBodyAndroid": "登入已取消或遭拒。請返回啟動器再試一次。",
+        "invalidTitle": "連結已失效",
+        "invalidBodyDesktop": "此請求已過期或已使用過。請關閉此分頁，並在啟動器中重新登入。",
+        "invalidBodyAndroid": "此請求已過期或已使用過。請從啟動器重新登入。",
+        "returnButton": "返回 Fenek",
+        "openButton": "開啟 Fenek",
+        "closeTab": "您可以關閉此分頁。"
       }
     },
     "accountSafety": {
@@ -9806,7 +9836,7 @@
         },
         "loaders": {
           "name": "載入器全制霸",
-          "how": "使用 {count, plural, other {# 種不同的模組載入器}}遊玩"
+          "how": "使用 {count, plural, =1 {# 個模組載入器} other {# 種不同的模組載入器}}遊玩"
         },
         "report": {
           "name": "小幫手",
@@ -9858,8 +9888,22 @@
         "wearFailed": "無法穿戴。請過一分鐘再試。",
         "trophy": "獎盃",
         "trophiesGot": "{count, plural, other {+# 個獎盃}}",
-        "wholeTab": "完成整個分頁"
-      }
+        "wholeTab": "完成整個分頁",
+        "modAll": "{mod} · 所有進度",
+        "modOne": "{mod} · 模組進度",
+        "modWholeHow": "完成 {mod} 的所有進度。",
+        "modOneHow": "在 {mod} 中完成這項進度。",
+        "wholeTabHow": "完成「{tab}」分頁中的所有進度。",
+        "viewMode": "預覽模式",
+        "viewClose": "特寫",
+        "viewFull": "完整外觀",
+        "viewItem": "僅顯示物品",
+        "zoomIn": "放大",
+        "zoomOut": "縮小",
+        "expand": "放大預覽",
+        "controlsHint": "左鍵拖曳旋轉 · 右鍵拖曳移動 · 滾輪縮放 · 按兩下重設"
+      },
+      "helpTip": "三個分頁分別記錄啟動器、Minecraft 和模組成就。點選任一獎勵或獎盃，就能以 3D 預覽試戴效果。你最多可以戴上 3 座獎盃，並在玩家名稱旁展示 3 枚徽章。"
     }
   },
   "errors": {
@@ -10438,7 +10482,7 @@
     "The server file does not match Mojang's checksum.": "伺服器檔案與 Mojang 的總和檢查碼不符。",
     "Couldn’t read the server list.": "無法讀取伺服器清單。",
     "Couldn’t save the server list.": "無法儲存伺服器清單。",
-    "Couldn’t save the server pack.": "無法寫入伺服器模組包。",
+    "Couldn’t save the server pack.": "無法儲存伺服器模組包。",
     "The server pack would be too large.": "產生的伺服器模組包會超過大小限制。",
     "The server pack would have too many files.": "產生的伺服器模組包會包含過多檔案。",
     "The server started but isn’t responding.": "伺服器已啟動，但沒有回應。",

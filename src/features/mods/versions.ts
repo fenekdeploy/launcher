@@ -232,3 +232,16 @@ export function dependenciesOf(version: ModsVersion): Dependency[] {
   }
   return rows;
 }
+
+/** File extensions that CurseForge or pack authors sometimes leave inside version numbers. */
+const FILE_EXTENSION =
+  /\.(?:tar\.(?:gz|xz|bz2)|zip|jar|mrpack|litemod|mcpack|mcworld|mcaddon|rar|7z)$/i;
+
+/**
+ * A version number for buttons and headings: drops trailing archive/file extensions
+ * such as `.zip` or `.jar`, keeping the original string if stripping would leave it empty.
+ */
+export function displayVersionNumber(number: string): string {
+  const cleaned = number.trim().replace(FILE_EXTENSION, '').trim();
+  return cleaned !== '' ? cleaned : number;
+}

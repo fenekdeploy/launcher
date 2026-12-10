@@ -105,6 +105,72 @@ export function toggleDecor(
   return [...tried.filter((id) => slotOf(id) !== item.slot), item.id];
 }
 
+/** Whether two cosmetic ID lists hold the same items regardless of order. */
+export function sameDecorSet(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((id) => b.includes(id));
+}
+
+/** The cosmetics to send to the server when wearing `tried`: keeps every unlocked item
+ * and restores any worn item whose slot was only displaced by a locked trial. */
+export function wearableDecorOf(
+  tried: readonly string[],
+  worn: readonly string[],
+  items: readonly DecorItem[],
+  open: readonly string[],
+): string[] {
+  const byId = new Map(items.map((i) => [i.id, i]));
+  const kept: string[] = [];
+  const usedSlots = new Set<DecorSlot>();
+  const lockedSlots = new Set<DecorSlot>();
+  for (const id of tried) {
+    const item = byId.get(id);
+    if (item !== undefined && !decorOpen(item, open)) {
+      lockedSlots.add(item.slot);
+      continue;
+    }
+    kept.push(id);
+    if (item !== undefined) usedSlots.add(item.slot);
+  }
+  for (const id of worn) {
+    if (kept.includes(id)) continue;
+    const item = byId.get(id);
+    if (item !== undefined && lockedSlots.has(item.slot) && !usedSlots.has(item.slot)) {
+      kept.push(id);
+      usedSlots.add(item.slot);
+    }
+  }
+  return kept;
+}
+
+/** Removes one item from `tried`, restoring any worn item in its slot when free; returns
+ * null when the remaining list matches `worn`. */
+export function removeTriedDecor(
+  tried: readonly string[],
+  removeId: string,
+  worn: readonly string[],
+  items: readonly DecorItem[],
+): string[] | null {
+  const byId = new Map(items.map((i) => [i.id, i]));
+  const next = tried.filter((id) => id !== removeId);
+  const removedSlot = byId.get(removeId)?.slot;
+  const usedSlots = new Set<DecorSlot>();
+  for (const id of next) {
+    const item = byId.get(id);
+    if (item !== undefined) usedSlots.add(item.slot);
+  }
+  if (removedSlot !== undefined && !usedSlots.has(removedSlot)) {
+    for (const id of worn) {
+      if (next.includes(id)) continue;
+      const item = byId.get(id);
+      if (item?.slot === removedSlot) {
+        next.push(id);
+        break;
+      }
+    }
+  }
+  return sameDecorSet(next, worn) ? null : next;
+}
+
 interface Made {
   key: string;
   decor: StageDecor | null;

@@ -409,9 +409,14 @@ pub fn texture_names(item: &str) -> Vec<String> {
         out.push(format!("assets/{namespace}/textures/{folder}/{path}.png"));
     }
     // Items drawn in several states, and blocks with a face of their own.
-    out.push(format!(
-        "assets/{namespace}/textures/item/{path}_standby.png"
-    ));
+    for suffix in ["_standby", "_00", "_16"] {
+        out.push(format!(
+            "assets/{namespace}/textures/item/{path}{suffix}.png"
+        ));
+        out.push(format!(
+            "assets/{namespace}/textures/items/{path}{suffix}.png"
+        ));
+    }
     for side in ["_side", "_front", "_top"] {
         out.push(format!(
             "assets/{namespace}/textures/block/{path}{side}.png"

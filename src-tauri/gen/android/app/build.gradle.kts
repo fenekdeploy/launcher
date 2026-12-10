@@ -14,6 +14,36 @@ val tauriProperties = Properties().apply {
     }
 }
 
+// The launcher's version, from the file its package is built from (src-tauri/Cargo.toml),
+// for builds whose tauri.properties names none: without it every APK said "1.0", code 1.
+val launcherVersion: String = run {
+    var inPackage = false
+    for (raw in file("../../../Cargo.toml").readLines()) {
+        val line = raw.trim()
+        if (line.startsWith("[")) {
+            inPackage = line == "[package]"
+        } else if (inPackage && line.startsWith("version")) {
+            val value = line.substringAfter("=").trim().removeSurrounding("\"")
+            require(Regex("""\d{1,2}\.\d{1,3}\.\d{1,3}(-[0-9A-Za-z.]{1,20})?""").matches(value)) {
+                "src-tauri/Cargo.toml has a version of another shape: $value"
+            }
+            return@run value
+        }
+    }
+    error("src-tauri/Cargo.toml has no package version")
+}
+
+// A version code that grows with every version, a test version below its release:
+// 1.1.0-beta is 100100000, 1.1.0 is 100100099.
+fun versionCodeOf(version: String): Int {
+    val (major, minor, patch) = version.substringBefore("-").split(".").map { it.toInt() }
+    val release = if (version.contains("-")) 0L else 99L
+    val code = ((major * 1000L + minor) * 1000L + patch) * 100L + release
+    // Android's limit for a version code (a major of 21 at most).
+    require(code in 1..2_100_000_000) { "version $version gives a code past Android's limit" }
+    return code.toInt()
+}
+
 android {
     compileSdk = 37
     namespace = "to.fenek.launcher"
@@ -25,8 +55,9 @@ android {
         // Android 8.0: the oldest system the game engine is planned for.
         minSdk = 26
         targetSdk = 37
-        versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
-        versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
+        versionCode = tauriProperties.getProperty("tauri.android.versionCode")?.toInt()
+            ?: versionCodeOf(launcherVersion)
+        versionName = tauriProperties.getProperty("tauri.android.versionName") ?: launcherVersion
     }
     buildTypes {
         getByName("debug") {

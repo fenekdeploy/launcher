@@ -1043,7 +1043,7 @@ impl AccountSync {
             .ok_or(ConnectProblem::Later)?;
         let owner = signed_in(app).ok_or(ConnectProblem::Later)?;
         self.check_account(app).await;
-        let cancelled = self.sign_in_browser(&sign_in, open).await?;
+        let cancelled = self.sign_in_browser(app, &sign_in, open).await?;
         // Cancelled while the sign-in finished, or another account signed in
         // meanwhile: the new sign-in is not kept.
         let dir = dir_of(&root);
@@ -1080,11 +1080,17 @@ impl AccountSync {
         Ok(self.view())
     }
 
+    /// True while waiting for an in-browser cloud OAuth callback on localhost.
+    pub fn is_connecting(&self) -> bool {
+        lock(&self.connecting).is_some()
+    }
+
     /// Signs in to a cloud in the browser as the one attempt "Open the
     /// browser again" and "Cancel" reach: true when it ended cancelled or
     /// replaced by a newer attempt, though signed in.
-    async fn sign_in_browser(
+    async fn sign_in_browser<R: Runtime>(
         &self,
+        app: &AppHandle<R>,
         sign_in: &CloudSignIn,
         open: &(dyn Fn(&str) -> crate::error::LauncherResult<()> + Send + Sync),
     ) -> Result<bool, ConnectProblem> {
@@ -1099,13 +1105,17 @@ impl AccountSync {
         if let Some(old) = lock(&self.connecting).replace(attempt) {
             let _ = old.cancel.send(true);
         }
+        crate::tray::ensure_stay_now(app).await;
+        let language = app.state::<AppState>().settings().language;
         let opened = |url: &str| {
             if let Some(c) = lock(&self.connecting).as_mut().filter(|c| c.id == id) {
                 c.url = Some(url.to_owned());
             }
             open(url)
         };
-        let result = sign_in.connect(&opened, wait).await;
+        let result = sign_in
+            .connect_with_language(&opened, wait, language.as_str())
+            .await;
         // Cancel, or a newer attempt, takes this one away first.
         let cancelled = {
             let mut connecting = lock(&self.connecting);
@@ -1115,6 +1125,15 @@ impl AccountSync {
             }
             !mine
         };
+        crate::tray::nudge_stay();
+        #[cfg(not(target_os = "android"))]
+        if !cancelled
+            && !matches!(&result, Err(e) if e.code == ErrorCode::AuthTimeout)
+            && let Some(main) = app.get_webview_window("main")
+        {
+            let _ = main.unminimize();
+            let _ = main.set_focus();
+        }
         match result {
             Ok(()) => Ok(cancelled),
             Err(error) => Err(match error.code {
@@ -1150,7 +1169,7 @@ impl AccountSync {
         // No round while two clouds are signed in here.
         let _one = self.busy.lock().await;
         self.note_move(app, Some(MoveStep::SignIn));
-        let result = match self.sign_in_browser(&from, open).await {
+        let result = match self.sign_in_browser(app, &from, open).await {
             Ok(true) => Err(ConnectProblem::Cancelled),
             Ok(false) if signed_in(app).as_deref() != Some(owner.as_str()) => {
                 self.say(

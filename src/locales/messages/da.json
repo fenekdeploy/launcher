@@ -322,7 +322,8 @@
         "versions": "Du har {mine}. Tjen kræver {needed} eller nyere.",
         "update": "Opdater",
         "later": "Senere"
-      }
+      },
+      "helpTip": "Visningerne ganges med din sats, og beløbet tilbageholdes kortvarigt før udbetaling. Du kan indsende op til 10 videoer om dagen og have op til 50 aktive videoer ad gangen."
     },
     "palette": {
       "find": "Find",
@@ -808,7 +809,7 @@
       "addLauncher": "Launcher-konto",
       "addLauncherHint": "Venner, chats, verdener og skins. Det er gratis og kræver kun en e-mailadresse.",
       "addName": "Navn uden konto",
-      "addNameHint": "Et valgfrit spillernavn til demo eller offline, uden login.",
+      "addNameHint": "Et valgfrit spillernavn til demo. Offline bliver tilgængelig, når du tilføjer en Microsoft-konto, der ejer Minecraft.",
       "whoPlays": "Spil som",
       "colPlayer": "Spiller",
       "colGame": "Spil",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "Et billede skal vare mellem 50 og 10000 millisekunder.",
           "bad_model": "Vælg klassiske eller smalle arme.",
           "too_large": "Filen er for stor. Skins må fylde op til 2 MB, kapper op til 1 MB og GIF- eller APNG-filer op til 8 MB.",
-          "too_many_frames": "Animationen er for lang. Den må have op til 256 billeder, eller færre ved store billeder (64 ved 512×512).",
+          "too_many_frames": "Animationen er for lang. Den må have op til 32 billeder.",
           "rate_limited": "For mange uploads. Du kan uploade op til 10 i timen. Prøv igen senere.",
           "uploads_blocked": "Uploads er blokeret, fordi et billede på denne Konto brød reglerne. Du kan stadig tage ting fra garderoben på.",
           "invalid": "Vælg filen igen.",
@@ -1624,7 +1625,8 @@
             "3": "Dyb"
           },
           "capeOutlineOn": "Til",
-          "capeOutlineOff": "Fra"
+          "capeOutlineOff": "Fra",
+          "sizeTip": "64 × 64 er det klassiske format til Minecraft-skins. HD-formater på 128 og 256 px og animationer kan ses i spillet af alle, der bruger Feneks skin-mod."
         },
         "editor": {
           "title": "Skin-editor",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Spillernes modpakker",
-        "external": "Andet websted"
+        "external": "Andet websted",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Åbn dette link?",
@@ -4739,7 +4742,7 @@
           "title": "Afhængigheder",
           "forVersion": "Til version {number}",
           "required": "Påkrævet",
-          "requiredComes": "Påkrævet, tilføjes sammen med den",
+          "requiredComes": "Påkrævet · installeres automatisk",
           "optional": "Valgfri",
           "incompatible": "Virker ikke sammen med den",
           "inInstallation": "I installationen",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Ikke til dette system",
         "osIncompatibleFact": "Markeret som inkompatibel med dit operativsystem.",
         "osIncompatibleHere": "Dette mod er markeret som inkompatibelt med dit operativsystem og kan muligvis ikke starte her.",
-        "madeByPlayer": "Lavet af en spiller"
+        "madeByPlayer": "Lavet af en spiller",
+        "latestFor": "Nyeste til Minecraft {game} · {loader}",
+        "latestGameFor": "Nyeste til Minecraft {game}",
+        "latestPackTitle": "Nyeste version",
+        "updatedOn": "Opdateret {date}",
+        "sourceCheckedLabel": "Tjekket af kataloget",
+        "sourceCheckedTip": "Tjekket af kataloget: Filen er gemt på vores servere og har bestået et sikkerhedstjek."
       },
       "add": {
         "title": "Føj {title} til {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Flyt op",
         "moveDown": "Flyt ned",
         "dragHint": "Træk for at ændre rækkefølgen",
-        "copyLink": "Kopiér link"
+        "copyLink": "Kopiér link",
+        "helpTip": "Saml mods i mapper, installér alle kompatible med ét klik, del mapper med en kode på 8 tegn, eller importér en offentlig Modrinth-samling."
       },
       "ownShare": {
         "button": "Del",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "Log ind med Microsoft",
       "launcherText": "HD-skin, venner, chat og verdener med venner uden portåbning",
       "msWaitShort": "Gør login færdigt i din browser.",
-      "nickNote": "Med kun et spillernavn og ingen konto kører spillet i demo- eller offlinetilstand. Du kan tilføje en konto når som helst.",
+      "nickNote": "Med kun et spillernavn og ingen Microsoft-konto kører spillet i demotilstand. Offlinetilstand låses op, når du tilføjer en Microsoft-konto, der har købt Minecraft.",
       "perkServers": "Alle servere",
       "doneTitle": "Du er logget ind, {name}",
-      "msDoneLead": "Dit spillernavn og skin hentes fra din Minecraft-profil. Du ændrer dem på minecraft.net, og launcheren henter automatisk ændringerne.",
+      "msDoneLead": "Dit spillernavn og skin hentes fra din Minecraft-profil. Du kan ændre begge dele direkte i launcheren: dit skin under Skins og dit spillernavn under Konti.",
       "msKind": "Microsoft-konto",
       "owned": "Java Edition købt",
       "fullGame": "Hele spillet",
@@ -9210,7 +9220,9 @@
       "playersAll": "Tillad",
       "playersFriends": "Fra venner",
       "playersPin": "Med pinkode",
-      "playersHelp": "Spillere kan dele mods og ressourcepakker, de selv har lavet, ofte med hjælp fra AI. Med “Fra venner” skjules de i kataloget, men venner kan stadig sende deres egne. Med “Med pinkode” skjules de også, og en fil fra en ven kan først installeres, når pinkoden er indtastet."
+      "playersHelp": "Spillere kan dele mods og ressourcepakker, de selv har lavet, ofte med hjælp fra AI. Med “Fra venner” skjules de i kataloget, men venner kan stadig sende deres egne. Med “Med pinkode” skjules de også, og en fil fra en ven kan først installeres, når pinkoden er indtastet.",
+      "helpTip": "Beskyt daglig spilletid, sengetid og spillernes modregler med en pinkode. Skriv gendannelseskoden ned, når den vises ved oprettelse af pinkoden.",
+      "limitTip": "Grænserne for hverdage og weekender gælder den samlede spilletid på alle synkroniserede enheder. Brug »Giv mere tid« til at give ekstra minutter i dag."
     },
     "fromComputer": {
       "waitLine": "Verdenen ”{world}” hentes, når du er hjemme på Wi-Fi ({size})",
@@ -9304,7 +9316,7 @@
       "connectTo": "Tilslut {cloud}",
       "waitTitle": "Log ind på {cloud}",
       "waitSignIn": "Log ind på din {account}-konto i browseren",
-      "waitAllow": "Giv launcheren adgang til sin egen mappe",
+      "waitAllow": "Giv launcheren adgang til dens egen mappe",
       "waitClose": "Vinduet lukker automatisk, når du er færdig.",
       "reopen": "Åbn igen",
       "cloudList": "Verdener i skyen",
@@ -9333,7 +9345,9 @@
         "up": "Sender verdener til {cloud}",
         "down": "Downloader verdener fra {cloud}",
         "move": "Flytter verdener til {cloud}"
-      }
+      },
+      "worldsTip": "Singleplayer-verdener synkroniseres via en særskilt appmappe i dit Google Drev eller OneDrive. Det kræver, at synkronisering af installationer er slået til.",
+      "devicesTip": "Du kan synkronisere op til 20 enheder på én Fenek-konto. Du kan altid afbryde forbindelsen til en gammel enhed med knappen »Glem«."
     },
     "helpTip": "Forklaring",
     "helpTipFor": "Forklaring: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Verdenen »{name}« blev lukket, fordi ingen havde været i den i 30 minutter. Den er gemt.",
         "whyAwake": "Venner spiller i en verden, der er åben på denne computer",
         "updateReady": "Genstart og opdater til {version}",
-        "updateAvailable": "Opdatering {version} er klar"
+        "updateAvailable": "Opdatering {version} er klar",
+        "keepSignIn": "Logger ind"
       },
       "friends": {
         "calling": "ringer til dig",
@@ -9617,6 +9632,21 @@
         "settings": "Åbn i Indstillinger",
         "close": "Luk",
         "tip": "Det er gratis. På Android 7–9 klarer Chrome opgaven, så opdater Chrome. Har du ikke Google Play? Opdater telefonens system, eller hent WebView i telefonproducentens appbutik."
+      },
+      "authCallback": {
+        "subtitle": "Log ind i launcheren",
+        "okTitle": "Logget ind",
+        "okBodyDesktop": "Launcheren kommer automatisk i forgrunden igen. Du kan lukke denne fane.",
+        "okBodyAndroid": "Du kan vende tilbage til launcheren. Hvis den ikke åbnede automatisk, skal du trykke på knappen nedenfor.",
+        "cancelTitle": "Login blev ikke fuldført",
+        "cancelBodyDesktop": "Login blev annulleret eller afvist. Vend tilbage til launcheren – du kan lukke denne fane.",
+        "cancelBodyAndroid": "Login blev annulleret eller afvist. Vend tilbage til launcheren for at prøve igen.",
+        "invalidTitle": "Linket er ikke længere gyldigt",
+        "invalidBodyDesktop": "Denne anmodning er udløbet eller allerede brugt. Luk fanen, og start login igen i launcheren.",
+        "invalidBodyAndroid": "Denne anmodning er udløbet eller allerede brugt. Start login igen fra launcheren.",
+        "returnButton": "Tilbage til Fenek",
+        "openButton": "Åbn Fenek",
+        "closeTab": "Du kan lukke denne fane."
       }
     },
     "accountSafety": {
@@ -9858,8 +9888,22 @@
         "wearFailed": "Kunne ikke tage den på. Prøv igen om et minut.",
         "trophy": "Trofæ",
         "trophiesGot": "{count, plural, one {+# trofæ} other {+# trofæer}}",
-        "wholeTab": "Hele fanen"
-      }
+        "wholeTab": "Hele fanen",
+        "modAll": "{mod} · Alle fremskridt",
+        "modOne": "{mod} · Modfremskridt",
+        "modWholeHow": "Opnå alle fremskridt i {mod}.",
+        "modOneHow": "Opnå dette fremskridt i {mod}.",
+        "wholeTabHow": "Opnå alle fremskridt under fanen »{tab}«.",
+        "viewMode": "Visning",
+        "viewClose": "Nærbillede",
+        "viewFull": "Hele skinnet",
+        "viewItem": "Kun genstand",
+        "zoomIn": "Zoom ind",
+        "zoomOut": "Zoom ud",
+        "expand": "Større visning",
+        "controlsHint": "Træk for at dreje · højretræk for at flytte · rul for at zoome · dobbeltklik for at nulstille"
+      },
+      "helpTip": "De tre faner viser fremskridt i Launcher, Minecraft og Mods. Klik på en belønning eller et trofæ for at prøve det i 3D. Du kan bære op til 3 trofæer og vise op til 3 mærker ved dit spillernavn."
     }
   },
   "errors": {

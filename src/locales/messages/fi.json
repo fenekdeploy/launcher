@@ -322,7 +322,8 @@
         "versions": "Käytössä on {mine}. Ansaitse vaatii version {needed} tai uudemman.",
         "update": "Päivitä",
         "later": "Myöhemmin"
-      }
+      },
+      "helpTip": "Ansiosi lasketaan kertomalla katselukerrat palkkiotasollasi. Ansiot maksetaan lyhyen odotusajan jälkeen. Voit lähettää enintään 10 videota päivässä, ja sinulla voi olla enintään 50 aktiivista videota kerrallaan."
     },
     "palette": {
       "find": "Etsi",
@@ -808,7 +809,7 @@
       "addLauncher": "Käynnistimen tili",
       "addLauncherHint": "Kaverit, keskustelut, maailmat ja skinit. Ilmainen, tarvitset vain sähköpostiosoitteen.",
       "addName": "Nimi ilman tiliä",
-      "addNameHint": "Vapaavalintainen nimimerkki demo- tai offline-tilaan ilman kirjautumista.",
+      "addNameHint": "Vapaavalintainen nimimerkki demotilaan. Offline-tila tulee käyttöön, kun kirjaudut Microsoft-tilille, jolla on ostettu Minecraft.",
       "whoPlays": "Kuka pelaa",
       "colPlayer": "Pelaaja",
       "colGame": "Peli",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "Ruudun keston on oltava 50–10 000 millisekuntia.",
           "bad_model": "Valitse tavalliset tai kapeat kädet.",
           "too_large": "Tiedosto on liian suuri: skinin enimmäiskoko on 2 Mt, viitan 1 Mt ja GIF- tai APNG-tiedoston 8 Mt.",
-          "too_many_frames": "Animaatio on liian pitkä. Siinä voi olla enintään 256 ruutua tai vähemmän, jos ruudut ovat suuria (64 ruutua koossa 512×512).",
+          "too_many_frames": "Animaatio on liian pitkä. Siinä voi olla enintään 32 ruutua.",
           "rate_limited": "Liian monta lähetystä: voit lähettää enintään 10 tiedostoa tunnissa. Yritä myöhemmin uudelleen.",
           "uploads_blocked": "Tiedostojen lähettäminen on estetty, koska tilin kuva rikkoi sääntöjä. Voit silti käyttää vaatekaapissasi olevia asuja.",
           "invalid": "Valitse tiedosto uudelleen.",
@@ -1624,7 +1625,8 @@
             "3": "Syvä"
           },
           "capeOutlineOn": "Päällä",
-          "capeOutlineOff": "Pois"
+          "capeOutlineOff": "Pois",
+          "sizeTip": "64 × 64 on Minecraftin perinteinen skinikoko. HD-skinit (128 ja 256 px) ja animaatiot näkyvät pelissä kaikille, joilla on käytössä Fenekin skinimodi."
         },
         "editor": {
           "title": "Skinieditori",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Pelaajien modipaketit",
-        "external": "Muu sivusto"
+        "external": "Muu sivusto",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Avataanko linkki?",
@@ -4739,7 +4742,7 @@
           "title": "Riippuvuudet",
           "forVersion": "Versiolle {number}",
           "required": "Pakollinen",
-          "requiredComes": "Pakollinen, lisätään samalla",
+          "requiredComes": "Pakollinen · lisätään samalla",
           "optional": "Valinnainen",
           "incompatible": "Ei toimi yhdessä",
           "inInstallation": "Asennuksessa",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Ei tälle järjestelmälle",
         "osIncompatibleFact": "Merkitty yhteensopimattomaksi käyttöjärjestelmänne kanssa.",
         "osIncompatibleHere": "Tämä modi on merkitty yhteensopimattomaksi käyttöjärjestelmänne kanssa, eikä se välttämättä käynnisty.",
-        "madeByPlayer": "Pelaajan tekemä"
+        "madeByPlayer": "Pelaajan tekemä",
+        "latestFor": "Uusin: Minecraft {game} · {loader}",
+        "latestGameFor": "Uusin: Minecraft {game}",
+        "latestPackTitle": "Uusin versio",
+        "updatedOn": "Päivitetty {date}",
+        "sourceCheckedLabel": "Luettelon tarkistama",
+        "sourceCheckedTip": "Luettelon tarkistama: tiedosto on tallennettu palvelimillemme ja läpäissyt turvallisuustarkistuksen."
       },
       "add": {
         "title": "Lisää {title} asennukseen {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Siirrä ylös",
         "moveDown": "Siirrä alas",
         "dragHint": "Muuta järjestystä vetämällä",
-        "copyLink": "Kopioi linkki"
+        "copyLink": "Kopioi linkki",
+        "helpTip": "Järjestä modit kansioihin, asenna kaikki sopivat yhdellä napsautuksella, jaa kansioita 8 merkin koodilla tai tuo julkinen Modrinth-kokoelma."
       },
       "ownShare": {
         "button": "Jaa",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "Kirjaudu Microsoftilla",
       "launcherText": "HD-skini, kaverit, chat ja yhteiset maailmat ilman porttien avaamista",
       "msWaitShort": "Viimeistele kirjautuminen selaimessa.",
-      "nickNote": "Pelkällä nimimerkillä ilman tiliä peli toimii kokeilu- tai offline-tilassa. Voit lisätä tilin milloin tahansa.",
+      "nickNote": "Pelkällä nimimerkillä ilman Microsoft-tiliä peli toimii kokeilutilassa. Offline-tila avautuu, kun lisäät Microsoft-tilin, jolla Minecraft on ostettu.",
       "perkServers": "Kaikki palvelimet",
       "doneTitle": "Olet kirjautunut sisään, {name}",
-      "msDoneLead": "Nimimerkkisi ja skinisi tulevat Minecraft-profiilistasi. Voit vaihtaa ne osoitteessa minecraft.net, ja käynnistin päivittää ne automaattisesti.",
+      "msDoneLead": "Nimimerkkisi ja skinisi tulevat Minecraft-profiilistasi. Voit vaihtaa molemmat suoraan käynnistimessä: skinin Skinit-osiossa ja nimimerkin Tilit-osiossa.",
       "msKind": "Microsoft-tili",
       "owned": "Java Edition ostettu",
       "fullGame": "Koko peli",
@@ -9210,7 +9220,9 @@
       "playersAll": "Salli",
       "playersFriends": "Kavereilta",
       "playersPin": "PIN-koodilla",
-      "playersHelp": "Pelaajat voivat jakaa itse tekemiään modeja ja resurssipaketteja, joiden tekemisessä on usein käytetty tekoälyä. ”Kavereilta” piilottaa ne luettelosta, mutta kaverit voivat edelleen lähettää omiaan. Myös ”PIN-koodilla” piilottaa ne, ja kaverin lähettämän tiedoston asentamiseen tarvitaan PIN-koodi."
+      "playersHelp": "Pelaajat voivat jakaa itse tekemiään modeja ja resurssipaketteja, joiden tekemisessä on usein käytetty tekoälyä. ”Kavereilta” piilottaa ne luettelosta, mutta kaverit voivat edelleen lähettää omiaan. Myös ”PIN-koodilla” piilottaa ne, ja kaverin lähettämän tiedoston asentamiseen tarvitaan PIN-koodi.",
+      "helpTip": "Suojatkaa päivittäiset peliaikarajat, nukkumaanmenoajat ja pelaajien modisäännöt PIN-koodilla. Kirjoittakaa muistiin palautuskoodi, joka näytetään PIN-koodia asetettaessa.",
+      "limitTip": "Arkipäivien ja viikonlopun peliaikarajoihin lasketaan yhteen peliaika kaikilla synkronoiduilla laitteilla. Voitte lisätä peliaikaa tälle päivälle valitsemalla ”Anna lisäaikaa”."
     },
     "fromComputer": {
       "waitLine": "Maailma ”{world}” ladataan, kun olet kotona Wi-Fi-verkossa ({size})",
@@ -9333,7 +9345,9 @@
         "up": "Lähetetään maailmoja pilvipalveluun {cloud}",
         "down": "Ladataan maailmoja pilvipalvelusta {cloud}",
         "move": "Siirretään maailmoja pilvipalveluun {cloud}"
-      }
+      },
+      "worldsTip": "Yksinpelimaailmat synkronoidaan oman Google Drivesi tai OneDrivesi sovelluskansion kautta. Asennusten synkronoinnin on oltava käytössä.",
+      "devicesTip": "Yhdellä Fenek-tilillä voi synkronoida enintään 20 laitetta. Voit katkaista vanhan laitteen yhteyden milloin tahansa painamalla ”Unohda”."
     },
     "helpTip": "Selitys",
     "helpTipFor": "Selitys: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Maailma ”{name}” suljettiin, koska siellä ei ollut ketään 30 minuuttiin. Maailma on tallennettu.",
         "whyAwake": "Kaverit pelaavat tällä tietokoneella jaetussa maailmassa",
         "updateReady": "Käynnistä uudelleen ja päivitä versioon {version}",
-        "updateAvailable": "Päivitys {version} saatavilla"
+        "updateAvailable": "Päivitys {version} saatavilla",
+        "keepSignIn": "Kirjaudutaan sisään"
       },
       "friends": {
         "calling": "soittaa teille",
@@ -9617,6 +9632,21 @@
         "settings": "Avaa asetuksissa",
         "close": "Sulje",
         "tip": "Päivittäminen on ilmaista. Android-versioissa 7–9 tätä tehtävää hoitaa Chrome, joten päivitä Chrome. Eikö puhelimessasi ole Google Playta? Päivitä puhelimen järjestelmä tai asenna WebView puhelimen valmistajan sovelluskaupasta."
+      },
+      "authCallback": {
+        "subtitle": "Kirjautuminen käynnistimeen",
+        "okTitle": "Kirjautuminen onnistui",
+        "okBodyDesktop": "Käynnistin palaa automaattisesti etualalle. Tämän välilehden voi sulkea.",
+        "okBodyAndroid": "Voitte palata käynnistimeen. Jos se ei avautunut automaattisesti, napauttakaa alla olevaa painiketta.",
+        "cancelTitle": "Kirjautuminen jäi kesken",
+        "cancelBodyDesktop": "Kirjautuminen peruttiin tai hylättiin. Palatkaa käynnistimeen. Tämän välilehden voi sulkea.",
+        "cancelBodyAndroid": "Kirjautuminen peruttiin tai hylättiin. Palatkaa käynnistimeen ja yrittäkää uudelleen.",
+        "invalidTitle": "Linkki ei ole enää voimassa",
+        "invalidBodyDesktop": "Pyyntö on vanhentunut tai jo käytetty. Sulkekaa välilehti ja aloittakaa kirjautuminen uudelleen käynnistimessä.",
+        "invalidBodyAndroid": "Pyyntö on vanhentunut tai jo käytetty. Aloittakaa kirjautuminen uudelleen käynnistimessä.",
+        "returnButton": "Palaa Fenekiin",
+        "openButton": "Avaa Fenek",
+        "closeTab": "Tämän välilehden voi sulkea."
       }
     },
     "accountSafety": {
@@ -9858,8 +9888,22 @@
         "wearFailed": "Pukeminen epäonnistui. Yritä uudelleen minuutin kuluttua.",
         "trophy": "Pokaali",
         "trophiesGot": "{count, plural, one {+# pokaali} other {+# pokaalia}}",
-        "wholeTab": "Koko välilehdestä"
-      }
+        "wholeTab": "Koko välilehdestä",
+        "modAll": "{mod} · Kaikki edistysaskeleet",
+        "modOne": "{mod} · Modin edistysaskel",
+        "modWholeHow": "Suorita kaikki {mod}-modin edistysaskeleet.",
+        "modOneHow": "Suorita tämä edistysaskel {mod}-modissa.",
+        "wholeTabHow": "Suorita kaikki edistysaskeleet välilehdellä ”{tab}”.",
+        "viewMode": "Esikatselunäkymä",
+        "viewClose": "Lähikuva",
+        "viewFull": "Koko skini",
+        "viewItem": "Vain esine",
+        "zoomIn": "Lähennä",
+        "zoomOut": "Loitonna",
+        "expand": "Suurenna esikatselua",
+        "controlsHint": "Kierrä vetämällä · siirrä vetämällä oikealla hiirenpainikkeella · zoomaa vierittämällä · palauta kaksoisnapsauttamalla"
+      },
+      "helpTip": "Käynnistin-, Minecraft- ja Modit-välilehdille kootaan saavutukset. Palkintoa tai pokaalia napsauttamalla sitä voi sovittaa 3D-näkymässä. Käytössä voi olla enintään 3 pokaalia ja nimimerkin vieressä enintään 3 merkkiä."
     }
   },
   "errors": {

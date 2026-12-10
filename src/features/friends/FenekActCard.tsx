@@ -4,7 +4,7 @@ import { Button } from '../../components/Button';
 import buttonStyles from '../../components/Button.module.css';
 import { Icon } from '../../components/Icon';
 import type { FenekAct, InstanceSummary } from '../../lib/contracts';
-import { describeIpcError } from '../../lib/ipc';
+import { describeIpcError, ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { gameLabel } from '../instances/loaderLabel';
 import styles from './Friends.module.css';
@@ -83,6 +83,9 @@ export function FenekActCard({
     setStage({ step: 'busy' });
     runAct(act, ctx, hands).then(
       (done) => {
+        if (done !== null) {
+          void ipc.statsFenek('act_done', act.kind).catch(() => undefined);
+        }
         setStage(done === null ? { step: 'ready' } : { step: 'done', done });
       },
       (e: unknown) => {
@@ -96,6 +99,7 @@ export function FenekActCard({
     setStage({ step: 'busy' });
     done.undo().then(
       () => {
+        void ipc.statsFenek('act_undo').catch(() => undefined);
         setStage({ step: 'ready' });
       },
       (e: unknown) => {

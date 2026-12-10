@@ -842,8 +842,9 @@ fn release_of(file: &str) -> Option<&str> {
 /// also serves Quilt). Game versions match exactly; other versions get nothing.
 ///
 /// `sha256` (lowercase hex) and `size` (bytes) come from the release
-/// skins-mod-v1.0.10: its SHA256SUMS and the jars' sizes, except the LabyMod jar,
-/// pinned to a newer release of its own after the parental Game test passed on it.
+/// skins-mod-v1.0.10: its SHA256SUMS and the jars' sizes, except the LabyMod jar, which
+/// each launcher release moves to the jar the stable list carries then (the public
+/// build's skins mod check compares it with the jar built from the release's tag).
 /// A new mod version is a new release and a new table; an entry that is not filled
 /// in is never used.
 pub const JARS: &[Jar] = &[
@@ -1032,9 +1033,9 @@ pub const JARS: &[Jar] = &[
     Jar {
         games: &["1.21.4"],
         target: Target::LabyMod,
-        file: "fenekskins-labymod-1.21.4-1.0.34.jar",
-        sha256: "b201c37920af9a9bb402cbed59dae91f381b0de1193e8b0118c82a8d9e879c69",
-        size: 425694,
+        file: "fenekskins-labymod-1.21.4-1.0.38.jar",
+        sha256: "888482a572fb7f0bf3c073523ae057cb29e9a6b5ae7badf672a50b75f146af5c",
+        size: 438969,
     },
     Jar {
         games: &["1.21.3"],

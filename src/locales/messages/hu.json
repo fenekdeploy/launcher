@@ -322,7 +322,8 @@
         "versions": "Jelenlegi verzió: {mine}. A pénzkereséshez {needed} vagy újabb szükséges.",
         "update": "Frissítés",
         "later": "Később"
-      }
+      },
+      "helpTip": "A megtekintések számát megszorozzuk a díjszabásoddal, az összeget pedig kifizetés előtt rövid ideig visszatartjuk. Naponta legfeljebb 10 videót küldhetsz be, és egyszerre legfeljebb 50 aktív videód lehet."
     },
     "palette": {
       "find": "Keresés",
@@ -808,7 +809,7 @@
       "addLauncher": "Launcher-fiók",
       "addLauncherHint": "Barátok, csevegések, világok és kinézetek. Ingyenes, csak egy e-mail-cím kell hozzá.",
       "addName": "Név fiók nélkül",
-      "addNameHint": "Tetszőleges játékosnév demóhoz vagy offline módhoz, bejelentkezés nélkül.",
+      "addNameHint": "Tetszőleges játékosnév a demóhoz; az offline mód akkor válik elérhetővé, ha hozzáadsz egy olyan Microsoft-fiókot, amelyhez megvásárolt Minecraft tartozik.",
       "whoPlays": "Ki játszik?",
       "colPlayer": "Játékos",
       "colGame": "Játék",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "Egy képkocka időtartama 50–10 000 ezredmásodperc lehet.",
           "bad_model": "Válassz klasszikus vagy vékony karokat.",
           "too_large": "A fájl túl nagy: a kinézet legfeljebb 2 MB, a köpeny 1 MB, a GIF- vagy APNG-fájl 8 MB lehet.",
-          "too_many_frames": "Az animáció túl hosszú: legfeljebb 256 képkockából állhat, nagyobb képkockáknál kevesebből (512×512 esetén 64-ből).",
+          "too_many_frames": "Az animáció túl hosszú: legfeljebb 32 képkockából állhat.",
           "rate_limited": "Túl sok feltöltés: óránként legfeljebb 10 fájlt tölthetsz fel. Próbáld újra később.",
           "uploads_blocked": "A feltöltést letiltottuk, mert a fiók egyik képe megsértette a szabályokat. A ruhatáradban lévő dolgokat továbbra is viselheted.",
           "invalid": "Válaszd ki újra a fájlt.",
@@ -1624,7 +1625,8 @@
             "3": "Mély"
           },
           "capeOutlineOn": "Be",
-          "capeOutlineOff": "Ki"
+          "capeOutlineOff": "Ki",
+          "sizeTip": "A 64 × 64 a Minecraft klasszikus kinézetformátuma. A 128 és 256 pixeles HD-kinézeteket és az animációkat mindenki látja a játékban, aki a Fenek kinézetmodját használja."
         },
         "editor": {
           "title": "Kinézetszerkesztő",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Játékosok modcsomagjai",
-        "external": "Másik oldal"
+        "external": "Másik oldal",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Megnyitod a linket?",
@@ -4739,7 +4742,7 @@
           "title": "Függőségek",
           "forVersion": "A(z) {number} verzióhoz",
           "required": "Kötelező",
-          "requiredComes": "Kötelező, vele együtt hozzáadjuk",
+          "requiredComes": "Kötelező · automatikusan települ",
           "optional": "Opcionális",
           "incompatible": "Nem működik vele",
           "inInstallation": "A telepítésben",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Nem ehhez a rendszerhez",
         "osIncompatibleFact": "Az operációs rendszereddel nem kompatibilisként van megjelölve.",
         "osIncompatibleHere": "Ez a mod az operációs rendszereddel nem kompatibilisként van megjelölve, ezért lehet, hogy itt nem indul el.",
-        "madeByPlayer": "Játékos készítette"
+        "madeByPlayer": "Játékos készítette",
+        "latestFor": "Legújabb: Minecraft {game} · {loader}",
+        "latestGameFor": "Legújabb: Minecraft {game}",
+        "latestPackTitle": "Legújabb verzió",
+        "updatedOn": "Frissítve: {date}",
+        "sourceCheckedLabel": "A katalógus ellenőrizte",
+        "sourceCheckedTip": "A katalógus ellenőrizte: a fájlt a szervereinken tároljuk, és megfelelt a biztonsági ellenőrzésen."
       },
       "add": {
         "title": "{title} hozzáadása: {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Fel",
         "moveDown": "Le",
         "dragHint": "Húzd el a sorrend módosításához",
-        "copyLink": "Hivatkozás másolása"
+        "copyLink": "Hivatkozás másolása",
+        "helpTip": "Rendezd mappákba a modokat, telepítsd az összes kompatibilis elemet egy kattintással, oszd meg a mappákat 8 karakteres kóddal, vagy importálj nyilvános Modrinth-gyűjteményt."
       },
       "ownShare": {
         "button": "Megosztás",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "Bejelentkezés Microsofttal",
       "launcherText": "HD-kinézet, barátok, csevegés és közös világok portnyitás nélkül",
       "msWaitShort": "Fejezd be a bejelentkezést a böngészőben.",
-      "nickNote": "Csak játékosnévvel, fiók nélkül a játék demó vagy offline módban fut. Fiókot bármikor hozzáadhatsz.",
+      "nickNote": "Csak játékosnévvel, Microsoft-fiók nélkül a játék demó módban fut. Az offline mód akkor válik elérhetővé, ha hozzáadsz egy Microsoft-fiókot, amellyel megvetted a Minecraftot.",
       "perkServers": "Bármelyik szerver",
       "doneTitle": "Bejelentkeztél, {name}",
-      "msDoneLead": "A játékosneved és a kinézeted a Minecraft-profilodból származik. A minecraft.net oldalon módosíthatod őket, a Launcher pedig automatikusan átveszi a változásokat.",
+      "msDoneLead": "A játékosneved és a kinézeted a Minecraft-profilodból származik. Mindkettőt módosíthatod közvetlenül a Launcherben: a kinézetedet a Kinézeteknél, a játékosnevedet a Fiókoknál.",
       "msKind": "Microsoft-fiók",
       "owned": "Java Edition megvásárolva",
       "fullGame": "Teljes játék",
@@ -9210,7 +9220,9 @@
       "playersAll": "Engedélyezés",
       "playersFriends": "Barátoktól",
       "playersPin": "PIN-kóddal",
-      "playersHelp": "A játékosok megoszthatják saját modjaikat és forráscsomagjaikat, amelyeket gyakran MI segítségével készítenek. A „Barátoktól” beállítás elrejti ezeket a katalógusban, de a barátok továbbra is elküldhetik a sajátjaikat. A „PIN-kóddal” beállítás szintén elrejti őket, és a barátoktól kapott fájlok csak a PIN-kód megadása után telepíthetők."
+      "playersHelp": "A játékosok megoszthatják saját modjaikat és forráscsomagjaikat, amelyeket gyakran MI segítségével készítenek. A „Barátoktól” beállítás elrejti ezeket a katalógusban, de a barátok továbbra is elküldhetik a sajátjaikat. A „PIN-kóddal” beállítás szintén elrejti őket, és a barátoktól kapott fájlok csak a PIN-kód megadása után telepíthetők.",
+      "helpTip": "Védd PIN-kóddal a napi játékidő korlátait, a lefekvési időt és a játékosok modokra vonatkozó szabályait. Írd fel a PIN-kód beállításakor megjelenő helyreállítási kódot.",
+      "limitTip": "A hétköznapi és hétvégi korlátok az összes szinkronizált eszközön töltött játékidőt együtt számolják. A „További idő” gombbal mára plusz perceket adhatsz."
     },
     "fromComputer": {
       "waitLine": "A(z) „{world}” világ otthon, Wi-Fi-n töltődik majd le ({size})",
@@ -9280,7 +9292,7 @@
       "cloudChange": "Módosítás",
       "cloudUsed": "Foglalt",
       "cloudWorlds": "Világok",
-      "cloudFolder": "A világok a OneDrive „Alkalmazások/{app}” mappájában vannak. A Launcher nem látja a többi fájlodat.",
+      "cloudFolder": "A világok a OneDrive „Apps/{app}” mappájában vannak. A Launcher nem látja a többi fájlodat.",
       "pickTitle": "Világok tárolási helye",
       "pickGoogle": "Google Drive",
       "pickNone": "Felhőtárhely nélkül",
@@ -9333,7 +9345,9 @@
         "up": "Világok feltöltése ide: {cloud}",
         "down": "Világok letöltése innen: {cloud}",
         "move": "Világok áthelyezése ide: {cloud}"
-      }
+      },
+      "worldsTip": "Az egyjátékos világok a saját Google Drive- vagy OneDrive-tárhelyed külön alkalmazásmappáján keresztül szinkronizálódnak. Ehhez a telepítések szinkronizálását is be kell kapcsolnod.",
+      "devicesTip": "Egy Fenek-fiókkal legfeljebb 20 eszközt szinkronizálhatsz. Egy régi eszközt bármikor leválaszthatsz az „Elfelejtés” gombbal."
     },
     "helpTip": "Magyarázat",
     "helpTipFor": "Magyarázat: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "„{name}” bezárva, mert 30 percig senki sem játszott benne. A világot elmentettük.",
         "whyAwake": "A barátaid az ezen a számítógépen megnyitott világban játszanak",
         "updateReady": "Újraindítás és frissítés: {version}",
-        "updateAvailable": "Elérhető frissítés: {version}"
+        "updateAvailable": "Elérhető frissítés: {version}",
+        "keepSignIn": "Bejelentkezés folyamatban"
       },
       "friends": {
         "calling": "hívja Önt",
@@ -9617,6 +9632,21 @@
         "settings": "Megnyitás a beállításokban",
         "close": "Bezárás",
         "tip": "A frissítés ingyenes. Android 7–9 alatt ezt a feladatot a Chrome végzi, ezért azt frissítsd. Nincs Google Play? Frissítsd a telefon rendszerét, vagy telepítsd a WebView-t a telefon gyártójának alkalmazásboltjából."
+      },
+      "authCallback": {
+        "subtitle": "Bejelentkezés a Launcherbe",
+        "okTitle": "Sikeres bejelentkezés",
+        "okBodyDesktop": "A Launcher automatikusan előtérbe kerül. Ezt a lapot bezárhatja.",
+        "okBodyAndroid": "Visszatérhet a Launcherhez. Ha nem nyílt meg automatikusan, koppintson az alábbi gombra.",
+        "cancelTitle": "A bejelentkezés nem fejeződött be",
+        "cancelBodyDesktop": "A bejelentkezést megszakították vagy elutasították. Térjen vissza a Launcherhez – ezt a lapot bezárhatja.",
+        "cancelBodyAndroid": "A bejelentkezést megszakították vagy elutasították. Térjen vissza a Launcherhez, és próbálja újra.",
+        "invalidTitle": "A hivatkozás már nem érvényes",
+        "invalidBodyDesktop": "A kérés lejárt, vagy már felhasználták. Zárja be ezt a lapot, és indítsa újra a bejelentkezést a Launcherben.",
+        "invalidBodyAndroid": "A kérés lejárt, vagy már felhasználták. Indítsa újra a bejelentkezést a Launcherből.",
+        "returnButton": "Vissza a Fenekhez",
+        "openButton": "Fenek megnyitása",
+        "closeTab": "Ezt a lapot bezárhatja."
       }
     },
     "accountSafety": {
@@ -9845,7 +9875,7 @@
         "wear": "Felvétel",
         "worn": "Viselve",
         "wearAll": "Összes felvétele",
-        "wearInstead": "Inkább ezt",
+        "wearInstead": "Inkább ezt viselem",
         "later": "Később",
         "newOne": "Új dísz",
         "newMany": "{count, plural, one {# új dísz} other {# új dísz}}",
@@ -9858,8 +9888,22 @@
         "wearFailed": "Nem sikerült felvenni. Próbálja újra egy perc múlva.",
         "trophy": "Trófea",
         "trophiesGot": "{count, plural, one {+# trófea} other {+# trófea}}",
-        "wholeTab": "Teljes lapért"
-      }
+        "wholeTab": "Teljes lapért",
+        "modAll": "{mod} · Összes teljesítmény",
+        "modOne": "{mod} · Modteljesítmény",
+        "modWholeHow": "Szerezze meg az összes teljesítményt ebben a modban: {mod}.",
+        "modOneHow": "Szerezze meg ezt a teljesítményt ebben a modban: {mod}.",
+        "wholeTabHow": "Teljesítsd a(z) „{tab}” lap összes teljesítményét.",
+        "viewMode": "Előnézeti nézet",
+        "viewClose": "Közelkép",
+        "viewFull": "Teljes kinézet",
+        "viewItem": "Csak a tárgy",
+        "zoomIn": "Nagyítás",
+        "zoomOut": "Kicsinyítés",
+        "expand": "Nagyobb előnézet",
+        "controlsHint": "Húzás bal gombbal: forgatás · jobb gombbal: mozgatás · görgetés: nagyítás · dupla kattintás: alaphelyzet"
+      },
+      "helpTip": "A három fülön a Launcher, a Minecraft és a modok teljesítményei láthatók. Kattintson bármelyik jutalomra vagy trófeára a 3D-s felpróbáláshoz. Egyszerre legfeljebb 3 trófeát viselhet, és 3 jelvényt jeleníthet meg a játékosneve mellett."
     }
   },
   "errors": {
@@ -10438,7 +10482,7 @@
     "The server file does not match Mojang's checksum.": "A szerverfájl ellenőrzőösszege nem egyezik a Mojang által megadottal.",
     "Couldn’t read the server list.": "Nem sikerült beolvasni a szerverlistát.",
     "Couldn’t save the server list.": "Nem sikerült menteni a szerverlistát.",
-    "Couldn’t save the server pack.": "Nem sikerült kiírni a szervercsomagot.",
+    "Couldn’t save the server pack.": "Nem sikerült menteni a szervercsomagot.",
     "The server pack would be too large.": "A szervercsomag túl nagy lenne.",
     "The server pack would have too many files.": "A szervercsomagban túl sok fájl lenne.",
     "The server started but isn’t responding.": "A szerver elindult, de nem válaszol.",

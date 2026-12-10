@@ -3,13 +3,17 @@ import type { AchievementsView, DecorCatalog, DecorItem, Trophy } from '../../li
 import { parseDecorModel } from '../skins/decorModel';
 import {
   type Pixels,
+  type TrophyEntry,
   formOf,
   ownModelAt,
+  removeTriedTrophy,
+  sameTrophies,
   toggleTrophy,
   trophiesOf,
   trophyModel,
   trophyShape,
   wearTrophies,
+  wearableTrophiesOf,
 } from './trophies';
 
 function pixels(rows: string[]): Pixels {
@@ -220,5 +224,61 @@ describe('trophies', () => {
       ['first_game', false],
     ]);
     expect(list[1]?.name).toBe('name first_game');
+  });
+
+  it('restores worn trophies displaced by a locked trophy preview on the same place or past the cap', () => {
+    const entries: TrophyEntry[] = [
+      { of: 'worn_back', item: 'minecraft:iron_pickaxe', name: 'Pick', held: true },
+      { of: 'worn_right', item: 'minecraft:diamond', name: 'Dia', held: true },
+      { of: 'worn_head', item: 'minecraft:fishing_rod', name: 'Rod', held: true },
+      { of: 'locked_back', item: 'minecraft:diamond_pickaxe', name: 'Locked Pick', held: false },
+      { of: 'locked_chest', item: 'minecraft:diamond_sword', name: 'Locked Sword', held: false },
+      { of: 'locked_left', item: 'minecraft:emerald', name: 'Locked Em', held: false },
+    ];
+    // 1. Same-place displacement: locked back trophy replaces worn back trophy.
+    const worn1: Trophy[] = [
+      { of: 'worn_back', item: 'minecraft:iron_pickaxe', place: 'back' },
+      { of: 'worn_right', item: 'minecraft:diamond', place: 'hip_right' },
+    ];
+    const tried1 = toggleTrophy(
+      worn1,
+      { of: 'locked_back', item: 'minecraft:diamond_pickaxe' },
+      catalog,
+    );
+    expect(sameTrophies(wearableTrophiesOf(tried1, worn1, entries), worn1)).toBe(true);
+    expect(removeTriedTrophy(tried1, 'locked_back', worn1)).toBeNull();
+
+    // 2. MAX_TROPHIES cap displacement: 3 worn trophies + 1 locked chest trophy evicts oldest.
+    const worn3: Trophy[] = [
+      { of: 'worn_back', item: 'minecraft:iron_pickaxe', place: 'back' },
+      { of: 'worn_right', item: 'minecraft:diamond', place: 'hip_right' },
+      { of: 'worn_head', item: 'minecraft:fishing_rod', place: 'head' },
+    ];
+    const tried3 = toggleTrophy(
+      worn3,
+      { of: 'locked_chest', item: 'minecraft:diamond_sword' },
+      catalog,
+    );
+    expect(tried3.some((t) => t.of === 'worn_back')).toBe(false);
+    expect(sameTrophies(wearableTrophiesOf(tried3, worn3, entries), worn3)).toBe(true);
+    expect(removeTriedTrophy(tried3, 'locked_chest', worn3)).toBeNull();
+
+    // 3. Explicit unequip below cap + locked preview on another place must NOT restore the unequipped one.
+    const unequipped = toggleTrophy(
+      worn1,
+      { of: 'worn_back', item: 'minecraft:iron_pickaxe' },
+      catalog,
+    );
+    const triedBelowCap = toggleTrophy(
+      unequipped,
+      { of: 'locked_left', item: 'minecraft:emerald' },
+      catalog,
+    );
+    expect(wearableTrophiesOf(triedBelowCap, worn1, entries).map((t) => t.of)).toEqual([
+      'worn_right',
+    ]);
+    expect(removeTriedTrophy(triedBelowCap, 'locked_left', worn1)?.map((t) => t.of)).toEqual([
+      'worn_right',
+    ]);
   });
 });

@@ -322,7 +322,8 @@
         "versions": "Du har {mine}, men behöver {needed} eller senare.",
         "update": "Uppdatera",
         "later": "Senare"
-      }
+      },
+      "helpTip": "Visningarna multipliceras med din ersättning per visning. Pengarna hålls inne en kort stund före utbetalning. Du kan skicka in upp till 10 videor per dag och ha högst 50 aktiva videor samtidigt."
     },
     "palette": {
       "find": "Sök",
@@ -808,7 +809,7 @@
       "addLauncher": "Launcher-konto",
       "addLauncherHint": "Vänner, chattar, världar och utseenden. Det är gratis och kräver bara en e-postadress.",
       "addName": "Namn utan konto",
-      "addNameHint": "Valfritt spelarnamn för demo eller offline, utan inloggning.",
+      "addNameHint": "Valfritt spelarnamn för demo. Offline blir tillgängligt när du har lagt till ett Microsoft-konto som äger Minecraft.",
       "whoPlays": "Vem spelar",
       "colPlayer": "Spelare",
       "colGame": "Spel",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "En bildruta måste visas i 50 till 10 000 millisekunder.",
           "bad_model": "Välj klassiska eller smala armar.",
           "too_large": "Filen är för stor: utseenden får vara högst 2 MB, mantlar högst 1 MB och GIF- eller APNG-filer högst 8 MB.",
-          "too_many_frames": "Animeringen är för lång: den får ha högst 256 bildrutor, eller färre för stora bildrutor (64 vid 512×512).",
+          "too_many_frames": "Animeringen är för lång: den får ha högst 32 bildrutor.",
           "rate_limited": "För många uppladdningar. Du kan ladda upp högst 10 filer i timmen. Försök igen senare.",
           "uploads_blocked": "Uppladdningar är blockerade eftersom en bild på det här kontot bröt mot reglerna. Du kan fortfarande använda saker från garderoben.",
           "invalid": "Välj filen igen.",
@@ -1624,7 +1625,8 @@
             "3": "Djup"
           },
           "capeOutlineOn": "På",
-          "capeOutlineOff": "Av"
+          "capeOutlineOff": "Av",
+          "sizeTip": "64 × 64 är standardformatet för utseenden i Minecraft. HD-format på 128 och 256 px och animeringar syns i spelet för alla som använder Feneks utseendemod."
         },
         "editor": {
           "title": "Utseenderedigerare",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Spelarnas modpaket",
-        "external": "Annan webbplats"
+        "external": "Annan webbplats",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Öppna länken?",
@@ -4739,7 +4742,7 @@
           "title": "Beroenden",
           "forVersion": "För version {number}",
           "required": "Krävs",
-          "requiredComes": "Krävs, läggs till automatiskt",
+          "requiredComes": "Krävs · läggs till automatiskt",
           "optional": "Valfritt",
           "incompatible": "Fungerar inte ihop",
           "inInstallation": "Finns i installationen",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Inte för ditt system",
         "osIncompatibleFact": "Markerad som inkompatibel med ditt operativsystem.",
         "osIncompatibleHere": "Den här modden är markerad som inkompatibel med ditt operativsystem och kanske inte kan startas här.",
-        "madeByPlayer": "Skapat av en spelare"
+        "madeByPlayer": "Skapat av en spelare",
+        "latestFor": "Senaste för Minecraft {game} · {loader}",
+        "latestGameFor": "Senaste för Minecraft {game}",
+        "latestPackTitle": "Nyaste versionen",
+        "updatedOn": "Uppdaterad {date}",
+        "sourceCheckedLabel": "Kontrollerad av katalogen",
+        "sourceCheckedTip": "Kontrollerad av katalogen: filen finns på våra servrar och har klarat en säkerhetskontroll."
       },
       "add": {
         "title": "Lägg till {title} i {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Flytta upp",
         "moveDown": "Flytta ned",
         "dragHint": "Dra för att ändra ordningen",
-        "copyLink": "Kopiera länk"
+        "copyLink": "Kopiera länk",
+        "helpTip": "Sortera moddar i mappar, installera alla som passar med ett klick, dela mappar med en kod på 8 tecken eller importera en offentlig Modrinth-samling."
       },
       "ownShare": {
         "button": "Dela",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "Logga in med Microsoft",
       "launcherText": "HD-utseende, vänner, chatt och världar med vänner utan att öppna portar",
       "msWaitShort": "Slutför inloggningen i webbläsaren.",
-      "nickNote": "Med bara ett spelarnamn och inget konto körs spelet i demo- eller offlineläge. Du kan lägga till ett konto när som helst.",
+      "nickNote": "Med bara ett spelarnamn och inget Microsoft-konto körs spelet i demoläge. Offlineläget låses upp när du lägger till ett Microsoft-konto som du har köpt Minecraft med.",
       "perkServers": "Alla servrar",
       "doneTitle": "Du är inloggad, {name}",
-      "msDoneLead": "Ditt spelarnamn och utseende hämtas från din Minecraft-profil. Du ändrar dem på minecraft.net, så hämtar launchern ändringarna automatiskt.",
+      "msDoneLead": "Ditt spelarnamn och utseende hämtas från din Minecraft-profil. Du kan ändra båda direkt i launchern: utseendet under Utseenden och spelarnamnet under Konton.",
       "msKind": "Microsoft-konto",
       "owned": "Java Edition köpt",
       "fullGame": "Hela spelet",
@@ -9210,7 +9220,9 @@
       "playersAll": "Tillåt",
       "playersFriends": "Från vänner",
       "playersPin": "Med PIN-kod",
-      "playersHelp": "Spelare kan dela moddar och resurspaket som de har gjort själva, ofta med hjälp av AI. ”Från vänner” döljer dem i katalogen, men vänner kan fortfarande skicka sina. ”Med PIN-kod” döljer dem också, och en fil från en vän installeras först när PIN-koden har angetts."
+      "playersHelp": "Spelare kan dela moddar och resurspaket som de har gjort själva, ofta med hjälp av AI. ”Från vänner” döljer dem i katalogen, men vänner kan fortfarande skicka sina. ”Med PIN-kod” döljer dem också, och en fil från en vän installeras först när PIN-koden har angetts.",
+      "helpTip": "Skydda dagliga speltidsgränser, läggdags och spelarnas modregler med en PIN-kod. Skriv ner återställningskoden som visas när du anger PIN-koden.",
+      "limitTip": "Gränserna för vardagar och helger gäller den sammanlagda speltiden på alla synkroniserade enheter. Med ”Ge mer tid” kan du lägga till extra tid för idag."
     },
     "fromComputer": {
       "waitLine": "Världen ”{world}” hämtas när du är hemma på Wi-Fi ({size})",
@@ -9280,7 +9292,7 @@
       "cloudChange": "Byt",
       "cloudUsed": "Använt",
       "cloudWorlds": "Världar",
-      "cloudFolder": "Världarna sparas i mappen ”Appar/{app}” på din OneDrive. Launcher kan inte se dina andra filer.",
+      "cloudFolder": "Världarna sparas i mappen ”Appar/{app}” på din OneDrive. Launchern kan inte se dina andra filer.",
       "pickTitle": "Var ska världarna sparas?",
       "pickGoogle": "Google Drive",
       "pickNone": "Utan moln",
@@ -9304,7 +9316,7 @@
       "connectTo": "Anslut {cloud}",
       "waitTitle": "Logga in på {cloud}",
       "waitSignIn": "Logga in på ditt {account}-konto i webbläsaren",
-      "waitAllow": "Ge launchern åtkomst till sin egen mapp",
+      "waitAllow": "Ge launchern åtkomst till dess egen mapp",
       "waitClose": "Fönstret stängs automatiskt när du är klar.",
       "reopen": "Öppna igen",
       "cloudList": "Världar i molnet",
@@ -9333,7 +9345,9 @@
         "up": "Skickar världar till {cloud}",
         "down": "Laddar ner världar från {cloud}",
         "move": "Flyttar världar till {cloud}"
-      }
+      },
+      "worldsTip": "Enspelarvärldar synkas via en särskild appmapp på din Google Drive eller OneDrive. För att det ska fungera måste synk av installationer vara påslagen.",
+      "devicesTip": "Du kan synka upp till 20 enheter med ett Fenek-konto. Du kan när som helst koppla bort en gammal enhet med knappen ”Glöm”."
     },
     "helpTip": "Förklaring",
     "helpTipFor": "Hjälp: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Världen ”{name}” stängdes eftersom ingen hade varit där på 30 minuter. Den har sparats.",
         "whyAwake": "Vänner spelar i en värld som är öppen på den här datorn",
         "updateReady": "Starta om och uppdatera till {version}",
-        "updateAvailable": "Uppdatering {version} är tillgänglig"
+        "updateAvailable": "Uppdatering {version} är tillgänglig",
+        "keepSignIn": "Loggar in"
       },
       "friends": {
         "calling": "ringer dig",
@@ -9617,6 +9632,21 @@
         "settings": "Öppna i inställningar",
         "close": "Stäng",
         "tip": "Det är gratis. På Android 7–9 sköter Chrome det här, så uppdatera Chrome. Saknar du Google Play? Uppdatera mobilens system eller installera WebView från mobiltillverkarens appbutik."
+      },
+      "authCallback": {
+        "subtitle": "Inloggning i launchern",
+        "okTitle": "Inloggad",
+        "okBodyDesktop": "Launchern kommer automatiskt tillbaka i förgrunden. Du kan stänga den här fliken.",
+        "okBodyAndroid": "Du kan gå tillbaka till launchern. Tryck på knappen nedan om den inte öppnades automatiskt.",
+        "cancelTitle": "Inloggningen slutfördes inte",
+        "cancelBodyDesktop": "Inloggningen avbröts eller nekades. Gå tillbaka till launchern – du kan stänga den här fliken.",
+        "cancelBodyAndroid": "Inloggningen avbröts eller nekades. Gå tillbaka till launchern för att försöka igen.",
+        "invalidTitle": "Länken gäller inte längre",
+        "invalidBodyDesktop": "Begäran har gått ut eller har redan använts. Stäng fliken och börja om med inloggningen i launchern.",
+        "invalidBodyAndroid": "Begäran har gått ut eller har redan använts. Börja om med inloggningen i launchern.",
+        "returnButton": "Tillbaka till Fenek",
+        "openButton": "Öppna Fenek",
+        "closeTab": "Du kan stänga den här fliken."
       }
     },
     "accountSafety": {
@@ -9706,7 +9736,7 @@
     "achievements": {
       "title": "Prestationer",
       "count": "{done} av {total}",
-      "newCount": "{count, plural, one {# ny} other {# nya}}",
+      "newCount": "{count, plural, one {# ny prestation} other {# nya prestationer}}",
       "stripMore": "Minecraft {game} · moddar {mods}",
       "stripGame": "Minecraft {game}",
       "open": "Öppna prestationer",
@@ -9858,8 +9888,22 @@
         "wearFailed": "Det gick inte att ta på den. Försök igen om en minut.",
         "trophy": "Trofé",
         "trophiesGot": "{count, plural, one {+# trofé} other {+# troféer}}",
-        "wholeTab": "Hela fliken"
-      }
+        "wholeTab": "Hela fliken",
+        "modAll": "{mod} · Alla framsteg",
+        "modOne": "{mod} · Moddframsteg",
+        "modWholeHow": "Klara alla framsteg i {mod}.",
+        "modOneHow": "Klara det här framsteget i {mod}.",
+        "wholeTabHow": "Klara alla framsteg på fliken ”{tab}”.",
+        "viewMode": "Förhandsvy",
+        "viewClose": "Närbild",
+        "viewFull": "Hela utseendet",
+        "viewItem": "Bara föremålet",
+        "zoomIn": "Zooma in",
+        "zoomOut": "Zooma ut",
+        "expand": "Större förhandsvy",
+        "controlsHint": "Dra för att rotera · högerdra för att flytta · skrolla för att zooma · dubbelklicka för att återställa"
+      },
+      "helpTip": "Tre flikar samlar prestationer för Launcher, Minecraft och moddar. Klicka på en belöning eller trofé för att prova den i 3D. Du kan bära upp till 3 troféer och visa upp till 3 märken bredvid ditt spelarnamn."
     }
   },
   "errors": {
@@ -10007,7 +10051,7 @@
     "Creating the installation folder": "Skapar installationsmappen",
     "Creating the launcher data folder": "Skapar mappen för launcherdata",
     "Creating the new data folder": "Skapar den nya datamappen",
-    "Creating the server pack": "Skapar servermodpaketet",
+    "Creating the server pack": "Skapar serverpaketet",
     "Deleting a screenshot": "Tar bort en skärmdump",
     "Deleting the file": "Tar bort filen",
     "Deleting the installation": "Tar bort installationen",
@@ -10438,7 +10482,7 @@
     "The server file does not match Mojang's checksum.": "Serverfilen stämmer inte med Mojangs kontrollsumma.",
     "Couldn’t read the server list.": "Det gick inte att läsa serverlistan.",
     "Couldn’t save the server list.": "Det gick inte att spara serverlistan.",
-    "Couldn’t save the server pack.": "Det gick inte att skriva serverpaketet.",
+    "Couldn’t save the server pack.": "Det gick inte att spara serverpaketet.",
     "The server pack would be too large.": "Serverpaketet skulle bli för stort.",
     "The server pack would have too many files.": "Serverpaketet skulle innehålla för många filer.",
     "The server started but isn’t responding.": "Servern startade men svarar inte.",

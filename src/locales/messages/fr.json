@@ -322,7 +322,8 @@
         "versions": "Vous avez la version {mine}. « Gagner » nécessite la version {needed} ou une version plus récente.",
         "update": "Mettre à jour",
         "later": "Plus tard"
-      }
+      },
+      "helpTip": "Vos gains sont calculés en multipliant le nombre de vues par votre tarif, puis mis en attente un court moment avant le versement. Vous pouvez proposer jusqu’à 10 vidéos par jour et avoir jusqu’à 50 vidéos actives à la fois."
     },
     "palette": {
       "find": "Chercher",
@@ -808,7 +809,7 @@
       "addLauncher": "Compte du launcher",
       "addLauncherHint": "Amis, discussions, mondes et skins. C’est gratuit, une adresse e-mail suffit.",
       "addName": "Nom sans compte",
-      "addNameHint": "Le pseudo de votre choix pour jouer en démo ou hors ligne, sans connexion à un compte.",
+      "addNameHint": "Le pseudo de votre choix pour jouer en démo ; le mode hors ligne sera disponible après l’ajout d’un compte Microsoft possédant Minecraft.",
       "whoPlays": "Qui joue",
       "colPlayer": "Joueur",
       "colGame": "Jeu",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "Une image doit durer de 50 à 10 000 millisecondes.",
           "bad_model": "Choisissez des bras classiques ou fins.",
           "too_large": "Le fichier est trop volumineux : 2 Mo maximum pour un skin, 1 Mo pour une cape et 8 Mo pour un fichier GIF ou APNG.",
-          "too_many_frames": "L’animation est trop longue : 256 images maximum, et moins pour les grandes images (64 en 512×512).",
+          "too_many_frames": "L’animation est trop longue : 32 images maximum.",
           "rate_limited": "Trop d’envois : la limite est de 10 par heure. Réessayez plus tard.",
           "uploads_blocked": "Les envois sont bloqués, car une image de ce compte a enfreint les règles. Vous pouvez toujours porter les éléments de votre garde-robe.",
           "invalid": "Sélectionnez à nouveau le fichier.",
@@ -1624,7 +1625,8 @@
             "3": "Profond"
           },
           "capeOutlineOn": "Oui",
-          "capeOutlineOff": "Non"
+          "capeOutlineOff": "Non",
+          "sizeTip": "64 × 64 est le format classique des skins Minecraft. Les skins HD de 128 et 256 px et les animations sont visibles en jeu par tous les joueurs qui utilisent le mod de skins Fenek."
         },
         "editor": {
           "title": "Éditeur de skins",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Modpacks de joueurs",
-        "external": "Autre site"
+        "external": "Autre site",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Ouvrir ce lien ?",
@@ -4739,7 +4742,7 @@
           "title": "Dépendances",
           "forVersion": "Pour la version {number}",
           "required": "Obligatoire",
-          "requiredComes": "Obligatoire, ajoutée avec le projet",
+          "requiredComes": "Obligatoire · installation auto",
           "optional": "Facultative",
           "incompatible": "Incompatible",
           "inInstallation": "Dans l’installation",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Pas pour ce système",
         "osIncompatibleFact": "Signalé comme incompatible avec votre système d’exploitation.",
         "osIncompatibleHere": "Ce mod est signalé comme incompatible avec votre système d’exploitation et risque de ne pas se lancer ici.",
-        "madeByPlayer": "Créé par un joueur"
+        "madeByPlayer": "Créé par un joueur",
+        "latestFor": "Dernière pour Minecraft {game} · {loader}",
+        "latestGameFor": "Dernière pour Minecraft {game}",
+        "latestPackTitle": "Dernière version",
+        "updatedOn": "Mise à jour le {date}",
+        "sourceCheckedLabel": "Vérifié par le catalogue",
+        "sourceCheckedTip": "Vérifié par le catalogue : le fichier est stocké sur nos serveurs et a passé un contrôle de sécurité."
       },
       "add": {
         "title": "Ajouter {title} à {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Monter",
         "moveDown": "Descendre",
         "dragHint": "Faites glisser pour changer l’ordre",
-        "copyLink": "Copier le lien"
+        "copyLink": "Copier le lien",
+        "helpTip": "Rangez vos mods dans des dossiers, installez tous les projets compatibles en un clic, partagez vos dossiers avec un code à 8 caractères ou importez une collection publique Modrinth."
       },
       "ownShare": {
         "button": "Partager",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "Connexion Microsoft",
       "launcherText": "Skin HD, amis, chat et mondes entre amis sans ouvrir de ports",
       "msWaitShort": "Termine la connexion dans ton navigateur.",
-      "nickNote": "Avec un simple pseudo sans compte, le jeu se lance en mode démo ou hors ligne. Tu peux ajouter un compte à tout moment.",
+      "nickNote": "Avec un simple pseudo sans compte Microsoft, le jeu se lance en mode démo. Le mode hors ligne se débloque une fois que tu ajoutes un compte Microsoft avec lequel tu as acheté Minecraft.",
       "perkServers": "Tous les serveurs",
       "doneTitle": "Connexion réussie, {name}",
-      "msDoneLead": "Ton pseudo et ton skin viennent de ton profil Minecraft. Modifie-les sur minecraft.net : le launcher les mettra à jour automatiquement.",
+      "msDoneLead": "Ton pseudo et ton skin viennent de ton profil Minecraft. Tu peux les modifier directement dans le Launcher : ton skin dans « Skins » et ton pseudo dans « Comptes ».",
       "msKind": "Compte Microsoft",
       "owned": "Java Edition achetée",
       "fullGame": "Jeu complet",
@@ -9210,7 +9220,9 @@
       "playersAll": "Autoriser",
       "playersFriends": "Entre amis",
       "playersPin": "Avec un PIN",
-      "playersHelp": "Les joueurs peuvent partager les mods et les packs de ressources qu’ils ont créés, souvent à l’aide d’une IA. L’option « Entre amis » les masque dans le catalogue, mais les amis peuvent toujours envoyer leurs créations. L’option « Avec un PIN » les masque aussi et exige le code PIN pour installer un fichier envoyé par un ami."
+      "playersHelp": "Les joueurs peuvent partager les mods et les packs de ressources qu’ils ont créés, souvent à l’aide d’une IA. L’option « Entre amis » les masque dans le catalogue, mais les amis peuvent toujours envoyer leurs créations. L’option « Avec un PIN » les masque aussi et exige le code PIN pour installer un fichier envoyé par un ami.",
+      "helpTip": "Protégez par un code PIN les limites de temps de jeu quotidien, l’heure du coucher et les règles concernant les mods des joueurs. Notez le code de récupération affiché lors de la création du code PIN.",
+      "limitTip": "Les limites en semaine et le week-end prennent en compte le temps de jeu total sur tous les appareils synchronisés. Utilisez « Plus de temps » pour ajouter des minutes pour aujourd’hui."
     },
     "fromComputer": {
       "waitLine": "Le monde « {world} » sera téléchargé une fois à la maison en Wi-Fi ({size})",
@@ -9278,7 +9290,7 @@
       "cloudChange": "Changer",
       "cloudUsed": "Espace utilisé",
       "cloudWorlds": "Mondes",
-      "cloudFolder": "Les mondes sont stockés dans le dossier « Applications/{app} » de votre OneDrive. Le launcher n’a pas accès à vos autres fichiers.",
+      "cloudFolder": "Les mondes sont stockés dans le dossier « Apps/{app} » de votre OneDrive. Le launcher n’a pas accès à vos autres fichiers.",
       "pickTitle": "Où stocker les mondes",
       "pickGoogle": "Google Drive",
       "pickNone": "Sans cloud",
@@ -9333,7 +9345,9 @@
         "up": "Envoi des mondes vers {cloud}",
         "down": "Téléchargement des mondes depuis {cloud}",
         "move": "Transfert des mondes vers {cloud}"
-      }
+      },
+      "worldsTip": "Les mondes solo sont synchronisés via votre Google Drive ou OneDrive, dans un dossier réservé au launcher. La synchronisation des installations doit être activée.",
+      "devicesTip": "Vous pouvez synchroniser jusqu’à 20 appareils avec un même compte Fenek. Pour déconnecter un ancien appareil, cliquez sur « Oublier » à tout moment."
     },
     "helpTip": "Explication",
     "helpTipFor": "Explication : {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Le Monde « {name} » a été fermé : personne n’y était depuis 30 minutes. Il a été sauvegardé.",
         "whyAwake": "Des amis jouent dans un Monde hébergé sur cet ordinateur",
         "updateReady": "Redémarrer et passer à {version}",
-        "updateAvailable": "Mise à jour {version} disponible"
+        "updateAvailable": "Mise à jour {version} disponible",
+        "keepSignIn": "Connexion en cours"
       },
       "friends": {
         "calling": "vous appelle",
@@ -9617,6 +9632,21 @@
         "settings": "Ouvrir dans les paramètres",
         "close": "Fermer",
         "tip": "C’est gratuit. Sur Android 7 à 9, c’est Chrome qui remplit ce rôle : mets Chrome à jour. Pas de Google Play ? Mets à jour le système du téléphone ou installe WebView depuis la boutique d’applications du fabricant."
+      },
+      "authCallback": {
+        "subtitle": "Connexion au Launcher",
+        "okTitle": "Connexion réussie",
+        "okBodyDesktop": "Le Launcher reviendra automatiquement au premier plan. Vous pouvez fermer cet onglet.",
+        "okBodyAndroid": "Vous pouvez retourner au Launcher. S’il ne s’est pas ouvert automatiquement, appuyez sur le bouton ci-dessous.",
+        "cancelTitle": "Connexion inachevée",
+        "cancelBodyDesktop": "La connexion a été annulée ou refusée. Retournez au Launcher. Vous pouvez fermer cet onglet.",
+        "cancelBodyAndroid": "La connexion a été annulée ou refusée. Retournez au Launcher pour réessayer.",
+        "invalidTitle": "Lien expiré",
+        "invalidBodyDesktop": "Cette demande a expiré ou a déjà été utilisée. Fermez cet onglet et relancez la connexion depuis le Launcher.",
+        "invalidBodyAndroid": "Cette demande a expiré ou a déjà été utilisée. Relancez la connexion depuis le Launcher.",
+        "returnButton": "Retour à Fenek",
+        "openButton": "Ouvrir Fenek",
+        "closeTab": "Vous pouvez fermer cet onglet."
       }
     },
     "accountSafety": {
@@ -9858,8 +9888,22 @@
         "wearFailed": "Impossible de le porter. Réessayez dans une minute.",
         "trophy": "Trophée",
         "trophiesGot": "{count, plural, one {+# trophée} many {+# trophées} other {+# trophées}}",
-        "wholeTab": "Tout l’onglet"
-      }
+        "wholeTab": "Tout l’onglet",
+        "modAll": "{mod} · Tous les progrès",
+        "modOne": "{mod} · Progrès du mod",
+        "modWholeHow": "Obtenez tous les progrès du mod {mod}.",
+        "modOneHow": "Obtenez ce progrès dans le mod {mod}.",
+        "wholeTabHow": "Obtenez tous les progrès de l’onglet « {tab} ».",
+        "viewMode": "Vue d’aperçu",
+        "viewClose": "Gros plan",
+        "viewFull": "Skin entier",
+        "viewItem": "Objet seul",
+        "zoomIn": "Zoom avant",
+        "zoomOut": "Zoom arrière",
+        "expand": "Agrandir l’aperçu",
+        "controlsHint": "Glisser pour tourner · glisser avec le clic droit pour déplacer · molette pour zoomer · double-clic pour réinitialiser"
+      },
+      "helpTip": "Les trois onglets regroupent les progrès du Launcher, de Minecraft et des mods. Cliquez sur une récompense ou un trophée pour l’essayer en 3D : vous pouvez porter jusqu’à 3 trophées et afficher jusqu’à 3 badges à côté de votre pseudo."
     }
   },
   "errors": {
@@ -10411,7 +10455,7 @@
     "The server file does not match Mojang's checksum.": "La somme de contrôle du fichier du serveur ne correspond pas à celle de Mojang.",
     "Couldn’t read the server list.": "Impossible de lire la liste des serveurs.",
     "Couldn’t save the server list.": "Impossible d’enregistrer la liste des serveurs.",
-    "Couldn’t save the server pack.": "Impossible d’enregistrer le pack du serveur.",
+    "Couldn’t save the server pack.": "Impossible d’enregistrer le pack serveur.",
     "The server pack would be too large.": "Le modpack serveur serait trop volumineux.",
     "The server pack would have too many files.": "Le modpack serveur contiendrait trop de fichiers.",
     "The server started but isn’t responding.": "Le serveur a démarré, mais ne répond pas.",

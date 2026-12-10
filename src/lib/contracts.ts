@@ -4412,7 +4412,23 @@ export interface SiteLink {
   kind: ModsKind;
   slug: string;
 }
-export type ModsSource = 'modrinth' | 'curseforge' | 'packwiz' | 'own' | 'external';
+
+/** Every link kind emitted by the core (`src-tauri/src/site_link.rs`). */
+export type CoreSiteLinkKind =
+  ModsKind | 'server' | 'share' | 'open' | 'play' | 'instance' | 'version';
+
+/** Raw link returned by `site_link_take` (`src-tauri/src/site_link.rs::SiteLink`). */
+export interface CoreSiteLink {
+  kind: CoreSiteLinkKind;
+  slug: string;
+  /** `play`: optional build number on the server's card (1 to 4). */
+  build?: number;
+  /** `play` / `instance`: link origin (`site`, `discord`, `qr`, `shortcut`, `steam`, etc.). */
+  from?: string;
+  /** `instance`: start the game immediately when verified by shortcut/tile. */
+  start?: boolean;
+}
+export type ModsSource = 'modrinth' | 'curseforge' | 'packwiz' | 'own' | 'external' | 'studio';
 /** `trending`: the most downloads gained in the last week. */
 export type ModsSort = 'relevance' | 'downloads' | 'updated' | 'new' | 'title' | 'trending';
 

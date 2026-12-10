@@ -603,9 +603,65 @@ pub const TOUCH: [&str; 12] = [
 /// An install's speed counts only past this many bytes downloaded.
 pub const SPEED_FROM_BYTES: u64 = 20 * 1024 * 1024;
 
+/// Fenek AI assistant interactions inside the launcher.
+pub const FENEK: [&str; 11] = [
+    "opened",
+    "from_crash",
+    "asked",
+    "show",
+    "project",
+    "help",
+    "action",
+    "act_done",
+    "act_undo",
+    "suggest",
+    "report",
+];
+/// Fenek action-card kinds executed by the player (`shared/fenek-actions.json`).
+pub const FENEK_ACTS: [&str; 39] = [
+    "language",
+    "theme",
+    "smooth_play",
+    "install",
+    "memory",
+    "gamepad",
+    "compat_mode",
+    "java",
+    "disable_mod",
+    "enable_mod",
+    "repair",
+    "open_folder",
+    "new_installation",
+    "graphics",
+    "update_mods",
+    "copy_installation",
+    "chat_sound",
+    "notifications",
+    "launcher_gamepad",
+    "crash_window",
+    "fullscreen",
+    "console",
+    "own_game_settings",
+    "start_with_system",
+    "discord_status",
+    "metered",
+    "window_size",
+    "rename_installation",
+    "during_game",
+    "launcher_update",
+    "backup_installation",
+    "invite_friends",
+    "pack_code",
+    "bring_in",
+    "diagnostics",
+    "wear_cosmetic",
+    "backup_world",
+    "wear_cape",
+    "other",
+];
 /// The areas whose keys are words, with what one launcher counts of each
 /// word in a day at most: a tab opened or a check's finding counts once.
-pub const EVENT_AREAS: [(&str, &[&str], u32); 66] = [
+pub const EVENT_AREAS: [(&str, &[&str], u32); 68] = [
     ("update", &UPDATES, 10),
     ("tab", &TABS, 1),
     ("pack", &PACKS, 20),
@@ -672,6 +728,8 @@ pub const EVENT_AREAS: [(&str, &[&str], u32); 66] = [
     ("world_relay_loss", &WORLD_LOSS, 50),
     ("world_relay_city", &WORLD_RELAY_CITIES, 50),
     ("world_relay_city_laggy", &WORLD_RELAY_CITIES, 50),
+    ("fenek", &FENEK, 50),
+    ("fenek_act", &FENEK_ACTS, 50),
 ];
 pub const MAX_CATALOG: u32 = 100;
 /// Crashes (moved here): sources, and what one launcher counts in a
@@ -901,6 +959,8 @@ pub enum Area {
     WorldRelayLoss,
     WorldRelayCity,
     WorldRelayCityLaggy,
+    Fenek,
+    FenekAct,
 }
 
 impl Area {
@@ -976,6 +1036,8 @@ impl Area {
             Self::WorldRelayLoss => "world_relay_loss",
             Self::WorldRelayCity => "world_relay_city",
             Self::WorldRelayCityLaggy => "world_relay_city_laggy",
+            Self::Fenek => "fenek",
+            Self::FenekAct => "fenek_act",
         }
     }
 }

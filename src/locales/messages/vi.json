@@ -322,7 +322,8 @@
         "versions": "Bạn đang dùng {mine}. Mục Kiếm tiền cần phiên bản {needed} trở lên.",
         "update": "Cập nhật",
         "later": "Để sau"
-      }
+      },
+      "helpTip": "Tiền được tính bằng lượt xem nhân với mức trả của bạn và được giữ lại một thời gian ngắn trước khi thanh toán. Bạn có thể gửi tối đa 10 video mỗi ngày và có tối đa 50 video đang hoạt động cùng lúc."
     },
     "palette": {
       "find": "Tìm",
@@ -808,7 +809,7 @@
       "addLauncher": "Tài khoản trình khởi chạy",
       "addLauncherHint": "Bạn bè, trò chuyện, thế giới và ngoại hình. Miễn phí, chỉ cần email.",
       "addName": "Chỉ dùng tên",
-      "addNameHint": "Dùng tên người chơi bất kỳ để chơi thử hoặc chơi ngoại tuyến, không cần đăng nhập.",
+      "addNameHint": "Dùng tên người chơi bất kỳ để chơi thử; chế độ ngoại tuyến sẽ mở khi bạn thêm tài khoản Microsoft đã mua Minecraft.",
       "whoPlays": "Chơi bằng tên nào",
       "colPlayer": "Người chơi",
       "colGame": "Trò chơi",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "Mỗi khung hình phải kéo dài từ 50 đến 10000 mili giây.",
           "bad_model": "Hãy chọn tay thường hoặc tay mảnh.",
           "too_large": "Tệp quá lớn: ngoại hình tối đa 2 MB, áo choàng tối đa 1 MB, tệp GIF hoặc APNG tối đa 8 MB.",
-          "too_many_frames": "Hoạt ảnh quá dài: tối đa 256 khung hình, hoặc ít hơn nếu khung hình lớn (64 khung hình ở kích thước 512×512).",
+          "too_many_frames": "Hoạt ảnh quá dài: tối đa 32 khung hình.",
           "rate_limited": "Đã tải lên quá nhiều: tối đa 10 lần mỗi giờ. Hãy thử lại sau.",
           "uploads_blocked": "Đã chặn tải lên vì một ảnh của tài khoản này vi phạm quy định. Bạn vẫn có thể dùng đồ trong tủ đồ.",
           "invalid": "Hãy chọn lại tệp.",
@@ -1624,7 +1625,8 @@
             "3": "Đậm"
           },
           "capeOutlineOn": "Bật",
-          "capeOutlineOff": "Tắt"
+          "capeOutlineOff": "Tắt",
+          "sizeTip": "64 × 64 là định dạng ngoại hình Minecraft tiêu chuẩn. Ngoại hình HD 128 và 256 px cùng hoạt ảnh sẽ hiển thị trong trò chơi với tất cả người chơi dùng mod ngoại hình Fenek."
         },
         "editor": {
           "title": "Sửa ngoại hình",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Modpack của người chơi",
-        "external": "Trang khác"
+        "external": "Trang khác",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Mở liên kết này?",
@@ -4739,7 +4742,7 @@
           "title": "Thành phần phụ thuộc",
           "forVersion": "Cho phiên bản {number}",
           "required": "Bắt buộc",
-          "requiredComes": "Bắt buộc, sẽ được thêm cùng",
+          "requiredComes": "Bắt buộc · tự động cài đặt",
           "optional": "Không bắt buộc",
           "incompatible": "Không dùng chung được",
           "inInstallation": "Đã có trong bản cài đặt",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Không dành cho hệ điều hành này",
         "osIncompatibleFact": "Được đánh dấu là không tương thích với hệ điều hành của bạn.",
         "osIncompatibleHere": "Mod này được đánh dấu là không tương thích với hệ điều hành của bạn nên có thể không chạy trên máy này.",
-        "madeByPlayer": "Do người chơi tạo"
+        "madeByPlayer": "Do người chơi tạo",
+        "latestFor": "Mới nhất cho Minecraft {game} · {loader}",
+        "latestGameFor": "Mới nhất cho Minecraft {game}",
+        "latestPackTitle": "Phiên bản mới nhất",
+        "updatedOn": "Cập nhật {date}",
+        "sourceCheckedLabel": "Đã được danh mục kiểm tra",
+        "sourceCheckedTip": "Đã được danh mục kiểm tra: tệp được lưu trên máy chủ của chúng tôi và đã qua kiểm tra an toàn."
       },
       "add": {
         "title": "Thêm {title} vào {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Chuyển lên",
         "moveDown": "Chuyển xuống",
         "dragHint": "Kéo để đổi thứ tự",
-        "copyLink": "Sao chép liên kết"
+        "copyLink": "Sao chép liên kết",
+        "helpTip": "Sắp xếp mod vào thư mục, cài tất cả mục phù hợp chỉ với một lần nhấp, chia sẻ thư mục bằng mã 8 ký tự hoặc nhập bộ sưu tập công khai từ Modrinth."
       },
       "ownShare": {
         "button": "Chia sẻ",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "Đăng nhập bằng Microsoft",
       "launcherText": "Ngoại hình HD, bạn bè, trò chuyện và thế giới chơi cùng bạn, không cần mở cổng",
       "msWaitShort": "Hoàn tất đăng nhập trong trình duyệt.",
-      "nickNote": "Nếu chỉ dùng tên người chơi mà không có tài khoản, game sẽ chạy ở chế độ chơi thử hoặc ngoại tuyến. Bạn có thể thêm tài khoản bất cứ lúc nào.",
+      "nickNote": "Nếu chỉ dùng tên người chơi mà không có tài khoản Microsoft, game sẽ chạy ở chế độ chơi thử. Chế độ ngoại tuyến sẽ được mở sau khi bạn thêm tài khoản Microsoft đã mua Minecraft.",
       "perkServers": "Mọi máy chủ",
       "doneTitle": "Bạn đã đăng nhập, {name}",
-      "msDoneLead": "Tên người chơi và ngoại hình được lấy từ hồ sơ Minecraft của bạn. Bạn có thể đổi chúng trên minecraft.net, trình khởi chạy sẽ tự cập nhật.",
+      "msDoneLead": "Tên người chơi và ngoại hình được lấy từ hồ sơ Minecraft của bạn. Bạn có thể đổi cả hai ngay trong trình khởi chạy: ngoại hình trong mục Ngoại hình, tên người chơi trong mục Tài khoản.",
       "msKind": "Tài khoản Microsoft",
       "owned": "Đã mua Java Edition",
       "fullGame": "Game đầy đủ",
@@ -9210,7 +9220,9 @@
       "playersAll": "Cho phép",
       "playersFriends": "Từ bạn bè",
       "playersPin": "Cần mã PIN",
-      "playersHelp": "Người chơi có thể chia sẻ mod và gói tài nguyên tự tạo, thường có AI hỗ trợ. Chọn “Từ bạn bè” sẽ ẩn những nội dung này khỏi danh mục, nhưng bạn bè vẫn có thể gửi nội dung họ tạo. Chọn “Cần mã PIN” cũng ẩn các nội dung này, đồng thời yêu cầu nhập mã PIN mới được cài tệp do bạn bè gửi."
+      "playersHelp": "Người chơi có thể chia sẻ mod và gói tài nguyên tự tạo, thường có AI hỗ trợ. Chọn “Từ bạn bè” sẽ ẩn những nội dung này khỏi danh mục, nhưng bạn bè vẫn có thể gửi nội dung họ tạo. Chọn “Cần mã PIN” cũng ẩn các nội dung này, đồng thời yêu cầu nhập mã PIN mới được cài tệp do bạn bè gửi.",
+      "helpTip": "Dùng mã PIN để bảo vệ giới hạn thời gian chơi mỗi ngày, giờ đi ngủ và quy tắc về mod của người chơi. Hãy ghi lại mã khôi phục hiển thị khi đặt mã PIN.",
+      "limitTip": "Giới hạn cho các ngày Thứ Hai–Thứ Sáu và cuối tuần tính tổng thời gian chơi trên mọi thiết bị đã đồng bộ. Chọn «Cho thêm thời gian» để thêm thời gian chơi cho hôm nay."
     },
     "fromComputer": {
       "waitLine": "Thế giới “{world}” sẽ được tải về khi bạn về nhà và kết nối Wi-Fi ({size})",
@@ -9333,7 +9345,9 @@
         "up": "Đang gửi thế giới lên {cloud}",
         "down": "Đang tải thế giới từ {cloud}",
         "move": "Đang chuyển thế giới sang {cloud}"
-      }
+      },
+      "worldsTip": "Thế giới chơi đơn được đồng bộ qua thư mục riêng của ứng dụng trên Google Drive hoặc OneDrive của bạn. Bạn cần bật đồng bộ bản cài đặt để dùng tính năng này.",
+      "devicesTip": "Bạn có thể đồng bộ tối đa 20 thiết bị trên một tài khoản Fenek. Nhấn “Quên” bất cứ lúc nào để ngắt kết nối thiết bị cũ."
     },
     "helpTip": "Giải thích",
     "helpTipFor": "Giải thích: {name}",
@@ -9368,7 +9382,8 @@
         "keepFriends": "Đã kết nối với bạn bè",
         "whyAwake": "Bạn bè đang chơi trong một thế giới được mở trên máy tính này",
         "updateReady": "Khởi động lại để cập nhật lên {version}",
-        "updateAvailable": "Có bản cập nhật {version}"
+        "updateAvailable": "Có bản cập nhật {version}",
+        "keepSignIn": "Đang đăng nhập"
       },
       "friends": {
         "calling": "đang gọi cho bạn",
@@ -9617,6 +9632,21 @@
         "settings": "Mở trong Cài đặt",
         "close": "Đóng",
         "tip": "Cập nhật hoàn toàn miễn phí. Trên Android 7–9, Chrome đảm nhiệm việc này, nên bạn hãy cập nhật Chrome. Nếu không có Google Play, hãy cập nhật hệ thống điện thoại hoặc cài WebView từ cửa hàng ứng dụng của hãng điện thoại."
+      },
+      "authCallback": {
+        "subtitle": "Đăng nhập trình khởi chạy",
+        "okTitle": "Đã đăng nhập",
+        "okBodyDesktop": "Trình khởi chạy sẽ tự động hiện lên phía trước. Bạn có thể đóng thẻ này.",
+        "okBodyAndroid": "Bạn có thể quay lại trình khởi chạy. Nếu trình khởi chạy không tự mở, hãy nhấn nút bên dưới.",
+        "cancelTitle": "Chưa hoàn tất đăng nhập",
+        "cancelBodyDesktop": "Việc đăng nhập đã bị hủy hoặc từ chối. Hãy quay lại trình khởi chạy. Bạn có thể đóng thẻ này.",
+        "cancelBodyAndroid": "Việc đăng nhập đã bị hủy hoặc từ chối. Hãy quay lại trình khởi chạy để thử lại.",
+        "invalidTitle": "Liên kết đã hết hiệu lực",
+        "invalidBodyDesktop": "Yêu cầu này đã hết hạn hoặc đã được sử dụng. Hãy đóng thẻ này và đăng nhập lại trong trình khởi chạy.",
+        "invalidBodyAndroid": "Yêu cầu này đã hết hạn hoặc đã được sử dụng. Hãy đăng nhập lại từ trình khởi chạy.",
+        "returnButton": "Quay lại Fenek",
+        "openButton": "Mở Fenek",
+        "closeTab": "Bạn có thể đóng thẻ này."
       }
     },
     "accountSafety": {
@@ -9706,7 +9736,7 @@
     "achievements": {
       "title": "Thành tựu",
       "count": "{done} / {total}",
-      "newCount": "{count, plural, other {# mới}}",
+      "newCount": "{count, plural, other {# thành tựu mới}}",
       "stripMore": "Minecraft {game} · mod {mods}",
       "stripGame": "Minecraft {game}",
       "open": "Mở thành tựu",
@@ -9806,7 +9836,7 @@
         },
         "loaders": {
           "name": "Đủ mọi trình tải",
-          "how": "Chơi với {count, plural, other {# trình tải mod khác nhau}}"
+          "how": "Chơi với {count, plural, =1 {# trình tải mod} other {# trình tải mod khác nhau}}"
         },
         "report": {
           "name": "Người giúp sức",
@@ -9858,8 +9888,22 @@
         "wearFailed": "Không thể mặc. Hãy thử lại sau một phút.",
         "trophy": "Cúp",
         "trophiesGot": "{count, plural, other {+# cúp}}",
-        "wholeTab": "Toàn bộ thẻ"
-      }
+        "wholeTab": "Toàn bộ thẻ",
+        "modAll": "{mod} · Tất cả thành tựu",
+        "modOne": "{mod} · Thành tựu mod",
+        "modWholeHow": "Hoàn thành tất cả thành tựu của mod {mod}.",
+        "modOneHow": "Đạt thành tựu này trong mod {mod}.",
+        "wholeTabHow": "Hoàn thành tất cả thành tựu trong thẻ “{tab}”.",
+        "viewMode": "Kiểu xem thử",
+        "viewClose": "Cận cảnh",
+        "viewFull": "Toàn bộ ngoại hình",
+        "viewItem": "Chỉ vật phẩm",
+        "zoomIn": "Phóng to",
+        "zoomOut": "Thu nhỏ",
+        "expand": "Mở rộng khung xem",
+        "controlsHint": "Kéo chuột trái để xoay · kéo chuột phải để di chuyển · cuộn để thu phóng · nhấp đúp để đặt lại"
+      },
+      "helpTip": "Ba thẻ tổng hợp thành tựu của Trình khởi chạy, Minecraft và Mod. Nhấn vào phần thưởng hoặc cúp bất kỳ để thử trong 3D: bạn có thể đeo tối đa 3 cúp và hiển thị tối đa 3 huy hiệu cạnh tên người chơi."
     }
   },
   "errors": {
@@ -10007,7 +10051,7 @@
     "Creating the installation folder": "Đang tạo thư mục bản cài đặt",
     "Creating the launcher data folder": "Đang tạo thư mục dữ liệu trình khởi chạy",
     "Creating the new data folder": "Đang tạo thư mục dữ liệu mới",
-    "Creating the server pack": "Đang tạo modpack máy chủ",
+    "Creating the server pack": "Đang tạo gói máy chủ",
     "Deleting a screenshot": "Xóa ảnh chụp màn hình",
     "Deleting the file": "Xóa tệp",
     "Deleting the installation": "Xóa bản cài đặt",
@@ -10438,7 +10482,7 @@
     "The server file does not match Mojang's checksum.": "Tệp máy chủ không khớp với mã kiểm tra của Mojang.",
     "Couldn’t read the server list.": "Không thể đọc danh sách máy chủ.",
     "Couldn’t save the server list.": "Không thể lưu danh sách máy chủ.",
-    "Couldn’t save the server pack.": "Không thể ghi gói máy chủ.",
+    "Couldn’t save the server pack.": "Không thể lưu gói máy chủ.",
     "The server pack would be too large.": "Gói máy chủ sẽ vượt quá kích thước cho phép.",
     "The server pack would have too many files.": "Gói máy chủ sẽ có quá nhiều tệp.",
     "The server started but isn’t responding.": "Máy chủ đã khởi động nhưng không phản hồi.",

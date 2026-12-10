@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-stats-fenek"
+description = "Enables the stats_fenek command without any pre-configured scope."
+commands.allow = ["stats_fenek"]
+
+[[permission]]
+identifier = "deny-stats-fenek"
+description = "Denies the stats_fenek command without any pre-configured scope."
+commands.deny = ["stats_fenek"]

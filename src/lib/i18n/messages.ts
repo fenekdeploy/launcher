@@ -328,6 +328,7 @@ export type Messages = {
       readonly vkpost: string;
       readonly twitchclip: string;
     };
+    readonly helpTip: string;
   };
   readonly palette: {
     readonly find: string;
@@ -1690,6 +1691,7 @@ export type Messages = {
         readonly shade: string;
         readonly hue: string;
         readonly hex: string;
+        readonly sizeTip: string;
       };
       readonly editor: {
         readonly title: string;
@@ -4818,6 +4820,7 @@ export type Messages = {
       readonly packwiz: string;
       readonly own: string;
       readonly external: string;
+      readonly studio: string;
     };
     readonly link: {
       readonly title: string;
@@ -4922,6 +4925,10 @@ export type Messages = {
       }) => string;
       readonly latestGame: (values: { game: string | number; date: string | number }) => string;
       readonly latestPack: (values: { date: string | number }) => string;
+      readonly latestFor: (values: { game: string | number; loader: string | number }) => string;
+      readonly latestGameFor: (values: { game: string | number }) => string;
+      readonly latestPackTitle: string;
+      readonly updatedOn: (values: { date: string | number }) => string;
       readonly noneFor: (values: { game: string | number }) => string;
       readonly installedIn: (values: { name: string | number; number: string | number }) => string;
       readonly installedRow: string;
@@ -4946,6 +4953,8 @@ export type Messages = {
         readonly graphics: string;
       };
       readonly sourceChecked: (values: { sources: string | number }) => string;
+      readonly sourceCheckedLabel: string;
+      readonly sourceCheckedTip: string;
       readonly versionsRange: (values: {
         count: string | number;
         from: string | number;
@@ -6140,6 +6149,7 @@ export type Messages = {
       readonly moveDown: string;
       readonly dragHint: string;
       readonly copyLink: string;
+      readonly helpTip: string;
     };
     readonly filterToggle: string;
   };
@@ -6917,6 +6927,19 @@ export type Messages = {
       readonly trophy: string;
       readonly trophiesGot: (values: { count: number }) => string;
       readonly wholeTab: string;
+      readonly wholeTabHow: (values: { tab: string | number }) => string;
+      readonly viewMode: string;
+      readonly viewClose: string;
+      readonly viewFull: string;
+      readonly viewItem: string;
+      readonly zoomIn: string;
+      readonly zoomOut: string;
+      readonly expand: string;
+      readonly controlsHint: string;
+      readonly modAll: (values: { mod: string | number }) => string;
+      readonly modOne: (values: { mod: string | number }) => string;
+      readonly modWholeHow: (values: { mod: string | number }) => string;
+      readonly modOneHow: (values: { mod: string | number }) => string;
     };
     readonly groups: {
       readonly start: string;
@@ -7016,6 +7039,7 @@ export type Messages = {
         readonly how: string;
       };
     };
+    readonly helpTip: string;
   };
   readonly advancements: {
     readonly title: string;
@@ -9787,6 +9811,8 @@ export type Messages = {
     readonly multiplayerOff: string;
     readonly chatOff: string;
     readonly howToTurnOn: string;
+    readonly helpTip: string;
+    readonly limitTip: string;
   };
   readonly fromComputer: {
     readonly waitLine: (values: { world: string | number; size: string | number }) => string;
@@ -9919,6 +9945,8 @@ export type Messages = {
     };
     readonly moveClose: string;
     readonly move: string;
+    readonly worldsTip: string;
+    readonly devicesTip: string;
   };
   readonly helpTip: string;
   readonly helpTipFor: (values: { name: string | number }) => string;
@@ -9948,6 +9976,7 @@ export type Messages = {
       readonly worldOpen: (values: { name: string | number; players: string | number }) => string;
       readonly keepGame: string;
       readonly keepWork: string;
+      readonly keepSignIn: string;
       readonly keepFriends: string;
       readonly whyAwake: string;
       readonly channelName: string;
@@ -10209,6 +10238,21 @@ export type Messages = {
       readonly settings: string;
       readonly close: string;
       readonly tip: string;
+    };
+    readonly authCallback: {
+      readonly subtitle: string;
+      readonly okTitle: string;
+      readonly okBodyDesktop: string;
+      readonly okBodyAndroid: string;
+      readonly cancelTitle: string;
+      readonly cancelBodyDesktop: string;
+      readonly cancelBodyAndroid: string;
+      readonly invalidTitle: string;
+      readonly invalidBodyDesktop: string;
+      readonly invalidBodyAndroid: string;
+      readonly returnButton: string;
+      readonly openButton: string;
+      readonly closeTab: string;
     };
   };
   readonly accountSafety: {

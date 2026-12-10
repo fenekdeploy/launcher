@@ -322,7 +322,8 @@
         "versions": "現在のバージョンは {mine} です。「稼ぐ」には {needed} 以降が必要です。",
         "update": "更新",
         "later": "後で"
-      }
+      },
+      "helpTip": "再生回数に単価をかけた金額が報酬となり、支払いまで少しの間保留されます。動画の申請は1日10本まで、同時に報酬の対象にできる動画は50本までです。"
     },
     "palette": {
       "find": "検索",
@@ -808,7 +809,7 @@
       "addLauncher": "ランチャーアカウント",
       "addLauncherHint": "フレンド、チャット、ワールド、スキンが使えます。メールアドレスだけで無料で作れます。",
       "addName": "名前のみ",
-      "addNameHint": "好きなプレイヤー名で体験版やオフラインをプレイできます。サインインは不要です。",
+      "addNameHint": "体験版では好きなプレイヤー名を使えます。Minecraftを購入済みのMicrosoftアカウントを追加すると、オフラインで遊べるようになります。",
       "whoPlays": "使用するプレイヤー",
       "colPlayer": "プレイヤー",
       "colGame": "ゲーム",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "1フレームの表示時間は50～10000ミリ秒にしてください。",
           "bad_model": "腕をクラシックかスリムから選んでください。",
           "too_large": "ファイルが大きすぎます。スキンは2 MB、マントは1 MB、GIF・APNGは8 MBまでです。",
-          "too_many_frames": "アニメーションが長すぎます。最大256フレームです。フレームが大きい場合は上限が少なくなります（512×512では64フレーム）。",
+          "too_many_frames": "アニメーションが長すぎます。最大32フレームです。",
           "rate_limited": "アップロード回数が上限に達しました。1時間に10回までです。しばらくしてからお試しください。",
           "uploads_blocked": "このアカウントの画像がルールに違反したため、アップロードは停止されています。ワードローブのアイテムは引き続き着用できます。",
           "invalid": "もう一度ファイルを選んでください。",
@@ -1624,7 +1625,8 @@
             "3": "強め"
           },
           "capeOutlineOn": "あり",
-          "capeOutlineOff": "なし"
+          "capeOutlineOff": "なし",
+          "sizeTip": "64 × 64はMinecraftの標準的なスキン形式です。128・256ピクセルのHDスキンやアニメーションは、フェネックのスキンModを使っているすべてのプレイヤーにゲーム内で表示されます。"
         },
         "editor": {
           "title": "スキンエディター",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "プレイヤーのModパック",
-        "external": "他のサイト"
+        "external": "他のサイト",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "リンクを開きますか？",
@@ -4739,7 +4742,7 @@
           "title": "依存関係",
           "forVersion": "バージョン{number}用",
           "required": "必須",
-          "requiredComes": "必須・一緒に追加されます",
+          "requiredComes": "必須・自動で追加されます",
           "optional": "任意",
           "incompatible": "併用不可",
           "inInstallation": "インスタンスに追加済み",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "このOSには非対応",
         "osIncompatibleFact": "お使いのOSには対応していないと報告されています。",
         "osIncompatibleHere": "このModはお使いのOSには対応していないと報告されており、起動しない可能性があります。",
-        "madeByPlayer": "プレイヤーが作成"
+        "madeByPlayer": "プレイヤーが作成",
+        "latestFor": "Minecraft {game} · {loader}用の最新版",
+        "latestGameFor": "Minecraft {game}用の最新版",
+        "latestPackTitle": "最新バージョン",
+        "updatedOn": "{date}更新",
+        "sourceCheckedLabel": "カタログで確認済み",
+        "sourceCheckedTip": "カタログで確認済み：ファイルは安全性の検査に合格し、こちらのサーバーに保存されています。"
       },
       "add": {
         "title": "{title}を{name}に追加",
@@ -5784,7 +5793,8 @@
         "moveUp": "上へ移動",
         "moveDown": "下へ移動",
         "dragHint": "ドラッグして並べ替え",
-        "copyLink": "リンクをコピー"
+        "copyLink": "リンクをコピー",
+        "helpTip": "Modをフォルダーに整理して、対応するものをワンクリックでまとめてインストールできます。8文字のコードでフォルダーを共有したり、Modrinthの公開コレクションをインポートしたりすることもできます。"
       },
       "ownShare": {
         "button": "共有",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "Microsoftでログイン",
       "launcherText": "HDスキン、フレンド、チャット、ポート開放なしでフレンドとワールドを共有",
       "msWaitShort": "ブラウザーでログインを完了してください。",
-      "nickNote": "アカウントなしでプレイヤー名だけを使う場合、デモまたはオフラインモードで起動します。アカウントはいつでも追加できます。",
+      "nickNote": "Microsoft アカウントなしでプレイヤー名だけを使う場合、デモモードで起動します。Minecraftを購入済みのMicrosoft アカウントを追加すると、オフラインモードも使えるようになります。",
       "perkServers": "すべてのサーバー",
       "doneTitle": "{name}さん、ログインしました",
-      "msDoneLead": "プレイヤー名とスキンはMinecraftのプロフィールから取得します。minecraft.netで変更すると、ランチャーにも自動で反映されます。",
+      "msDoneLead": "プレイヤー名とスキンはMinecraftのプロフィールから取得します。どちらもランチャーで直接変更できます。スキンは「スキン」、プレイヤー名は「アカウント」から変更してください。",
       "msKind": "Microsoft アカウント",
       "owned": "Java Edition購入済み",
       "fullGame": "製品版",
@@ -9210,7 +9220,9 @@
       "playersAll": "許可",
       "playersFriends": "フレンドからのみ",
       "playersPin": "PINが必要",
-      "playersHelp": "プレイヤーは、自分で作ったModやリソースパックを共有できます。AIを使って作られることもよくあります。「フレンドからのみ」では、これらはカタログに表示されませんが、フレンドからは引き続き受け取れます。「PINが必要」でもカタログには表示されず、フレンドから届いたファイルのインストールにはPINの入力が必要です。"
+      "playersHelp": "プレイヤーは、自分で作ったModやリソースパックを共有できます。AIを使って作られることもよくあります。「フレンドからのみ」では、これらはカタログに表示されませんが、フレンドからは引き続き受け取れます。「PINが必要」でもカタログには表示されず、フレンドから届いたファイルのインストールにはPINの入力が必要です。",
+      "helpTip": "1日のプレイ時間やおやすみ時間、プレイヤーのModルールをPINで保護します。PINの設定時に表示される回復コードを控えておいてください。",
+      "limitTip": "平日・週末の制限には、同期しているすべての端末での合計プレイ時間がカウントされます。「時間を追加」で今日のプレイ時間を延長できます。"
     },
     "fromComputer": {
       "waitLine": "自宅のWi-Fiにつながると、ワールド「{world}」を受信します（{size}）",
@@ -9280,7 +9292,7 @@
       "cloudChange": "変更",
       "cloudUsed": "使用容量",
       "cloudWorlds": "ワールド数",
-      "cloudFolder": "ワールドはOneDriveの「アプリ/{app}」フォルダーに保存されます。ランチャーはほかのファイルにはアクセスできません。",
+      "cloudFolder": "ワールドはOneDriveの「Apps/{app}」フォルダーに保存されます。ランチャーはほかのファイルにはアクセスできません。",
       "pickTitle": "ワールドの保存先",
       "pickGoogle": "Google ドライブ",
       "pickNone": "クラウドなし",
@@ -9333,7 +9345,9 @@
         "up": "ワールドを{cloud}に送信中",
         "down": "{cloud}からワールドをダウンロード中",
         "move": "ワールドを{cloud}に移動中"
-      }
+      },
+      "worldsTip": "シングルプレイのワールドは、自分のGoogle ドライブまたはOneDriveのアプリ専用フォルダーを通じて同期されます。利用するには、インスタンスの同期をオンにする必要があります。",
+      "devicesTip": "1つのFenekアカウントで最大20台のデバイスを同期できます。古いデバイスは「登録解除」でいつでも接続を解除できます。"
     },
     "helpTip": "説明",
     "helpTipFor": "説明: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "30分間誰もいなかったため、ワールド「{name}」を閉じました。ワールドは保存されています。",
         "whyAwake": "このパソコンで公開中のワールドでフレンドがプレイしています",
         "updateReady": "再起動して{version}に更新",
-        "updateAvailable": "更新版{version}があります"
+        "updateAvailable": "更新版{version}があります",
+        "keepSignIn": "ログイン中"
       },
       "friends": {
         "calling": "から着信中",
@@ -9617,6 +9632,21 @@
         "settings": "設定で開く",
         "close": "閉じる",
         "tip": "更新は無料だよ。Android 7〜9ではChromeがこの役割を担うので、Chromeを更新してね。Google Playがない場合は、スマホのシステムを更新するか、メーカーのアプリストアからWebViewをインストールしてね。"
+      },
+      "authCallback": {
+        "subtitle": "ランチャーにログイン",
+        "okTitle": "ログイン完了",
+        "okBodyDesktop": "ランチャーが自動で最前面に戻ります。このタブは閉じてもかまいません。",
+        "okBodyAndroid": "ランチャーに戻れます。自動で開かなかった場合は、下のボタンをタップしてください。",
+        "cancelTitle": "ログイン未完了",
+        "cancelBodyDesktop": "ログインがキャンセルされたか、拒否されました。ランチャーに戻ってください。このタブは閉じてもかまいません。",
+        "cancelBodyAndroid": "ログインがキャンセルされたか、拒否されました。ランチャーに戻って、もう一度お試しください。",
+        "invalidTitle": "リンクが無効です",
+        "invalidBodyDesktop": "このリクエストは期限切れか、すでに使用されています。このタブを閉じて、ランチャーからもう一度ログインしてください。",
+        "invalidBodyAndroid": "このリクエストは期限切れか、すでに使用されています。ランチャーからもう一度ログインしてください。",
+        "returnButton": "Fenekに戻る",
+        "openButton": "Fenekを開く",
+        "closeTab": "このタブは閉じてもかまいません。"
       }
     },
     "accountSafety": {
@@ -9858,8 +9888,22 @@
         "wearFailed": "装備できませんでした。1分ほど待ってから、もう一度お試しください。",
         "trophy": "トロフィー",
         "trophiesGot": "{count, plural, other {トロフィー+#個}}",
-        "wholeTab": "タブ全体"
-      }
+        "wholeTab": "タブ全体",
+        "modAll": "{mod} · すべての進捗",
+        "modOne": "{mod} · Modの進捗",
+        "modWholeHow": "{mod}の進捗をすべて達成してください。",
+        "modOneHow": "{mod}でこの進捗を達成してください。",
+        "wholeTabHow": "「{tab}」タブの進捗をすべて達成してください。",
+        "viewMode": "プレビュー表示",
+        "viewClose": "アップ",
+        "viewFull": "スキン全体",
+        "viewItem": "アイテムのみ",
+        "zoomIn": "拡大",
+        "zoomOut": "縮小",
+        "expand": "プレビューを拡大",
+        "controlsHint": "ドラッグで回転 · 右ドラッグで移動 · スクロールで拡大・縮小 · ダブルクリックでリセット"
+      },
+      "helpTip": "ランチャー、Minecraft、Modの実績を3つのタブで確認できます。報酬やトロフィーをクリックすると、3Dで試着できます。トロフィーは3つまで身につけられ、プレイヤー名の横にはバッジを3つまで表示できます。"
     }
   },
   "errors": {
@@ -10438,7 +10482,7 @@
     "The server file does not match Mojang's checksum.": "サーバーファイルがMojangのチェックサムと一致しません。",
     "Couldn’t read the server list.": "サーバーリストを読み込めませんでした。",
     "Couldn’t save the server list.": "サーバーリストを保存できませんでした。",
-    "Couldn’t save the server pack.": "サーバーパックを書き込めませんでした。",
+    "Couldn’t save the server pack.": "サーバーパックを保存できませんでした。",
     "The server pack would be too large.": "サーバーパックのサイズが上限を超えてしまいます。",
     "The server pack would have too many files.": "サーバーパックのファイル数が上限を超えてしまいます。",
     "The server started but isn’t responding.": "サーバーは起動しましたが、応答がありません。",

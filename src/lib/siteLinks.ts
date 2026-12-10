@@ -1,7 +1,7 @@
 // Links from the website into the launcher. The core reads `fenek://` links
 // (src-tauri/src/site_link.rs); here the interface checks what it takes from the core
 // once more, and reads a page address of the site pasted into a search field.
-import type { ModsKind, SiteLink } from './contracts';
+import type { CoreSiteLink, ModsKind, SiteLink } from './contracts';
 import { sharedServerOf, type SharedServer } from './serverShare';
 import { SITE_LANG_PATHS, sitePageUrl } from './sitePage';
 
@@ -30,15 +30,21 @@ const LANGS = SITE_LANG_PATHS;
 /** Longer text is not read as an address. */
 const MAX_TEXT = 300;
 
+type RawSiteLink = Partial<Record<keyof CoreSiteLink, unknown>>;
+
+function asRawSiteLink(value: unknown): RawSiteLink | null {
+  return value !== null && typeof value === 'object' ? value : null;
+}
+
 /** Whether a value from the core is a link the interface opens. */
 export function isSiteLink(value: unknown): value is SiteLink {
-  if (value === null || typeof value !== 'object') return false;
-  const { kind, slug } = value as { kind?: unknown; slug?: unknown };
+  const raw = asRawSiteLink(value);
+  if (raw === null) return false;
   return (
-    typeof kind === 'string' &&
-    (KINDS as readonly string[]).includes(kind) &&
-    typeof slug === 'string' &&
-    SLUG.test(slug)
+    typeof raw.kind === 'string' &&
+    (KINDS as readonly string[]).includes(raw.kind) &&
+    typeof raw.slug === 'string' &&
+    SLUG.test(raw.slug)
   );
 }
 
@@ -46,11 +52,10 @@ export function isSiteLink(value: unknown): value is SiteLink {
  * A link to play on a catalog server (`fenek://play/<number>`) opens its
  * card too, where Play offers its builds. */
 export function serverLinkOf(value: unknown): SharedServer | null {
-  if (value === null || typeof value !== 'object') return null;
-  const { kind, slug } = value as { kind?: unknown; slug?: unknown };
-  if (typeof slug !== 'string') return null;
-  if (kind === 'server') return sharedServerOf(slug);
-  const server = kind === 'play' ? sharedServerOf(slug) : null;
+  const raw = asRawSiteLink(value);
+  if (raw === null || typeof raw.slug !== 'string') return null;
+  if (raw.kind === 'server') return sharedServerOf(raw.slug);
+  const server = raw.kind === 'play' ? sharedServerOf(raw.slug) : null;
   return server?.kind === 'listing' ? server : null;
 }
 
@@ -66,16 +71,18 @@ export interface PlayLink {
 
 /** The play a link from the core asks, or null. */
 export function playLinkOf(value: unknown): PlayLink | null {
-  if (value === null || typeof value !== 'object') return null;
-  const { kind, slug, build, from } = value as Record<string, unknown>;
-  if (kind !== 'play' || typeof slug !== 'string') return null;
-  const server = sharedServerOf(slug);
+  const raw = asRawSiteLink(value);
+  if (raw === null || raw.kind !== 'play' || typeof raw.slug !== 'string') return null;
+  const server = sharedServerOf(raw.slug);
   if (server?.kind !== 'listing') return null;
-  const n = typeof build === 'number' && Number.isInteger(build) && build >= 1 && build <= 4;
+  const build =
+    typeof raw.build === 'number' && Number.isInteger(raw.build) && raw.build >= 1 && raw.build <= 4
+      ? raw.build
+      : null;
   return {
     server: server.id,
-    build: n ? build : null,
-    from: typeof from === 'string' && /^[a-z]{1,16}$/.test(from) ? from : 'link',
+    build,
+    from: typeof raw.from === 'string' && /^[a-z]{1,16}$/.test(raw.from) ? raw.from : 'link',
   };
 }
 
@@ -93,10 +100,20 @@ export interface InstanceLink {
 /** The installation a link from the core opens or starts (`fenek://instance/<id>`,
  * `--instance <id>`), or null. */
 export function instanceLinkOf(value: unknown): InstanceLink | null {
-  if (value === null || typeof value !== 'object') return null;
-  const { kind, slug, start, from } = value as Record<string, unknown>;
-  if (kind !== 'instance' || typeof slug !== 'string' || !INSTANCE_ID.test(slug)) return null;
-  return { instanceId: slug, start: start === true, from: from === 'steam' ? 'steam' : 'shortcut' };
+  const raw = asRawSiteLink(value);
+  if (
+    raw === null ||
+    raw.kind !== 'instance' ||
+    typeof raw.slug !== 'string' ||
+    !INSTANCE_ID.test(raw.slug)
+  ) {
+    return null;
+  }
+  return {
+    instanceId: raw.slug,
+    start: raw.start === true,
+    from: raw.from === 'steam' ? 'steam' : 'shortcut',
+  };
 }
 
 /** The screens a help guide on the site opens (`fenek://open/<screen>`,

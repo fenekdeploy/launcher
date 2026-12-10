@@ -574,3 +574,32 @@ fn taking_past_the_caps_never_breaks_the_store() {
     assert_eq!(reloaded.sent.len(), MAX_SENT);
     assert_eq!(reloaded.sent["fact/f_0"], 2);
 }
+
+#[test]
+fn oversized_tabs_in_store_file_are_rejected_and_unsent_tabs_are_detected() {
+    use super::store::MAX_ENTRIES;
+
+    let dir = tempfile::tempdir().unwrap();
+    let root = crate::storage::paths::DataRoot::new(dir.path().to_path_buf()).unwrap();
+
+    // 1. Writing MAX_ENTRIES + 1 tabs directly on disk must fail Store::sound() and reset to empty.
+    let mut bad = Store::default();
+    for i in 0..=MAX_ENTRIES {
+        bad.tabs.insert(format!("minecraft:tab_{i}/root"), AT);
+    }
+    std::fs::write(
+        root.path().join("achievements.json"),
+        serde_json::to_vec(&bad).unwrap(),
+    )
+    .unwrap();
+    assert!(super::store::read(&root).tabs.is_empty());
+
+    // 2. A valid recorded tab is flagged as unsent until `sent` records `tab/<root>`.
+    super::store::change(&root, |s| (s.whole_tab("minecraft:story/root", AT), ()));
+    assert!(super::account::has_unsent_tabs(&root));
+    super::store::change(&root, |s| {
+        s.sent.insert("tab/minecraft:story/root".to_owned(), AT);
+        (true, ())
+    });
+    assert!(!super::account::has_unsent_tabs(&root));
+}

@@ -174,6 +174,15 @@ pub(super) fn to_send(store: &Store, now: i64) -> Vec<(String, i64, Value)> {
         .collect()
 }
 
+/// Whether the store holds any completed tab not yet confirmed sent to the account.
+pub fn has_unsent_tabs(root: &DataRoot) -> bool {
+    let store = store::read(root);
+    store
+        .tabs
+        .keys()
+        .any(|id| advancement(id) && !store.sent.contains_key(&format!("tab/{id}")))
+}
+
 fn remember_sent(store: &mut Store, key: &str, rank: i64) {
     if store.sent.contains_key(key) || store.sent.len() < store::MAX_SENT {
         store.sent.insert(key.to_owned(), rank);

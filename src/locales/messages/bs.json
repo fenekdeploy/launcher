@@ -322,7 +322,8 @@
         "versions": "Imaš verziju {mine}. Za odjeljak „Zaradi” treba ti {needed} ili novija.",
         "update": "Ažuriraj",
         "later": "Kasnije"
-      }
+      },
+      "helpTip": "Broj pregleda množi se tvojom tarifom, a zarada se kratko zadržava prije isplate. Možeš poslati do 10 videa dnevno i imati do 50 aktivnih videa istovremeno."
     },
     "palette": {
       "find": "Pronađi",
@@ -808,7 +809,7 @@
       "addLauncher": "Račun pokretača",
       "addLauncherHint": "Prijatelji, razgovori, svjetovi i izgledi. Besplatno, potrebna je samo e-mail adresa.",
       "addName": "Ime bez računa",
-      "addNameHint": "Bilo koji nadimak za demo ili igru van mreže, bez prijave.",
+      "addNameHint": "Bilo koji nadimak za demo; igranje van mreže postaje dostupno kada dodaš Microsoft račun s kupljenim Minecraftom.",
       "whoPlays": "Ko igra",
       "colPlayer": "Igrač",
       "colGame": "Igra",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "Kadar mora trajati od 50 do 10000 milisekundi.",
           "bad_model": "Odaberi klasične ili tanke ruke.",
           "too_large": "Datoteka je prevelika: izgled može imati do 2 MB, plašt do 1 MB, a GIF ili APNG datoteka do 8 MB.",
-          "too_many_frames": "Animacija je preduga: može imati do 256 kadrova, a za velike kadrove i manje (64 pri veličini 512×512).",
+          "too_many_frames": "Animacija je preduga: može imati do 32 kadra.",
           "rate_limited": "Previše slanja: dozvoljeno je do 10 na sat. Pokušaj ponovo kasnije.",
           "uploads_blocked": "Slanje je blokirano jer je slika s ovog računa prekršila pravila. I dalje možeš nositi stvari iz garderobe.",
           "invalid": "Ponovo odaberi datoteku.",
@@ -1624,7 +1625,8 @@
             "3": "Duboko"
           },
           "capeOutlineOn": "Uključeno",
-          "capeOutlineOff": "Isključeno"
+          "capeOutlineOff": "Isključeno",
+          "sizeTip": "64 × 64 je klasični format izgleda u Minecraftu. HD formate od 128 i 256 px i animacije u igri vide svi koji koriste Fenek mod za izglede."
         },
         "editor": {
           "title": "Uređivač izgleda",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Modpackovi igrača",
-        "external": "Druga stranica"
+        "external": "Druga stranica",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Otvoriti ovaj link?",
@@ -4739,7 +4742,7 @@
           "title": "Zavisnosti",
           "forVersion": "Za verziju {number}",
           "required": "Obavezno",
-          "requiredComes": "Obavezno, dodaje se zajedno",
+          "requiredComes": "Obavezno · automatski se instalira",
           "optional": "Neobavezno",
           "incompatible": "Ne radi zajedno",
           "inInstallation": "U instalaciji",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Nije za ovaj sistem",
         "osIncompatibleFact": "Označeno kao nekompatibilno s vašim operativnim sistemom.",
         "osIncompatibleHere": "Ovaj mod je označen kao nekompatibilan s vašim operativnim sistemom pa se možda neće pokrenuti.",
-        "madeByPlayer": "Napravio igrač"
+        "madeByPlayer": "Napravio igrač",
+        "latestFor": "Najnovija za Minecraft {game} · {loader}",
+        "latestGameFor": "Najnovija za Minecraft {game}",
+        "latestPackTitle": "Najnovija verzija",
+        "updatedOn": "Ažurirano {date}",
+        "sourceCheckedLabel": "Provjereno u katalogu",
+        "sourceCheckedTip": "Provjereno u katalogu: datoteka je pohranjena na našim serverima i prošla je sigurnosnu provjeru."
       },
       "add": {
         "title": "Dodaj {title} u {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Pomjeri gore",
         "moveDown": "Pomjeri dolje",
         "dragHint": "Prevuci za promjenu redoslijeda",
-        "copyLink": "Kopiraj link"
+        "copyLink": "Kopiraj link",
+        "helpTip": "Razvrstaj modove u mape, jednim klikom instaliraj sve što odgovara, podijeli mape pomoću koda od 8 znakova ili uvezi javnu kolekciju s Modrintha."
       },
       "ownShare": {
         "button": "Podijeli",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "Prijava putem Microsofta",
       "launcherText": "HD izgled, prijatelji, chat i svjetovi s prijateljima, bez otvaranja portova",
       "msWaitShort": "Dovrši prijavu u pregledniku.",
-      "nickNote": "Samo s nadimkom, bez računa, igra se pokreće u demo ili vanmrežnom načinu. Račun možeš dodati bilo kada.",
+      "nickNote": "Samo s nadimkom, bez Microsoft računa, igra se pokreće u demo načinu. Vanmrežni način otključava se kad dodaš Microsoft račun s kupljenim Minecraftom.",
       "perkServers": "Svi serveri",
       "doneTitle": "Prijava uspješna, {name}",
-      "msDoneLead": "Tvoj nadimak i izgled preuzimaju se s Minecraft profila. Promijeni ih na minecraft.net, a pokretač će automatski preuzeti promjene.",
+      "msDoneLead": "Tvoj nadimak i izgled preuzimaju se s Minecraft profila. Oboje možeš promijeniti direktno u pokretaču: izgled u odjeljku Izgledi, a nadimak u odjeljku Računi.",
       "msKind": "Microsoft račun",
       "owned": "Java Edition kupljena",
       "fullGame": "Puna igra",
@@ -9210,7 +9220,9 @@
       "playersAll": "Dozvoli",
       "playersFriends": "Od prijatelja",
       "playersPin": "Uz PIN",
-      "playersHelp": "Igrači mogu dijeliti modove i pakete resursa koje su sami napravili, često uz pomoć umjetne inteligencije. Opcija „Od prijatelja“ skriva ih u katalogu, ali prijatelji i dalje mogu slati svoje. Opcija „Uz PIN“ ih također skriva, a datoteka od prijatelja može se instalirati tek nakon unosa PIN-a."
+      "playersHelp": "Igrači mogu dijeliti modove i pakete resursa koje su sami napravili, često uz pomoć umjetne inteligencije. Opcija „Od prijatelja“ skriva ih u katalogu, ali prijatelji i dalje mogu slati svoje. Opcija „Uz PIN“ ih također skriva, a datoteka od prijatelja može se instalirati tek nakon unosa PIN-a.",
+      "helpTip": "Zaštiti PIN-om dnevna ograničenja vremena igre, vrijeme za spavanje i pravila za modove igrača. Zapiši kôd za oporavak koji se prikaže kada postaviš PIN.",
+      "limitTip": "Ograničenja za radne dane i vikend računaju ukupno vrijeme igre na svim sinhronizovanim uređajima. Opcijom „Dodaj vrijeme“ možeš dodati još minuta za danas."
     },
     "fromComputer": {
       "waitLine": "Svijet „{world}“ će se preuzeti kad budeš kod kuće na Wi-Fi mreži ({size})",
@@ -9280,7 +9292,7 @@
       "cloudChange": "Promijeni",
       "cloudUsed": "Zauzeto",
       "cloudWorlds": "Svjetovi",
-      "cloudFolder": "Svjetovi se čuvaju u fascikli „Apps/{app}“ na vašem OneDriveu. Pokretač ne može vidjeti vaše druge datoteke.",
+      "cloudFolder": "Svjetovi se čuvaju u fascikli „Apps/{app}“ na tvom OneDriveu. Pokretač ne može vidjeti tvoje druge datoteke.",
       "pickTitle": "Gdje čuvati svjetove",
       "pickGoogle": "Google Drive",
       "pickNone": "Bez oblaka",
@@ -9304,7 +9316,7 @@
       "connectTo": "Poveži {cloud}",
       "waitTitle": "Prijavite se na {cloud}",
       "waitSignIn": "Prijavite se na svoj {account} račun u pregledniku",
-      "waitAllow": "Dozvolite pokretaču pristup njegovoj fascikli",
+      "waitAllow": "Dozvoli pokretaču pristup njegovoj fascikli",
       "waitClose": "Ovaj prozor će se sam zatvoriti kada završite.",
       "reopen": "Otvori ponovo",
       "cloudList": "Svjetovi u oblaku",
@@ -9333,7 +9345,9 @@
         "up": "Slanje svjetova u {cloud}",
         "down": "Preuzimanje svjetova iz oblaka {cloud}",
         "move": "Prijenos svjetova u {cloud}"
-      }
+      },
+      "worldsTip": "Svjetovi za jednog igrača sinhronizuju se putem tvog Google Drivea ili OneDrivea, u posebnoj fascikli aplikacije. Za to mora biti uključena sinhronizacija instalacija.",
+      "devicesTip": "Na jednom Fenek računu možeš sinhronizovati do 20 uređaja. Stari uređaj možeš bilo kada isključiti iz sinhronizacije dugmetom „Zaboravi“."
     },
     "helpTip": "Objašnjenje",
     "helpTipFor": "Objašnjenje: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Svijet „{name}“ je zatvoren jer u njemu 30 minuta nije bilo nikoga. Svijet je sačuvan.",
         "whyAwake": "Prijatelji igraju u svijetu koji je otvoren na ovom računaru",
         "updateReady": "Ponovo pokreni i ažuriraj na {version}",
-        "updateAvailable": "Dostupno ažuriranje {version}"
+        "updateAvailable": "Dostupno ažuriranje {version}",
+        "keepSignIn": "Prijava u toku"
       },
       "friends": {
         "calling": "vas zove",
@@ -9617,6 +9632,21 @@
         "settings": "Otvori u postavkama",
         "close": "Zatvori",
         "tip": "Besplatno je. Na Androidu 7–9 tu ulogu ima Chrome, pa ažuriraj Chrome. Nemaš Google Play? Ažuriraj sistem telefona ili preuzmi WebView iz prodavnice aplikacija proizvođača telefona."
+      },
+      "authCallback": {
+        "subtitle": "Prijava u pokretač",
+        "okTitle": "Prijava uspješna",
+        "okBodyDesktop": "Pokretač će se automatski vratiti u prvi plan. Možeš zatvoriti ovu karticu.",
+        "okBodyAndroid": "Možeš se vratiti u pokretač. Ako se nije automatski otvorio, dodirni dugme ispod.",
+        "cancelTitle": "Prijava nije dovršena",
+        "cancelBodyDesktop": "Prijava je otkazana ili odbijena. Vrati se u pokretač — ovu karticu možeš zatvoriti.",
+        "cancelBodyAndroid": "Prijava je otkazana ili odbijena. Vrati se u pokretač i pokušaj ponovo.",
+        "invalidTitle": "Link više ne važi",
+        "invalidBodyDesktop": "Ovaj zahtjev je istekao ili je već iskorišten. Zatvori ovu karticu i ponovo pokreni prijavu u pokretaču.",
+        "invalidBodyAndroid": "Ovaj zahtjev je istekao ili je već iskorišten. Ponovo pokreni prijavu iz pokretača.",
+        "returnButton": "Nazad u Fenek",
+        "openButton": "Otvori Fenek",
+        "closeTab": "Možeš zatvoriti ovu karticu."
       }
     },
     "accountSafety": {
@@ -9806,7 +9836,7 @@
         },
         "loaders": {
           "name": "Svi učitavači",
-          "how": "Zaigraj na {count, plural, one {# učitavaču modova} few {# različita učitavača modova} other {# različitih učitavača modova}}"
+          "how": "Zaigraj koristeći {count, plural, one {# učitavač modova} few {# različita učitavača modova} other {# različitih učitavača modova}}"
         },
         "report": {
           "name": "Pomagač",
@@ -9858,8 +9888,22 @@
         "wearFailed": "Oblačenje nije uspjelo. Pokušaj ponovo za minutu.",
         "trophy": "Trofej",
         "trophiesGot": "{count, plural, one {+# trofej} few {+# trofeja} other {+# trofeja}}",
-        "wholeTab": "Cijela kartica"
-      }
+        "wholeTab": "Cijela kartica",
+        "modAll": "{mod} · Sva dostignuća",
+        "modOne": "{mod} · Dostignuće moda",
+        "modWholeHow": "Osvoji sva dostignuća u modu {mod}.",
+        "modOneHow": "Osvoji ovo dostignuće u modu {mod}.",
+        "wholeTabHow": "Osvoji sva dostignuća na kartici „{tab}“.",
+        "viewMode": "Način pregleda",
+        "viewClose": "Izbliza",
+        "viewFull": "Cijeli izgled",
+        "viewItem": "Samo predmet",
+        "zoomIn": "Približi",
+        "zoomOut": "Udalji",
+        "expand": "Veći pregled",
+        "controlsHint": "Povuci lijevom tipkom za okretanje · desnom za pomjeranje · točkićem približi ili udalji · dvoklikom vrati na početno"
+      },
+      "helpTip": "Na tri kartice pratiš dostignuća iz Pokretača, Minecrafta i modova. Klikni na bilo koju nagradu ili trofej da vidiš kako ti stoji u 3D prikazu. Možeš nositi do 3 trofeja i prikazati do 3 značke uz svoj nadimak."
     }
   },
   "errors": {
@@ -10007,7 +10051,7 @@
     "Creating the installation folder": "Kreiranje mape instalacije",
     "Creating the launcher data folder": "Kreiranje mape podataka pokretača",
     "Creating the new data folder": "Kreiranje nove mape podataka",
-    "Creating the server pack": "Kreiranje serverskog modpacka",
+    "Creating the server pack": "Kreiranje serverskog paketa",
     "Deleting the file": "Brisanje datoteke",
     "Deleting the installation": "Brisanje instalacije",
     "Deleting the old data folder": "Brisanje stare mape s podacima",
@@ -10435,7 +10479,7 @@
     "The server file does not match Mojang's checksum.": "Datoteka servera ne odgovara Mojangovoj kontrolnoj sumi.",
     "Couldn’t read the server list.": "Nije moguće pročitati listu servera.",
     "Couldn’t save the server list.": "Nije moguće sačuvati listu servera.",
-    "Couldn’t save the server pack.": "Nije moguće zapisati modpack servera.",
+    "Couldn’t save the server pack.": "Serverski paket se ne može sačuvati.",
     "The server pack would be too large.": "Modpack servera bio bi prevelik.",
     "The server pack would have too many files.": "Modpack servera imao bi previše datoteka.",
     "The server started but isn’t responding.": "Server je pokrenut, ali ne odgovara.",

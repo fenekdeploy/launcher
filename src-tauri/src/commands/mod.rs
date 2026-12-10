@@ -1883,6 +1883,26 @@ pub fn stats_links(state: State<'_, AppState>, step: String) {
     }
 }
 
+/// An anonymous Fenek AI assistant interaction in the launcher: counted as
+/// a word of `usage::FENEK` and, when an action card succeeds, its kind in
+/// `usage::FENEK_ACTS`. Any other word is dropped.
+#[tauri::command(async)]
+pub fn stats_fenek(state: State<'_, AppState>, step: String, act: Option<String>) {
+    if crate::stats::usage::FENEK.contains(&step.as_str()) {
+        crate::stats::event(&state, crate::stats::Area::Fenek, &step);
+    }
+    if step == "act_done"
+        && let Some(kind) = act
+    {
+        let word = if crate::stats::usage::FENEK_ACTS.contains(&kind.as_str()) {
+            kind.as_str()
+        } else {
+            "other"
+        };
+        crate::stats::event(&state, crate::stats::Area::FenekAct, word);
+    }
+}
+
 /// The gamepad mode turned on: once a start at most, counted as `deck:pad_mode`.
 #[tauri::command(async)]
 pub fn stats_pad_mode(state: State<'_, AppState>) {
@@ -4823,6 +4843,9 @@ pub async fn fenek_ask<R: Runtime>(
     if text.len() > 8 * 1024 || lang.len() > 32 || earlier.len() > 200 {
         return Err(crate::fenek::FenekProblem::Invalid);
     }
+    if let Some(state) = app.try_state::<AppState>() {
+        crate::stats::event(&state, crate::stats::Area::Fenek, "asked");
+    }
     let latest = &earlier[earlier.len().saturating_sub(crate::fenek::MAX_TURNS * 2)..];
     crate::fenek::ask(&friends(&app), &app, &text, &lang, latest).await
 }
@@ -4837,7 +4860,13 @@ pub async fn fenek_report<R: Runtime>(
     if question.len() > 8 * 1024 || answer.text.len() > 8 * 1024 {
         return Err(crate::fenek::FenekProblem::Invalid);
     }
-    crate::fenek::report(&friends(&app), &app, &question, &answer).await
+    let result = crate::fenek::report(&friends(&app), &app, &question, &answer).await;
+    if result.is_ok()
+        && let Some(state) = app.try_state::<AppState>()
+    {
+        crate::stats::event(&state, crate::stats::Area::Fenek, "report");
+    }
+    result
 }
 
 /// Sends one question Fenek could not answer to the help's list, on the
@@ -4851,7 +4880,13 @@ pub async fn fenek_suggest<R: Runtime>(
     if question.len() > 8 * 1024 || lang.len() > 64 {
         return Err(crate::fenek::FenekProblem::Invalid);
     }
-    crate::fenek::suggest(&friends(&app), &app, &question, &lang).await
+    let result = crate::fenek::suggest(&friends(&app), &app, &question, &lang).await;
+    if result.is_ok()
+        && let Some(state) = app.try_state::<AppState>()
+    {
+        crate::stats::event(&state, crate::stats::Area::Fenek, "suggest");
+    }
+    result
 }
 
 /// The way to the launcher's screen one of Fenek's answers shows, and the part to ring
@@ -4868,9 +4903,16 @@ pub fn fenek_open_help<R: Runtime>(app: AppHandle<R>, path: String) -> LauncherR
     let url = crate::fenek::help_url(&path)
         .ok_or_else(|| crate::error::LauncherError::internal("Couldn’t open your browser."))?;
     let url = external::check_allowed(&url)?;
-    app.opener()
+    let opened = app
+        .opener()
         .open_url(url.as_str(), None::<&str>)
-        .map_err(|_| crate::error::LauncherError::internal("Couldn’t open your browser."))
+        .map_err(|_| crate::error::LauncherError::internal("Couldn’t open your browser."));
+    if opened.is_ok()
+        && let Some(state) = app.try_state::<AppState>()
+    {
+        crate::stats::event(&state, crate::stats::Area::Fenek, "help");
+    }
+    opened
 }
 
 // Screenshots to friends ("Screenshot to a friend", variant A). The picture goes

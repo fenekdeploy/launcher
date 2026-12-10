@@ -805,6 +805,12 @@
   font-size: var(--font-size-xs);
 }
 
+.studioChip {
+  background: var(--color-selected);
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
 .downloads {
   display: inline-flex;
   flex: none;

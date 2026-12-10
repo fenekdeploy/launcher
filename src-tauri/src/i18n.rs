@@ -15,6 +15,15 @@ pub fn tag(language: &str) -> &'static str {
     i18n_fmt::resolve_tag(language, TAGS).unwrap_or("en")
 }
 
+/// Returns `"rtl"` for right-to-left catalogs and `"ltr"` otherwise.
+pub fn dir(language: &str) -> &'static str {
+    if RTL_TAGS.contains(&tag(language)) {
+        "rtl"
+    } else {
+        "ltr"
+    }
+}
+
 /// Resolves an ordered list of preferred BCP-47 or POSIX locales to the first
 /// supported catalog tag, or `None` when none match.
 pub fn resolve_preferred<I, S>(locales: I) -> Option<&'static str>

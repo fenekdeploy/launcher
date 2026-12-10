@@ -322,7 +322,8 @@
         "versions": "Du hast {mine}. Für „Verdienen“ brauchst du {needed} oder neuer.",
         "update": "Aktualisieren",
         "later": "Später"
-      }
+      },
+      "helpTip": "Deine Aufrufe werden mit deiner Vergütung pro Aufruf multipliziert. Der Betrag wird vor der Auszahlung kurz zurückgehalten. Du kannst bis zu 10 Videos pro Tag einreichen und bis zu 50 Videos gleichzeitig aktiv haben."
     },
     "palette": {
       "find": "Suchen",
@@ -807,7 +808,7 @@
       "addLauncher": "Launcher-Konto",
       "addLauncherHint": "Freunde, Chats, Welten und Skins. Kostenlos, du brauchst nur eine E-Mail-Adresse.",
       "addName": "Name ohne Konto",
-      "addNameHint": "Ein beliebiger Spielername für den Demo- oder Offline-Modus, ohne Anmeldung.",
+      "addNameHint": "Ein beliebiger Spielername für den Demo-Modus. Der Offline-Modus wird verfügbar, sobald du ein Microsoft-Konto mit gekauftem Minecraft hinzufügst.",
       "whoPlays": "Wer spielt",
       "colPlayer": "Spieler",
       "colGame": "Spiel",
@@ -990,7 +991,7 @@
           "bad_frame_ms": "Ein Einzelbild muss 50 bis 10000 Millisekunden dauern.",
           "bad_model": "Wähle klassische oder schmale Arme.",
           "too_large": "Die Datei ist zu groß: Skins dürfen bis zu 2 MB, Umhänge bis zu 1 MB und GIF- oder APNG-Dateien bis zu 8 MB groß sein.",
-          "too_many_frames": "Die Animation ist zu lang: Sie darf bis zu 256 Einzelbilder enthalten, bei großen Einzelbildern weniger (64 bei 512×512).",
+          "too_many_frames": "Die Animation ist zu lang: Sie darf bis zu 32 Einzelbilder enthalten.",
           "rate_limited": "Zu viele Uploads: Du kannst höchstens 10 Dateien pro Stunde hochladen. Versuche es später erneut.",
           "uploads_blocked": "Uploads sind gesperrt, weil ein Bild dieses Kontos gegen die Regeln verstoßen hat. Dinge aus deiner Garderobe kannst du weiterhin anziehen.",
           "invalid": "Wähle die Datei erneut aus.",
@@ -1622,7 +1623,8 @@
             "3": "Tief"
           },
           "capeOutlineOn": "An",
-          "capeOutlineOff": "Aus"
+          "capeOutlineOff": "Aus",
+          "sizeTip": "64 × 64 ist das klassische Minecraft-Skinformat. HD-Skins mit 128 und 256 px sowie Animationen sehen im Spiel alle, die den Fenek-Skin-Mod nutzen."
         },
         "editor": {
           "title": "Skin-Editor",
@@ -4634,7 +4636,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Spieler-Modpacks",
-        "external": "Andere Website"
+        "external": "Andere Website",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Link öffnen?",
@@ -4738,7 +4741,7 @@
           "title": "Abhängigkeiten",
           "forVersion": "Für Version {number}",
           "required": "Erforderlich",
-          "requiredComes": "Erforderlich, wird mit hinzugefügt",
+          "requiredComes": "Erforderlich · wird automatisch installiert",
           "optional": "Optional",
           "incompatible": "Nicht damit kompatibel",
           "inInstallation": "In der Installation",
@@ -4852,7 +4855,13 @@
         "osIncompatible": "Nicht für dieses System",
         "osIncompatibleFact": "Als nicht mit deinem Betriebssystem kompatibel markiert.",
         "osIncompatibleHere": "Dieser Mod ist als nicht mit deinem Betriebssystem kompatibel markiert und startet hier möglicherweise nicht.",
-        "madeByPlayer": "Von einem Spieler erstellt"
+        "madeByPlayer": "Von einem Spieler erstellt",
+        "latestFor": "Neueste für Minecraft {game} · {loader}",
+        "latestGameFor": "Neueste für Minecraft {game}",
+        "latestPackTitle": "Neueste Version",
+        "updatedOn": "Aktualisiert: {date}",
+        "sourceCheckedLabel": "Vom Katalog geprüft",
+        "sourceCheckedTip": "Vom Katalog geprüft: Die Datei ist auf unseren Servern gespeichert und hat eine Sicherheitsprüfung bestanden."
       },
       "add": {
         "title": "{title} zu {name} hinzufügen",
@@ -5783,7 +5792,8 @@
         "moveUp": "Nach oben",
         "moveDown": "Nach unten",
         "dragHint": "Zum Umsortieren ziehen",
-        "copyLink": "Link kopieren"
+        "copyLink": "Link kopieren",
+        "helpTip": "Sortiere Mods in Ordner, installiere alles Passende mit einem Klick, teile Ordner per 8-stelligem Code oder importiere eine öffentliche Modrinth-Sammlung."
       },
       "modpacksHint": "Ein Modpack wird als neue Installation mit eigener Minecraft-Version, eigenem Mod-Loader und eigenen Mods installiert. Um ein packwiz-Modpack hinzuzufügen, füge unter „Zum Katalog hinzufügen“ den Link zu seiner pack.toml ein.",
       "ownShare": {
@@ -5814,7 +5824,7 @@
         "link": "Alle mit dem Link",
         "linkTip": "Wer den Link hat, kann es installieren. In der Katalogsuche erscheint es nicht.",
         "all": "Alle im Katalog",
-        "allTip": "Sobald die Datei geprüft wurde, erscheint es im Katalog unter „Von Spielern“.",
+        "allTip": "Sobald die Datei geprüft wurde, erscheint sie im Katalog unter „Von Spielern“.",
         "share": "Teilen",
         "sharing": "Wird geteilt…",
         "cancel": "Abbrechen",
@@ -8593,10 +8603,10 @@
       "microsoftButton": "Mit Microsoft anmelden",
       "launcherText": "HD-Skin, Freunde, Chat und Welten mit Freunden ohne Portfreigabe",
       "msWaitShort": "Schließe die Anmeldung im Browser ab.",
-      "nickNote": "Nur mit Spielernamen und ohne Konto läuft das Spiel im Demo- oder Offlinemodus. Du kannst jederzeit ein Konto hinzufügen.",
+      "nickNote": "Nur mit Spielernamen und ohne Microsoft-Konto läuft das Spiel im Demomodus. Der Offlinemodus wird verfügbar, sobald du ein Microsoft-Konto hinzufügst, mit dem du Minecraft gekauft hast.",
       "perkServers": "Alle Server",
       "doneTitle": "Du bist angemeldet, {name}",
-      "msDoneLead": "Dein Spielername und Skin stammen aus deinem Minecraft-Profil. Du änderst sie auf minecraft.net. Der Launcher übernimmt die Änderungen automatisch.",
+      "msDoneLead": "Dein Spielername und Skin stammen aus deinem Minecraft-Profil. Du kannst beides direkt im Launcher ändern: deinen Skin unter „Skins“ und deinen Spielernamen unter „Konten“.",
       "msKind": "Microsoft-Konto",
       "owned": "Java Edition gekauft",
       "fullGame": "Vollversion",
@@ -9210,7 +9220,9 @@
       "playersAll": "Erlauben",
       "playersFriends": "Von Freunden",
       "playersPin": "Mit PIN",
-      "playersHelp": "Spieler können selbst erstellte Mods und Ressourcenpakete teilen, oft mit KI-Hilfe. „Von Freunden“ blendet diese im Katalog aus, aber Freunde können weiterhin ihre eigenen schicken. „Mit PIN“ blendet sie ebenfalls aus. Dateien von Freunden lassen sich dann nur nach Eingabe der PIN installieren."
+      "playersHelp": "Spieler können selbst erstellte Mods und Ressourcenpakete teilen, oft mit KI-Hilfe. „Von Freunden“ blendet diese im Katalog aus, aber Freunde können weiterhin ihre eigenen schicken. „Mit PIN“ blendet sie ebenfalls aus. Dateien von Freunden lassen sich dann nur nach Eingabe der PIN installieren.",
+      "helpTip": "Schütze die tägliche Spielzeit, die Schlafenszeit und die Mod-Regeln der Spieler mit einer PIN. Schreib dir den Wiederherstellungscode auf, der beim Festlegen der PIN angezeigt wird.",
+      "limitTip": "Die Zeitlimits für Wochentage und Wochenende zählen die gesamte Spielzeit auf allen synchronisierten Geräten. Mit „Mehr Zeit“ kannst du für heute zusätzliche Minuten freigeben."
     },
     "fromComputer": {
       "waitLine": "Die Welt „{world}“ wird zu Hause im WLAN heruntergeladen ({size})",
@@ -9277,7 +9289,7 @@
       "cloudChange": "Ändern",
       "cloudUsed": "Belegt",
       "cloudWorlds": "Welten",
-      "cloudFolder": "Deine Welten liegen im Ordner „Anwendungen/{app}“ in deinem OneDrive. Der Launcher kann deine anderen Dateien nicht sehen.",
+      "cloudFolder": "Deine Welten liegen im Ordner „Apps/{app}“ in deinem OneDrive. Der Launcher kann deine anderen Dateien nicht sehen.",
       "pickTitle": "Welten speichern unter",
       "pickGoogle": "Google Drive",
       "pickNone": "Keine Cloud",
@@ -9333,7 +9345,9 @@
         "up": "Welten werden zu {cloud} hochgeladen",
         "down": "Welten werden von {cloud} heruntergeladen",
         "move": "Welten werden zu {cloud} verschoben"
-      }
+      },
+      "worldsTip": "Einzelspielerwelten werden über einen eigenen App-Ordner in deinem Google Drive oder OneDrive synchronisiert. Dafür muss auch die Synchronisierung der Installationen eingeschaltet sein.",
+      "devicesTip": "Du kannst bis zu 20 Geräte mit einem Fenek-Konto synchronisieren. Ein altes Gerät kannst du jederzeit über „Entfernen“ trennen."
     },
     "helpTip": "Erklärung",
     "helpTipFor": "Erklärung: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Die Welt „{name}“ wurde geschlossen, weil 30 Minuten lang niemand darin war. Sie wurde gespeichert.",
         "whyAwake": "Freunde spielen in einer Welt, die auf diesem Computer geöffnet ist",
         "updateReady": "Neustarten und auf {version} aktualisieren",
-        "updateAvailable": "Update {version} verfügbar"
+        "updateAvailable": "Update {version} verfügbar",
+        "keepSignIn": "Anmeldung läuft"
       },
       "friends": {
         "calling": "ruft Sie an",
@@ -9617,6 +9632,21 @@
         "settings": "In Einstellungen öffnen",
         "close": "Schließen",
         "tip": "Das ist kostenlos. Unter Android 7 bis 9 übernimmt Chrome diese Aufgabe. Aktualisiere dort also Chrome. Kein Google Play? Aktualisiere das Betriebssystem deines Handys oder installiere WebView aus dem App-Store deines Handyherstellers."
+      },
+      "authCallback": {
+        "subtitle": "Launcher-Anmeldung",
+        "okTitle": "Angemeldet",
+        "okBodyDesktop": "Der Launcher kommt automatisch wieder in den Vordergrund. Du kannst diesen Tab schließen.",
+        "okBodyAndroid": "Du kannst zum Launcher zurückkehren. Falls er sich nicht automatisch geöffnet hat, tippe auf den Button unten.",
+        "cancelTitle": "Anmeldung nicht abgeschlossen",
+        "cancelBodyDesktop": "Die Anmeldung wurde abgebrochen oder abgelehnt. Kehre zum Launcher zurück – diesen Tab kannst du schließen.",
+        "cancelBodyAndroid": "Die Anmeldung wurde abgebrochen oder abgelehnt. Kehre zum Launcher zurück, um es noch einmal zu versuchen.",
+        "invalidTitle": "Link nicht mehr gültig",
+        "invalidBodyDesktop": "Diese Anfrage ist abgelaufen oder wurde bereits verwendet. Schließe diesen Tab und starte die Anmeldung im Launcher erneut.",
+        "invalidBodyAndroid": "Diese Anfrage ist abgelaufen oder wurde bereits verwendet. Starte die Anmeldung im Launcher erneut.",
+        "returnButton": "Zurück zu Fenek",
+        "openButton": "Fenek öffnen",
+        "closeTab": "Du kannst diesen Tab schließen."
       }
     },
     "accountSafety": {
@@ -9858,8 +9888,22 @@
         "wearFailed": "Anlegen fehlgeschlagen. Versuch es in einer Minute noch einmal.",
         "trophy": "Trophäe",
         "trophiesGot": "{count, plural, one {+# Trophäe} other {+# Trophäen}}",
-        "wholeTab": "Ganzer Tab"
-      }
+        "wholeTab": "Ganzer Tab",
+        "modAll": "{mod} · Alle Fortschritte",
+        "modOne": "{mod} · Mod-Fortschritt",
+        "modWholeHow": "Schließe alle Fortschritte der Mod {mod} ab.",
+        "modOneHow": "Erreiche diesen Fortschritt in der Mod {mod}.",
+        "wholeTabHow": "Erreiche alle Fortschritte im Tab „{tab}“.",
+        "viewMode": "Vorschauansicht",
+        "viewClose": "Nahansicht",
+        "viewFull": "Ganzer Skin",
+        "viewItem": "Nur Gegenstand",
+        "zoomIn": "Vergrößern",
+        "zoomOut": "Verkleinern",
+        "expand": "Größere Vorschau",
+        "controlsHint": "Ziehen zum Drehen · mit rechter Maustaste ziehen zum Verschieben · scrollen zum Zoomen · Doppelklick zum Zurücksetzen"
+      },
+      "helpTip": "Drei Tabs zeigen deine Erfolge im Launcher, in Minecraft und in Mods. Klicke auf eine Belohnung oder Trophäe, um sie in 3D anzuprobieren. Du kannst bis zu 3 Trophäen tragen und bis zu 3 Abzeichen neben deinem Spielernamen anzeigen."
     }
   },
   "errors": {
@@ -10004,7 +10048,7 @@
     "Creating the installation folder": "Installationsordner erstellen",
     "Creating the launcher data folder": "Ordner für Launcher-Daten erstellen",
     "Creating the new data folder": "Neuen Datenordner erstellen",
-    "Creating the server pack": "Server-Modpack erstellen",
+    "Creating the server pack": "Serverpaket erstellen",
     "Deleting a screenshot": "Screenshot löschen",
     "Deleting the file": "Datei löschen",
     "Deleting the installation": "Installation löschen",
@@ -10424,7 +10468,7 @@
     "The server file does not match Mojang's checksum.": "Die Prüfsumme der Serverdatei stimmt nicht mit der von Mojang überein.",
     "Couldn’t read the server list.": "Die Serverliste konnte nicht gelesen werden.",
     "Couldn’t save the server list.": "Die Serverliste konnte nicht gespeichert werden.",
-    "Couldn’t save the server pack.": "Das Serverpaket konnte nicht geschrieben werden.",
+    "Couldn’t save the server pack.": "Das Serverpaket konnte nicht gespeichert werden.",
     "The server pack would be too large.": "Das Serverpaket wäre zu groß.",
     "The server pack would have too many files.": "Das Serverpaket würde zu viele Dateien enthalten.",
     "The server started but isn’t responding.": "Der Server ist gestartet, antwortet aber nicht.",

@@ -433,7 +433,9 @@ does not name, it opens an issue named after that version and turns red. For a n
 test build it also opens the pull request `snapshot-watch/<id>` that does step 1, writes
 the Gradle sums the new build needs, checks each against its repository and the game's
 version json, and starts the mod's build on the branch. The pull request goes to the
-security thread for its sums. Its build shows whether the code needs step 2. By hand:
+security thread for its sums. Its build shows whether the code needs step 2. When Mojang releases the version the slot led to, the
+slot holds that release (`snapshot_move.py <test build> <release>`) until the next test
+build comes out. By hand:
 
 1. Put its id in the four `gradle.properties` of `mc-snapshot/` and
    `gametest/mc-snapshot/`, in `builds.json`, in the Game test's version list

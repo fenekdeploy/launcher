@@ -283,7 +283,8 @@
         "versions": "Zainstalowana wersja to {mine}. Zarabianie wymaga wersji {needed} lub nowszej.",
         "update": "Aktualizuj",
         "later": "Później"
-      }
+      },
+      "helpTip": "Liczbę wyświetleń mnożymy przez twoją stawkę, a naliczoną kwotę na krótko wstrzymujemy przed wypłatą. Możesz zgłosić do 10 filmów dziennie i mieć do 50 aktywnych filmów naraz."
     },
     "palette": {
       "find": "Szukaj",
@@ -769,7 +770,7 @@
       "addLauncher": "Konto Launchera",
       "addLauncherHint": "Znajomi, czaty, światy i skórki. Za darmo, wystarczy adres e-mail.",
       "addName": "Nazwa bez konta",
-      "addNameHint": "Dowolny nick do trybu demo lub offline, bez logowania.",
+      "addNameHint": "Dowolny nick do trybu demo. Tryb offline będzie dostępny po zalogowaniu się na konto Microsoft z kupioną grą Minecraft.",
       "whoPlays": "Kim grasz",
       "colPlayer": "Gracz",
       "colGame": "Gra",
@@ -1358,7 +1359,8 @@
             "3": "Głębokie"
           },
           "capeOutlineOn": "Wł.",
-          "capeOutlineOff": "Wył."
+          "capeOutlineOff": "Wył.",
+          "sizeTip": "64 × 64 to klasyczny format skórki Minecraft. Skórki HD 128 i 256 px oraz animacje widzą w grze wszyscy, którzy używają moda skórek Fenek."
         },
         "editor": {
           "title": "Edytor skórek",
@@ -1695,7 +1697,7 @@
           "bad_frame_ms": "Klatka musi trwać od 50 do 10000 milisekund.",
           "bad_model": "Wybierz klasyczne lub wąskie ramiona.",
           "too_large": "Plik jest za duży: skórki mogą mieć do 2 MB, peleryny do 1 MB, a pliki GIF lub APNG do 8 MB.",
-          "too_many_frames": "Animacja jest za długa: może mieć do 256 klatek, a przy dużych klatkach mniej (64 przy 512×512).",
+          "too_many_frames": "Animacja jest za długa: może mieć do 32 klatek.",
           "rate_limited": "Za dużo przesłanych plików: możesz przesłać do 10 na godzinę. Spróbuj ponownie później.",
           "uploads_blocked": "Przesyłanie plików jest zablokowane, ponieważ obraz z tego konta naruszył zasady. Nadal możesz zakładać rzeczy z garderoby.",
           "invalid": "Wybierz plik ponownie.",
@@ -4168,7 +4170,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Modpacki graczy",
-        "external": "Inna strona"
+        "external": "Inna strona",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Otworzyć ten link?",
@@ -4272,7 +4275,7 @@
           "title": "Zależności",
           "forVersion": "Dla wersji {number}",
           "required": "Wymagana",
-          "requiredComes": "Wymagana, zostanie dodana razem z nim",
+          "requiredComes": "Wymagana · dodawana automatycznie",
           "optional": "Opcjonalna",
           "incompatible": "Nie działa razem z nim",
           "inInstallation": "W instalacji",
@@ -4386,7 +4389,13 @@
         "osIncompatible": "Nie dla tego systemu",
         "osIncompatibleFact": "Oznaczony jako niezgodny z twoim systemem operacyjnym.",
         "osIncompatibleHere": "Ten mod jest oznaczony jako niezgodny z twoim systemem operacyjnym i może się nie uruchomić.",
-        "madeByPlayer": "Stworzone przez gracza"
+        "madeByPlayer": "Stworzone przez gracza",
+        "latestFor": "Najnowsza dla Minecraft {game} · {loader}",
+        "latestGameFor": "Najnowsza dla Minecraft {game}",
+        "latestPackTitle": "Najnowsza wersja",
+        "updatedOn": "Zaktualizowano {date}",
+        "sourceCheckedLabel": "Sprawdzone przez katalog",
+        "sourceCheckedTip": "Sprawdzone przez katalog: plik jest przechowywany na naszych serwerach i przeszedł kontrolę bezpieczeństwa."
       },
       "problems": {
         "intro": "Z plików modów wynika, że gra może się nie uruchomić z tych powodów:",
@@ -5286,7 +5295,8 @@
         "moveUp": "W górę",
         "moveDown": "W dół",
         "dragHint": "Przeciągnij, by zmienić kolejność",
-        "copyLink": "Kopiuj link"
+        "copyLink": "Kopiuj link",
+        "helpTip": "Układaj Mody w folderach, instaluj wszystkie pasujące jednym kliknięciem, udostępniaj foldery za pomocą 8-znakowego kodu lub importuj publiczne kolekcje z Modrinth."
       },
       "title": "Mody",
       "installation": "Instalacja",
@@ -8047,10 +8057,10 @@
       "microsoftButton": "Zaloguj przez Microsoft",
       "launcherText": "Skórka HD, znajomi, czat i wspólne światy bez otwierania portów",
       "msWaitShort": "Dokończ logowanie w przeglądarce.",
-      "nickNote": "Z samym nickiem, bez konta, gra działa w trybie demo lub offline. Konto możesz dodać w każdej chwili.",
+      "nickNote": "Z samym nickiem, bez konta Microsoft, gra działa w trybie demo. Tryb offline odblokujesz po dodaniu konta Microsoft z kupioną grą Minecraft.",
       "perkServers": "Dowolne serwery",
       "doneTitle": "Zalogowano, {name}",
-      "msDoneLead": "Twój nick i skórka pochodzą z profilu Minecraft. Zmienisz je na minecraft.net, a Launcher sam pobierze zmiany.",
+      "msDoneLead": "Twój nick i skórka pochodzą z profilu Minecraft. Zmienisz je bezpośrednio w Launcherze: skórkę w zakładce „Skórki”, a nick w zakładce „Konta”.",
       "msKind": "Konto Microsoft",
       "owned": "Masz Java Edition",
       "fullGame": "Pełna gra",
@@ -8643,7 +8653,9 @@
       "playersAll": "Zezwalaj",
       "playersFriends": "Od znajomych",
       "playersPin": "Z PIN-em",
-      "playersHelp": "Gracze mogą udostępniać mody i paczki zasobów, które stworzyli sami, często z pomocą AI. Opcja „Od znajomych” ukrywa je w katalogu, ale znajomi nadal mogą przesyłać swoje. Opcja „Z PIN-em” też je ukrywa, a instalacja pliku od znajomego wymaga podania PIN-u."
+      "playersHelp": "Gracze mogą udostępniać mody i paczki zasobów, które stworzyli sami, często z pomocą AI. Opcja „Od znajomych” ukrywa je w katalogu, ale znajomi nadal mogą przesyłać swoje. Opcja „Z PIN-em” też je ukrywa, a instalacja pliku od znajomego wymaga podania PIN-u.",
+      "helpTip": "Dzienny limit czasu gry, porę snu i zasady dotyczące modów graczy można zabezpieczyć PIN-em. Należy zapisać kod odzyskiwania wyświetlany przy ustawianiu PIN-u.",
+      "limitTip": "Limity na dni robocze i weekend obejmują łączny czas gry na wszystkich zsynchronizowanych urządzeniach. Opcja „Dodaj czas” pozwala przyznać dodatkowe minuty na dzisiaj."
     },
     "fromComputer": {
       "waitLine": "Świat „{world}” zostanie pobrany, gdy będziesz w domu w sieci Wi-Fi ({size})",
@@ -8713,7 +8725,7 @@
       "cloudChange": "Zmień",
       "cloudUsed": "Zajęte",
       "cloudWorlds": "Światy",
-      "cloudFolder": "Światy są przechowywane w folderze „Aplikacje/{app}” w twojej usłudze OneDrive. Launcher nie ma dostępu do pozostałych plików.",
+      "cloudFolder": "Światy są przechowywane w folderze „Apps/{app}” w twoim OneDrive. Launcher nie ma dostępu do pozostałych plików.",
       "pickTitle": "Gdzie zapisywać światy",
       "pickGoogle": "Dysk Google",
       "pickNone": "Bez chmury",
@@ -8737,7 +8749,7 @@
       "connectTo": "Połącz z {cloud}",
       "waitTitle": "Zaloguj się do {cloud}",
       "waitSignIn": "Zaloguj się na konto {account} w przeglądarce",
-      "waitAllow": "Zezwól Launcherowi na dostęp do własnego folderu",
+      "waitAllow": "Zezwól Launcherowi na dostęp do jego folderu",
       "waitClose": "Okno zamknie się samo, gdy wszystko będzie gotowe.",
       "reopen": "Otwórz ponownie",
       "cloudList": "Światy w chmurze",
@@ -8766,7 +8778,9 @@
         "up": "Wysyłanie światów do {cloud}",
         "down": "Pobieranie światów z chmury {cloud}",
         "move": "Przenoszenie światów do {cloud}"
-      }
+      },
+      "worldsTip": "Światy jednoosobowe synchronizują się przez osobny folder aplikacji na twoim Dysku Google lub w OneDrive. Wymaga to włączonej synchronizacji instalacji.",
+      "devicesTip": "Na jednym koncie Fenek możesz synchronizować do 20 urządzeń. Stare urządzenie możesz w każdej chwili odłączyć przyciskiem „Zapomnij”."
     },
     "helpTip": "Wyjaśnienie",
     "helpTipFor": "Pomoc: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Świat „{name}” został zamknięty, bo przez 30 minut nikogo w nim nie było. Został zapisany.",
         "whyAwake": "Znajomi grają w świecie udostępnionym na tym komputerze",
         "updateReady": "Uruchom ponownie i zaktualizuj do {version}",
-        "updateAvailable": "Dostępna aktualizacja {version}"
+        "updateAvailable": "Dostępna aktualizacja {version}",
+        "keepSignIn": "Logowanie"
       },
       "friends": {
         "calling": "dzwoni do ciebie",
@@ -9617,6 +9632,21 @@
         "settings": "Otwórz w ustawieniach",
         "close": "Zamknij",
         "tip": "To nic nie kosztuje. Na Androidzie 7–9 tę funkcję pełni Chrome, więc zaktualizuj Chrome. Nie masz Google Play? Zaktualizuj system telefonu lub zainstaluj WebView ze sklepu producenta telefonu."
+      },
+      "authCallback": {
+        "subtitle": "Logowanie do Launchera",
+        "okTitle": "Zalogowano",
+        "okBodyDesktop": "Launcher automatycznie wróci na pierwszy plan. Można zamknąć tę kartę.",
+        "okBodyAndroid": "Można już wrócić do Launchera. Jeśli nie otworzył się automatycznie, proszę dotknąć przycisku poniżej.",
+        "cancelTitle": "Nie ukończono logowania",
+        "cancelBodyDesktop": "Logowanie zostało anulowane lub odrzucone. Proszę wrócić do Launchera — tę kartę można zamknąć.",
+        "cancelBodyAndroid": "Logowanie zostało anulowane lub odrzucone. Proszę wrócić do Launchera, aby spróbować ponownie.",
+        "invalidTitle": "Link już nie działa",
+        "invalidBodyDesktop": "To żądanie wygasło lub zostało już użyte. Proszę zamknąć tę kartę i ponownie rozpocząć logowanie w Launcherze.",
+        "invalidBodyAndroid": "To żądanie wygasło lub zostało już użyte. Proszę ponownie rozpocząć logowanie w Launcherze.",
+        "returnButton": "Wróć do Fenka",
+        "openButton": "Otwórz Fenka",
+        "closeTab": "Można zamknąć tę kartę."
       }
     },
     "accountSafety": {
@@ -9706,7 +9736,7 @@
     "achievements": {
       "title": "Osiągnięcia",
       "count": "{done} z {total}",
-      "newCount": "{count, plural, one {# nowe} few {# nowe} many {# nowych} other {# nowego}}",
+      "newCount": "{count, plural, one {# nowe osiągnięcie} few {# nowe osiągnięcia} many {# nowych osiągnięć} other {# nowego osiągnięcia}}",
       "stripMore": "Minecraft {game} · mody {mods}",
       "stripGame": "Minecraft {game}",
       "open": "Otwórz osiągnięcia",
@@ -9858,8 +9888,22 @@
         "wearFailed": "Nie udało się założyć ozdoby. Spróbuj ponownie za minutę.",
         "trophy": "Trofeum",
         "trophiesGot": "{count, plural, one {+# trofeum} few {+# trofea} many {+# trofeów} other {+# trofeum}}",
-        "wholeTab": "Za całą kartę"
-      }
+        "wholeTab": "Za całą kartę",
+        "modAll": "{mod} · Wszystkie postępy",
+        "modOne": "{mod} · Postęp z moda",
+        "modWholeHow": "Zdobądź wszystkie postępy w modzie {mod}.",
+        "modOneHow": "Zdobądź ten postęp w modzie {mod}.",
+        "wholeTabHow": "Ukończ wszystkie postępy w zakładce „{tab}”.",
+        "viewMode": "Widok podglądu",
+        "viewClose": "Zbliżenie",
+        "viewFull": "Cała skórka",
+        "viewItem": "Sam przedmiot",
+        "zoomIn": "Przybliż",
+        "zoomOut": "Oddal",
+        "expand": "Powiększ podgląd",
+        "controlsHint": "Przeciągnij LPM — obrót · przeciągnij PPM — przesuwanie · kółko myszy — przybliżanie · podwójne kliknięcie — reset"
+      },
+      "helpTip": "Trzy karty zbierają osiągnięcia Launchera, Minecraft i modów. Aby przymierzyć dowolną nagrodę lub trofeum w 3D, wystarczy je kliknąć. Można nosić do 3 trofeów i wyświetlać do 3 odznak obok nicku."
     }
   },
   "errors": {
@@ -10779,7 +10823,7 @@
     "Creating the installation folder": "Tworzenie folderu instalacji",
     "Creating the launcher data folder": "Tworzenie folderu danych launchera",
     "Creating the new data folder": "Tworzenie nowego folderu danych",
-    "Creating the server pack": "Tworzenie paczki serwerowej",
+    "Creating the server pack": "Tworzenie paczki serwera",
     "Modpacks by mood aren’t in the catalog yet. Try again later.": "Modpacki według nastroju nie są jeszcze gotowe w katalogu. Spróbuj później.",
     "Couldn’t save parental control settings.": "Nie udało się zapisać ustawień kontroli rodzicielskiej.",
     "Paste a link to a Modrinth or CurseForge project, or type its name.": "Wklej adres projektu z Modrinth lub CurseForge albo wpisz jego nazwę.",

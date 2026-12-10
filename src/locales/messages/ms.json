@@ -322,7 +322,8 @@
         "versions": "Anda menggunakan {mine}. Jana Pendapatan memerlukan {needed} atau lebih baharu.",
         "update": "Kemas kini",
         "later": "Nanti"
-      }
+      },
+      "helpTip": "Jumlah tontonan didarab dengan kadar bayaran anda dan bayaran ditahan sebentar sebelum dibayar. Anda boleh menghantar sehingga 10 video sehari dan mempunyai sehingga 50 video aktif pada satu-satu masa."
     },
     "palette": {
       "find": "Cari",
@@ -807,7 +808,7 @@
       "addMicrosoftHint": "Permainan penuh jika anda memiliki Minecraft. Anda akan log masuk melalui pelayar.",
       "addLauncher": "Akaun Pelancar",
       "addName": "Nama sahaja",
-      "addNameHint": "Sebarang nama panggilan untuk mod demo atau luar talian, tanpa perlu log masuk.",
+      "addNameHint": "Sebarang nama panggilan untuk mod demo; mod luar talian tersedia selepas anda menambah akaun Microsoft yang memiliki Minecraft.",
       "whoPlays": "Main sebagai siapa",
       "colPlayer": "Pemain",
       "colGame": "Permainan",
@@ -979,7 +980,7 @@
           "bad_frames": "Animasi mesti mempunyai 1 hingga 32 bingkai, disusun dari atas ke bawah.",
           "bad_frame_ms": "Tempoh bingkai mestilah 50 hingga 10000 milisaat.",
           "bad_model": "Pilih lengan klasik atau ramping.",
-          "too_many_frames": "Animasi terlalu panjang: maksimum 256 bingkai, atau kurang untuk bingkai besar (64 pada 512×512).",
+          "too_many_frames": "Animasi terlalu panjang: maksimum 32 bingkai.",
           "rate_limited": "Terlalu banyak muat naik: anda boleh memuat naik sehingga 10 kali sejam. Sila cuba lagi kemudian.",
           "uploads_blocked": "Muat naik disekat kerana gambar daripada akaun ini melanggar peraturan. Anda masih boleh memakai item daripada almari pakaian.",
           "invalid": "Pilih fail sekali lagi.",
@@ -1614,7 +1615,8 @@
           "defaultName": "Skin saya",
           "newAccount": "Ciri penerangan skin dengan kata-kata dibuka sehari selepas anda mendaftar, atau sebaik sahaja anda mengesahkan e-mel. “Rawak” dan “Ikut bahagian” sudah boleh digunakan.",
           "onlySkin": "Buat masa ini, hanya skin boleh dihasilkan daripada penerangan. Jubah dan set akan menyusul nanti.",
-          "wordsElsewhere": "Anda boleh menerangkan skin dengan kata-kata dalam pelancar. Di sini, anda membina skin daripada bahagian kami terus dalam pelayar."
+          "wordsElsewhere": "Anda boleh menerangkan skin dengan kata-kata dalam pelancar. Di sini, anda membina skin daripada bahagian kami terus dalam pelayar.",
+          "sizeTip": "64 × 64 ialah format skin Minecraft klasik. Skin HD 128 dan 256 px serta animasi dapat dilihat dalam permainan oleh semua pemain yang menggunakan mod skin Fenek."
         },
         "editor": {
           "open": "Penyunting",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Pek Mod Pemain",
-        "external": "Laman Lain"
+        "external": "Laman Lain",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Buka pautan ini?",
@@ -4739,7 +4742,7 @@
           "title": "Kebergantungan",
           "forVersion": "Untuk versi {number}",
           "required": "Wajib",
-          "requiredComes": "Wajib, ditambah bersama",
+          "requiredComes": "Wajib · dipasang automatik",
           "optional": "Pilihan",
           "incompatible": "Tidak serasi dengannya",
           "inInstallation": "Ada dalam pemasangan",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Bukan untuk sistem ini",
         "osIncompatibleFact": "Ditandai sebagai tidak serasi dengan sistem pengendalian anda.",
         "osIncompatibleHere": "Mod ini ditandai sebagai tidak serasi dengan sistem pengendalian anda dan mungkin tidak dapat dijalankan di sini.",
-        "madeByPlayer": "Dibuat oleh pemain"
+        "madeByPlayer": "Dibuat oleh pemain",
+        "latestFor": "Terkini untuk Minecraft {game} · {loader}",
+        "latestGameFor": "Terkini untuk Minecraft {game}",
+        "latestPackTitle": "Versi terbaharu",
+        "updatedOn": "Dikemas kini {date}",
+        "sourceCheckedLabel": "Disemak oleh katalog",
+        "sourceCheckedTip": "Disemak oleh katalog: fail disimpan pada pelayan kami dan telah lulus semakan keselamatan."
       },
       "add": {
         "title": "Tambah {title} ke {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Alih ke atas",
         "moveDown": "Alih ke bawah",
         "dragHint": "Seret untuk mengubah susunan",
-        "copyLink": "Salin pautan"
+        "copyLink": "Salin pautan",
+        "helpTip": "Susun Mod dalam folder, pasang semua yang serasi dengan satu klik, kongsi folder melalui kod 8 aksara atau import koleksi awam Modrinth."
       },
       "ownShare": {
         "button": "Kongsi",
@@ -8593,7 +8603,7 @@
       "microsoftText": "Anda memiliki permainan: permainan penuh dan semua pelayan",
       "microsoftButton": "Log masuk dengan Microsoft",
       "msWaitShort": "Selesaikan log masuk dalam pelayar anda.",
-      "nickNote": "Dengan nama panggilan sahaja tanpa akaun, permainan berjalan dalam mod demo atau luar talian. Anda boleh menambah akaun pada bila-bila masa.",
+      "nickNote": "Dengan nama panggilan sahaja tanpa akaun Microsoft, permainan berjalan dalam mod demo. Mod luar talian tersedia selepas anda menambah akaun Microsoft yang memiliki Minecraft.",
       "perkServers": "Semua pelayan",
       "doneTitle": "Anda telah log masuk, {name}",
       "msKind": "Akaun Microsoft",
@@ -8672,7 +8682,7 @@
       "privacy": "Dasar privasi",
       "packsLoading": "Memuatkan katalog…",
       "launcherText": "Skin HD, rakan, sembang dan dunia bersama rakan tanpa perlu tetapan port",
-      "msDoneLead": "Nama panggilan dan skin anda diambil daripada profil Minecraft anda. Tukar di minecraft.net dan pelancar akan mengemas kininya secara automatik.",
+      "msDoneLead": "Nama panggilan dan skin anda diambil daripada profil Minecraft anda. Anda boleh menukar kedua-duanya terus dalam pelancar: skin di bahagian Skin, dan nama panggilan di Akaun.",
       "addLauncherText": "Rakan, sembang, dunia bersama rakan tanpa perlu tetapan port, serta skin HD dengan nama panggilan ini. Anda juga boleh menambah akaun ini kemudian di Akaun.",
       "laDoneLead": "Ini nama panggilan akaun pelancar anda. Skin HD dan rakan anda sudah dipautkan kepadanya."
     },
@@ -9210,7 +9220,9 @@
       "playersAll": "Benarkan",
       "playersFriends": "Daripada rakan",
       "playersPin": "Dengan PIN",
-      "playersHelp": "Pemain boleh berkongsi mod dan pek sumber yang mereka buat sendiri, selalunya dengan bantuan AI. “Daripada rakan” menyembunyikannya dalam katalog, tetapi rakan masih boleh menghantar hasil buatan mereka. “Dengan PIN” turut menyembunyikannya, dan fail daripada rakan hanya boleh dipasang selepas PIN dimasukkan."
+      "playersHelp": "Pemain boleh berkongsi mod dan pek sumber yang mereka buat sendiri, selalunya dengan bantuan AI. “Daripada rakan” menyembunyikannya dalam katalog, tetapi rakan masih boleh menghantar hasil buatan mereka. “Dengan PIN” turut menyembunyikannya, dan fail daripada rakan hanya boleh dipasang selepas PIN dimasukkan.",
+      "helpTip": "Lindungi had masa bermain harian, waktu tidur dan peraturan mod pemain dengan PIN. Catat kod pemulihan yang dipaparkan semasa menetapkan PIN.",
+      "limitTip": "Had hari biasa dan hujung minggu mengira jumlah masa bermain pada semua peranti yang disegerakkan. Gunakan «Tambah masa» untuk memberikan masa tambahan bagi hari ini."
     },
     "fromComputer": {
       "waitLine": "Dunia “{world}” akan dimuat turun apabila anda di rumah dengan Wi-Fi ({size})",
@@ -9304,7 +9316,7 @@
       "connectTo": "Sambungkan {cloud}",
       "waitTitle": "Log masuk ke {cloud}",
       "waitSignIn": "Log masuk ke akaun {account} anda dalam pelayar",
-      "waitAllow": "Benarkan Pelancar menggunakan foldernya sendiri",
+      "waitAllow": "Benarkan Pelancar mengakses foldernya sendiri",
       "waitClose": "Tetingkap ini akan tertutup sendiri setelah selesai.",
       "reopen": "Buka semula",
       "cloudList": "Dunia dalam storan awan",
@@ -9333,7 +9345,9 @@
         "up": "Menghantar Dunia ke {cloud}",
         "down": "Memuat turun Dunia daripada {cloud}",
         "move": "Memindahkan Dunia ke {cloud}"
-      }
+      },
+      "worldsTip": "Dunia pemain tunggal disegerakkan melalui folder khas aplikasi dalam Google Drive atau OneDrive anda. Penyegerakan Pemasangan perlu dihidupkan.",
+      "devicesTip": "Anda boleh menyegerakkan sehingga 20 peranti dengan satu akaun Fenek. Tekan “Lupakan” pada bila-bila masa untuk memutuskan sambungan peranti lama."
     },
     "helpTip": "Penjelasan",
     "helpTipFor": "Penjelasan: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Dunia “{name}” ditutup kerana tiada sesiapa di dalamnya selama 30 minit. Dunia telah disimpan.",
         "whyAwake": "Rakan sedang bermain dalam Dunia yang dihoskan pada komputer ini",
         "updateReady": "Mula semula untuk mengemas kini ke {version}",
-        "updateAvailable": "Kemas kini {version} tersedia"
+        "updateAvailable": "Kemas kini {version} tersedia",
+        "keepSignIn": "Sedang log masuk"
       },
       "friends": {
         "calling": "sedang menghubungi anda",
@@ -9617,6 +9632,21 @@
         "settings": "Buka dalam Tetapan",
         "close": "Tutup",
         "tip": "Percuma sahaja. Pada Android 7–9, Chrome menjalankan tugas ini, jadi kemas kini Chrome. Tiada Google Play? Kemas kini sistem telefon atau pasang WebView daripada gedung aplikasi pengeluar telefon."
+      },
+      "authCallback": {
+        "subtitle": "Log masuk Pelancar",
+        "okTitle": "Berjaya log masuk",
+        "okBodyDesktop": "Pelancar akan kembali ke hadapan secara automatik. Anda boleh menutup tab ini.",
+        "okBodyAndroid": "Anda boleh kembali ke Pelancar. Jika Pelancar tidak terbuka secara automatik, ketik butang di bawah.",
+        "cancelTitle": "Log masuk tidak selesai",
+        "cancelBodyDesktop": "Log masuk dibatalkan atau ditolak. Kembali ke Pelancar — anda boleh menutup tab ini.",
+        "cancelBodyAndroid": "Log masuk dibatalkan atau ditolak. Kembali ke Pelancar untuk mencuba lagi.",
+        "invalidTitle": "Pautan tidak lagi sah",
+        "invalidBodyDesktop": "Permintaan ini telah tamat tempoh atau sudah digunakan. Tutup tab ini dan log masuk semula melalui Pelancar.",
+        "invalidBodyAndroid": "Permintaan ini telah tamat tempoh atau sudah digunakan. Log masuk semula melalui Pelancar.",
+        "returnButton": "Kembali ke Fenek",
+        "openButton": "Buka Fenek",
+        "closeTab": "Anda boleh menutup tab ini."
       }
     },
     "accountSafety": {
@@ -9774,7 +9804,7 @@
         },
         "versions_5": {
           "name": "Setiap versi bermakna",
-          "how": "Main {count, plural, other {# versi berbeza}}"
+          "how": "Main {count, plural, =1 {# versi} other {# versi berbeza}}"
         },
         "friend": {
           "name": "Ada teman",
@@ -9806,7 +9836,7 @@
         },
         "loaders": {
           "name": "Semua pemuat",
-          "how": "Main menggunakan {count, plural, other {# pemuat mod berbeza}}"
+          "how": "Main menggunakan {count, plural, =1 {# pemuat mod} other {# pemuat mod berbeza}}"
         },
         "report": {
           "name": "Pembantu",
@@ -9858,8 +9888,22 @@
         "wearFailed": "Tidak dapat dipakai. Cuba lagi sebentar nanti.",
         "trophy": "Trofi",
         "trophiesGot": "{count, plural, other {+# trofi}}",
-        "wholeTab": "Seluruh tab"
-      }
+        "wholeTab": "Seluruh tab",
+        "modAll": "{mod} · Semua pencapaian",
+        "modOne": "{mod} · Pencapaian mod",
+        "modWholeHow": "Lengkapkan semua pencapaian dalam mod {mod}.",
+        "modOneHow": "Raih pencapaian ini dalam mod {mod}.",
+        "wholeTabHow": "Raih semua pencapaian dalam tab “{tab}”.",
+        "viewMode": "Paparan pratonton",
+        "viewClose": "Dekat",
+        "viewFull": "Seluruh skin",
+        "viewItem": "Item sahaja",
+        "zoomIn": "Zum masuk",
+        "zoomOut": "Zum keluar",
+        "expand": "Besarkan pratonton",
+        "controlsHint": "Seret untuk putar · seret dengan butang kanan untuk alih · tatal untuk zum · klik dua kali untuk set semula"
+      },
+      "helpTip": "Tiga tab menyenaraikan pencapaian Pelancar, Minecraft dan Mod. Klik mana-mana ganjaran atau trofi untuk mencubanya dalam 3D. Anda boleh memakai sehingga 3 trofi dan memaparkan sehingga 3 lencana di sebelah nama panggilan anda."
     }
   },
   "errors": {
@@ -10438,7 +10482,7 @@
     "The server file does not match Mojang's checksum.": "Fail pelayan tidak sepadan dengan hasil tambah semak Mojang.",
     "Couldn’t read the server list.": "Senarai pelayan tidak dapat dibaca.",
     "Couldn’t save the server list.": "Senarai pelayan tidak dapat disimpan.",
-    "Couldn’t save the server pack.": "Pek pelayan tidak dapat ditulis.",
+    "Couldn’t save the server pack.": "Pek pelayan tidak dapat disimpan.",
     "The server pack would be too large.": "Pek pelayan akan melebihi saiz yang dibenarkan.",
     "The server pack would have too many files.": "Pek pelayan akan mengandungi terlalu banyak fail.",
     "The server started but isn’t responding.": "Pelayan telah dimulakan tetapi tidak memberikan respons.",

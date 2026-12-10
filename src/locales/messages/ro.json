@@ -322,7 +322,8 @@
         "versions": "Ai versiunea {mine}. Pentru „Câștigă” ai nevoie de {needed} sau mai nouă.",
         "update": "Actualizează",
         "later": "Mai târziu"
-      }
+      },
+      "helpTip": "Câștigul se calculează înmulțind vizualizările cu tariful tău și este reținut pentru scurt timp înainte de plată. Poți trimite până la 10 videoclipuri pe zi și poți avea până la 50 de videoclipuri active în același timp."
     },
     "palette": {
       "find": "Caută",
@@ -808,7 +809,7 @@
       "addLauncher": "Cont de Launcher",
       "addLauncherHint": "Prieteni, chaturi, lumi și skinuri. E gratuit, ai nevoie doar de un e-mail.",
       "addName": "Nume fără cont",
-      "addNameHint": "Orice nick pentru modul demo sau offline, fără conectare.",
+      "addNameHint": "Orice nick pentru modul demo; modul offline devine disponibil după ce adaugi un cont Microsoft pe care ai cumpărat Minecraft.",
       "whoPlays": "Cine joacă",
       "colPlayer": "Jucător",
       "colGame": "Joc",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "Un cadru trebuie să dureze între 50 și 10000 de milisecunde.",
           "bad_model": "Alege brațe clasice sau subțiri.",
           "too_large": "Fișierul este prea mare: skinurile pot avea până la 2 MB, pelerinele până la 1 MB, iar fișierele GIF sau APNG până la 8 MB.",
-          "too_many_frames": "Animația este prea lungă: poate avea până la 256 de cadre, sau mai puține pentru cadre mari (64 la 512×512).",
+          "too_many_frames": "Animația este prea lungă: poate avea până la 32 de cadre.",
           "rate_limited": "Prea multe încărcări: poți încărca cel mult 10 fișiere pe oră. Încearcă din nou mai târziu.",
           "uploads_blocked": "Încărcările sunt blocate deoarece o imagine de pe acest cont a încălcat regulile. Poți purta în continuare articole din garderobă.",
           "invalid": "Alege din nou fișierul.",
@@ -1624,7 +1625,8 @@
             "3": "Intensă"
           },
           "capeOutlineOn": "Activat",
-          "capeOutlineOff": "Dezactivat"
+          "capeOutlineOff": "Dezactivat",
+          "sizeTip": "64 × 64 este formatul clasic pentru skinurile Minecraft. Skinurile HD de 128 și 256 px și animațiile sunt vizibile în joc pentru toți cei care folosesc modul de skinuri Fenek."
         },
         "editor": {
           "title": "Editor de skinuri",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Modpackuri de la jucători",
-        "external": "Alt site"
+        "external": "Alt site",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Deschizi acest link?",
@@ -4739,7 +4742,7 @@
           "title": "Dependențe",
           "forVersion": "Pentru versiunea {number}",
           "required": "Obligatorie",
-          "requiredComes": "Obligatorie, se adaugă automat",
+          "requiredComes": "Obligatorie · se instalează automat",
           "optional": "Opțională",
           "incompatible": "Nu funcționează împreună",
           "inInstallation": "În instalare",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Nu e pentru acest sistem",
         "osIncompatibleFact": "Marcat ca incompatibil cu sistemul tău de operare.",
         "osIncompatibleHere": "Acest mod este marcat ca incompatibil cu sistemul tău de operare și s-ar putea să nu pornească aici.",
-        "madeByPlayer": "Creat de un jucător"
+        "madeByPlayer": "Creat de un jucător",
+        "latestFor": "Cea mai nouă pentru Minecraft {game} · {loader}",
+        "latestGameFor": "Cea mai nouă pentru Minecraft {game}",
+        "latestPackTitle": "Cea mai nouă versiune",
+        "updatedOn": "Actualizată pe {date}",
+        "sourceCheckedLabel": "Verificat de catalog",
+        "sourceCheckedTip": "Verificat de catalog: fișierul este stocat pe serverele noastre și a trecut verificarea de siguranță."
       },
       "add": {
         "title": "Adaugă {title} în {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Mută sus",
         "moveDown": "Mută jos",
         "dragHint": "Trage pentru a schimba ordinea",
-        "copyLink": "Copiază linkul"
+        "copyLink": "Copiază linkul",
+        "helpTip": "Organizează modurile în foldere, instalează tot ce e compatibil cu un singur clic, partajează foldere printr-un cod de 8 caractere sau importă o colecție publică de pe Modrinth."
       },
       "ownShare": {
         "button": "Distribuie",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "Conectare cu Microsoft",
       "launcherText": "Skin HD, prieteni, chat și lumi cu prietenii, fără configurarea porturilor",
       "msWaitShort": "Finalizează conectarea în browser.",
-      "nickNote": "Doar cu un nick, fără cont, jocul rulează în modul demo sau offline. Poți adăuga un cont oricând.",
+      "nickNote": "Doar cu un nick, fără cont Microsoft, jocul rulează în modul demo. Modul offline se deblochează după ce adaugi un cont Microsoft cu Minecraft cumpărat.",
       "perkServers": "Orice server",
       "doneTitle": "Te-ai conectat, {name}",
-      "msDoneLead": "Nickul și skinul sunt preluate din profilul tău Minecraft. Le schimbi pe minecraft.net, iar Launcherul le actualizează automat.",
+      "msDoneLead": "Nickul și skinul sunt preluate din profilul tău Minecraft. Le poți schimba direct în Launcher: skinul în „Skinuri”, iar nickul în „Conturi”.",
       "msKind": "Cont Microsoft",
       "owned": "Java Edition cumpărată",
       "fullGame": "Joc complet",
@@ -9210,7 +9220,9 @@
       "playersAll": "Permite",
       "playersFriends": "De la prieteni",
       "playersPin": "Cu PIN",
-      "playersHelp": "Jucătorii pot distribui moduri și pachete de resurse create de ei, adesea cu ajutorul IA. Opțiunea „De la prieteni” le ascunde din catalog, dar prietenii îți pot trimite în continuare propriile creații. Opțiunea „Cu PIN” le ascunde și ea, iar fișierele de la prieteni se instalează doar după introducerea PIN-ului."
+      "playersHelp": "Jucătorii pot distribui moduri și pachete de resurse create de ei, adesea cu ajutorul IA. Opțiunea „De la prieteni” le ascunde din catalog, dar prietenii îți pot trimite în continuare propriile creații. Opțiunea „Cu PIN” le ascunde și ea, iar fișierele de la prieteni se instalează doar după introducerea PIN-ului.",
+      "helpTip": "Protejează prin PIN limitele zilnice de joc, orele de culcare și regulile pentru modurile jucătorilor. Notează codul de recuperare afișat când setezi PIN-ul.",
+      "limitTip": "Limitele pentru luni–vineri și weekend includ timpul total de joc pe toate dispozitivele sincronizate. Folosește „Mai mult timp” ca să adaugi minute pentru azi."
     },
     "fromComputer": {
       "waitLine": "Lumea „{world}” va fi descărcată când ajungi acasă, pe Wi-Fi ({size})",
@@ -9333,7 +9345,9 @@
         "up": "Se trimit lumile în {cloud}",
         "down": "Se descarcă lumile din {cloud}",
         "move": "Se mută lumile în {cloud}"
-      }
+      },
+      "worldsTip": "Lumile pentru un singur jucător se sincronizează printr-un folder dedicat aplicației din contul tău Google Drive sau OneDrive. Pentru asta, trebuie să activezi și sincronizarea instalărilor.",
+      "devicesTip": "Poți sincroniza până la 20 de dispozitive pe un singur cont Fenek. Poți elimina oricând un dispozitiv vechi pentru a-l deconecta."
     },
     "helpTip": "Explicație",
     "helpTipFor": "Explicație: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Lumea „{name}” a fost închisă: nu a fost nimeni în ea timp de 30 de minute. Lumea a fost salvată.",
         "whyAwake": "Prietenii se joacă într-o lume găzduită pe acest computer",
         "updateReady": "Repornește pentru a actualiza la {version}",
-        "updateAvailable": "Actualizarea {version} este disponibilă"
+        "updateAvailable": "Actualizarea {version} este disponibilă",
+        "keepSignIn": "Se conectează"
       },
       "friends": {
         "calling": "vă sună",
@@ -9617,6 +9632,21 @@
         "settings": "Deschide în Setări",
         "close": "Închide",
         "tip": "E gratuit. Pe Android 7–9, Chrome face asta, așa că actualizează Chrome. Nu ai Google Play? Actualizează sistemul telefonului sau instalează WebView din magazinul de aplicații al producătorului telefonului."
+      },
+      "authCallback": {
+        "subtitle": "Conectare la Launcher",
+        "okTitle": "Te-ai conectat",
+        "okBodyDesktop": "Launcherul va reveni automat în prim-plan. Poți închide această filă.",
+        "okBodyAndroid": "Poți reveni la Launcher. Dacă nu s-a deschis automat, apasă butonul de mai jos.",
+        "cancelTitle": "Conectare nefinalizată",
+        "cancelBodyDesktop": "Conectarea a fost anulată sau refuzată. Revino la Launcher — poți închide această filă.",
+        "cancelBodyAndroid": "Conectarea a fost anulată sau refuzată. Revino la Launcher ca să încerci din nou.",
+        "invalidTitle": "Linkul nu mai este valid",
+        "invalidBodyDesktop": "Această cerere a expirat sau a fost deja folosită. Închide fila și încearcă să te conectezi din nou din Launcher.",
+        "invalidBodyAndroid": "Această cerere a expirat sau a fost deja folosită. Încearcă să te conectezi din nou din Launcher.",
+        "returnButton": "Revino la Fenek",
+        "openButton": "Deschide Fenek",
+        "closeTab": "Poți închide această filă."
       }
     },
     "accountSafety": {
@@ -9858,8 +9888,22 @@
         "wearFailed": "Nu s-a putut echipa. Încearcă din nou peste un minut.",
         "trophy": "Trofeu",
         "trophiesGot": "{count, plural, one {+# trofeu} few {+# trofee} other {+# de trofee}}",
-        "wholeTab": "Toată fila"
-      }
+        "wholeTab": "Toată fila",
+        "modAll": "{mod} · Toate progresele",
+        "modOne": "{mod} · Progres din mod",
+        "modWholeHow": "Obține toate progresele din {mod}.",
+        "modOneHow": "Obține acest progres din {mod}.",
+        "wholeTabHow": "Obține toate progresele din fila „{tab}”.",
+        "viewMode": "Mod de previzualizare",
+        "viewClose": "De aproape",
+        "viewFull": "Skin întreg",
+        "viewItem": "Doar obiectul",
+        "zoomIn": "Mărește",
+        "zoomOut": "Micșorează",
+        "expand": "Previzualizare mărită",
+        "controlsHint": "Trage pentru a roti · trage cu butonul drept pentru a muta · derulează pentru zoom · dublu clic pentru resetare"
+      },
+      "helpTip": "Cele trei file adună realizările din Launcher, Minecraft și moduri. Apasă pe orice recompensă sau trofeu ca să vezi în 3D cum îți stă cu el. Poți purta până la 3 trofee și poți afișa până la 3 insigne lângă nick."
     }
   },
   "errors": {
@@ -10007,7 +10051,7 @@
     "Creating the installation folder": "Crearea folderului instalării",
     "Creating the launcher data folder": "Crearea folderului de date al Launcherului",
     "Creating the new data folder": "Crearea noului folder de date",
-    "Creating the server pack": "Crearea modpackului pentru server",
+    "Creating the server pack": "Crearea pachetului pentru server",
     "Deleting a screenshot": "Ștergerea unei capturi de ecran",
     "Deleting the file": "Ștergerea fișierului",
     "Deleting the installation": "Ștergerea instalării",
@@ -10437,7 +10481,7 @@
     "The server file does not match Mojang's checksum.": "Fișierul serverului nu corespunde sumei de control Mojang.",
     "Couldn’t read the server list.": "Nu s-a putut citi lista de servere.",
     "Couldn’t save the server list.": "Nu s-a putut salva lista de servere.",
-    "Couldn’t save the server pack.": "Nu s-a putut scrie modpackul serverului.",
+    "Couldn’t save the server pack.": "Nu s-a putut salva pachetul pentru server.",
     "The server pack would be too large.": "Modpackul serverului ar fi prea mare.",
     "The server pack would have too many files.": "Modpackul serverului ar avea prea multe fișiere.",
     "The server started but isn’t responding.": "Serverul a pornit, dar nu răspunde.",

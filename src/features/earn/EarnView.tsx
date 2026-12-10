@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import forms from '../../components/forms.module.css';
 import { Choice } from '../../components/Choice';
+import { HelpTip } from '../../components/HelpTip';
 import { Icon, type IconName } from '../../components/Icon';
 import { Loading } from '../../components/Loading';
 import { Notice } from '../../components/Notice';
@@ -273,7 +274,12 @@ function Welcome({
     [t.faq3q, t.faq3a],
   ];
   return (
-    <Screen title={strings.earn.title} headingRef={headingRef} className={styles.screen}>
+    <Screen
+      title={strings.earn.title}
+      headingRef={headingRef}
+      className={styles.screen}
+      aside={<HelpTip label={strings.earn.title}>{strings.earn.helpTip}</HelpTip>}
+    >
       <div className={styles.hero}>
         <div className={styles.heroText}>
           {/* Tags follow the title's words, never a line above it. */}
@@ -611,7 +617,12 @@ function Cabinet({
       title={strings.earn.title}
       headingRef={headingRef}
       className={styles.screen}
-      aside={cabinet.tester ? <Tag>{strings.earn.tester}</Tag> : undefined}
+      aside={
+        <>
+          {cabinet.tester && <Tag>{strings.earn.tester}</Tag>}
+          <HelpTip label={strings.earn.title}>{strings.earn.helpTip}</HelpTip>
+        </>
+      }
       actions={<Button onClick={onRules}>{strings.earn.rules}</Button>}
     >
       <p className={styles.subtitle}>{strings.earn.subtitle}</p>

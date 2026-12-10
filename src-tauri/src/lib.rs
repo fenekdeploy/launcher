@@ -685,6 +685,7 @@ impl AccountHost for TauriAccountHost {
     }
     fn set_auth_status(&self, status: AuthStatus) {
         self.0.state::<AppState>().set_auth_status(status);
+        tray::nudge_stay();
     }
     fn accounts_file(&self) -> AccountsFile {
         self.0.state::<AppState>().accounts_file()
@@ -711,6 +712,21 @@ impl AccountHost for TauriAccountHost {
             },
         );
     }
+    fn language(&self) -> String {
+        self.0
+            .state::<AppState>()
+            .settings()
+            .language
+            .as_str()
+            .to_owned()
+    }
+    fn bring_to_front(&self) {
+        #[cfg(not(target_os = "android"))]
+        if let Some(main) = self.0.get_webview_window("main") {
+            let _ = main.unminimize();
+            let _ = main.set_focus();
+        }
+    }
 }
 
 fn create_auth_service(
@@ -726,6 +742,7 @@ fn create_auth_service(
         Box::new(move |url: &str| {
             use tauri_plugin_opener::OpenerExt;
             let url = external::check_allowed(url)?;
+            tray::ensure_stay_now_blocking(&opener_handle);
             opener_handle
                 .opener()
                 .open_url(url.as_str(), None::<&str>)
@@ -814,6 +831,18 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         .ok()
         .and_then(|config| setup_choices::take(&config))
         .is_some_and(|choices| setup_choices::apply(&state, &choices));
+    // Debug builds only: Firebase Test Lab (`LabPlay.kt`) leaves `files/lab-play`
+    // alongside `install-choices.json`; keep statistics off even if config dir differs.
+    #[cfg(debug_assertions)]
+    let installer_turned_stats_off = installer_turned_stats_off
+        || (commands::lab_play::is_pending(app.handle())
+            && setup_choices::apply(
+                &state,
+                &setup_choices::Choices {
+                    stats_off: true,
+                    ..Default::default()
+                },
+            ));
     // An AppImage keeps the name it was downloaded with: a creator's link put
     // their code in it.
     #[cfg(target_os = "linux")]
@@ -2125,6 +2154,7 @@ fn every_command<R: tauri::Runtime>()
         commands::steam_fix,
         commands::steam_offer,
         commands::stats_links,
+        commands::stats_fenek,
         commands::set_instance_guard,
         commands::reviews_logs,
         commands::reviews_text_file,

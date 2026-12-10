@@ -98,6 +98,15 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="fenek.to" android:path="/take" />
             </intent-filter>
+            <!-- Return from the browser after a localhost OAuth callback. Carries no
+                 tokens or parameters; MainActivity is singleTask, so Android simply
+                 brings the existing launcher task back to the front. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="fenek" android:host="return" />
+            </intent-filter>
         </activity>
 
         <!-- «Open with» and «Share to» from another app (files/OpenActivity.kt): a

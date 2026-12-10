@@ -226,7 +226,7 @@ fn java_version(cx: &Context) -> Option<CoreDiagnosis> {
         LazyLock::new(|| re(r"Unsupported class file major version (\d+)"));
     static NEW_LOADER: LazyLock<Regex> = LazyLock::new(|| {
         re(
-            r"cannot be cast to (?:class )?java\.net\.URLClassLoader|jdk/nashorn|NoSuchFieldException: ucp|module java\.base does not .?opens java\.(?:lang|util)",
+            r"cannot be cast to (?:class )?java\.net\.URLClassLoader|(?:^|[^A-Za-z0-9_/])jdk/nashorn|NoSuchFieldException: ucp|module java\.base does not .?opens java\.(?:lang|util)",
         )
     });
     if let Some((line, c)) = cx.find(&OLD) {
@@ -680,6 +680,15 @@ fn other_loader(cx: &Context) -> Option<CrashNote> {
     })
 }
 
+/// Non-fatal resource or data-pack JSON warnings that Minecraft skips and continues past.
+fn is_benign_json_warning(line: &str) -> bool {
+    line.contains("Skipped language file:")
+        || line.contains("Couldn't parse data file")
+        || line.contains("Parsing error loading recipe")
+        || line.contains("Parsing error loading loot table")
+        || line.contains("Parsing error loading custom advancement")
+}
+
 fn config(cx: &Context) -> Option<CoreDiagnosis> {
     static FILE: LazyLock<Regex> = LazyLock::new(|| {
         re(
@@ -691,8 +700,22 @@ fn config(cx: &Context) -> Option<CoreDiagnosis> {
             r"nightconfig\.core\.io\.ParsingException|ParsingException: Not enough data available|MalformedJsonException|JsonSyntaxException: .*(?:config|\.json)",
         )
     });
-    let file = cx.find(&FILE);
-    let parse = cx.find(&PARSE);
+    // When the game wrote a crash report, its fatal exception lives there: an earlier
+    // caught config or JSON parse warning in stdout must not hide it.
+    let search_lines: &[String] = if cx.report.is_empty() {
+        &cx.lines
+    } else {
+        &cx.report
+    };
+    let file = search_lines
+        .iter()
+        .find_map(|line| FILE.captures(line).map(|c| (line.clone(), c)));
+    let parse = search_lines.iter().find_map(|line| {
+        if is_benign_json_warning(line) {
+            return None;
+        }
+        PARSE.captures(line).map(|c| (line.clone(), c))
+    });
     if file.is_none() && parse.is_none() {
         return None;
     }
@@ -1827,11 +1850,23 @@ pub fn diagnose_with(
     // screen was closed: Forge for 1.12.2 writes no report for it. Only the
     // loaders' own dependency messages count then, and the game's own words
     // that it could not start (`gave_up`).
+    // An uncatchable external SIGKILL (Linux OOM-killer or `kill -9`) with no crash
+    // report, JVM error file or pending console question cannot be caused by an earlier
+    // caught warning in stdout; only an explicit OutOfMemoryError is more specific.
+    let external_sigkill = !input.console_question
+        && cx.report.is_empty()
+        && !cx.jvm_error
+        && matches!(
+            (cx.exit.code, cx.exit.signal),
+            (_, Some(9)) | (Some(137), None)
+        );
     let found = if clean {
         let found = loader_dependencies(&cx)
             .filter(|d| d.kind != CrashKind::DuplicateMods || d.details.contains_key("modId"))
             .or_else(|| gave_up(&cx));
         Some(found?)
+    } else if external_sigkill {
+        memory(&cx).or_else(|| Some(exit_status(&cx)))
     } else {
         match rules.iter().find_map(|rule| rule(&cx)) {
             // Only a report's category, or nothing: the patterns our server knows since

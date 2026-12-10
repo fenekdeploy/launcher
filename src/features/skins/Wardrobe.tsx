@@ -29,13 +29,23 @@ import { shortWhen } from '../../lib/time';
 import { ByNick } from './ByNick';
 import { Catalog } from './Catalog';
 import { DecorPicker, DecorStage } from './Decor';
-import { NO_LOOKS, trophiesOf, useTrophyView } from '../achievements/trophies';
+import {
+  NO_LOOKS,
+  removeTriedTrophy,
+  sameTrophies,
+  trophiesOf,
+  useTrophyView,
+  wearableTrophiesOf,
+} from '../achievements/trophies';
 import {
   decorName,
   decorOpen as decorOpenFor,
   decorTitle,
+  removeTriedDecor,
+  sameDecorSet,
   takeHandedDecor,
   useDecorCatalog,
+  wearableDecorOf,
 } from './decorData';
 import { Create, type CreateStart, type CreateTrial } from './Create';
 import { CreateSessionStore } from './createKit';
@@ -47,7 +57,7 @@ import { type AnimationImport, IMPORT_MAX_BYTES } from './editor/animated';
 import { openPng, readDataUrl } from './editor/io';
 import { NewSkin } from './NewSkin';
 import { MinecraftTab } from './MinecraftTab';
-import { TryBar } from './TryBar';
+import { TryBar, type TryAction, type TryLockedItem } from './TryBar';
 import {
   firstMcAccount,
   mcProblemText,
@@ -91,10 +101,10 @@ import {
 const DROP_MAX_BYTES = 8 * 1024 * 1024;
 /** Files that can be dropped: the core checks what they really are. */
 
-/** The wardrobe's tabs, the catalog's and "Create", in their order. */
-type Tab = WardrobeTab | 'decor' | 'catalog' | 'create' | 'minecraft';
+/** Top-level tabs: Wardrobe groups Skins/Capes/Sets as sub-chips so all 5 tabs stay on one line. */
+type Tab = 'wardrobe' | 'decor' | 'catalog' | 'create' | 'minecraft';
 const NO_TROPHIES: readonly Trophy[] = [];
-const TABS: readonly Tab[] = [...WARDROBE_TABS, 'decor', 'catalog', 'create', 'minecraft'];
+const TABS: readonly Tab[] = ['wardrobe', 'decor', 'catalog', 'create', 'minecraft'];
 
 /** The hashes whose pictures the screen shows: the character's first (and what is
  * tried on from the catalog), then the tab's cards in their order, then the rest. */
@@ -1088,48 +1098,85 @@ export function Wardrobe({
           : { skin: shown('skin'), cape: shown('cape') };
   const nothingWorn = closet.worn.skin === null && closet.worn.cape === null;
   const decorWorn = decorMine?.worn ?? [];
+  const decorOpenList = decorMine?.open ?? [];
   const decorShown = decorTried ?? decorWorn;
-  const decorChanged =
-    decorTried !== null &&
-    (decorTried.length !== decorWorn.length || decorTried.some((id) => !decorWorn.includes(id)));
+  const decorChanged = decorTried !== null && !sameDecorSet(decorTried, decorWorn);
   const decorItems =
     typeof decorCatalog === 'object' && decorCatalog !== null ? decorCatalog.items : [];
   const trophiesWorn = decorMine?.trophies ?? NO_TROPHIES;
   const trophiesShown = trophyTried ?? trophiesWorn;
-  const trophyChanged =
-    trophyTried !== null &&
-    (trophyTried.length !== trophiesWorn.length ||
-      trophyTried.some((t) => !trophiesWorn.some((w) => w.of === t.of && w.place === t.place)));
+  const trophyChanged = trophyTried !== null && !sameTrophies(trophyTried, trophiesWorn);
   const trophyEntries =
     trophyView === null
       ? null
       : trophiesOf(trophyView.view, trophyView.name, (id) =>
           decorItems.some((i) => i.achievement === id),
         );
-  const decorLocked = [
-    ...(decorTried ?? [])
-      .filter((id) => {
-        const item = decorItems.find((i) => i.id === id);
-        return item !== undefined && !decorOpenFor(item, decorMine?.open ?? []);
-      })
-      .map(decorName),
-    ...(trophyTried ?? [])
-      .filter((t) => trophyEntries?.some((e) => e.of === t.of && !e.held) ?? false)
-      .map((t) => trophyEntries?.find((e) => e.of === t.of)?.name ?? s.decor.filters.trophies),
+  const wearableDecorIds =
+    decorTried === null
+      ? decorWorn
+      : wearableDecorOf(decorTried, decorWorn, decorItems, decorOpenList);
+  const wearableDecorChanged = decorTried !== null && !sameDecorSet(wearableDecorIds, decorWorn);
+  const wearableTrophies: Trophy[] | undefined =
+    trophyTried === null ? undefined : wearableTrophiesOf(trophyTried, trophiesWorn, trophyEntries);
+  const wearableTrophyChanged =
+    wearableTrophies !== undefined && !sameTrophies(wearableTrophies, trophiesWorn);
+  const canWearDecor = wearableDecorChanged || wearableTrophyChanged;
+  const lockedChips: TryLockedItem[] = [
+    ...(decorTried ?? []).flatMap((id): TryLockedItem[] => {
+      const item = decorItems.find((i) => i.id === id);
+      if (item === undefined || decorOpenFor(item, decorOpenList)) return [];
+      return [
+        {
+          key: `decor:${id}`,
+          name: decorName(id),
+          special: item.unlock === 'special',
+          onRemove: () => {
+            setProblem(null);
+            setDecorTried((prev) =>
+              prev === null ? null : removeTriedDecor(prev, id, decorWorn, decorItems),
+            );
+          },
+        },
+      ];
+    }),
+    ...(trophyTried ?? []).flatMap((t): TryLockedItem[] => {
+      const entry = trophyEntries?.find((e) => e.of === t.of);
+      if (entry === undefined || entry.held) return [];
+      return [
+        {
+          key: `trophy:${t.of}`,
+          name: entry.name ?? s.decor.filters.trophies,
+          onRemove: () => {
+            setProblem(null);
+            setTrophyTried((prev) =>
+              prev === null ? null : removeTriedTrophy(prev, t.of, trophiesWorn),
+            );
+          },
+        },
+      ];
+    }),
   ];
-  /** Wears the cosmetics and trophies tried on: all of them and nothing else. */
-  const wearDecor = async () => {
-    if (busy || (decorTried === null && trophyTried === null)) return;
+  /** Wears the unlocked cosmetics and held trophies tried on, skipping locked previews. */
+  const wearDecor = async (ignoreBusy = false): Promise<boolean> => {
+    if ((!ignoreBusy && busy) || !canWearDecor) return false;
     setBusy(true);
     setProblem(null);
     setDone(null);
     try {
-      setDecorMine(await ipc.skinsDecorWear(decorTried ?? decorWorn, trophyTried ?? undefined));
+      setDecorMine(
+        await ipc.skinsDecorWear(
+          wearableDecorChanged ? wearableDecorIds : decorWorn,
+          wearableTrophyChanged ? wearableTrophies : undefined,
+        ),
+      );
       setDecorTried(null);
       setTrophyTried(null);
       setDone(s.decor.worn);
+      return true;
     } catch (e) {
       setProblem(skinsProblem(e));
+      return false;
     } finally {
       setBusy(false);
     }
@@ -1144,14 +1191,13 @@ export function Wardrobe({
         ? 'create'
         : mcOpen
           ? 'minecraft'
-          : tab;
+          : 'wardrobe';
   const openTab = (next: Tab) => {
     setDecorOpen(next === 'decor');
     setCatalogOpen(next === 'catalog');
     setCreateOpen(next === 'create');
     setMcOpen(next === 'minecraft');
     if (next === 'create') setCreateSeen(true);
-    else if (next !== 'catalog' && next !== 'minecraft' && next !== 'decor') setTab(next);
   };
   /** The skin tried on as Minecraft would take it: a texture of ours, by hash. */
   const mcSource = (texture: { hash: string; slim: boolean }): McSkinSource => ({
@@ -1430,9 +1476,8 @@ export function Wardrobe({
                     if (!ok) return;
                     // The sets are shown, and this button may close when they are full.
                     setTab('set');
-                    setCatalogOpen(false);
-                    setCreateOpen(false);
-                    tabs.current?.querySelector<HTMLElement>('[data-tab="set"]')?.focus();
+                    openTab('wardrobe');
+                    tabs.current?.querySelector<HTMLElement>('[data-tab="wardrobe"]')?.focus();
                   });
                 }}
               >
@@ -1502,33 +1547,54 @@ export function Wardrobe({
                       </>
                     ) : (
                       <>
-                        {w.tabs[item]}{' '}
-                        <span className={styles.tabCount}>{room(closet, item).count}</span>
+                        {w.tabsLabel}{' '}
+                        <span className={styles.tabCount}>
+                          {closet.items.length + closet.sets.length}
+                        </span>
                       </>
                     )}
                   </button>
                 ))}
               </div>
             </div>
-            {!decorOpen && !catalogOpen && !createOpen && !mcOpen && (
-              <div className={styles.sort} role="group" aria-labelledby={sortId}>
-                <span id={sortId} className={styles.hint}>
-                  {w.sort}
-                </span>
-                <div className={styles.chips}>
-                  {WARDROBE_SORTS.map((item) => (
+            {shownTab === 'wardrobe' && (
+              <div className={styles.wardrobeBar}>
+                <div className={styles.chips} role="group" aria-label={w.tabsLabel}>
+                  {WARDROBE_TABS.map((item) => (
                     <button
                       key={item}
                       type="button"
+                      data-wardrobe-kind={item}
                       className={styles.chip}
-                      aria-pressed={sort === item}
+                      aria-pressed={tab === item}
                       onClick={() => {
-                        setSort(item);
+                        setTab(item);
                       }}
                     >
-                      {w.sorts[item]}
+                      {w.tabs[item]}{' '}
+                      <span className={styles.tabCount}>{room(closet, item).count}</span>
                     </button>
                   ))}
+                </div>
+                <div className={styles.sort} role="group" aria-labelledby={sortId}>
+                  <span id={sortId} className={styles.hint}>
+                    {w.sort}
+                  </span>
+                  <div className={styles.chips}>
+                    {WARDROBE_SORTS.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        className={styles.chip}
+                        aria-pressed={sort === item}
+                        onClick={() => {
+                          setSort(item);
+                        }}
+                      >
+                        {w.sorts[item]}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
@@ -1575,7 +1641,10 @@ export function Wardrobe({
                     catalog={decorCatalog}
                     tried={decorShown}
                     open={decorMine?.open ?? []}
-                    onTry={setDecorTried}
+                    onTry={(next) => {
+                      setProblem(null);
+                      setDecorTried(next);
+                    }}
                     trophies={
                       trophyEntries === null || trophyView === null
                         ? null
@@ -1583,12 +1652,17 @@ export function Wardrobe({
                             entries: trophyEntries,
                             looks: trophyView.view.collection,
                             tried: trophiesShown,
-                            onTry: setTrophyTried,
+                            onTry: (next) => {
+                              setProblem(null);
+                              setTrophyTried(next);
+                            },
                           }
                     }
                   />
                 ) : decorCatalog === 'failed' ? (
-                  <Notice tone="warning">{s.problems.network}</Notice>
+                  <div className={styles.panelNotice}>
+                    <Notice tone="warning">{s.problems.network}</Notice>
+                  </div>
                 ) : null
               ) : catalogOpen ? (
                 <Catalog
@@ -1665,249 +1739,330 @@ export function Wardrobe({
               blockedLine(closet.worn.uploads) === null && (
                 <p className={styles.hint}>{uploadsLine(closet.worn.uploads)}</p>
               )}
-            {(decorChanged || trophyChanged) && (
-              <TryBar
-                title={decorChanged ? decorTitle(decorTried) : s.decor.filters.trophies}
-                help={s.decor.tryingHelp}
-                notes={decorLocked.map((name) => s.decor.lockedNote({ name }))}
-                busy={busy}
-                onCancel={() => {
-                  setDecorTried(null);
-                  setTrophyTried(null);
-                }}
-                onWear={() => void wearDecor()}
-                more={[]}
-              />
-            )}
-            {pieces !== null && trialTitle !== null && (
-              <TryBar
-                title={trialTitle}
-                help={w.trying.text}
-                notes={[
-                  ...(pieces.skin === null && closet.worn.skin !== null ? [w.trying.noSkin] : []),
-                  ...(pieces.cape === null && closet.worn.cape !== null ? [w.trying.noCape] : []),
-                  ...(mcAccount !== null && trialSkin !== null && shrinksForMinecraft(trialSkin)
-                    ? [s.minecraft.smaller]
-                    : []),
-                ]}
-                busy={busy}
-                onCancel={() => {
-                  remember();
-                  setTrial(null);
-                }}
-                onWear={() => void wearTrial()}
-                more={[]}
-                minecraft={
-                  mcAccount !== null && trialSkin !== null
-                    ? {
-                        onWear: () => void wearMc(mcSource(trialSkin)),
-                        onEverywhere: () => void wearEverywhere(mcSource(trialSkin), wearTrial),
-                      }
-                    : undefined
-                }
-              />
-            )}
-            {fromCreate !== null && (
-              <TryBar
-                sticky
-                title={
-                  fromCreate.changed
+            {(() => {
+              interface SkinBarSpec {
+                title: string;
+                credit?: ReactNode;
+                help: string;
+                notes: string[];
+                onCancel: () => void;
+                onWear: () => Promise<boolean>;
+                keep?: TryAction | undefined;
+                more: TryAction[];
+                minecraft?: { onWear: () => void; onEverywhere: () => void } | undefined;
+                below?: ReactNode;
+              }
+              let skinBar: SkinBarSpec | null = null;
+              if (pieces !== null && trialTitle !== null) {
+                skinBar = {
+                  title: trialTitle,
+                  help: w.trying.text,
+                  notes: [
+                    ...(pieces.skin === null && closet.worn.skin !== null ? [w.trying.noSkin] : []),
+                    ...(pieces.cape === null && closet.worn.cape !== null ? [w.trying.noCape] : []),
+                    ...(mcAccount !== null && trialSkin !== null && shrinksForMinecraft(trialSkin)
+                      ? [s.minecraft.smaller]
+                      : []),
+                  ],
+                  onCancel: () => {
+                    remember();
+                    setTrial(null);
+                  },
+                  onWear: wearTrial,
+                  more: [],
+                  minecraft:
+                    mcAccount !== null && trialSkin !== null
+                      ? {
+                          onWear: () => void wearMc(mcSource(trialSkin)),
+                          onEverywhere: () => void wearEverywhere(mcSource(trialSkin), wearTrial),
+                        }
+                      : undefined,
+                };
+              } else if (fromCreate !== null) {
+                skinBar = {
+                  title: fromCreate.changed
                     ? s.create.tryingChanged({ n: fromCreate.n })
-                    : s.create.trying({ n: fromCreate.n })
-                }
-                help={
-                  fromCreate.kind === 'cape'
-                    ? s.create.tryingCapeText
-                    : fromCreate.kind === 'set'
-                      ? s.create.tryingSetText
-                      : s.create.tryingText
-                }
-                notes={[
-                  ...(fromCreate.kind !== 'cape' && skinsRoom.count >= skinsRoom.limit
-                    ? [w.full.skin]
-                    : []),
-                  ...(fromCreate.kind !== 'skin' && capesRoom.count >= capesRoom.limit
-                    ? [w.full.cape]
-                    : []),
-                  ...(mcAccount !== null &&
-                  fromCreate.texture !== undefined &&
-                  shrinksForMinecraft(fromCreate.texture)
-                    ? [s.minecraft.smaller]
-                    : []),
-                ]}
-                busy={busy}
-                onCancel={() => {
-                  setFromCreate(null);
-                }}
-                onWear={() => void keepCreated(true)}
-                keep={{
-                  key: 'keep',
-                  label: s.create.keep,
-                  icon: 'bookmark',
-                  disabled:
+                    : s.create.trying({ n: fromCreate.n }),
+                  help:
                     fromCreate.kind === 'cape'
-                      ? capesRoom.count >= capesRoom.limit
+                      ? s.create.tryingCapeText
                       : fromCreate.kind === 'set'
-                        ? skinsRoom.count >= skinsRoom.limit || capesRoom.count >= capesRoom.limit
-                        : skinsRoom.count >= skinsRoom.limit,
-                  onSelect: () => void keepCreated(false),
-                }}
-                more={
-                  fromCreate.texture !== undefined
-                    ? [
-                        {
-                          key: 'edit',
-                          label: s.editor.edit,
-                          onSelect: () => {
-                            const tex = fromCreate.texture;
-                            if (tex === undefined) return;
-                            const title = fromCreate.title ?? '';
-                            setFromCreate(null);
-                            void openEditor(tex.src, title, null, tex.frameMs);
+                        ? s.create.tryingSetText
+                        : s.create.tryingText,
+                  notes: [
+                    ...(fromCreate.kind !== 'cape' && skinsRoom.count >= skinsRoom.limit
+                      ? [w.full.skin]
+                      : []),
+                    ...(fromCreate.kind !== 'skin' && capesRoom.count >= capesRoom.limit
+                      ? [w.full.cape]
+                      : []),
+                    ...(mcAccount !== null &&
+                    fromCreate.texture !== undefined &&
+                    shrinksForMinecraft(fromCreate.texture)
+                      ? [s.minecraft.smaller]
+                      : []),
+                  ],
+                  onCancel: () => {
+                    setFromCreate(null);
+                  },
+                  onWear: () => keepCreated(true),
+                  keep: {
+                    key: 'keep',
+                    label: s.create.keep,
+                    icon: 'bookmark',
+                    disabled:
+                      fromCreate.kind === 'cape'
+                        ? capesRoom.count >= capesRoom.limit
+                        : fromCreate.kind === 'set'
+                          ? skinsRoom.count >= skinsRoom.limit || capesRoom.count >= capesRoom.limit
+                          : skinsRoom.count >= skinsRoom.limit,
+                    onSelect: () => void keepCreated(false),
+                  },
+                  more:
+                    fromCreate.texture !== undefined
+                      ? [
+                          {
+                            key: 'edit',
+                            label: s.editor.edit,
+                            onSelect: () => {
+                              const tex = fromCreate.texture;
+                              if (tex === undefined) return;
+                              const title = fromCreate.title ?? '';
+                              setFromCreate(null);
+                              void openEditor(tex.src, title, null, tex.frameMs);
+                            },
                           },
-                        },
-                      ]
-                    : []
-                }
-                minecraft={
-                  mcAccount !== null && fromCreate.recipe !== undefined
-                    ? {
-                        onWear: () => void wearMc(createdSource(fromCreate)),
-                        onEverywhere: () =>
-                          void wearEverywhere(createdSource(fromCreate), () => keepCreated(true)),
-                      }
-                    : undefined
-                }
-              />
-            )}
-            {fromCatalog !== null && catalogName !== null && catalogRoom !== null && (
-              <TryBar
-                sticky
-                title={
-                  fromCatalog.kind === 'skin'
-                    ? w.trying.skin({ skin: catalogName })
-                    : w.trying.cape({ cape: catalogName })
-                }
-                credit={
-                  <>
-                    {(catalogBy !== null || fromCatalog.license !== null) && (
-                      <p className={styles.tryCredit}>
-                        {catalogBy !== null && (
-                          <span dir="auto">{s.catalog.by({ name: catalogBy })}</span>
-                        )}
-                        {fromCatalog.license !== null && (
-                          <span>
-                            {s.catalog.license({ license: licenseName(fromCatalog.license) })}
-                          </span>
-                        )}
-                      </p>
-                    )}
-                    {fromCatalog.basedOn !== null && (
-                      <p className={styles.tryCredit}>
-                        <span dir="auto">
-                          {s.catalog.basedOn({ title: fromCatalog.basedOn.title })}
-                        </span>
-                        {catalogAuthor(fromCatalog.basedOn) !== null && (
+                        ]
+                      : [],
+                  minecraft:
+                    mcAccount !== null && fromCreate.recipe !== undefined
+                      ? {
+                          onWear: () => void wearMc(createdSource(fromCreate)),
+                          onEverywhere: () =>
+                            void wearEverywhere(createdSource(fromCreate), () => keepCreated(true)),
+                        }
+                      : undefined,
+                };
+              } else if (fromCatalog !== null && catalogName !== null && catalogRoom !== null) {
+                skinBar = {
+                  title:
+                    fromCatalog.kind === 'skin'
+                      ? w.trying.skin({ skin: catalogName })
+                      : w.trying.cape({ cape: catalogName }),
+                  credit: (
+                    <>
+                      {(catalogBy !== null || fromCatalog.license !== null) && (
+                        <p className={styles.tryCredit}>
+                          {catalogBy !== null && (
+                            <span dir="auto">{s.catalog.by({ name: catalogBy })}</span>
+                          )}
+                          {fromCatalog.license !== null && (
+                            <span>
+                              {s.catalog.license({ license: licenseName(fromCatalog.license) })}
+                            </span>
+                          )}
+                        </p>
+                      )}
+                      {fromCatalog.basedOn !== null && (
+                        <p className={styles.tryCredit}>
                           <span dir="auto">
-                            {s.catalog.by({ name: catalogAuthor(fromCatalog.basedOn) ?? '' })}
+                            {s.catalog.basedOn({ title: fromCatalog.basedOn.title })}
                           </span>
-                        )}
-                      </p>
-                    )}
-                  </>
-                }
-                help={s.catalog.tryText}
-                notes={[
-                  ...(catalogRoom.count >= catalogRoom.limit ? [w.full[fromCatalog.kind]] : []),
-                  ...(mcAccount !== null &&
-                  fromCatalog.kind === 'skin' &&
-                  shrinksForMinecraft(fromCatalog.texture)
-                    ? [s.minecraft.smaller]
-                    : []),
-                ]}
-                busy={busy}
-                onCancel={() => {
-                  setFromCatalog(null);
-                  setReporting(false);
-                }}
-                onWear={() => void takeFromCatalog(true)}
-                keep={{
-                  key: 'keep',
-                  label: s.catalog.keep,
-                  icon: 'bookmark',
-                  disabled: catalogRoom.count >= catalogRoom.limit,
-                  onSelect: () => void takeFromCatalog(false),
-                }}
-                more={[
-                  ...(fromCatalog.kind === 'skin'
-                    ? [
-                        {
-                          key: 'edit',
-                          label: s.editor.edit,
-                          onSelect: () => {
-                            const entry = fromCatalog;
-                            const src = urls.get(entry.texture.hash);
-                            // The picture is still on its way.
-                            if (src === undefined) return;
-                            const base: BasedOn = {
-                              id: entry.id,
-                              title: catalogName,
-                              author: entry.author,
-                              credit: entry.credit,
-                              license: entry.license,
-                            };
-                            setFromCatalog(null);
-                            setReporting(false);
-                            void openEditor(src, catalogName, base, entry.texture.frameMs);
+                          {catalogAuthor(fromCatalog.basedOn) !== null && (
+                            <span dir="auto">
+                              {s.catalog.by({ name: catalogAuthor(fromCatalog.basedOn) ?? '' })}
+                            </span>
+                          )}
+                        </p>
+                      )}
+                    </>
+                  ),
+                  help: s.catalog.tryText,
+                  notes: [
+                    ...(catalogRoom.count >= catalogRoom.limit ? [w.full[fromCatalog.kind]] : []),
+                    ...(mcAccount !== null &&
+                    fromCatalog.kind === 'skin' &&
+                    shrinksForMinecraft(fromCatalog.texture)
+                      ? [s.minecraft.smaller]
+                      : []),
+                  ],
+                  onCancel: () => {
+                    setFromCatalog(null);
+                    setReporting(false);
+                  },
+                  onWear: () => takeFromCatalog(true),
+                  keep: {
+                    key: 'keep',
+                    label: s.catalog.keep,
+                    icon: 'bookmark',
+                    disabled: catalogRoom.count >= catalogRoom.limit,
+                    onSelect: () => void takeFromCatalog(false),
+                  },
+                  more: [
+                    ...(fromCatalog.kind === 'skin'
+                      ? [
+                          {
+                            key: 'edit',
+                            label: s.editor.edit,
+                            onSelect: () => {
+                              const entry = fromCatalog;
+                              const src = urls.get(entry.texture.hash);
+                              // The picture is still on its way.
+                              if (src === undefined) return;
+                              const base: BasedOn = {
+                                id: entry.id,
+                                title: catalogName,
+                                author: entry.author,
+                                credit: entry.credit,
+                                license: entry.license,
+                              };
+                              setFromCatalog(null);
+                              setReporting(false);
+                              void openEditor(src, catalogName, base, entry.texture.frameMs);
+                            },
                           },
-                        },
-                      ]
-                    : []),
-                  ...(catalogBy !== nick
-                    ? [
-                        {
-                          key: 'report',
-                          label: strings.accounts.skins.catalog.report.open,
-                          onSelect: () => {
-                            setReporting(true);
+                        ]
+                      : []),
+                    ...(catalogBy !== nick
+                      ? [
+                          {
+                            key: 'report',
+                            label: strings.accounts.skins.catalog.report.open,
+                            onSelect: () => {
+                              setReporting(true);
+                            },
                           },
-                        },
-                      ]
-                    : []),
-                ]}
-                minecraft={
-                  mcAccount !== null && fromCatalog.kind === 'skin'
-                    ? {
-                        onWear: () => void wearMc(mcSource(fromCatalog.texture)),
-                        onEverywhere: () =>
-                          void wearEverywhere(mcSource(fromCatalog.texture), () =>
-                            takeFromCatalog(true),
-                          ),
+                        ]
+                      : []),
+                  ],
+                  minecraft:
+                    mcAccount !== null && fromCatalog.kind === 'skin'
+                      ? {
+                          onWear: () => void wearMc(mcSource(fromCatalog.texture)),
+                          onEverywhere: () =>
+                            void wearEverywhere(mcSource(fromCatalog.texture), () =>
+                              takeFromCatalog(true),
+                            ),
+                        }
+                      : undefined,
+                  below:
+                    reporting && catalogBy !== nick ? (
+                      <ReportEntry
+                        key={fromCatalog.id}
+                        open
+                        busy={busy}
+                        onOpen={setReporting}
+                        onReport={(reason) => void reportEntry(fromCatalog, reason)}
+                      />
+                    ) : null,
+                };
+              }
+
+              const hasDecorTrial = decorChanged || trophyChanged;
+              const decorSummary = decorChanged ? decorTitle(decorTried) : s.decor.filters.trophies;
+              const hasDock =
+                skinBar !== null ||
+                hasDecorTrial ||
+                done !== null ||
+                problem !== null ||
+                mcProblem !== null ||
+                reportProblem !== null;
+              if (!hasDock) return null;
+
+              const activeSkinBar = skinBar;
+              const clearDecorTrial = () => {
+                setDecorTried(null);
+                setTrophyTried(null);
+                setProblem(null);
+              };
+
+              return (
+                <div className={styles.tryDock}>
+                  {activeSkinBar !== null ? (
+                    <TryBar
+                      title={
+                        hasDecorTrial
+                          ? `${activeSkinBar.title} · ${decorSummary}`
+                          : activeSkinBar.title
                       }
-                    : undefined
-                }
-                below={
-                  reporting && catalogBy !== nick ? (
-                    <ReportEntry
-                      key={fromCatalog.id}
-                      open
+                      credit={activeSkinBar.credit}
+                      help={activeSkinBar.help}
+                      notes={activeSkinBar.notes}
+                      locked={hasDecorTrial ? lockedChips : []}
                       busy={busy}
-                      onOpen={setReporting}
-                      onReport={(reason) => void reportEntry(fromCatalog, reason)}
+                      onCancel={() => {
+                        activeSkinBar.onCancel();
+                        if (hasDecorTrial) clearDecorTrial();
+                      }}
+                      onWear={() => {
+                        void (async () => {
+                          const ok = await activeSkinBar.onWear();
+                          if (!ok || !hasDecorTrial) return;
+                          if (canWearDecor) {
+                            await wearDecor(true);
+                          } else {
+                            setDecorTried(null);
+                            setTrophyTried(null);
+                          }
+                        })();
+                      }}
+                      keep={activeSkinBar.keep}
+                      more={activeSkinBar.more}
+                      minecraft={activeSkinBar.minecraft}
+                      below={activeSkinBar.below}
                     />
-                  ) : null
-                }
-              />
-            )}
-            {done !== null && (
-              // Said by the status region, which stays from one view to the next.
-              <p className={styles.done} aria-hidden="true">
-                {done}
-              </p>
-            )}
-            {problem !== null && <Notice tone="warning">{s.problems[problem]}</Notice>}
-            {mcProblem !== null && <Notice tone="warning">{mcProblemText(mcProblem)}</Notice>}
-            {reportProblem !== null && <Notice tone="warning">{reportProblem}</Notice>}
+                  ) : hasDecorTrial ? (
+                    <TryBar
+                      title={decorSummary}
+                      help={s.decor.tryingHelp}
+                      notes={[]}
+                      locked={lockedChips}
+                      busy={busy}
+                      wearDisabled={!canWearDecor}
+                      onCancel={clearDecorTrial}
+                      onWear={() => void wearDecor()}
+                      more={[]}
+                    />
+                  ) : null}
+                  {done !== null && (
+                    // Said by the status region, which stays from one view to the next.
+                    <p className={styles.doneBar} aria-hidden="true">
+                      {done}
+                    </p>
+                  )}
+                  {problem !== null && (
+                    <Notice
+                      tone="warning"
+                      onDismiss={() => {
+                        setProblem(null);
+                      }}
+                    >
+                      {s.problems[problem]}
+                    </Notice>
+                  )}
+                  {mcProblem !== null && (
+                    <Notice
+                      tone="warning"
+                      onDismiss={() => {
+                        setMcProblem(null);
+                      }}
+                    >
+                      {mcProblemText(mcProblem)}
+                    </Notice>
+                  )}
+                  {reportProblem !== null && (
+                    <Notice
+                      tone="warning"
+                      onDismiss={() => {
+                        setReportProblem(null);
+                      }}
+                    >
+                      {reportProblem}
+                    </Notice>
+                  )}
+                </div>
+              );
+            })()}
           </div>
         </div>
       </Screen>

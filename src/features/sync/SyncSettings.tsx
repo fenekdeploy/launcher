@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Confirm } from '../../components/Confirm';
+import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
 import { Panel } from '../../components/Panel';
@@ -123,27 +124,30 @@ export function SyncSettings({ account }: { account: LauncherAccountView }) {
         {on && (
           <div className={styles.parts}>
             {partsList().map((part) => (
-              <label key={part.key} className={styles.part}>
-                <input
-                  type="checkbox"
-                  checked={parts[part.key]}
-                  disabled={busy || view === null || (part.key === 'worlds' && !parts.installs)}
-                  aria-labelledby={`sync-part-${part.key}-name`}
-                  aria-describedby={`sync-part-${part.key}`}
-                  onChange={(event) => {
-                    const next = { ...parts, [part.key]: event.target.checked };
-                    // Worlds go with their installations only.
-                    if (!next.installs) next.worlds = false;
-                    run(() => ipc.syncSetParts(next));
-                  }}
-                />
-                <span className={styles.partText}>
-                  <span id={`sync-part-${part.key}-name`}>{part.label}</span>
-                  <span id={`sync-part-${part.key}`} className={own.muted}>
-                    {part.hint}
+              <div key={part.key} className={styles.partRow}>
+                <label className={styles.part}>
+                  <input
+                    type="checkbox"
+                    checked={parts[part.key]}
+                    disabled={busy || view === null || (part.key === 'worlds' && !parts.installs)}
+                    aria-labelledby={`sync-part-${part.key}-name`}
+                    aria-describedby={`sync-part-${part.key}`}
+                    onChange={(event) => {
+                      const next = { ...parts, [part.key]: event.target.checked };
+                      // Worlds go with their installations only.
+                      if (!next.installs) next.worlds = false;
+                      run(() => ipc.syncSetParts(next));
+                    }}
+                  />
+                  <span className={styles.partText}>
+                    <span id={`sync-part-${part.key}-name`}>{part.label}</span>
+                    <span id={`sync-part-${part.key}`} className={own.muted}>
+                      {part.hint}
+                    </span>
                   </span>
-                </span>
-              </label>
+                </label>
+                {part.key === 'worlds' && <HelpTip label={part.label}>{t.worldsTip}</HelpTip>}
+              </div>
             ))}
           </div>
         )}
@@ -156,7 +160,12 @@ export function SyncSettings({ account }: { account: LauncherAccountView }) {
         <WorldsCloud view={view} onView={setView} />
       )}
       {on && (here !== undefined || others.length > 0) && (
-        <Panel title={t.devices} level={3} count={(here ? 1 : 0) + others.length}>
+        <Panel
+          title={t.devices}
+          level={3}
+          count={(here ? 1 : 0) + others.length}
+          help={t.devicesTip}
+        >
           <ul className={styles.devices}>
             {here && (
               <li className={styles.item}>

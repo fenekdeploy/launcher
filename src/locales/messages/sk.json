@@ -322,7 +322,8 @@
         "versions": "Máte verziu {mine}. Na zarábanie potrebujete verziu {needed} alebo novšiu.",
         "update": "Aktualizovať",
         "later": "Neskôr"
-      }
+      },
+      "helpTip": "Počet pozretí sa vynásobí vašou sadzbou a odmena sa pred vyplatením na chvíľu pozdrží. Denne môžete pridať až 10 videí a naraz mať až 50 aktívnych videí."
     },
     "palette": {
       "find": "Nájsť",
@@ -808,7 +809,7 @@
       "addLauncher": "Účet launchera",
       "addLauncherHint": "Priatelia, čety, svety a skiny. Zadarmo, stačí e-mail.",
       "addName": "Meno bez účtu",
-      "addNameHint": "Ľubovoľná prezývka pre demo alebo režim offline, bez prihlásenia.",
+      "addNameHint": "Ľubovoľná prezývka pre demo; režim offline bude dostupný po pridaní účtu Microsoft so zakúpenou hrou Minecraft.",
       "whoPlays": "Za koho hrať",
       "colPlayer": "Hráč",
       "colGame": "Hra",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "Snímka musí trvať 50 až 10 000 milisekúnd.",
           "bad_model": "Vyber klasické alebo úzke ruky.",
           "too_large": "Súbor je príliš veľký: skin môže mať najviac 2 MB, plášť 1 MB a súbory GIF alebo APNG 8 MB.",
-          "too_many_frames": "Animácia je príliš dlhá: môže mať najviac 256 snímok, pri väčších rozmeroch menej (64 pri 512×512).",
+          "too_many_frames": "Animácia je príliš dlhá: môže mať najviac 32 snímok.",
           "rate_limited": "Príliš veľa nahrávaní: nahrať môžeš najviac 10 súborov za hodinu. Skús to neskôr.",
           "uploads_blocked": "Nahrávanie je zablokované, pretože obrázok z tohto účtu porušil pravidlá. Veci zo šatníka môžeš naďalej nosiť.",
           "invalid": "Vyber súbor znova.",
@@ -1624,7 +1625,8 @@
             "3": "Hlboké"
           },
           "capeOutlineOn": "Zap.",
-          "capeOutlineOff": "Vyp."
+          "capeOutlineOff": "Vyp.",
+          "sizeTip": "64 × 64 je klasický formát skinu v Minecrafte. HD formáty 128 a 256 px a animácie vidia v hre všetci, ktorí používajú mod na skiny Fenek."
         },
         "editor": {
           "title": "Editor skinov",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Modpacky hráčov",
-        "external": "Iná stránka"
+        "external": "Iná stránka",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Otvoriť tento odkaz?",
@@ -4739,7 +4742,7 @@
           "title": "Závislosti",
           "forVersion": "Pre verziu {number}",
           "required": "Povinná",
-          "requiredComes": "Povinná, pridá sa spolu s ním",
+          "requiredComes": "Povinná · pridá sa automaticky",
           "optional": "Voliteľná",
           "incompatible": "Nefunguje spolu s ním",
           "inInstallation": "V inštalácii",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Nie je pre tento systém",
         "osIncompatibleFact": "Označený ako nekompatibilný s vaším operačným systémom.",
         "osIncompatibleHere": "Tento mod je označený ako nekompatibilný s vaším operačným systémom a nemusí sa spustiť.",
-        "madeByPlayer": "Vytvoril hráč"
+        "madeByPlayer": "Vytvoril hráč",
+        "latestFor": "Najnovšia pre Minecraft {game} · {loader}",
+        "latestGameFor": "Najnovšia pre Minecraft {game}",
+        "latestPackTitle": "Najnovšia verzia",
+        "updatedOn": "Aktualizovaná {date}",
+        "sourceCheckedLabel": "Overené katalógom",
+        "sourceCheckedTip": "Overené katalógom: súbor je uložený na našich serveroch a prešiel bezpečnostnou kontrolou."
       },
       "add": {
         "title": "Pridať {title} do {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Posunúť nahor",
         "moveDown": "Posunúť nadol",
         "dragHint": "Potiahnutím zmeníš poradie",
-        "copyLink": "Kopírovať odkaz"
+        "copyLink": "Kopírovať odkaz",
+        "helpTip": "Trieďte Mody do priečinkov, nainštalujte všetky vhodné jedným kliknutím, zdieľajte priečinky pomocou 8-znakového kódu alebo importujte verejnú kolekciu z Modrinth."
       },
       "ownShare": {
         "button": "Zdieľať",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "Prihlásiť cez Microsoft",
       "launcherText": "HD skin, kamaráti, čet a svety s kamarátmi bez nastavovania portov",
       "msWaitShort": "Dokonči prihlásenie v prehliadači.",
-      "nickNote": "Len s prezývkou, bez účtu, sa hra spustí v demo režime alebo offline. Účet môžeš pridať kedykoľvek.",
+      "nickNote": "Len s prezývkou, bez účtu Microsoft, sa hra spustí v demo režime. Offline režim sa sprístupní po pridaní účtu Microsoft so zakúpeným Minecraftom.",
       "perkServers": "Všetky servery",
       "doneTitle": "Prihlásenie úspešné, {name}",
-      "msDoneLead": "Tvoja prezývka a skin pochádzajú z profilu Minecraft. Zmeníš ich na minecraft.net a launcher zmeny prevezme automaticky.",
+      "msDoneLead": "Tvoja prezývka a skin pochádzajú z profilu Minecraft. Oboje môžeš zmeniť priamo v launcheri: skin v časti Skiny a prezývku v časti Účty.",
       "msKind": "Účet Microsoft",
       "owned": "Zakúpená Java Edition",
       "fullGame": "Plná hra",
@@ -9210,7 +9220,9 @@
       "playersAll": "Povoliť",
       "playersFriends": "Od priateľov",
       "playersPin": "S PIN kódom",
-      "playersHelp": "Hráči môžu zdieľať mody a zdrojové balíky, ktoré sami vytvorili, často s pomocou AI. Možnosť „Od priateľov“ ich skryje v katalógu, ale priatelia môžu naďalej posielať svoje výtvory. Možnosť „S PIN kódom“ ich tiež skryje a súbor od priateľa sa nainštaluje až po zadaní PIN kódu."
+      "playersHelp": "Hráči môžu zdieľať mody a zdrojové balíky, ktoré sami vytvorili, často s pomocou AI. Možnosť „Od priateľov“ ich skryje v katalógu, ale priatelia môžu naďalej posielať svoje výtvory. Možnosť „S PIN kódom“ ich tiež skryje a súbor od priateľa sa nainštaluje až po zadaní PIN kódu.",
+      "helpTip": "Chráňte PIN kódom denné limity hrania, večierku a pravidlá pre mody hráčov. Zapíšte si kód na obnovenie, ktorý sa zobrazí pri nastavovaní PIN kódu.",
+      "limitTip": "Limity na pracovné dni a víkend počítajú celkový čas hrania na všetkých synchronizovaných zariadeniach. Cez „Pridať čas“ môžete pridať minúty na dnes."
     },
     "fromComputer": {
       "waitLine": "Svet „{world}“ sa stiahne, keď budeš doma na Wi-Fi ({size})",
@@ -9280,7 +9292,7 @@
       "cloudChange": "Zmeniť",
       "cloudUsed": "Využité",
       "cloudWorlds": "Svety",
-      "cloudFolder": "Svety sa ukladajú do priečinka „Aplikácie/{app}“ v tvojom OneDrive. Launcher nemá prístup k tvojim ostatným súborom.",
+      "cloudFolder": "Svety sa ukladajú do priečinka „Apps/{app}“ v tvojom OneDrive. Launcher nemá prístup k tvojim ostatným súborom.",
       "pickTitle": "Kam ukladať svety",
       "pickGoogle": "Disk Google",
       "pickNone": "Bez cloudu",
@@ -9304,7 +9316,7 @@
       "connectTo": "Pripojiť {cloud}",
       "waitTitle": "Prihláste sa do {cloud}",
       "waitSignIn": "Prihláste sa v prehliadači do účtu {account}",
-      "waitAllow": "Povoľte Launcheru prístup k jeho priečinku",
+      "waitAllow": "Povoľte launcheru prístup k jeho priečinku",
       "waitClose": "Keď bude všetko hotové, toto okno sa samo zavrie.",
       "reopen": "Otvoriť znova",
       "cloudList": "Svety v cloude",
@@ -9333,7 +9345,9 @@
         "up": "Odosielanie svetov do cloudu {cloud}",
         "down": "Sťahovanie svetov z cloudu {cloud}",
         "move": "Presúvanie svetov do cloudu {cloud}"
-      }
+      },
+      "worldsTip": "Svety hry pre jedného hráča sa synchronizujú cez samostatný priečinok aplikácie na vašom Disku Google alebo OneDrive. Vyžadujú zapnutú synchronizáciu inštalácií.",
+      "devicesTip": "S jedným účtom Fenek môžeš synchronizovať až 20 zariadení. Staré zariadenie môžeš kedykoľvek odpojiť tlačidlom „Zabudnúť“."
     },
     "helpTip": "Vysvetlenie",
     "helpTipFor": "Vysvetlenie: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Svet „{name}“ sa zavrel: 30 minút v ňom nikto nebol. Svet je uložený.",
         "whyAwake": "Priatelia hrajú vo svete otvorenom na tomto počítači",
         "updateReady": "Reštartovať a aktualizovať na {version}",
-        "updateAvailable": "Dostupná aktualizácia {version}"
+        "updateAvailable": "Dostupná aktualizácia {version}",
+        "keepSignIn": "Prebieha prihlasovanie"
       },
       "friends": {
         "calling": "vám volá",
@@ -9617,6 +9632,21 @@
         "settings": "Otvoriť v nastaveniach",
         "close": "Zavrieť",
         "tip": "Je to zadarmo. V Androide 7 až 9 túto úlohu plní Chrome, preto aktualizuj Chrome. Nemáš Google Play? Aktualizuj systém telefónu alebo si nainštaluj WebView z obchodu s aplikáciami od výrobcu telefónu."
+      },
+      "authCallback": {
+        "subtitle": "Prihlásenie do Launchera",
+        "okTitle": "Prihlásenie úspešné",
+        "okBodyDesktop": "Launcher sa automaticky zobrazí v popredí. Túto kartu môžete zavrieť.",
+        "okBodyAndroid": "Môžete sa vrátiť do Launchera. Ak sa neotvoril automaticky, ťuknite na tlačidlo nižšie.",
+        "cancelTitle": "Prihlásenie nedokončené",
+        "cancelBodyDesktop": "Prihlásenie bolo zrušené alebo zamietnuté. Vráťte sa do Launchera — túto kartu môžete zavrieť.",
+        "cancelBodyAndroid": "Prihlásenie bolo zrušené alebo zamietnuté. Vráťte sa do Launchera a skúste to znova.",
+        "invalidTitle": "Odkaz už neplatí",
+        "invalidBodyDesktop": "Platnosť žiadosti vypršala alebo už bola použitá. Zavrite túto kartu a znova sa prihláste v Launcheri.",
+        "invalidBodyAndroid": "Platnosť žiadosti vypršala alebo už bola použitá. Znova sa prihláste v Launcheri.",
+        "returnButton": "Späť do Feneku",
+        "openButton": "Otvoriť Fenek",
+        "closeTab": "Túto kartu môžete zavrieť."
       }
     },
     "accountSafety": {
@@ -9774,7 +9804,7 @@
         },
         "versions_5": {
           "name": "Každá verzia sa počíta",
-          "how": "Vyskúšať {count, plural, one {# verziu} few {# rôzne verzie} many {# rôznej verzie} other {# rôznych verzií}}"
+          "how": "Zahrať si {count, plural, one {# verziu} few {# rôzne verzie} many {# rôznej verzie} other {# rôznych verzií}}"
         },
         "friend": {
           "name": "Nie som sám",
@@ -9845,7 +9875,7 @@
         "wear": "Nasadiť",
         "worn": "Nasadené",
         "wearAll": "Nasadiť všetko",
-        "wearInstead": "Nasadiť namiesto",
+        "wearInstead": "Nasadiť namiesto aktuálneho",
         "later": "Neskôr",
         "newOne": "Nový doplnok",
         "newMany": "{count, plural, one {# nový doplnok} few {# nové doplnky} many {# nového doplnku} other {# nových doplnkov}}",
@@ -9858,8 +9888,22 @@
         "wearFailed": "Doplnok sa nepodarilo nasadiť. Skúste to znova o minútu.",
         "trophy": "Trofej",
         "trophiesGot": "{count, plural, one {+# trofej} few {+# trofeje} many {+# trofeje} other {+# trofejí}}",
-        "wholeTab": "Za celú kartu"
-      }
+        "wholeTab": "Za celú kartu",
+        "modAll": "{mod} · Všetky pokroky",
+        "modOne": "{mod} · Pokrok modu",
+        "modWholeHow": "Získajte všetky pokroky v mode {mod}.",
+        "modOneHow": "Získajte tento pokrok v mode {mod}.",
+        "wholeTabHow": "Splňte všetky pokroky na karte „{tab}“.",
+        "viewMode": "Zobrazenie náhľadu",
+        "viewClose": "Detail",
+        "viewFull": "Celý skin",
+        "viewItem": "Len predmet",
+        "zoomIn": "Priblížiť",
+        "zoomOut": "Oddialiť",
+        "expand": "Zväčšiť náhľad",
+        "controlsHint": "Ťahanie ľavým tlačidlom — otáčanie · pravým — posúvanie · koliesko — priblíženie · dvojklik — obnovenie"
+      },
+      "helpTip": "Na troch kartách nájdete úspechy Launchera, Minecraftu a modov. Kliknutím na odmenu alebo trofej si ju môžete vyskúšať v 3D. Nosiť môžete až 3 trofeje a pri prezývke zobraziť až 3 odznaky."
     }
   },
   "errors": {
@@ -10007,7 +10051,7 @@
     "Creating the installation folder": "Vytváranie priečinka inštalácie",
     "Creating the launcher data folder": "Vytváranie priečinka s údajmi launchera",
     "Creating the new data folder": "Vytváranie nového priečinka s údajmi",
-    "Creating the server pack": "Vytváranie serverového modpacku",
+    "Creating the server pack": "Vytváranie serverového balíka",
     "Deleting a screenshot": "Odstraňovanie snímky obrazovky",
     "Deleting the file": "Odstraňovanie súboru",
     "Deleting the installation": "Odstraňovanie inštalácie",
@@ -10438,7 +10482,7 @@
     "The server file does not match Mojang's checksum.": "Kontrolný súčet súboru servera sa nezhoduje s kontrolným súčtom od Mojangu.",
     "Couldn’t read the server list.": "Nepodarilo sa prečítať zoznam serverov.",
     "Couldn’t save the server list.": "Nepodarilo sa uložiť zoznam serverov.",
-    "Couldn’t save the server pack.": "Nepodarilo sa zapísať serverový modpack.",
+    "Couldn’t save the server pack.": "Nepodarilo sa uložiť serverový balík.",
     "The server pack would be too large.": "Serverový modpack by bol príliš veľký.",
     "The server pack would have too many files.": "Serverový modpack by obsahoval priveľa súborov.",
     "The server started but isn’t responding.": "Server sa spustil, ale neodpovedá.",

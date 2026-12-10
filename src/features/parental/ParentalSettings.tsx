@@ -3,6 +3,7 @@ import { Button } from '../../components/Button';
 import { Fact, Facts } from '../../components/Facts';
 import { Field } from '../../components/Field';
 import forms from '../../components/forms.module.css';
+import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
 import { Panel } from '../../components/Panel';
@@ -219,7 +220,9 @@ export function ParentalSettings({
             <Icon name="shield" size={20} />
           </span>
           <span className={styles.introText}>
-            <strong>{t.title}</strong>
+            <strong>
+              {t.title} <HelpTip label={t.title}>{t.helpTip}</HelpTip>
+            </strong>
             <span className={styles.muted}>{t.offText}</span>
           </span>
           <Button
@@ -243,6 +246,7 @@ export function ParentalSettings({
       <Panel
         title={t.title}
         icon={<Icon name="shield" size={18} />}
+        help={t.helpTip}
         aside={<Tag tone="success">{t.on}</Tag>}
         asideAtTitle
         action={
@@ -278,7 +282,7 @@ export function ParentalSettings({
 
   return (
     <>
-      <Panel title={t.limitTitle} level={3}>
+      <Panel title={t.limitTitle} level={3} help={t.limitTip}>
         <Switch
           label={t.limitSwitch}
           checked={rules.weekdayMinutes !== null || rules.weekendMinutes !== null}

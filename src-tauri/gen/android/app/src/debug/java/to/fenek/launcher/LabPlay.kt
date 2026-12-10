@@ -27,5 +27,9 @@ object LabPlay {
     Log.i(TAG, "lab play: webview ${webView?.packageName ?: "none"} ${webView?.versionName ?: "unknown"}")
     if (!testLab) return
     File(activity.filesDir, FILE).writeText("play\n")
+    // Statistics off before the launcher's core starts: Test Lab's phones are not players'.
+    activity.filesDir.parentFile?.let { dir ->
+      File(dir, "install-choices.json").writeText("{\"schemaVersion\":1,\"stats\":false}")
+    }
   }
 }

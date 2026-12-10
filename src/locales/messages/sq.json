@@ -322,7 +322,8 @@
         "versions": "Keni versionin {mine}. Seksioni «Fitoni» kërkon {needed} ose më të ri.",
         "update": "Përditësoni",
         "later": "Më vonë"
-      }
+      },
+      "helpTip": "Shikimet shumëzohen me tarifën tuaj dhe fitimi mbahet për pak kohë para pagesës. Mund të dërgoni deri në 10 video në ditë dhe të keni deri në 50 video aktive njëkohësisht."
     },
     "palette": {
       "find": "Gjej",
@@ -808,7 +809,7 @@
       "addLauncher": "Llogari e Launcher-it",
       "addLauncherHint": "Miq, biseda, botë dhe pamje. Falas, duhet vetëm një email.",
       "addName": "Emër pa llogari",
-      "addNameHint": "Çdo nofkë për demo ose lojë jashtë linje, pa pasur nevojë të hysh.",
+      "addNameHint": "Çdo nofkë për demo; loja jashtë linje bëhet e disponueshme pasi të shtosh një llogari Microsoft që ka blerë Minecraft.",
       "whoPlays": "Kush luan",
       "colPlayer": "Lojtari",
       "colGame": "Loja",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "Një kuadër duhet të zgjasë nga 50 deri në 10000 milisekonda.",
           "bad_model": "Zgjidh krahë klasikë ose të hollë.",
           "too_large": "Skedari është tepër i madh: pamjet mund të jenë deri në 2 MB, pelerinat deri në 1 MB dhe skedarët GIF ose APNG deri në 8 MB.",
-          "too_many_frames": "Animacioni është tepër i gjatë: mund të ketë deri në 256 kuadro, ose më pak për kuadro të mëdha (64 për 512×512).",
+          "too_many_frames": "Animacioni është tepër i gjatë: mund të ketë deri në 32 kuadro.",
           "rate_limited": "Tepër ngarkime: mund të ngarkosh deri në 10 në orë. Provo më vonë.",
           "uploads_blocked": "Ngarkimet janë bllokuar sepse një figurë nga kjo llogari shkeli rregullat. Mund të veshësh ende gjëra nga garderoba.",
           "invalid": "Zgjidhe skedarin sërish.",
@@ -1624,7 +1625,8 @@
             "3": "I thellë"
           },
           "capeOutlineOn": "Po",
-          "capeOutlineOff": "Jo"
+          "capeOutlineOff": "Jo",
+          "sizeTip": "64 × 64 është formati klasik i pamjeve në Minecraft. Pamjet HD me 128 dhe 256 px dhe animacionet i shohin në lojë të gjithë ata që përdorin modin e pamjeve Fenek."
         },
         "editor": {
           "title": "Redaktuesi i pamjeve",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Paketa modesh të lojtarëve",
-        "external": "Faqe tjetër"
+        "external": "Faqe tjetër",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Ta hapësh këtë lidhje?",
@@ -4739,7 +4742,7 @@
           "title": "Varësi",
           "forVersion": "Për versionin {number}",
           "required": "E detyrueshme",
-          "requiredComes": "E detyrueshme, shtohet bashkë me të",
+          "requiredComes": "E detyrueshme · instalohet vetë",
           "optional": "Opsionale",
           "incompatible": "Nuk punon bashkë me të",
           "inInstallation": "Në instalim",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Jo për këtë sistem",
         "osIncompatibleFact": "Është shënuar si i papajtueshëm me sistemin tuaj operativ.",
         "osIncompatibleHere": "Ky mod është shënuar si i papajtueshëm me sistemin tuaj operativ dhe mund të mos niset.",
-        "madeByPlayer": "Krijuar nga një lojtar"
+        "madeByPlayer": "Krijuar nga një lojtar",
+        "latestFor": "Më i fundit për Minecraft {game} · {loader}",
+        "latestGameFor": "Më i fundit për Minecraft {game}",
+        "latestPackTitle": "Versioni më i ri",
+        "updatedOn": "Përditësuar më {date}",
+        "sourceCheckedLabel": "Kontrolluar nga katalogu",
+        "sourceCheckedTip": "Kontrolluar nga katalogu: skedari ruhet në serverët tanë dhe e ka kaluar kontrollin e sigurisë."
       },
       "add": {
         "title": "Shto {title} te {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Lart",
         "moveDown": "Poshtë",
         "dragHint": "Tërhiqe për të ndryshuar rendin",
-        "copyLink": "Kopjo lidhjen"
+        "copyLink": "Kopjo lidhjen",
+        "helpTip": "Organizoni modet në dosje, instaloni të gjithë të përshtatshmit me një klikim, ndani dosjet me një kod prej 8 karakteresh ose importoni një koleksion publik nga Modrinth."
       },
       "ownShare": {
         "button": "Ndani",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "Hyr me Microsoft",
       "launcherText": "Pamje HD, miq, biseda dhe botë me miqtë, pa hapur porta",
       "msWaitShort": "Përfundo hyrjen në shfletues.",
-      "nickNote": "Vetëm me nofkë, pa llogari, loja hapet në modalitetin demo ose jashtë linje. Mund të shtosh një llogari kur të duash.",
+      "nickNote": "Vetëm me nofkë, pa llogari Microsoft, loja hapet në modalitetin demo. Modaliteti jashtë linje bëhet i disponueshëm pasi të shtosh një llogari Microsoft me të cilën ke blerë Minecraft.",
       "perkServers": "Çdo server",
       "doneTitle": "Hyre, {name}",
-      "msDoneLead": "Nofka dhe pamja jote merren nga profili yt i Minecraft. Ndryshoji në minecraft.net dhe Launcher do t’i përditësojë vetë.",
+      "msDoneLead": "Nofka dhe pamja jote merren nga profili yt i Minecraft. Mund t’i ndryshosh drejtpërdrejt në Launcher: pamjen te «Pamjet», nofkën te «Llogaritë».",
       "msKind": "Llogari Microsoft",
       "owned": "Java Edition e blerë",
       "fullGame": "Lojë e plotë",
@@ -9210,7 +9220,9 @@
       "playersAll": "Lejo",
       "playersFriends": "Nga miqtë",
       "playersPin": "Me PIN",
-      "playersHelp": "Lojtarët mund të ndajnë mode dhe paketa burimesh që i kanë krijuar vetë, shpesh me ndihmën e inteligjencës artificiale. Opsioni «Nga miqtë» i fsheh në katalog, por miqtë mund të vazhdojnë të dërgojnë krijimet e tyre. Opsioni «Me PIN» gjithashtu i fsheh, dhe skedari nga një mik instalohet vetëm pasi të futet PIN-i."
+      "playersHelp": "Lojtarët mund të ndajnë mode dhe paketa burimesh që i kanë krijuar vetë, shpesh me ndihmën e inteligjencës artificiale. Opsioni «Nga miqtë» i fsheh në katalog, por miqtë mund të vazhdojnë të dërgojnë krijimet e tyre. Opsioni «Me PIN» gjithashtu i fsheh, dhe skedari nga një mik instalohet vetëm pasi të futet PIN-i.",
+      "helpTip": "Mbroni me PIN kufijtë ditorë të kohës së lojës, orarin e gjumit dhe rregullat për modet e lojtarëve. Shënoni kodin e rikuperimit që shfaqet kur vendosni PIN-in.",
+      "limitTip": "Kufijtë për ditët e javës dhe fundjavën llogaritin kohën totale të lojës në të gjitha pajisjet e sinkronizuara. Me «Jep më shumë kohë» mund të shtoni minuta për sot."
     },
     "fromComputer": {
       "waitLine": "Bota “{world}” do të shkarkohet kur të jesh në shtëpi me Wi-Fi ({size})",
@@ -9280,7 +9292,7 @@
       "cloudChange": "Ndrysho",
       "cloudUsed": "Në përdorim",
       "cloudWorlds": "Botë",
-      "cloudFolder": "Botët ruhen në dosjen “Apps/{app}” në OneDrive tënd. Launcher-i nuk mund t'i shohë skedarët e tu të tjerë.",
+      "cloudFolder": "Botët ruhen në dosjen “Apps/{app}” në OneDrive tënd. Launcher-i nuk mund t’i shohë skedarët e tu të tjerë.",
       "pickTitle": "Ku të ruhen botët",
       "pickGoogle": "Google Drive",
       "pickNone": "Pa re",
@@ -9333,7 +9345,9 @@
         "up": "Po dërgohen botët në {cloud}",
         "down": "Po shkarkohen botët nga {cloud}",
         "move": "Po zhvendosen botët në {cloud}"
-      }
+      },
+      "worldsTip": "Botët e lojës me një lojtar sinkronizohen përmes dosjes së veçantë të aplikacionit në Google Drive ose OneDrive tuaj. Për këtë duhet të jetë aktivizuar sinkronizimi i instalimeve.",
+      "devicesTip": "Mund të sinkronizosh deri në 20 pajisje me një llogari Fenek. Mund ta shkëputësh një pajisje të vjetër kur të duash me butonin “Harro”."
     },
     "helpTip": "Shpjegim",
     "helpTipFor": "Shpjegim: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Bota «{name}» u mbyll: nuk kishte njeri në të për 30 minuta. Bota u ruajt.",
         "whyAwake": "Miqtë po luajnë në një botë të hapur në këtë kompjuter",
         "updateReady": "Rinis për të përditësuar në {version}",
-        "updateAvailable": "Përditësimi {version} është i disponueshëm"
+        "updateAvailable": "Përditësimi {version} është i disponueshëm",
+        "keepSignIn": "Po hyn në llogari"
       },
       "friends": {
         "calling": "po ju telefonon",
@@ -9617,6 +9632,21 @@
         "settings": "Hap te cilësimet",
         "close": "Mbyll",
         "tip": "Është falas. Në Android 7–9, këtë punë e bën Chrome, ndaj përditëso Chrome. Nuk ke Google Play? Përditëso sistemin e telefonit ose instalo WebView nga dyqani i aplikacioneve i prodhuesit të telefonit."
+      },
+      "authCallback": {
+        "subtitle": "Hyrja në Launcher",
+        "okTitle": "Hyrja u krye",
+        "okBodyDesktop": "Launcher-i do të dalë vetë në plan të parë. Mund ta mbyllni këtë skedë.",
+        "okBodyAndroid": "Mund të ktheheni në Launcher. Nëse nuk u hap vetë, prekni butonin më poshtë.",
+        "cancelTitle": "Hyrja nuk përfundoi",
+        "cancelBodyDesktop": "Hyrja u anulua ose u refuzua. Kthehuni në Launcher — mund ta mbyllni këtë skedë.",
+        "cancelBodyAndroid": "Hyrja u anulua ose u refuzua. Kthehuni në Launcher për të provuar sërish.",
+        "invalidTitle": "Lidhja nuk vlen më",
+        "invalidBodyDesktop": "Kjo kërkesë ka skaduar ose është përdorur tashmë. Mbyllni skedën dhe nisni sërish hyrjen në Launcher.",
+        "invalidBodyAndroid": "Kjo kërkesë ka skaduar ose është përdorur tashmë. Nisni sërish hyrjen nga Launcher-i.",
+        "returnButton": "Kthehuni në Fenek",
+        "openButton": "Hapni Fenek",
+        "closeTab": "Mund ta mbyllni këtë skedë."
       }
     },
     "accountSafety": {
@@ -9706,7 +9736,7 @@
     "achievements": {
       "title": "Arritjet",
       "count": "{done} nga {total}",
-      "newCount": "{count, plural, one {# e re} other {# të reja}}",
+      "newCount": "{count, plural, one {# arritje e re} other {# arritje të reja}}",
       "stripMore": "Minecraft {game} · mode {mods}",
       "stripGame": "Minecraft {game}",
       "open": "Hapni arritjet",
@@ -9774,7 +9804,7 @@
         },
         "versions_5": {
           "name": "Çdo version vlen",
-          "how": "Luani {count, plural, one {# version} other {# versione të ndryshme}}"
+          "how": "Luani në {count, plural, one {# version} other {# versione të ndryshme}}"
         },
         "friend": {
           "name": "Jo vetëm",
@@ -9858,8 +9888,22 @@
         "wearFailed": "Nuk u vesh dot. Provoni sërish pas një minute.",
         "trophy": "Trofe",
         "trophiesGot": "{count, plural, one {+# trofe} other {+# trofe}}",
-        "wholeTab": "Për gjithë skedën"
-      }
+        "wholeTab": "Për gjithë skedën",
+        "modAll": "{mod} · Të gjitha arritjet",
+        "modOne": "{mod} · Arritje e modit",
+        "modWholeHow": "Fitoni të gjitha arritjet e modit {mod}.",
+        "modOneHow": "Fitoni këtë arritje në modin {mod}.",
+        "wholeTabHow": "Plotësoni të gjitha arritjet në skedën «{tab}».",
+        "viewMode": "Pamja e provës",
+        "viewClose": "Nga afër",
+        "viewFull": "Pamja e plotë",
+        "viewItem": "Vetëm objekti",
+        "zoomIn": "Afrojeni",
+        "zoomOut": "Largojeni",
+        "expand": "Zmadhoni pamjen",
+        "controlsHint": "Zvarriteni për ta rrotulluar · zvarriteni me butonin e djathtë për ta lëvizur · përdorni rrotëzën për zmadhim · klikoni dy herë për ta rivendosur"
+      },
+      "helpTip": "Tri skeda mbledhin arritjet e Launcher-it, Minecraft dhe modeve. Klikoni mbi një shpërblim ose trofe për ta provuar në 3D: mund të mbani deri në 3 trofe dhe të shfaqni deri në 3 distinktivë pranë nofkës suaj."
     }
   },
   "errors": {
@@ -10007,7 +10051,7 @@
     "Creating the installation folder": "Krijimi i dosjes së instalimit",
     "Creating the launcher data folder": "Krijimi i dosjes së të dhënave të Launcher-it",
     "Creating the new data folder": "Krijimi i dosjes së re të të dhënave",
-    "Creating the server pack": "Krijimi i paketës së modeve për serverin",
+    "Creating the server pack": "Krijimi i paketës së serverit",
     "Deleting a screenshot": "Fshirja e një pamjeje të ekranit",
     "Deleting the file": "Fshirja e skedarit",
     "Deleting the installation": "Fshirja e instalimit",
@@ -10438,7 +10482,7 @@
     "The server file does not match Mojang's checksum.": "Skedari i serverit nuk përputhet me shumën e kontrollit të Mojang.",
     "Couldn’t read the server list.": "Nuk u lexua dot lista e serverëve.",
     "Couldn’t save the server list.": "Nuk u ruajt dot lista e serverëve.",
-    "Couldn’t save the server pack.": "Nuk u shkrua dot paketa e modeve të serverit.",
+    "Couldn’t save the server pack.": "Nuk u ruajt dot paketa e serverit.",
     "The server pack would be too large.": "Paketa e modeve të serverit do të ishte tepër e madhe.",
     "The server pack would have too many files.": "Paketa e modeve të serverit do të kishte tepër skedarë.",
     "The server started but isn’t responding.": "Serveri u nis, por nuk përgjigjet.",

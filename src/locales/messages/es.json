@@ -322,7 +322,8 @@
         "versions": "Tiene la versión {mine}. Para ganar necesita la {needed} o una posterior.",
         "update": "Actualizar",
         "later": "Más tarde"
-      }
+      },
+      "helpTip": "Las visualizaciones se multiplican por tu tarifa y el importe se retiene durante un breve periodo antes del pago. Puedes enviar hasta 10 vídeos al día y tener hasta 50 vídeos activos a la vez."
     },
     "palette": {
       "find": "Buscar",
@@ -807,7 +808,7 @@
       "addMicrosoftHint": "El juego completo si tienes Minecraft comprado. Iniciarás sesión en el navegador.",
       "addLauncher": "Cuenta del launcher",
       "addName": "Nombre sin cuenta",
-      "addNameHint": "Cualquier nick para la demo o el modo sin conexión, sin iniciar sesión.",
+      "addNameHint": "Cualquier nick para la demo; el modo sin conexión estará disponible cuando inicies sesión con una cuenta de Microsoft que tenga Minecraft comprado.",
       "whoPlays": "Quién juega",
       "colPlayer": "Jugador",
       "colGame": "Juego",
@@ -978,7 +979,7 @@
           "bad_frames": "La animación debe tener entre 1 y 32 fotogramas, colocados de arriba abajo.",
           "bad_frame_ms": "Cada fotograma debe durar entre 50 y 10000 milisegundos.",
           "bad_model": "Elige brazos clásicos o finos.",
-          "too_many_frames": "La animación es demasiado larga: puede tener hasta 256 fotogramas, o menos si son grandes (64 para 512×512).",
+          "too_many_frames": "La animación es demasiado larga: puede tener hasta 32 fotogramas.",
           "rate_limited": "Has subido demasiados archivos: el límite es de 10 por hora. Inténtalo más tarde.",
           "uploads_blocked": "No puedes subir archivos porque una imagen de esta cuenta ha incumplido las normas. Puedes seguir usando lo que tienes en el armario.",
           "invalid": "Vuelve a elegir el archivo.",
@@ -1613,7 +1614,8 @@
             "3": "Profundo"
           },
           "capeOutlineOn": "Sí",
-          "capeOutlineOff": "No"
+          "capeOutlineOff": "No",
+          "sizeTip": "64 × 64 es el formato clásico de los aspectos de Minecraft. Los formatos HD de 128 y 256 px y las animaciones son visibles en el juego para quienes usen el mod de aspectos de Fenek."
         },
         "editor": {
           "open": "Editor",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Modpacks de jugadores",
-        "external": "Otro sitio"
+        "external": "Otro sitio",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "¿Abrir este enlace?",
@@ -4739,7 +4742,7 @@
           "title": "Dependencias",
           "forVersion": "Para la versión {number}",
           "required": "Obligatoria",
-          "requiredComes": "Obligatoria, se añade junto al proyecto",
+          "requiredComes": "Obligatoria · se instala sola",
           "optional": "Opcional",
           "incompatible": "Incompatible",
           "inInstallation": "En la instalación",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "No es para este sistema",
         "osIncompatibleFact": "Marcado como incompatible con tu sistema operativo.",
         "osIncompatibleHere": "Este mod está marcado como incompatible con tu sistema operativo y puede que no funcione aquí.",
-        "madeByPlayer": "Creado por un jugador"
+        "madeByPlayer": "Creado por un jugador",
+        "latestFor": "Última para Minecraft {game} · {loader}",
+        "latestGameFor": "Última para Minecraft {game}",
+        "latestPackTitle": "Versión más reciente",
+        "updatedOn": "Actualizada el {date}",
+        "sourceCheckedLabel": "Verificado por el catálogo",
+        "sourceCheckedTip": "Verificado por el catálogo: el archivo está guardado en nuestros servidores y ha pasado un control de seguridad."
       },
       "add": {
         "title": "Añadir {title} a {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Subir",
         "moveDown": "Bajar",
         "dragHint": "Arrastra para cambiar el orden",
-        "copyLink": "Copiar enlace"
+        "copyLink": "Copiar enlace",
+        "helpTip": "Organiza tus mods en carpetas, instala todos los compatibles con un clic, comparte carpetas con un código de 8 caracteres o importa una colección pública de Modrinth."
       },
       "ownShare": {
         "button": "Compartir",
@@ -8592,7 +8602,7 @@
       "microsoftText": "Si has comprado el juego: juego completo y acceso a cualquier servidor",
       "microsoftButton": "Entrar con Microsoft",
       "msWaitShort": "Termina de iniciar sesión en el navegador.",
-      "nickNote": "Con un nick sin cuenta, el juego se ejecuta en modo demo o sin conexión. Puedes añadir una cuenta en cualquier momento.",
+      "nickNote": "Con un nick y sin cuenta de Microsoft, el juego se ejecuta en modo demo. El modo sin conexión se desbloquea al añadir una cuenta de Microsoft con Minecraft comprado.",
       "perkServers": "Cualquier servidor",
       "doneTitle": "Has iniciado sesión, {name}",
       "msKind": "Cuenta de Microsoft",
@@ -8671,7 +8681,7 @@
       "privacy": "Política de privacidad",
       "nickTitle": "¿Cuál es tu nick en el juego?",
       "launcherText": "Aspecto HD, amigos, chat y mundos con amigos sin abrir puertos",
-      "msDoneLead": "Tu nick y tu aspecto vienen de tu perfil de Minecraft. Puedes cambiarlos en minecraft.net y el launcher los actualizará automáticamente.",
+      "msDoneLead": "Tu nick y tu aspecto vienen de tu perfil de Minecraft. Puedes cambiarlos directamente en el launcher: el aspecto en «Aspectos» y el nick en «Cuentas».",
       "addLauncherText": "Amigos, chat, mundos con amigos sin abrir puertos y un aspecto HD con este nick. También puedes hacerlo más tarde en «Cuentas».",
       "laDoneLead": "Este es el nick de tu cuenta del launcher. Tu aspecto HD y tus amigos ya están vinculados a él.",
       "packsLoading": "Cargando el catálogo…"
@@ -9210,7 +9220,9 @@
       "playersAll": "Permitir",
       "playersFriends": "De amigos",
       "playersPin": "Con PIN",
-      "playersHelp": "Los jugadores pueden compartir mods y paquetes de recursos que han creado, a menudo con ayuda de la IA. «De amigos» los oculta en el catálogo, pero los amigos pueden seguir enviando los suyos. «Con PIN» también los oculta y, para instalar un archivo de un amigo, hay que introducir el PIN."
+      "playersHelp": "Los jugadores pueden compartir mods y paquetes de recursos que han creado, a menudo con ayuda de la IA. «De amigos» los oculta en el catálogo, pero los amigos pueden seguir enviando los suyos. «Con PIN» también los oculta y, para instalar un archivo de un amigo, hay que introducir el PIN.",
+      "helpTip": "Proteja con un PIN los límites de tiempo de juego diario, la hora de dormir y las reglas sobre mods de los jugadores. Anote el código de recuperación que aparece al crear el PIN.",
+      "limitTip": "Los límites de entre semana y del fin de semana suman el tiempo de juego de todos los dispositivos sincronizados. La opción «Más tiempo» permite añadir minutos para hoy."
     },
     "fromComputer": {
       "waitLine": "El mundo «{world}» se descargará cuando estés en casa con Wi-Fi ({size})",
@@ -9280,7 +9292,7 @@
       "cloudChange": "Cambiar",
       "cloudUsed": "Espacio usado",
       "cloudWorlds": "Mundos",
-      "cloudFolder": "Los mundos se guardan en la carpeta «Aplicaciones/{app}» de tu OneDrive. El launcher no puede ver tus otros archivos.",
+      "cloudFolder": "Los mundos se guardan en la carpeta «Apps/{app}» de tu OneDrive. El launcher no puede ver tus otros archivos.",
       "pickTitle": "Dónde guardar los mundos",
       "pickGoogle": "Google Drive",
       "pickNone": "Sin nube",
@@ -9304,7 +9316,7 @@
       "connectTo": "Conectar {cloud}",
       "waitTitle": "Inicie sesión en {cloud}",
       "waitSignIn": "Inicie sesión con su cuenta de {account} en el navegador",
-      "waitAllow": "Permita que el launcher use su propia carpeta",
+      "waitAllow": "Permite que el launcher use su propia carpeta",
       "waitClose": "Esta ventana se cerrará sola cuando termine.",
       "reopen": "Volver a abrir",
       "cloudList": "Mundos en la nube",
@@ -9333,7 +9345,9 @@
         "up": "Subiendo mundos a {cloud}",
         "down": "Descargando mundos de {cloud}",
         "move": "Trasladando mundos a {cloud}"
-      }
+      },
+      "worldsTip": "Los mundos de un jugador se sincronizan a través de una carpeta propia del launcher en tu Google Drive o OneDrive. Para ello, debes activar la sincronización de instalaciones.",
+      "devicesTip": "Puedes sincronizar hasta 20 dispositivos con una misma cuenta de Fenek. Para desconectar un dispositivo antiguo, pulsa «Olvidar» cuando quieras."
     },
     "helpTip": "Explicación",
     "helpTipFor": "Ayuda: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Se ha cerrado «{name}»: llevaba 30 minutos sin nadie dentro. El mundo se ha guardado.",
         "whyAwake": "Tus amigos están jugando en un mundo abierto en este ordenador",
         "updateReady": "Reiniciar y actualizar a {version}",
-        "updateAvailable": "Actualización {version} disponible"
+        "updateAvailable": "Actualización {version} disponible",
+        "keepSignIn": "Iniciando sesión"
       },
       "friends": {
         "calling": "le está llamando",
@@ -9617,6 +9632,21 @@
         "settings": "Abrir en Ajustes",
         "close": "Cerrar",
         "tip": "Es gratis. En Android 7–9, Chrome hace esta función, así que actualiza Chrome. ¿No tienes Google Play? Actualiza el sistema del móvil o instala WebView desde la tienda de aplicaciones del fabricante."
+      },
+      "authCallback": {
+        "subtitle": "Inicio de sesión en el Launcher",
+        "okTitle": "Sesión iniciada",
+        "okBodyDesktop": "El Launcher volverá al primer plano automáticamente. Puede cerrar esta pestaña.",
+        "okBodyAndroid": "Puede volver al Launcher. Si no se ha abierto automáticamente, pulse el botón de abajo.",
+        "cancelTitle": "Inicio de sesión incompleto",
+        "cancelBodyDesktop": "El inicio de sesión se ha cancelado o rechazado. Vuelva al Launcher; puede cerrar esta pestaña.",
+        "cancelBodyAndroid": "El inicio de sesión se ha cancelado o rechazado. Vuelva al Launcher para intentarlo de nuevo.",
+        "invalidTitle": "El enlace ya no es válido",
+        "invalidBodyDesktop": "Esta solicitud ha caducado o ya se ha utilizado. Cierre esta pestaña y vuelva a iniciar sesión desde el Launcher.",
+        "invalidBodyAndroid": "Esta solicitud ha caducado o ya se ha utilizado. Vuelva a iniciar sesión desde el Launcher.",
+        "returnButton": "Volver a Fenek",
+        "openButton": "Abrir Fenek",
+        "closeTab": "Puede cerrar esta pestaña."
       }
     },
     "accountSafety": {
@@ -9845,7 +9875,7 @@
         "wear": "Equipar",
         "worn": "Equipado",
         "wearAll": "Equipar todo",
-        "wearInstead": "Sustituir por este",
+        "wearInstead": "Equipar en su lugar",
         "later": "Más tarde",
         "newOne": "Nuevo cosmético",
         "newMany": "{count, plural, one {# cosmético nuevo} many {# cosméticos nuevos} other {# cosméticos nuevos}}",
@@ -9858,8 +9888,22 @@
         "wearFailed": "No se ha podido equipar. Vuelve a intentarlo dentro de un minuto.",
         "trophy": "Trofeo",
         "trophiesGot": "{count, plural, one {+# trofeo} many {+# trofeos} other {+# trofeos}}",
-        "wholeTab": "Toda la pestaña"
-      }
+        "wholeTab": "Toda la pestaña",
+        "modAll": "{mod} · Todos los logros",
+        "modOne": "{mod} · Logro del mod",
+        "modWholeHow": "Complete todos los logros de {mod}.",
+        "modOneHow": "Consiga este logro en {mod}.",
+        "wholeTabHow": "Complete todos los logros de la pestaña «{tab}».",
+        "viewMode": "Vista previa",
+        "viewClose": "De cerca",
+        "viewFull": "Aspecto completo",
+        "viewItem": "Solo objeto",
+        "zoomIn": "Acercar",
+        "zoomOut": "Alejar",
+        "expand": "Ampliar vista",
+        "controlsHint": "Arrastrar para girar · arrastrar con el botón derecho para mover · rueda para acercar o alejar · doble clic para restablecer"
+      },
+      "helpTip": "Las tres pestañas reúnen los logros del Launcher, Minecraft y los mods. Pulse cualquier recompensa o trofeo para probárselo en 3D: puede llevar hasta 3 trofeos y mostrar hasta 3 insignias junto a su nick."
     }
   },
   "errors": {
@@ -10434,7 +10478,7 @@
     "The server file does not match Mojang's checksum.": "El archivo del servidor no coincide con la suma de comprobación de Mojang.",
     "Couldn’t read the server list.": "No se ha podido leer la lista de servidores.",
     "Couldn’t save the server list.": "No se ha podido guardar la lista de servidores.",
-    "Couldn’t save the server pack.": "No se ha podido escribir el modpack del servidor.",
+    "Couldn’t save the server pack.": "No se ha podido guardar el modpack del servidor.",
     "The server pack would be too large.": "El modpack del servidor superaría el tamaño permitido.",
     "The server pack would have too many files.": "El modpack del servidor tendría demasiados archivos.",
     "The server started but isn’t responding.": "El servidor se ha iniciado, pero no responde.",

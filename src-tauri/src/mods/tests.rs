@@ -6336,6 +6336,38 @@ fn a_project_from_another_site_opens_its_authors_page_over_https_only() {
     }
 }
 
+#[test]
+fn a_fenek_studio_project_keeps_studio_source_without_external_page() {
+    let hit = Hit::from(&json!({
+        "id": id(1),
+        "kind": "resourcepack",
+        "slug": "fenek-crisp-32x",
+        "title": "Fenek Crisp 32x",
+        "sources": ["studio", "modrinth", "curseforge"],
+    }))
+    .unwrap();
+    assert_eq!(hit.sources, ["studio", "modrinth", "curseforge"]);
+
+    let project = Project::from(&json!({
+        "id": id(1),
+        "kind": "resourcepack",
+        "slug": "fenek-crisp-32x",
+        "title": "Fenek Crisp 32x",
+        "sources": [
+            { "source": "studio", "url": "https://fenek.to/resourcepack/fenek-crisp-32x" },
+            { "source": "modrinth", "url": "https://modrinth.com/resourcepack/fenek-crisp-32x" },
+            { "source": "curseforge", "url": "https://www.curseforge.com/minecraft/texture-packs/fenek-crisp-32x" },
+        ],
+    }))
+    .unwrap();
+    assert_eq!(project.sources.len(), 3);
+    assert_eq!(project.sources[0].source, "studio");
+    assert_eq!(project.sources[0].url, None);
+    assert_eq!(project.sources[1].source, "modrinth");
+    assert_eq!(project.sources[2].source, "curseforge");
+    assert!(is_source("studio"));
+}
+
 mod publishing {
     use std::io::Read as _;
 

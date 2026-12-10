@@ -1214,6 +1214,14 @@ impl Operation {
         }
         document::save(&self.root.install_lock(self.instance_id), &lock, None)
             .map_err(|e| LauncherError::from_io(&e, "Saving the installation record"))?;
+        if let Some(locked) = &lock.loader
+            && self.loader.as_ref().map(|l| &l.version) != Some(&locked.version)
+        {
+            let concrete = locked.choice();
+            let _ = self
+                .state()
+                .update_instance(self.instance_id, |i| i.loader = Some(concrete));
+        }
         report.committed = Some(lock.descriptor.sha1);
         report.java = InstalledJava::from_lock(&lock.runtime);
         report.graphics = crate::graphics::has_vulkan(&lock.classpath, &lock.artifacts);

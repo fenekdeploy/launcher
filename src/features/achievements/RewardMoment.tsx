@@ -3,7 +3,15 @@
 // new badges and a row per reward to put it on. One achievement, several, several for one
 // slot (the figure shows them in turn) and very many (the list folds, the window never
 // grows past the screen) all take this window; a phone shows it as a sheet.
-import { type CSSProperties, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { Tag } from '../../components/Tag';
@@ -17,7 +25,7 @@ import type {
 import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
 import { handOverDecor, useStageDecor } from '../skins/decorData';
-import { Stage3D, type Frames, webglAvailable } from '../skins/stage3d';
+import { type StageFocus, Stage3D, type Frames, webglAvailable } from '../skins/stage3d';
 import { loadImage, plainSkin, reducedMotion } from '../skins/textures';
 import { Badge } from './parts';
 import {
@@ -64,6 +72,9 @@ export function RewardStage({
   width,
   height,
   waving,
+  focus = null,
+  solo = false,
+  onStage,
 }: {
   catalog: DecorCatalog | null;
   items: readonly DecorItem[];
@@ -72,9 +83,19 @@ export function RewardStage({
   width: number;
   height: number;
   waving: boolean;
+  /** Optional body-zone camera focus (e.g. head, back, hip); null shows the whole character. */
+  focus?: StageFocus | null;
+  /** Hides the character body and frames the 3D cosmetic or trophy by itself. */
+  solo?: boolean;
+  /** Called when the underlying Stage3D instance mounts or disposes (for zoom controls). */
+  onStage?: ((stage: Stage3D | null) => void) | undefined;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const liveStage = useRef<Stage3D | null>(null);
+  const onStageRef = useRef(onStage);
+  useLayoutEffect(() => {
+    onStageRef.current = onStage;
+  });
   const [stage, setStage] = useState<Stage3D | null>(null);
   const ownSkin = useOwnSkin();
   const own = ownSkin === undefined || ownSkin === null ? ownSkin : ownSkin.src;
@@ -131,11 +152,15 @@ export function RewardStage({
         made = s;
         liveStage.current = s;
         setStage(s);
+        onStageRef.current?.(s);
       })
       .catch(() => undefined);
     return () => {
       live = false;
-      if (liveStage.current === made) liveStage.current = null;
+      if (liveStage.current === made) {
+        liveStage.current = null;
+        onStageRef.current?.(null);
+      }
       made?.dispose();
       setStage(null);
     };
@@ -155,9 +180,19 @@ export function RewardStage({
       moving: !reducedMotion(),
       decor,
     });
+    stage.setFocus(focus);
+    stage.setSolo(solo);
     stage.setView('spin');
-  }, [stage, skin, slim, decor, waving, tall]);
-  return <canvas ref={canvas} className={styles.canvas} />;
+  }, [stage, skin, slim, decor, waving, tall, focus, solo]);
+  return (
+    <canvas
+      ref={canvas}
+      className={styles.canvas}
+      onPointerEnter={() => liveStage.current?.hover(true)}
+      onPointerLeave={() => liveStage.current?.hover(false)}
+      onDoubleClick={() => liveStage.current?.reset()}
+    />
+  );
 }
 
 /** Pixel cubes thrown out once from the middle. */

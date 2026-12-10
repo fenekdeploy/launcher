@@ -1,9 +1,10 @@
 // The achievements screen, opened from the profile's strip in Accounts:
 // what is new above three tabs, the launcher's own achievements, the game's
 // advancements and the mods', each ever taken in any version and world.
-import { useContext, useEffect, useId, useMemo, useState } from 'react';
+import { useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
+import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
 import { ProgressBar } from '../../components/ProgressBar';
@@ -19,6 +20,7 @@ import type {
   AdvancementTab,
   DecorCatalog,
   DecorItem,
+  Trophy,
 } from '../../lib/contracts';
 import { emailNotConfirmed, ipc } from '../../lib/ipc';
 import { language, strings } from '../../lib/strings';
@@ -26,6 +28,7 @@ import { onPhone } from '../../lib/phone';
 import { ConfirmEmail } from '../accounts/ConfirmEmail';
 import { AdvancementCard, Picture } from '../instances/WorldAdvancements';
 import { useFriends } from '../friends/useFriends';
+import { type Stage3D, type StageFocus, focusForSlot, focusForTrophy } from '../skins/stage3d';
 import { closeAchievements } from './achievements';
 import { drawsOwn } from './icons';
 import { MAX_BADGES } from './NickBadges';
@@ -33,6 +36,7 @@ import { learnSent } from './sent';
 import { Badge, Card, CardReward, CardTrophy, Progress } from './parts';
 import { NO_LOOKS, toggleTrophy, useTrophyCatalog, useTrophyPicture } from './trophies';
 import { RewardStage } from './RewardMoment';
+import { type ModRewardEntry, modRewardEntries } from './modRewards';
 import {
   RewardsContext,
   TrophyLooksContext,
@@ -52,6 +56,7 @@ const r = strings.achievements.rewards;
 
 type Show = 'all' | 'done' | 'left';
 type Which = 'launcher' | 'game' | 'mods';
+type PreviewMode = 'close' | 'full' | 'item';
 
 /** Cards a game's or a mod's tab shows before "N more". */
 const FIRST = 6;
@@ -59,6 +64,7 @@ const FIRST = 6;
 const ALMOST = 3;
 /** No icons yet: the screen is still coming. */
 const NO_ITEMS: readonly DecorItem[] = [];
+const NO_TROPHIES: readonly Trophy[] = [];
 
 function shown(done: boolean, show: Show): boolean {
   return show === 'all' || (show === 'done') === done;
@@ -263,10 +269,14 @@ function AdvancementGroup({
   tab,
   view,
   show,
+  onOpenAdvancement,
+  onOpenWholeTab,
 }: {
   tab: AdvancementTab;
   view: AchievementsView;
   show: Show;
+  onOpenAdvancement: (item: AdvancementItem, tab: AdvancementTab) => void;
+  onOpenWholeTab: (tab: AdvancementTab, reward: DecorItem) => void;
 }) {
   const [open, setOpen] = useState(false);
   const rewards = useContext(RewardsContext);
@@ -283,10 +293,16 @@ function AdvancementGroup({
           {tab.done} / {tab.total}
         </span>
         {whole !== undefined && (
-          <span className={styles.wholeTab}>
+          <button
+            type="button"
+            className={styles.wholeTab}
+            onClick={() => {
+              onOpenWholeTab(tab, whole);
+            }}
+          >
             {t.rewards.wholeTab}
             <CardReward item={whole} earned={tab.done === tab.total} />
-          </span>
+          </button>
         )}
       </h3>
       <ul className={styles.grid}>
@@ -297,6 +313,13 @@ function AdvancementGroup({
               icons={view.collection.icons}
               place={placeOf(view, item)}
               reward={<AdvancementReward item={item} />}
+              onOpen={
+                item.title === null
+                  ? undefined
+                  : () => {
+                      onOpenAdvancement(item, tab);
+                    }
+              }
             />
           </li>
         ))}
@@ -326,18 +349,126 @@ function AdvancementReward({ item }: { item: AdvancementItem }) {
   return <CardTrophy item={item.icon} earned={item.done} />;
 }
 
-function AdvancementsTab({ view, which }: { view: AchievementsView; which: 'game' | 'mods' }) {
+function ModRewardTile({ entry, onOpen }: { entry: ModRewardEntry; onOpen: () => void }) {
+  const src = useDecorPreview(entry.reward);
+  const how = entry.wholeTab
+    ? r.modAll({ mod: entry.modName })
+    : entry.advancement?.title
+      ? `${entry.modName} · ${entry.advancement.title}`
+      : r.modOne({ mod: entry.modName });
+  return (
+    <li>
+      <button
+        type="button"
+        className={[styles.tile, !entry.earned && styles.tileLocked].filter(Boolean).join(' ')}
+        onClick={onOpen}
+      >
+        <span className={styles.tilePic}>
+          {src !== null && <img src={src} alt="" width={88} height={88} />}
+        </span>
+        <strong className={styles.tileName}>{rewardName(entry.reward)}</strong>
+        {entry.earned ? (
+          <span className={styles.tileOpen}>
+            <Icon name="check" size={14} /> {r.unlocked}
+          </span>
+        ) : entry.wholeTab && entry.tab !== null && entry.tab.total > 0 ? (
+          <span className={styles.tileProgress}>
+            <span className={styles.progress}>
+              <ProgressBar
+                value={entry.tab.done}
+                max={entry.tab.total}
+                label={entry.modName}
+                className={styles.progressBar}
+              />
+              <span className={styles.num}>
+                {entry.tab.done} / {entry.tab.total}
+              </span>
+            </span>
+          </span>
+        ) : (
+          <span className={styles.tileHow} dir="auto">
+            {how}
+          </span>
+        )}
+      </button>
+    </li>
+  );
+}
+
+/** Every mod cosmetic reward from the skins catalog, shown even before those mods are installed. */
+function ModRewardsShowcase({
+  entries,
+  onOpen,
+}: {
+  entries: readonly ModRewardEntry[];
+  onOpen: (entry: ModRewardEntry) => void;
+}) {
+  if (entries.length === 0) return null;
+  const open = entries.filter((e) => e.earned).length;
+  return (
+    <section className={styles.group}>
+      <h3 className={styles.groupTitle}>
+        {r.title}
+        <span className={styles.groupCount}>{r.count({ open, all: entries.length })}</span>
+      </h3>
+      <ul className={styles.showcase}>
+        {entries.map((entry) => (
+          <ModRewardTile
+            key={entry.achievement}
+            entry={entry}
+            onOpen={() => {
+              onOpen(entry);
+            }}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function AdvancementsTab({
+  view,
+  which,
+  modRewards,
+  onOpenModReward,
+  onOpenAdvancement,
+  onOpenWholeTab,
+}: {
+  view: AchievementsView;
+  which: 'game' | 'mods';
+  modRewards?: readonly ModRewardEntry[];
+  onOpenModReward?: (entry: ModRewardEntry) => void;
+  onOpenAdvancement: (item: AdvancementItem, tab: AdvancementTab) => void;
+  onOpenWholeTab: (tab: AdvancementTab, reward: DecorItem) => void;
+}) {
   const [show, setShow] = useState<Show>('all');
   const side = view.collection[which];
-  if (side.tabs.length === 0) {
+  const hasShowcase = which === 'mods' && (modRewards?.length ?? 0) > 0;
+  if (side.tabs.length === 0 && !hasShowcase) {
     return <p className={styles.muted}>{which === 'game' ? t.noneGame : t.noneMods}</p>;
   }
   return (
     <div className={styles.list}>
-      <Head done={side.done} total={side.total} show={show} onShow={setShow} />
-      {side.tabs.map((tab) => (
-        <AdvancementGroup key={tab.id} tab={tab} view={view} show={show} />
-      ))}
+      {hasShowcase && modRewards !== undefined && onOpenModReward !== undefined && (
+        <ModRewardsShowcase entries={modRewards} onOpen={onOpenModReward} />
+      )}
+      {side.tabs.length === 0 ? (
+        <p className={styles.muted}>{t.noneMods}</p>
+      ) : (
+        <>
+          <Head done={side.done} total={side.total} show={show} onShow={setShow} />
+          {side.tabs.map((tab) => (
+            <AdvancementGroup
+              key={tab.id}
+              tab={tab}
+              view={view}
+              show={show}
+              onOpenAdvancement={onOpenAdvancement}
+              onOpenWholeTab={onOpenWholeTab}
+            />
+          ))}
+        </>
+      )}
     </div>
   );
 }
@@ -347,17 +478,21 @@ function Fresh({
   view,
   since,
   onOpen,
+  onOpenAdvancement,
 }: {
   view: AchievementsView;
   since: number;
   onOpen: (item: AchievementItem) => void;
+  onOpenAdvancement: (item: AdvancementItem, tab: AdvancementTab) => void;
 }) {
   const launcher = launcherGroups(view)
     .flatMap((g) => g.items)
     .filter((i) => i.earnedAt !== null && i.earnedAt > since);
-  const taken = [...view.collection.game.tabs, ...view.collection.mods.tabs]
-    .flatMap((tab) => tab.items)
-    .filter((i) => i.done && (view.places[i.id]?.at ?? 0) > since);
+  const taken = [...view.collection.game.tabs, ...view.collection.mods.tabs].flatMap((tab) =>
+    tab.items
+      .filter((i) => i.done && (view.places[i.id]?.at ?? 0) > since)
+      .map((item) => ({ item, tab })),
+  );
   const count = launcher.length + taken.length;
   if (count === 0) return null;
   return (
@@ -376,13 +511,20 @@ function Fresh({
             }}
           />
         ))}
-        {taken.map((item) => (
+        {taken.map(({ item, tab }) => (
           <li key={item.id}>
             <AdvancementCard
               item={item}
               icons={view.collection.icons}
               place={placeOf(view, item)}
               reward={<AdvancementReward item={item} />}
+              onOpen={
+                item.title === null
+                  ? undefined
+                  : () => {
+                      onOpenAdvancement(item, tab);
+                    }
+              }
             />
           </li>
         ))}
@@ -441,40 +583,233 @@ function ShowByNick({ id }: { id: string }) {
   );
 }
 
-/** The cosmetic an achievement brings, on the player's own figure: worn from here once
- * earned, tried on before. */
-function RewardPanel({
-  item,
-  reward,
+function expandedStageSize(phone: boolean): { width: number; height: number } {
+  const vw = typeof window === 'undefined' ? 900 : window.innerWidth;
+  const vh = typeof window === 'undefined' ? 700 : window.innerHeight;
+  if (phone) {
+    return {
+      width: Math.max(260, vw - 32),
+      height: Math.max(260, vh - 210),
+    };
+  }
+  return {
+    width: Math.min(720, Math.max(360, vw - 112)),
+    height: Math.min(500, Math.max(300, vh - 240)),
+  };
+}
+
+/** Interactive 3D try-on stage: auto-focused close-up, full skin, item-only solo view,
+ * +/- zoom buttons, and an expanded lightbox dialog. */
+function PreviewStage({
+  title,
   catalog,
+  items,
+  trophies = NO_TROPHIES,
+  soloTrophies,
+  focus,
+  earned,
+  waving,
 }: {
-  item: AchievementItem;
-  reward: DecorItem;
+  title: string;
   catalog: DecorCatalog | null;
+  items: readonly DecorItem[];
+  trophies?: readonly Trophy[];
+  /** Single trophy shown in "Item only" mode when multiple trophies are worn. */
+  soloTrophies?: readonly Trophy[];
+  focus: StageFocus;
+  earned: boolean;
+  waving: boolean;
 }) {
-  const earned = item.earnedAt !== null;
   const phone = onPhone();
-  const src = useDecorPreview(reward);
-  const [mine, setMine] = useDecorMine();
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const worn = mine?.worn.includes(reward.id) ?? false;
+  const [mode, setMode] = useState<PreviewMode>('close');
+  const [expanded, setExpanded] = useState(false);
+  const [size, setSize] = useState(() => expandedStageSize(phone));
+  const stageRef = useRef<Stage3D | null>(null);
+  const expandedRef = useRef<Stage3D | null>(null);
+  useEffect(() => {
+    if (!expanded) return;
+    const update = () => {
+      setSize(expandedStageSize(phone));
+    };
+    update();
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('resize', update);
+    };
+  }, [expanded, phone]);
+  const stageFocus = mode === 'full' ? null : focus;
+  const solo = mode === 'item';
+  const activeTrophies = solo && soloTrophies !== undefined ? soloTrophies : trophies;
+  const modeOptions = [
+    { value: 'close' as const, label: r.viewClose },
+    { value: 'full' as const, label: r.viewFull },
+    { value: 'item' as const, label: r.viewItem },
+  ];
   return (
-    <div className={styles.rdetailReward}>
+    <>
       <div className={styles.rstage}>
-        <RewardStage
-          catalog={catalog}
-          items={[reward]}
-          width={300}
-          height={phone ? 220 : 280}
-          waving={worn}
-        />
+        {!expanded && (
+          <RewardStage
+            catalog={catalog}
+            items={items}
+            trophies={activeTrophies}
+            width={300}
+            height={phone ? 220 : 280}
+            waving={waving}
+            focus={stageFocus}
+            solo={solo}
+            onStage={(s) => {
+              stageRef.current = s;
+            }}
+          />
+        )}
         {!earned && (
           <span className={styles.rstageTag}>
             <Tag tone="neutral">{r.tryOn}</Tag>
           </span>
         )}
+        <div className={styles.rstageTools}>
+          <button
+            type="button"
+            className={styles.rstageBtn}
+            aria-label={r.zoomIn}
+            title={r.zoomIn}
+            onClick={() => {
+              stageRef.current?.zoomBy(0.78);
+            }}
+          >
+            <Icon name="plus" size={16} />
+          </button>
+          <button
+            type="button"
+            className={styles.rstageBtn}
+            aria-label={r.zoomOut}
+            title={r.zoomOut}
+            onClick={() => {
+              stageRef.current?.zoomBy(1.28);
+            }}
+          >
+            <Icon name="minus" size={16} />
+          </button>
+          <button
+            type="button"
+            className={styles.rstageBtn}
+            aria-label={r.expand}
+            title={r.expand}
+            onClick={() => {
+              setExpanded(true);
+            }}
+          >
+            <Icon name="expand" size={15} />
+          </button>
+        </div>
       </div>
+      <Segmented<PreviewMode>
+        compact
+        className={styles.viewSwitch}
+        label={r.viewMode}
+        value={mode}
+        onChange={setMode}
+        options={modeOptions}
+      />
+      {expanded && (
+        <Dialog
+          title={title}
+          onClose={() => {
+            setExpanded(false);
+          }}
+          full
+          screen
+        >
+          <div className={styles.expanded}>
+            <div className={styles.expandedStage}>
+              <RewardStage
+                catalog={catalog}
+                items={items}
+                trophies={activeTrophies}
+                width={size.width}
+                height={size.height}
+                waving={waving}
+                focus={stageFocus}
+                solo={solo}
+                onStage={(s) => {
+                  expandedRef.current = s;
+                }}
+              />
+              {!earned && (
+                <span className={styles.rstageTag}>
+                  <Tag tone="neutral">{r.tryOn}</Tag>
+                </span>
+              )}
+              <div className={styles.rstageTools}>
+                <button
+                  type="button"
+                  className={styles.rstageBtn}
+                  aria-label={r.zoomIn}
+                  title={r.zoomIn}
+                  onClick={() => {
+                    expandedRef.current?.zoomBy(0.78);
+                  }}
+                >
+                  <Icon name="plus" size={16} />
+                </button>
+                <button
+                  type="button"
+                  className={styles.rstageBtn}
+                  aria-label={r.zoomOut}
+                  title={r.zoomOut}
+                  onClick={() => {
+                    expandedRef.current?.zoomBy(1.28);
+                  }}
+                >
+                  <Icon name="minus" size={16} />
+                </button>
+              </div>
+            </div>
+            <Segmented<PreviewMode>
+              compact
+              className={[styles.viewSwitch, styles.expandedSwitch].join(' ')}
+              label={r.viewMode}
+              value={mode}
+              onChange={setMode}
+              options={modeOptions}
+            />
+            {!phone && <p className={styles.expandedHint}>{r.controlsHint}</p>}
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
+/** The cosmetic an achievement brings, on the player's own figure: worn from here once
+ * earned, tried on before. */
+function RewardPanel({
+  earned,
+  reward,
+  catalog,
+}: {
+  earned: boolean;
+  reward: DecorItem;
+  catalog: DecorCatalog | null;
+}) {
+  const src = useDecorPreview(reward);
+  const [mine, setMine] = useDecorMine();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const worn = mine?.worn.includes(reward.id) ?? false;
+  const focus = useMemo(() => focusForSlot(reward.slot), [reward.slot]);
+  const items = useMemo(() => [reward], [reward]);
+  return (
+    <div className={styles.rdetailReward}>
+      <PreviewStage
+        title={rewardName(reward)}
+        catalog={catalog}
+        items={items}
+        focus={focus}
+        earned={earned}
+        waving={worn}
+      />
       <div className={styles.rrow}>
         <span className={styles.rthumb}>
           {src !== null && <img src={src} alt="" width={36} height={36} />}
@@ -523,41 +858,47 @@ function RewardPanel({
   );
 }
 
-/** A simple achievement's trophy in its card: the figure wearing it, and putting it on
- * where its shape sits. */
-function TrophyPanel({ item, trophy }: { item: AchievementItem; trophy: string }) {
-  const earned = item.earnedAt !== null;
-  const phone = onPhone();
+/** A simple achievement's or advancement's trophy in its card: the figure wearing it, and
+ * putting it on where its shape sits. */
+function TrophyPanel({
+  of,
+  earned,
+  trophy,
+  title,
+}: {
+  of: string;
+  earned: boolean;
+  trophy: string;
+  title: string;
+}) {
   const src = useTrophyPicture(useContext(TrophyLooksContext).icons[trophy]);
   const [mine, setMine] = useDecorMine();
   const catalog = useTrophyCatalog();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const entry = { of: item.id, item: trophy, name: null, held: earned };
-  const worn = mine?.trophies.some((w) => w.of === item.id) ?? false;
+  const entry = { of, item: trophy, name: null, held: earned };
+  const worn = mine?.trophies.some((w) => w.of === of) ?? false;
   const shown = useMemo(
     () => (mine === null || !worn ? toggleTrophy([], entry, catalog) : mine.trophies),
-    // `entry` follows `item` and `trophy`.
+    // `entry` follows `of` and `trophy`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mine, worn, item.id, trophy, catalog],
+    [mine, worn, of, trophy, catalog],
   );
+  const target = shown.find((w) => w.of === of) ?? shown[0];
+  const focus = useMemo(() => focusForTrophy(target?.place ?? 'hip_right'), [target?.place]);
+  const soloTrophies = useMemo(() => (target === undefined ? NO_TROPHIES : [target]), [target]);
   return (
     <div className={styles.rdetailReward}>
-      <div className={styles.rstage}>
-        <RewardStage
-          catalog={null}
-          items={NO_ITEMS}
-          trophies={shown}
-          width={300}
-          height={phone ? 220 : 280}
-          waving={worn}
-        />
-        {!earned && (
-          <span className={styles.rstageTag}>
-            <Tag tone="neutral">{r.tryOn}</Tag>
-          </span>
-        )}
-      </div>
+      <PreviewStage
+        title={title || r.trophy}
+        catalog={null}
+        items={NO_ITEMS}
+        trophies={shown}
+        soloTrophies={soloTrophies}
+        focus={focus}
+        earned={earned}
+        waving={worn}
+      />
       <div className={styles.rrow}>
         <span className={styles.rthumb}>
           {src !== null && <img src={src} alt="" width={36} height={36} />}
@@ -643,9 +984,16 @@ function Detail({
         <div className={styles.rdetail}>
           <div className={styles.rdetailInfo}>{info}</div>
           {reward !== undefined ? (
-            <RewardPanel item={item} reward={reward} catalog={catalog} />
+            <RewardPanel earned={item.earnedAt !== null} reward={reward} catalog={catalog} />
           ) : (
-            item.trophy !== null && <TrophyPanel item={item} trophy={item.trophy} />
+            item.trophy !== null && (
+              <TrophyPanel
+                of={item.id}
+                earned={item.earnedAt !== null}
+                trophy={item.trophy}
+                title={text.name}
+              />
+            )
           )}
         </div>
       </Dialog>
@@ -658,13 +1006,181 @@ function Detail({
   );
 }
 
+/** A game or mod advancement dialog: details plus 3D try-on of its cosmetic or trophy. */
+function AdvancementDetail({
+  item,
+  tab,
+  view,
+  catalog,
+  onClose,
+}: {
+  item: AdvancementItem;
+  tab: AdvancementTab;
+  view: AchievementsView;
+  catalog: DecorCatalog | null;
+  onClose: () => void;
+}) {
+  const reward = useReward(item.id);
+  const place = placeOf(view, item);
+  const title = item.title ?? strings.advancements.secret;
+  const hasPreview = reward !== undefined || item.icon !== null;
+  const info = (
+    <>
+      <span className={styles.advDetailPic}>
+        <Picture icon={item.icon} icons={view.collection.icons} muted={!item.done} />
+      </span>
+      <div className={styles.advDetailTags}>
+        <Tag tone="neutral">{tab.title}</Tag>
+        {item.frame === 'goal' && <Tag>{strings.advancements.goal}</Tag>}
+        {item.frame === 'challenge' && <Tag>{strings.advancements.challenge}</Tag>}
+      </div>
+      {item.description !== null && (
+        <p className={styles.detailHow} dir="auto">
+          {item.description}
+        </p>
+      )}
+      {item.parts !== null && !item.done && item.parts[1] > 0 && (
+        <span className={styles.progress}>
+          <ProgressBar
+            value={item.parts[0]}
+            max={item.parts[1]}
+            label={title}
+            className={styles.progressBar}
+          />
+          <span className={styles.num}>
+            {item.parts[0]} / {item.parts[1]}
+          </span>
+        </span>
+      )}
+      {place !== undefined && (
+        <dl className={styles.facts}>
+          <dt>{t.earned}</dt>
+          <dd dir="auto">{place}</dd>
+        </dl>
+      )}
+    </>
+  );
+  if (hasPreview) {
+    return (
+      <Dialog title={title} onClose={onClose} sheet wide>
+        <div className={styles.rdetail}>
+          <div className={styles.rdetailInfo}>{info}</div>
+          {reward !== undefined ? (
+            <RewardPanel earned={item.done} reward={reward} catalog={catalog} />
+          ) : (
+            item.icon !== null && (
+              <TrophyPanel of={item.id} earned={item.done} trophy={item.icon} title={title} />
+            )
+          )}
+        </div>
+      </Dialog>
+    );
+  }
+  return (
+    <Dialog title={title} onClose={onClose} sheet>
+      <div className={styles.detail}>{info}</div>
+    </Dialog>
+  );
+}
+
+/** A whole-tab cosmetic reward dialog: tab progress and 3D try-on of the reward. */
+function WholeTabDetail({
+  tab,
+  reward,
+  icons,
+  catalog,
+  onClose,
+}: {
+  tab: AdvancementTab;
+  reward: DecorItem;
+  icons: Record<string, string>;
+  catalog: DecorCatalog | null;
+  onClose: () => void;
+}) {
+  const earned = tab.total > 0 && tab.done === tab.total;
+  return (
+    <Dialog title={tab.title} onClose={onClose} sheet wide>
+      <div className={styles.rdetail}>
+        <div className={styles.rdetailInfo}>
+          <span className={styles.advDetailPic}>
+            <Picture icon={tab.icon} icons={icons} muted={!earned} />
+          </span>
+          <Tag tone="neutral">{r.wholeTab}</Tag>
+          <p className={styles.detailHow}>{r.wholeTabHow({ tab: tab.title })}</p>
+          {tab.total > 0 && (
+            <span className={styles.progress}>
+              <ProgressBar
+                value={tab.done}
+                max={tab.total}
+                label={tab.title}
+                className={styles.progressBar}
+              />
+              <span className={styles.num}>
+                {tab.done} / {tab.total}
+              </span>
+            </span>
+          )}
+        </div>
+        <RewardPanel earned={earned} reward={reward} catalog={catalog} />
+      </div>
+    </Dialog>
+  );
+}
+
+/** A mod achievement's reward dialog: how to earn it and a 3D try-on of the cosmetic. */
+function ModRewardDetail({
+  entry,
+  catalog,
+  onClose,
+}: {
+  entry: ModRewardEntry;
+  catalog: DecorCatalog | null;
+  onClose: () => void;
+}) {
+  const title = entry.advancement?.title ?? entry.modName;
+  const how =
+    entry.advancement?.description ??
+    (entry.wholeTab ? r.modWholeHow({ mod: entry.modName }) : r.modOneHow({ mod: entry.modName }));
+  return (
+    <Dialog title={title} onClose={onClose} sheet wide>
+      <div className={styles.rdetail}>
+        <div className={styles.rdetailInfo}>
+          {entry.advancement?.title !== undefined && <Tag tone="neutral">{entry.modName}</Tag>}
+          <p className={styles.detailHow}>{how}</p>
+          {entry.wholeTab && entry.tab !== null && !entry.earned && entry.tab.total > 0 && (
+            <span className={styles.progress}>
+              <ProgressBar
+                value={entry.tab.done}
+                max={entry.tab.total}
+                label={entry.modName}
+                className={styles.progressBar}
+              />
+              <span className={styles.num}>
+                {entry.tab.done} / {entry.tab.total}
+              </span>
+            </span>
+          )}
+        </div>
+        <RewardPanel earned={entry.earned} reward={entry.reward} catalog={catalog} />
+      </div>
+    </Dialog>
+  );
+}
+
 export function AchievementsScreen() {
   const id = useId();
   const [view, setView] = useState<AchievementsView | null>(null);
   const [failed, setFailed] = useState(false);
   const [which, setWhich] = useState<Which>('launcher');
   const [detail, setDetail] = useState<AchievementItem | null>(null);
+  const [modReward, setModReward] = useState<ModRewardEntry | null>(null);
+  const [advDetail, setAdvDetail] = useState<{
+    item: AdvancementItem;
+    tab: AdvancementTab;
+  } | null>(null);
+  const [wholeTab, setWholeTab] = useState<{ tab: AdvancementTab; reward: DecorItem } | null>(null);
   const { catalog, rewards } = useRewards();
+  const [mine] = useDecorMine();
   const phone = onPhone();
   useEffect(() => {
     let live = true;
@@ -687,12 +1203,23 @@ export function AchievementsScreen() {
 
   const groups = view === null ? [] : launcherGroups(view);
   const launcher = groups.flatMap((g) => g.items);
+  const modRewards = useMemo(
+    () => (view === null ? [] : modRewardEntries(rewards, view, mine?.open)),
+    [rewards, view, mine?.open],
+  );
+  const openAdvancement = (item: AdvancementItem, tab: AdvancementTab) => {
+    setAdvDetail({ item, tab });
+  };
+  const openWholeTab = (tab: AdvancementTab, reward: DecorItem) => {
+    setWholeTab({ tab, reward });
+  };
   const count = (done: number, total: number) => (
     <span className={styles.tabCount}>{t.count({ done, total })}</span>
   );
   return (
     <Screen
       title={t.title}
+      aside={<HelpTip label={t.title}>{t.helpTip}</HelpTip>}
       onBack={closeAchievements}
       back={
         <button type="button" className={styles.back} onClick={closeAchievements}>
@@ -706,7 +1233,12 @@ export function AchievementsScreen() {
         <TrophyLooksContext.Provider value={view?.collection ?? NO_LOOKS}>
           {view !== null && (
             <div className={styles.list}>
-              <Fresh view={view} since={view.seenUntil} onOpen={setDetail} />
+              <Fresh
+                view={view}
+                since={view.seenUntil}
+                onOpen={setDetail}
+                onOpenAdvancement={openAdvancement}
+              />
               <Tabs<Which>
                 label={t.tabs}
                 id={id}
@@ -740,7 +1272,12 @@ export function AchievementsScreen() {
                     label: (
                       <>
                         {t.tabMods}
-                        {!phone && count(view.collection.mods.done, view.collection.mods.total)}
+                        {!phone &&
+                          (view.collection.mods.total > 0
+                            ? count(view.collection.mods.done, view.collection.mods.total)
+                            : modRewards.length > 0
+                              ? count(modRewards.filter((m) => m.earned).length, modRewards.length)
+                              : count(0, 0))}
                       </>
                     ),
                   },
@@ -750,10 +1287,26 @@ export function AchievementsScreen() {
                 {which === 'launcher' && <LauncherTab view={view} onOpen={setDetail} />}
               </TabPanel>
               <TabPanel id={id} value="game" shown={which === 'game'}>
-                {which === 'game' && <AdvancementsTab view={view} which="game" />}
+                {which === 'game' && (
+                  <AdvancementsTab
+                    view={view}
+                    which="game"
+                    onOpenAdvancement={openAdvancement}
+                    onOpenWholeTab={openWholeTab}
+                  />
+                )}
               </TabPanel>
               <TabPanel id={id} value="mods" shown={which === 'mods'}>
-                {which === 'mods' && <AdvancementsTab view={view} which="mods" />}
+                {which === 'mods' && (
+                  <AdvancementsTab
+                    view={view}
+                    which="mods"
+                    modRewards={modRewards}
+                    onOpenModReward={setModReward}
+                    onOpenAdvancement={openAdvancement}
+                    onOpenWholeTab={openWholeTab}
+                  />
+                )}
               </TabPanel>
             </div>
           )}
@@ -763,6 +1316,37 @@ export function AchievementsScreen() {
               catalog={catalog}
               onClose={() => {
                 setDetail(null);
+              }}
+            />
+          )}
+          {advDetail !== null && view !== null && (
+            <AdvancementDetail
+              item={advDetail.item}
+              tab={advDetail.tab}
+              view={view}
+              catalog={catalog}
+              onClose={() => {
+                setAdvDetail(null);
+              }}
+            />
+          )}
+          {wholeTab !== null && view !== null && (
+            <WholeTabDetail
+              tab={wholeTab.tab}
+              reward={wholeTab.reward}
+              icons={view.collection.icons}
+              catalog={catalog}
+              onClose={() => {
+                setWholeTab(null);
+              }}
+            />
+          )}
+          {modReward !== null && (
+            <ModRewardDetail
+              entry={modReward}
+              catalog={catalog}
+              onClose={() => {
+                setModReward(null);
               }}
             />
           )}

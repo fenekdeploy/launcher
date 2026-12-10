@@ -87,6 +87,34 @@ export class DecorOnStage {
     }
   }
 
+  /** Bounding centre and radius of all shown decor meshes in `playerObject`'s local space. */
+  bounds(): { center: [number, number, number]; radius: number } | null {
+    if (this.shown.length === 0) return null;
+    const T = this.three;
+    this.player.updateMatrixWorld(true);
+    const invPlayer = this.player.matrixWorld.clone().invert();
+    const box = new T.Box3();
+    const pt = new T.Vector3();
+    let count = 0;
+    for (const s of this.shown) {
+      for (const { mesh, position } of s.meshes.values()) {
+        const toPlayer = invPlayer.clone().multiply(mesh.matrixWorld);
+        for (let i = 0; i < position.count; i += 1) {
+          pt.fromBufferAttribute(position, i).applyMatrix4(toPlayer);
+          box.expandByPoint(pt);
+          count += 1;
+        }
+      }
+    }
+    if (count === 0 || box.isEmpty()) return null;
+    const center = new T.Vector3();
+    const size = new T.Vector3();
+    box.getCenter(center);
+    box.getSize(size);
+    const radius = Math.max(size.length() * 0.5, 1.5);
+    return { center: [center.x, center.y, center.z], radius };
+  }
+
   dispose() {
     for (const s of this.shown) this.drop(s);
     this.shown = [];

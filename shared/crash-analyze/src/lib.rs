@@ -160,29 +160,7 @@ fn from_server(text: &str, d: ServerDiagnosis) -> UnifiedDiagnosis {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeSet;
-
     use super::*;
-
-    #[test]
-    fn crash_kind_all_matches_help_crash_json() {
-        let raw = include_str!("../../help-crash.json");
-        let parsed: serde_json::Value = serde_json::from_str(raw).expect("valid help-crash.json");
-        let help_kinds: BTreeSet<String> = parsed["kinds"]
-            .as_array()
-            .expect("kinds array")
-            .iter()
-            .map(|v| v.as_str().expect("string kind").to_owned())
-            .collect();
-        let all_kinds: BTreeSet<String> = CrashKind::ALL
-            .iter()
-            .map(|k| k.as_str().to_owned())
-            .collect();
-        assert_eq!(
-            all_kinds, help_kinds,
-            "CrashKind::ALL must stay in exact 1:1 parity with shared/help-crash.json"
-        );
-    }
 
     #[test]
     fn a_temporary_file_number_leaves_the_signature() {

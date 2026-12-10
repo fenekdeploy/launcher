@@ -31,7 +31,7 @@ export function FavShareDialog({ folder, onClose }: { folder: FavFolder; onClose
   const [deleted, setDeleted] = useState(false);
   const [copied, setCopied] = useState<'done' | 'link' | 'failed' | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const asked = useRef(false);
+  const asked = useRef(coded !== null);
 
   const ask = (notes: boolean) => {
     setPending(true);
@@ -49,7 +49,7 @@ export function FavShareDialog({ folder, onClose }: { folder: FavFolder; onClose
 
   // The code is made once, when the dialog opens for a folder that has none.
   useEffect(() => {
-    if (asked.current || !favs.signedIn || coded !== null) return;
+    if (asked.current || deleted || !favs.signedIn || coded !== null) return;
     asked.current = true;
     ask(false);
   });
@@ -77,6 +77,7 @@ export function FavShareDialog({ folder, onClose }: { folder: FavFolder; onClose
 
   const remove = (code: string) => {
     if (pending) return;
+    asked.current = true;
     setPending(true);
     setError(null);
     ipc

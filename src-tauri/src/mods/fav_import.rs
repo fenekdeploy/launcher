@@ -35,7 +35,7 @@ pub fn collection_id(link: &str) -> Option<String> {
         format!("https://{link}")
     };
     let url = reqwest::Url::parse(&with_scheme).ok()?;
-    if url.scheme() != "https"
+    if !matches!(url.scheme(), "https" | "http")
         || url.port().is_some()
         || !url.username().is_empty()
         || url.password().is_some()
@@ -45,7 +45,7 @@ pub fn collection_id(link: &str) -> Option<String> {
     }
     let parts: Vec<&str> = url.path_segments()?.filter(|s| !s.is_empty()).collect();
     match parts.as_slice() {
-        ["collection", id]
+        ["collection", id] | ["collection", id, "projects"]
             if (1..=16).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_alphanumeric()) =>
         {
             Some((*id).to_owned())
@@ -170,7 +170,16 @@ mod tests {
     fn only_a_link_to_a_collection_is_taken() {
         for (link, id) in [
             ("https://modrinth.com/collection/AbCd1234", "AbCd1234"),
+            ("http://modrinth.com/collection/AbCd1234", "AbCd1234"),
             ("modrinth.com/collection/AbCd1234/", "AbCd1234"),
+            (
+                "https://modrinth.com/collection/AbCd1234/projects",
+                "AbCd1234",
+            ),
+            (
+                "https://modrinth.com/collection/AbCd1234/projects/",
+                "AbCd1234",
+            ),
             (
                 " https://www.modrinth.com/collection/AbCd1234?tab=mods ",
                 "AbCd1234",
@@ -181,7 +190,7 @@ mod tests {
         for junk in [
             "",
             "AbCd1234",
-            "http://modrinth.com/collection/AbCd1234",
+            "ftp://modrinth.com/collection/AbCd1234",
             "https://modrinth.com:444/collection/AbCd1234",
             "https://user@modrinth.com/collection/AbCd1234",
             "https://modrinth.com.evil.example/collection/AbCd1234",
@@ -189,7 +198,7 @@ mod tests {
             "https://modrinth.com/mod/sodium",
             "https://modrinth.com/collection/../user/x",
             "https://modrinth.com/collection/Ab%2FCd",
-            "https://modrinth.com/collection/AbCd1234/projects",
+            "https://modrinth.com/collection/AbCd1234/settings",
             "https://modrinth.com/collection/AAAAAAAAAAAAAAAAA",
             "https://modrinth.com/collection/Ab Cd",
             "javascript:alert(1)",

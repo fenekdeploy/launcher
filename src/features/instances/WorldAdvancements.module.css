@@ -93,6 +93,21 @@
   background: var(--color-surface-solid);
 }
 
+.cardInteractive {
+  cursor: pointer;
+}
+
+.cardInteractive:hover {
+  border-color: var(--color-accent);
+  background: var(--color-hover);
+}
+
+.cardInteractive:has(.titleButton:focus-visible) {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 .picture {
   display: grid;
   flex: none;
@@ -136,9 +151,25 @@
   gap: var(--space-2);
 }
 
-.title {
+.title,
+.titleButton {
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+.titleButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.titleButton:focus-visible {
+  outline: none;
 }
 
 .description,

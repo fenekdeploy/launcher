@@ -322,7 +322,8 @@
         "versions": "Imate verziju {mine}, a potrebna je {needed} ili novija.",
         "update": "Ažuriraj",
         "later": "Kasnije"
-      }
+      },
+      "helpTip": "Broj pregleda množi se s vašom tarifom, a zarada se kratko zadržava prije isplate. Možete poslati do 10 videozapisa dnevno i istodobno imati do 50 aktivnih videozapisa."
     },
     "palette": {
       "find": "Pronađi",
@@ -807,7 +808,7 @@
       "addMicrosoftHint": "Cijela igra ako imaš kupljen Minecraft. Prijava se otvara u pregledniku.",
       "addLauncher": "Račun pokretača",
       "addName": "Ime bez računa",
-      "addNameHint": "Bilo koji nadimak za demo ili izvanmrežno igranje, bez prijave.",
+      "addNameHint": "Bilo koji nadimak za demo; izvanmrežno igranje postaje dostupno kad dodaš Microsoftov račun s kupljenom igrom.",
       "whoPlays": "Tko igra",
       "colPlayer": "Igrač",
       "colGame": "Igra",
@@ -979,7 +980,7 @@
           "bad_frames": "Animacija mora imati od 1 do 32 kadra, poredana odozgo prema dolje.",
           "bad_frame_ms": "Kadar mora trajati od 50 do 10000 milisekundi.",
           "bad_model": "Odaberi obične ili tanke ruke.",
-          "too_many_frames": "Animacija je preduga: može imati najviše 256 kadrova, a za veće kadrove i manje (64 pri veličini 512×512).",
+          "too_many_frames": "Animacija je preduga: može imati najviše 32 kadra.",
           "rate_limited": "Previše prijenosa: dopušteno je najviše 10 na sat. Pokušaj ponovno kasnije.",
           "uploads_blocked": "Prijenosi su blokirani jer je slika s ovog računa prekršila pravila. I dalje možeš nositi stvari iz garderobe.",
           "invalid": "Ponovno odaberi datoteku.",
@@ -1614,7 +1615,8 @@
           "defaultName": "Moj skin",
           "newAccount": "Izrada skina prema opisu postaje dostupna dan nakon registracije ili odmah nakon potvrde adrese e-pošte. „Nasumično” i „Od dijelova” dostupni su već sada.",
           "onlySkin": "Prema opisu zasad možete izraditi samo skin. Plaštevi i kompleti stižu poslije.",
-          "wordsElsewhere": "Skin možete opisati riječima u pokretaču. Ovdje skinove slažete od naših dijelova izravno u pregledniku."
+          "wordsElsewhere": "Skin možete opisati riječima u pokretaču. Ovdje skinove slažete od naših dijelova izravno u pregledniku.",
+          "sizeTip": "64 × 64 je klasični format skina za Minecraft. HD formate od 128 i 256 px te animacije u igri vide svi koji koriste Fenekov mod za skinove."
         },
         "editor": {
           "open": "Uređivač",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Paketi modova igrača",
-        "external": "Druga stranica"
+        "external": "Druga stranica",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Otvoriti poveznicu?",
@@ -4739,7 +4742,7 @@
           "title": "Ovisnosti",
           "forVersion": "Za verziju {number}",
           "required": "Obavezno",
-          "requiredComes": "Obavezno, dodaje se zajedno",
+          "requiredComes": "Obavezno · instalira se automatski",
           "optional": "Neobavezno",
           "incompatible": "Ne radi zajedno",
           "inInstallation": "U instalaciji",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Nije za ovaj sustav",
         "osIncompatibleFact": "Označeno kao nekompatibilno s vašim operacijskim sustavom.",
         "osIncompatibleHere": "Ovaj je mod označen kao nekompatibilan s vašim operacijskim sustavom pa se možda neće pokrenuti.",
-        "madeByPlayer": "Izradio igrač"
+        "madeByPlayer": "Izradio igrač",
+        "latestFor": "Najnovija za Minecraft {game} · {loader}",
+        "latestGameFor": "Najnovija za Minecraft {game}",
+        "latestPackTitle": "Najnovija verzija",
+        "updatedOn": "Ažurirana {date}",
+        "sourceCheckedLabel": "Provjereno u katalogu",
+        "sourceCheckedTip": "Provjereno u katalogu: datoteka je pohranjena na našim poslužiteljima i prošla je sigurnosnu provjeru."
       },
       "add": {
         "title": "Dodaj {title} u {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Pomakni gore",
         "moveDown": "Pomakni dolje",
         "dragHint": "Povuci za promjenu redoslijeda",
-        "copyLink": "Kopiraj poveznicu"
+        "copyLink": "Kopiraj poveznicu",
+        "helpTip": "Razvrstajte modove u mape, instalirajte sve kompatibilne jednim klikom, podijelite mape kodom od 8 znakova ili uvezite javnu kolekciju s Modrintha."
       },
       "ownShare": {
         "button": "Podijeli",
@@ -8593,7 +8603,7 @@
       "microsoftText": "Za kupljenu igru: puna igra i svi poslužitelji",
       "microsoftButton": "Prijava uz Microsoft",
       "msWaitShort": "Dovrši prijavu u pregledniku.",
-      "nickNote": "Samo s nadimkom, bez računa, igra se pokreće u demoverziji ili izvanmrežno. Račun možeš dodati u bilo kojem trenutku.",
+      "nickNote": "Samo s nadimkom, bez Microsoftova računa, igra se pokreće u demoverziji. Izvanmrežni način otključava se kad dodaš Microsoftov račun s kupljenim Minecraftom.",
       "perkServers": "Svi poslužitelji",
       "doneTitle": "Prijava je uspjela, {name}",
       "msKind": "Microsoftov račun",
@@ -8672,7 +8682,7 @@
       "privacy": "Pravila privatnosti",
       "packsLoading": "Učitavanje kataloga…",
       "launcherText": "HD skin, prijatelji, chat i svjetovi s prijateljima bez otvaranja portova",
-      "msDoneLead": "Nadimak i skin preuzimaju se s vašeg profila za Minecraft. Promijenite ih na minecraft.net i pokretač će automatski preuzeti promjene.",
+      "msDoneLead": "Nadimak i skin preuzimaju se s tvojeg profila za Minecraft. Oboje možeš promijeniti izravno u pokretaču: skin u odjeljku Skinovi, a nadimak u odjeljku Računi.",
       "addLauncherText": "Prijatelji, chat, svjetovi s prijateljima bez otvaranja portova i HD skin uz ovaj nadimak. Račun možete dodati i kasnije u odjeljku Računi.",
       "laDoneLead": "Ovo je nadimak vašeg računa pokretača. Vaš HD skin i prijatelji već su povezani s njim."
     },
@@ -9210,7 +9220,9 @@
       "playersAll": "Dopusti",
       "playersFriends": "Od prijatelja",
       "playersPin": "Uz PIN",
-      "playersHelp": "Igrači mogu dijeliti modove i pakete resursa koje su sami izradili, često uz pomoć umjetne inteligencije. Opcija „Od prijatelja” skriva ih u katalogu, ali prijatelji i dalje mogu slati svoje. Opcija „Uz PIN” također ih skriva, a datoteka od prijatelja može se instalirati tek nakon unosa PIN-a."
+      "playersHelp": "Igrači mogu dijeliti modove i pakete resursa koje su sami izradili, često uz pomoć umjetne inteligencije. Opcija „Od prijatelja” skriva ih u katalogu, ali prijatelji i dalje mogu slati svoje. Opcija „Uz PIN” također ih skriva, a datoteka od prijatelja može se instalirati tek nakon unosa PIN-a.",
+      "helpTip": "Zaštitite PIN-om dnevna ograničenja igranja, vrijeme za san i pravila za modove igrača. Zapišite kod za oporavak koji se prikazuje pri postavljanju PIN-a.",
+      "limitTip": "Ograničenja za radne dane i vikend obuhvaćaju ukupno vrijeme igranja na svim sinkroniziranim uređajima. Opcijom „Dodaj vrijeme” možete dodati još minuta za danas."
     },
     "fromComputer": {
       "waitLine": "Svijet „{world}” preuzet će se kad budeš kod kuće na Wi-Fi mreži ({size})",
@@ -9280,7 +9292,7 @@
       "cloudChange": "Promijeni",
       "cloudUsed": "Zauzeto",
       "cloudWorlds": "Svjetovi",
-      "cloudFolder": "Svjetovi se čuvaju u mapi „Aplikacije/{app}” na tvojem servisu OneDrive. Pokretač ne može vidjeti tvoje ostale datoteke.",
+      "cloudFolder": "Svjetovi se čuvaju u mapi „Apps/{app}” na tvojem servisu OneDrive. Pokretač ne može vidjeti tvoje ostale datoteke.",
       "pickTitle": "Gdje čuvati svjetove",
       "pickGoogle": "Google disk",
       "pickNone": "Bez oblaka",
@@ -9333,7 +9345,9 @@
         "up": "Slanje svjetova u {cloud}",
         "down": "Preuzimanje svjetova iz oblaka {cloud}",
         "move": "Prijenos svjetova u {cloud}"
-      }
+      },
+      "worldsTip": "Svjetovi za jednog igrača sinkroniziraju se putem zasebne mape aplikacije na vašem Google disku ili servisu OneDrive. Za to mora biti uključena sinkronizacija instalacija.",
+      "devicesTip": "S jednim računom Fenek možeš sinkronizirati do 20 uređaja. Stari uređaj možeš odspojiti u bilo kojem trenutku gumbom „Zaboravi”."
     },
     "helpTip": "Objašnjenje",
     "helpTipFor": "Pomoć: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Svijet „{name}” je zatvoren jer u njemu 30 minuta nije bilo nikoga. Svijet je spremljen.",
         "whyAwake": "Prijatelji igraju u svijetu otvorenom na ovom računalu",
         "updateReady": "Ponovno pokreni i ažuriraj na {version}",
-        "updateAvailable": "Dostupno je ažuriranje {version}"
+        "updateAvailable": "Dostupno je ažuriranje {version}",
+        "keepSignIn": "Prijava u tijeku"
       },
       "friends": {
         "calling": "vas zove",
@@ -9617,6 +9632,21 @@
         "settings": "Otvori u postavkama",
         "close": "Zatvori",
         "tip": "Besplatno je. Na Androidu 7–9 tu ulogu ima Chrome, pa ažuriraj Chrome. Nemaš Google Play? Ažuriraj sustav telefona ili instaliraj WebView iz trgovine aplikacija proizvođača telefona."
+      },
+      "authCallback": {
+        "subtitle": "Prijava u Pokretač",
+        "okTitle": "Prijava je uspjela",
+        "okBodyDesktop": "Pokretač će se automatski vratiti u prvi plan. Možete zatvoriti ovu karticu.",
+        "okBodyAndroid": "Možete se vratiti u Pokretač. Ako se nije automatski otvorio, dodirnite gumb u nastavku.",
+        "cancelTitle": "Prijava nije dovršena",
+        "cancelBodyDesktop": "Prijava je otkazana ili odbijena. Vratite se u Pokretač — ovu karticu možete zatvoriti.",
+        "cancelBodyAndroid": "Prijava je otkazana ili odbijena. Vratite se u Pokretač i pokušajte ponovno.",
+        "invalidTitle": "Poveznica više ne vrijedi",
+        "invalidBodyDesktop": "Ovaj je zahtjev istekao ili je već iskorišten. Zatvorite ovu karticu i ponovno pokrenite prijavu u Pokretaču.",
+        "invalidBodyAndroid": "Ovaj je zahtjev istekao ili je već iskorišten. Ponovno pokrenite prijavu iz Pokretača.",
+        "returnButton": "Povratak u Fenek",
+        "openButton": "Otvori Fenek",
+        "closeTab": "Možete zatvoriti ovu karticu."
       }
     },
     "accountSafety": {
@@ -9706,7 +9736,7 @@
     "achievements": {
       "title": "Postignuća",
       "count": "{done} od {total}",
-      "newCount": "{count, plural, one {# novo} few {# nova} other {# novih}}",
+      "newCount": "{count, plural, one {# novo postignuće} few {# nova postignuća} other {# novih postignuća}}",
       "stripMore": "Minecraft {game} · modovi {mods}",
       "stripGame": "Minecraft {game}",
       "open": "Otvori postignuća",
@@ -9845,7 +9875,7 @@
         "wear": "Stavi",
         "worn": "Na vama",
         "wearAll": "Stavi sve",
-        "wearInstead": "Stavi ovo",
+        "wearInstead": "Stavi umjesto trenutačnog",
         "later": "Poslije",
         "newOne": "Novi ukras",
         "newMany": "{count, plural, one {# novi ukras} few {# nova ukrasa} other {# novih ukrasa}}",
@@ -9858,8 +9888,22 @@
         "wearFailed": "Stavljanje nije uspjelo. Pokušajte ponovno za minutu.",
         "trophy": "Trofej",
         "trophiesGot": "{count, plural, one {+# trofej} few {+# trofeja} other {+# trofeja}}",
-        "wholeTab": "Za cijelu karticu"
-      }
+        "wholeTab": "Za cijelu karticu",
+        "modAll": "{mod} · Sva postignuća",
+        "modOne": "{mod} · Postignuće moda",
+        "modWholeHow": "Osvojite sva postignuća u modu {mod}.",
+        "modOneHow": "Osvojite ovo postignuće u modu {mod}.",
+        "wholeTabHow": "Osvojite sva postignuća na kartici „{tab}”.",
+        "viewMode": "Način prikaza",
+        "viewClose": "Izbliza",
+        "viewFull": "Cijeli skin",
+        "viewItem": "Samo predmet",
+        "zoomIn": "Približi",
+        "zoomOut": "Udalji",
+        "expand": "Povećaj prikaz",
+        "controlsHint": "Povucite lijevom tipkom za okretanje · desnom za pomicanje · kotačićem približite ili udaljite · dvoklikom vratite početni prikaz"
+      },
+      "helpTip": "Tri kartice prate postignuća Pokretača, Minecrafta i modova. Kliknite na bilo koju nagradu ili trofej za isprobavanje u 3D prikazu: možete nositi do 3 trofeja i prikazati do 3 značke uz svoj nadimak."
     }
   },
   "errors": {
@@ -10438,7 +10482,7 @@
     "The server file does not match Mojang's checksum.": "Kontrolni zbroj datoteke poslužitelja ne odgovara Mojangovu kontrolnom zbroju.",
     "Couldn’t read the server list.": "Nije moguće pročitati popis poslužitelja.",
     "Couldn’t save the server list.": "Nije moguće spremiti popis poslužitelja.",
-    "Couldn’t save the server pack.": "Nije moguće zapisati paket modova za poslužitelj.",
+    "Couldn’t save the server pack.": "Nije moguće spremiti paket modova za poslužitelj.",
     "The server pack would be too large.": "Paket modova za poslužitelj bio bi prevelik.",
     "The server pack would have too many files.": "Paket modova za poslužitelj imao bi previše datoteka.",
     "The server started but isn’t responding.": "Poslužitelj se pokrenuo, ali ne odgovara.",

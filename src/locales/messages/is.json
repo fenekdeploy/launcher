@@ -322,7 +322,8 @@
         "versions": "Uppsett útgáfa er {mine}. „Afla tekna“ krefst {needed} eða nýrri útgáfu.",
         "update": "Uppfæra",
         "later": "Seinna"
-      }
+      },
+      "helpTip": "Upphæðin fæst með því að margfalda áhorfin með taxtanum þínum og henni er haldið eftir í stuttan tíma fyrir útborgun. Þú getur sent inn allt að 10 myndbönd á dag og haft allt að 50 virk myndbönd í einu."
     },
     "palette": {
       "find": "Finna",
@@ -808,7 +809,7 @@
       "addLauncher": "Aðgangur ræsiforrits",
       "addLauncherHint": "Vinir, spjall, heimar og ásýndir. Ókeypis, þú þarft bara netfang.",
       "addName": "Nafn án aðgangs",
-      "addNameHint": "Hvaða notandanafn sem er fyrir prufuútgáfu eða spilun án nettengingar. Engin innskráning.",
+      "addNameHint": "Hvaða notandanafn sem er fyrir prufuútgáfu. Hægt verður að spila án nettengingar þegar þú hefur bætt við Microsoft-aðgangi sem á Minecraft.",
       "whoPlays": "Hver spilar",
       "colPlayer": "Spilari",
       "colGame": "Leikur",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "Rammi þarf að vara í 50 til 10000 millisekúndur.",
           "bad_model": "Veldu venjulega eða granna handleggi.",
           "too_large": "Skráin er of stór. Ásýndir mega vera allt að 2 MB, skikkjur allt að 1 MB og GIF- eða APNG-skrár allt að 8 MB.",
-          "too_many_frames": "Hreyfimyndin er of löng. Hún má hafa allt að 256 ramma, en færri ef rammarnir eru stórir (64 við 512×512).",
+          "too_many_frames": "Hreyfimyndin er of löng. Hún má hafa allt að 32 ramma.",
           "rate_limited": "Of margar upphleðslur. Þú getur hlaðið upp allt að 10 sinnum á klukkustund. Reyndu aftur síðar.",
           "uploads_blocked": "Lokað er fyrir upphleðslur vegna þess að mynd á þessum aðgangi braut reglurnar. Þú getur enn klæðst því sem er í fataskápnum.",
           "invalid": "Veldu skrána aftur.",
@@ -1624,7 +1625,8 @@
             "3": "Djúp"
           },
           "capeOutlineOn": "Á",
-          "capeOutlineOff": "Af"
+          "capeOutlineOff": "Af",
+          "sizeTip": "64 × 64 er hefðbundið snið fyrir ásýndir í Minecraft. HD-ásýndir í 128 og 256 mynddílum og hreyfimyndir sjást í leiknum hjá öllum sem nota ásýndamod Fenek."
         },
         "editor": {
           "title": "Ásýndaritill",
@@ -4634,7 +4636,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Modpakkar spilara",
-        "external": "Önnur síða"
+        "external": "Önnur síða",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Opna þennan tengil?",
@@ -5571,7 +5574,8 @@
         "moveUp": "Færa upp",
         "moveDown": "Færa niður",
         "dragHint": "Dragðu til að breyta röðinni",
-        "copyLink": "Afrita tengil"
+        "copyLink": "Afrita tengil",
+        "helpTip": "Raðaðu modum í möppur, settu upp allt sem passar með einum smelli, deildu möppum með 8 stafa kóða eða flyttu inn opinbert safn frá Modrinth."
       },
       "anyVersion": "Allar",
       "project": {
@@ -5670,7 +5674,7 @@
           "title": "Háðir þættir",
           "forVersion": "Fyrir útgáfu {number}",
           "required": "Nauðsynlegt",
-          "requiredComes": "Nauðsynlegt, bætist sjálfkrafa við",
+          "requiredComes": "Nauðsynlegt · bætist sjálfkrafa við",
           "optional": "Valfrjálst",
           "incompatible": "Virkar ekki með þessu",
           "inInstallation": "Í uppsetningunni",
@@ -5784,7 +5788,13 @@
         "osIncompatible": "Ekki fyrir þetta kerfi",
         "osIncompatibleFact": "Merkt sem ósamhæft við stýrikerfið þitt.",
         "osIncompatibleHere": "Þetta mod er merkt sem ósamhæft við stýrikerfið þitt og keyrir því hugsanlega ekki hér.",
-        "madeByPlayer": "Gert af spilara"
+        "madeByPlayer": "Gert af spilara",
+        "latestFor": "Nýjasta fyrir Minecraft {game} · {loader}",
+        "latestGameFor": "Nýjasta fyrir Minecraft {game}",
+        "latestPackTitle": "Nýjasta útgáfa",
+        "updatedOn": "Uppfært {date}",
+        "sourceCheckedLabel": "Yfirfarið af safninu",
+        "sourceCheckedTip": "Yfirfarið af safninu: skráin er geymd á netþjónunum okkar og hefur staðist öryggisprófun."
       },
       "ownShare": {
         "button": "Deila",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "Innskrá með Microsoft",
       "launcherText": "HD-ásýnd, vinir, spjall og heimar með vinum án þess að opna gáttir",
       "msWaitShort": "Ljúktu við innskráningu í vafranum.",
-      "nickNote": "Með aðeins notandanafni og án aðgangs keyrir leikurinn sem prufuútgáfa eða án nettengingar. Þú getur bætt við aðgangi hvenær sem er.",
+      "nickNote": "Með aðeins notandanafni og án Microsoft-aðgangs keyrir leikurinn sem prufuútgáfa. Þú getur spilað án nettengingar eftir að þú bætir við Microsoft-aðgangi sem á Minecraft.",
       "perkServers": "Allir netþjónar",
       "doneTitle": "Þú ert skráð inn, {name}",
-      "msDoneLead": "Notandanafnið og ásýndin koma úr Minecraft-prófílnum þínum. Þú breytir þeim á minecraft.net og ræsiforritið sækir breytingarnar sjálfkrafa.",
+      "msDoneLead": "Notandanafnið og ásýndin koma úr Minecraft-prófílnum þínum. Þú getur breytt hvoru tveggja beint í ræsiforritinu: ásýndinni undir Ásýndir og notandanafninu undir Aðgangar.",
       "msKind": "Microsoft-aðgangur",
       "owned": "Þú átt Java Edition",
       "fullGame": "Allur leikurinn",
@@ -9210,7 +9220,9 @@
       "playersAll": "Leyfa",
       "playersFriends": "Frá vinum",
       "playersPin": "Með PIN",
-      "playersHelp": "Spilarar geta deilt modum og efnispökkum sem þeir hafa búið til sjálfir, oft með hjálp gervigreindar. „Frá vinum“ felur þau í skránni, en vinir geta samt sent sín. „Með PIN“ felur þau líka og þá þarf að slá inn PIN-númerið áður en hægt er að setja upp skrá frá vini."
+      "playersHelp": "Spilarar geta deilt modum og efnispökkum sem þeir hafa búið til sjálfir, oft með hjálp gervigreindar. „Frá vinum“ felur þau í skránni, en vinir geta samt sent sín. „Með PIN“ felur þau líka og þá þarf að slá inn PIN-númerið áður en hægt er að setja upp skrá frá vini.",
+      "helpTip": "Verðu dagleg tímamörk, háttatíma og reglur um mod fyrir spilara með PIN-númeri. Skrifaðu niður endurheimtarkóðann sem birtist þegar þú velur PIN-númer.",
+      "limitTip": "Tímamörk fyrir virka daga og helgar ná yfir samanlagðan leiktíma á öllum samstilltum tækjum. Veldu „Meiri tími“ til að bæta við mínútum fyrir daginn í dag."
     },
     "fromComputer": {
       "waitLine": "Heimurinn „{world}“ verður sóttur þegar þú ert heima á Wi-Fi ({size})",
@@ -9333,7 +9345,9 @@
         "up": "Sendi heima í {cloud}",
         "down": "Sæki heima úr {cloud}",
         "move": "Flyt heima í {cloud}"
-      }
+      },
+      "worldsTip": "Heimar í einspilun eru samstilltir í sérstakri möppu fyrir ræsiforritið á Google Drive eða OneDrive hjá þér. Samstilling uppsetninga þarf að vera virk.",
+      "devicesTip": "Þú getur samstillt allt að 20 tæki á einum Fenek-aðgangi. Þú getur aftengt gamalt tæki hvenær sem er með hnappinum „Gleyma“."
     },
     "helpTip": "Útskýring",
     "helpTipFor": "Útskýring: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Heiminum „{name}“ var lokað því enginn hafði verið þar í 30 mínútur. Hann hefur verið vistaður.",
         "whyAwake": "Vinir spila í heimi sem er opinn á þessari tölvu",
         "updateReady": "Endurræsa og uppfæra í {version}",
-        "updateAvailable": "Uppfærsla {version} er tiltæk"
+        "updateAvailable": "Uppfærsla {version} er tiltæk",
+        "keepSignIn": "Skrái inn"
       },
       "friends": {
         "calling": "hringir í þig",
@@ -9617,6 +9632,21 @@
         "settings": "Opna í stillingum",
         "close": "Loka",
         "tip": "Það kostar ekkert. Í Android 7–9 sér Chrome um þetta, svo uppfærðu Chrome. Ertu ekki með Google Play? Uppfærðu stýrikerfi símans eða sæktu WebView í forritaverslun símaframleiðandans."
+      },
+      "authCallback": {
+        "subtitle": "Innskráning í ræsiforrit",
+        "okTitle": "Innskráning tókst",
+        "okBodyDesktop": "Ræsiforritið birtist sjálfkrafa fremst á skjánum. Það má loka þessum flipa.",
+        "okBodyAndroid": "Nú er hægt að fara aftur í ræsiforritið. Ef það opnaðist ekki sjálfkrafa, ýtið á hnappinn hér fyrir neðan.",
+        "cancelTitle": "Innskráningu ekki lokið",
+        "cancelBodyDesktop": "Hætt var við innskráningu eða henni hafnað. Farið aftur í ræsiforritið — það má loka þessum flipa.",
+        "cancelBodyAndroid": "Hætt var við innskráningu eða henni hafnað. Farið aftur í ræsiforritið til að reyna aftur.",
+        "invalidTitle": "Tengillinn er útrunninn",
+        "invalidBodyDesktop": "Beiðnin er útrunnin eða hefur þegar verið notuð. Lokið þessum flipa og hefjið innskráningu aftur í ræsiforritinu.",
+        "invalidBodyAndroid": "Beiðnin er útrunnin eða hefur þegar verið notuð. Hefjið innskráningu aftur í ræsiforritinu.",
+        "returnButton": "Aftur í Fenek",
+        "openButton": "Opna Fenek",
+        "closeTab": "Það má loka þessum flipa."
       }
     },
     "accountSafety": {
@@ -9858,8 +9888,22 @@
         "wearFailed": "Ekki tókst að setja þetta á þig. Reyndu aftur eftir mínútu.",
         "trophy": "Bikar",
         "trophiesGot": "{count, plural, one {+# bikar} other {+# bikarar}}",
-        "wholeTab": "Allur flipinn"
-      }
+        "wholeTab": "Allur flipinn",
+        "modAll": "{mod} · Allar framfarir",
+        "modOne": "{mod} · Framför í modi",
+        "modWholeHow": "Ljúktu öllum framförum í {mod}.",
+        "modOneHow": "Náðu þessari framför í {mod}.",
+        "wholeTabHow": "Ljúktu öllum afrekum á flipanum „{tab}“.",
+        "viewMode": "Forskoðun",
+        "viewClose": "Nærmynd",
+        "viewFull": "Öll ásýndin",
+        "viewItem": "Aðeins hlutur",
+        "zoomIn": "Þysja inn",
+        "zoomOut": "Þysja út",
+        "expand": "Stækka forskoðun",
+        "controlsHint": "Dragðu til að snúa · dragðu með hægri músarhnappi til að færa · skrunaðu til að þysja · tvísmelltu til að endurstilla"
+      },
+      "helpTip": "Þrír flipar sýna afrek úr ræsiforritinu, Minecraft og modum. Smelltu á verðlaun eða verðlaunagrip til að máta í þrívídd. Þú getur borið allt að 3 verðlaunagripi og sýnt allt að 3 merki við notandanafnið þitt."
     }
   },
   "errors": {
@@ -10007,7 +10051,7 @@
     "Creating the installation folder": "Bý til möppu uppsetningarinnar",
     "Creating the launcher data folder": "Bý til gagnamöppu ræsiforritsins",
     "Creating the new data folder": "Bý til nýju gagnamöppuna",
-    "Creating the server pack": "Bý til modpakka fyrir netþjón",
+    "Creating the server pack": "Bý til netþjónspakka",
     "Deleting a screenshot": "Eyði skjáskoti",
     "Deleting the file": "Eyði skránni",
     "Deleting the installation": "Eyði uppsetningunni",

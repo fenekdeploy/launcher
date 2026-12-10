@@ -107,22 +107,35 @@ export function MoreMenu({
     menu.style.overflowY = '';
 
     const fixed = getComputedStyle(menu).position === 'fixed';
+    let leftLimit = margin;
+    let rightLimit = window.innerWidth - margin;
     if (!fixed && button !== null) {
       let topLimit = margin;
       let bottomLimit = window.innerHeight - margin;
       let parent = menu.parentElement;
       while (parent !== null && parent !== document.body && parent !== document.documentElement) {
-        const overflowY = getComputedStyle(parent).overflowY;
-        if (
+        const cs = getComputedStyle(parent);
+        const overflowY = cs.overflowY;
+        const overflowX = cs.overflowX;
+        const clipsY =
           overflowY === 'auto' ||
           overflowY === 'scroll' ||
           overflowY === 'hidden' ||
-          overflowY === 'clip'
-        ) {
+          overflowY === 'clip';
+        const clipsX =
+          overflowX === 'auto' ||
+          overflowX === 'scroll' ||
+          overflowX === 'hidden' ||
+          overflowX === 'clip';
+        if (clipsY || clipsX) {
           const rect = parent.getBoundingClientRect();
-          if (rect.height >= 120) {
+          if (clipsY && rect.height >= 120) {
             topLimit = Math.max(topLimit, rect.top + margin);
             bottomLimit = Math.min(bottomLimit, rect.bottom - margin);
+          }
+          if (clipsX && rect.width >= 200) {
+            leftLimit = Math.max(leftLimit, rect.left + margin);
+            rightLimit = Math.min(rightLimit, rect.right - margin);
           }
         }
         parent = parent.parentElement;
@@ -148,10 +161,10 @@ export function MoreMenu({
 
     const box = menu.getBoundingClientRect();
     const shift =
-      box.left < margin
-        ? margin - box.left
-        : box.right > window.innerWidth - margin
-          ? window.innerWidth - margin - box.right
+      box.left < leftLimit
+        ? leftLimit - box.left
+        : box.right > rightLimit
+          ? rightLimit - box.right
           : 0;
     if (shift !== 0) menu.style.transform = `translateX(${String(shift)}px)`;
   }, [open, entries.length]);

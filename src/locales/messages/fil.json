@@ -322,7 +322,8 @@
         "versions": "Gamit ninyo ang {mine}. Kailangan ang {needed} o mas bago para sa Kumita.",
         "update": "I-update",
         "later": "Mamaya"
-      }
+      },
+      "helpTip": "Minumultiply ang mga view sa rate mo, at sandaling iho-hold ang kita bago ibayad. Puwede kang magsumite ng hanggang 10 video bawat araw at magkaroon ng hanggang 50 aktibong video nang sabay-sabay."
     },
     "palette": {
       "find": "Hanapin",
@@ -808,7 +809,7 @@
       "addLauncher": "Account sa Launcher",
       "addLauncherHint": "Mga kaibigan, chat, Mundo at Skin. Libre at email lang ang kailangan.",
       "addName": "Pangalan lang",
-      "addNameHint": "Kahit anong Username para sa demo o offline mode, hindi kailangang mag-sign in.",
+      "addNameHint": "Kahit anong Username para sa Demo; magagamit ang Offline kapag nagdagdag ka ng Microsoft Account na may biniling Minecraft.",
       "whoPlays": "Sino ang maglalaro",
       "colPlayer": "Manlalaro",
       "colGame": "Laro",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "Dapat tumagal ang isang frame nang 50 hanggang 10000 millisecond.",
           "bad_model": "Pumili ng karaniwan o payat na mga braso.",
           "too_large": "Masyadong malaki ang file. Hanggang 2 MB ang Skin, 1 MB ang kapa, at 8 MB ang GIF o APNG.",
-          "too_many_frames": "Masyadong mahaba ang animation. Hanggang 256 na frame lang, at mas kaunti para sa malalaking frame (64 kapag 512×512).",
+          "too_many_frames": "Masyadong mahaba ang animation. Hanggang 32 frame lang.",
           "rate_limited": "Masyadong maraming upload. Hanggang 10 lang kada oras. Subukan ulit mamaya.",
           "uploads_blocked": "Naka-block ang pag-upload dahil lumabag sa mga patakaran ang isang larawan sa Account na ito. Puwede ka pa ring magsuot ng mga nasa aparador mo.",
           "invalid": "Piliin ulit ang file.",
@@ -1624,7 +1625,8 @@
             "3": "Malalim"
           },
           "capeOutlineOn": "Mayroon",
-          "capeOutlineOff": "Wala"
+          "capeOutlineOff": "Wala",
+          "sizeTip": "64 × 64 ang karaniwang format ng Skin sa Minecraft. Makikita sa laro ng lahat ng gumagamit ng Mod para sa mga Skin ng Fenek ang mga HD 128 at 256 px na format at mga animation."
         },
         "editor": {
           "title": "Editor ng Skin",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Mga Modpack ng Manlalaro",
-        "external": "Ibang Site"
+        "external": "Ibang Site",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Buksan ang link?",
@@ -4739,7 +4742,7 @@
           "title": "Mga kailangan",
           "forVersion": "Para sa bersiyong {number}",
           "required": "Kailangan",
-          "requiredComes": "Kailangan, kasamang idadagdag",
+          "requiredComes": "Kailangan · kusang ini-install",
           "optional": "Opsyonal",
           "incompatible": "Hindi puwedeng isabay",
           "inInstallation": "Nasa Instance",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Hindi para sa sistemang ito",
         "osIncompatibleFact": "Minarkahang hindi tugma sa operating system mo.",
         "osIncompatibleHere": "Minarkahang hindi tugma sa operating system mo ang Mod na ito, kaya maaaring hindi ito gumana rito.",
-        "madeByPlayer": "Gawa ng manlalaro"
+        "madeByPlayer": "Gawa ng manlalaro",
+        "latestFor": "Pinakabago para sa Minecraft {game} · {loader}",
+        "latestGameFor": "Pinakabago para sa Minecraft {game}",
+        "latestPackTitle": "Pinakabagong bersiyon",
+        "updatedOn": "Na-update noong {date}",
+        "sourceCheckedLabel": "Sinuri ng katalogo",
+        "sourceCheckedTip": "Sinuri ng katalogo: nakaimbak ang file sa aming mga Server at nakapasa ito sa pagsusuri sa kaligtasan."
       },
       "add": {
         "title": "Idagdag ang {title} sa {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Itaas",
         "moveDown": "Ibaba",
         "dragHint": "I-drag para baguhin ang ayos",
-        "copyLink": "Kopyahin ang link"
+        "copyLink": "Kopyahin ang link",
+        "helpTip": "Ayusin ang mga Mod sa mga folder, i-install ang lahat ng tugma sa isang click, magbahagi ng mga folder gamit ang 8-character na code, o mag-import ng pampublikong koleksiyon sa Modrinth."
       },
       "ownShare": {
         "button": "Ibahagi",
@@ -5814,7 +5824,7 @@
         "link": "Sinumang may link",
         "linkTip": "Puwedeng mag-install ang sinumang may link. Hindi ito lalabas sa paghahanap sa katalogo.",
         "all": "Lahat, sa katalogo",
-        "allTip": "Lalabas ito sa seksyong “Mula sa mga manlalaro” sa katalogo kapag nasuri na ang file.",
+        "allTip": "Lalabas ito sa seksyong “Mula sa mga manlalaro” sa katalogo kapag pumasa na sa pagsusuri ang file.",
         "share": "Ibahagi",
         "sharing": "Ibinabahagi…",
         "cancel": "Kanselahin",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "Mag-sign in sa Microsoft",
       "launcherText": "HD Skin, mga kaibigan, chat at mga Mundo kasama ang mga kaibigan, walang port setup",
       "msWaitShort": "Tapusin ang pag-sign in sa browser mo.",
-      "nickNote": "Kung Username lang at walang Account, demo o offline mode ang laro. Puwede kang magdagdag ng Account anumang oras.",
+      "nickNote": "Kung Username lang at walang Microsoft Account, sa demo mode tatakbo ang laro. Magagamit mo ang offline mode kapag nagdagdag ka ng Microsoft Account na may biniling Minecraft.",
       "perkServers": "Kahit anong Server",
       "doneTitle": "Naka-sign in ka na, {name}",
-      "msDoneLead": "Galing sa Minecraft profile mo ang Username at Skin mo. Baguhin ang mga ito sa minecraft.net at awtomatikong ia-update ng Launcher ang mga ito.",
+      "msDoneLead": "Galing sa Minecraft profile mo ang Username at Skin mo. Mapapalitan mo ang mga ito mismo sa Launcher: ang Skin sa Mga Skin, at ang Username sa Mga Account.",
       "msKind": "Microsoft Account",
       "owned": "May Java Edition na",
       "fullGame": "Buong laro",
@@ -9210,7 +9220,9 @@
       "playersAll": "Payagan",
       "playersFriends": "Mula sa kaibigan",
       "playersPin": "May PIN",
-      "playersHelp": "Puwedeng magbahagi ang mga manlalaro ng mga Mod at Resource Pack na sila mismo ang gumawa, kadalasan sa tulong ng AI. Sa “Mula sa kaibigan”, nakatago ang mga ito sa katalogo, pero puwede pa ring ipadala ng mga kaibigan ang gawa nila. Sa “May PIN”, nakatago rin ang mga ito, at mai-install lang ang file mula sa kaibigan kapag nailagay na ang PIN."
+      "playersHelp": "Puwedeng magbahagi ang mga manlalaro ng mga Mod at Resource Pack na sila mismo ang gumawa, kadalasan sa tulong ng AI. Sa “Mula sa kaibigan”, nakatago ang mga ito sa katalogo, pero puwede pa ring ipadala ng mga kaibigan ang gawa nila. Sa “May PIN”, nakatago rin ang mga ito, at mai-install lang ang file mula sa kaibigan kapag nailagay na ang PIN.",
+      "helpTip": "Protektahan ng PIN ang mga limitasyon sa oras ng laro bawat araw, oras ng tulog, at mga patakaran sa Mod ng mga manlalaro. Isulat ang code sa pagbawi na ipinapakita kapag nagtatakda ng PIN.",
+      "limitTip": "Kasama sa limitasyon para sa Lunes–Biyernes at Sabado–Linggo ang kabuuang oras ng laro sa lahat ng naka-sync na device. Gamitin ang “Dagdag na oras” para magdagdag ng minuto para sa araw na ito."
     },
     "fromComputer": {
       "waitLine": "Mada-download ang Mundong “{world}” kapag nasa bahay ka na at naka-Wi-Fi ({size})",
@@ -9333,7 +9345,9 @@
         "up": "Ipinapadala ang mga Mundo sa {cloud}",
         "down": "Dina-download ang mga Mundo mula sa {cloud}",
         "move": "Inililipat ang mga Mundo sa {cloud}"
-      }
+      },
+      "worldsTip": "Sini-sync ang mga Mundo sa single-player sa hiwalay na folder ng app sa iyong Google Drive o OneDrive. Kailangang naka-on din ang sync ng mga Instance.",
+      "devicesTip": "Puwedeng mag-sync ng hanggang 20 device sa iisang Fenek Account. Pindutin ang “Alisin” anumang oras para idiskonekta ang lumang device."
     },
     "helpTip": "Paliwanag",
     "helpTipFor": "Paliwanag: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Isinara ang Mundong «{name}» dahil walang tao rito sa loob ng 30 minuto. Naka-save ito.",
         "whyAwake": "Naglalaro ang mga kaibigan sa Mundong nakabukas sa computer na ito",
         "updateReady": "I-restart at i-update sa {version}",
-        "updateAvailable": "May update na {version}"
+        "updateAvailable": "May update na {version}",
+        "keepSignIn": "Nagsa-sign in"
       },
       "friends": {
         "calling": "tumatawag sa inyo",
@@ -9617,6 +9632,21 @@
         "settings": "Buksan sa Settings",
         "close": "Isara",
         "tip": "Libre ito. Sa Android 7–9, Chrome ang gumagawa nito, kaya i-update ang Chrome. Walang Google Play? I-update ang system ng phone mo o kumuha ng WebView sa app store ng gumawa ng phone mo."
+      },
+      "authCallback": {
+        "subtitle": "Pag-sign in sa Launcher",
+        "okTitle": "Naka-sign in na",
+        "okBodyDesktop": "Awtomatikong babalik sa harapan ang Launcher. Maaari na ninyong isara ang tab na ito.",
+        "okBodyAndroid": "Maaari na kayong bumalik sa Launcher. Kung hindi ito awtomatikong bumukas, i-tap ang button sa ibaba.",
+        "cancelTitle": "Hindi natapos ang pag-sign in",
+        "cancelBodyDesktop": "Kinansela o tinanggihan ang pag-sign in. Bumalik sa Launcher — maaari na ninyong isara ang tab na ito.",
+        "cancelBodyAndroid": "Kinansela o tinanggihan ang pag-sign in. Bumalik sa Launcher para subukang muli.",
+        "invalidTitle": "Hindi na valid ang link",
+        "invalidBodyDesktop": "Nag-expire na o nagamit na ang kahilingang ito. Isara ang tab at muling mag-sign in sa Launcher.",
+        "invalidBodyAndroid": "Nag-expire na o nagamit na ang kahilingang ito. Muling mag-sign in mula sa Launcher.",
+        "returnButton": "Bumalik sa Fenek",
+        "openButton": "Buksan ang Fenek",
+        "closeTab": "Maaari na ninyong isara ang tab na ito."
       }
     },
     "accountSafety": {
@@ -9706,7 +9736,7 @@
     "achievements": {
       "title": "Mga Tagumpay",
       "count": "{done} sa {total}",
-      "newCount": "{count, plural, one {# bago} other {# bago}}",
+      "newCount": "{count, plural, one {# bagong tagumpay} other {# bagong tagumpay}}",
       "stripMore": "Minecraft {game} · mga Mod {mods}",
       "stripGame": "Minecraft {game}",
       "open": "Buksan ang mga tagumpay",
@@ -9858,8 +9888,22 @@
         "wearFailed": "Hindi maisuot. Subukan ulit pagkalipas ng isang minuto.",
         "trophy": "Tropeo",
         "trophiesGot": "{count, plural, one {+# tropeo} other {+# tropeo}}",
-        "wholeTab": "Buong tab"
-      }
+        "wholeTab": "Buong tab",
+        "modAll": "{mod} · Lahat ng tagumpay",
+        "modOne": "{mod} · Tagumpay sa Mod",
+        "modWholeHow": "Kamitin ang lahat ng tagumpay sa Mod na {mod}.",
+        "modOneHow": "Kamitin ang tagumpay na ito sa Mod na {mod}.",
+        "wholeTabHow": "Kumpletuhin ang lahat ng tagumpay sa tab na “{tab}”.",
+        "viewMode": "View ng preview",
+        "viewClose": "Malapitan",
+        "viewFull": "Buong Skin",
+        "viewItem": "Item lang",
+        "zoomIn": "I-zoom in",
+        "zoomOut": "I-zoom out",
+        "expand": "Palakihin",
+        "controlsHint": "I-drag para paikutin · i-right-drag para ilipat · mag-scroll para mag-zoom · i-double-click para i-reset"
+      },
+      "helpTip": "Nasa tatlong tab ang mga tagumpay sa Launcher, Minecraft at mga Mod. I-click ang kahit anong gantimpala o tropeo para isukat ito sa 3D. Puwede kang magsuot ng hanggang 3 tropeo at magpakita ng hanggang 3 badge sa tabi ng Username mo."
     }
   },
   "errors": {
@@ -10007,7 +10051,7 @@
     "Creating the installation folder": "Ginagawa ang folder ng Instance",
     "Creating the launcher data folder": "Ginagawa ang folder ng data ng Launcher",
     "Creating the new data folder": "Ginagawa ang bagong folder ng data",
-    "Creating the server pack": "Ginagawa ang Modpack ng Server",
+    "Creating the server pack": "Ginagawa ang server pack",
     "Deleting a screenshot": "Pagtanggal ng Screenshot",
     "Deleting the file": "Pagtanggal ng file",
     "Deleting the installation": "Pagtanggal ng Instance",
@@ -10438,7 +10482,7 @@
     "The server file does not match Mojang's checksum.": "Hindi tugma ang file ng Server sa checksum ng Mojang.",
     "Couldn’t read the server list.": "Hindi mabasa ang listahan ng mga Server.",
     "Couldn’t save the server list.": "Hindi ma-save ang listahan ng mga Server.",
-    "Couldn’t save the server pack.": "Hindi maisulat ang Modpack ng Server.",
+    "Couldn’t save the server pack.": "Hindi ma-save ang server pack.",
     "The server pack would be too large.": "Magiging masyadong malaki ang Modpack ng Server.",
     "The server pack would have too many files.": "Magiging masyadong marami ang mga file sa Modpack ng Server.",
     "The server started but isn’t responding.": "Nagsimula ang Server pero hindi ito tumutugon.",

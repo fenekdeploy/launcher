@@ -686,6 +686,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+.wardrobeBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
 .sort {
   display: flex;
   flex-wrap: wrap;
@@ -923,30 +931,46 @@ button.cardTry:hover .cardPicture {
   white-space: nowrap;
 }
 
+/* Overlay over the card itself so renaming or confirming removal never stretches the row. */
 .cardConfirm,
 .cardRename {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
   display: grid;
-  gap: var(--space-2);
-  padding-block-start: var(--space-2);
-  border-block-start: 1px solid var(--color-border);
+  align-content: safe center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: calc(var(--radius-md) - 1px);
+  background: var(--color-surface-raised);
+  background: color-mix(in srgb, var(--color-surface-raised) 96%, transparent);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
 }
 
 .cardConfirm p {
   margin: 0;
   font-size: var(--font-size-sm);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
-/* Remove and Cancel in the middle of the card. */
-.cardConfirm .cardConfirmActions {
-  justify-content: center;
+.cardOverlayActions {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+.cardOverlayActions > * {
+  flex: 1 1 auto;
 }
 
 .cardRenameLabel {
   display: grid;
   gap: var(--space-1);
   font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 /* The first card: a file from the dialog or dropped here, or one by nick. */
@@ -1098,9 +1122,89 @@ button.cardTry:hover .cardPicture {
 }
 
 .tryMenu:focus-visible,
-.tryCancel:focus-visible {
+.tryCancel:focus-visible,
+.tryLockedRemove:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+.tryLocked {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-1);
+}
+
+.tryLockedChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.tryLockedChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.125rem var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.tryLockedRemove {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.tryLockedRemove:hover {
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+}
+
+/* Unified sticky dock keeping the active trial bar and status/error notices visible over
+   long grids, with clear spacing so notices never cling to surrounding elements. */
+.tryDock {
+  position: sticky;
+  bottom: var(--space-3);
+  z-index: 6;
+  display: grid;
+  gap: var(--space-3);
+  margin-block: var(--space-4) var(--space-2);
+  padding-block: var(--space-2);
+}
+
+.tryDock > * {
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-text) 10%, transparent);
+}
+
+.tryDock > [role='status'],
+.tryDock > [role='alert'] {
+  border-color: color-mix(in srgb, currentColor 24%, transparent);
+}
+
+.panelNotice {
+  margin-block: var(--space-2);
+}
+
+.doneBar {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
 }
 
 /* Another player's skin by nick. */
@@ -1600,6 +1704,7 @@ button.cardTry:hover .cardPicture {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
+  margin-block: var(--space-2);
 }
 
 .catalogGrid {
@@ -2182,4 +2287,30 @@ button.cardTry:hover .cardPicture {
   align-items: center;
   gap: var(--space-1);
   min-block-size: 1.125rem;
+}
+
+.decorIcon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.decorHelp {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.decorLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--color-border-soft);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.decorLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
 }

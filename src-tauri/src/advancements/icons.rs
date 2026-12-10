@@ -46,18 +46,88 @@ fn json(read: &mut Read<'_>, id: &str, folder: &str) -> Option<Value> {
     serde_json::from_slice(&bytes).ok()
 }
 
+/// Unwraps a 1.21.4+ `items/` model definition to a single resting/GUI model id.
+fn item_model_from(model: &Value, depth: usize) -> Option<String> {
+    if depth >= MAX_PARENTS {
+        return None;
+    }
+    let kind = model.get("type").and_then(Value::as_str)?;
+    let kind = kind.strip_prefix("minecraft:").unwrap_or(kind);
+    match kind {
+        "model" => model
+            .get("model")
+            .and_then(Value::as_str)
+            .and_then(resource_id),
+        "special" => model
+            .get("base")
+            .and_then(Value::as_str)
+            .and_then(resource_id),
+        "condition" => model
+            .get("on_false")
+            .and_then(|v| item_model_from(v, depth + 1))
+            .or_else(|| {
+                model
+                    .get("on_true")
+                    .and_then(|v| item_model_from(v, depth + 1))
+            }),
+        "select" => {
+            let prop = model
+                .get("property")
+                .and_then(Value::as_str)
+                .map(|p| p.strip_prefix("minecraft:").unwrap_or(p));
+            let cases = model.get("cases").and_then(Value::as_array);
+            if prop == Some("display_context")
+                && let Some(cases) = cases
+                && let Some(gui) = cases.iter().take(32).find_map(|c| {
+                    let when = c.get("when")?;
+                    let is_gui = when.as_str() == Some("gui")
+                        || when
+                            .as_array()
+                            .is_some_and(|a| a.iter().any(|w| w.as_str() == Some("gui")));
+                    is_gui
+                        .then(|| c.get("model"))
+                        .flatten()
+                        .and_then(|v| item_model_from(v, depth + 1))
+                })
+            {
+                return Some(gui);
+            }
+            model
+                .get("fallback")
+                .and_then(|v| item_model_from(v, depth + 1))
+                .or_else(|| {
+                    cases?
+                        .iter()
+                        .take(32)
+                        .find_map(|c| c.get("model").and_then(|v| item_model_from(v, depth + 1)))
+                })
+        }
+        "range_dispatch" => model
+            .get("fallback")
+            .and_then(|v| item_model_from(v, depth + 1))
+            .or_else(|| {
+                model
+                    .get("entries")
+                    .and_then(Value::as_array)?
+                    .iter()
+                    .take(64)
+                    .find_map(|e| e.get("model").and_then(|v| item_model_from(v, depth + 1)))
+            }),
+        "composite" => model
+            .get("models")
+            .and_then(Value::as_array)?
+            .iter()
+            .take(16)
+            .find_map(|m| item_model_from(m, depth + 1)),
+        _ => None,
+    }
+}
+
 /// The model an item is drawn with: its `items/` file since 1.21.4, its
 /// `models/item/` file before.
 fn item_model(item: &str, read: &mut Read<'_>) -> Option<String> {
     let (namespace, path) = item.split_once(':')?;
-    let named = json(read, item, "items").and_then(|v| {
-        let model = v.get("model")?;
-        let kind = model.get("type").and_then(Value::as_str)?;
-        matches!(kind, "minecraft:model" | "model")
-            .then(|| model.get("model")?.as_str())
-            .flatten()
-            .and_then(resource_id)
-    });
+    let named = json(read, item, "items").and_then(|v| item_model_from(v.get("model")?, 0));
     named.or_else(|| resource_id(&format!("{namespace}:item/{path}")))
 }
 
@@ -439,5 +509,133 @@ mod tests {
         assert_eq!(at(28, 20), [120, 255]);
         assert_eq!(at(0, 0)[1], 0);
         assert_eq!(at(31, 31)[1], 0);
+    }
+
+    #[test]
+    fn dispatched_item_models_resolve_resting_and_gui_icons() {
+        let f = files(&[
+            // Clock: range_dispatch without fallback, picks first entry.
+            (
+                "assets/minecraft/items/clock.json",
+                json!({
+                    "model": {
+                        "type": "minecraft:range_dispatch",
+                        "property": "minecraft:time",
+                        "entries": [
+                            {"threshold": 0.0, "model": {"type": "minecraft:model", "model": "minecraft:item/clock_00"}},
+                            {"threshold": 1.0, "model": {"type": "minecraft:model", "model": "minecraft:item/clock_01"}}
+                        ]
+                    }
+                }),
+            ),
+            (
+                "assets/minecraft/models/item/clock_00.json",
+                json!({"parent": "minecraft:item/generated", "textures": {"layer0": "minecraft:item/clock_00"}}),
+            ),
+            // Compass: select -> fallback -> range_dispatch -> compass_16.
+            (
+                "assets/minecraft/items/compass.json",
+                json!({
+                    "model": {
+                        "type": "minecraft:select",
+                        "property": "minecraft:component",
+                        "cases": [
+                            {"when": "lodestone", "model": {"type": "minecraft:model", "model": "minecraft:item/compass_00"}}
+                        ],
+                        "fallback": {
+                            "type": "minecraft:range_dispatch",
+                            "property": "minecraft:compass",
+                            "entries": [
+                                {"threshold": 0.0, "model": {"type": "minecraft:model", "model": "minecraft:item/compass_16"}}
+                            ]
+                        }
+                    }
+                }),
+            ),
+            (
+                "assets/minecraft/models/item/compass_16.json",
+                json!({"parent": "minecraft:item/generated", "textures": {"layer0": "minecraft:item/compass_16"}}),
+            ),
+            // Spyglass: select on display_context prefers the 2D gui case over in-hand fallback.
+            (
+                "assets/minecraft/items/spyglass.json",
+                json!({
+                    "model": {
+                        "type": "minecraft:select",
+                        "property": "minecraft:display_context",
+                        "cases": [
+                            {"when": ["gui", "ground", "fixed"], "model": {"type": "minecraft:model", "model": "minecraft:item/spyglass"}}
+                        ],
+                        "fallback": {"type": "minecraft:model", "model": "minecraft:item/spyglass_in_hand"}
+                    }
+                }),
+            ),
+            (
+                "assets/minecraft/models/item/spyglass.json",
+                json!({"parent": "minecraft:item/generated", "textures": {"layer0": "minecraft:item/spyglass"}}),
+            ),
+            // Elytra: condition prefers resting on_false model.
+            (
+                "assets/minecraft/items/elytra.json",
+                json!({
+                    "model": {
+                        "type": "minecraft:condition",
+                        "property": "minecraft:broken",
+                        "on_true": {"type": "minecraft:model", "model": "minecraft:item/broken_elytra"},
+                        "on_false": {"type": "minecraft:model", "model": "minecraft:item/elytra"}
+                    }
+                }),
+            ),
+            (
+                "assets/minecraft/models/item/elytra.json",
+                json!({"parent": "minecraft:item/generated", "textures": {"layer0": "minecraft:item/elytra"}}),
+            ),
+            // Composite: takes the first resolvable child model.
+            (
+                "assets/m/items/layered.json",
+                json!({
+                    "model": {
+                        "type": "minecraft:composite",
+                        "models": [
+                            {"type": "minecraft:model", "model": "m:item/layered_base"}
+                        ]
+                    }
+                }),
+            ),
+            (
+                "assets/m/models/item/layered_base.json",
+                json!({"parent": "minecraft:item/generated", "textures": {"layer0": "m:item/layered_base"}}),
+            ),
+        ]);
+        assert_eq!(
+            looks(&f, "minecraft:clock"),
+            Some(Look::Flat("minecraft:item/clock_00".into()))
+        );
+        assert_eq!(
+            looks(&f, "minecraft:compass"),
+            Some(Look::Flat("minecraft:item/compass_16".into()))
+        );
+        assert_eq!(
+            looks(&f, "minecraft:spyglass"),
+            Some(Look::Flat("minecraft:item/spyglass".into()))
+        );
+        assert_eq!(
+            looks(&f, "minecraft:elytra"),
+            Some(Look::Flat("minecraft:item/elytra".into()))
+        );
+        assert_eq!(
+            looks(&f, "m:layered"),
+            Some(Look::Flat("m:item/layered_base".into()))
+        );
+        assert!(
+            sources::texture_names("minecraft:clock")
+                .iter()
+                .any(|n| n == "assets/minecraft/textures/item/clock_00.png")
+        );
+        assert!(
+            sources::texture_names("minecraft:compass")
+                .iter()
+                .any(|n| n == "assets/minecraft/textures/item/compass_16.png")
+        );
     }
 }

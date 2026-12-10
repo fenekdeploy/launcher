@@ -169,6 +169,7 @@ impl Store {
             && self.events.len() <= MAX_ENTRIES
             && self.seen.len() <= MAX_ENTRIES
             && self.seen.values().all(|s| s.len() <= MAX_ENTRIES)
+            && self.tabs.len() <= MAX_ENTRIES
             && self.taken.len() <= MAX_TAKEN
             && self.sent.len() <= MAX_SENT
             && self.account.len() <= 64

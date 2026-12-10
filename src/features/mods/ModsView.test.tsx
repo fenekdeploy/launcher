@@ -451,10 +451,9 @@ describe('ModsView', () => {
       query: { game: '1.21.1', loader: null, channel: null, offset: 0, limit: 100 },
     });
     expect(
-      within(article).getByText('Latest for Minecraft \u20681.21.1\u2069 and Fabric. Updated', {
-        exact: false,
-      }),
+      within(article).getByText('Latest for Minecraft \u20681.21.1\u2069 · Fabric'),
     ).toBeVisible();
+    expect(within(article).getByText(/^Updated /)).toBeVisible();
 
     fireEvent.click(
       await within(article).findByRole('button', { name: 'Add \u20680.6.0\u2069 to installation' }),
@@ -3173,6 +3172,54 @@ describe('Project page', () => {
     expect(within(dialog).getByText('https://modrinth.com/mod/sodium')).toBeVisible();
   });
 
+  it('shows Fenek Studio as sole source and hides Modrinth/CurseForge mirrors on studio projects', async () => {
+    const baseHit = page.hits[0];
+    if (baseHit === undefined) throw new Error('missing base hit');
+    setup({
+      ...fresh,
+      mods_search: () => ({
+        total: 1,
+        hits: [
+          {
+            ...baseHit,
+            kind: 'resourcepack',
+            slug: 'fenek-crisp-32x',
+            title: 'Fenek Crisp 32x',
+            author: 'Fenek Studio',
+            sources: ['studio', 'modrinth', 'curseforge'],
+            loaders: [],
+          },
+        ],
+      }),
+      mods_project: () => ({
+        ...project,
+        kind: 'resourcepack',
+        slug: 'fenek-crisp-32x',
+        title: 'Fenek Crisp 32x',
+        authors: [{ name: 'Fenek Studio', role: 'owner' }],
+        sources: [
+          { source: 'studio', url: null },
+          { source: 'modrinth', url: 'https://modrinth.com/resourcepack/fenek-crisp-32x' },
+          {
+            source: 'curseforge',
+            url: 'https://www.curseforge.com/minecraft/texture-packs/fenek-crisp-32x',
+          },
+        ],
+      }),
+    });
+    const tile = await screen.findByRole('article', { name: 'Fenek Crisp 32x' });
+    expect(within(tile).getByText('Fenek Studio')).toBeVisible();
+
+    fireEvent.click(within(tile).getByRole('button', { name: 'Fenek Crisp 32x' }));
+    const article = await screen.findByRole('article', { name: 'Fenek Crisp 32x' });
+    const card = within(article).getByRole('region', { name: 'Fenek Crisp 32x' });
+    const fact = (name: string) => within(card).getByText(name).nextElementSibling;
+    expect(fact('Source')).toHaveTextContent(/^Fenek Studio$/);
+    expect(within(card).queryByRole('button', { name: 'Open on Modrinth' })).toBeNull();
+    expect(within(card).queryByRole('button', { name: 'Open on CurseForge' })).toBeNull();
+    expect(within(card).getByRole('button', { name: 'Share' })).toBeVisible();
+  });
+
   it('says the catalog checked the file Add takes', async () => {
     setup({
       ...fresh,
@@ -3182,10 +3229,17 @@ describe('Project page', () => {
     });
     const article = await openSodium();
     await waitFor(() => {
-      expect(within(article).getByText('Source').nextElementSibling).toHaveTextContent(
-        'Modrinth, checked by the catalog',
-      );
+      const source = within(article).getByText('Source').nextElementSibling as HTMLElement;
+      expect(source).toHaveTextContent('Modrinth');
+      expect(within(source).getByRole('button', { name: 'Checked by the catalog' })).toBeVisible();
     });
+    const badge = within(article).getByRole('button', { name: 'Checked by the catalog' });
+    fireEvent.click(badge);
+    expect(
+      await screen.findByRole('tooltip', {
+        name: 'Checked by the catalog: the file is stored on our servers and passed a safety check.',
+      }),
+    ).toBeVisible();
     // Kept: nothing to save.
     expect(within(article).queryByText(/Not in the catalog yet/)).toBeNull();
   });
@@ -4255,6 +4309,38 @@ describe('Favourites', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete code' }));
     expect(await within(dialog).findByText('Code deleted. It won’t work anymore.')).toBeVisible();
     expect(named('mods_fav_unshare', calls)[0]?.args).toEqual({ code: CODE });
+  });
+
+  it('does not recreate a share code after deleting an already-existing one', async () => {
+    const CODE = 'F4QK7MZR';
+    let current = favs([PROJECT], {
+      codes: [{ code: CODE, folder: FOLDER, notes: false }],
+    });
+    const calls = setup(
+      {
+        mods_favs: () => current,
+        mods_fav_cards: () => ({ cards: [card], gone: [] }),
+        mods_fav_share: () => {
+          current = favs([PROJECT], {
+            codes: [{ code: 'NEWC2345', folder: FOLDER, notes: false }],
+          });
+          return current;
+        },
+        mods_fav_unshare: () => {
+          current = favs([PROJECT]);
+          return current;
+        },
+      },
+      'favourites',
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /^Speed/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Share/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Share “Speed”' });
+    expect(await within(dialog).findByText('F4QK-7MZR')).toBeVisible();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete code' }));
+    expect(await within(dialog).findByText('Code deleted. It won’t work anymore.')).toBeVisible();
+    expect(named('mods_fav_unshare', calls)).toHaveLength(1);
+    expect(named('mods_fav_share', calls)).toHaveLength(0);
   });
 
   it('opens a friend’s folder by its code and follows it', async () => {

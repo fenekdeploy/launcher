@@ -252,10 +252,84 @@ pub fn note_call(in_call: bool) {
     let _ = in_call;
 }
 
+/// Wakes the phone's background service loop immediately so `StayService` can
+/// start before the launcher yields the foreground to an external browser for
+/// OAuth sign-in, and stop promptly once sign-in finishes.
+pub fn nudge_stay() {
+    #[cfg(target_os = "android")]
+    stay_nudge().notify_one();
+}
+
+/// Ensures Android's foreground service reflects the current keep state before
+/// returning, so yielding the foreground to an external browser for OAuth does
+/// not race ahead of `startForegroundService`.
+pub async fn ensure_stay_now<R: Runtime>(app: &AppHandle<R>) {
+    #[cfg(target_os = "android")]
+    {
+        let handle = app.clone();
+        let _ = tauri::async_runtime::spawn_blocking(move || {
+            sync_stay_blocking(&handle);
+        })
+        .await;
+    }
+    #[cfg(not(target_os = "android"))]
+    let _ = app;
+}
+
+/// Blocking counterpart of [`ensure_stay_now`] for synchronous browser-opener
+/// callbacks running off the UI thread.
+pub fn ensure_stay_now_blocking<R: Runtime>(app: &AppHandle<R>) {
+    #[cfg(target_os = "android")]
+    {
+        let handle = app.clone();
+        if let Ok(join) = std::thread::Builder::new()
+            .name("stay-sync".to_owned())
+            .spawn(move || {
+                sync_stay_blocking(&handle);
+            })
+        {
+            let _ = join.join();
+        }
+    }
+    #[cfg(not(target_os = "android"))]
+    let _ = app;
+}
+
 #[cfg(target_os = "android")]
 fn stay_nudge() -> &'static tokio::sync::Notify {
     static NUDGE: OnceLock<tokio::sync::Notify> = OnceLock::new();
     NUDGE.get_or_init(tokio::sync::Notify::new)
+}
+
+#[cfg(target_os = "android")]
+type StayShown = (Option<String>, bool);
+
+#[cfg(target_os = "android")]
+fn stay_shown() -> &'static std::sync::Mutex<Option<StayShown>> {
+    static SHOWN_STATE: OnceLock<std::sync::Mutex<Option<StayShown>>> = OnceLock::new();
+    SHOWN_STATE.get_or_init(|| std::sync::Mutex::new(None))
+}
+
+/// Synchronizes `StayService` with the current `keeping()` state; returns
+/// whether anything currently keeps the launcher alive.
+#[cfg(target_os = "android")]
+fn sync_stay_blocking<R: Runtime>(handle: &AppHandle<R>) -> bool {
+    let mut shown = stay_shown()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let language = handle.state::<AppState>().settings().language;
+    let in_call = voice_in_call(handle);
+    let line = keeping(handle, in_call).map(|keep| keep_line(language.as_str(), &keep));
+    let has_keep = line.is_some();
+    let next = (line.clone(), has_keep && in_call);
+    if shown.as_ref() != Some(&next) {
+        let ok = crate::stay::tell(line.as_deref(), channel_name(language.as_str()), next.1);
+        // Refused (nothing of the app's in front): asked again next time.
+        if ok {
+            *shown = Some(next);
+        }
+    }
+    has_keep
 }
 
 /// Phones have no tray: a phone keeps the launcher with the notification of a
@@ -267,22 +341,20 @@ pub fn start<R: Runtime>(app: &AppHandle<R>) {
     {
         let handle = app.clone();
         tauri::async_runtime::spawn(async move {
-            // What the phone shows now (notification line and microphone type); unknown
-            // until it first answers.
-            let mut shown: Option<(Option<String>, bool)> = None;
             // Since when the launcher has neither a screen nor anything that keeps it.
             let mut alone: Option<std::time::Instant> = None;
             let nudge = stay_nudge();
             loop {
-                let language = handle.state::<AppState>().settings().language;
-                let in_call = voice_in_call(&handle);
-                let line =
-                    keeping(&handle, in_call).map(|keep| keep_line(language.as_str(), &keep));
+                let tick_handle = handle.clone();
+                let has_keep =
+                    tauri::async_runtime::spawn_blocking(move || sync_stay_blocking(&tick_handle))
+                        .await
+                        .unwrap_or(true);
                 // The screen went while the game played and the game has ended: the
                 // service cannot be told to end without a screen, so the launcher ends
                 // as it does when its screen closes with nothing running, and the
                 // service's notification goes with its process.
-                if crate::stay::screen_here() || line.is_some() {
+                if crate::stay::screen_here() || has_keep {
                     alone = None;
                 } else if left_alone(alone.get_or_insert_with(std::time::Instant::now).elapsed()) {
                     handle
@@ -292,19 +364,6 @@ pub fn start<R: Runtime>(app: &AppHandle<R>) {
                     handle.state::<LifecycleController>().set_quit_intent();
                     handle.exit(0);
                     return;
-                }
-                let next = (line.clone(), line.is_some() && in_call);
-                if shown.as_ref() != Some(&next) {
-                    let (told, channel, mic) = (line, channel_name(language.as_str()), next.1);
-                    let ok = tauri::async_runtime::spawn_blocking(move || {
-                        crate::stay::tell(told.as_deref(), channel, mic)
-                    })
-                    .await
-                    .unwrap_or(false);
-                    // Refused (nothing of the app's in front): asked again next time.
-                    if ok {
-                        shown = Some(next);
-                    }
                 }
                 tokio::select! {
                     _ = tokio::time::sleep(Duration::from_secs(3)) => {}
@@ -338,6 +397,10 @@ enum Keep {
     Game,
     /// An installation, a repair, a backup or a move goes on.
     Work,
+    /// Waiting for an in-browser OAuth redirect on localhost: prevents Android's
+    /// cached app freezer from pausing the loopback listener while the player
+    /// completes Microsoft or cloud sign-in in the browser.
+    SignIn,
     /// The player stays with friends: signed in (and did not choose to leave when the
     /// launcher is out of sight), or currently sitting in a voice call.
     Friends,
@@ -349,6 +412,7 @@ fn keep_of(
     open: Option<Open>,
     current: Option<crate::storage::models::OperationKind>,
     hosting: bool,
+    signing_in: bool,
     in_call: bool,
     signed_in: bool,
     close: crate::storage::models::CloseWindow,
@@ -363,6 +427,9 @@ fn keep_of(
         None if hosting => return Some(Keep::Work),
         None => {}
     }
+    if signing_in {
+        return Some(Keep::SignIn);
+    }
     (in_call || (signed_in && close != CloseWindow::Quit)).then_some(Keep::Friends)
 }
 
@@ -376,10 +443,16 @@ fn voice_in_call<R: Runtime>(app: &AppHandle<R>) -> bool {
 fn keeping<R: Runtime>(app: &AppHandle<R>, in_call: bool) -> Option<Keep> {
     let state = app.state::<AppState>();
     let activity = state.activity();
+    let signing_in = state.auth_status().login_state == crate::state::dto::AccountState::SigningIn
+        || state.launcher_account_signing_in()
+        || app
+            .try_state::<std::sync::Arc<crate::account_sync::service::AccountSync>>()
+            .is_some_and(|sync| sync.is_connecting());
     keep_of(
         open_world(app),
         activity.current().map(|current| current.kind),
         activity.hosting().is_some(),
+        signing_in,
         in_call,
         state.accounts_file().launcher_account.is_some(),
         state.settings().close_window,
@@ -393,6 +466,7 @@ fn keep_line(language: &str, keep: &Keep) -> String {
         Keep::World(open) => world_line(language, open),
         Keep::Game => crate::i18n::t(language, "tray.keepGame").to_owned(),
         Keep::Work => crate::i18n::t(language, "tray.keepWork").to_owned(),
+        Keep::SignIn => crate::i18n::t(language, "tray.keepSignIn").to_owned(),
         Keep::Friends => crate::i18n::t(language, "tray.keepFriends").to_owned(),
     }
 }
@@ -864,13 +938,16 @@ mod tests {
             players: 2,
             sleeping: false,
         };
-        let keep = |open: Option<Open>, current, hosting, in_call, signed_in, close| {
-            keep_of(open, current, hosting, in_call, signed_in, close)
+        let keep = |open: Option<Open>, current, hosting, signing_in, in_call, signed_in, close| {
+            keep_of(
+                open, current, hosting, signing_in, in_call, signed_in, close,
+            )
         };
         assert_eq!(
             keep(
                 Some(open.clone()),
                 Some(OperationKind::Launch),
+                true,
                 true,
                 true,
                 true,
@@ -883,6 +960,7 @@ mod tests {
                 None,
                 Some(OperationKind::Launch),
                 false,
+                true,
                 false,
                 false,
                 CloseWindow::Quit
@@ -895,34 +973,48 @@ mod tests {
             OperationKind::Relocate,
         ] {
             assert_eq!(
-                keep(None, Some(work), false, false, true, CloseWindow::Tray),
+                keep(
+                    None,
+                    Some(work),
+                    false,
+                    true,
+                    false,
+                    true,
+                    CloseWindow::Tray
+                ),
                 Some(Keep::Work)
             );
         }
         assert_eq!(
-            keep(None, None, true, false, false, CloseWindow::Quit),
+            keep(None, None, true, true, false, false, CloseWindow::Quit),
             Some(Keep::Work)
+        );
+        // An in-browser OAuth sign-in keeps the launcher alive even without a
+        // launcher account or when the player chose to quit out of sight.
+        assert_eq!(
+            keep(None, None, false, true, false, false, CloseWindow::Quit),
+            Some(Keep::SignIn)
         );
         // An active voice call keeps the launcher even when the player chose to leave
         // friends out of sight.
         assert_eq!(
-            keep(None, None, false, true, true, CloseWindow::Quit),
+            keep(None, None, false, false, true, true, CloseWindow::Quit),
             Some(Keep::Friends)
         );
         // With friends unless the player chose to leave them out of sight; a phone
         // never asked counts as staying.
         for close in [CloseWindow::Ask, CloseWindow::Tray] {
             assert_eq!(
-                keep(None, None, false, false, true, close),
+                keep(None, None, false, false, false, true, close),
                 Some(Keep::Friends)
             );
         }
         assert_eq!(
-            keep(None, None, false, false, true, CloseWindow::Quit),
+            keep(None, None, false, false, false, true, CloseWindow::Quit),
             None
         );
         assert_eq!(
-            keep(None, None, false, false, false, CloseWindow::Tray),
+            keep(None, None, false, false, false, false, CloseWindow::Tray),
             None
         );
     }
@@ -931,6 +1023,7 @@ mod tests {
     fn the_phone_notification_speaks_the_launchers_language() {
         assert_eq!(keep_line("ru", &Keep::Game), "Игра запущена");
         assert_eq!(keep_line("en", &Keep::Friends), "Connected to friends");
+        assert_eq!(keep_line("en", &Keep::SignIn), "Signing in");
         assert_eq!(keep_line("ar", &Keep::Work), "المشغّل يجهّز الملفات");
         // An unknown or broken language falls back to the source language.
         assert_eq!(keep_line("", &Keep::Game), "The game is running");

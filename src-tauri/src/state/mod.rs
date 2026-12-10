@@ -859,19 +859,30 @@ impl AppState {
         );
     }
 
+    /// True while a launcher-account sign-in (including Discord/Google/Passkey
+    /// browser handoff) is waiting to finish.
+    pub fn launcher_account_signing_in(&self) -> bool {
+        self.lock().data.launcher_account.signing_in
+    }
+
     /// Changes what the launcher account shows and announces it.
     pub fn set_launcher_account_status(
         &self,
         edit: impl FnOnce(&mut crate::launcher_account::Status),
     ) {
+        let mut signing_changed = false;
         self.publish(
             |data| {
                 let before = data.launcher_account.clone();
                 edit(&mut data.launcher_account);
+                signing_changed = data.launcher_account.signing_in != before.signing_in;
                 data.launcher_account != before
             },
             Change::Account,
         );
+        if signing_changed {
+            crate::tray::nudge_stay();
+        }
     }
 
     /// Whether no-token launches may play offline in the full game now.

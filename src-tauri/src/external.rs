@@ -657,13 +657,19 @@ mod tests {
         }
     }
 
+    #[cfg(dev_tree)] // its shared/ file stays in the development repository
     #[test]
     fn every_crash_cause_with_a_help_page_opens_in_the_launchers_language() {
-        // The site's list of causes with a page (shared with site/src/help/crash.ts).
+        // The site's list of causes with a page (shared with site/src/help/crash.ts): one
+        // for every cause the analyzer knows, no more and no fewer.
         let shared: serde_json::Value =
             serde_json::from_str(include_str!("../../shared/help-crash.json")).expect("json");
         let kinds = shared["kinds"].as_array().expect("kinds");
-        assert!(kinds.len() >= 37);
+        let listed: std::collections::BTreeSet<&str> =
+            kinds.iter().map(|k| k.as_str().expect("name")).collect();
+        let known: std::collections::BTreeSet<&str> =
+            CrashKind::ALL.iter().map(|k| k.as_str()).collect();
+        assert_eq!(listed, known);
         for kind in kinds {
             let name = kind.as_str().expect("name");
             let kind: CrashKind = serde_json::from_value(kind.clone()).expect("a known cause");

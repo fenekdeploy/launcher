@@ -244,8 +244,19 @@ impl CloudSignIn {
         open: &(dyn Fn(&str) -> LauncherResult<()> + Send + Sync),
         cancel: watch::Receiver<bool>,
     ) -> LauncherResult<()> {
+        self.connect_with_language(open, cancel, "").await
+    }
+
+    /// Signs in to the cloud in the browser `open` shows, rendering the
+    /// localhost completion page in `language` when provided.
+    pub async fn connect_with_language(
+        &self,
+        open: &(dyn Fn(&str) -> LauncherResult<()> + Send + Sync),
+        cancel: watch::Receiver<bool>,
+        language: &str,
+    ) -> LauncherResult<()> {
         let app = self.app()?;
-        let server = LoopbackServer::bind().await?;
+        let server = LoopbackServer::bind().await?.with_language(language);
         let pkce = Pkce::generate()?;
         let state = pkce::new_state()?;
         let redirect_uri = server.redirect_uri();

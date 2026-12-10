@@ -258,15 +258,17 @@ describe('the wardrobe', () => {
     });
     const tabs = screen.getAllByRole('tab');
     expect(tabs.map((t) => t.textContent)).toEqual([
-      'Skins 2',
-      'Capes 1',
-      'Sets 1',
+      'Wardrobe 4',
       'Cosmetics',
       'Catalog',
       'Create',
       'Minecraft',
     ]);
-    expect(screen.getByRole('tab', { name: 'Skins 2' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Wardrobe 4' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Skins 2' })).toHaveAttribute('aria-pressed', 'true');
     expect(within(card('Skin 1')).getByText('Worn')).toBeVisible();
     expect(within(card('Skin 2')).getByText('HD ×2')).toBeVisible();
     expect(within(card('Skin 2')).getByText('4 frames')).toBeVisible();
@@ -301,9 +303,9 @@ describe('the wardrobe', () => {
       skins_wardrobe: closet({ items: [cape(1)], limits: { skins: 30, capes: 1, sets: 20 } }),
     });
     expect(screen.getByText('No skins in the wardrobe yet.')).toBeVisible();
-    fireEvent.click(screen.getByRole('tab', { name: 'Capes 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Capes 1' }));
     expect(screen.getByText(/There’s no more room for capes/)).toBeVisible();
-    fireEvent.click(screen.getByRole('tab', { name: 'Sets 0' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sets 0' }));
     expect(screen.getByText(/No sets yet/)).toBeVisible();
     // Nothing is worn: there is nothing to save as a set.
     expect(screen.getByRole('button', { name: 'Save outfit as a set' })).toBeDisabled();
@@ -311,16 +313,16 @@ describe('the wardrobe', () => {
 
   it('moves between tabs with the arrow keys, Home and End', async () => {
     await setup();
-    const skins = screen.getByRole('tab', { name: 'Skins 0' });
-    skins.focus();
-    fireEvent.keyDown(skins, { key: 'ArrowRight' });
-    expect(screen.getByRole('tab', { name: 'Capes 0' })).toHaveFocus();
-    expect(screen.getByRole('tab', { name: 'Capes 0' })).toHaveAttribute('aria-selected', 'true');
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'Capes 0' }), { key: 'End' });
+    const wardrobeTab = screen.getByRole('tab', { name: 'Wardrobe 0' });
+    wardrobeTab.focus();
+    fireEvent.keyDown(wardrobeTab, { key: 'ArrowRight' });
+    expect(screen.getByRole('tab', { name: 'Cosmetics' })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: 'Cosmetics' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Cosmetics' }), { key: 'End' });
     expect(screen.getByRole('tab', { name: 'Minecraft' })).toHaveFocus();
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Minecraft' }), { key: 'ArrowRight' });
-    expect(screen.getByRole('tab', { name: 'Skins 0' })).toHaveFocus();
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'Skins 0' }), { key: 'ArrowLeft' });
+    expect(screen.getByRole('tab', { name: 'Wardrobe 0' })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Wardrobe 0' }), { key: 'ArrowLeft' });
     expect(screen.getByRole('tab', { name: 'Minecraft' })).toHaveFocus();
     expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Minecraft');
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Minecraft' }), { key: 'ArrowLeft' });
@@ -332,8 +334,8 @@ describe('the wardrobe', () => {
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Catalog' }), { key: 'ArrowLeft' });
     expect(screen.getByRole('tab', { name: 'Cosmetics' })).toHaveFocus();
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Cosmetics' }), { key: 'Home' });
-    expect(screen.getByRole('tab', { name: 'Skins 0' })).toHaveFocus();
-    expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Skins 0');
+    expect(screen.getByRole('tab', { name: 'Wardrobe 0' })).toHaveFocus();
+    expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Wardrobe 0');
   });
 
   it('sorts by the order chosen, from a row of pills', async () => {
@@ -471,20 +473,108 @@ describe('cosmetics', () => {
     expect(screen.queryByRole('region', { name: 'Trying on' })).not.toBeInTheDocument();
   });
 
-  it('says when a cosmetic is not open for the account', async () => {
-    await setup({
+  it('disables Wear when only locked cosmetics are tried, and lets locked chips be removed', async () => {
+    const calls = await setup({
       skins_decor_catalog: catalog,
       skins_decor_mine: { worn: [], open: [], trophies: [] },
-      skins_decor_wear: 'locked',
     });
     fireEvent.click(screen.getByRole('tab', { name: 'Cosmetics' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Try on Dragon wings' }));
+    const bar = screen.getByRole('region', { name: 'Trying on' });
+    expect(within(bar).getByText(/Dragon wings isn't unlocked yet/)).toBeVisible();
+    expect(within(bar).getByRole('button', { name: 'Wear' })).toBeDisabled();
+    fireEvent.click(within(bar).getByRole('button', { name: 'Cancel: Dragon wings' }));
+    expect(screen.queryByRole('region', { name: 'Trying on' })).not.toBeInTheDocument();
+    expect(named(calls, 'skins_decor_wear')).toHaveLength(0);
+  });
+
+  it('wears unlocked cosmetics while skipping locked ones and preserving worn slots', async () => {
+    const calls = await setup({
+      skins_decor_catalog: catalog,
+      skins_decor_mine: { worn: ['angel_wings'], open: ['fox_ears', 'angel_wings'], trophies: [] },
+      skins_decor_wear: (args: Record<string, unknown>) => ({
+        worn: args.ids as string[],
+        open: ['fox_ears', 'angel_wings'],
+        trophies: [],
+      }),
+    });
+    fireEvent.click(screen.getByRole('tab', { name: 'Cosmetics' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Try on Dragon wings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try on Fox ears' }));
+    const bar = screen.getByRole('region', { name: 'Trying on' });
+    expect(within(bar).getByRole('button', { name: 'Wear' })).toBeEnabled();
+    expect(within(bar).getByRole('button', { name: 'Cancel: Dragon wings' })).toBeVisible();
+    fireEvent.click(within(bar).getByRole('button', { name: 'Wear' }));
+    await waitFor(() => {
+      expect(status()).toHaveTextContent(/Cosmetics are on/);
+    });
+    // Angel wings stayed on because its slot was only displaced by a locked trial item.
+    expect(named(calls, 'skins_decor_wear').map((c) => c.args.ids)).toEqual([
+      ['fox_ears', 'angel_wings'],
+    ]);
+    expect(screen.queryByRole('region', { name: 'Trying on' })).not.toBeInTheDocument();
+  });
+
+  it('combines a catalog skin trial and a cosmetics trial into one bar and wears both', async () => {
+    const calls = await setup({
+      skins_decor_catalog: catalog,
+      skins_decor_mine: { worn: [], open: ['fox_ears'], trophies: [] },
+      skins_decor_wear: { worn: ['fox_ears'], open: ['fox_ears'], trophies: [] },
+      skins_catalog: catalogPage([entry(1)]),
+      skins_wardrobe_change: closet({
+        worn: { skin: texture(201), cape: null, uploads: null },
+      }),
+    });
+    fireEvent.click(screen.getByRole('tab', { name: 'Catalog' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Try on “Knight 1”' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Cosmetics' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Try on Fox ears' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try on Dragon wings' }));
+    // Only one unified TryBar is shown even with both skin and cosmetics trials active.
+    const [bar] = screen.getAllByRole('region', { name: 'Trying on' });
+    expect(screen.getAllByRole('region', { name: 'Trying on' })).toHaveLength(1);
+    if (bar === undefined) throw new Error('expected unified TryBar');
+    expect(within(bar).getByText(/Knight 1/)).toBeVisible();
+    expect(within(bar).getByRole('button', { name: 'Cancel: Dragon wings' })).toBeVisible();
+    fireEvent.click(within(bar).getByRole('button', { name: 'Wear' }));
+    await waitFor(() => {
+      expect(changes(calls)).toEqual([{ action: 'catalogWear', id: entry(1).id }]);
+      expect(named(calls, 'skins_decor_wear').map((c) => c.args.ids)).toEqual([['fox_ears']]);
+    });
+    expect(screen.queryByRole('region', { name: 'Trying on' })).not.toBeInTheDocument();
+  });
+
+  it('shows a dismissible network error notice when wearing cosmetics fails', async () => {
+    await setup({
+      skins_decor_catalog: catalog,
+      skins_decor_mine: { worn: [], open: ['fox_ears'], trophies: [] },
+      skins_decor_wear: 'network',
+    });
+    fireEvent.click(screen.getByRole('tab', { name: 'Cosmetics' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Try on Fox ears' }));
     fireEvent.click(
       within(screen.getByRole('region', { name: 'Trying on' })).getByRole('button', {
         name: 'Wear',
       }),
     );
-    expect(await screen.findByText(/This one isn't unlocked yet/)).toBeVisible();
+    const notice = await screen.findByText(/Can't reach our skins server/);
+    expect(notice).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByText(/Can't reach our skins server/)).not.toBeInTheDocument();
+  });
+
+  it('explains the cosmetic card icons inside the Cosmetics help tip', async () => {
+    await setup({
+      skins_decor_catalog: catalog,
+      skins_decor_mine: { worn: [], open: ['fox_ears'], trophies: [] },
+    });
+    fireEvent.click(screen.getByRole('tab', { name: 'Cosmetics' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Help: Cosmetics' }));
+    const tip = screen.getByRole('tooltip');
+    expect(within(tip).getByText(/Most cosmetics are free/)).toBeVisible();
+    expect(within(tip).getByText('Animation')).toBeVisible();
+    expect(within(tip).getByText('Reward')).toBeVisible();
+    expect(within(tip).getByText('Special')).toBeVisible();
   });
 });
 
@@ -510,7 +600,7 @@ describe('trying on', () => {
       'aria-pressed',
       'true',
     );
-    fireEvent.click(screen.getByRole('tab', { name: 'Capes 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Capes 2' }));
     fireEvent.click(screen.getByRole('button', { name: 'Try on “Cape 3”' }));
     const bar = screen.getByRole('region', { name: 'Trying on' });
     expect(within(bar).getByText('Trying on “Skin 1” and the cape “Cape 3”')).toBeVisible();
@@ -543,13 +633,13 @@ describe('trying on', () => {
     fireEvent.click(cancel);
     expect(screen.queryByRole('region', { name: 'Trying on' })).not.toBeInTheDocument();
     // Its button is gone with it: the focus goes to the tab shown, not to the page.
-    expect(screen.getByRole('tab', { name: 'Skins 2' })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: 'Wardrobe 6' })).toHaveFocus();
     expect(changes(calls)).toEqual([]);
   });
 
   it('tries a set, and says what comes off', async () => {
     const calls = await setup({ skins_wardrobe: wardrobe, skins_wardrobe_change: wardrobe });
-    fireEvent.click(screen.getByRole('tab', { name: 'Sets 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sets 2' }));
     expect(within(card('Set 1')).getByText('Skin and cape')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Try on “Skin only”' }));
     const bar = screen.getByRole('region', { name: 'Trying on' });
@@ -649,7 +739,15 @@ describe('a card', () => {
       name: /Remove “Skin 1” from the wardrobe\?/,
     });
     expect(within(question).getByRole('button', { name: 'Cancel' })).toHaveFocus();
-    fireEvent.click(within(question).getByRole('button', { name: 'Cancel' }));
+    fireEvent.keyDown(question, { key: 'Escape' });
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try on “Skin 1”' })).toHaveFocus();
+    menu('Skin 1', 'Remove from the wardrobe…');
+    fireEvent.click(
+      within(
+        screen.getByRole('alertdialog', { name: /Remove “Skin 1” from the wardrobe\?/ }),
+      ).getByRole('button', { name: 'Cancel' }),
+    );
     expect(screen.getByRole('button', { name: 'Try on “Skin 1”' })).toHaveFocus();
     expect(changes(calls)).toEqual([]);
     menu('Skin 1', 'Remove from the wardrobe…');
@@ -662,7 +760,7 @@ describe('a card', () => {
     expect(changes(calls)).toEqual([{ action: 'delete', of: 'item', id: id(1) }]);
     expect(status()).toHaveTextContent('Removed from the wardrobe.');
     // The card is gone: the focus goes to the tab shown, not to the page.
-    expect(screen.getByRole('tab', { name: 'Skins 1' })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: 'Wardrobe 1' })).toHaveFocus();
   });
 
   it('wears from its menu, and takes off what is worn', async () => {
@@ -718,17 +816,20 @@ describe('outfit', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save outfit as a set' }));
     await waitFor(() => {
-      expect(screen.getByRole('tab', { name: 'Sets 1' })).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByRole('button', { name: 'Sets 1' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
     });
     expect(changes(calls)).toEqual([{ action: 'keepSet', name: '' }]);
     expect(status()).toHaveTextContent('Saved as a set.');
-    // The button may close once the sets are full: the focus is on the sets shown.
-    expect(screen.getByRole('tab', { name: 'Sets 1' })).toHaveFocus();
+    // The button may close once the sets are full: the focus is on the wardrobe tab.
+    expect(screen.getByRole('tab', { name: 'Wardrobe 1' })).toHaveFocus();
   });
 
   it('leaves cape or elytra to the 3D view, not the wardrobe', async () => {
     await setup({ skins_wardrobe: closet({ items: [cape(6)] }) });
-    fireEvent.click(screen.getByRole('tab', { name: 'Capes 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Capes 1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Try on “Cape 6”' }));
     // The choice sits in the 3D picture's corner; the flat pictures
     // here show the cape itself, and the wardrobe has no row of its own for it.
@@ -1053,7 +1154,7 @@ describe('a new skin', () => {
     const calls = await setup({
       skins_take: picked({ kind: 'cape', name: 'drop.gif', height: 64, frames: 2, source: 'gif' }),
     });
-    fireEvent.click(screen.getByRole('tab', { name: 'Capes 0' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Capes 0' }));
     await drop([dropped('drop.gif', 'GIF89a\x40\0\x40\0')]);
     expect(await screen.findByRole('form', { name: 'New cape' })).toBeVisible();
     expect(named(calls, 'skins_take')[0]?.args).toEqual({
@@ -1140,7 +1241,7 @@ describe('by nick', () => {
 
   it('opens from the upload card for the tab shown', async () => {
     await setup();
-    fireEvent.click(screen.getByRole('tab', { name: 'Capes 0' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Capes 0' }));
     fireEvent.click(screen.getByRole('button', { name: 'Or get one by a friend’s nick' }));
     const form = screen.getByRole('form', { name: 'Get a skin by nick' });
     expect(within(form).getByRole('radio', { name: 'Cape' })).toHaveAttribute(
@@ -1408,7 +1509,7 @@ describe('wearing what is tried on', () => {
       },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Try on “Skin 1”' }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Capes 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Capes 2' }));
     fireEvent.click(screen.getByRole('button', { name: 'Try on “Cape 3”' }));
     fireEvent.click(
       within(screen.getByRole('region', { name: 'Trying on' })).getByRole('button', {
@@ -1425,7 +1526,7 @@ describe('wearing what is tried on', () => {
     // The skin is on; the cape is still tried on, to wear again.
     const bar = screen.getByRole('region', { name: 'Trying on' });
     expect(within(bar).getByText('Trying on the cape “Cape 3”')).toBeVisible();
-    fireEvent.click(screen.getByRole('tab', { name: 'Skins 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Skins 2' }));
     expect(within(card('Skin 1')).getByText('Worn')).toBeVisible();
     expect(changed).toHaveBeenCalledTimes(1);
     off();
@@ -1437,7 +1538,7 @@ describe('wearing what is tried on', () => {
       await screen.findByText('Something went wrong on the skins server. Try again later.'),
     ).toBeVisible();
     expect(screen.getByRole('region', { name: 'Trying on' })).toBeVisible();
-    fireEvent.click(screen.getByRole('tab', { name: 'Skins 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Skins 2' }));
     expect(within(card('Skin 1')).getByText('Worn')).toBeVisible();
     off();
   });
@@ -2294,12 +2395,12 @@ describe('more of a card', () => {
     await setup();
     const tablist = screen.getByRole('tablist', { name: 'Wardrobe' });
     tablist.style.direction = 'rtl';
-    const skins = screen.getByRole('tab', { name: 'Skins 0' });
-    skins.focus();
-    fireEvent.keyDown(skins, { key: 'ArrowLeft' });
-    expect(screen.getByRole('tab', { name: 'Capes 0' })).toHaveFocus();
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'Capes 0' }), { key: 'ArrowRight' });
-    expect(screen.getByRole('tab', { name: 'Skins 0' })).toHaveFocus();
+    const wardrobeTab = screen.getByRole('tab', { name: 'Wardrobe 0' });
+    wardrobeTab.focus();
+    fireEvent.keyDown(wardrobeTab, { key: 'ArrowLeft' });
+    expect(screen.getByRole('tab', { name: 'Cosmetics' })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Cosmetics' }), { key: 'ArrowRight' });
+    expect(screen.getByRole('tab', { name: 'Wardrobe 0' })).toHaveFocus();
   });
 });
 
@@ -2336,7 +2437,7 @@ describe('by nick, more', () => {
     fireEvent.change(screen.getByRole('textbox', { name: /Player's nick/ }), {
       target: { value: 'Alex_99' },
     });
-    fireEvent.click(screen.getByRole('tab', { name: 'Capes 0' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Capes 0' }));
     fireEvent.click(screen.getByRole('button', { name: 'Or get one by a friend’s nick' }));
     const form = screen.getByRole('form', { name: 'Get a skin by nick' });
     expect(within(form).getByRole('radio', { name: 'Cape' })).toHaveAttribute(
@@ -2651,7 +2752,7 @@ describe('sending to the catalog', () => {
 
   it('sends a set of a skin and a cape, and not one of a skin alone', async () => {
     await setup({ skins_wardrobe: closet({ sets: [set(1), set(2, { cape: null })] }) });
-    fireEvent.click(screen.getByRole('tab', { name: /^Sets/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sets/ }));
     fireEvent.click(within(card('Set 2')).getByRole('button', { name: 'Actions: Set 2' }));
     expect(screen.queryByRole('menuitem', { name: 'Send to the catalog' })).toBeNull();
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });

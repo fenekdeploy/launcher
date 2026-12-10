@@ -291,7 +291,7 @@ import {
   type LabelDraft,
   type InstanceIconExtras,
   type SettingsView,
-  type SiteLink,
+  type CoreSiteLink,
   type GameShot,
   type UpdateInstanceSettingsPayload,
   type ContentIdentified,
@@ -697,6 +697,7 @@ export const ipc = {
     }),
   setAppSettings: (patch: SettingsPatch, requestId?: string): Promise<SettingsView> =>
     invoke<SettingsView>('set_app_settings', { request: mutation(patch, requestId) }),
+  /** Brings the main launcher window forward (reserved core IPC endpoint). */
   showMainWindow: (): Promise<void> => invoke('show_main_window'),
   /** The close dialog's «Keep»: the window closes, the launcher stays in the tray. */
   windowToBackground: (): Promise<void> => invoke('window_to_background'),
@@ -1069,6 +1070,22 @@ export const ipc = {
     invoke('stats_crash_changes', { step }),
   /** A step of the "Links" dialog, as a word the core knows. */
   statsLinks: (step: LinksStep): Promise<void> => invoke('stats_links', { step }),
+  /** An anonymous Fenek AI assistant interaction in the launcher. */
+  statsFenek: (
+    step:
+      | 'opened'
+      | 'from_crash'
+      | 'asked'
+      | 'show'
+      | 'project'
+      | 'help'
+      | 'action'
+      | 'act_done'
+      | 'act_undo'
+      | 'suggest'
+      | 'report',
+    act?: string,
+  ): Promise<void> => invoke('stats_fenek', { step, act: act ?? null }),
   /** The gamepad mode turned on. */
   statsPadMode: (): Promise<void> => invoke('stats_pad_mode'),
   /** The big screen or the launcher's own keyboard opened. */
@@ -1154,6 +1171,7 @@ export const ipc = {
   syncState: (): Promise<SyncView> => invoke<SyncView>('sync_state'),
   syncTurnOn: (): Promise<SyncView> => invoke<SyncView>('sync_turn_on'),
   syncTurnOff: (): Promise<SyncView> => invoke<SyncView>('sync_turn_off'),
+  /** Triggers an immediate sync round (reserved core IPC endpoint). */
   syncNow: (): Promise<void> => invoke('sync_now'),
   syncSetParts: (parts: SyncParts): Promise<SyncView> =>
     invoke<SyncView>('sync_set_parts', { parts }),
@@ -2276,7 +2294,7 @@ export const ipc = {
   /** Linux AppImage: 'ask' when the application menu entry should be offered. */
   appMenu: (): Promise<AppMenuOffer | null> => invoke<AppMenuOffer | null>('app_menu'),
   /** The website link the launcher was opened with, once; null when none waits. */
-  siteLinkTake: (): Promise<SiteLink | null> => invoke<SiteLink | null>('site_link_take'),
+  siteLinkTake: (): Promise<CoreSiteLink | null> => invoke<CoreSiteLink | null>('site_link_take'),
   /** The screenshot the game's [To a friend] asked the friends window for, once. */
   gameShotTake: (): Promise<GameShot | null> => invoke<GameShot | null>('game_shot_take'),
   /** Linux AppImage: puts the launcher into the application menu. */

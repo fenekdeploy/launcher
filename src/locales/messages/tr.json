@@ -322,7 +322,8 @@
         "versions": "Sürümünüz: {mine}. Kazan için {needed} veya daha yenisi gerekiyor.",
         "update": "Güncelle",
         "later": "Daha sonra"
-      }
+      },
+      "helpTip": "İzlenmeler, izlenme başına kazancınızla çarpılır ve ödemeden önce kısa bir süre bekletilir. Günde en fazla 10 video gönderebilir, aynı anda en fazla 50 aktif video tutabilirsiniz."
     },
     "palette": {
       "find": "Bul",
@@ -808,7 +809,7 @@
       "addLauncher": "Başlatıcı hesabı",
       "addLauncherHint": "Arkadaşlar, sohbetler, dünyalar ve görünümler. Ücretsiz, sadece e-posta gerekiyor.",
       "addName": "Hesapsız ad",
-      "addNameHint": "Demo veya çevrimdışı mod için istediğin kullanıcı adı, giriş gerekmez.",
+      "addNameHint": "Demo modu için istediğin kullanıcı adını seç; Minecraft'ın satın alındığı bir Microsoft hesabıyla giriş yaptığında çevrimdışı mod açılır.",
       "whoPlays": "Kim oynayacak",
       "colPlayer": "Oyuncu",
       "colGame": "Oyun",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "Bir karenin süresi 50 ile 10000 milisaniye arasında olmalı.",
           "bad_model": "Klasik veya ince kolları seçin.",
           "too_large": "Dosya çok büyük: görünümler en fazla 2 MB, pelerinler 1 MB, GIF veya APNG dosyaları 8 MB olabilir.",
-          "too_many_frames": "Animasyon çok uzun: en fazla 256 kare olabilir. Büyük karelerde sınır daha düşüktür (512×512 için 64 kare).",
+          "too_many_frames": "Animasyon çok uzun: en fazla 32 kare olabilir.",
           "rate_limited": "Çok fazla yükleme yaptınız. Saatte en fazla 10 dosya yükleyebilirsiniz. Daha sonra yeniden deneyin.",
           "uploads_blocked": "Bu hesaptaki bir resim kuralları ihlal ettiği için yükleme engellendi. Gardırobunuzdakileri kullanmaya devam edebilirsiniz.",
           "invalid": "Dosyayı yeniden seçin.",
@@ -1624,7 +1625,8 @@
             "3": "Derin"
           },
           "capeOutlineOn": "Açık",
-          "capeOutlineOff": "Kapalı"
+          "capeOutlineOff": "Kapalı",
+          "sizeTip": "64 × 64, klasik Minecraft görünüm biçimidir. HD 128 ve 256 piksel görünümleri ve animasyonları, oyunda Fenek görünüm modunu kullanan herkes görebilir."
         },
         "editor": {
           "title": "Görünüm düzenleyici",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Oyuncu mod paketleri",
-        "external": "Başka site"
+        "external": "Başka site",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Bağlantı açılsın mı?",
@@ -4739,7 +4742,7 @@
           "title": "Bağımlılıklar",
           "forVersion": "{number} sürümü için",
           "required": "Gerekli",
-          "requiredComes": "Gerekli, birlikte eklenir",
+          "requiredComes": "Gerekli · otomatik yüklenir",
           "optional": "İsteğe bağlı",
           "incompatible": "Birlikte çalışmaz",
           "inInstallation": "Kurulumda mevcut",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Bu sisteme uygun değil",
         "osIncompatibleFact": "İşletim sisteminizle uyumsuz olarak işaretlenmiş.",
         "osIncompatibleHere": "Bu mod, işletim sisteminizle uyumsuz olarak işaretlenmiş ve bu sistemde çalışmayabilir.",
-        "madeByPlayer": "Bir oyuncu yaptı"
+        "madeByPlayer": "Bir oyuncu yaptı",
+        "latestFor": "Minecraft {game} · {loader} için en yeni",
+        "latestGameFor": "Minecraft {game} için en yeni",
+        "latestPackTitle": "En yeni sürüm",
+        "updatedOn": "Güncellendi: {date}",
+        "sourceCheckedLabel": "Katalog tarafından kontrol edildi",
+        "sourceCheckedTip": "Katalog tarafından kontrol edildi: Dosya sunucularımızda saklanıyor ve güvenlik kontrolünden geçti."
       },
       "add": {
         "title": "{title} öğesini {name} kurulumuna ekle",
@@ -5784,7 +5793,8 @@
         "moveUp": "Yukarı taşı",
         "moveDown": "Aşağı taşı",
         "dragHint": "Sıralamayı değiştirmek için sürükle",
-        "copyLink": "Bağlantıyı kopyala"
+        "copyLink": "Bağlantıyı kopyala",
+        "helpTip": "Modları klasörlere ayırın, uyumlu olanların hepsini tek tıkla yükleyin, 8 karakterli kodla klasörleri paylaşın veya herkese açık bir Modrinth koleksiyonunu içe aktarın."
       },
       "ownShare": {
         "button": "Paylaş",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "Microsoft ile giriş yap",
       "launcherText": "HD görünüm, arkadaşlar, sohbet ve port açmadan arkadaşlarla oyun",
       "msWaitShort": "Tarayıcında giriş işlemini tamamla.",
-      "nickNote": "Hesap olmadan, yalnızca kullanıcı adıyla oyun demo veya çevrimdışı modda çalışır. İstediğin zaman hesap ekleyebilirsin.",
+      "nickNote": "Microsoft hesabı olmadan, yalnızca kullanıcı adıyla oyun demo modunda çalışır. Çevrimdışı mod, Minecraft'ı satın aldığın Microsoft hesabını eklediğinde açılır.",
       "perkServers": "Tüm sunucular",
       "doneTitle": "Giriş yaptın, {name}",
-      "msDoneLead": "Kullanıcı adın ve görünümün Minecraft profilinden alınır. Bunları minecraft.net üzerinden değiştirebilirsin. Başlatıcı değişiklikleri otomatik olarak alır.",
+      "msDoneLead": "Kullanıcı adın ve görünümün Minecraft profilinden alınır. İkisini de doğrudan Başlatıcı içinde değiştirebilirsin: görünümünü Görünümler, kullanıcı adını Hesaplar bölümünden.",
       "msKind": "Microsoft hesabı",
       "owned": "Java Edition satın alındı",
       "fullGame": "Tam oyun",
@@ -9210,7 +9220,9 @@
       "playersAll": "İzin ver",
       "playersFriends": "Arkadaşlardan",
       "playersPin": "PIN ile",
-      "playersHelp": "Oyuncular, çoğu zaman yapay zekâ yardımıyla kendi yaptıkları modları ve kaynak paketlerini paylaşabilir. “Arkadaşlardan” seçeneği bunları katalogda gizler, ancak arkadaşlar yine de kendi yaptıklarını gönderebilir. “PIN ile” seçeneği de bunları gizler; ayrıca bir arkadaşın gönderdiği dosya yalnızca PIN girildikten sonra yüklenir."
+      "playersHelp": "Oyuncular, çoğu zaman yapay zekâ yardımıyla kendi yaptıkları modları ve kaynak paketlerini paylaşabilir. “Arkadaşlardan” seçeneği bunları katalogda gizler, ancak arkadaşlar yine de kendi yaptıklarını gönderebilir. “PIN ile” seçeneği de bunları gizler; ayrıca bir arkadaşın gönderdiği dosya yalnızca PIN girildikten sonra yüklenir.",
+      "helpTip": "Günlük oyun süresi sınırlarını, uyku saatlerini ve oyuncuların mod kurallarını PIN ile koruyun. PIN belirlerken gösterilen kurtarma kodunu not edin.",
+      "limitTip": "Hafta içi ve hafta sonu sınırları, eşitlenen tüm cihazlardaki toplam oyun süresini kapsar. Bugün için ek süre vermek isterseniz «Ek süre ver» seçeneğini kullanın."
     },
     "fromComputer": {
       "waitLine": "“{world}” dünyası evde Wi-Fi'ye bağlandığında indirilecek ({size})",
@@ -9280,7 +9292,7 @@
       "cloudChange": "Değiştir",
       "cloudUsed": "Kullanılan",
       "cloudWorlds": "Dünyalar",
-      "cloudFolder": "Dünyalar OneDrive'ındaki “Uygulamalar/{app}” klasöründe saklanır. Başlatıcı diğer dosyalarını göremez.",
+      "cloudFolder": "Dünyalar OneDrive'ındaki “Apps/{app}” klasöründe saklanır. Başlatıcı diğer dosyalarını göremez.",
       "pickTitle": "Dünyalar nerede saklansın?",
       "pickGoogle": "Google Drive",
       "pickNone": "Bulut yok",
@@ -9333,7 +9345,9 @@
         "up": "Dünyalar {cloud} bulutuna gönderiliyor",
         "down": "Dünyalar {cloud} bulutundan indiriliyor",
         "move": "Dünyalar {cloud} bulutuna taşınıyor"
-      }
+      },
+      "worldsTip": "Tek oyunculu dünyalar, Google Drive veya OneDrive hesabınızdaki ayrı bir uygulama klasörü üzerinden eşitlenir. Bunun için kurulum eşitlemesinin açık olması gerekir.",
+      "devicesTip": "Bir Fenek hesabıyla en fazla 20 cihazı eşitleyebilirsin. Eski bir cihazın bağlantısını istediğin zaman “Unut” düğmesiyle kesebilirsin."
     },
     "helpTip": "Açıklama",
     "helpTipFor": "Açıklama: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "«{name}» dünyası 30 dakika boyunca kimse olmadığı için kapatıldı. Dünya kaydedildi.",
         "whyAwake": "Arkadaşların bu bilgisayarda açılan bir dünyada oynuyor",
         "updateReady": "{version} sürümüne güncellemek için yeniden başlat",
-        "updateAvailable": "{version} güncellemesi hazır"
+        "updateAvailable": "{version} güncellemesi hazır",
+        "keepSignIn": "Giriş yapılıyor"
       },
       "friends": {
         "calling": "sizi arıyor",
@@ -9617,6 +9632,21 @@
         "settings": "Ayarlarda aç",
         "close": "Kapat",
         "tip": "Güncelleme ücretsiz. Android 7–9'da bu işi Chrome yapıyor, bu yüzden Chrome'u güncelle. Google Play yoksa telefonunun sistemini güncelle veya telefon üreticinin uygulama mağazasından WebView yükle."
+      },
+      "authCallback": {
+        "subtitle": "Başlatıcıya giriş",
+        "okTitle": "Giriş yapıldı",
+        "okBodyDesktop": "Başlatıcı otomatik olarak öne gelecek. Bu sekmeyi kapatabilirsiniz.",
+        "okBodyAndroid": "Başlatıcıya dönebilirsiniz. Otomatik açılmadıysa aşağıdaki düğmeye dokunun.",
+        "cancelTitle": "Giriş tamamlanmadı",
+        "cancelBodyDesktop": "Giriş iptal edildi veya reddedildi. Başlatıcıya dönün. Bu sekmeyi kapatabilirsiniz.",
+        "cancelBodyAndroid": "Giriş iptal edildi veya reddedildi. Tekrar denemek için başlatıcıya dönün.",
+        "invalidTitle": "Bağlantı artık geçersiz",
+        "invalidBodyDesktop": "Bu isteğin süresi dolmuş veya istek zaten kullanılmış. Sekmeyi kapatıp başlatıcıdan tekrar giriş yapın.",
+        "invalidBodyAndroid": "Bu isteğin süresi dolmuş veya istek zaten kullanılmış. Başlatıcıdan tekrar giriş yapın.",
+        "returnButton": "Fenek'e dön",
+        "openButton": "Fenek'i aç",
+        "closeTab": "Bu sekmeyi kapatabilirsiniz."
       }
     },
     "accountSafety": {
@@ -9845,7 +9875,7 @@
         "wear": "Tak",
         "worn": "Takılı",
         "wearAll": "Hepsini tak",
-        "wearInstead": "Yerine bunu tak",
+        "wearInstead": "Yerine bunu kuşan",
         "later": "Daha sonra",
         "newOne": "Yeni kozmetik",
         "newMany": "{count, plural, one {# yeni kozmetik} other {# yeni kozmetik}}",
@@ -9858,8 +9888,22 @@
         "wearFailed": "Takılamadı. Bir dakika sonra tekrar deneyin.",
         "trophy": "Kupa",
         "trophiesGot": "{count, plural, one {+# kupa} other {+# kupa}}",
-        "wholeTab": "Tüm sekme için"
-      }
+        "wholeTab": "Tüm sekme için",
+        "modAll": "{mod} · Tüm başarımlar",
+        "modOne": "{mod} · Mod başarımı",
+        "modWholeHow": "{mod} modundaki tüm başarımları kazanın.",
+        "modOneHow": "{mod} modundaki bu başarımı kazanın.",
+        "wholeTabHow": "“{tab}” sekmesindeki tüm başarımları tamamlayın.",
+        "viewMode": "Ön izleme görünümü",
+        "viewClose": "Yakından",
+        "viewFull": "Tüm görünüm",
+        "viewItem": "Yalnızca eşya",
+        "zoomIn": "Yakınlaştır",
+        "zoomOut": "Uzaklaştır",
+        "expand": "Ön izlemeyi büyüt",
+        "controlsHint": "Döndürmek için sürükleyin · taşımak için sağ tuşla sürükleyin · yakınlaştırmak için tekerleği çevirin · sıfırlamak için çift tıklayın"
+      },
+      "helpTip": "Başlatıcı, Minecraft ve Modlar sekmelerinde başarımlarınızı takip edebilirsiniz. 3D olarak denemek için bir ödüle veya kupaya tıklayın. En fazla 3 kupa takabilir ve kullanıcı adınızın yanında en fazla 3 rozet gösterebilirsiniz."
     }
   },
   "errors": {
@@ -10438,7 +10482,7 @@
     "The server file does not match Mojang's checksum.": "Sunucu dosyası Mojang'ın sağladığı sağlama toplamıyla eşleşmiyor.",
     "Couldn’t read the server list.": "Sunucu listesi okunamadı.",
     "Couldn’t save the server list.": "Sunucu listesi kaydedilemedi.",
-    "Couldn’t save the server pack.": "Sunucu paketi yazılamadı.",
+    "Couldn’t save the server pack.": "Sunucu paketi kaydedilemedi.",
     "The server pack would be too large.": "Sunucu paketi çok büyük olacak.",
     "The server pack would have too many files.": "Sunucu paketinde çok fazla dosya olacak.",
     "The server started but isn’t responding.": "Sunucu başladı ancak yanıt vermiyor.",

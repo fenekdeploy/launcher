@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ModsVersion } from '../../lib/contracts';
 import { instanceFixture } from '../../test/fixtures';
 import { userFacingPhoneRisks } from './helpers';
-import { bestPack, bestVersion, dayOf, pageOf, shortDayOf } from './versions';
+import { bestPack, bestVersion, dayOf, displayVersionNumber, pageOf, shortDayOf } from './versions';
 
 describe('dayOf', () => {
   const now = Date.UTC(2026, 9, 23);
@@ -310,5 +310,23 @@ describe('bestPack', () => {
     const queuedOld = makePackVersion('1.0', { packCheck: 'queued' });
     expect(bestPack([failedNew, queuedOld])).toBeUndefined();
     expect(bestPack([makePackVersion('1.0', { packCheck: 'static_fail' })])?.id).toBe('1.0');
+  });
+});
+
+describe('displayVersionNumber', () => {
+  it('strips trailing archive and mod file extensions case-insensitively', () => {
+    expect(displayVersionNumber("Vuzj's 3D Christmas Tools (Version 1.0.0).zip")).toBe(
+      "Vuzj's 3D Christmas Tools (Version 1.0.0)",
+    );
+    expect(displayVersionNumber('sodium-fabric-0.6.0.JAR')).toBe('sodium-fabric-0.6.0');
+    expect(displayVersionNumber('Fabulously.Optimized-6.6.0.mrpack')).toBe(
+      'Fabulously.Optimized-6.6.0',
+    );
+    expect(displayVersionNumber('pack-1.0.tar.gz')).toBe('pack-1.0');
+  });
+
+  it('keeps normal version numbers and extension-only strings intact', () => {
+    expect(displayVersionNumber('0.6.0+mc1.21.1')).toBe('0.6.0+mc1.21.1');
+    expect(displayVersionNumber('.zip')).toBe('.zip');
   });
 });

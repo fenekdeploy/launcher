@@ -322,7 +322,8 @@
         "versions": "Je hebt {mine}. Voor Verdienen heb je {needed} of nieuwer nodig.",
         "update": "Bijwerken",
         "later": "Later"
-      }
+      },
+      "helpTip": "Je weergaven worden vermenigvuldigd met je tarief. Het bedrag wordt even vastgehouden voordat het wordt uitbetaald. Je kunt maximaal 10 video's per dag indienen en maximaal 50 actieve video's tegelijk hebben."
     },
     "palette": {
       "find": "Zoeken",
@@ -808,7 +809,7 @@
       "addLauncher": "Launcher-account",
       "addLauncherHint": "Vrienden, chats, werelden en skins. Gratis, je hebt alleen een e-mailadres nodig.",
       "addName": "Alleen naam",
-      "addNameHint": "Elke spelersnaam voor de demo of offline spelen, zonder aanmelden.",
+      "addNameHint": "Een willekeurige spelersnaam voor de demomodus; offline spelen wordt beschikbaar zodra je een Microsoft-account toevoegt waarop Minecraft is gekocht.",
       "whoPlays": "Wie speelt",
       "colPlayer": "Speler",
       "colGame": "Spel",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "Een frame moet 50 tot 10000 milliseconden duren.",
           "bad_model": "Kies klassieke of smalle armen.",
           "too_large": "Het bestand is te groot: skins mogen maximaal 2 MB zijn, capes 1 MB en GIF- of APNG-bestanden 8 MB.",
-          "too_many_frames": "De animatie is te lang: maximaal 256 frames, of minder bij grote frames (64 bij 512×512).",
+          "too_many_frames": "De animatie is te lang: maximaal 32 frames.",
           "rate_limited": "Te veel uploads: je mag maximaal 10 keer per uur uploaden. Probeer het later opnieuw.",
           "uploads_blocked": "Uploaden is geblokkeerd omdat een afbeelding op dit account de regels overtrad. Je kunt nog wel items uit je garderobe dragen.",
           "invalid": "Kies het bestand opnieuw.",
@@ -1624,7 +1625,8 @@
             "3": "Diep"
           },
           "capeOutlineOn": "Aan",
-          "capeOutlineOff": "Uit"
+          "capeOutlineOff": "Uit",
+          "sizeTip": "64 × 64 is het klassieke formaat voor Minecraft-skins. HD-skins van 128 en 256 px en animaties zijn in het spel zichtbaar voor iedereen met de Fenek-skinmod."
         },
         "editor": {
           "title": "Skineditor",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Modpacks van spelers",
-        "external": "Andere site"
+        "external": "Andere site",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Deze link openen?",
@@ -4739,7 +4742,7 @@
           "title": "Afhankelijkheden",
           "forVersion": "Voor versie {number}",
           "required": "Vereist",
-          "requiredComes": "Vereist, wordt mee toegevoegd",
+          "requiredComes": "Vereist · automatisch geïnstalleerd",
           "optional": "Optioneel",
           "incompatible": "Werkt hier niet mee samen",
           "inInstallation": "In de Installatie",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Niet voor dit systeem",
         "osIncompatibleFact": "Gemarkeerd als ongeschikt voor je besturingssysteem.",
         "osIncompatibleHere": "Deze Mod is gemarkeerd als ongeschikt voor je besturingssysteem en start hier mogelijk niet.",
-        "madeByPlayer": "Gemaakt door een speler"
+        "madeByPlayer": "Gemaakt door een speler",
+        "latestFor": "Nieuwste voor Minecraft {game} · {loader}",
+        "latestGameFor": "Nieuwste voor Minecraft {game}",
+        "latestPackTitle": "Nieuwste versie",
+        "updatedOn": "Bijgewerkt op {date}",
+        "sourceCheckedLabel": "Gecontroleerd door de catalogus",
+        "sourceCheckedTip": "Gecontroleerd door de catalogus: het bestand staat op onze servers en heeft de veiligheidscontrole doorstaan."
       },
       "add": {
         "title": "{title} toevoegen aan {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Omhoog",
         "moveDown": "Omlaag",
         "dragHint": "Versleep om de volgorde te wijzigen",
-        "copyLink": "Link kopiëren"
+        "copyLink": "Link kopiëren",
+        "helpTip": "Deel Mods in mappen in, installeer alles wat past met één klik, deel mappen via een code van 8 tekens of importeer een openbare Modrinth-collectie."
       },
       "ownShare": {
         "button": "Delen",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "Inloggen met Microsoft",
       "launcherText": "HD-skin, vrienden, chat en werelden met vrienden, zonder poorten in te stellen",
       "msWaitShort": "Rond het inloggen af in je browser.",
-      "nickNote": "Met alleen een spelersnaam, zonder account, speel je in demo- of offlinemodus. Je kunt op elk moment een account toevoegen.",
+      "nickNote": "Met alleen een spelersnaam, zonder Microsoft-account, speel je in demomodus. De offlinemodus wordt beschikbaar zodra je een Microsoft-account toevoegt waarmee Minecraft is gekocht.",
       "perkServers": "Alle servers",
       "doneTitle": "Je bent ingelogd, {name}",
-      "msDoneLead": "Je spelersnaam en skin komen uit je Minecraft-profiel. Je wijzigt ze op minecraft.net. De Launcher neemt de wijzigingen vanzelf over.",
+      "msDoneLead": "Je spelersnaam en skin komen uit je Minecraft-profiel. Je kunt ze allebei direct in de Launcher wijzigen: je skin bij Skins en je spelersnaam bij Accounts.",
       "msKind": "Microsoft-account",
       "owned": "Java Edition gekocht",
       "fullGame": "Volledig spel",
@@ -9210,7 +9220,9 @@
       "playersAll": "Toestaan",
       "playersFriends": "Van vrienden",
       "playersPin": "Met pincode",
-      "playersHelp": "Spelers kunnen mods en bronpakketten delen die ze zelf hebben gemaakt, vaak met hulp van AI. Met ‘Van vrienden’ worden die verborgen in de catalogus, maar kunnen vrienden nog wel hun eigen mods en bronpakketten sturen. Met ‘Met pincode’ worden ze ook verborgen en kun je een bestand van een vriend pas installeren nadat de pincode is ingevoerd."
+      "playersHelp": "Spelers kunnen mods en bronpakketten delen die ze zelf hebben gemaakt, vaak met hulp van AI. Met ‘Van vrienden’ worden die verborgen in de catalogus, maar kunnen vrienden nog wel hun eigen mods en bronpakketten sturen. Met ‘Met pincode’ worden ze ook verborgen en kun je een bestand van een vriend pas installeren nadat de pincode is ingevoerd.",
+      "helpTip": "Beveilig dagelijkse speeltijdlimieten, bedtijden en modregels voor spelers met een pincode. Schrijf de herstelcode op die je ziet wanneer je de pincode instelt.",
+      "limitTip": "De limieten voor doordeweeks en het weekend tellen de speeltijd op alle gesynchroniseerde apparaten bij elkaar op. Met ‘Meer tijd’ kun je extra minuten geven voor vandaag."
     },
     "fromComputer": {
       "waitLine": "De wereld ‘{world}’ wordt opgehaald als je thuis op wifi zit ({size})",
@@ -9280,7 +9292,7 @@
       "cloudChange": "Wijzigen",
       "cloudUsed": "Gebruikt",
       "cloudWorlds": "Werelden",
-      "cloudFolder": "Werelden staan in de map ‘Toepassingen/{app}’ in je OneDrive. De Launcher kan je andere bestanden niet zien.",
+      "cloudFolder": "Je werelden staan in de map ‘Apps/{app}’ in je OneDrive. De Launcher kan je andere bestanden niet zien.",
       "pickTitle": "Waar werelden opslaan",
       "pickGoogle": "Google Drive",
       "pickNone": "Geen cloud",
@@ -9333,7 +9345,9 @@
         "up": "Werelden uploaden naar {cloud}",
         "down": "Werelden downloaden uit {cloud}",
         "move": "Werelden verplaatsen naar {cloud}"
-      }
+      },
+      "worldsTip": "Werelden voor één speler worden gesynchroniseerd via een aparte appmap in je eigen Google Drive of OneDrive. Daarvoor moet synchronisatie van installaties aanstaan.",
+      "devicesTip": "Je kunt maximaal 20 apparaten synchroniseren met één Fenek-account. Je kunt een oud apparaat op elk moment ontkoppelen met ‘Vergeten’."
     },
     "helpTip": "Uitleg",
     "helpTipFor": "Uitleg: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Wereld ‘{name}’ is gesloten: er was 30 minuten niemand. De wereld is opgeslagen.",
         "whyAwake": "Vrienden spelen in een wereld die op deze computer openstaat",
         "updateReady": "Herstarten en bijwerken naar {version}",
-        "updateAvailable": "Update {version} beschikbaar"
+        "updateAvailable": "Update {version} beschikbaar",
+        "keepSignIn": "Bezig met aanmelden"
       },
       "friends": {
         "calling": "belt u",
@@ -9617,6 +9632,21 @@
         "settings": "Openen in Instellingen",
         "close": "Sluiten",
         "tip": "Dit is gratis. Op Android 7–9 doet Chrome dit werk, dus update Chrome. Geen Google Play? Update het systeem van je telefoon of installeer WebView via de appwinkel van je telefoonfabrikant."
+      },
+      "authCallback": {
+        "subtitle": "Inloggen bij de Launcher",
+        "okTitle": "Ingelogd",
+        "okBodyDesktop": "De Launcher komt automatisch weer op de voorgrond. Je kunt dit tabblad sluiten.",
+        "okBodyAndroid": "Je kunt terug naar de Launcher. Is die niet automatisch geopend? Tik dan op de knop hieronder.",
+        "cancelTitle": "Inloggen niet voltooid",
+        "cancelBodyDesktop": "Het inloggen is geannuleerd of geweigerd. Ga terug naar de Launcher. Je kunt dit tabblad sluiten.",
+        "cancelBodyAndroid": "Het inloggen is geannuleerd of geweigerd. Ga terug naar de Launcher om het opnieuw te proberen.",
+        "invalidTitle": "Link niet meer geldig",
+        "invalidBodyDesktop": "Dit verzoek is verlopen of al gebruikt. Sluit dit tabblad en log opnieuw in via de Launcher.",
+        "invalidBodyAndroid": "Dit verzoek is verlopen of al gebruikt. Log opnieuw in via de Launcher.",
+        "returnButton": "Terug naar Fenek",
+        "openButton": "Fenek openen",
+        "closeTab": "Je kunt dit tabblad sluiten."
       }
     },
     "accountSafety": {
@@ -9858,8 +9888,22 @@
         "wearFailed": "Aantrekken is niet gelukt. Probeer het over een minuut opnieuw.",
         "trophy": "Trofee",
         "trophiesGot": "{count, plural, one {+# trofee} other {+# trofeeën}}",
-        "wholeTab": "Heel tabblad"
-      }
+        "wholeTab": "Heel tabblad",
+        "modAll": "{mod} · Alle vooruitgangen",
+        "modOne": "{mod} · Modvooruitgang",
+        "modWholeHow": "Voltooi alle vooruitgangen in {mod}.",
+        "modOneHow": "Behaal deze vooruitgang in {mod}.",
+        "wholeTabHow": "Voltooi elke voortgang op het tabblad ‘{tab}’.",
+        "viewMode": "Voorbeeldweergave",
+        "viewClose": "Van dichtbij",
+        "viewFull": "Hele skin",
+        "viewItem": "Alleen voorwerp",
+        "zoomIn": "Inzoomen",
+        "zoomOut": "Uitzoomen",
+        "expand": "Groter voorbeeld",
+        "controlsHint": "Sleep om te draaien · sleep met de rechtermuisknop om te verplaatsen · scrol om te zoomen · dubbelklik om te herstellen"
+      },
+      "helpTip": "De drie tabbladen houden je prestaties bij voor de Launcher, Minecraft en mods. Klik op een beloning of trofee om die in 3D te passen. Je kunt maximaal 3 trofeeën dragen en maximaal 3 badges naast je spelersnaam tonen."
     }
   },
   "errors": {
@@ -10438,7 +10482,7 @@
     "The server file does not match Mojang's checksum.": "Het serverbestand komt niet overeen met de controlesom van Mojang.",
     "Couldn’t read the server list.": "De serverlijst kon niet worden gelezen.",
     "Couldn’t save the server list.": "De serverlijst kon niet worden opgeslagen.",
-    "Couldn’t save the server pack.": "Het serverpakket kon niet worden weggeschreven.",
+    "Couldn’t save the server pack.": "Het serverpakket kon niet worden opgeslagen.",
     "The server pack would be too large.": "Het serverpakket zou te groot worden.",
     "The server pack would have too many files.": "Het serverpakket zou te veel bestanden bevatten.",
     "The server started but isn’t responding.": "De server is gestart, maar reageert niet.",

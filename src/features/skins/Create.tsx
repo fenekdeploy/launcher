@@ -1271,7 +1271,7 @@ function Composer({
             )}
             {kit.finish !== null && (
               <>
-                <Field label={c.size}>
+                <Field label={c.size} hint={c.sizeTip}>
                   {(props) => (
                     <select
                       {...props}

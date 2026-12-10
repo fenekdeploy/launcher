@@ -376,7 +376,15 @@ pub struct View {
 }
 
 /// Everything on the achievements screen, in `language` (BCP 47).
+#[allow(dead_code)]
 pub fn view(state: &AppState, language: &str) -> Option<View> {
+    view_with_tabs_changed(state, language).map(|(view, _)| view)
+}
+
+/// Everything on the achievements screen, plus whether newly completed tabs were
+/// recorded and should be pushed to the account immediately so their cosmetics
+/// can be worn right away.
+pub fn view_with_tabs_changed(state: &AppState, language: &str) -> Option<(View, bool)> {
     let root = state.data_root()?;
     let store = store::read(&root);
     let book = book::current();
@@ -417,7 +425,7 @@ pub fn view(state: &AppState, language: &str) -> Option<View> {
         .collect();
     let trophies: Vec<String> = book.items().filter_map(|i| i.trophy.clone()).collect();
     let collection = collection::view(&root, &store, &instances, language, &trophies);
-    whole_tabs(&root, &store, &collection);
+    let tabs_changed = whole_tabs(&root, &store, &collection);
     let places = collection
         .game
         .tabs
@@ -426,18 +434,22 @@ pub fn view(state: &AppState, language: &str) -> Option<View> {
         .flat_map(|t| &t.items)
         .filter_map(|i| Some((i.id.clone(), store.taken.get(&i.id)?.clone())))
         .collect();
-    Some(View {
-        groups,
-        collection,
-        places,
-        seen_until: store.seen_until,
-        sent: sent(&book, language),
-    })
+    Some((
+        View {
+            groups,
+            collection,
+            places,
+            seen_until: store.seen_until,
+            sent: sent(&book, language),
+        },
+        tabs_changed,
+    ))
 }
 
 /// Remembers the tabs whose every advancement is taken, from when the last of
 /// them was: a whole tab opens its cosmetic, and the account learns it.
-fn whole_tabs(root: &DataRoot, store: &store::Store, collection: &collection::Collection) {
+/// Returns `true` when at least one tab entry was added or improved.
+fn whole_tabs(root: &DataRoot, store: &store::Store, collection: &collection::Collection) -> bool {
     let whole: Vec<(String, i64)> = collection
         .game
         .tabs
@@ -453,15 +465,16 @@ fn whole_tabs(root: &DataRoot, store: &store::Store, collection: &collection::Co
             (store.tabs.get(&t.id) != Some(&at)).then(|| (t.id.clone(), at))
         })
         .collect();
-    if !whole.is_empty() {
-        store::change(root, |s| {
-            let mut changed = false;
-            for (id, at) in &whole {
-                changed |= s.whole_tab(id, *at);
-            }
-            (changed, ())
-        });
+    if whole.is_empty() {
+        return false;
     }
+    store::change(root, |s| {
+        let mut changed = false;
+        for (id, at) in &whole {
+            changed |= s.whole_tab(id, *at);
+        }
+        (changed, changed)
+    })
 }
 
 /// A fact as last worked out: kept in `facts`, or a set's size.

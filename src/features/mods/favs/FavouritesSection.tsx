@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Button } from '../../../components/Button';
+import { HelpTip } from '../../../components/HelpTip';
 import { Icon } from '../../../components/Icon';
 import { Notice } from '../../../components/Notice';
 import forms from '../../../components/forms.module.css';
@@ -565,7 +566,7 @@ export function FavouritesSection({
 
         <header className={styles.head}>
           <h3 id={headingId} ref={heading} tabIndex={-1} className={styles.title} dir="auto">
-            {title}
+            {title} <HelpTip label={title}>{t.helpTip}</HelpTip>
           </h3>
           {friendCode !== null && <p className={styles.fromFriend}>{t.fromFriend}</p>}
           {about !== '' && (
@@ -1100,19 +1101,21 @@ function Row({
             {t.install}
           </button>
         )}
-        {standing === 'none' && instance !== null && (
-          <button
-            type="button"
-            className={styles.bellButton}
-            aria-pressed={waited}
-            aria-describedby={titleId}
-            title={waited ? t.notifyMeOn : t.notifyMe}
-            onClick={onWait}
-          >
-            <Icon name="bell" size={18} />
-            <span className={styles.visuallyHidden}>{t.notifyMe}</span>
-          </button>
-        )}
+        {standing === 'none' &&
+          instance !== null &&
+          ((card.kind !== 'mod' && card.kind !== 'modpack') || instance.loader !== null) && (
+            <button
+              type="button"
+              className={styles.bellButton}
+              aria-pressed={waited}
+              aria-describedby={titleId}
+              title={waited ? t.notifyMeOn : t.notifyMe}
+              onClick={onWait}
+            >
+              <Icon name="bell" size={18} />
+              <span className={styles.visuallyHidden}>{t.notifyMe}</span>
+            </button>
+          )}
       </span>
       <MoreMenu
         label={t.rowMenu({ name })}

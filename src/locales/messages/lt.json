@@ -322,7 +322,8 @@
         "versions": "Turi {mine}. Skilčiai „Užsidirbti“ reikia {needed} arba naujesnės versijos.",
         "update": "Atnaujinti",
         "later": "Vėliau"
-      }
+      },
+      "helpTip": "Uždarbis apskaičiuojamas peržiūrų skaičių padauginus iš tavo tarifo. Prieš išmokant pinigus, jie trumpam sulaikomi. Per dieną gali pateikti iki 10 vaizdo įrašų, o vienu metu turėti iki 50 aktyvių vaizdo įrašų."
     },
     "palette": {
       "find": "Rasti",
@@ -808,7 +809,7 @@
       "addLauncher": "Paleidiklio paskyra",
       "addLauncherHint": "Draugai, pokalbiai, pasauliai ir išvaizdos. Nemokamai, reikia tik el. pašto.",
       "addName": "Vardas be paskyros",
-      "addNameHint": "Bet koks slapyvardis bandomajam režimui ar žaidimui neprisijungus. Prisijungti nereikia.",
+      "addNameHint": "Bet koks slapyvardis bandomajam režimui. Režimas neprisijungus taps prieinamas, kai pridėsi „Microsoft“ paskyrą su įsigytu „Minecraft“.",
       "whoPlays": "Kas žaidžia",
       "colPlayer": "Žaidėjas",
       "colGame": "Žaidimas",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "Kadras turi trukti nuo 50 iki 10000 milisekundžių.",
           "bad_model": "Pasirinkite įprastas arba plonas rankas.",
           "too_large": "Failas per didelis: išvaizda gali užimti iki 2 MB, apsiaustas – iki 1 MB, o GIF ar APNG failas – iki 8 MB.",
-          "too_many_frames": "Animacija per ilga: joje gali būti iki 256 kadrų, o jei kadrai dideli – mažiau (64, kai dydis 512×512).",
+          "too_many_frames": "Animacija per ilga: joje gali būti iki 32 kadrų.",
           "rate_limited": "Per daug įkėlimų: per valandą galima įkelti iki 10 kartų. Bandykite vėliau.",
           "uploads_blocked": "Įkėlimas užblokuotas, nes šios paskyros paveikslėlis pažeidė taisykles. Vis dar galite dėvėti tai, kas yra garderobe.",
           "invalid": "Pasirinkite failą dar kartą.",
@@ -1624,7 +1625,8 @@
             "3": "Gilus"
           },
           "capeOutlineOn": "Yra",
-          "capeOutlineOff": "Nėra"
+          "capeOutlineOff": "Nėra",
+          "sizeTip": "64 × 64 – įprastas Minecraft išvaizdos formatas. HD 128 ir 256 px išvaizdas bei animacijas žaidime mato visi, kas naudoja Fenek išvaizdų modą."
         },
         "editor": {
           "title": "Išvaizdų rengyklė",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Žaidėjų modų paketai",
-        "external": "Kita svetainė"
+        "external": "Kita svetainė",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Atverti nuorodą?",
@@ -4739,7 +4742,7 @@
           "title": "Priklausomybės",
           "forVersion": "Versijai {number}",
           "required": "Būtina",
-          "requiredComes": "Būtina, bus pridėta kartu",
+          "requiredComes": "Būtina · įdiegiama kartu",
           "optional": "Nebūtina",
           "incompatible": "Kartu neveikia",
           "inInstallation": "Yra įdiegtyje",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Ne šiai sistemai",
         "osIncompatibleFact": "Pažymėtas kaip nesuderinamas su jūsų operacine sistema.",
         "osIncompatibleHere": "Šis modas pažymėtas kaip nesuderinamas su jūsų operacine sistema ir gali nepasileisti.",
-        "madeByPlayer": "Sukūrė žaidėjas"
+        "madeByPlayer": "Sukūrė žaidėjas",
+        "latestFor": "Naujausia Minecraft {game} · {loader}",
+        "latestGameFor": "Naujausia Minecraft {game}",
+        "latestPackTitle": "Naujausia versija",
+        "updatedOn": "Atnaujinta {date}",
+        "sourceCheckedLabel": "Patikrinta kataloge",
+        "sourceCheckedTip": "Patikrinta kataloge: failas saugomas mūsų serveriuose ir sėkmingai praėjo saugumo patikrą."
       },
       "add": {
         "title": "Pridėti {title} į „{name}“",
@@ -5784,7 +5793,8 @@
         "codeFolderCount": "{count, plural, one {# projektas} few {# projektai} many {# projekto} other {# projektų}} iš katalogo",
         "pairsHint": "{count, plural, one {Skaičiuojama iš # aplanke esančio modo, resursų paketo ar šeiderio.} few {Skaičiuojama iš # aplanke esančių modų, resursų paketų ir šeiderių.} many {Skaičiuojama iš # aplanke esančio modo, resursų paketo ar šeiderio.} other {Skaičiuojama iš # aplanke esančių modų, resursų paketų ir šeiderių.}}",
         "pairLacksMore": "{count, plural, one {Trūksta {names} ir dar # projekto} few {Trūksta {names} ir dar # projektų} many {Trūksta {names} ir dar # projekto} other {Trūksta {names} ir dar # projektų}}",
-        "pairLacksCount": "{count, plural, one {# projektas neturi versijos} few {# projektai neturi versijos} many {# projekto neturi versijos} other {# projektų neturi versijos}}"
+        "pairLacksCount": "{count, plural, one {# projektas neturi versijos} few {# projektai neturi versijos} many {# projekto neturi versijos} other {# projektų neturi versijos}}",
+        "helpTip": "Rūšiuok modus į aplankus, vienu spustelėjimu įdiek visus tinkamus, dalinkis aplankais naudodamas 8 simbolių kodą arba importuok viešą Modrinth kolekciją."
       },
       "ownShare": {
         "button": "Dalintis",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "Prisijungti su Microsoft",
       "launcherText": "HD išvaizda, draugai, pokalbiai ir pasauliai su draugais neatveriant prievadų",
       "msWaitShort": "Užbaik prisijungimą naršyklėje.",
-      "nickNote": "Tik su slapyvardžiu, be paskyros, žaidimas veikia demonstraciniu arba neprisijungus veikiančiu režimu. Paskyrą gali pridėti bet kada.",
+      "nickNote": "Tik su slapyvardžiu, be Microsoft paskyros, žaidimas veikia demonstraciniu režimu. Žaisti neprisijungus galėsi pridėjęs Microsoft paskyrą, su kuria įsigytas Minecraft.",
       "perkServers": "Visi serveriai",
       "doneTitle": "Prisijungei, {name}",
-      "msDoneLead": "Tavo slapyvardis ir išvaizda paimami iš Minecraft profilio. Juos gali pakeisti minecraft.net, o paleidiklis pakeitimus pritaikys automatiškai.",
+      "msDoneLead": "Tavo slapyvardis ir išvaizda paimami iš Minecraft profilio. Juos gali pakeisti tiesiai paleidiklyje: išvaizdą – skiltyje „Išvaizdos“, o slapyvardį – skiltyje „Paskyros“.",
       "msKind": "Microsoft paskyra",
       "owned": "Java Edition įsigyta",
       "fullGame": "Visas žaidimas",
@@ -9210,7 +9220,9 @@
       "playersAll": "Leisti",
       "playersFriends": "Iš draugų",
       "playersPin": "Su PIN",
-      "playersHelp": "Žaidėjai gali dalytis savo sukurtais modais ir resursų paketais, dažnai kurtais pasitelkus DI. Pasirinkus „Iš draugų“, jie paslepiami kataloge, bet draugai vis tiek gali atsiųsti savuosius. Pasirinkus „Su PIN“, jie taip pat paslepiami, o draugo atsiųstą failą galima įdiegti tik įvedus PIN kodą."
+      "playersHelp": "Žaidėjai gali dalytis savo sukurtais modais ir resursų paketais, dažnai kurtais pasitelkus DI. Pasirinkus „Iš draugų“, jie paslepiami kataloge, bet draugai vis tiek gali atsiųsti savuosius. Pasirinkus „Su PIN“, jie taip pat paslepiami, o draugo atsiųstą failą galima įdiegti tik įvedus PIN kodą.",
+      "helpTip": "Apsaugok dienos žaidimo laiko ribas, miego meto nustatymus ir žaidėjų modų taisykles PIN kodu. Užsirašyk atkūrimo kodą, rodomą nustatant PIN kodą.",
+      "limitTip": "Darbo dienų ir savaitgalio ribos taikomos bendram žaidimo laikui visuose sinchronizuotuose įrenginiuose. Paspausk „Daugiau laiko“, kad pridėtum papildomų minučių šiai dienai."
     },
     "fromComputer": {
       "waitLine": "Pasaulis „{world}“ bus atsiųstas, kai namuose prisijungsi prie „Wi-Fi“ ({size})",
@@ -9280,7 +9292,7 @@
       "cloudChange": "Keisti",
       "cloudUsed": "Užimta",
       "cloudWorlds": "Pasauliai",
-      "cloudFolder": "Pasauliai saugomi jūsų „OneDrive“ aplanke „Programos/{app}“. Kitų jūsų failų paleidiklis nemato.",
+      "cloudFolder": "Pasauliai saugomi tavo „OneDrive“ aplanke „Apps/{app}“. Kitų tavo failų paleidiklis nemato.",
       "pickTitle": "Kur saugoti pasaulius",
       "pickGoogle": "Google diskas",
       "pickNone": "Be debesijos",
@@ -9304,7 +9316,7 @@
       "connectTo": "Prijungti {cloud}",
       "waitTitle": "Prisijunkite prie {cloud}",
       "waitSignIn": "Naršyklėje prisijunkite prie savo {account} paskyros",
-      "waitAllow": "Leiskite paleidikliui naudoti savo aplanką",
+      "waitAllow": "Leisk paleidikliui naudoti jo aplanką",
       "waitClose": "Kai baigsite, šis langas užsidarys pats.",
       "reopen": "Atidaryti vėl",
       "cloudList": "Pasauliai debesijoje",
@@ -9333,7 +9345,9 @@
         "up": "Pasauliai siunčiami į {cloud}",
         "down": "Pasauliai atsisiunčiami iš {cloud}",
         "move": "Pasauliai perkeliami į {cloud}"
-      }
+      },
+      "worldsTip": "Vieno žaidėjo pasauliai sinchronizuojami per tavo „Google disko“ arba „OneDrive“ saugyklą, atskirame programos aplanke. Tam turi būti įjungtas įdiegčių sinchronizavimas.",
+      "devicesTip": "Su viena Fenek paskyra gali sinchronizuoti iki 20 įrenginių. Seną įrenginį gali bet kada atjungti mygtuku „Pamiršti“."
     },
     "helpTip": "Paaiškinimas",
     "helpTipFor": "Paaiškinimas: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "Pasaulis „{name}“ uždarytas: jame 30 minučių nieko nebuvo. Pasaulis išsaugotas.",
         "whyAwake": "Draugai žaidžia šiame kompiuteryje atvertame pasaulyje",
         "updateReady": "Paleisti iš naujo ir atnaujinti į {version}",
-        "updateAvailable": "Yra atnaujinimas {version}"
+        "updateAvailable": "Yra atnaujinimas {version}",
+        "keepSignIn": "Jungiamasi"
       },
       "friends": {
         "calling": "jums skambina",
@@ -9617,6 +9632,21 @@
         "settings": "Atverti nustatymuose",
         "close": "Užverti",
         "tip": "Tai nemokama. „Android“ 7–9 versijose šį darbą atlieka „Chrome“, tad atnaujink „Chrome“. Neturi Google Play? Atnaujink telefono sistemą arba įdiek „WebView“ iš telefono gamintojo programėlių parduotuvės."
+      },
+      "authCallback": {
+        "subtitle": "Prisijungimas prie paleidiklio",
+        "okTitle": "Prisijungta",
+        "okBodyDesktop": "Paleidiklio langas automatiškai iškils į priekį. Gali užverti šią kortelę.",
+        "okBodyAndroid": "Gali grįžti į paleidiklį. Jei jis neatsidarė automatiškai, bakstelėk žemiau esantį mygtuką.",
+        "cancelTitle": "Prisijungimas nebaigtas",
+        "cancelBodyDesktop": "Prisijungimas atšauktas arba atmestas. Grįžk į paleidiklį – šią kortelę gali užverti.",
+        "cancelBodyAndroid": "Prisijungimas atšauktas arba atmestas. Grįžk į paleidiklį ir bandyk dar kartą.",
+        "invalidTitle": "Nuoroda nebegalioja",
+        "invalidBodyDesktop": "Šios užklausos galiojimas baigėsi arba ji jau panaudota. Užverk šią kortelę ir paleidiklyje pradėk prisijungimą iš naujo.",
+        "invalidBodyAndroid": "Šios užklausos galiojimas baigėsi arba ji jau panaudota. Paleidiklyje pradėk prisijungimą iš naujo.",
+        "returnButton": "Grįžti į Fenek",
+        "openButton": "Atidaryti Fenek",
+        "closeTab": "Gali užverti šią kortelę."
       }
     },
     "accountSafety": {
@@ -9858,8 +9888,22 @@
         "wearFailed": "Nepavyko užsidėti. Po minutės bandyk dar kartą.",
         "trophy": "Trofėjus",
         "trophiesGot": "{count, plural, one {+# trofėjus} few {+# trofėjai} many {+# trofėjaus} other {+# trofėjų}}",
-        "wholeTab": "Už visą skirtuką"
-      }
+        "wholeTab": "Už visą skirtuką",
+        "modAll": "{mod} · Visi pasiekimai",
+        "modOne": "{mod} · Modo pasiekimas",
+        "modWholeHow": "Gauk visus modo „{mod}“ pasiekimus.",
+        "modOneHow": "Gauk šį modo „{mod}“ pasiekimą.",
+        "wholeTabHow": "Gauk visus pasiekimus skirtuke „{tab}“.",
+        "viewMode": "Peržiūros vaizdas",
+        "viewClose": "Iš arti",
+        "viewFull": "Visa išvaizda",
+        "viewItem": "Tik daiktas",
+        "zoomIn": "Priartinti",
+        "zoomOut": "Atitolinti",
+        "expand": "Padidinti peržiūrą",
+        "controlsHint": "Vilk, kad pasuktum · vilk dešiniuoju mygtuku, kad pastumtum · slink ratuką, kad keistum mastelį · dukart spustelėk, kad atkurtum pradinį vaizdą"
+      },
+      "helpTip": "Trijose kortelėse rasi paleidiklio, Minecraft ir modų pasiekimus. Spustelėk bet kurį apdovanojimą ar trofėjų ir pasimatuok jį 3D vaizde. Gali užsidėti iki 3 trofėjų, o šalia slapyvardžio rodyti iki 3 ženklelių."
     }
   },
   "errors": {
@@ -10007,7 +10051,7 @@
     "Creating the installation folder": "Kuriamas įdiegties aplankas",
     "Creating the launcher data folder": "Kuriamas paleidiklio duomenų aplankas",
     "Creating the new data folder": "Kuriamas naujas duomenų aplankas",
-    "Creating the server pack": "Kuriamas serverio modų paketas",
+    "Creating the server pack": "Kuriamas serverio paketas",
     "Deleting a screenshot": "Ekrano nuotraukos trynimas",
     "Deleting the file": "Failo trynimas",
     "Deleting the installation": "Įdiegties trynimas",
@@ -10438,7 +10482,7 @@
     "The server file does not match Mojang's checksum.": "Serverio failas neatitinka Mojang kontrolinės sumos.",
     "Couldn’t read the server list.": "Nepavyko perskaityti serverių sąrašo.",
     "Couldn’t save the server list.": "Nepavyko išsaugoti serverių sąrašo.",
-    "Couldn’t save the server pack.": "Nepavyko įrašyti serverio modų paketo.",
+    "Couldn’t save the server pack.": "Nepavyko išsaugoti serverio paketo.",
     "The server pack would be too large.": "Serverio modų paketas būtų per didelis.",
     "The server pack would have too many files.": "Serverio modų pakete būtų per daug failų.",
     "The server started but isn’t responding.": "Serveris pasileido, bet neatsako.",

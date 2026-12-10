@@ -2,6 +2,7 @@
 import { render } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { ServersPicture } from '../servers/ServersPicture';
 import { WorldIconFallback } from './WorldIconFallback';
 import { WorldsHero } from './WorldsHero';
 import { pixelRects } from './pixelArt';
@@ -61,16 +62,35 @@ describe('the Worlds pictures', () => {
     for (const name of darkSystem) expect(light, name).toContain(name);
   });
 
-  it('WorldsHero draws every pixel in a theme colour and names what it shows', () => {
+  it('WorldsHero renders day and night illustrations and names what it shows', () => {
     const { container } = render(<WorldsHero />);
-    const svg = container.querySelector('svg') as SVGSVGElement;
-    expect(svg.getAttribute('role')).toBe('img');
-    expect(svg.getAttribute('aria-label')).toMatch(/lake/);
-    expect(svg.getAttribute('shape-rendering')).toBe('crispEdges');
-    const used = coversGrid(svg, 60, 36);
-    for (const name of used) expect(light, name).toContain(name);
-    // The night differs from the day: the sky, a lit window, visible stars.
-    for (const name of ['sky', 'window', 'star']) expect(used).toContain(name);
+    const img = container.querySelector('[role="img"]');
+    expect(img).not.toBeNull();
+    expect(img?.getAttribute('aria-label')).toMatch(/lake/);
+    const pics = Array.from(container.querySelectorAll('img'));
+    expect(pics).toHaveLength(2);
+    expect(pics.map((p) => p.getAttribute('src'))).toEqual([
+      expect.stringContaining('worlds-day.webp'),
+      expect.stringContaining('worlds-night.webp'),
+    ]);
+    for (const pic of pics) {
+      expect(pic.getAttribute('alt')).toBe('');
+      expect(pic.getAttribute('width')).toBe('1280');
+      expect(pic.getAttribute('height')).toBe('720');
+    }
+  });
+
+  it('ServersPicture renders day and night illustrations and names what it shows', () => {
+    const { container } = render(<ServersPicture />);
+    const img = container.querySelector('[role="img"]');
+    expect(img).not.toBeNull();
+    expect(img?.getAttribute('aria-label')).toMatch(/castle/i);
+    const pics = Array.from(container.querySelectorAll('img'));
+    expect(pics).toHaveLength(2);
+    expect(pics.map((p) => p.getAttribute('src'))).toEqual([
+      expect.stringContaining('servers-day.webp'),
+      expect.stringContaining('servers-night.webp'),
+    ]);
   });
 
   it('WorldIconFallback is a decorative square in the same colours', () => {

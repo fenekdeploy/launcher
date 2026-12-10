@@ -322,7 +322,8 @@
         "versions": "Du har {mine}. For å tjene penger trenger du {needed} eller nyere.",
         "update": "Oppdater",
         "later": "Senere"
-      }
+      },
+      "helpTip": "Visningene ganges med satsen din, og beløpet holdes igjen en kort stund før utbetaling. Du kan sende inn opptil 10 videoer per dag og ha opptil 50 aktive videoer samtidig."
     },
     "palette": {
       "find": "Finn",
@@ -807,7 +808,7 @@
       "addMicrosoftHint": "Hele spillet hvis du eier Minecraft. Du logger inn i nettleseren.",
       "addLauncher": "Launcher-konto",
       "addName": "Navn uten konto",
-      "addNameHint": "Valgfritt kallenavn for demo eller frakoblet modus, uten pålogging.",
+      "addNameHint": "Valgfritt kallenavn for demomodus. Frakoblet modus blir tilgjengelig når du legger til en Microsoft-konto som eier Minecraft.",
       "whoPlays": "Hvem spiller",
       "colPlayer": "Spiller",
       "colGame": "Spill",
@@ -979,7 +980,7 @@
           "bad_frames": "En animasjon må ha 1 til 32 bilder, plassert under hverandre.",
           "bad_frame_ms": "Et bilde må vare i 50 til 10000 millisekunder.",
           "bad_model": "Velg klassiske eller smale armer.",
-          "too_many_frames": "Animasjonen er for lang: den kan ha opptil 256 bilder, eller færre for store bilder (64 ved 512×512).",
+          "too_many_frames": "Animasjonen er for lang. Den kan ha opptil 32 bilder.",
           "rate_limited": "For mange opplastinger: du kan laste opp opptil 10 i timen. Prøv igjen senere.",
           "uploads_blocked": "Opplasting er sperret fordi et bilde på denne kontoen brøt reglene. Du kan fortsatt bruke ting fra garderoben.",
           "invalid": "Velg filen på nytt.",
@@ -1614,7 +1615,8 @@
           "defaultName": "Mitt skin",
           "newAccount": "Du kan lage skin fra beskrivelser ett døgn etter registrering, eller så snart du bekrefter e-postadressen din. «Tilfeldig» og «Av deler» kan du bruke allerede nå.",
           "onlySkin": "Foreløpig kan du bare lage skin fra beskrivelser. Kapper og sett kommer senere.",
-          "wordsElsewhere": "Du kan beskrive et skin med ord i launcheren. Her setter du sammen skin av delene våre rett i nettleseren."
+          "wordsElsewhere": "Du kan beskrive et skin med ord i launcheren. Her setter du sammen skin av delene våre rett i nettleseren.",
+          "sizeTip": "64 × 64 er det klassiske formatet for Minecraft-skin. HD-formater på 128 og 256 px og animasjoner er synlige i spillet for alle som bruker Feneks skinmod."
         },
         "editor": {
           "open": "Redigering",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "Spillernes modpakker",
-        "external": "Annet nettsted"
+        "external": "Annet nettsted",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "Åpne denne lenken?",
@@ -4739,7 +4742,7 @@
           "title": "Avhengigheter",
           "forVersion": "For versjon {number}",
           "required": "Påkrevd",
-          "requiredComes": "Påkrevd, legges til sammen med den",
+          "requiredComes": "Påkrevd · installeres automatisk",
           "optional": "Valgfri",
           "incompatible": "Fungerer ikke sammen med den",
           "inInstallation": "I installasjonen",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "Ikke for dette systemet",
         "osIncompatibleFact": "Merket som inkompatibel med operativsystemet ditt.",
         "osIncompatibleHere": "Denne modden er merket som inkompatibel med operativsystemet ditt og starter kanskje ikke her.",
-        "madeByPlayer": "Laget av en spiller"
+        "madeByPlayer": "Laget av en spiller",
+        "latestFor": "Nyeste for Minecraft {game} · {loader}",
+        "latestGameFor": "Nyeste for Minecraft {game}",
+        "latestPackTitle": "Nyeste versjon",
+        "updatedOn": "Oppdatert {date}",
+        "sourceCheckedLabel": "Sjekket av katalogen",
+        "sourceCheckedTip": "Sjekket av katalogen: Filen er lagret på serverne våre og har bestått en sikkerhetssjekk."
       },
       "add": {
         "title": "Legg til {title} i {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "Flytt opp",
         "moveDown": "Flytt ned",
         "dragHint": "Dra for å endre rekkefølgen",
-        "copyLink": "Kopier lenke"
+        "copyLink": "Kopier lenke",
+        "helpTip": "Sorter mods i mapper, installer alt som passer med ett klikk, del mapper med en kode på 8 tegn, eller importer en offentlig Modrinth-samling."
       },
       "ownShare": {
         "button": "Del",
@@ -8593,7 +8603,7 @@
       "microsoftText": "Du har kjøpt spillet: hele spillet og tilgang til alle servere",
       "microsoftButton": "Logg inn med Microsoft",
       "msWaitShort": "Fullfør innloggingen i nettleseren.",
-      "nickNote": "Med bare et kallenavn og ingen konto kjører spillet i demo- eller frakoblet modus. Du kan legge til en konto når som helst.",
+      "nickNote": "Med bare et kallenavn og ingen Microsoft-konto kjører spillet i demomodus. Frakoblet modus blir tilgjengelig når du legger til en Microsoft-konto som har kjøpt Minecraft.",
       "perkServers": "Alle servere",
       "doneTitle": "Du er logget inn, {name}",
       "msKind": "Microsoft-konto",
@@ -8672,7 +8682,7 @@
       "privacy": "Personvernerklæring",
       "packsLoading": "Laster inn katalogen…",
       "launcherText": "HD-skin, venner, chat og verdener med venner uten portåpning",
-      "msDoneLead": "Kallenavnet og skinet ditt hentes fra Minecraft-profilen din. Endre dem på minecraft.net, så henter launcheren endringene automatisk.",
+      "msDoneLead": "Kallenavnet og skinet ditt hentes fra Minecraft-profilen din. Du kan endre begge rett i launcheren: skinet under Skins og kallenavnet under Kontoer.",
       "addLauncherText": "Venner, chat, verdener med venner uten portåpning og et HD-skin med dette kallenavnet. Du kan også legge til kontoen senere under Kontoer.",
       "laDoneLead": "Dette er kallenavnet til launcherkontoen din. HD-skinet og vennene dine er allerede knyttet til det."
     },
@@ -9210,7 +9220,9 @@
       "playersAll": "Tillat",
       "playersFriends": "Fra venner",
       "playersPin": "Med PIN-kode",
-      "playersHelp": "Spillere kan dele modder og ressurspakker de har laget selv, ofte med hjelp fra KI. «Fra venner» skjuler dem i katalogen, men venner kan fortsatt sende deg sine. «Med PIN-kode» skjuler dem også, og filer fra venner kan bare installeres etter at PIN-koden er tastet inn."
+      "playersHelp": "Spillere kan dele modder og ressurspakker de har laget selv, ofte med hjelp fra KI. «Fra venner» skjuler dem i katalogen, men venner kan fortsatt sende deg sine. «Med PIN-kode» skjuler dem også, og filer fra venner kan bare installeres etter at PIN-koden er tastet inn.",
+      "helpTip": "Beskytt daglig spilletid, leggetid og spillernes modregler med en PIN-kode. Skriv ned gjenopprettingskoden som vises når du lager PIN-koden.",
+      "limitTip": "Grensene for hverdager og helger gjelder samlet spilletid på alle synkroniserte enheter. Bruk «Gi mer tid» for å legge til ekstra minutter for i dag."
     },
     "fromComputer": {
       "waitLine": "Verdenen «{world}» lastes ned når du er hjemme på Wi-Fi ({size})",
@@ -9280,7 +9292,7 @@
       "cloudChange": "Bytt",
       "cloudUsed": "Brukt",
       "cloudWorlds": "Verdener",
-      "cloudFolder": "Verdenene dine lagres i mappen «Apper/{app}» i OneDrive. Launcheren har ikke tilgang til de andre filene dine.",
+      "cloudFolder": "Verdenene dine lagres i mappen «Apps/{app}» i OneDrive. Launcheren har ikke tilgang til de andre filene dine.",
       "pickTitle": "Hvor skal verdener lagres?",
       "pickGoogle": "Google Drive",
       "pickNone": "Ingen skytjeneste",
@@ -9304,7 +9316,7 @@
       "connectTo": "Koble til {cloud}",
       "waitTitle": "Logg inn på {cloud}",
       "waitSignIn": "Logg inn på {account}-kontoen din i nettleseren",
-      "waitAllow": "Gi launcheren tilgang til sin egen mappe",
+      "waitAllow": "Gi launcheren tilgang til dens egen mappe",
       "waitClose": "Dette vinduet lukkes automatisk når du er ferdig.",
       "reopen": "Åpne igjen",
       "cloudList": "Verdener i skyen",
@@ -9333,7 +9345,9 @@
         "up": "Laster opp verdener til {cloud}",
         "down": "Laster ned verdener fra {cloud}",
         "move": "Flytter verdener til {cloud}"
-      }
+      },
+      "worldsTip": "Enspillerverdener synkroniseres via en egen appmappe i Google Drive eller OneDrive. Synkronisering av installasjoner må være slått på.",
+      "devicesTip": "Du kan synkronisere opptil 20 enheter med én Fenek-konto. Du kan når som helst koble fra en gammel enhet ved å trykke på «Glem»."
     },
     "helpTip": "Forklaring",
     "helpTipFor": "Forklaring: {name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "«{name}» ble lukket fordi ingen hadde vært der på 30 minutter. Verdenen er lagret.",
         "whyAwake": "Venner spiller i en verden som er åpen på denne datamaskinen",
         "updateReady": "Start på nytt og oppdater til {version}",
-        "updateAvailable": "Oppdatering {version} er tilgjengelig"
+        "updateAvailable": "Oppdatering {version} er tilgjengelig",
+        "keepSignIn": "Logger inn"
       },
       "friends": {
         "calling": "ringer deg",
@@ -9617,6 +9632,21 @@
         "settings": "Åpne i innstillinger",
         "close": "Lukk",
         "tip": "Det er gratis. På Android 7–9 gjør Chrome denne jobben, så oppdater Chrome. Har du ikke Google Play? Oppdater systemet på telefonen, eller installer WebView fra telefonprodusentens appbutikk."
+      },
+      "authCallback": {
+        "subtitle": "Innlogging i launcheren",
+        "okTitle": "Logget inn",
+        "okBodyDesktop": "Launcheren kommer automatisk i forgrunnen igjen. Du kan lukke denne fanen.",
+        "okBodyAndroid": "Du kan gå tilbake til launcheren. Hvis den ikke åpnet seg automatisk, trykker du på knappen nedenfor.",
+        "cancelTitle": "Innlogging ikke fullført",
+        "cancelBodyDesktop": "Innloggingen ble avbrutt eller avvist. Gå tilbake til launcheren – du kan lukke denne fanen.",
+        "cancelBodyAndroid": "Innloggingen ble avbrutt eller avvist. Gå tilbake til launcheren for å prøve igjen.",
+        "invalidTitle": "Lenken er ikke lenger gyldig",
+        "invalidBodyDesktop": "Denne forespørselen er utløpt eller har allerede blitt brukt. Lukk denne fanen og start innloggingen på nytt i launcheren.",
+        "invalidBodyAndroid": "Denne forespørselen er utløpt eller har allerede blitt brukt. Start innloggingen på nytt fra launcheren.",
+        "returnButton": "Tilbake til Fenek",
+        "openButton": "Åpne Fenek",
+        "closeTab": "Du kan lukke denne fanen."
       }
     },
     "accountSafety": {
@@ -9858,8 +9888,22 @@
         "wearFailed": "Kunne ikke ta den på. Prøv igjen om et minutt.",
         "trophy": "Trofé",
         "trophiesGot": "{count, plural, one {+# trofé} other {+# trofeer}}",
-        "wholeTab": "Hele fanen"
-      }
+        "wholeTab": "Hele fanen",
+        "modAll": "{mod} · Alle fremskritt",
+        "modOne": "{mod} · Modfremskritt",
+        "modWholeHow": "Fullfør alle fremskrittene i {mod}.",
+        "modOneHow": "Fullfør dette fremskrittet i {mod}.",
+        "wholeTabHow": "Fullfør alle fremskrittene i fanen «{tab}».",
+        "viewMode": "Forhåndsvisning",
+        "viewClose": "Nærbilde",
+        "viewFull": "Hele skinet",
+        "viewItem": "Kun gjenstand",
+        "zoomIn": "Zoom inn",
+        "zoomOut": "Zoom ut",
+        "expand": "Større visning",
+        "controlsHint": "Dra for å rotere · høyredra for å flytte · rull for å zoome · dobbeltklikk for å tilbakestille"
+      },
+      "helpTip": "Tre faner samler prestasjoner for Launcher, Minecraft og Modder. Klikk på en belønning eller et trofé for å prøve det i 3D. Du kan ha på opptil 3 trofeer og vise opptil 3 merker ved kallenavnet ditt."
     }
   },
   "errors": {

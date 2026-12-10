@@ -303,4 +303,128 @@ describe('achievements', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Check again' }));
     expect(await within(dialog).findByText(/Not confirmed yet/)).toBeTruthy();
   });
+
+  it('shows mod achievement rewards on the Mods tab even before those mods are installed', async () => {
+    const decorItem = (id: string, achievement: string) => ({
+      id,
+      slot: 'back' as const,
+      unlock: 'reward' as const,
+      achievement,
+      autoColour: false,
+      preview: 'a'.repeat(64),
+      model: 'b'.repeat(64),
+      slim: null,
+      texture: { hash: 'c'.repeat(64), width: 64, height: 64, frames: 1, frameMs: [] },
+      slots: null,
+      place: null,
+      otherHip: null,
+    });
+    const catalog = {
+      items: [
+        decorItem('cincinnasite_pauldron', 'tab:betternether:root'),
+        decorItem('photo_camera', 'exposure:adventure/wildlife_archivist'),
+        decorItem('dragon_wings', 'tab:minecraft:story/root'),
+      ],
+      trophyItems: [],
+      trophyForms: { items: {}, rules: [], default: 'charm' },
+    };
+    mockIPC((cmd) => {
+      if (cmd === 'achievements_view') return view;
+      if (cmd === 'skins_decor_catalog') return catalog;
+      if (cmd === 'skins_decor_mine') return { worn: [], open: [], trophies: [] };
+      if (cmd === 'skins_decor_preview') return 'data:image/png;base64,iVBORw0KGgo=';
+      if (cmd === 'skins_mine') return { skin: null, cape: null, uploads: null };
+      return null;
+    });
+    render(<AchievementsScreen />);
+    const modsTab = await screen.findByRole('tab', { name: /Mods/ });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(modsTab).toHaveTextContent('0 of 2');
+    fireEvent.click(modsTab);
+    expect(await screen.findByText('Golden lantern pauldron')).toBeTruthy();
+    expect(screen.getByText('BetterNether · All advancements')).toBeTruthy();
+    expect(screen.getByText('Old camera')).toBeTruthy();
+    expect(screen.getByText('Exposure · Mod advancement')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Golden lantern pauldron/ }));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('BetterNether');
+    expect(dialog).toHaveTextContent('Complete every advancement in BetterNether.');
+    // Preview controls: Close-up / Full skin / Item only + Zoom + Expand lightbox.
+    expect(within(dialog).getByRole('radio', { name: 'Close-up' })).toBeChecked();
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Item only' }));
+    expect(within(dialog).getByRole('radio', { name: 'Item only' })).toBeChecked();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Larger preview' }));
+    const dialogs = await screen.findAllByRole('dialog');
+    expect(dialogs).toHaveLength(2);
+    expect(dialogs[1]).toHaveTextContent('Golden lantern pauldron');
+  });
+
+  it('opens try-on dialogs from Minecraft advancement cards and Whole tab rewards without breaking details', async () => {
+    const richView: AchievementsView = {
+      ...view,
+      collection: {
+        ...view.collection,
+        game: {
+          done: 1,
+          total: 2,
+          tabs: [
+            {
+              id: 'minecraft:story/root',
+              title: 'Minecraft',
+              icon: 'minecraft:grass_block',
+              origin: 'game',
+              done: 1,
+              total: 2,
+              items: [
+                {
+                  ...advancement('minecraft:story/root', 'Minecraft', true),
+                  icon: 'minecraft:grass_block',
+                },
+                {
+                  ...advancement('minecraft:story/mine_stone', 'Stone Age', false),
+                  icon: 'minecraft:wooden_pickaxe',
+                  parts: [1, 3],
+                  left: [{ name: 'Cobblestone', icon: null }],
+                },
+              ],
+            },
+          ],
+        },
+      },
+    };
+    mockIPC((cmd) => {
+      if (cmd === 'achievements_view') return richView;
+      if (cmd === 'skins_decor_mine') return { worn: [], open: [], trophies: [] };
+      if (cmd === 'skins_decor_preview') return 'data:image/png;base64,iVBORw0KGgo=';
+      if (cmd === 'skins_mine') return { skin: null, cape: null, uploads: null };
+      return null;
+    });
+    render(<AchievementsScreen />);
+    const mcTab = await screen.findByRole('tab', { name: /Minecraft/ });
+    fireEvent.click(mcTab);
+
+    // Clicking "What's left" disclosure inside an advancement card does NOT open the dialog.
+    const summary = await screen.findByText(/What’s left/);
+    fireEvent.click(summary);
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    // Clicking the advancement card opens its trophy try-on dialog.
+    fireEvent.click(screen.getByRole('button', { name: 'Stone Age' }));
+    const trophyDialog = await screen.findByRole('dialog');
+    expect(trophyDialog).toHaveTextContent('Stone Age');
+    expect(trophyDialog).toHaveTextContent('Trophy');
+    expect(within(trophyDialog).getByRole('radio', { name: 'Close-up' })).toBeChecked();
+    expect(within(trophyDialog).getByRole('radio', { name: 'Item only' })).toBeInTheDocument();
+    fireEvent.click(within(trophyDialog).getByRole('button', { name: 'Close' }));
+
+    // Clicking the "Whole tab" button opens the whole-tab cosmetic reward dialog.
+    fireEvent.click(screen.getByRole('button', { name: /Whole tab/ }));
+    const wholeDialog = await screen.findByRole('dialog');
+    expect(wholeDialog).toHaveTextContent('Complete every advancement in “Minecraft”.');
+    expect(wholeDialog).toHaveTextContent('1 / 2');
+    expect(wholeDialog).toHaveTextContent('Dragon wings');
+  });
 });

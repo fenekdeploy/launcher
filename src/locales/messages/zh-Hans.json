@@ -322,7 +322,8 @@
         "versions": "您当前使用的是 {mine}，需要 {needed} 或更新版本。",
         "update": "更新",
         "later": "稍后"
-      }
+      },
+      "helpTip": "收益按播放量乘以你的单价计算，发放前会短暂冻结。每天最多可提交 10 个视频，同时处于收益计算中的视频最多可有 50 个。"
     },
     "palette": {
       "find": "搜索",
@@ -808,7 +809,7 @@
       "addLauncher": "启动器账户",
       "addLauncherHint": "使用好友、聊天、世界和皮肤功能。免费注册，只需邮箱。",
       "addName": "仅玩家名",
-      "addNameHint": "无需登录，可使用任意玩家名进入试玩或离线模式。",
+      "addNameHint": "试玩模式可使用任意玩家名；添加已购买 Minecraft 的 Microsoft 账户后，即可使用离线模式。",
       "whoPlays": "选择玩家",
       "colPlayer": "玩家",
       "colGame": "游戏",
@@ -992,7 +993,7 @@
           "bad_frame_ms": "每帧时长必须为 50 至 10000 毫秒。",
           "bad_model": "请选择经典或纤细手臂。",
           "too_large": "文件太大：皮肤最大 2 MB，披风最大 1 MB，GIF 或 APNG 文件最大 8 MB。",
-          "too_many_frames": "动画过长：最多支持 256 帧，尺寸较大时帧数上限更低（512×512 时为 64 帧）。",
+          "too_many_frames": "动画过长：最多支持 32 帧。",
           "rate_limited": "上传次数过多：每小时最多上传 10 次。请稍后重试。",
           "uploads_blocked": "此账户的图片违反了规则，上传功能已被禁用。你仍可穿戴衣柜中的物品。",
           "invalid": "请重新选择文件。",
@@ -1624,7 +1625,8 @@
             "3": "深邃"
           },
           "capeOutlineOn": "开",
-          "capeOutlineOff": "关"
+          "capeOutlineOff": "关",
+          "sizeTip": "64 × 64 是 Minecraft 皮肤的经典格式。使用 Fenek 皮肤模组的玩家都能在游戏中看到 128 和 256 像素的高清皮肤及动画。"
         },
         "editor": {
           "title": "皮肤编辑器",
@@ -4635,7 +4637,8 @@
         "curseforge": "CurseForge",
         "packwiz": "packwiz",
         "own": "玩家整合包",
-        "external": "其他网站"
+        "external": "其他网站",
+        "studio": "Fenek Studio"
       },
       "link": {
         "title": "打开此链接？",
@@ -4739,7 +4742,7 @@
           "title": "依赖项",
           "forVersion": "适用于版本 {number}",
           "required": "必需",
-          "requiredComes": "必需，将一同添加",
+          "requiredComes": "必需 · 自动安装",
           "optional": "可选",
           "incompatible": "与此项目不兼容",
           "inInstallation": "实例中已有",
@@ -4853,7 +4856,13 @@
         "osIncompatible": "不适用于此系统",
         "osIncompatibleFact": "已标记为与您的操作系统不兼容。",
         "osIncompatibleHere": "此模组已标记为与您的操作系统不兼容，可能无法启动。",
-        "madeByPlayer": "由玩家制作"
+        "madeByPlayer": "由玩家制作",
+        "latestFor": "适用于 Minecraft {game} · {loader} 的最新版",
+        "latestGameFor": "适用于 Minecraft {game} 的最新版",
+        "latestPackTitle": "最新版本",
+        "updatedOn": "更新于 {date}",
+        "sourceCheckedLabel": "已通过库检查",
+        "sourceCheckedTip": "已通过库检查：文件保存在我们的服务器上，并已通过安全检查。"
       },
       "add": {
         "title": "将 {title} 添加到 {name}",
@@ -5784,7 +5793,8 @@
         "moveUp": "上移",
         "moveDown": "下移",
         "dragHint": "拖动以调整顺序",
-        "copyLink": "复制链接"
+        "copyLink": "复制链接",
+        "helpTip": "将模组分类收藏到文件夹，一键安装所有兼容项目，通过 8 位代码分享文件夹，或导入公开的 Modrinth 收藏集。"
       },
       "ownShare": {
         "button": "分享",
@@ -8594,10 +8604,10 @@
       "microsoftButton": "使用 Microsoft 登录",
       "launcherText": "高清皮肤、好友、聊天，与好友共享世界，无需设置端口",
       "msWaitShort": "请在浏览器中完成登录。",
-      "nickNote": "仅使用玩家名、不登录账户时，游戏将以试玩或离线模式运行。你随时都可以添加账户。",
+      "nickNote": "仅使用玩家名、不登录 Microsoft 账户时，游戏将以试玩模式运行。添加已购买 Minecraft 的 Microsoft 账户后，即可使用离线模式。",
       "perkServers": "任意服务器",
       "doneTitle": "{name}，你已登录",
-      "msDoneLead": "玩家名和皮肤来自你的 Minecraft 档案。在 minecraft.net 修改后，启动器会自动同步。",
+      "msDoneLead": "玩家名和皮肤来自你的 Minecraft 档案。你可以直接在启动器中修改：在“皮肤”中更换皮肤，在“账户”中修改玩家名。",
       "msKind": "Microsoft 账户",
       "owned": "已购买 Java Edition",
       "fullGame": "完整游戏",
@@ -9210,7 +9220,9 @@
       "playersAll": "允许",
       "playersFriends": "仅限好友",
       "playersPin": "需要 PIN 码",
-      "playersHelp": "玩家可以分享自己制作的模组和资源包，其中不少是借助 AI 制作的。选择“仅限好友”会在目录中隐藏这些内容，但好友仍可发送自己的作品。选择“需要 PIN 码”也会隐藏这些内容，而且安装好友发来的文件前必须输入 PIN 码。"
+      "playersHelp": "玩家可以分享自己制作的模组和资源包，其中不少是借助 AI 制作的。选择“仅限好友”会在目录中隐藏这些内容，但好友仍可发送自己的作品。选择“需要 PIN 码”也会隐藏这些内容，而且安装好友发来的文件前必须输入 PIN 码。",
+      "helpTip": "用 PIN 码保护每日游戏时长限制、就寝时间和玩家的模组规则。请记下设置 PIN 码时显示的恢复代码。",
+      "limitTip": "工作日和周末的时长限制按所有已同步设备上的游戏总时长计算。通过“增加时间”可延长今天的游戏时长。"
     },
     "fromComputer": {
       "waitLine": "回家连上 Wi-Fi 后将接收世界“{world}”（{size}）",
@@ -9280,7 +9292,7 @@
       "cloudChange": "更换",
       "cloudUsed": "已用空间",
       "cloudWorlds": "世界数量",
-      "cloudFolder": "世界保存在你的 OneDrive 的“应用/{app}”文件夹中。启动器无法查看你的其他文件。",
+      "cloudFolder": "世界保存在你的 OneDrive 的“Apps/{app}”文件夹中。启动器无法查看你的其他文件。",
       "pickTitle": "选择世界存储位置",
       "pickGoogle": "Google Drive",
       "pickNone": "不使用云存储",
@@ -9333,7 +9345,9 @@
         "up": "正在上传世界到 {cloud}",
         "down": "正在从 {cloud} 下载世界",
         "move": "正在迁移世界到 {cloud}"
-      }
+      },
+      "worldsTip": "单人游戏世界通过您自己的 Google Drive 或 OneDrive 中的应用专用文件夹同步，需要先开启实例同步。",
+      "devicesTip": "一个 Fenek 账户最多可同步 20 台设备。你可以随时点击“忘记”，断开旧设备的连接。"
     },
     "helpTip": "说明",
     "helpTipFor": "说明：{name}",
@@ -9368,7 +9382,8 @@
         "worldClosedIdle": "世界“{name}”已连续 30 分钟无人游玩，现已关闭并保存。",
         "whyAwake": "好友正在这台电脑上开放的世界中游玩",
         "updateReady": "重启并更新至 {version}",
-        "updateAvailable": "有可用更新 {version}"
+        "updateAvailable": "有可用更新 {version}",
+        "keepSignIn": "正在登录"
       },
       "friends": {
         "calling": "正在呼叫您",
@@ -9617,6 +9632,21 @@
         "settings": "在设置中打开",
         "close": "关闭",
         "tip": "更新是免费的。Android 7–9 由 Chrome 负责显示界面，更新 Chrome 即可。没有 Google Play？可以更新手机系统，或从手机厂商的应用商店安装 WebView。"
+      },
+      "authCallback": {
+        "subtitle": "登录启动器",
+        "okTitle": "登录成功",
+        "okBodyDesktop": "启动器会自动切回前台。你可以关闭此标签页。",
+        "okBodyAndroid": "你可以返回启动器。如果没有自动打开，请点击下方按钮。",
+        "cancelTitle": "登录未完成",
+        "cancelBodyDesktop": "登录已取消或被拒绝。请返回启动器，你可以关闭此标签页。",
+        "cancelBodyAndroid": "登录已取消或被拒绝。请返回启动器重试。",
+        "invalidTitle": "链接已失效",
+        "invalidBodyDesktop": "此请求已过期或已使用。请关闭此标签页，在启动器中重新登录。",
+        "invalidBodyAndroid": "此请求已过期或已使用。请在启动器中重新登录。",
+        "returnButton": "返回 Fenek",
+        "openButton": "打开 Fenek",
+        "closeTab": "你可以关闭此标签页。"
       }
     },
     "accountSafety": {
@@ -9806,7 +9836,7 @@
         },
         "loaders": {
           "name": "加载器全体验",
-          "how": "使用 {count, plural, other {# 种不同的模组加载器}}游玩"
+          "how": "使用 {count, plural, =1 {# 种模组加载器} other {# 种不同的模组加载器}}游玩"
         },
         "report": {
           "name": "好帮手",
@@ -9858,8 +9888,22 @@
         "wearFailed": "穿戴失败，请稍等一分钟再试。",
         "trophy": "奖杯",
         "trophiesGot": "{count, plural, other {+# 个奖杯}}",
-        "wholeTab": "完成整页"
-      }
+        "wholeTab": "完成整页",
+        "modAll": "{mod} · 全部进度",
+        "modOne": "{mod} · 模组进度",
+        "modWholeHow": "完成模组 {mod} 的全部进度。",
+        "modOneHow": "在模组 {mod} 中完成此进度。",
+        "wholeTabHow": "完成“{tab}”选项卡中的所有进度。",
+        "viewMode": "预览视角",
+        "viewClose": "特写",
+        "viewFull": "完整皮肤",
+        "viewItem": "仅物品",
+        "zoomIn": "放大",
+        "zoomOut": "缩小",
+        "expand": "放大预览",
+        "controlsHint": "左键拖动旋转 · 右键拖动平移 · 滚轮缩放 · 双击重置"
+      },
+      "helpTip": "三个标签页分别记录启动器、Minecraft 和模组的成就。点击任意奖励或奖杯，即可在 3D 预览中试戴：最多可佩戴 3 个奖杯，并在玩家名旁展示 3 枚徽章。"
     }
   },
   "errors": {
@@ -10007,7 +10051,7 @@
     "Creating the installation folder": "正在创建实例文件夹",
     "Creating the launcher data folder": "正在创建启动器数据文件夹",
     "Creating the new data folder": "正在创建新的数据文件夹",
-    "Creating the server pack": "正在创建服务器整合包",
+    "Creating the server pack": "正在创建服务端整合包",
     "Deleting a screenshot": "删除截图",
     "Deleting the file": "删除文件",
     "Deleting the installation": "删除实例",
@@ -10438,7 +10482,7 @@
     "The server file does not match Mojang's checksum.": "服务器文件与 Mojang 提供的校验和不符。",
     "Couldn’t read the server list.": "无法读取服务器列表。",
     "Couldn’t save the server list.": "无法保存服务器列表。",
-    "Couldn’t save the server pack.": "无法写入服务端整合包。",
+    "Couldn’t save the server pack.": "无法保存服务端整合包。",
     "The server pack would be too large.": "生成的服务端整合包将超过大小限制。",
     "The server pack would have too many files.": "生成的服务端整合包将包含过多文件。",
     "The server started but isn’t responding.": "服务器已启动，但没有响应。",

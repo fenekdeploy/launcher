@@ -442,6 +442,91 @@ export function wearTrophies(
   return entries.reduce<Trophy[]>((worn, e) => toggleTrophy(worn, e, catalog), []);
 }
 
+/** Whether two trophy lists hold the same trophies in the same places regardless of order. */
+export function sameTrophies(a: readonly Trophy[], b: readonly Trophy[]): boolean {
+  return (
+    a.length === b.length && a.every((t) => b.some((w) => w.of === t.of && w.place === t.place))
+  );
+}
+
+/** The trophies to send to the server when wearing `tried`: drops locked trial trophies
+ * and restores any worn trophy displaced by a locked trial on the same place or by the
+ * [`MAX_TROPHIES`] cap. */
+export function wearableTrophiesOf(
+  tried: readonly Trophy[],
+  worn: readonly Trophy[],
+  entries: readonly TrophyEntry[] | null,
+): Trophy[] {
+  const locked = new Set(entries?.filter((e) => !e.held).map((e) => e.of) ?? []);
+  const kept: Trophy[] = [];
+  const usedPlaces = new Set<TrophyPlace>();
+  const lockedPlaces = new Set<TrophyPlace>();
+  let lockedCount = 0;
+  for (const t of tried) {
+    if (locked.has(t.of)) {
+      lockedPlaces.add(t.place);
+      lockedCount += 1;
+      continue;
+    }
+    kept.push(t);
+    usedPlaces.add(t.place);
+  }
+  let restored = 0;
+  for (const w of worn) {
+    if (kept.length >= MAX_TROPHIES) break;
+    if (kept.some((t) => t.of === w.of)) continue;
+    if (lockedPlaces.has(w.place) && !usedPlaces.has(w.place)) {
+      kept.push(w);
+      usedPlaces.add(w.place);
+      restored += 1;
+    }
+  }
+  if (tried.length >= MAX_TROPHIES && restored < lockedCount) {
+    for (const w of worn) {
+      if (kept.length >= MAX_TROPHIES || restored >= lockedCount) break;
+      if (kept.some((t) => t.of === w.of) || usedPlaces.has(w.place)) continue;
+      kept.push(w);
+      usedPlaces.add(w.place);
+      restored += 1;
+    }
+  }
+  return kept;
+}
+
+/** Removes one trophy from `tried`, restoring any worn trophy displaced on its place or by
+ * the [`MAX_TROPHIES`] cap; returns null when the remaining list matches `worn`. */
+export function removeTriedTrophy(
+  tried: readonly Trophy[],
+  removeOf: string,
+  worn: readonly Trophy[],
+): Trophy[] | null {
+  const removed = tried.find((t) => t.of === removeOf);
+  const next = tried.filter((t) => t.of !== removeOf);
+  if (removed !== undefined) {
+    const usedPlaces = new Set<TrophyPlace>(next.map((t) => t.place));
+    let restored = false;
+    if (!usedPlaces.has(removed.place)) {
+      const samePlace = worn.find(
+        (w) => w.place === removed.place && !next.some((t) => t.of === w.of),
+      );
+      if (samePlace !== undefined) {
+        next.push(samePlace);
+        usedPlaces.add(samePlace.place);
+        restored = true;
+      }
+    }
+    if (!restored && tried.length >= MAX_TROPHIES && next.length < MAX_TROPHIES) {
+      const evicted = worn.find(
+        (w) => !next.some((t) => t.of === w.of) && !usedPlaces.has(w.place),
+      );
+      if (evicted !== undefined) {
+        next.push(evicted);
+      }
+    }
+  }
+  return sameTrophies(next, worn) ? null : next;
+}
+
 /** The achievements screen's data for the trophies, once `wanted`, and a launcher
  * achievement's name; null while it comes or when there is none. */
 export function useTrophyView(

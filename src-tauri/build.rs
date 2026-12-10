@@ -222,6 +222,7 @@ fn main() {
         "steam_fix",
         "steam_offer",
         "stats_links",
+        "stats_fenek",
         "set_instance_guard",
         "check_for_update",
         "download_update",
@@ -707,12 +708,21 @@ fn generate_native_i18n() {
     );
 
     let mut catalogs: Vec<(String, BTreeMap<String, String>)> = Vec::with_capacity(files.len());
+    let mut rtl_tags: Vec<String> = Vec::new();
     for (tag, path) in &files {
         println!("cargo:rerun-if-changed={}", path.display());
         let text =
             std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         let parsed: serde_json::Value = serde_json::from_str(&text)
             .unwrap_or_else(|e| panic!("{}: invalid JSON: {e}", path.display()));
+        if parsed
+            .get("_meta")
+            .and_then(|meta| meta.get("dir"))
+            .and_then(serde_json::Value::as_str)
+            == Some("rtl")
+        {
+            rtl_tags.push(tag.clone());
+        }
         let mut flat = BTreeMap::new();
         if let Some(native) = parsed.get("ui").and_then(|ui| ui.get("native")) {
             flatten_strings(native, "", &mut flat);
@@ -731,6 +741,12 @@ fn generate_native_i18n() {
     let mut code = String::new();
     code.push_str("pub const TAGS: &[&str] = &[\n");
     for (tag, _) in &catalogs {
+        let _ = writeln!(code, "    {tag:?},");
+    }
+    code.push_str("];\n\n");
+
+    code.push_str("pub const RTL_TAGS: &[&str] = &[\n");
+    for tag in &rtl_tags {
         let _ = writeln!(code, "    {tag:?},");
     }
     code.push_str("];\n\n");

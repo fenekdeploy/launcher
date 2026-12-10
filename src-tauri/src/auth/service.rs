@@ -51,6 +51,13 @@ pub trait AccountHost: Send + Sync {
     /// A sign-in ended with this error shown (the anonymous statistics count
     /// its code).
     fn sign_in_failed(&self, _code: ErrorCode) {}
+    /// Current launcher UI language tag for localized browser callback pages.
+    fn language(&self) -> String {
+        "en".to_owned()
+    }
+    /// Brings the launcher window back to the front after the browser callback
+    /// lands (desktop platforms).
+    fn bring_to_front(&self) {}
 }
 
 /// Opens the system browser. Production uses the opener plugin with an allowlist.
@@ -423,7 +430,9 @@ impl AuthService {
         {
             return Ok(attempt.operation_id.clone());
         }
-        let server = LoopbackServer::bind().await?;
+        let server = LoopbackServer::bind()
+            .await?
+            .with_language(self.host.language());
         let pkce = Pkce::generate()?;
         let state = pkce::new_state()?;
         let redirect_uri = server.redirect_uri();
@@ -813,6 +822,7 @@ impl AuthService {
         generation: u64,
     ) -> LauncherResult<()> {
         let callback = server.wait(&state, self.login_timeout, cancel).await?;
+        self.host.bring_to_front();
         let code = match callback {
             Callback::Code(code) => code,
             Callback::ProviderError(error) if error == "access_denied" => {
