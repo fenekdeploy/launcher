@@ -97,6 +97,7 @@ export const MODLOADER_GAMES: ReadonlySet<string> = new Set(modloader.builds.map
 
 /** The game versions LabyMod has a reviewed build for. */
 export const LABYMOD_GAMES: ReadonlySet<string> = new Set([
+  '26.4',
   '26.3',
   '26.2',
   '26.1.2',

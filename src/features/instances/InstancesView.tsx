@@ -31,6 +31,8 @@ interface InstancesViewProps {
   onOpenBackups?: () => void;
   /** What an installation holds, in the Mods tab. */
   onOpenContent?: (instanceId: string) => void;
+  /** Opens the "Share" screen for a world of an installation, as a map. */
+  onShareWorld?: (instanceId: string, folder: string) => void;
   /** The modpack an installation was made from, on its page in the catalog. */
   onOpenPack?: (instanceId: string, projectId: string) => void;
   /**
@@ -73,6 +75,7 @@ export function InstancesView({
   snapshot,
   onOpenBackups = () => undefined,
   onOpenContent,
+  onShareWorld,
   onOpenPack,
   createRequest = null,
   settingsAsked = false,
@@ -384,6 +387,13 @@ export function InstancesView({
               snapshot={snapshot}
               onEditSettings={openSettings}
               settingsRef={settingsButton}
+              onShareWorld={
+                onShareWorld === undefined
+                  ? undefined
+                  : (folder) => {
+                      onShareWorld(selected.id, folder);
+                    }
+              }
               onOpenContent={
                 onOpenContent === undefined
                   ? undefined

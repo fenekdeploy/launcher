@@ -1,0 +1,44 @@
+{
+  "_comment": [
+    "Legacy Forge 1.7.10 / 1.8.9 runtime dependencies whose original upstream hosts (bspk.rs, dl.dropboxusercontent.com) are permanently dead.",
+    "Without these jars in mods/<game_version>/, legacy mods (bspkrsCore dependents, Thaumcraft 4/5) try to download from dead domains at startup and block in a Swing dialog.",
+    "Each jar is pinned here by exact size, SHA-1, and SHA-256 and fetched from our own content-addressed mods CDN (cdn-mods.lapi.sh)."
+  ],
+  "deps": [
+    {
+      "gameVersion": "1.7.10",
+      "artifact": "bspkrsCore",
+      "version": "6.16",
+      "file": "[1.7.10]bspkrsCore-universal-6.16.jar",
+      "url": "https://cdn-mods.lapi.sh/f/c023c00cd531887b45c8d2650559159510a192fc0f016f769b1cc492d8c47810",
+      "size": 198525,
+      "sha1": "b591d7b526794c0b9d22d10e0a0b46636c10fce3",
+      "sha256": "c023c00cd531887b45c8d2650559159510a192fc0f016f769b1cc492d8c47810",
+      "triggerDepArtifact": "bspkrsCore"
+    },
+    {
+      "gameVersion": "1.7.10",
+      "artifact": "Baubles",
+      "version": "1.0.1.10",
+      "file": "Baubles-1.7.10-1.0.1.10.jar",
+      "url": "https://cdn-mods.lapi.sh/f/05ae8f11b8f9012ebebbf179227b010829739c6284e30da5dd3db220ee682f8a",
+      "size": 95415,
+      "sha1": "b6e6ce2d0476d1d53686440f2fc70d2a27e289c2",
+      "sha256": "05ae8f11b8f9012ebebbf179227b010829739c6284e30da5dd3db220ee682f8a",
+      "triggerDepArtifact": "Baubles",
+      "triggerClasses": ["thaumcraft/codechicken/core/launch/DepLoader.class"]
+    },
+    {
+      "gameVersion": "1.8.9",
+      "artifact": "Baubles",
+      "version": "1.1.3.0",
+      "file": "Baubles-1.8.9-1.1.3.0.jar",
+      "url": "https://cdn-mods.lapi.sh/f/caa73dbd9d54a4a01963e401704d7c4e0c141d63e7b258546eed6a84eb45a0fd",
+      "size": 86259,
+      "sha1": "b1124fc47ffc11cbbf474a7ff0a7835453283488",
+      "sha256": "caa73dbd9d54a4a01963e401704d7c4e0c141d63e7b258546eed6a84eb45a0fd",
+      "triggerDepArtifact": "Baubles",
+      "triggerClasses": ["thaumcraft/loader/ThaumcraftLoader.class"]
+    }
+  ]
+}

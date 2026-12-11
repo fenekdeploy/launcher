@@ -457,7 +457,15 @@ pub(crate) fn walk(dir: &Path) -> LauncherResult<(Vec<Found>, u64)> {
                 } else if kind.is_dir() {
                     stack.push((entry.path(), relative));
                 } else if kind.is_file() {
-                    let meta = entry.metadata().map_err(|e| reading(&e))?;
+                    // Asked of the file itself, not the listing: NTFS refreshes the
+                    // size and time a listing reports only now and then, so a world
+                    // the game wrote a while ago may list an old size, and a copy
+                    // checked against it would fail as "changed while copied".
+                    let meta = fs::symlink_metadata(entry.path()).map_err(|e| reading(&e))?;
+                    if !meta.is_file() {
+                        skipped += 1;
+                        continue;
+                    }
                     let place = Place {
                         path: entry.path(),
                         relative: relative.clone(),
@@ -1192,6 +1200,41 @@ fn damaged() -> LauncherError {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A world file the game wrote while it still held it open: NTFS lists the size it
+    /// had before, the file itself says the real one. The walk takes the file's, so a copy
+    /// checked against it does not fail as "changed while copied" (a player's world move,
+    /// 2026-12-10).
+    #[cfg(windows)]
+    #[test]
+    fn a_file_written_while_held_open_is_walked_at_its_real_size() {
+        use std::io::Write;
+        let dir = tempfile::tempdir().unwrap();
+        let world = dir.path().join("saves").join("W");
+        fs::create_dir_all(world.join("region")).unwrap();
+        let path = world.join("region").join("r.0.0.mca");
+        fs::write(&path, b"0123456789").unwrap();
+        let mut held = fs::OpenOptions::new().append(true).open(&path).unwrap();
+        held.write_all(&vec![7u8; 1 << 20]).unwrap();
+        held.flush().unwrap();
+        let real = 10 + (1u64 << 20);
+        let listed = fs::read_dir(world.join("region"))
+            .unwrap()
+            .flatten()
+            .find(|e| e.file_name() == "r.0.0.mca")
+            .map(|e| e.metadata().unwrap().len())
+            .unwrap();
+        let (found, _) = walk(&world).unwrap();
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].2.len(), real, "the listing said {listed}");
+        let target = dir.path().join("copy");
+        crate::worlds::safety::copy_files(&found, &target).unwrap();
+        assert_eq!(
+            fs::metadata(target.join("region/r.0.0.mca")).unwrap().len(),
+            real
+        );
+        drop(held);
+    }
 
     /// A link the game left for the folder that holds the world (`saves`), checked
     /// before and swapped in since: the walk does not follow it.

@@ -1909,7 +1909,7 @@ describe('friends corner', () => {
           const { emote } = args as { room: string; emote: string };
           return { ...message(3, ME.id, emote), kind: 'emote' };
         },
-        friends_react: () => true,
+        friends_react: () => ({ added: true, replaced: null }),
       });
 
       await screen.findByRole('button', { name: /Friends and chats/ });
@@ -1962,6 +1962,40 @@ describe('friends corner', () => {
           ),
         ).toBe(true);
       });
+    });
+    it('drops the reaction the service replaced when a fourth one is added', async () => {
+      const { calls } = setup(signedIn(), {
+        friends_messages: () => [
+          {
+            ...message(1, ALEX.id, 'Ready to mine?'),
+            reactions: [
+              { emoji: '🔥', users: [ME.id] },
+              { emoji: '💎', users: [ME.id, ALEX.id] },
+              { emoji: '😂', users: [ME.id] },
+            ],
+          },
+        ],
+        friends_react: () => ({ added: true, replaced: '🔥' }),
+      });
+
+      await screen.findByRole('button', { name: /Friends and chats/ });
+      act(() => {
+        showChat(ROOM);
+      });
+      const panel = await screen.findByRole('region', { name: 'Friends and chats' });
+      const msgText = await within(panel).findByText('Ready to mine?');
+      expect(await within(panel).findByRole('button', { name: /^🔥 \(/ })).toBeVisible();
+
+      fireEvent.doubleClick(msgText);
+      await waitFor(() => {
+        expect(calls.some((c) => c.cmd === 'friends_react')).toBe(true);
+      });
+      expect(await within(panel).findByRole('button', { name: /^❤️ \(/ })).toBeVisible();
+      await waitFor(() => {
+        expect(within(panel).queryByRole('button', { name: /^🔥 \(/ })).toBeNull();
+      });
+      expect(within(panel).getByRole('button', { name: /^💎 \(/ })).toBeVisible();
+      expect(within(panel).queryByRole('alert')).toBeNull();
     });
   });
 

@@ -372,8 +372,8 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
     private const val LINK_HOST = "oauth.lapi.sh"
     private const val TAKE_HOST = "fenek.to"
     private const val WORLDS = "worlds"
-    // Longer than the core waits for the game screen (PID_WAIT in launch/android.rs).
-    private const val FORGET_AFTER_MS = 30_000L
+    // Longer than the core waits for the game screen (PID_WAIT_STARTED in launch/android.rs).
+    private const val FORGET_AFTER_MS = 75_000L
     private const val GAME_ASSETS = "game"
     // The core's own bounds (game_licenses.rs).
     private const val MAX_TEXT = 512 * 1024

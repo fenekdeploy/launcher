@@ -328,6 +328,21 @@ describe('launcher updates', () => {
     ).toBeVisible();
   });
 
+  it('says that an app store brings the updates of a phone it installed', () => {
+    const snapshot = snapshotFixture();
+    render(
+      <UpdateSettings
+        snapshot={{
+          ...snapshot,
+          update: { ...snapshot.update, configured: false, installKind: 'store' },
+        }}
+      />,
+    );
+    expect(
+      screen.getByText('Updates come from the app store you installed the launcher from.'),
+    ).toBeVisible();
+  });
+
   it('auto-opens a mandatory update dialog on desktop unless a game is running', () => {
     calls();
     const { rerender } = render(

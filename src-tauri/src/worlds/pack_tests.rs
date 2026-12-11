@@ -1023,6 +1023,7 @@ async fn the_room_pack_is_published_once_per_generation() {
         project_id: id(7),
         slug: "world-pack".into(),
         version_id: id(8),
+        code: None,
     };
 
     // A world without mods has none.

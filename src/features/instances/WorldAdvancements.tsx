@@ -13,6 +13,7 @@ import { ipc } from '../../lib/ipc';
 import { useCommand } from '../../lib/useCommand';
 import { Notice } from '../../components/Notice';
 import { language, strings } from '../../lib/strings';
+import { useUndrawnPicture } from '../achievements/rewards';
 import styles from './WorldAdvancements.module.css';
 
 const t = strings.advancements;
@@ -267,7 +268,8 @@ export function AllAdvancements({
   );
 }
 
-/** An item's picture as the core drew it, or one of ours when it has none. */
+/** An item's picture as the core drew it; for one it could not draw (a chest), its
+ * trophy's own shape; else one of ours. */
 export function Picture({
   icon,
   icons,
@@ -281,7 +283,9 @@ export function Picture({
   muted?: boolean;
   small?: boolean;
 }) {
-  const src = icon === null ? undefined : icons[icon];
+  const drawn = icon === null || !Object.hasOwn(icons, icon) ? undefined : icons[icon];
+  const own = useUndrawnPicture(drawn === undefined && !secret ? icon : null);
+  const src = drawn ?? own ?? undefined;
   if (small) {
     return src === undefined ? null : <img className={styles.tabIcon} src={src} alt="" />;
   }

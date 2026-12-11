@@ -34,6 +34,7 @@ import { LogShareDialog } from '../logShare/LogShareDialog';
 import { ExplanationFeedback } from '../reports/ExplanationFeedback';
 import { ReportDialog } from '../reports/ReportDialog';
 import { openReview } from '../reviews/openReview';
+import { openUpdate } from '../updates/openUpdate';
 import { useRestorePoint } from '../undo/restorePoint';
 import { UndoChange } from '../undo/UndoChange';
 import styles from './CrashHelp.module.css';
@@ -115,14 +116,23 @@ export function CrashHelp({
   // The owner's known solution of this crash: its words stand for the
   // general "what to do", its button comes first.
   const signature = diagnosis.signature ?? '';
-  const [known, setKnown] = useState<{ run: string; solution: KnownSolution | null } | null>(null);
+  const [known, setKnown] = useState<{
+    run: string;
+    solution: KnownSolution | null;
+    fixedIn: string | null;
+  } | null>(null);
   useEffect(() => {
     if (signature === '') return;
     let live = true;
     ipc
       .crashSolution(instance.id, diagnosis.kind, signature, language())
-      .then((solution) => {
-        if (live) setKnown({ run: run.runId, solution: solution ?? null });
+      .then((answer) => {
+        if (live)
+          setKnown({
+            run: run.runId,
+            solution: answer.known ?? null,
+            fixedIn: answer.fixedIn ?? null,
+          });
       })
       .catch(() => {
         // Offline and nothing kept: the general explanation stays.
@@ -132,6 +142,9 @@ export function CrashHelp({
     };
   }, [instance.id, run.runId, diagnosis.kind, signature]);
   const solution = known !== null && known.run === run.runId ? known.solution : null;
+  // The crash is fixed in the update the launcher offers: taking it comes first,
+  // the crash's own fixes wait in "⋯".
+  const fixedIn = known !== null && known.run === run.runId ? known.fixedIn : null;
   // The AI helper (stage 3): for a crash without a known solution, only
   // on the player's press.
   const [helped, setHelped] = useState<{ run: string; outcome: HelperOutcome | null } | null>(null);
@@ -139,8 +152,12 @@ export function CrashHelp({
   const answer = helper?.outcome === 'answer' ? helper : null;
   // Once the known solutions were looked in, so the block does not come and go.
   const looked = signature === '' || (known !== null && known.run === run.runId);
+  // Not for a crash the offered update fixes: the cure is known.
   const offersHelper =
-    HELPER_KINDS.includes(diagnosis.kind) && looked && (solution === null || answer !== null);
+    HELPER_KINDS.includes(diagnosis.kind) &&
+    looked &&
+    fixedIn === null &&
+    (solution === null || answer !== null);
   // One-click fixes (turn the mod off, more memory, the right Java): once
   // done, the button goes and a notice says what changed.
   const oneClick = diagnosis.fix ?? {};
@@ -350,11 +367,16 @@ export function CrashHelp({
 
   // The row shows one main action and one more; the rest, telling us
   // included, waits in the card's "⋯" menu.
-  const reportFirst = unexplained;
+  // So does a game crash without mods: the player has nothing to remove,
+  // so the cause is almost always ours or the device's. 26.4 on phones closed at start
+  // ("Loading JNA") for days, and with the report in "⋯" nobody sent one.
+  const reportFirst =
+    fixedIn === null &&
+    (unexplained || (diagnosis.kind === 'game_crash' && instance.loader === null));
   // A crash in a world: its own fixes (stop the broken thing, the world's copy) come first.
   const worldFirst = diagnosis.inWorld?.world !== undefined;
-  const visible = reportFirst || worldFirst ? [] : shown.slice(0, 2);
-  const tucked = reportFirst || worldFirst ? shown : shown.slice(2);
+  const visible = reportFirst || worldFirst || fixedIn !== null ? [] : shown.slice(0, 2);
+  const tucked = reportFirst || worldFirst || fixedIn !== null ? shown : shown.slice(2);
   const menu: MenuItem[] = [
     ...tucked.map((action) => ({
       kind: 'item' as const,
@@ -464,6 +486,7 @@ export function CrashHelp({
           {solution !== null && <span className={styles.tipNote}> {t.known}</span>}
         </HelpTip>
       </p>
+      {fixedIn !== null && <p className={styles.fixedIn}>{t.fixedIn({ version: fixedIn })}</p>}
       {run.untrusted === true && (
         <Notice tone="info">
           <p>
@@ -527,6 +550,11 @@ export function CrashHelp({
       {/* Turning the sandbox off is never the main action: a harmful mod could
             crash the game on purpose to make a child press it. Fenek is always there to ask. */}
       <div className={styles.actions}>
+        {fixedIn !== null && (
+          <Button variant="primary" size="small" onClick={openUpdate}>
+            {t.updateLauncher}
+          </Button>
+        )}
         {visible.map((action, index) => (
           <Button
             key={action}

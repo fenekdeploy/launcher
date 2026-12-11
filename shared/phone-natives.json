@@ -1,0 +1,4 @@
+{
+  "about": "Native libraries a phone's game needs that its APK lacks: each patch names the game versions it is for (none: every game), the launcher versions it is for (below: older than that one, which carries the fix in its APK) and every file with its SHA-256 and size, published by the Android native patch workflow under upd.lapi.sh/phone-natives/<id>/. The game process finds them before the APK's own libraries.",
+  "patches": []
+}

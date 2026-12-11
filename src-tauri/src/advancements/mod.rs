@@ -86,7 +86,7 @@ pub struct Item {
     /// None while it is secret.
     pub title: Option<String>,
     pub description: Option<String>,
-    /// An ID of the world's `icons`.
+    /// Its item's ID; the world's `icons` may have no picture of it.
     pub icon: Option<String>,
     pub frame: Frame,
     pub done: bool,
@@ -885,10 +885,9 @@ fn view(catalog: &Catalog, progress: &Progress, played: bool) -> WorldAdvancemen
             id: s.id.clone(),
             title: (!hidden).then(|| s.title.clone()),
             description: (!hidden).then(|| s.description.clone()),
-            icon: s
-                .icon
-                .clone()
-                .filter(|i| !hidden && catalog.icons.contains_key(i)),
+            // Kept without a drawn icon too (a chest, a bed: drawn by the game's
+            // code, not a texture): the trophy of its item still has a shape.
+            icon: s.icon.clone().filter(|_| !hidden),
             frame: s.frame,
             done,
             parts: (all > 1 && !hidden).then_some((taken.min(all), all)),

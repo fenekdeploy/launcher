@@ -1236,7 +1236,7 @@ export type SteamOutcome = 'done' | 'steamOpen' | 'notFound' | 'unreadable' | 'f
 export type UpdatePhase = 'idle' | 'available' | 'downloading' | 'ready' | 'notice' | 'failed';
 
 /** How this copy of the launcher receives updates (`update::InstallKind`). */
-export type UpdateInstallKind = 'self' | 'deb' | 'rpm' | 'flatpak' | 'external';
+export type UpdateInstallKind = 'self' | 'deb' | 'rpm' | 'flatpak' | 'external' | 'store';
 
 export interface UpdateView {
   /** This build has the update key and looks for updates. */
@@ -1661,6 +1661,13 @@ export interface RoomMember {
 }
 
 /** One reaction chip on a chat message: the emoji or emote ID and who added it. */
+/** What a reaction press did (`friends_react`): `replaced` is the player's own oldest
+ * reaction that gave way, when the message already had the most one player may add. */
+export interface Reacted {
+  added: boolean;
+  replaced: string | null;
+}
+
 export interface MessageReaction {
   emoji: string;
   users: string[];
@@ -3044,6 +3051,13 @@ export interface KnownSolution {
   /** The jar `disable_mod` turns off, found in the mods folder by `mod`. */
   disable?: string;
   mod?: string;
+}
+
+/** What the crash window is told about its crash. */
+export interface CrashSolution {
+  known?: KnownSolution;
+  /** The launcher version the crash is fixed in, when the update offered reaches it. */
+  fixedIn?: string;
 }
 
 /** The crash helper's answer, checked by the core. */
@@ -5475,6 +5489,11 @@ export interface ContentItem {
   held?: boolean;
   /** Pinned by the player: updates leave it as it is. */
   pinned: boolean;
+  /**
+   * The launcher's own Fenek Skins jar: the launcher puts it in and updates it,
+   * and its switch is the installation's "Launcher skins".
+   */
+  launcherMod?: boolean;
 }
 
 /** Content of an installation that a search over all of them found. */
@@ -5573,6 +5592,8 @@ export interface ContentView {
 export interface ModsExportChoice {
   worlds: boolean;
   options: boolean;
+  /** With `worlds`, only these worlds (folder names in `saves/`); none means every world. */
+  saves?: string[];
 }
 
 /** The archive an export writes: Modrinth's `.mrpack` or a CurseForge app zip. */
@@ -5634,38 +5655,45 @@ export interface ModsShareMembers {
   othersOld: number;
 }
 
-/** What sharing an installation by a code would carry. */
-export interface ModsShareCheck {
-  /** Files the catalog has: they go, named by their hashes. */
-  linked: number;
-  /** Mods the catalog does not have: to be added first. */
-  missing: string[];
-  /** The player's own files that stay on this computer. */
-  left: number;
-  /** The code this installation was shared by. */
-  code: string | null;
-}
-
+/** What sharing an installation would take. */
 export interface ModsPublishCheck {
   check: {
     /** Files named by their hashes in the catalog. */
     linked: number;
-    /** The player's own files, copied in. */
+    /** The catalog's files by their path. */
+    linkedPaths: string[];
+    /** The player's own mods: shared as their own files first, then named by their hashes. */
+    own: string[];
+    /** The player's settings, copied in. */
     bundled: number;
     bytes: number;
-    /** Mods the catalog does not have: to be added first. */
+    /** Mods the catalog does not have that can't go as the player's own: they stop it. */
     missing: string[];
-    /** Files the catalog never takes in a pack (code, programs). */
+    /** Files the catalog never takes in a pack (code, programs): left out. */
     refused: string[];
-    /** Files over the size a pack may bring. */
+    /** Files over the size a pack may bring: left out; `*` when all together are too large. */
     tooBig: string[];
     /** The catalog's pack this installation was published as. */
     published: string | null;
   };
-  /** The account's pack this installation was published as. */
+  /** The account's pack in the catalog's lists this installation became. */
   pack: ModsOwnPack | null;
+  /** The code it went to friends or a link by. */
+  code: string | null;
+  /** Who it last went to. */
+  who: ModsOwnFileWho | null;
+  /** The next version for everyone in the catalog, and for friends and a link. */
+  nextForAll: string;
+  nextForCode: string;
   /** The installation's name, for the title. */
   name: string;
+}
+
+/** A jar's name and logo as Fenek reads them. */
+export interface ModsShareLook {
+  path: string;
+  title: string;
+  picture: string | null;
 }
 
 /** One of the player's own packs, as the catalog lists it. */
@@ -5673,9 +5701,56 @@ export interface ModsOwnPack {
   id: string;
   slug: string;
   title: string;
-  status: 'ready' | 'hidden' | 'removed' | 'importing';
+  status: 'ready' | 'hidden' | 'removed' | 'importing' | 'unlisted';
   versions: number;
   latest: string | null;
+  /** `modpack`, or an own file's kind. */
+  kind: MineKind;
+  who: 'friends' | 'link' | 'all' | null;
+  version: string | null;
+  downloads: number;
+  icon: string | null;
+  checking: boolean;
+}
+
+export type MineKind = 'modpack' | 'mod' | 'resourcepack' | 'shader' | 'datapack' | 'world';
+
+/** One thing the player shared, as "Mine" lists it. */
+export interface MineShared {
+  project: string;
+  title: string;
+  kind: MineKind;
+  who: 'friends' | 'link' | 'all';
+  /** As `ModsOwnPack.status`, or `room` for a pack shared by a code. */
+  status: ModsOwnPack['status'] | 'room';
+  downloads: number;
+  icon: string | null;
+  checking: boolean;
+  latest: string | null;
+  code: string | null;
+  /** The installation it came from, on this computer. */
+  instanceId: string | null;
+  /** An own file's path there. */
+  path: string | null;
+  /** The installation's files changed since it was shared. */
+  changed: boolean;
+}
+
+/** Something of the player's that could be shared. */
+export interface MineReady {
+  kind: MineKind;
+  title: string;
+  instanceId: string;
+  /** An own file's path; null for the installation. */
+  path: string | null;
+  files: number;
+  own: number;
+  size: number;
+}
+
+export interface Mine {
+  shared: MineShared[];
+  ready: MineReady[];
 }
 
 /** What the player fills in to publish a pack. */
@@ -5692,10 +5767,25 @@ export interface ModsPublishForm {
 
 /** What the catalog answered to a publish. */
 export type ModsPublished =
-  | { outcome: 'published'; projectId: string; slug: string; versionId: string }
+  | {
+      outcome: 'published';
+      projectId: string;
+      slug: string;
+      versionId: string;
+      /** The code friends install it by, for a pack not in the catalog's lists. */
+      code: string | null;
+    }
   | {
       outcome: 'refused';
       /** not_in_catalog, held, not_allowed or too_big. */
+      code: string;
+      paths: string[];
+    }
+  | {
+      /** One of the player's own mods was refused. */
+      outcome: 'ownRefused';
+      file: string;
+      title: string;
       code: string;
       paths: string[];
     };
@@ -7452,7 +7542,7 @@ export interface AdvancementItem {
   id: string;
   title: string | null;
   description: string | null;
-  /** A key of `WorldAdvancements.icons`. */
+  /** Its item's ID; `WorldAdvancements.icons` may have no picture of it (a chest). */
   icon: string | null;
   frame: AdvancementFrame;
   done: boolean;
@@ -8019,13 +8109,17 @@ export interface SyncParts {
 
 /** What the share form of a player's own file starts with: Fenek's reading of the file. */
 export interface ModsOwnFileDraft {
-  kind: 'mod' | 'resourcepack' | 'shader';
+  /** `world`: a world of the installation, shared as a map. */
+  kind: 'mod' | 'resourcepack' | 'shader' | 'world';
+  /** The file's name; a world's folder. */
   fileName: string;
   size: number;
   title: string;
   summary: string;
   /** `data:` addresses of pictures found in the file, the best first. */
   pictures: string[];
+  /** A world's files that stay out of the map because the catalog refuses them. */
+  leftOut: string[];
 }
 
 /** Who gets a player's own file. */
@@ -8037,6 +8131,9 @@ export interface ModsOwnFileForm {
   who: ModsOwnFileWho;
   /** A `data:` address of the picture, or null for none. */
   picture: string | null;
+  /** Screenshots for its page (at most 6, the first its cover): `screenshot:<file>`
+   * for one of the installation's own, or a `data:` address of a picked picture. */
+  shots: string[];
 }
 
 /** What the catalog answered to a player's own file. */

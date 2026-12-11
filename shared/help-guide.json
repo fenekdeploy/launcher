@@ -45,7 +45,7 @@
       "launcher": "skins",
       "open": [{ "nav": "skins" }],
       "scroll": "wear",
-      "rings": { "wear": { "button": "accounts.skins.tryOn.wear" } }
+      "rings": { "wear": { "button": "accounts.launcherSignIn" } }
     },
     "instance-settings": {
       "launcher": "installation-settings",
@@ -277,7 +277,7 @@
       "rings": {
         "actions": { "button": "accounts.launcherActions" },
         "skin": { "button": "accounts.launcherSkin" },
-        "confirmed": { "text": "accounts.launcherEmailConfirmed" }
+        "confirmed": { "text": "accounts.launcherTitle", "up": "accountKind" }
       }
     },
     "accounts-menu": {
@@ -374,14 +374,10 @@
       "rings": { "route": { "role": "dialog" }, "again": { "button": "worlds.check.again" } }
     },
     "worlds-privacy": {
-      "launcher": "worlds",
-      "open": [
-        { "nav": "worlds" },
-        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
-        { "button": "worlds.back", "optional": true }
-      ],
+      "launcher": "settings-privacy",
+      "open": [{ "nav": "settings" }, { "tab": "settings.sections.privacy" }],
       "scroll": "privacy",
-      "rings": { "privacy": { "heading": "worlds.privacy.title", "up": "panel", "act": "on" } }
+      "rings": { "privacy": { "heading": "privacy.worldsTitle", "up": "panel", "act": "on" } }
     },
     "worlds-devices": {
       "launcher": "worlds",
@@ -468,9 +464,13 @@
       "rings": { "apply": { "button": "worlds.update.apply" } }
     },
     "skins": {
-      "about": "Signed in, the screen is the wardrobe; \"Sign in and wear\" is pressed only when shown.",
+      "about": "Signed in, the screen is the wardrobe; \"Sign in\" is pressed only when shown, and the skin tried on before is left for the wardrobe.",
       "launcher": "skins",
-      "open": [{ "nav": "skins" }, { "button": "accounts.skins.tryOn.wear", "optional": true }],
+      "open": [
+        { "nav": "skins" },
+        { "button": "accounts.launcherSignIn", "optional": true },
+        { "button": "accounts.skins.newSkin.back", "optional": true }
+      ],
       "rings": {
         "tabs": { "role": "tablist" },
         "upload": { "part": "uploadButton" },
@@ -481,17 +481,23 @@
       }
     },
     "skins-no-mod": {
-      "about": "Under the 3D figure: the skin as players without the launcher's mod see it.",
+      "about": "Under the 3D figure: the skin as players without the launcher's mod see it. Pose, view and background open first, then their options.",
       "launcher": "skins",
-      "open": [{ "nav": "skins" }, { "button": "accounts.skins.tryOn.wear", "optional": true }],
-      "scroll": "noMod",
+      "open": [
+        { "nav": "skins" },
+        { "button": "accounts.launcherSignIn", "optional": true },
+        { "button": "accounts.skins.newSkin.back", "optional": true },
+        { "button": "accounts.skins.viewOptions" },
+        { "button": "accounts.skins.viewOptions", "index": 1 }
+      ],
       "rings": { "noMod": { "text": "accounts.skins.noMod" } }
     },
     "skins-by-nick": {
       "launcher": "skins",
       "open": [
         { "nav": "skins" },
-        { "button": "accounts.skins.tryOn.wear", "optional": true },
+        { "button": "accounts.launcherSignIn", "optional": true },
+        { "button": "accounts.skins.newSkin.back", "optional": true },
         { "button": "accounts.skins.wardrobe.byNick" }
       ],
       "rings": {
@@ -507,7 +513,7 @@
       "launcher": "skins",
       "open": [
         { "nav": "skins" },
-        { "button": "accounts.skins.tryOn.wear", "optional": true },
+        { "button": "accounts.launcherSignIn", "optional": true },
         { "button": "accounts.skins.wardrobe.byFriend" },
         { "fill": "accounts.skins.byNick.nick", "value": "Alex" },
         { "button": "accounts.skins.byNick.take" }
@@ -522,7 +528,7 @@
       "launcher": "skins",
       "open": [
         { "nav": "skins" },
-        { "button": "accounts.skins.tryOn.wear", "optional": true },
+        { "button": "accounts.launcherSignIn", "optional": true },
         { "button": "accounts.skins.newSkin.back", "optional": true },
         { "button": "accounts.skins.wardrobe.actions", "starts": true }
       ],
@@ -535,7 +541,8 @@
       "launcher": "skins",
       "open": [
         { "nav": "skins" },
-        { "button": "accounts.skins.tryOn.wear", "optional": true },
+        { "button": "accounts.launcherSignIn", "optional": true },
+        { "button": "accounts.skins.newSkin.back", "optional": true },
         { "button": "accounts.skins.wardrobe.actions", "starts": true },
         { "menu": "accounts.skins.catalog.send.menu" }
       ],
@@ -550,7 +557,8 @@
       "launcher": "skins",
       "open": [
         { "nav": "skins" },
-        { "button": "accounts.skins.tryOn.wear", "optional": true },
+        { "button": "accounts.launcherSignIn", "optional": true },
+        { "button": "accounts.skins.newSkin.back", "optional": true },
         { "tab": "accounts.skins.catalog.tab" },
         { "button": "accounts.skins.catalog.mine.open" }
       ],
@@ -561,7 +569,7 @@
       "launcher": "skins",
       "open": [
         { "nav": "skins" },
-        { "button": "accounts.skins.tryOn.wear", "optional": true },
+        { "button": "accounts.launcherSignIn", "optional": true },
         { "button": "accounts.skins.newSkin.back", "optional": true },
         { "button": "accounts.skins.editor.open" }
       ],
@@ -655,7 +663,7 @@
         { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
         { "button": "friends.open", "starts": true },
         { "tab": "friends.tabs.chats", "starts": true },
-        { "press": "roomRow", "within": "chatList", "index": 1 },
+        { "press": "roomRow", "within": "rooms", "index": 1 },
         { "button": "friends.chatActions" }
       ],
       "rings": { "leave": { "text": "friends.leave", "up": "menuItem" } }
@@ -743,15 +751,17 @@
       "launcher": "settings-feed",
       "open": [{ "nav": "settings" }, { "tab": "settings.sections.feed" }],
       "scroll": "hidden",
-      "rings": { "hidden": { "text": "feedSettings.hidden", "up": "choices" } }
+      "rings": {
+        "hidden": { "text": "feedSettings.hidden", "up": "choices" },
+        "language": { "heading": "feedSettings.videoLanguagesTitle", "up": "panel" }
+      }
     },
     "settings-feed-channels": {
       "launcher": "settings-feed",
       "open": [{ "nav": "settings" }, { "tab": "settings.sections.feed" }],
       "scroll": "channels",
       "rings": {
-        "channels": { "text": "feedSettings.channels", "up": "choices" },
-        "language": { "heading": "feedSettings.videoLanguagesTitle", "up": "panel" }
+        "channels": { "text": "feedSettings.channels", "up": "choices" }
       }
     },
     "settings-privacy": {
@@ -848,7 +858,7 @@
     "update-ready": {
       "launcher": "settings",
       "open": [{ "scene": "update" }, { "button": "updates.badge.ready", "starts": true }],
-      "rings": { "restart": { "button": "updates.restartNow" } }
+      "rings": { "restart": { "button": "updates.restartNow", "index": -1 } }
     },
     "downloads-offline": {
       "about": "\"Downloads\" with an install that waits for the internet, then one under way and another in the queue; the panel is closed again before the next screen.",
@@ -980,7 +990,7 @@
         { "scene": "scam" },
         { "button": "friends.open", "starts": true },
         { "tab": "friends.tabs.chats", "starts": true },
-        { "press": "roomRow", "within": "chatList", "index": 0 }
+        { "press": "roomRow", "within": "rooms", "index": 0 }
       ],
       "hint": { "part": "safetyTip", "key": "friends.safety-tip" },
       "rings": {
@@ -996,7 +1006,7 @@
         { "scene": "scam" },
         { "button": "friends.open", "starts": true },
         { "tab": "friends.tabs.chats", "starts": true },
-        { "press": "roomRow", "within": "chatList", "index": 1 }
+        { "press": "roomRow", "within": "rooms", "index": 1 }
       ],
       "rings": { "spread": { "part": "spreadBanner" } }
     },
@@ -1008,7 +1018,7 @@
         { "scene": "scam" },
         { "button": "friends.open", "starts": true },
         { "tab": "friends.tabs.chats", "starts": true },
-        { "press": "roomRow", "within": "chatList", "index": 1 },
+        { "press": "roomRow", "within": "rooms", "index": 1 },
         { "press": "report", "index": -1 },
         { "choose": "friends.reportWhy", "option": 1 }
       ],
@@ -1044,8 +1054,11 @@
       "launcher": "skins",
       "open": [
         { "scene": "skin-checking" },
+        { "nav": "home" },
         { "nav": "skins" },
-        { "button": "accounts.skins.tryOn.wear", "optional": true }
+        { "button": "accounts.launcherSignIn", "optional": true },
+        { "button": "accounts.skins.newSkin.back", "optional": true },
+        { "button": "accounts.skins.wardrobe.wear", "optional": true }
       ],
       "rings": { "check": { "part": "checkNotes" } }
     },
@@ -1056,7 +1069,9 @@
         { "scene": "skin-held" },
         { "nav": "home" },
         { "nav": "skins" },
-        { "button": "accounts.skins.tryOn.wear", "optional": true }
+        { "button": "accounts.launcherSignIn", "optional": true },
+        { "button": "accounts.skins.newSkin.back", "optional": true },
+        { "button": "accounts.skins.wardrobe.wear", "optional": true }
       ],
       "rings": { "check": { "part": "checkNotes" } }
     },
@@ -1067,7 +1082,8 @@
         { "scene": "skin-blocked" },
         { "nav": "home" },
         { "nav": "skins" },
-        { "button": "accounts.skins.tryOn.wear", "optional": true }
+        { "button": "accounts.launcherSignIn", "optional": true },
+        { "button": "accounts.skins.newSkin.back", "optional": true }
       ],
       "rings": { "check": { "part": "checkNotes" } }
     },
@@ -1276,6 +1292,7 @@
     "signin-browser": {
       "launcher": "accounts",
       "open": [{ "nav": "account" }, { "scene": "signin-browser" }],
+      "scroll": "cancel",
       "rings": { "cancel": { "button": "accountView.cancel" } }
     },
     "installs-rtx": {

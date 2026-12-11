@@ -72,14 +72,21 @@ pub enum InstallKind {
     Flatpak,
     /// Unbundled Linux install managed externally (e.g. AUR / system package).
     External,
+    /// A phone that got the APK from an app store (IzzyOnDroid, RuStore, …), which then
+    /// brings its updates.
+    Store,
 }
 
 fn detect_install_kind(
+    store: bool,
     flatpak: bool,
     linux: bool,
     bundle: Option<tauri::utils::config::BundleType>,
     appimage: bool,
 ) -> InstallKind {
+    if store {
+        return InstallKind::Store;
+    }
     if flatpak {
         return InstallKind::Flatpak;
     }
@@ -98,6 +105,7 @@ fn detect_install_kind(
 /// The update delivery kind of this running build.
 pub fn current_install_kind() -> InstallKind {
     detect_install_kind(
+        from_store(),
         crate::app_menu::is_flatpak(),
         cfg!(target_os = "linux"),
         tauri::utils::platform::bundle_type(),
@@ -105,19 +113,31 @@ pub fn current_install_kind() -> InstallKind {
     )
 }
 
+/// A phone whose launcher came from an app store: the store updates it, and the launcher
+/// never downloads an APK of its own there.
+#[cfg(target_os = "android")]
+fn from_store() -> bool {
+    phone::from_store()
+}
+#[cfg(not(target_os = "android"))]
+fn from_store() -> bool {
+    false
+}
+
 /// Whether this install receives binary updates from an external store or package
-/// manager without an updater manifest of its own (Flatpak, or a non-bundle Linux
-/// install such as AUR). `.deb` and `.rpm` keep `false` so the player still gets
-/// the notice-only manifest.
+/// manager without an updater manifest of its own (Flatpak, a non-bundle Linux
+/// install such as AUR, a phone's app store). `.deb` and `.rpm` keep `false` so the
+/// player still gets the notice-only manifest.
 fn externally_managed(
+    store: bool,
     flatpak: bool,
     linux: bool,
     bundle: Option<tauri::utils::config::BundleType>,
     appimage: bool,
 ) -> bool {
     matches!(
-        detect_install_kind(flatpak, linux, bundle, appimage),
-        InstallKind::Flatpak | InstallKind::External
+        detect_install_kind(store, flatpak, linux, bundle, appimage),
+        InstallKind::Flatpak | InstallKind::External | InstallKind::Store
     )
 }
 
@@ -126,6 +146,7 @@ fn externally_managed(
 pub fn self_update_configured() -> bool {
     public_key().is_some()
         && !externally_managed(
+            from_store(),
             crate::app_menu::is_flatpak(),
             cfg!(target_os = "linux"),
             tauri::utils::platform::bundle_type(),
@@ -882,7 +903,7 @@ impl Updates {
         state.set_update(view);
     }
 
-    /// Notice-only check for externally managed Linux builds (Flatpak / AUR):
+    /// Notice-only check for externally managed builds (Flatpak / AUR, a phone's store):
     /// surfaces an update ONLY when the channel marks it `mandatory` (or revokes
     /// the running version), so players never stay stuck on a broken build.
     async fn check_external_mandatory(&self, state: &AppState, key: &str, seed: u32) {
@@ -892,6 +913,14 @@ impl Updates {
         else {
             return;
         };
+        // A phone reads its own manifest: its versions are the APK's.
+        #[cfg(target_os = "android")]
+        let endpoint = format!(
+            "{}{}",
+            base(),
+            ENDPOINT.replace("{channel}", settings.update_channel.path())
+        );
+        #[cfg(not(target_os = "android"))]
         let endpoint = format!(
             "{}/v1/{}/linux-x86_64-deb.json",
             base(),
@@ -923,8 +952,8 @@ impl Updates {
         match offer {
             Some(offer) if offer.mandatory => {
                 crate::stats::event(state, crate::stats::Area::Update, "found");
-                // Flatpak and the AUR update through their own stores: the manifest's
-                // link is a .deb, which is neither (find-bugs P14).
+                // Flatpak, the AUR and a phone's store update through their own stores:
+                // the manifest's link is none of them (find-bugs P14).
                 let download_url: Option<String> = None;
                 Self::set(state, |v| {
                     v.phase = Phase::Notice;
@@ -972,11 +1001,11 @@ impl Updates {
             }
         };
         if !self_update_configured() {
-            // Flatpak / AUR: binary self-updates stay off, but mandatory / revoked
-            // releases still surface as a clear notice.
+            // Flatpak / AUR / a phone's app store: binary self-updates stay off, but
+            // mandatory / revoked releases still surface as a clear notice.
             if matches!(
                 current_install_kind(),
-                InstallKind::Flatpak | InstallKind::External
+                InstallKind::Flatpak | InstallKind::External | InstallKind::Store
             ) {
                 self.check_external_mandatory(&state, key, seed).await;
             }
@@ -2104,13 +2133,20 @@ mod tests {
     #[test]
     fn flatpak_and_unbundled_linux_installs_are_externally_managed() {
         use tauri::utils::config::BundleType;
-        assert!(externally_managed(true, true, None, false));
-        assert!(externally_managed(true, true, Some(BundleType::Deb), false));
+        assert!(externally_managed(false, true, true, None, false));
+        assert!(externally_managed(
+            false,
+            true,
+            true,
+            Some(BundleType::Deb),
+            false
+        ));
         // AUR / manual Linux binary without a Tauri bundle or AppImage.
-        assert!(externally_managed(false, true, None, false));
+        assert!(externally_managed(false, false, true, None, false));
         // AppImage, .deb, .rpm, and non-Linux installs keep update checks on.
-        assert!(!externally_managed(false, true, None, true));
+        assert!(!externally_managed(false, false, true, None, true));
         assert!(!externally_managed(
+            false,
             false,
             true,
             Some(BundleType::AppImage),
@@ -2118,11 +2154,13 @@ mod tests {
         ));
         assert!(!externally_managed(
             false,
+            false,
             true,
             Some(BundleType::Deb),
             false
         ));
         assert!(!externally_managed(
+            false,
             false,
             true,
             Some(BundleType::Rpm),
@@ -2131,49 +2169,56 @@ mod tests {
         assert!(!externally_managed(
             false,
             false,
+            false,
             Some(BundleType::Nsis),
             false
         ));
-        assert!(!externally_managed(false, false, None, false));
+        assert!(!externally_managed(false, false, false, None, false));
+        // A phone's store brings its updates.
+        assert!(externally_managed(true, false, false, None, false));
     }
 
     #[test]
     fn install_kind_distinguishes_packages() {
         use tauri::utils::config::BundleType;
         assert_eq!(
-            detect_install_kind(true, true, None, false),
+            detect_install_kind(true, false, false, None, false),
+            InstallKind::Store
+        );
+        assert_eq!(
+            detect_install_kind(false, true, true, None, false),
             InstallKind::Flatpak
         );
         assert_eq!(
-            detect_install_kind(true, true, Some(BundleType::Deb), false),
+            detect_install_kind(false, true, true, Some(BundleType::Deb), false),
             InstallKind::Flatpak
         );
         assert_eq!(
-            detect_install_kind(false, true, Some(BundleType::Deb), false),
+            detect_install_kind(false, false, true, Some(BundleType::Deb), false),
             InstallKind::Deb
         );
         assert_eq!(
-            detect_install_kind(false, true, Some(BundleType::Rpm), false),
+            detect_install_kind(false, false, true, Some(BundleType::Rpm), false),
             InstallKind::Rpm
         );
         assert_eq!(
-            detect_install_kind(false, true, None, false),
+            detect_install_kind(false, false, true, None, false),
             InstallKind::External
         );
         assert_eq!(
-            detect_install_kind(false, true, None, true),
+            detect_install_kind(false, false, true, None, true),
             InstallKind::SelfUpdate
         );
         assert_eq!(
-            detect_install_kind(false, true, Some(BundleType::AppImage), true),
+            detect_install_kind(false, false, true, Some(BundleType::AppImage), true),
             InstallKind::SelfUpdate
         );
         assert_eq!(
-            detect_install_kind(false, false, Some(BundleType::Nsis), false),
+            detect_install_kind(false, false, false, Some(BundleType::Nsis), false),
             InstallKind::SelfUpdate
         );
         assert_eq!(
-            detect_install_kind(false, false, Some(BundleType::App), false),
+            detect_install_kind(false, false, false, Some(BundleType::App), false),
             InstallKind::SelfUpdate
         );
     }

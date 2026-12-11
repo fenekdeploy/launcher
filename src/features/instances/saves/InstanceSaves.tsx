@@ -49,11 +49,14 @@ export function InstanceSaves({
   data,
   instances = [],
   busy = false,
+  onShare,
 }: {
   instance: InstanceSummary;
   data: UserData | null;
   instances?: readonly InstanceSummary[];
   busy?: boolean;
+  /** Opens the "Share" screen for a world, as a map. */
+  onShare?: ((folder: string) => void) | undefined;
 }) {
   const headingId = useId();
   const [saves, setSaves] = useState<Saves | null>(null);
@@ -147,6 +150,18 @@ export function InstanceSaves({
   const syncOf = (world: SaveSummary): SaveSync | null => saves?.sync[world.folder] ?? null;
 
   const entries = (world: SaveSummary): MenuItem[] => [
+    ...(onShare === undefined
+      ? []
+      : [
+          {
+            kind: 'item' as const,
+            key: 'share',
+            label: strings.mods.ownShare.button,
+            onSelect: () => {
+              onShare(world.folder);
+            },
+          },
+        ]),
     {
       kind: 'item',
       key: 'details',

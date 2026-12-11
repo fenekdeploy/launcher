@@ -6,8 +6,14 @@ import { strings } from '../../lib/strings';
 import { Icon } from '../../components/Icon';
 import { ProgressBar } from '../../components/ProgressBar';
 import { badgeUrl } from './icons';
-import { TrophyLooksContext, rewardName, slotName, useDecorPreview, useReward } from './rewards';
-import { useTrophyPicture } from './trophies';
+import {
+  TrophyLooksContext,
+  rewardName,
+  slotName,
+  useDecorPreview,
+  useReward,
+  useTrophyPicture,
+} from './rewards';
 import { day, words } from './words';
 import styles from './Achievements.module.css';
 
@@ -81,7 +87,7 @@ export function CardReward({ item, earned }: { item: DecorItem; earned: boolean 
 
 /** The trophy a card's achievement brings: its item pushed out, with a key while closed. */
 export function CardTrophy({ item, earned }: { item: string; earned: boolean }) {
-  const src = useTrophyPicture(useContext(TrophyLooksContext).icons[item]);
+  const src = useTrophyPicture(item, useContext(TrophyLooksContext).icons);
   return (
     <span
       className={[styles.cardReward, !earned && styles.cardRewardLocked].filter(Boolean).join(' ')}

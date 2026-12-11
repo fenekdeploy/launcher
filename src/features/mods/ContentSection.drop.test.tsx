@@ -49,6 +49,8 @@ function setup(dropReport: ModsContentDropReport) {
       onOpen={() => undefined}
       onUpdate={() => undefined}
       onBrowse={() => undefined}
+      onShare={() => undefined}
+      onShareFile={() => undefined}
       revision={0}
     />,
   );

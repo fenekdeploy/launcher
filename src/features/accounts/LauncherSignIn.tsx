@@ -16,6 +16,8 @@ interface Props {
   signInLabel?: string | undefined;
   /** Runs before the account's window opens, either way in. */
   onOpen?: (() => void) | undefined;
+  /** The screen already says why the account is signed out, beside these buttons. */
+  problemShown?: boolean | undefined;
 }
 
 /**
@@ -23,7 +25,7 @@ interface Props {
  * the account's own window opens, and the screen says beside the buttons while
  * it is open, and under them what went wrong.
  */
-export function LauncherSignIn({ account, signInLabel, onOpen }: Props) {
+export function LauncherSignIn({ account, signInLabel, onOpen, problemShown = false }: Props) {
   const open = useLauncherWindow();
   const phone = useLauncherPhone(account);
   const busy = account.signingIn || open.pending;
@@ -68,7 +70,7 @@ export function LauncherSignIn({ account, signInLabel, onOpen }: Props) {
         )}
         <SignInWait waiting={account.signingIn} />
       </div>
-      {account.problem !== null && (
+      {account.problem !== null && !problemShown && (
         <Notice tone="warning">{a.launcherProblems[account.problem]}</Notice>
       )}
       {open.error !== null && <Notice tone="danger">{open.error}</Notice>}

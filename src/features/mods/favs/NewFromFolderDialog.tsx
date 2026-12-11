@@ -10,7 +10,6 @@ import { appStore } from '../../../lib/store';
 import { isolate, strings } from '../../../lib/strings';
 import { NAME_MAX_LENGTH as MAX_NAME } from '../../instances/settings/useSettingsDraft';
 import { ExportDialog } from '../ExportDialog';
-import { PublishDialog } from '../PublishDialog';
 import { FavInstallDialog } from './FavInstallDialog';
 import { targetOfWait } from './target';
 import styles from './Favs.module.css';
@@ -24,13 +23,13 @@ type Step =
   | { step: 'pairs' }
   | { step: 'creating' }
   | { step: 'filling'; instance: InstanceSummary; fitting: FavCard[]; unfit: FavCard[] }
-  | { step: 'export' | 'publish'; instance: InstanceSummary };
+  | { step: 'export'; instance: InstanceSummary };
 
 /**
  * "New installation from the folder" and "Make a pack from the folder" (stage 5):
  * the catalog counts how much of the folder each game version with a loader takes, the
  * best come first, and the one picked becomes an installation with the folder's fitting
- * versions in it. For a pack, it can then be published or saved as a file.
+ * versions in it. For a pack, it can then be shared or saved as a file.
  */
 export function NewFromFolderDialog({
   name,
@@ -38,7 +37,7 @@ export function NewFromFolderDialog({
   cards,
   pack,
   onClose,
-  onOpen,
+  onShare,
 }: {
   /** The folder's name, the installation's at first. */
   name: string;
@@ -47,8 +46,8 @@ export function NewFromFolderDialog({
   cards: ReadonlyMap<string, FavCard> | null;
   pack: boolean;
   onClose: () => void;
-  /** Opens a project of the catalog (a pack just published). */
-  onOpen: (project: string) => void;
+  /** Opens the "Share" screen for the pack just made. */
+  onShare: (instance: InstanceSummary) => void;
 }) {
   const t = strings.mods.favs;
   const groupId = useId();
@@ -135,7 +134,8 @@ export function NewFromFolderDialog({
               <Button
                 variant="primary"
                 onClick={() => {
-                  setStep({ step: 'publish', instance: step.instance });
+                  onClose();
+                  onShare(step.instance);
                 }}
               >
                 {t.packPublish}
@@ -154,18 +154,6 @@ export function NewFromFolderDialog({
     );
   }
   if (step.step === 'export') return <ExportDialog instance={step.instance} onClose={onClose} />;
-  if (step.step === 'publish') {
-    return (
-      <PublishDialog
-        instance={step.instance}
-        onClose={onClose}
-        onOpen={(project) => {
-          onClose();
-          onOpen(project);
-        }}
-      />
-    );
-  }
 
   const busy = step.step === 'creating';
   const missingLine = (p: FavPair): string | null => {

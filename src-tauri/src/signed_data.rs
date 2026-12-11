@@ -70,6 +70,9 @@ pub const KINDS: &[(&str, u64)] = &[
     ("nick-words", 32 * 1024),
     // Mesa for zink on Adreno phones (stage 8): `shared/phone-mesa.json`.
     ("phone-mesa", 16 * 1024),
+    // Native libraries a phone's game needs that its APK lacks:
+    // `shared/phone-natives.json`.
+    ("phone-natives", 16 * 1024),
     // The LabyMod builds the launcher installs, every file pinned:
     // `shared/labymod.json`. One with no builds turns LabyMod off.
     ("labymod", 256 * 1024),
@@ -128,6 +131,8 @@ pub const PHONE_VULKAN: &str = "phone-vulkan";
 pub const RISKY_FOLDERS: &str = "risky-folders";
 /// Mesa for zink on Adreno phones.
 pub const PHONE_MESA: &str = "phone-mesa";
+/// Native libraries a phone's game needs that its APK lacks.
+pub const PHONE_NATIVES: &str = "phone-natives";
 /// The LabyMod builds the launcher installs.
 pub const LABYMOD: &str = "labymod";
 /// What Smooth play puts in for each bottleneck.
@@ -168,7 +173,7 @@ pub const MAX_VALID_SECONDS: u64 = 120 * 24 * 60 * 60;
 /// systems, while keeping `KINDS` and `is_path` complete across platforms.
 pub fn active_on_this_platform(kind: &str) -> bool {
     match kind {
-        PHONE_RUNTIMES | PHONE_AUTO | PHONE_PACE | PHONE_VULKAN | PHONE_MESA => {
+        PHONE_RUNTIMES | PHONE_AUTO | PHONE_PACE | PHONE_VULKAN | PHONE_MESA | PHONE_NATIVES => {
             crate::smooth::PHONE
         }
         COMPAT_MESA => cfg!(windows),

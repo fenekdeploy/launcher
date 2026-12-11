@@ -333,7 +333,8 @@
   position: absolute;
   top: calc(100% + var(--space-2));
   inset-inline-end: 0;
-  z-index: 6;
+  /* Portaled to document.body: must sit above Friends (41) and Dialogs (50), matching PickList (60). */
+  z-index: 60;
   display: grid;
   min-width: 13rem;
   max-width: min(20rem, calc(100vw - 2 * var(--space-4)));

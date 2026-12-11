@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInstaller
 import android.net.ConnectivityManager
 import android.net.Uri
@@ -86,7 +87,58 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
     invoke.resolve(JSObject().put("metered", connectivity?.isActiveNetworkMetered ?: false))
   }
 
+  // Whether an app store put the launcher on this phone: then the store brings its
+  // updates and the launcher downloads none. Android's own package installer (a browser's
+  // or a file manager's APK) is a system app, and the launcher's own updates name the
+  // launcher, so both keep updating here; any other app that installed it is a store
+  // (IzzyOnDroid through an F-Droid client, RuStore, Uptodown, Obtainium, …). A store the
+  // phone came with is a system app too, so those are known by name.
+  @Command
+  fun source(invoke: Invoke) {
+    invoke.resolve(JSObject().put("store", fromStore(activity.applicationContext)))
+  }
+
   companion object {
+    fun fromStore(context: Context): Boolean =
+      try {
+        val pm = context.packageManager
+        val own = context.packageName
+        val installer =
+          if (Build.VERSION.SDK_INT >= 30) {
+            pm.getInstallSourceInfo(own).installingPackageName
+          } else {
+            @Suppress("DEPRECATION") pm.getInstallerPackageName(own)
+          }
+        if (installer == null || installer == own) {
+          false
+        } else if (installer in SYSTEM_STORES) {
+          true
+        } else {
+          val flags = pm.getApplicationInfo(installer, 0).flags
+          (flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) == 0
+        }
+      } catch (e: Exception) {
+        // An installer Android no longer knows (removed since): updates stay the launcher's.
+        false
+      }
+
+
+    // Stores that phones come with, installed as system apps.
+    private val SYSTEM_STORES =
+      setOf(
+        "com.android.vending", // Google Play
+        "com.sec.android.app.samsungapps", // Galaxy Store
+        "com.huawei.appmarket", // AppGallery
+        "ru.vk.store", // RuStore
+        "com.xiaomi.mipicks", // Xiaomi GetApps
+        "com.xiaomi.market",
+        "com.heytap.market", // OPPO and realme
+        "com.oppo.market",
+        "com.bbk.appstore", // vivo
+        "com.hihonor.appmarket", // HONOR
+        "com.amazon.venezia", // Amazon Appstore
+      )
+
     private val NAME = Regex("^launcher-[0-9][0-9A-Za-z.+-]{0,39}\\.apk$")
     private const val MOST_BYTES = 512L * 1024 * 1024
 

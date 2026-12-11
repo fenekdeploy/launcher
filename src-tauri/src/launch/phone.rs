@@ -55,6 +55,10 @@ pub struct PhoneLaunch {
     /// Our Mesa's folder for [`Renderer::Zink`] (stage 8, `crate::phone_mesa`),
     /// checked file by file for this game: `runtimes/app-mesa/<archive sum>`.
     pub mesa_home: Option<PathBuf>,
+    /// The native patch the game takes (`crate::phone_natives`), checked file by
+    /// file for this game: `runtimes/app-natives/<key>`. The game process finds its
+    /// libraries before the APK's own.
+    pub natives_home: Option<PathBuf>,
     /// The game's resolution, percent of each side: the game screen draws a frame
     /// this much of the screen and stretches it over the whole screen. 50 to 100 in steps
     /// of 5; the game screen takes 100 for anything else.
@@ -91,6 +95,21 @@ impl PhoneLaunch {
         }
         self.renderer = Renderer::Zink;
         self.mesa_home = Some(mesa);
+        Ok(self)
+    }
+
+    /// The game takes the native patch in `dir` (`crate::phone_natives::have`), a folder
+    /// of this data root's `runtimes/app-natives/`.
+    pub fn with_natives(mut self, dir: PathBuf, runtimes: &Path) -> LauncherResult<Self> {
+        let shaped = dir.parent() == Some(&runtimes.join(crate::phone_natives::DIR))
+            && dir
+                .file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| crate::storage::paths::Sha256::parse(n).is_ok());
+        if !shaped {
+            return Err(invalid());
+        }
+        self.natives_home = Some(dir);
         Ok(self)
     }
 
@@ -1368,6 +1387,7 @@ pub fn prepare_with(
             java: crate::runtime::app::MAJOR,
             java_home: None,
             mesa_home: None,
+            natives_home: None,
             resolution: crate::phone_resolution::MAX_PERCENT,
             pace: crate::phone_pace::PhonePace::default(),
             title: String::new(),
@@ -2053,6 +2073,7 @@ mod tests {
                 "java": 25,
                 "java_home": null,
                 "mesa_home": null,
+                "natives_home": null,
                 "dir": "/data/game",
                 "jvm": ["-Dsodium.checks.issue2561=false"],
                 "classpath": ["/d/client.jar"],

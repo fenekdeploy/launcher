@@ -16,10 +16,15 @@ java {
     toolchain { languageVersion = JavaLanguageVersion.of(25) }
 }
 
+// The folder with this jar's own copies of the game layer (screen/, common/): its band's, or
+// the one `layer` names, where the newest test build shares a kept release's code
+// (mod/mc-kept, mod/README.md "Releases kept from the slot").
+def own = findProperty('layer') ? file("${rootDir}/${findProperty('layer')}") : file("${projectDir}/..")
+
 sourceSets.main {
     java.srcDirs = ["${rootDir}/core/src/main/java", "${rootDir}/mc-26.3/common/src/main/java",
-                    // The restart screen, drawn the 26.x way; the snapshot's own copy.
-                    file("${projectDir}/../screen/java").isDirectory() ? "${projectDir}/../screen/java"
+                    // The restart screen, drawn the 26.x way; 26.4 on have their own copy.
+                    file("${own}/screen/java").isDirectory() ? "${own}/screen/java"
                                                                         : "${rootDir}/mc-26.3/screen/java",
                     "${rootDir}/mc-26.3/across/java", "${rootDir}/mc-26.3/agent/src/main/java",
                     // "Stop the broken thing", on only with -Dfenekskins.guard: the hooks
@@ -29,9 +34,9 @@ sourceSets.main {
     java.exclude 'to/fenek/skins/guard/GuardPlugin.java'
 }
 
-// The newest snapshot (mc-snapshot) uses its own copy of each class in mc-snapshot/common
+// The newest test build and the kept releases use their own copy of each class in common/
 // instead of mc-26.3's, where its game code differs from 26.3's.
-def ownLayer = file("${projectDir}/../common/src/main/java")
+def ownLayer = file("${own}/common/src/main/java")
 def sharedLayer = file("${rootDir}/mc-26.3/common/src/main/java")
 if (ownLayer != sharedLayer && ownLayer.isDirectory()) {
     def replaced = fileTree(ownLayer).collect { ownLayer.toPath().relativize(it.toPath()).toString().replace('\\', '/') } as Set

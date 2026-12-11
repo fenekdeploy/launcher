@@ -234,6 +234,9 @@ pub struct ContentLock {
     /// player (stage 6): the next publish adds a version to it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub published: Option<String>,
+    /// A print of the files then (`mine::print`), for "Changed".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub published_print: Option<String>,
     /// Files the player pinned: no update offers, and a modpack's
     /// update leaves them as they are. Kept as on (without `.disabled`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -316,6 +319,7 @@ pub fn load_lock(root: &DataRoot, id: InstanceId) -> ContentLock {
             items: Vec::new(),
             pack: None,
             published: None,
+            published_print: None,
             pinned: Vec::new(),
         },
     }
@@ -2410,6 +2414,18 @@ impl Installer {
                 ));
             }
         };
+        if file.kind == "world" {
+            // A map still being checked would land in `saves/` with no lock entry, so no
+            // sandbox and no take-back would reach it (stage 2): it waits for the check.
+            if source_was_held {
+                return Err(LauncherError::invalid_input(
+                    "This file is still being checked. Try again in a few minutes.",
+                ));
+            }
+            return self
+                .install_shared_map(root, id, shared, source.zip(Some(sha)), None, cancel)
+                .await;
+        }
         let folder = match file.kind.as_str() {
             "mod" => "mods",
             "resourcepack" => "resourcepacks",
@@ -2502,10 +2518,74 @@ impl Installer {
         Ok(path)
     }
 
+    /// A map a friend shared: its zip, checked against the catalog's
+    /// sum (or the held bytes the catalog's grant gave), becomes a new world in
+    /// `saves/` under its name, as a catalog map does (`world::unpack`). Like a
+    /// catalog map it is not recorded in the content lock: once played, it is
+    /// the player's world. Returns `saves/<folder>`.
+    pub(super) async fn install_shared_map(
+        &self,
+        root: &DataRoot,
+        id: InstanceId,
+        shared: &super::share::Share,
+        served: Option<(url::Url, String)>,
+        held: Option<(String, Vec<u8>)>,
+        cancel: &CancelToken,
+    ) -> LauncherResult<String> {
+        let file = shared.file.as_ref().ok_or_else(|| {
+            LauncherError::invalid_input("This code leads to a pack, not to a single file.")
+        })?;
+        let game = root.game_dir(id);
+        let zip_name = format!(".map-{}.zip", uuid::Uuid::new_v4().simple());
+        let zip_path = game.join(&zip_name);
+        let failed = || LauncherError::internal("The map couldn’t be added to this installation.");
+        fs::create_dir_all(&game).map_err(|_| failed())?;
+        let fetched = match (served, held) {
+            (Some((url, sha)), _) => {
+                let request = DownloadRequest {
+                    source: crate::net::SourcePolicy::ModsCatalog,
+                    url,
+                    path: format!("instances/{id}/game/{zip_name}"),
+                    size: file.size,
+                    digest: Digest::Sha256(Sha256::parse(&sha)?),
+                    label: Some(file.name.clone()),
+                };
+                let executor = Executor::new(
+                    self.transport.clone(),
+                    root.clone(),
+                    ExecutorConfig::default(),
+                );
+                let quiet = |_: Progress| {};
+                let sink = Sink {
+                    instance: id.to_string(),
+                    emit: &quiet,
+                };
+                executor
+                    .run(uuid::Uuid::new_v4(), vec![request], cancel, &sink)
+                    .await
+                    .map(|_| ())
+            }
+            (None, Some((_, bytes))) => fs::write(&zip_path, bytes).map_err(|_| failed()),
+            (None, None) => Err(failed()),
+        };
+        let unpacked = fetched.and_then(|()| {
+            let saves = game.join("saves");
+            fs::create_dir_all(&saves).map_err(|_| failed())?;
+            super::world::unpack(
+                &zip_path,
+                &saves,
+                &super::world::world_name(&shared.title),
+                cancel,
+            )
+        });
+        let _ = fs::remove_file(&zip_path);
+        unpacked.map(|folder| format!("saves/{folder}"))
+    }
+
     /// SHA-1 of a game folder's file, remembered while it does not change. The game
     /// may have left a link or a pipe there: the file is opened once without following
     /// a link or waiting on a pipe, and only its handle is read.
-    fn sha1_of(&self, game: &Path, relative: &str) -> Option<String> {
+    pub(crate) fn sha1_of(&self, game: &Path, relative: &str) -> Option<String> {
         let (file, size, modified) = jar_in(game, relative)?;
         let key = game.join(relative);
         if let Some((was, time, hash)) = lock(&self.hashes).get(&key)
@@ -3017,7 +3097,8 @@ pub async fn updates<C: Catalog>(
             ))
         })
         .collect();
-    for found in identified {
+    // The launcher keeps its own skins mod up to date itself.
+    for found in identified.iter().filter(|f| !is_launcher_mod(&f.path)) {
         let kind = match found.path.split('/').next() {
             Some("mods") => "mod",
             Some("resourcepacks") => "resourcepack",
@@ -3150,6 +3231,16 @@ pub struct ContentItem {
     pub from: Option<String>,
     /// The catalog still checks this own file: it plays only walled off.
     pub held: bool,
+    /// The launcher's own Fenek Skins jar: the launcher puts it in and
+    /// keeps it up to date, and its switch is the installation's "Launcher skins".
+    pub launcher_mod: bool,
+}
+
+/// Whether a path of an installation is the launcher's own Fenek Skins jar.
+pub fn is_launcher_mod(path: &str) -> bool {
+    enabled_form(path)
+        .strip_prefix("mods/")
+        .is_some_and(|name| !name.contains('/') && crate::skins_mod::is_ours(name))
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
@@ -3233,6 +3324,7 @@ fn scan(
             pinned: false,
             from: None,
             held: false,
+            launcher_mod: false,
         });
     }
 }
@@ -3285,6 +3377,7 @@ pub fn list(root: &DataRoot, id: InstanceId) -> ContentView {
         .collect();
     let pinned = pinned_now(&game, &lock);
     for item in &mut items {
+        item.launcher_mod = is_launcher_mod(&item.path);
         item.from_pack = packed.contains(enabled_form(&item.path));
         item.pinned = !item.directory && pinned.contains(enabled_form(&item.path));
         if let Some(ours) = lock.at(enabled_form(&item.path)) {

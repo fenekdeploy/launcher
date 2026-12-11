@@ -7,7 +7,8 @@ import type { DecorCatalog, DecorItem, DecorMine } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { DECOR_GROUP, decorName, useDecorCatalog } from '../skins/decorData';
-import { NO_LOOKS, type TrophyLooks } from './trophies';
+import { MEDAL_ICON, NO_LOOKS, type TrophyLooks, useIconPicture } from './trophies';
+import { trophyShape } from './trophyShape';
 
 /** The items each achievement opens, in the catalog's order. */
 export type Rewards = ReadonlyMap<string, readonly DecorItem[]>;
@@ -80,6 +81,37 @@ export function useDecorPreview(item: DecorItem | undefined): string | null {
     };
   }, [hash]);
   return src !== null && src.hash === hash ? src.url : null;
+}
+
+/** A trophy's card picture for its game's item: the item's icon pushed out; for an item
+ * whose icon the core could not draw (a chest, a bed), its own shape's picture, else the
+ * medal, as the game wears it. Null while it comes. */
+export function useTrophyPicture(
+  item: string,
+  icons: Readonly<Record<string, string>>,
+): string | null {
+  const icon = Object.hasOwn(icons, item) ? icons[item] : undefined;
+  const own = useOwnShape(icon === undefined ? item : null);
+  const preview = useDecorPreview(own ?? undefined);
+  const drawn = useIconPicture(icon ?? (own === null ? MEDAL_ICON : undefined));
+  return own === null || own === undefined ? drawn : preview;
+}
+
+/** The own trophy shape of an item the core could not draw (`item`, else null): the
+ * shape's item, null without one, undefined while the catalog comes. */
+function useOwnShape(item: string | null): DecorItem | null | undefined {
+  const catalog = useDecorCatalog(item !== null);
+  if (item === null) return undefined;
+  if (catalog === null) return undefined;
+  if (catalog === 'failed') return null;
+  return trophyShape(item, catalog).own;
+}
+
+/** For an advancement whose item the core could not draw (a chest), its trophy's own
+ * shape's picture; null otherwise or while it comes. */
+export function useUndrawnPicture(item: string | null): string | null {
+  const own = useOwnShape(item);
+  return useDecorPreview(own ?? undefined);
 }
 
 /** The skin the account wears, as a `data:` URL, and whether its arms are slim; null

@@ -249,7 +249,10 @@ export function SkinEditor({
   const [playAt, setPlayAt] = useState(0);
   const [onion, setOnion] = useState(false);
   const [allFrames, setAllFrames] = useState(false);
-  const [dragged, setDragged] = useState<number | null>(null);
+  const [drag, setDrag] = useState<{ from: number; over: number } | null>(null);
+  const suppressFrameClick = useRef(false);
+  const stopFrameDrag = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopFrameDrag.current?.(), []);
   const [png, setPng] = useState<string | null>(null);
   const [altHeld, setAltHeld] = useState(false);
   const figureCanvas = useRef<HTMLCanvasElement>(null);
@@ -1388,48 +1391,120 @@ export function SkinEditor({
               <span className={[styles.muted, styles.push].join(' ')}>{t.frames.hint}</span>
             </div>
             <ol ref={frameList} className={styles.frames} aria-label={t.frames.list}>
-              {list.map((f, i) => (
-                <li
-                  key={i}
-                  className={styles.frameItem}
-                  data-dragged={dragged === i || undefined}
-                  draggable
-                  onDragStart={(e) => {
-                    setDragged(i);
-                    e.dataTransfer.effectAllowed = 'move';
-                    e.dataTransfer.setData('text/plain', String(i));
-                  }}
-                  onDragOver={(e) => {
-                    if (dragged !== null) e.preventDefault();
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    if (dragged !== null) reframe(moved(list, dragged, i), i);
-                    setDragged(null);
-                  }}
-                  onDragEnd={() => {
-                    setDragged(null);
-                  }}
-                >
-                  <button
-                    type="button"
-                    className={styles.frameButton}
-                    aria-pressed={i === frames.current}
-                    aria-label={t.frames.frame({ n: i + 1, ms: f.ms })}
-                    onClick={() => {
-                      frames.current = i;
-                      setPlaying(false);
-                      changed();
-                    }}
-                  >
-                    <FrameThumb picture={f.picture} version={doc.version} />
-                    <span className={styles.frameText}>
-                      <span>{i + 1}</span>
-                      <span className={styles.muted}>{t.frames.msShort({ ms: f.ms })}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
+              {list.map((f, i) => {
+                const frameDrag =
+                  drag === null
+                    ? undefined
+                    : drag.from === i
+                      ? 'moving'
+                      : drag.over === i
+                        ? i < drag.from
+                          ? 'before'
+                          : 'after'
+                        : undefined;
+                return (
+                  <li key={i} className={styles.frameItem} data-drag={frameDrag}>
+                    <button
+                      type="button"
+                      className={styles.frameButton}
+                      aria-pressed={i === frames.current}
+                      aria-label={t.frames.frame({ n: i + 1, ms: f.ms })}
+                      onPointerDown={(e) => {
+                        if (list.length < 2 || e.button !== 0) return;
+                        stopFrameDrag.current?.();
+                        const target = e.currentTarget;
+                        const pointerId = e.pointerId;
+                        const startX = e.clientX;
+                        const startY = e.clientY;
+                        let active = false;
+                        const dropAt = (clientX: number): number | null => {
+                          const kids = frameList.current?.children;
+                          if (kids === undefined || kids.length === 0) return null;
+                          let closest: number | null = null;
+                          let best = Number.POSITIVE_INFINITY;
+                          for (let k = 0; k < kids.length; k += 1) {
+                            const box = kids[k]?.getBoundingClientRect();
+                            if (box === undefined) continue;
+                            if (clientX >= box.left && clientX <= box.right) return k;
+                            const dist = Math.abs(clientX - (box.left + box.width / 2));
+                            if (dist < best) {
+                              best = dist;
+                              closest = k;
+                            }
+                          }
+                          return closest;
+                        };
+                        const onMove = (movedEvent: globalThis.PointerEvent) => {
+                          if (movedEvent.pointerId !== pointerId) return;
+                          if (!active) {
+                            if (
+                              Math.hypot(movedEvent.clientX - startX, movedEvent.clientY - startY) <
+                              5
+                            )
+                              return;
+                            active = true;
+                            if (typeof target.setPointerCapture === 'function') {
+                              try {
+                                target.setPointerCapture(pointerId);
+                              } catch {
+                                // Synthetic pointer events in tests may lack an active pointer id.
+                              }
+                            }
+                          }
+                          const over = dropAt(movedEvent.clientX);
+                          setDrag({ from: i, over: over ?? i });
+                        };
+                        const cleanup = () => {
+                          window.removeEventListener('pointermove', onMove);
+                          window.removeEventListener('pointerup', onEnd);
+                          window.removeEventListener('pointercancel', onEnd);
+                          if (
+                            typeof target.hasPointerCapture === 'function' &&
+                            typeof target.releasePointerCapture === 'function' &&
+                            target.hasPointerCapture(pointerId)
+                          ) {
+                            target.releasePointerCapture(pointerId);
+                          }
+                          stopFrameDrag.current = null;
+                          setDrag(null);
+                        };
+                        const onEnd = (ended: globalThis.PointerEvent) => {
+                          if (ended.pointerId !== pointerId) return;
+                          const wasActive = active;
+                          cleanup();
+                          if (!wasActive) return;
+                          suppressFrameClick.current = true;
+                          window.setTimeout(() => {
+                            suppressFrameClick.current = false;
+                          }, 0);
+                          if (ended.type !== 'pointerup') return;
+                          const over = dropAt(ended.clientX);
+                          if (over !== null && over !== i) reframe(moved(list, i, over), over);
+                        };
+                        stopFrameDrag.current = cleanup;
+                        window.addEventListener('pointermove', onMove);
+                        window.addEventListener('pointerup', onEnd);
+                        window.addEventListener('pointercancel', onEnd);
+                      }}
+                      onClick={() => {
+                        if (suppressFrameClick.current) {
+                          suppressFrameClick.current = false;
+                          return;
+                        }
+                        frames.current = i;
+                        setPlaying(false);
+                        changed();
+                      }}
+                    >
+                      <FrameThumb picture={f.picture} version={doc.version} />
+                      <span className={styles.frameText}>
+                        <span>{i + 1}</span>
+                        <span className={styles.muted}>{t.frames.msShort({ ms: f.ms })}</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
             </ol>
             <div className={styles.row}>
               <Button

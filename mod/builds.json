@@ -1,4 +1,6 @@
 [
+  { "target": "fabric", "label": "26.4.1-rc-1", "games": ["26.4.1-rc-1"] },
+  { "target": "agent", "label": "26.4.1-rc-1", "games": ["26.4.1-rc-1"] },
   { "target": "fabric", "label": "26.4", "games": ["26.4"] },
   { "target": "agent", "label": "26.4", "games": ["26.4"] },
   {

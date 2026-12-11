@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
-import { PackGraphicsLine } from './ExportDialog';
 import { Dialog } from '../../components/Dialog';
 import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
@@ -8,9 +7,7 @@ import { Tag } from '../../components/Tag';
 import forms from '../../components/forms.module.css';
 import type {
   InstanceSummary,
-  ModsChanges,
   ModsShare,
-  ModsShareCheck,
   ModsShareMembers,
   ModsVersion,
 } from '../../lib/contracts';
@@ -20,7 +17,6 @@ import { language, strings } from '../../lib/strings';
 import btn from '../../components/Button.module.css';
 import { ShareWithFriends } from '../friends/ShareWithFriends';
 import shareStyles from '../friends/ShareWithFriends.module.css';
-import { PackChanges } from './PackChanges';
 import { PackDialog } from './PackDialog';
 import { SharedFileOffer } from './SharedFileOffer';
 import { CodeFolder } from './favs/CodeFolder';
@@ -30,8 +26,6 @@ import styles from './Mods.module.css';
 import { gameVersionName } from '../../lib/format';
 
 const t = strings.mods.code;
-/** Missing mods named at most. */
-const SHOWN = 10;
 /** The longest text the code field keeps. */
 const MAX_FIELD = 120;
 
@@ -65,7 +59,7 @@ function useCopy(): [string | null, 'failed' | null, (key: string, text: string)
 }
 
 /** The code, large, with buttons to copy it and its link, and to invite friends. */
-function CodeCard({ code, instance }: { code: string; instance: InstanceSummary }) {
+export function CodeCard({ code, instance }: { code: string; instance: InstanceSummary }) {
   const [copied, failed, copy] = useCopy();
   const plain = readShareCode(code) ?? code;
   return (
@@ -139,7 +133,7 @@ function InviteFriends({ code, instance }: { code: string; instance: InstanceSum
  * account. Friends by nick, with whether they have the version the code leads
  * to, and a button to take them off the list; everyone else only counted.
  */
-function Members({ code }: { code: string }) {
+export function Members({ code }: { code: string }) {
   const [members, setMembers] = useState<ModsShareMembers | 'failed' | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -229,146 +223,6 @@ function Members({ code }: { code: string }) {
       )}
       {error !== null && <Notice tone="danger">{error}</Notice>}
     </section>
-  );
-}
-
-/**
- * Sharing an installation by a short code (the comparison with other
- * launchers, stage 2): only files the catalog has go, named by their hashes;
- * the code stays the installation's, and shared again it shows it as it is.
- */
-export function ShareCodeDialog({
-  instance,
-  onClose,
-}: {
-  instance: InstanceSummary;
-  onClose: () => void;
-}) {
-  const hintId = useId();
-  const [check, setCheck] = useState<ModsShareCheck | null>(null);
-  const [working, setWorking] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [share, setShare] = useState<ModsShare | null>(null);
-  // What sharing again changes for the friends who have it (stage 3): `null`
-  // while it is asked, `same` when nothing changed, `unknown` when it could not tell.
-  const [changes, setChanges] = useState<ModsChanges | 'same' | 'unknown' | null>(null);
-
-  useEffect(() => {
-    let live = true;
-    ipc
-      .modsShareCheck(instance.id)
-      .then((found) => {
-        if (!live) return;
-        setCheck(found);
-        if (found.code === null) return;
-        ipc
-          .modsShareChanges(instance.id)
-          .then((next) => {
-            if (live) setChanges(next ?? 'same');
-          })
-          .catch(() => {
-            if (live) setChanges('unknown');
-          });
-      })
-      .catch((e: unknown) => {
-        if (live) setError(describeIpcError(e));
-      });
-    return () => {
-      live = false;
-    };
-  }, [instance.id]);
-
-  const start = () => {
-    setWorking(true);
-    setError(null);
-    ipc
-      .modsShare(instance.id)
-      .then(setShare)
-      .catch((e: unknown) => {
-        setError(describeIpcError(e));
-      })
-      .finally(() => {
-        setWorking(false);
-      });
-  };
-  const close = () => {
-    if (!working) onClose();
-  };
-  const ready = check !== null && check.missing.length === 0 && check.linked > 0;
-  const code = share?.code ?? null;
-
-  return (
-    <Dialog
-      title={t.shareTitle({ name: instance.displayName })}
-      describedBy={hintId}
-      onClose={close}
-    >
-      <p id={hintId} className={styles.muted}>
-        {t.shareHint}
-      </p>
-      {check === null && error === null && <p role="status">{t.checking}</p>}
-      {check !== null && code === null && (
-        <>
-          {check.linked > 0 && <p>{t.ready({ count: check.linked })}</p>}
-          {check.left > 0 && <p className={styles.muted}>{t.left({ count: check.left })}</p>}
-          {check.linked > 0 && <PackGraphicsLine instance={instance} />}
-          {check.linked === 0 && check.missing.length === 0 && (
-            <Notice tone="info">{t.nothing}</Notice>
-          )}
-          {check.missing.length > 0 && (
-            <Notice tone="warning">
-              <p>{t.missing}</p>
-              <ul>
-                {check.missing.slice(0, SHOWN).map((path) => (
-                  <li key={path}>
-                    <bdi dir="ltr">{path}</bdi>
-                  </li>
-                ))}
-                {check.missing.length > SHOWN && (
-                  <li>{strings.mods.project.andMore({ count: check.missing.length - SHOWN })}</li>
-                )}
-              </ul>
-            </Notice>
-          )}
-          {check.code !== null && <p>{renderHad(check.code)}</p>}
-          {check.code !== null && changes === 'same' && (
-            <p className={styles.muted}>{t.friendsHave}</p>
-          )}
-          {check.code !== null && changes !== null && typeof changes === 'object' && (
-            <section>
-              <h3 className={styles.subTitle}>{t.friendsGet}</h3>
-              <PackChanges changes={changes} />
-            </section>
-          )}
-        </>
-      )}
-      {(code ?? check?.code ?? null) !== null && <Members code={code ?? check?.code ?? ''} />}
-      {working && <p role="status">{t.getting}</p>}
-      {code !== null && <CodeCard code={code} instance={instance} />}
-      {error !== null && <Notice tone="danger">{error}</Notice>}
-      <div className={forms.actions}>
-        {code === null && (
-          <Button variant="primary" disabled={working || !ready} onClick={start}>
-            {check?.code != null ? t.again : t.get}
-          </Button>
-        )}
-      </div>
-    </Dialog>
-  );
-}
-
-/** «The code of this installation is K7QM-3XRP…», the code kept left to right. */
-function renderHad(code: string) {
-  const marker = '\u0000';
-  const [before, after] = t.had({ code: marker }).split(marker);
-  return (
-    <>
-      {before}
-      <bdi dir="ltr" className={styles.shareInline}>
-        {code}
-      </bdi>
-      {after}
-    </>
   );
 }
 

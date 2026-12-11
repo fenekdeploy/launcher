@@ -103,7 +103,10 @@ fn slot(source: SourcePolicy) -> usize {
         // The jars of versions Mojang's list does not have count as the game's
         //
         SourcePolicy::MojangArtifacts | SourcePolicy::ExtraVersions => 0,
-        SourcePolicy::Adoptium | SourcePolicy::PhoneJava | SourcePolicy::PhoneMesa => 1,
+        SourcePolicy::Adoptium
+        | SourcePolicy::PhoneJava
+        | SourcePolicy::PhoneMesa
+        | SourcePolicy::PhoneNatives => 1,
         // The skins mod counts with the loaders' files.
         SourcePolicy::ModLoaders | SourcePolicy::SkinsMod => 2,
         // Crash reports, the feed, server ads, the

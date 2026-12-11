@@ -3,7 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Notice } from '../components/Notice';
 import { ErrorHelp } from '../features/diagnostics/ErrorHelp';
 import { onOpenReview, type ReviewPrefill } from '../features/reviews/openReview';
-import { categoryOf, forgetShown, noteCommand, rememberShown, shownError } from './shownErrors';
+import {
+  categoryOf,
+  forgetShown,
+  noteCommand,
+  rememberShown,
+  shownError,
+  subcategoryOf,
+} from './shownErrors';
 import { localizeError, strings } from './strings';
 
 afterEach(forgetShown);
@@ -19,6 +26,15 @@ describe('shown errors', () => {
     expect(categoryOf(undefined)).toBe('launcher');
   });
 
+  it('picks the subcategory a world or chat failure belongs to', () => {
+    expect(categoryOf('worlds_import')).toBe('friends');
+    expect(subcategoryOf('worlds_import')).toBe('worlds_play');
+    expect(subcategoryOf('room_join')).toBe('worlds_connect');
+    expect(subcategoryOf('friends_send')).toBe('chat');
+    expect(subcategoryOf('mods_install')).toBe('');
+    expect(subcategoryOf(undefined)).toBe('');
+  });
+
   it('remembers a core error by the text shown, for an hour', () => {
     noteCommand('d-1', 'install_instance');
     const text = localizeError({
@@ -26,7 +42,7 @@ describe('shown errors', () => {
       message: 'No network.',
       diagnosticId: 'd-1',
     });
-    expect(shownError(text)).toEqual({ diagnosticId: 'd-1', category: 'install' });
+    expect(shownError(text)).toEqual({ diagnosticId: 'd-1', category: 'install', subcategory: '' });
     expect(shownError(text, Date.now() + 2 * 60 * 60 * 1000)).toBeNull();
     // A text the window wrote itself is never offered.
     expect(shownError('Name is too long')).toBeNull();
@@ -54,6 +70,27 @@ describe('Report this error', () => {
     render(<Notice tone="danger">The download failed.</Notice>);
     fireEvent.click(screen.getByRole('button', { name: strings.reports.reportShown }));
     expect(opened).toEqual([{ kind: 'bug', category: 'mods', diagnosticId: 'd-7', logs: true }]);
+  });
+
+  it('files a failed world copy under worlds, not chat', () => {
+    const opened = listen();
+    noteCommand('d-9', 'worlds_import');
+    const text = localizeError({
+      code: 'INVALID_INPUT',
+      message: 'The world changed while it was being copied. Close the game and try again.',
+      diagnosticId: 'd-9',
+    });
+    render(<Notice tone="danger">{text}</Notice>);
+    fireEvent.click(screen.getByRole('button', { name: strings.reports.reportShown }));
+    expect(opened).toEqual([
+      {
+        kind: 'bug',
+        category: 'friends',
+        subcategory: 'worlds_play',
+        diagnosticId: 'd-9',
+        logs: true,
+      },
+    ]);
   });
 
   it('is not offered for a cancel the player made', () => {

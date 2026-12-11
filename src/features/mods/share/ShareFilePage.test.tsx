@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it } from 'vitest';
-import type { ModsOwnFileDraft, ModsOwnFileShared } from '../../lib/contracts';
-import { instanceFixture } from '../../test/fixtures';
-import { ShareOwnFileDialog } from './ShareOwnFileDialog';
+import type { ModsOwnFileDraft, ModsOwnFileShared } from '../../../lib/contracts';
+import { instanceFixture, snapshotFixture } from '../../../test/fixtures';
+import { ShareFilePage } from './ShareFilePage';
 
 const instance = instanceFixture({
   id: '22222222-2222-4222-8222-222222222222',
@@ -19,16 +19,53 @@ const draft: ModsOwnFileDraft = {
   title: 'Fire Swords',
   summary: 'Swords that set mobs on fire.',
   pictures: [],
+  leftOut: [],
 };
 
-function setup(answer: ModsOwnFileShared) {
+const account = { ...snapshotFixture().account.launcherAccount, id: 'acct-1', nick: 'Kira' };
+
+const world: ModsOwnFileDraft = {
+  kind: 'world',
+  fileName: 'Kira Island',
+  size: 46_000_000,
+  title: 'Kira Island',
+  summary: '',
+  pictures: [],
+  leftOut: ['datapacks/magic.zip'],
+};
+
+function setup(answer: ModsOwnFileShared, found: ModsOwnFileDraft = draft) {
   const calls: { cmd: string; args: unknown }[] = [];
   mockIPC(
     (cmd, args) => {
       calls.push({ cmd, args });
       switch (cmd) {
         case 'mods_own_file_draft':
-          return draft;
+          return found;
+        case 'list_screenshots':
+          return {
+            installations: [
+              {
+                instanceId: instance.id,
+                screenshots: [
+                  {
+                    file: '2026-12-01_10.00.00.png',
+                    takenAt: '2026-12-01T10:00:00Z',
+                    bytes: 9,
+                    width: 1,
+                    height: 1,
+                  },
+                  {
+                    file: '2026-12-02_10.00.00.png',
+                    takenAt: '2026-12-02T10:00:00Z',
+                    bytes: 9,
+                    width: 1,
+                    height: 1,
+                  },
+                ],
+              },
+            ],
+          };
         case 'mods_own_file_share':
           return answer;
         case 'friends_state':
@@ -40,10 +77,13 @@ function setup(answer: ModsOwnFileShared) {
     { shouldMockEvents: true },
   );
   render(
-    <ShareOwnFileDialog
+    <ShareFilePage
       instance={instance}
-      path="mods/fire-swords.jar"
-      onClose={() => undefined}
+      path={found.kind === 'world' ? 'saves/Kira Island' : 'mods/fire-swords.jar'}
+      nick="Kira"
+      account={account}
+      back="Mods"
+      onBack={() => undefined}
       onOpenProject={() => undefined}
     />,
   );
@@ -61,13 +101,28 @@ describe("sharing a player's own file", () => {
     });
     expect(await screen.findByText('Fire Swords')).toBeInTheDocument();
     expect(screen.getByText('Swords that set mobs on fire.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Share a mod' })).toBeInTheDocument();
+    // The second screenshot, then the first: the order they were ticked is the page's.
+    fireEvent.click(await screen.findByRole('checkbox', { name: '2026-12-02_10.00.00.png' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: '2026-12-01_10.00.00.png' }));
+    // Each ticked tile shows its place on the page; the first is the cover.
+    expect(screen.getByRole('checkbox', { name: '2026-12-02_10.00.00.png' })).toHaveTextContent(
+      '1',
+    );
+    expect(screen.getByRole('checkbox', { name: '2026-12-01_10.00.00.png' })).toHaveTextContent(
+      '2',
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Share' }));
     expect(await screen.findByText('Your mod is up')).toBeInTheDocument();
     expect(screen.getByText('Being checked')).toBeInTheDocument();
     const sent = calls.find((c) => c.cmd === 'mods_own_file_share')?.args as {
-      payload: { path: string; form: { who: string; title: string } };
+      payload: { path: string; form: { who: string; title: string; shots: string[] } };
     };
     expect(sent.payload.path).toBe('mods/fire-swords.jar');
+    expect(sent.payload.form.shots).toEqual([
+      'screenshot:2026-12-02_10.00.00.png',
+      'screenshot:2026-12-01_10.00.00.png',
+    ]);
     expect(sent.payload.form.who).toBe('friends');
     expect(sent.payload.form.title).toBe('Fire Swords');
   });
@@ -100,9 +155,26 @@ describe("sharing a player's own file", () => {
     fireEvent.click(screen.getByRole('button', { name: /edit/i }));
     const input = screen.getByDisplayValue('Fire Swords');
     fireEvent.change(input, { target: { value: 'Renamed Blades' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     fireEvent.click(screen.getByRole('button', { name: 'Share' }));
     expect(await screen.findByText('Your mod is up')).toBeInTheDocument();
     expect(screen.getByText('Renamed Blades')).toBeInTheDocument();
     expect(screen.queryByText('Fire Swords')).not.toBeInTheDocument();
+  });
+
+  it('shares a world as a map and says what stays out of it', async () => {
+    const calls = setup(
+      { outcome: 'shared', projectId: 'p', versionId: 'v', code: 'ABCD2345', checking: false },
+      world,
+    );
+    expect(await screen.findByRole('heading', { name: 'Share a map' })).toBeInTheDocument();
+    expect(screen.getByText('Left out: players’ things and stats')).toBeInTheDocument();
+    expect(screen.getByText('Left out: 1 file')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    expect(await screen.findByText('Your map is up')).toBeInTheDocument();
+    const sent = calls.find((c) => c.cmd === 'mods_own_file_share')?.args as {
+      payload: { path: string };
+    };
+    expect(sent.payload.path).toBe('saves/Kira Island');
   });
 });

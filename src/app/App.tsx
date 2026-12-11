@@ -258,6 +258,8 @@ export function App() {
     from?: string | null;
     at: number;
   } | null>(null);
+  // A world shared as a map from its installation's page: Mods opens its Share screen.
+  const [modsShareFile, setModsShareFile] = useState<{ path: string; at: number } | null>(null);
   // A favourites folder to show first: "Waiting for a version" from the feed.
   const [modsFolder, setModsFolder] = useState<{ id: string; at: number } | null>(null);
   // An installation's screenshots asked for from its page: Screenshots opens on it.
@@ -369,6 +371,7 @@ export function App() {
     setSettingsRequest(null);
     setModsProject(null);
     setModsShare(null);
+    setModsShareFile(null);
     setModsFolder(null);
     setGalleryRequest(null);
     setServerRequest(null);
@@ -1650,6 +1653,11 @@ export function App() {
                                 setModsSection('installed');
                                 navigate('mods');
                               }}
+                              onShareWorld={(instanceId, folder) => {
+                                navigate('mods');
+                                setModsInstance(instanceId);
+                                setModsShareFile({ path: `saves/${folder}`, at: Date.now() });
+                              }}
                               onOpenPack={(instanceId, projectId) => {
                                 navigate('mods');
                                 setModsInstance(instanceId);
@@ -1667,11 +1675,15 @@ export function App() {
                         )}
                         {view === 'mods' && (
                           <ModsView
-                            key={`${String(visits)}:${String(modsProject?.at ?? 0)}:${String(modsShare?.at ?? 0)}:${String(modsFolder?.at ?? 0)}`}
+                            key={`${String(visits)}:${String(modsProject?.at ?? 0)}:${String(modsShare?.at ?? 0)}:${String(modsFolder?.at ?? 0)}:${String(modsShareFile?.at ?? 0)}`}
                             initialProject={modsProject?.id ?? null}
                             initialShare={modsShare?.code ?? null}
                             initialShareFrom={modsShare?.from ?? null}
                             initialFolder={modsFolder?.id ?? null}
+                            initialShareFile={modsShareFile?.path ?? null}
+                            onShareFileBack={() => {
+                              navigate('home');
+                            }}
                             linked={modsProject?.linked === true}
                             snapshot={state.snapshot}
                             instanceId={modsInstance}

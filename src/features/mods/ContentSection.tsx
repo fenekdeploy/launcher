@@ -48,10 +48,7 @@ import {
 import { ExportDialog } from './ExportDialog';
 import { SaveInstalledDialog } from './favs/SaveInstalledDialog';
 import { ImportBand } from './ImportReport';
-import { PublishDialog } from './PublishDialog';
-import { ShareCodeDialog } from './ShareCodeDialog';
-import { ShareOwnFileDialog } from './ShareOwnFileDialog';
-import { isolate } from './helpers';
+import { LAUNCHER_MOD_PROJECT, isolate } from './helpers';
 import { PackCodeDialog } from './PackCodeDialog';
 import { PackDialog } from './PackDialog';
 import { updateEach } from './updateAll';
@@ -79,9 +76,21 @@ type DuplicateRun =
   | { step: 'updating'; done: number; total: number }
   | { step: 'done'; duplicate: InstanceSummary; failed: number };
 
+/** Not picked for a change of many: a folder, or the launcher's own skins mod. */
+function unpickable(item: ContentItem): boolean {
+  return item.directory || item.launcherMod === true;
+}
+
 /** A file in the game folder's own content folders, not a modpack's: the player's to share. */
 function isOwnFile(item: ContentItem): boolean {
-  if (item.directory || item.fromPack || item.world !== null || item.projectId !== null)
+  // A turned-off file (`.disabled`) is not what a friend would get: it is shared once on.
+  if (
+    unpickable(item) ||
+    !item.enabled ||
+    item.fromPack ||
+    item.world !== null ||
+    item.projectId !== null
+  )
     return false;
   const name = item.name.toLowerCase();
   if (item.folder === 'mods') return name.endsWith('.jar');
@@ -102,6 +111,10 @@ interface Props {
   onUpdate: (update: ContentUpdate, title: string, world: string | null) => void;
   /** Opens a section of the catalog, from the empty list. */
   onBrowse: (section: ModsKind) => void;
+  /** Opens the "Share" screen for the installation. */
+  onShare: () => void;
+  /** Opens the "Share" screen for one of its files the player made. */
+  onShareFile: (path: string) => void;
   /** Bumped by the parent after an install, to read the folder again. */
   revision: number;
 }
@@ -209,6 +222,61 @@ function Row({
   const project = item.projectId ?? known?.projectId ?? null;
   const source = item.source ?? known?.source ?? null;
   const shareable = project === null && isOwnFile(item);
+  if (item.launcherMod === true) {
+    return (
+      <li className={styles.item}>
+        <ProjectIcon
+          hit={{ icon: item.icon ?? known?.icon ?? null, title, slug: item.name }}
+          className={styles.itemIcon}
+        />
+        <span className={styles.itemName}>
+          <bdi id={titleId}>{title}</bdi>
+          {versionNumber !== null && (
+            <span className={styles.itemVersion}>
+              <bdi>{versionNumber}</bdi>
+            </span>
+          )}
+          <HelpTip label={title}>{t.launcherMod}</HelpTip>
+          {!item.enabled && <Tag>{t.off}</Tag>}
+        </span>
+        <span className={styles.itemMeta}>
+          {`${isolate(strings.mods.sources.studio)} · `}
+          <bdi dir="ltr">{item.path}</bdi>
+          {` · ${isolate(formatBytes(item.size))}`}
+        </span>
+        <span className={styles.itemControls}>
+          <Switch
+            className={styles.itemSwitch}
+            inputRef={switchInput}
+            checked={item.enabled}
+            disabled={waiting}
+            pending={pending}
+            onChange={onToggle}
+            label={
+              <>
+                <span className={catalog.visuallyHidden}>{t.toggle({ name: isolate(title) })}</span>
+                <span aria-hidden="true">{t.on}</span>
+              </>
+            }
+          />
+          <span className={styles.itemActions}>
+            <Button
+              size="small"
+              aria-describedby={titleId}
+              onClick={() => {
+                onOpen(known?.projectId ?? LAUNCHER_MOD_PROJECT);
+              }}
+            >
+              {t.open}
+            </Button>
+            <Button size="small" variant="ghost" aria-describedby={titleId} onClick={onLinks}>
+              {t.links}
+            </Button>
+          </span>
+        </span>
+      </li>
+    );
+  }
   return (
     <li className={styles.item}>
       <ProjectIcon
@@ -404,7 +472,15 @@ function Row({
  * The content of an installation's game folder: turn files on or off,
  * remove them, and update what the catalog knows.
  */
-export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision }: Props) {
+export function ContentSection({
+  instance,
+  onOpen,
+  onUpdate,
+  onBrowse,
+  onShare,
+  onShareFile,
+  revision,
+}: Props) {
   const t = strings.mods.content;
   const id = instance.id;
   const [view, setView] = useState<ContentView | null>(null);
@@ -437,8 +513,6 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
   const [updatingPack, setUpdatingPack] = useState<ModsVersion | null>(null);
   const [enteringCode, setEnteringCode] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [publishing, setPublishing] = useState(false);
-  const [sharing, setSharing] = useState(false);
   const [savingProjects, setSavingProjects] = useState<string[] | null>(null);
   // Search, filter, sort, and selection mode (Option A: explicit Select mode).
   const [query, setQuery] = useState('');
@@ -454,7 +528,6 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
   // The mod whose links are open.
   const [linksOf, setLinksOf] = useState<{ path: string; title: string } | null>(null);
   // The player's own file being shared, as `<folder>/<file name>`.
-  const [sharingFile, setSharingFile] = useState<string | null>(null);
   // Files the catalog has since marked as malware (stage 6).
   const [harmful, setHarmful] = useState<string[]>([]);
   const folder = useCommand((requestId: string) => ipc.openInstanceFolder(id, requestId, 'mods'));
@@ -735,10 +808,12 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
   const activeFilters = query.trim() !== '' || filter !== 'all';
   const visibleSelectableOrder = FOLDERS.flatMap((group) =>
     filteredItems
-      .filter((item) => item.folder === group && !item.directory)
+      .filter((item) => item.folder === group && !unpickable(item))
       .map((item) => onPath(item.path)),
   );
-  const selectedItems = items.filter((item) => !item.directory && selected.has(onPath(item.path)));
+  const selectedItems = items.filter(
+    (item) => !unpickable(item) && selected.has(onPath(item.path)),
+  );
   const disabledSelected = selectedItems.filter((item) => !item.enabled);
   const enabledSelected = selectedItems.filter((item) => item.enabled);
   const pinnableSelected = selectedItems.filter(isPinnable);
@@ -751,7 +826,7 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
   const selectedCatalogProjects = catalogProjectsOf(selectedItems);
 
   const togglePick = (item: ContentItem, shiftKey: boolean) => {
-    if (item.directory || waiting || own) return;
+    if (unpickable(item) || waiting || own) return;
     const key = onPath(item.path);
     const anchor = lastPicked.current;
     lastPicked.current = key;
@@ -782,7 +857,7 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
   };
 
   const toggleFolderSelection = (folderItems: readonly ContentItem[]) => {
-    const keys = folderItems.filter((item) => !item.directory).map((item) => onPath(item.path));
+    const keys = folderItems.filter((item) => !unpickable(item)).map((item) => onPath(item.path));
     if (keys.length === 0) return;
     const allChosen = keys.every((k) => selected.has(k));
     setBulkAsking(null);
@@ -908,11 +983,8 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
   const openExport = () => {
     if (!waiting && !own) setExporting(true);
   };
-  const openPublish = () => {
-    if (!waiting && !own) setPublishing(true);
-  };
   const openShare = () => {
-    if (!waiting && !own) setSharing(true);
+    if (!waiting && !own) onShare();
   };
   const openSaveAll = () => {
     if (view !== null) setSavingProjects(catalogProjectsOf(items));
@@ -928,8 +1000,12 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
     ...(!waiting
       ? [
           { kind: 'item' as const, key: 'export', label: t.export, onSelect: openExport },
-          { kind: 'item' as const, key: 'publish', label: t.publish, onSelect: openPublish },
-          { kind: 'item' as const, key: 'share', label: t.shareCode, onSelect: openShare },
+          {
+            kind: 'item' as const,
+            key: 'share',
+            label: strings.mods.sharePack.button,
+            onSelect: openShare,
+          },
         ]
       : []),
     ...(view === null
@@ -1438,7 +1514,7 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
         FOLDERS.map((group) => {
           const inFolder = filteredItems.filter((i) => i.folder === group);
           if (inFolder.length === 0) return null;
-          const selectable = inFolder.filter((i) => !i.directory);
+          const selectable = inFolder.filter((i) => !unpickable(i));
           const allSelected =
             selectable.length > 0 && selectable.every((i) => selected.has(onPath(i.path)));
           return (
@@ -1476,14 +1552,14 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
                     const source = item.source ?? knownItem?.source ?? null;
                     const update = byPath.get(item.path);
                     const unusedLibrary = unusedNow.has(onPath(item.path));
-                    const isSelected = !item.directory && selected.has(onPath(item.path));
+                    const isSelected = !unpickable(item) && selected.has(onPath(item.path));
                     return (
                       <li
                         key={rowKey(item)}
                         className={[
                           styles.pickItem,
                           isSelected && styles.pickItemSelected,
-                          item.directory && styles.pickItemDisabled,
+                          unpickable(item) && styles.pickItemDisabled,
                         ]
                           .filter(Boolean)
                           .join(' ')}
@@ -1495,7 +1571,7 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
                           <input
                             type="checkbox"
                             checked={isSelected}
-                            disabled={item.directory || waiting || own}
+                            disabled={unpickable(item) || waiting || own}
                             aria-label={t.selectItem({ name: isolate(title) })}
                             onChange={() => undefined}
                             onClick={(event) => {
@@ -1535,7 +1611,8 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
                           {item.fromPack ? (
                             <Tag>{t.fromPack}</Tag>
                           ) : (
-                            item.projectId === null && <Tag>{t.byHand}</Tag>
+                            item.projectId === null &&
+                            item.launcherMod !== true && <Tag>{t.byHand}</Tag>
                           )}
                           {update !== undefined && (
                             <Tag tone="warning">
@@ -1596,7 +1673,7 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
                         });
                       }}
                       onShare={() => {
-                        setSharingFile(`${item.folder}/${item.name}`);
+                        onShareFile(`${item.folder}/${item.name}`);
                       }}
                     />
                   ))}
@@ -1807,39 +1884,6 @@ export function ContentSection({ instance, onOpen, onUpdate, onBrowse, revision 
           instance={instance}
           onClose={() => {
             setExporting(false);
-          }}
-        />
-      )}
-      {sharing && (
-        <ShareCodeDialog
-          instance={instance}
-          onClose={() => {
-            setSharing(false);
-          }}
-        />
-      )}
-      {sharingFile !== null && (
-        <ShareOwnFileDialog
-          instance={instance}
-          path={sharingFile}
-          onClose={() => {
-            setSharingFile(null);
-          }}
-          onOpenProject={(projectId) => {
-            setSharingFile(null);
-            onOpen(projectId);
-          }}
-        />
-      )}
-      {publishing && (
-        <PublishDialog
-          instance={instance}
-          onClose={() => {
-            setPublishing(false);
-          }}
-          onOpen={(projectId) => {
-            setPublishing(false);
-            onOpen(projectId);
           }}
         />
       )}

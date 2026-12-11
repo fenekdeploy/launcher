@@ -8,6 +8,8 @@
 .muted {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .evidence {
@@ -57,8 +59,18 @@
   margin-inline-start: auto;
 }
 
+/* A cause can quote a long path or class name with no space in it: it breaks anywhere
+   rather than widen the card past a phone's screen. */
 .lead {
   margin: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* The crash is fixed in the offered update: said plainly, before the buttons. */
+.fixedIn {
+  margin: 0;
+  font-weight: 600;
 }
 
 .tipNote {

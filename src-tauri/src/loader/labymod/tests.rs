@@ -247,6 +247,9 @@ fn the_guard_list_names_every_verified_jar_and_only_allowed_addons() {
         "DefaultNotificationController\tpush\t",
         "DefaultNotificationController\taddNotification\t",
         "DefaultTokenStorage\tgetToken\t",
+        // The LabyConnect library's own way in, past every caller.
+        "net/laby/lib/labyconnect/LabyConnectService\tconnect\t",
+        "net/laby/lib/labyconnect/LabyConnectService\topen\t",
     ] {
         assert!(!text.contains(point), "{point}");
         assert!(parental.contains(point), "{point}");

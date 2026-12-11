@@ -11,6 +11,8 @@ pub mod loopback;
 #[cfg(target_os = "android")]
 pub mod phone;
 pub mod pkce;
+#[cfg(target_os = "linux")]
+pub mod portal_vault;
 pub mod protocol;
 pub mod qr;
 pub mod service;

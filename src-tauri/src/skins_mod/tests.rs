@@ -72,14 +72,16 @@ fn the_table_names_every_release_jar_once() {
     assert_eq!(JARS.len(), BUILDS.len());
     for (jar, build) in JARS.iter().zip(BUILDS) {
         assert_eq!((jar.games, jar.target), (build.games, build.target));
-        // The LabyMod jar may come from a newer release than the rest (its own
-        // pin, checked by the parental Game test); every other jar is MOD_VERSION's.
+        // The LabyMod jar may come from another release than the rest (its own
+        // pin, checked by the parental Game test); every other jar is in MOD_VERSION's
+        // release, made then or carried into it from an older one where its code
+        // did not change (amendment 2026-12-03).
         let release = release_of(jar.file).unwrap();
-        if jar.target == Target::LabyMod {
-            assert!(version_at_least(release, Some(MOD_VERSION)), "{}", jar.file);
-        } else {
-            assert_eq!(release, MOD_VERSION, "{}", jar.file);
-        }
+        assert!(
+            jar.target == Target::LabyMod || version_at_least(MOD_VERSION, Some(release)),
+            "{}",
+            jar.file
+        );
         assert_eq!(jar.file, build.file(release));
         assert!(is_ours(jar.file));
         let url = jar.url();
@@ -100,10 +102,15 @@ fn the_table_names_every_release_jar_once() {
             Some(LoaderKind::NeoForge),
             Some(LoaderKind::Forge),
         ] {
-            let build = Build::find(game, loader).map(|b| b.file(MOD_VERSION));
+            // Named after its build, in the release it was made in.
+            let found = find(game, loader).map(|j| j.file);
+            let build = Build::find(game, loader)
+                .zip(found)
+                .map(|(b, file)| b.file(release_of(file).unwrap()));
+            assert_eq!(found.map(str::to_owned), build, "{game} {loader:?}");
             assert_eq!(
-                find(game, loader).map(|j| j.file.to_owned()),
-                build,
+                found.is_some(),
+                Build::find(game, loader).is_some(),
                 "{game} {loader:?}"
             );
         }
@@ -111,7 +118,7 @@ fn the_table_names_every_release_jar_once() {
     // Versions the mod has no build for, and junk, get nothing.
     for game in [
         "26.3.1",
-        "26.4",
+        "26.5",
         "1.21.1-pre1",
         "1.13.1",
         "1.12",
@@ -894,15 +901,18 @@ fn builds_are_found_by_version_and_loader() {
         assert_eq!(label(game, Some(Forge)).as_deref(), Some(forge.as_str()));
         assert_eq!(label(game, None).as_deref(), Some(agent.as_str()));
     }
-    // The newest snapshot: Fabric and the agent.
+    // The newest test build: Fabric and the agent.
     assert_eq!(
-        label("26.4-pre-2", Some(Quilt)).as_deref(),
-        Some("fabric-26.4-pre-2")
+        label("26.4.1-rc-1", Some(Quilt)).as_deref(),
+        Some("fabric-26.4.1-rc-1")
     );
     assert_eq!(
-        label("26.4-pre-2", None).as_deref(),
-        Some("agent-26.4-pre-2")
+        label("26.4.1-rc-1", None).as_deref(),
+        Some("agent-26.4.1-rc-1")
     );
+    // A release the slot held keeps its own builds (mod/mc-kept).
+    assert_eq!(label("26.4", Some(Fabric)).as_deref(), Some("fabric-26.4"));
+    assert_eq!(label("26.4", None).as_deref(), Some("agent-26.4"));
     for (game, loader) in [
         // Before 1.14 the mod is Forge and the agent only.
         ("1.12.2", Some(Fabric)),
@@ -914,11 +924,11 @@ fn builds_are_found_by_version_and_loader() {
         // Forge has no stable build for 1.14, 1.14.1 or 1.20.5.
         ("1.14.1", Some(Forge)),
         ("1.20.5", Some(Forge)),
-        ("26.4-pre-2", Some(NeoForge)),
+        ("26.4.1-rc-1", Some(NeoForge)),
         // An older snapshot has no build once a newer one replaced it.
         ("26.4-snapshot-8", None),
         ("26.4-snapshot-8", Some(Fabric)),
-        ("26.4", Some(Fabric)),
+        ("26.4", Some(NeoForge)),
         ("1.21.1-pre1", None),
         ("", None),
     ] {
@@ -1064,7 +1074,7 @@ fn the_guard_is_in_every_loaders_jar_from_1_16_5() {
     }
     // The game with no loader: the agents from 1.16 on, from their own release.
     for game in [
-        "26.4-pre-2",
+        "26.4.1-rc-1",
         "26.3",
         "26.1",
         "1.21.11",
@@ -1147,7 +1157,7 @@ fn the_parental_control_is_in_the_jars_from_1_20_2() {
         "1.21",
         "1.21.11",
         "26.1-26.3",
-        "26.4-pre-2",
+        "26.4.1-rc-1",
     ] {
         assert!(parental_build(label), "{label}");
     }

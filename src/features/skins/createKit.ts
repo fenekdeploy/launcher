@@ -140,6 +140,15 @@ export class CreateSessionStore {
     this.current = { ...existing, ...part };
   }
 
+  /** The session of one id (the screen before signing in) taken over by another, to
+   * reopen "Create" on; null when there is none. */
+  carry(from: string, to: string): CreateSession | null {
+    const existing = this.get(from);
+    if (existing === null) return null;
+    this.current = { ...existing, accountId: to, returnToCreate: true };
+    return this.current;
+  }
+
   clear(): void {
     this.current = null;
   }

@@ -1903,12 +1903,46 @@ pub fn modrinth_download(raw: &str) -> bool {
 }
 
 /// What goes into an export besides mods, packs, shaders and configs.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExportChoice {
     pub worlds: bool,
     pub options: bool,
+    /// With `worlds`, only these worlds (folder names in `saves/`); none
+    /// named means every world.
+    #[serde(default)]
+    pub saves: Vec<String>,
 }
+
+impl ExportChoice {
+    /// The folders under the game folder its worlds come from: `saves`, or
+    /// each named world that is a plain folder name.
+    fn world_roots(&self) -> Vec<String> {
+        if !self.worlds {
+            return Vec::new();
+        }
+        if self.saves.is_empty() {
+            return vec!["saves".to_owned()];
+        }
+        let mut seen = std::collections::HashSet::new();
+        self.saves
+            .iter()
+            .take(MAX_SAVES)
+            .filter(|name| seen.insert(name.as_str()))
+            .filter(|name| {
+                !name.is_empty()
+                    && name.len() <= 255
+                    && !name.starts_with('.')
+                    && !name.contains(['/', '\\', '\0'])
+                    && !name.chars().any(char::is_control)
+            })
+            .map(|name| format!("saves/{name}"))
+            .collect()
+    }
+}
+
+/// Worlds named in one choice at most.
+const MAX_SAVES: usize = 200;
 
 /// What an export holds.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
@@ -2059,17 +2093,18 @@ pub(crate) fn gather(game: &Path, choice: ExportChoice) -> LauncherResult<Vec<Ga
         out.push(found);
         Ok(())
     };
-    let mut roots: Vec<&str> = EXPORT_FOLDERS.to_vec();
-    if choice.worlds {
-        roots.push("saves");
-    }
+    let mut roots: Vec<String> = EXPORT_FOLDERS.iter().map(|f| (*f).to_owned()).collect();
+    roots.extend(choice.world_roots());
     for root in roots {
         // A root that is itself a link or junction leads out of the game
         // folder: left out like the links below it.
-        if !fs::symlink_metadata(game.join(root)).is_ok_and(|m| m.is_dir()) {
+        let plain_dir = |p: &Path| fs::symlink_metadata(p).is_ok_and(|m| m.is_dir());
+        if !plain_dir(&game.join(&root)) || (root.contains('/') && !plain_dir(&game.join("saves")))
+        {
             continue;
         }
-        let mut stack = vec![(root.to_owned(), game.join(root), 1usize)];
+        let depth = root.matches('/').count() + 1;
+        let mut stack = vec![(root.clone(), game.join(&root), depth)];
         while let Some((relative, dir, depth)) = stack.pop() {
             let Ok(entries) = fs::read_dir(&dir) else {
                 continue;

@@ -79,6 +79,7 @@ fn fill(root: &DataRoot, id: InstanceId) {
         }],
         pack: None,
         published: Some("ourproject".into()),
+        published_print: None,
         pinned: Vec::new(),
     };
     crate::storage::document::save(

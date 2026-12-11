@@ -47,6 +47,8 @@ interface InstanceDetailsProps {
   settingsRef?: RefObject<HTMLButtonElement | null>;
   /** Opens what the installation holds in the Mods tab. */
   onOpenContent?: (() => void) | undefined;
+  /** Opens the "Share" screen for one of its worlds, as a map. */
+  onShareWorld?: ((folder: string) => void) | undefined;
   onOpenBackups?: (() => void) | undefined;
   /** The modpack it was made from, on its page in the catalog. */
   onOpenPack?: ((projectId: string) => void) | undefined;
@@ -86,6 +88,7 @@ export function InstanceDetails({
   onEditSettings,
   settingsRef,
   onOpenContent,
+  onShareWorld,
   onOpenBackups,
   onOpenPack,
   onOpenScreenshots,
@@ -321,6 +324,7 @@ export function InstanceDetails({
           data={data}
           instances={instances}
           busy={busy}
+          onShare={onShareWorld}
         />
         <InstanceShots
           instance={instance}

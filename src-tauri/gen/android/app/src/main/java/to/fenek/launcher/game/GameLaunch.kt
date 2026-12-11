@@ -41,6 +41,9 @@ class GameLaunch(
   // Our Mesa for zink (phone.rs, mesa_home; stage 8): the core checked every file
   // of it for this game, in its runtimes folder (src-tauri/src/phone_mesa.rs).
   val mesaHome: File? = null,
+  // A native patch (phone.rs, natives_home): libraries this game needs that the
+  // APK lacks, every file checked by the core for this game (src-tauri/src/phone_natives.rs).
+  val nativesHome: File? = null,
   // What the game screen shows while the game starts (phone.rs, title, facts and cover):
   // the installation's name, its facts line and the picture the interface drew for it
   // (src-tauri/src/icons.rs, COVER_FILE), checked again by GameStart as it opens it.
@@ -55,6 +58,7 @@ class GameLaunch(
     val JAVAS = setOf(8, 17, 21, 25)
     val RENDERERS = setOf("mobileglues", "gl4es", "zink")
     private val SHA256 = Regex("^[0-9a-f]{64}$")
+    private val LIBRARY = Regex("^lib[a-z0-9][a-z0-9_+.-]{0,57}\\.so$")
     private const val MAX_BYTES = 1024 * 1024
     private const val MAX_ITEMS = 512
     private const val MAX_TEXT = 256 * 1024
@@ -236,6 +240,10 @@ class GameLaunch(
       check(mesaHome == null || (java <= 21 && mesaHomeOk(mesaHome, listOf(run, dir)) && File(mesaHome, "lib").isDirectory)) {
         "a Mesa outside the launcher's runtimes"
       }
+      val nativesHome = if (json.isNull("natives_home") || !json.has("natives_home")) null else own(context, json.getString("natives_home"))
+      check(nativesHome == null || nativesHomeOk(nativesHome, listOf(run, dir))) {
+        "a native patch outside the launcher's runtimes"
+      }
       val title = shown(json.optString("title", ""))
       val facts = shown(json.optString("facts", ""))
       val cover =
@@ -244,7 +252,7 @@ class GameLaunch(
       val dark = if (json.isNull("dark") || !json.has("dark")) null else json.opt("dark") as? Boolean
       return GameLaunch(
         run, dir, jvm, classpath, modulePath, lwjgl2, main, strings(json.getJSONArray("args")), renderer, touch, hosts,
-        java, javaHome, resolution, pace, mesaHome, title, facts, cover, dark,
+        java, javaHome, resolution, pace, mesaHome, nativesHome, title, facts, cover, dark,
       )
     }
 
@@ -311,6 +319,17 @@ class GameLaunch(
       val dir = home.parentFile ?: return false
       if (!SHA256.matches(home.name) || dir.name != "app-mesa" || dir.parentFile?.name != "runtimes") return false
       return gameDirs.none { home.path.startsWith(it.path + File.separator) }
+    }
+
+    // runtimes/app-natives/<key>, never inside a game's folders, holding plain library
+    // files only.
+    internal fun nativesHomeOk(home: File, gameDirs: List<File>): Boolean {
+      val dir = home.parentFile ?: return false
+      if (!SHA256.matches(home.name) || dir.name != "app-natives" || dir.parentFile?.name != "runtimes") return false
+      if (gameDirs.any { home.path.startsWith(it.path + File.separator) }) return false
+      val files = home.listFiles() ?: return false
+      return files.isNotEmpty() && files.size <= 8 &&
+        files.all { it.isFile && it.canonicalFile == it.absoluteFile && LIBRARY.matches(it.name) }
     }
 
     internal fun own(context: Context, path: String): File {

@@ -34,7 +34,7 @@ import { drawsOwn } from './icons';
 import { MAX_BADGES } from './NickBadges';
 import { learnSent } from './sent';
 import { Badge, Card, CardReward, CardTrophy, Progress } from './parts';
-import { NO_LOOKS, toggleTrophy, useTrophyCatalog, useTrophyPicture } from './trophies';
+import { NO_LOOKS, toggleTrophy, useTrophyCatalog } from './trophies';
 import { RewardStage } from './RewardMoment';
 import { type ModRewardEntry, modRewardEntries } from './modRewards';
 import {
@@ -44,6 +44,7 @@ import {
   slotName,
   useDecorMine,
   useDecorPreview,
+  useTrophyPicture,
   useReward,
   useRewards,
   wearRewards,
@@ -871,7 +872,7 @@ function TrophyPanel({
   trophy: string;
   title: string;
 }) {
-  const src = useTrophyPicture(useContext(TrophyLooksContext).icons[trophy]);
+  const src = useTrophyPicture(trophy, useContext(TrophyLooksContext).icons);
   const [mine, setMine] = useDecorMine();
   const catalog = useTrophyCatalog();
   const [busy, setBusy] = useState(false);

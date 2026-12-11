@@ -645,7 +645,21 @@ export function ChatView({
           : m,
       ),
     );
-    const ok = await run(() => ipc.friendsReact(messageId, emoji));
+    const answer: { replaced: string | null } = { replaced: null };
+    const ok = await run(async () => {
+      answer.replaced = (await ipc.friendsReact(messageId, emoji)).replaced;
+    });
+    // Past the per-player cap the service drops the player's oldest reaction for this one.
+    const gone = answer.replaced;
+    if (ok && gone !== null) {
+      setMessages((current) =>
+        current.map((m) =>
+          m.id === messageId
+            ? { ...m, reactions: applyReaction(m.reactions, gone, me.id, false) }
+            : m,
+        ),
+      );
+    }
     if (!ok) {
       setMessages((current) =>
         current.map((m) =>

@@ -546,12 +546,18 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
       // An LWJGL 2 game is told a new window size on more than one poll (android/game/glfw).
       "LAUNCHER_LWJGL2=${if (game?.lwjgl2 == true) "1" else "0"}",
     )
+    // A native patch the core checked for this game is found before the APK's own.
+    val libraries = game?.nativesHome?.let { "${it.path}${File.pathSeparator}$natives" } ?: natives
     // The game's own options first: these come last and win.
     val hostOptions = listOf(
       "-Djava.class.path=$classpath",
-      // Libraries by name only from the APK's own, read-only folder.
-      "-Djava.library.path=$natives",
-      "-Dorg.lwjgl.librarypath=$natives",
+      // Libraries by name only from the APK's own, read-only folder,
+      // and a native patch's.
+      "-Djava.library.path=$libraries",
+      "-Dorg.lwjgl.librarypath=$libraries",
+      // JNA's native side built for the phone (android/engine/build.sh): 26.4 loads it at
+      // start, and the one in Mojang's jar needs a desktop Linux.
+      "-Djna.boot.library.path=$libraries",
       // The engine carries no jemalloc.
       "-Dorg.lwjgl.system.allocator=system",
       "-Dorg.lwjgl.egl.explicitInit=true",

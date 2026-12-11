@@ -1,4 +1,12 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react';
 import { Button } from '../../../components/Button';
 import { HelpTip } from '../../../components/HelpTip';
 import { Icon } from '../../../components/Icon';
@@ -119,6 +127,8 @@ interface Props {
   /** Bumped after an install, to read what is installed again. */
   revision: number;
   onInstalled: () => void;
+  /** Opens the "Share" screen for an installation. */
+  onShare: (instance: InstanceSummary) => void;
 }
 
 /**
@@ -132,6 +142,7 @@ export function FavouritesSection({
   onAdd,
   revision,
   onInstalled,
+  onShare,
 }: Props) {
   const t = strings.mods.favs;
   const favs = useFavs();
@@ -148,13 +159,15 @@ export function FavouritesSection({
   const [installing, setInstalling] = useState(false);
   const [importing, setImporting] = useState(false);
   const [making, setMaking] = useState<'installation' | 'pack' | null>(null);
-  const [dragged, setDragged] = useState<string | null>(null);
-  const [over, setOver] = useState<string | null>(null);
+  const [drag, setDrag] = useState<{ id: string; over: number } | null>(null);
   const [readyTries, setReadyTries] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const rows = useRef(new Map<string, HTMLLIElement>());
+  const stopDrag = useRef<(() => void) | null>(null);
   // Waits ended here because their project went in, so each is sent once.
   const ended = useRef(new Set<string>());
+  useEffect(() => () => stopDrag.current?.(), []);
 
   const folder = favs.folders.find((f) => f.id === picked) ?? null;
   const friendCode =
@@ -241,6 +254,93 @@ export function FavouritesSection({
     const projects = [...rest.slice(0, at), id, ...rest.slice(at)];
     if (projects.every((p, i) => p === folder.projects[i])) return;
     change([{ op: 'order', folder: folder.id, projects }]);
+  };
+  const moveTo = (id: string, to: number) => {
+    if (folder === null) return;
+    const shownOrder = listed.map((c) => c.id);
+    const from = shownOrder.indexOf(id);
+    if (from < 0 || to < 0 || to >= shownOrder.length || to === from) return;
+    const targetId = shownOrder[to];
+    if (targetId === undefined) return;
+    const next = [...folder.projects];
+    const fromAll = next.indexOf(id);
+    const toAll = next.indexOf(targetId);
+    if (fromAll < 0 || toAll < 0 || fromAll === toAll) return;
+    const [movedCard] = next.splice(fromAll, 1);
+    if (movedCard === undefined) return;
+    next.splice(toAll, 0, movedCard);
+    change([{ op: 'order', folder: folder.id, projects: next }]);
+  };
+  const dropAt = (clientY: number): number | null => {
+    let closest: number | null = null;
+    let best = Number.POSITIVE_INFINITY;
+    listed.forEach((one, index) => {
+      const box = rows.current.get(one.id)?.getBoundingClientRect();
+      if (box === undefined) return;
+      if (clientY >= box.top && clientY <= box.bottom) {
+        closest = index;
+        best = 0;
+        return;
+      }
+      const dist = Math.abs(clientY - (box.top + box.height / 2));
+      if (dist < best) {
+        best = dist;
+        closest = index;
+      }
+    });
+    return closest;
+  };
+  const dragOf = (id: string, index: number): RowDrag | undefined => {
+    if (drag === null) return undefined;
+    if (id === drag.id) return 'moving';
+    const from = listed.findIndex((one) => one.id === drag.id);
+    if (from < 0 || index !== drag.over) return undefined;
+    return index < from ? 'before' : 'after';
+  };
+  const startDrag = (id: string, index: number, event: PointerEvent<HTMLSpanElement>) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    stopDrag.current?.();
+    const target = event.currentTarget;
+    const pointerId = event.pointerId;
+    if (typeof target.setPointerCapture === 'function') {
+      try {
+        target.setPointerCapture(pointerId);
+      } catch {
+        // Synthetic pointer events in tests may not carry an active pointer id.
+      }
+    }
+    setDrag({ id, over: index });
+    const onMove = (movedEvent: globalThis.PointerEvent) => {
+      if (movedEvent.pointerId !== pointerId) return;
+      const over = dropAt(movedEvent.clientY);
+      if (over !== null) setDrag({ id, over });
+    };
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      if (
+        typeof target.hasPointerCapture === 'function' &&
+        typeof target.releasePointerCapture === 'function' &&
+        target.hasPointerCapture(pointerId)
+      ) {
+        target.releasePointerCapture(pointerId);
+      }
+      stopDrag.current = null;
+      setDrag(null);
+    };
+    const onEnd = (ended: globalThis.PointerEvent) => {
+      if (ended.pointerId !== pointerId) return;
+      cleanup();
+      if (ended.type !== 'pointerup') return;
+      const over = dropAt(ended.clientY);
+      if (over !== null) moveTo(id, over);
+    };
+    stopDrag.current = cleanup;
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
   };
   const neighbour = (id: string, by: -1 | 1): string | null | undefined => {
     const shownOrder = listed.map((c) => c.id);
@@ -796,36 +896,27 @@ export function FavouritesSection({
           <ul
             className={styles.rows}
             aria-labelledby={headingId}
-            data-pad-move={orderable || undefined}
-            onKeyDown={orderable ? onMoveKey : undefined}
+            data-pad-move={(orderable && listed.length > 1) || undefined}
+            onKeyDown={orderable && listed.length > 1 ? onMoveKey : undefined}
           >
-            {listed.map((card) => (
+            {listed.map((card, index) => (
               <Row
                 key={card.id}
+                rowRef={(element) => {
+                  if (element === null) rows.current.delete(card.id);
+                  else rows.current.set(card.id, element);
+                }}
                 card={card}
                 note={notes[card.id] ?? null}
                 instance={instance}
                 menu={rowMenu(card)}
                 waited={waitedFor(card)}
                 drag={
-                  orderable
+                  orderable && listed.length > 1
                     ? {
-                        dragged: dragged === card.id,
-                        over: over === card.id && dragged !== card.id,
-                        onStart: () => {
-                          setDragged(card.id);
-                        },
-                        onOver: () => {
-                          if (dragged !== null) setOver(card.id);
-                        },
-                        onDrop: () => {
-                          if (dragged !== null) reorder(dragged, card.id);
-                          setDragged(null);
-                          setOver(null);
-                        },
-                        onEnd: () => {
-                          setDragged(null);
-                          setOver(null);
+                        state: dragOf(card.id, index),
+                        onGripDown: (event) => {
+                          startDrag(card.id, index, event);
                         },
                       }
                     : null
@@ -959,7 +1050,7 @@ export function FavouritesSection({
             setMaking(null);
             onInstalled();
           }}
-          onOpen={onOpen}
+          onShare={onShare}
         />
       )}
       {installing && instance !== null && (
@@ -977,18 +1068,17 @@ export function FavouritesSection({
   );
 }
 
+/** A row while one is dragged: the dragged one, or where it would land. */
+type RowDrag = 'moving' | 'before' | 'after';
+
 /** What dragging a row to a new place in the folder takes. */
 interface Drag {
-  dragged: boolean;
-  /** Another row is dragged over this one: it goes in before it. */
-  over: boolean;
-  onStart: () => void;
-  onOver: () => void;
-  onDrop: () => void;
-  onEnd: () => void;
+  state: RowDrag | undefined;
+  onGripDown: (event: PointerEvent<HTMLSpanElement>) => void;
 }
 
 function Row({
+  rowRef,
   card,
   note,
   instance,
@@ -999,6 +1089,7 @@ function Row({
   onAdd,
   onWait,
 }: {
+  rowRef: (element: HTMLLIElement | null) => void;
   card: FavCard;
   note: string | null;
   instance: InstanceSummary | null;
@@ -1029,40 +1120,19 @@ function Row({
     state = { text: t.worldKind, tone: styles.stateThere ?? '' };
   return (
     <li
+      ref={rowRef}
       className={[styles.row, drag !== null && styles.rowDraggable].filter(Boolean).join(' ')}
-      data-dragged={drag?.dragged === true || undefined}
-      data-over={drag?.over === true || undefined}
+      data-movable={drag !== null || undefined}
+      data-drag={drag?.state}
       data-card={card.id}
-      draggable={drag !== null || undefined}
-      onDragStart={
-        drag === null
-          ? undefined
-          : (event) => {
-              event.dataTransfer.effectAllowed = 'move';
-              event.dataTransfer.setData('text/plain', card.id);
-              drag.onStart();
-            }
-      }
-      onDragOver={
-        drag === null
-          ? undefined
-          : (event) => {
-              event.preventDefault();
-              drag.onOver();
-            }
-      }
-      onDrop={
-        drag === null
-          ? undefined
-          : (event) => {
-              event.preventDefault();
-              drag.onDrop();
-            }
-      }
-      onDragEnd={drag?.onEnd}
     >
       {drag !== null && (
-        <span className={styles.grip} title={t.dragHint} aria-hidden="true">
+        <span
+          className={styles.grip}
+          title={t.dragHint}
+          aria-hidden="true"
+          onPointerDown={drag.onGripDown}
+        >
           <Icon name="grip" size={16} />
         </span>
       )}

@@ -9,6 +9,8 @@ export interface ShownError {
   diagnosticId: string;
   /** The review category the failed command belongs to. */
   category: string;
+  /** Its subcategory, or '' when the command does not tell. */
+  subcategory: string;
 }
 
 /** Shown errors remembered, newest last. */
@@ -35,6 +37,18 @@ export function categoryOf(command: string | undefined): string {
   return rules.find(([rule]) => rule.test(command))?.[1] ?? 'launcher';
 }
 
+/**
+ * The review subcategory of a command, or '' when it does not tell. Without one the form
+ * takes the category's first, and a failed world import (`worlds_import`) went in as a
+ * chat problem.
+ */
+export function subcategoryOf(command: string | undefined): string {
+  if (command === undefined || categoryOf(command) !== 'friends') return '';
+  if (/^(room|tunnel|invite)/.test(command)) return 'worlds_connect';
+  if (/^world/.test(command)) return 'worlds_play';
+  return 'chat';
+}
+
 /** The command a failure came from, as the IPC wrapper saw it. */
 export function noteCommand(diagnosticId: string, command: string): void {
   commandOf.set(diagnosticId, command);
@@ -52,6 +66,7 @@ export function rememberShown(text: string, diagnosticId: string): void {
   byText.set(text, {
     diagnosticId,
     category: categoryOf(commandOf.get(diagnosticId)),
+    subcategory: subcategoryOf(commandOf.get(diagnosticId)),
     at: Date.now(),
   });
   while (byText.size > MAX_REMEMBERED) {
@@ -65,7 +80,11 @@ export function rememberShown(text: string, diagnosticId: string): void {
 export function shownError(text: string, now = Date.now()): ShownError | null {
   const found = byText.get(text);
   if (found === undefined || now - found.at > KEEP_MS) return null;
-  return { diagnosticId: found.diagnosticId, category: found.category };
+  return {
+    diagnosticId: found.diagnosticId,
+    category: found.category,
+    subcategory: found.subcategory,
+  };
 }
 
 /** Forgets everything (tests). */

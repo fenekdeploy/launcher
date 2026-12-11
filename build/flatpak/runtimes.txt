@@ -1,0 +1,8 @@
+# The runtime and SDK extensions the Flatpak is built with, each pinned by its Flathub
+# commit (checked by Flathub's GPG key when installed). build/flatpak/build.sh installs
+# exactly these and refuses any other commit. A bump is its own pull request, reviewed by
+# the Security thread. Fields: ref, commit.
+runtime/org.gnome.Platform/x86_64/51 8faa5f26ba398064441187c555f3d58db28060f6fa1d7cffe09f354de4bfea45
+runtime/org.gnome.Sdk/x86_64/51 f5b89a12d729bd71aee33920aea678e656cbfedff4ccf875125eb14e5dd6a9bc
+runtime/org.freedesktop.Sdk.Extension.rust-stable/x86_64/26.08 14774cebefeaa23a41f088a9f8ad61e98c1a32f605a3aee655744d59fe414ebc
+runtime/org.freedesktop.Sdk.Extension.node24/x86_64/26.08 f46da399c582301f046849732b412f1271fd8cdaf97a382582e6838aa39e19f7

@@ -27,6 +27,7 @@ function packageCommand(kind: UpdateInstallKind): string | null {
       return 'flatpak update to.fenek.launcher';
     case 'self':
     case 'external':
+    case 'store':
       return null;
   }
 }
@@ -42,6 +43,10 @@ function noticeMessage(update: UpdateView): string {
       return t.noticeFlatpak;
     case 'external':
       return update.version === null ? t.noticeBody : t.noticeExternal({ version: update.version });
+    case 'store':
+      return update.version === null
+        ? t.settings.fromStore
+        : t.noticeStore({ version: update.version });
     case 'self':
       return t.noticeBody;
   }

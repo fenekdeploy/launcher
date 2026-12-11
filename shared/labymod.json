@@ -6,6 +6,1786 @@
   ],
   "builds": [
     {
+      "version": "51.2",
+      "commit": "c1cf93eb",
+      "channel": "production",
+      "core": {
+        "sha1": "ca7d060dce8f955196b168de51da3bba96ad5350",
+        "sha256": "3fc0ffb2273fbfd85c396e1661f1c9e710f0af701ec401516b6b30c58ddce213",
+        "size": 44831740
+      },
+      "assets": {
+        "shader": {
+          "sha1": "93b526a9aa61792b001a79d36b2e9e77acac8d57",
+          "sha256": "a893ffb5591a26e0c2121bb45282acf1a7ae94242dffe39c18eb3a592643db5d",
+          "size": 225248
+        },
+        "common": {
+          "sha1": "a412e19885b3f0b04fe1d8afbb0705ec70a3c63a",
+          "sha256": "05a783dce21a98c7165504ace0e241911d8832d951ac9fc65bd2c6a7f2db6899",
+          "size": 34487382
+        },
+        "fonts": {
+          "sha1": "ff48448bd6b1d64d02b3d58aa6409baf83625d18",
+          "sha256": "ab2cfb56f0cb8fc9739d507c34a34f02c4b6673f40c7b1103d1e4010f1e010a6",
+          "size": 11381490
+        },
+        "vanilla-theme": {
+          "sha1": "bfd515a38fc7a5bd34ccb2cad3a99c3107138430",
+          "sha256": "98370fef89534ae3da91af9f23b80dd197df0c04861974f2929406e734de2f69",
+          "size": 166605
+        },
+        "fancy-theme": {
+          "sha1": "c083dd47a4229dc970a2578d4297b0ba2ba277be",
+          "sha256": "6a164d78b29257b32b60ee7f7305ef8686fcec384fa620f2a33ce0896c0ab3ad",
+          "size": 4586908
+        },
+        "i18n": {
+          "sha1": "40a9ba4abcc01398905325d68e52e2bfa62cf813",
+          "sha256": "b800a0454a0cb30ca56f7a012979a312008bce8e8451694412ac292ed26b3525",
+          "size": 1007091
+        }
+      },
+      "games": [
+        {
+          "game": "26.4",
+          "java": 25,
+          "profile": {
+            "sha1": "6fae56e7cc184ae5987602229c5a59da398ec701",
+            "sha256": "51ef3bcf9fd240afa6728e5a9cc5c9e13dbba750b1c74f3ffd57d3931c672d38",
+            "size": 28268
+          }
+        },
+        {
+          "game": "26.3",
+          "java": 25,
+          "profile": {
+            "sha1": "510ad4a351596914342691e8c0d6a6dac907dd2c",
+            "sha256": "f253c254101f0c1735428a3b1e13272a790e833c18c7c5b94f002e570344724b",
+            "size": 26936
+          }
+        },
+        {
+          "game": "26.2",
+          "java": 25,
+          "profile": {
+            "sha1": "223a3a38527795290563d61ec64cb6140abaa78a",
+            "sha256": "f0386a31d7e2079cf46777775a9870ee32260eda177eda5e3a4d718a65d5721a",
+            "size": 25903
+          }
+        },
+        {
+          "game": "26.1.2",
+          "java": 25,
+          "profile": {
+            "sha1": "e217ed170e884cff8b36992c1efd0b11a14e0f3e",
+            "sha256": "4c18db2b2f2458235a97df402dbcfe875b903e0770f6690b0c12929fcd5614c0",
+            "size": 17046
+          }
+        },
+        {
+          "game": "26.1.1",
+          "java": 25,
+          "profile": {
+            "sha1": "222f3a1df32f1f96719b7ac2f8fde66bc7eb9322",
+            "sha256": "4d41c52e57c8c407b3ba9895ebc543c67f78fd935c8123b110e10404bc3c7b0b",
+            "size": 17046
+          }
+        },
+        {
+          "game": "26.1",
+          "java": 25,
+          "profile": {
+            "sha1": "74568f26e7f1f94e6c1e1391cc0420aa4e04b154",
+            "sha256": "32d6fcf89cb9b659ca52bd2376bdc62a9599d9a55a640b157f726dec44a0b0d9",
+            "size": 17040
+          }
+        },
+        {
+          "game": "1.21.11",
+          "java": 21,
+          "profile": {
+            "sha1": "c6e4debd7bb755f0f2563915641f21f304853e59",
+            "sha256": "acbb2f0e8f7821685fcbbae062ad3460e9f7994c4602e2380098561ce37e7249",
+            "size": 16755
+          }
+        },
+        {
+          "game": "1.21.10",
+          "java": 21,
+          "profile": {
+            "sha1": "03162a001230ade5c9bfaba3390a9aa19ec11f4d",
+            "sha256": "afc6cc20b1ed6a70603cd69d5daea95e954b22dae9b14d40f214e998d4cbdde9",
+            "size": 17599
+          }
+        },
+        {
+          "game": "1.21.8",
+          "java": 21,
+          "profile": {
+            "sha1": "c019c0002a6c519a79addebc20b4aeaac29c55c3",
+            "sha256": "b8ccc16a7c4cb28e42da18cdcbae0b1bd62d517ae774f9aeadfe9a1657041e6a",
+            "size": 16912
+          }
+        },
+        {
+          "game": "1.21.5",
+          "java": 21,
+          "profile": {
+            "sha1": "69c69ca9fbbbdea64033d7de72b67c66daf75416",
+            "sha256": "bd178aeda22ae01f08e4ce514911bc48d8ed0491833efd02a769158928279102",
+            "size": 16912
+          }
+        },
+        {
+          "game": "1.21.4",
+          "java": 21,
+          "profile": {
+            "sha1": "d20196482a124ba799a729c64aad43002c447d0e",
+            "sha256": "a2a4f5773f2c6bd912b6e1097918b77c31ffa067b1ee033d9bfa39f36ab15795",
+            "size": 16907
+          }
+        },
+        {
+          "game": "1.21.3",
+          "java": 21,
+          "profile": {
+            "sha1": "6e22d3afe02c67b6f5123b5b48769b010bb2dc20",
+            "sha256": "3e84c63d2e790e82cc67938105ea6024cf974966d2a816518634817ba09ed893",
+            "size": 16867
+          }
+        },
+        {
+          "game": "1.21.1",
+          "java": 21,
+          "profile": {
+            "sha1": "6b169858e6fbe4f303214234225036f908b17c53",
+            "sha256": "c4b27a8275daf3e04b8f8f2f352f13747a37a4bf237581c5a0267947d3b5919f",
+            "size": 13146
+          }
+        },
+        {
+          "game": "1.21",
+          "java": 21,
+          "profile": {
+            "sha1": "0a3e911ed533b4f776c13636b5b849326926139d",
+            "sha256": "95942fdc4581799ca40365d99a6ca326c8c67da939b6bd4ee752864a969d697c",
+            "size": 13135
+          }
+        },
+        {
+          "game": "1.20.6",
+          "java": 21,
+          "profile": {
+            "sha1": "a7495852b432901ff1de4cca79530cd454b676ac",
+            "sha256": "7aa11442c77a717f5aaf5cc15eb534cfa8c33286a262f49881fc0bf08f87ca57",
+            "size": 13141
+          }
+        },
+        {
+          "game": "1.20.4",
+          "java": 21,
+          "profile": {
+            "sha1": "b8074c061829c6994103957833e34a04d12d941a",
+            "sha256": "fc2befffe12ce58bfd17857db2220290e383059109b2604b279da47b1a370b9d",
+            "size": 12602
+          }
+        },
+        {
+          "game": "1.20.1",
+          "java": 21,
+          "profile": {
+            "sha1": "4f9a8e77266afa7362191ef8716e548d84352b07",
+            "sha256": "d66a2e0b42585a13237dd3d627ccc40aaa3689c20d104673891377b955035931",
+            "size": 12579
+          }
+        },
+        {
+          "game": "1.19.4",
+          "java": 21,
+          "profile": {
+            "sha1": "fb8d7efa9b9c776a2f07ed6c1fa5384d580c96b1",
+            "sha256": "7c67a661d68ed7c00181993a307234572a6270edc090019506f7b4dae95ff9e7",
+            "size": 12040
+          }
+        },
+        {
+          "game": "1.18.2",
+          "java": 21,
+          "profile": {
+            "sha1": "29ee9def18d0cff5348869872edd148f1c6860ba",
+            "sha256": "11eb4fd1b0254201e974c8e43813b176c0cfb36fe8a9c3c7ac70e51801d32bf5",
+            "size": 9853
+          }
+        },
+        {
+          "game": "1.17.1",
+          "java": 21,
+          "profile": {
+            "sha1": "2d64d677cd52ad696457a97c0d395c138bfdd945",
+            "sha256": "50b68daef91d0402674cd5d3756d120b3eb592e15611d161c3ad522a0106b476",
+            "size": 9909
+          }
+        },
+        {
+          "game": "1.16.5",
+          "java": 21,
+          "profile": {
+            "sha1": "60eaa1428e9cc24a84b33a64c69cc83b505d527c",
+            "sha256": "8f1b9ce48edf504db344687a00d7c29f324c453ae72f9c467b8c2372b33c0213",
+            "size": 9620
+          }
+        },
+        {
+          "game": "1.12.2",
+          "java": 21,
+          "profile": {
+            "sha1": "e207bd139f8052c2180e6b57bc4c6ba97f3498f6",
+            "sha256": "751f6ec50c4386358efe3650ed8adc5f4715d255b3a664e4f3a7eb22df8a7e62",
+            "size": 11182
+          }
+        },
+        {
+          "game": "1.8.9",
+          "java": 21,
+          "profile": {
+            "sha1": "bda4a228d821aebe6af985bd63dd98d2935b036f",
+            "sha256": "4c84788c050f9e899403de5b5af3d6d3b741888f4d15f4b7c9f72257cf0d75f4",
+            "size": 12323
+          }
+        }
+      ],
+      "libraries": [
+        {
+          "name": "aopalliance:aopalliance:1.0",
+          "path": "aopalliance/aopalliance/1.0/aopalliance-1.0.jar",
+          "sha1": "0235ba8b489512805ac13a8f9ea77a1ca5ebe3e8",
+          "sha256": "0addec670fedcd3f113c5c8091d783280d23f75e3acb841b61a9cdb079376a08",
+          "size": 4467
+        },
+        {
+          "name": "ca.weblite:java-objc-bridge:1.1",
+          "path": "ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar",
+          "sha1": "1227f9e0666314f9de41477e3ec277e542ed7f7b",
+          "sha256": "77e34a13bccffc6c8b1a0e3ed46ddb0ea7dd56f2104ecdfacaaec9e4054ac332",
+          "size": 1330045
+        },
+        {
+          "name": "com.fasterxml.jackson.core:jackson-annotations:2.13.4",
+          "path": "com/fasterxml/jackson/core/jackson-annotations/2.13.4/jackson-annotations-2.13.4.jar",
+          "sha1": "858c6cc78e1f08a885b1613e1d817c829df70a6e",
+          "sha256": "ac5b27a634942391ca113850ee7db01df1499a240174021263501c05fc653b44",
+          "size": 75717
+        },
+        {
+          "name": "com.fasterxml.jackson.core:jackson-core:2.13.4",
+          "path": "com/fasterxml/jackson/core/jackson-core/2.13.4/jackson-core-2.13.4.jar",
+          "sha1": "0cf934c681294b97ef6d80082faeefbe1edadf56",
+          "sha256": "4c2e043200edd9ee7ba6fc378bd5c17784a5bf2388e152d208068b51fd0839cf",
+          "size": 374895
+        },
+        {
+          "name": "com.fasterxml.jackson.core:jackson-databind:2.13.4",
+          "path": "com/fasterxml/jackson/core/jackson-databind/2.13.4/jackson-databind-2.13.4.jar",
+          "sha1": "98b0edfa8e4084078f10b7b356c300ded4a71491",
+          "sha256": "c9faff420d9e2c7e1e4711dbeebec2506a32c9942027211c5c293d8d87807eb6",
+          "size": 1536894
+        },
+        {
+          "name": "com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.13.4",
+          "path": "com/fasterxml/jackson/dataformat/jackson-dataformat-xml/2.13.4/jackson-dataformat-xml-2.13.4.jar",
+          "sha1": "b739978806ffc80967ba0efe43b1296c29c4cfe8",
+          "sha256": "76fbf0cedd51af6a13aba39c27c8c29a5a280dc24ee66577d559e4660d8709ce",
+          "size": 122319
+        },
+        {
+          "name": "com.fasterxml.woodstox:woodstox-core:6.3.1",
+          "path": "com/fasterxml/woodstox/woodstox-core/6.3.1/woodstox-core-6.3.1.jar",
+          "sha1": "bf29b07ca4dd81ef3c0bc18c8bd5617510a81c5d",
+          "sha256": "8b39cb6f28d3f946fbc0a2563dcca550a597471e162d60a3fa228132498d1584",
+          "size": 1585771
+        },
+        {
+          "name": "com.github.ben-manes.caffeine:caffeine:3.2.3",
+          "path": "com/github/ben-manes/caffeine/caffeine/3.2.3/caffeine-3.2.3.jar",
+          "sha1": "c097f0f6d21a0e6db88ea55836e26419b30dfe19",
+          "sha256": "ca70c90a5d1ce1511880ce9c93d4ad22108f61111d3daf91eb52762b571bd179",
+          "size": 1020615
+        },
+        {
+          "name": "com.github.javaparser:javaparser-core:3.28.0",
+          "path": "com/github/javaparser/javaparser-core/3.28.0/javaparser-core-3.28.0.jar",
+          "sha1": "59829d055a8327d017e83316fc01b182335da9d6",
+          "sha256": "d3852d78461c02602eb9bfc15e9fc21ad7c765e6013a1b6d5809a5d0e7db5309",
+          "size": 1472249
+        },
+        {
+          "name": "com.github.vatbub:mslinks:1.0.6.2",
+          "path": "com/github/vatbub/mslinks/1.0.6.2/mslinks-1.0.6.2.jar",
+          "sha1": "c05b2457b5bed0dce6a451245604871d2ece510b",
+          "sha256": "b9ee73adb5232e75900e0fff9dcec26f38fea6e44eab13db6ee773121f684420",
+          "size": 67773
+        },
+        {
+          "name": "com.google.auto:auto-common:1.2.1",
+          "path": "com/google/auto/auto-common/1.2.1/auto-common-1.2.1.jar",
+          "sha1": "f6da26895f759010f5f170c8044e84c1b17ef83e",
+          "sha256": "f43f29fe2a6ebaf04b2598cdeec32a4e346d49a9404e990f5fc19c19f3a28d0e",
+          "size": 111326
+        },
+        {
+          "name": "com.google.auto.service:auto-service-annotations:1.1.1",
+          "path": "com/google/auto/service/auto-service-annotations/1.1.1/auto-service-annotations-1.1.1.jar",
+          "sha1": "da12a15cd058ba90a0ff55357fb521161af4736d",
+          "sha256": "16a76dd00a2650568447f5d6e3a9e2c809d9a42367d56b45215cfb89731f4d24",
+          "size": 3172
+        },
+        {
+          "name": "com.google.auto.service:auto-service:1.1.1",
+          "path": "com/google/auto/service/auto-service/1.1.1/auto-service-1.1.1.jar",
+          "sha1": "bfeb4c40087b49e23700f074807d3f2a6d36d2d1",
+          "sha256": "1f48f451503e623daba7d9ed368cca0f81e1e3815653a4560113e12c0129ebd5",
+          "size": 12910
+        },
+        {
+          "name": "com.google.code.findbugs:jsr305:3.0.2",
+          "path": "com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar",
+          "sha1": "25ea2e8b0c338a877313bd4672d3fe056ea78f0d",
+          "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+          "size": 19936
+        },
+        {
+          "name": "com.google.code.gson:gson:2.14.0",
+          "path": "com/google/code/gson/gson/2.14.0/gson-2.14.0.jar",
+          "sha1": "efc0e34ede4e3204eaefb84a00e55e8c86634382",
+          "sha256": "2cbd119bf1961c28788310963dc80ba65f58cdeec1dd139c8bdb1240faa2c36f",
+          "size": 313604
+        },
+        {
+          "name": "com.google.errorprone:error_prone_annotations:2.48.0",
+          "path": "com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.jar",
+          "sha1": "bbe30942a31d1778c74cb272321267eca82dc708",
+          "sha256": "b49c5c958316ed67a09c699dda9aa749caf434d51d863dea599ef36a49b9c855",
+          "size": 20255
+        },
+        {
+          "name": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
+          "path": "com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+          "sha1": "b421526c5f297295adef1c886e5246c39d4ac629",
+          "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
+          "size": 2199
+        },
+        {
+          "name": "com.google.j2objc:j2objc-annotations:2.8",
+          "path": "com/google/j2objc/j2objc-annotations/2.8/j2objc-annotations-2.8.jar",
+          "sha1": "c85270e307e7b822f1086b93689124b89768e273",
+          "sha256": "f02a95fa1a5e95edb3ed859fd0fb7df709d121a35290eff8b74dce2ab7f4d6ed",
+          "size": 9301
+        },
+        {
+          "name": "com.mojang:logging:1.7.12",
+          "path": "com/mojang/logging/1.7.12/logging-1.7.12.jar",
+          "sha1": "351cea64a5233361327d8d54c44277041beed97f",
+          "sha256": "3c7ac9742fa98c773275379eb1046c048b5d2ee989152a8c69e7ba696c3f8538",
+          "size": 19540
+        },
+        {
+          "name": "com.squareup:javapoet:1.13.0",
+          "path": "com/squareup/javapoet/1.13.0/javapoet-1.13.0.jar",
+          "sha1": "d6562d385049f35eb50403fa86bb11cce76b866a",
+          "sha256": "4c7517e848a71b36d069d12bb3bf46a70fd4cda3105d822b0ed2e19c00b69291",
+          "size": 106068
+        },
+        {
+          "name": "io.github.llamalad7:mixinextras-common:0.5.5",
+          "path": "io/github/llamalad7/mixinextras-common/0.5.5/mixinextras-common-0.5.5.jar",
+          "sha1": "50d37e763fe461b5e9df961436b399e9b681ac35",
+          "sha256": "6aca5ce982d7924413c0a65fb8709735c09a59cc2354fc0430932549b5ca24ce",
+          "size": 725859
+        },
+        {
+          "name": "io.sentry:sentry:8.43.2",
+          "path": "io/sentry/sentry/8.43.2/sentry-8.43.2.jar",
+          "sha1": "44e452ec7dc8bc09bb81afaa9b4309d4347ed579",
+          "sha256": "8f3d16c54f013694fd987689a2b37fa6ed7767b95de79d1949a0e24a1d62cc1a",
+          "size": 1221492
+        },
+        {
+          "name": "it.unimi.dsi:fastutil:8.5.18",
+          "path": "it/unimi/dsi/fastutil/8.5.18/fastutil-8.5.18.jar",
+          "sha1": "a6cff377eecc19c2037bf31568a6d7106b50ba1f",
+          "sha256": "9094ae67d01d0ad246f886f11ad557fc2e79c72cbf3feed83e1512a8ae90a74a",
+          "size": 23965563
+        },
+        {
+          "name": "javax.annotation:javax.annotation-api:1.3.2",
+          "path": "javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar",
+          "sha1": "934c04d3cfef185a8008e7bf34331b79730a9d43",
+          "sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
+          "size": 26586
+        },
+        {
+          "name": "javax.inject:javax.inject:1",
+          "path": "javax/inject/javax.inject/1/javax.inject-1.jar",
+          "sha1": "6975da39a7040257bd51d21a231b76c915872d38",
+          "sha256": "91c77044a50c481636c32d916fd89c9118a72195390452c81065080f957de7ff",
+          "size": 2497
+        },
+        {
+          "name": "net.java.dev.jna:jna-platform-jpms:5.16.0",
+          "path": "net/java/dev/jna/jna-platform-jpms/5.16.0/jna-platform-jpms-5.16.0.jar",
+          "sha1": "af1425dfa5e0d28f0f620d6989d0984dc4fa008b",
+          "sha256": "49ad273625a7ce5dc106259cdb88fdb186f319b54d2cacf37f4fe0896a7a6c19",
+          "size": 1376384
+        },
+        {
+          "name": "net.java.dev.jna:jna-platform:5.17.0",
+          "path": "net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.jar",
+          "sha1": "a4934c44d25a9d8c2ddf4203affd20330cb3426f",
+          "sha256": "b7e3d46c87bad2eb409b0e704916bcd81206168e357312dfddd0e253679cd9e0",
+          "size": 1378617
+        },
+        {
+          "name": "net.java.dev.jna:jna:5.17.0",
+          "path": "net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar",
+          "sha1": "33d12735bef894440780fce64f9758d420c7bae2",
+          "sha256": "b3a9408e7c51e08ef0e3bfcc08f443f6ec0f6191ba8cd7c18d53d2b22e5bdbc0",
+          "size": 2002589
+        },
+        {
+          "name": "net.laby:labyconnect-client:1.0.29",
+          "path": "net/laby/labyconnect-client/1.0.29/labyconnect-client-1.0.29.jar",
+          "sha1": "e716f6d39cfe6a3c3b88a00ff4b7333bb328f30d",
+          "sha256": "df60387a176063136c2fb9ee932c9c79c90752b529d875ee4d151e964bf2ac4b",
+          "size": 18011
+        },
+        {
+          "name": "net.laby:labyconnect-protocol:1.0.29",
+          "path": "net/laby/labyconnect-protocol/1.0.29/labyconnect-protocol-1.0.29.jar",
+          "sha1": "e52ef60e2e0bbb74061f1fac6a27362658c7b269",
+          "sha256": "51be27b80698c388da3603896d457f58c3af7767babab04d9e281958d7821973",
+          "size": 295062
+        },
+        {
+          "name": "net.laby:labylib-auth:1.5.3",
+          "path": "net/laby/labylib-auth/1.5.3/labylib-auth-1.5.3.jar",
+          "sha1": "187c3e722e30f05e97e8f275e349aa70b4f105cc",
+          "sha256": "327621249cabd38b4ef5f242eacaa3887458779a9c3b669a318e5cb5171f5c76",
+          "size": 14939
+        },
+        {
+          "name": "net.laby:labylib-bedrock:1.5.3",
+          "path": "net/laby/labylib-bedrock/1.5.3/labylib-bedrock-1.5.3.jar",
+          "sha1": "de3ab785f0b42dee500b9ce1595f258876d97bc5",
+          "sha256": "d8776172521f6522384b6555d551afa411534658f89ecf70ab876ea0e95e1776",
+          "size": 199212
+        },
+        {
+          "name": "net.laby:labylib-blockmodel:1.5.3",
+          "path": "net/laby/labylib-blockmodel/1.5.3/labylib-blockmodel-1.5.3.jar",
+          "sha1": "ea3a674401230980b97b3c919814c1d37d7701f2",
+          "sha256": "e7557020769bf299203f64d3f69a70d732c4b5899fcf592e042005d3af246873",
+          "size": 70437
+        },
+        {
+          "name": "net.laby:labylib-core:1.5.3",
+          "path": "net/laby/labylib-core/1.5.3/labylib-core-1.5.3.jar",
+          "sha1": "24df7045dfe9137d36caaeb7d643415d306aff18",
+          "sha256": "9e3bd6f0a86c2bcdff8336799fb2726801e182423b5a6abf99b9db17d36d79d7",
+          "size": 30142
+        },
+        {
+          "name": "net.laby:labylib-cosmetics:1.5.3",
+          "path": "net/laby/labylib-cosmetics/1.5.3/labylib-cosmetics-1.5.3.jar",
+          "sha1": "cc3ba977e9af89bbb112e5c765055204fb61443f",
+          "sha256": "525a6e9003652253c08c17c9816edacfb584b3c76eb557c80c6b6b4d6bc46ad5",
+          "size": 108986
+        },
+        {
+          "name": "net.laby:labylib-http-cache:1.5.3",
+          "path": "net/laby/labylib-http-cache/1.5.3/labylib-http-cache-1.5.3.jar",
+          "sha1": "9845a00f8376c3bebf12eee68112cb93043c8e5b",
+          "sha256": "8f7fedc9491e6fbc924db79e47d35f0ac521ecbdef630f0e5ef979dec55146ef",
+          "size": 10851
+        },
+        {
+          "name": "net.laby:labylib-http-jdk:1.5.3",
+          "path": "net/laby/labylib-http-jdk/1.5.3/labylib-http-jdk-1.5.3.jar",
+          "sha1": "ec83baaaef02218e75ae8accfce8e022a7e14268",
+          "sha256": "42531ff40707d368ce1a81331149b91f14a917049c9168e54bc8b2bcfaea46ea",
+          "size": 5408
+        },
+        {
+          "name": "net.laby:labylib-http-validation:1.5.3",
+          "path": "net/laby/labylib-http-validation/1.5.3/labylib-http-validation-1.5.3.jar",
+          "sha1": "64628561c434ff1f7c673832750e686ed9033412",
+          "sha256": "1875345c91bb02247986fdfb3d184130a75b549265631ec6702c849b5023555d",
+          "size": 10369
+        },
+        {
+          "name": "net.laby:labylib-http:1.5.3",
+          "path": "net/laby/labylib-http/1.5.3/labylib-http-1.5.3.jar",
+          "sha1": "ca09501529f8275058fbed6e3de3510a08bef93e",
+          "sha256": "0c2fc5f00a9022cce4c4a284d17cda4346c4802e27ae5d33df4512eb68060d27",
+          "size": 15568
+        },
+        {
+          "name": "net.laby:labylib-labyconnect:1.5.3",
+          "path": "net/laby/labylib-labyconnect/1.5.3/labylib-labyconnect-1.5.3.jar",
+          "sha1": "98c2ae93d9694bcac5e98739e3f8a8e92750d3bd",
+          "sha256": "bd5b9e32eecc7a43d22d3392ab73d237ddff1e85fc0178673864a3d26ffe0599",
+          "size": 70618
+        },
+        {
+          "name": "net.laby:labylib-model:1.5.3",
+          "path": "net/laby/labylib-model/1.5.3/labylib-model-1.5.3.jar",
+          "sha1": "9c58f5b57d1043c4c73025e3dea19f580fb96e2c",
+          "sha256": "d6a84a12e4c462a5752a2376cbba0e49bfccd5b31ea875c20ff4a81260278a2d",
+          "size": 71370
+        },
+        {
+          "name": "net.laby:labylib-mojang:1.5.3",
+          "path": "net/laby/labylib-mojang/1.5.3/labylib-mojang-1.5.3.jar",
+          "sha1": "5ec026694944c9425710426261751c882ec44bae",
+          "sha256": "d058e9e97c2c7cf1661eea050fdd2c0eefb0b45e10696eb44cab8a133e5dd7ab",
+          "size": 42297
+        },
+        {
+          "name": "net.laby:labylib-platform:1.5.3",
+          "path": "net/laby/labylib-platform/1.5.3/labylib-platform-1.5.3.jar",
+          "sha1": "a7a669b4681dc28ccc43889aea90f0ab7cff04a1",
+          "sha256": "4c37b6e07ecd2eb7bae1f694304c57dc57503ff7bea5a1b7b822157ffa2a2f9b",
+          "size": 16549
+        },
+        {
+          "name": "net.laby:labylib-remote-zip:1.5.3",
+          "path": "net/laby/labylib-remote-zip/1.5.3/labylib-remote-zip-1.5.3.jar",
+          "sha1": "d9e9358cf6c713e474e196a88385711471e210e5",
+          "sha256": "710ac673a63fa0ad35ef680a41815a579423ab1d8cb95fd21571a25ee1e69488",
+          "size": 24880
+        },
+        {
+          "name": "net.laby:labylib-serverapi:1.5.3",
+          "path": "net/laby/labylib-serverapi/1.5.3/labylib-serverapi-1.5.3.jar",
+          "sha1": "3fce7d270e0e16b241a23779b872dea7dc0707e3",
+          "sha256": "3c16b911dfb6875cebc1efd1773b220416720d3f94d8410b4a9d30bedfd7cc29",
+          "size": 5400
+        },
+        {
+          "name": "net.laby:labylib-user:1.5.3",
+          "path": "net/laby/labylib-user/1.5.3/labylib-user-1.5.3.jar",
+          "sha1": "73206bdc3059567107ba7f8a6eab84cb1cfd8bd7",
+          "sha256": "6207b7d12c38adadc83195b72d056010049819734c0819a316ef1d60bc0c91d7",
+          "size": 43868
+        },
+        {
+          "name": "net.laby:labylib-validation:1.5.3",
+          "path": "net/laby/labylib-validation/1.5.3/labylib-validation-1.5.3.jar",
+          "sha1": "647e59435d292335dd9807b0ced45eeabfdf35c5",
+          "sha256": "08eb9f6d9cb2b9ea9d9e9444c38969c1e83ef2aac536b288e376e1f9b3006c12",
+          "size": 21050
+        },
+        {
+          "name": "net.labymod:AccessWidener:0.2.2",
+          "path": "net/labymod/AccessWidener/0.2.2/AccessWidener-0.2.2.jar",
+          "sha1": "553754583c6ef733adefed3c2e0f58c062d9fd32",
+          "sha256": "e898c6cafd08c7718ade44538019ad13614b9d4969692099c9a7b064e6d1597f",
+          "size": 27075
+        },
+        {
+          "name": "net.labymod:account-manager:1.5.4",
+          "path": "net/labymod/account-manager/1.5.4/account-manager-1.5.4.jar",
+          "sha1": "167d4dcf5eee57566311456352d70cfaa67ac74b",
+          "sha256": "a37b2b5dd304d29a84ffe5c55f6114b77078fb8fd482485504db769dcc208b8d",
+          "size": 111927
+        },
+        {
+          "name": "net.labymod:AutoRenamingTool:0.1.4+1.0.2",
+          "path": "net/labymod/AutoRenamingTool/0.1.4.1.0.2/AutoRenamingTool-0.1.4.1.0.2.jar",
+          "sha1": "aba76a10e4ff6ec0c0fbdef8810d75924bee6859",
+          "sha256": "f11dd90379da70942fea38f6a54db7d748753891134e1f8103474d38831bf31b",
+          "size": 102297
+        },
+        {
+          "name": "net.labymod:dnsjava:4.0.0",
+          "path": "net/labymod/dnsjava/4.0.0/dnsjava-4.0.0.jar",
+          "sha1": "9605a26f5115cd7571a1a5577eadb228ca875799",
+          "sha256": "af89f90c1e653fddd13cf3614699ef0f187cb11a72e606a561979b047b779a22",
+          "size": 525051
+        },
+        {
+          "name": "net.labymod.imgui:imgui-java-binding:1.0.2",
+          "path": "net/labymod/imgui/imgui-java-binding/1.0.2/imgui-java-binding-1.0.2.jar",
+          "sha1": "53783ed9b042c508c8a0a97c26f8992a989cfc2c",
+          "sha256": "1378f64ecfcf36b36911ebe3cd65670dbdd037ba5a88dc40bef9df469ce66f5c",
+          "size": 148943
+        },
+        {
+          "name": "net.labymod.imgui:imgui-java-lwjgl3:1.0.2",
+          "path": "net/labymod/imgui/imgui-java-lwjgl3/1.0.2/imgui-java-lwjgl3-1.0.2.jar",
+          "sha1": "e7148b3954dc12c628613df2a7cf8dfda0c1f61f",
+          "sha256": "eb6a118eb39a335722e15e4f859009928569cb5227f071e622a83ab0bd6f264e",
+          "size": 34021
+        },
+        {
+          "name": "net.labymod.imgui:imgui-java-natives-linux:1.0.2",
+          "path": "net/labymod/imgui/imgui-java-natives-linux/1.0.2/imgui-java-natives-linux-1.0.2.jar",
+          "sha1": "01141d0057f523ad843055c6faf5751a20f696f2",
+          "sha256": "a041430c59d26e77c65569a2d46527fb949c5c0bb02a03e1e4c27fbcdf06fff2",
+          "size": 1703774
+        },
+        {
+          "name": "net.labymod.imgui:imgui-java-natives-macos-arm64:1.0.2",
+          "path": "net/labymod/imgui/imgui-java-natives-macos-arm64/1.0.2/imgui-java-natives-macos-arm64-1.0.2.jar",
+          "sha1": "f1eec30680ce7cf02eb347258ab2ff29bf5f23d2",
+          "sha256": "ed45908f5487efc2903e797ace358cec84a26d0e1104700282cb429084d67cf5",
+          "size": 1279880
+        },
+        {
+          "name": "net.labymod.imgui:imgui-java-natives-macos:1.0.2",
+          "path": "net/labymod/imgui/imgui-java-natives-macos/1.0.2/imgui-java-natives-macos-1.0.2.jar",
+          "sha1": "50789a15b02e21dc1446b050be091bef0f0c4eac",
+          "sha256": "da55cc4650967e4415f3ecc506b155cc66492101a4e39da1717761a860714236",
+          "size": 1553020
+        },
+        {
+          "name": "net.labymod:laby-dev-login:1.0.2",
+          "path": "net/labymod/laby-dev-login/1.0.2/laby-dev-login-1.0.2.jar",
+          "sha1": "0b1713ec790675c85393c231fed8410c275db833",
+          "sha256": "c5bba4fb583e7645d163b5957f9ccbb1771b8803f174fc5ce405ae42020d7574",
+          "size": 23741
+        },
+        {
+          "name": "net.labymod:laby3d-api-opengl:0.9.27",
+          "path": "net/labymod/laby3d-api-opengl/0.9.27/laby3d-api-opengl-0.9.27.jar",
+          "sha1": "4f5da71679bbf16a79a04b30b75670ec19fd1967",
+          "sha256": "8ac270ef1c364d654b8e4d0d2c24135c8b791becf5f41b55c72a978ddc73b6f4",
+          "size": 182747
+        },
+        {
+          "name": "net.labymod:laby3d-api:0.9.27",
+          "path": "net/labymod/laby3d-api/0.9.27/laby3d-api-0.9.27.jar",
+          "sha1": "59f7830ba9a9e7be6d3ea2471ba73529b781c3c6",
+          "sha256": "86e403bb5497efc39fc08e10a56438667ad94b76f526892fd1f852ca8f2b5b8d",
+          "size": 266406
+        },
+        {
+          "name": "net.labymod:laby3d-backend-opengl:0.9.27",
+          "path": "net/labymod/laby3d-backend-opengl/0.9.27/laby3d-backend-opengl-0.9.27.jar",
+          "sha1": "6b8b5bdb9527d9ef4a48284cf96636d07f44188d",
+          "sha256": "aeff5f7be1d63a127921d08c9a0d7bd72c37692253e7b7ceddcf8ada7a926db5",
+          "size": 97457
+        },
+        {
+          "name": "net.labymod:laby3d-compat-rhi:0.9.27",
+          "path": "net/labymod/laby3d-compat-rhi/0.9.27/laby3d-compat-rhi-0.9.27.jar",
+          "sha1": "bd691980da3213a88e24cc17826c37cb579543ef",
+          "sha256": "163d13c7a84cf6a244a61ed5122ae90a4f7b1cbe671ce2d586d6988071477dd6",
+          "size": 78375
+        },
+        {
+          "name": "net.labymod:laby3d-rhi-api:0.9.27",
+          "path": "net/labymod/laby3d-rhi-api/0.9.27/laby3d-rhi-api-0.9.27.jar",
+          "sha1": "04344d732b64aeb929d490ccdedb9c2565ae02e9",
+          "sha256": "f1e153cb5ca17d4903a9d620f803ee974a3bed16f1b5311a38b8c7dbe90f0c7d",
+          "size": 88652
+        },
+        {
+          "name": "net.labymod.serverapi:api:1.0.14",
+          "path": "net/labymod/serverapi/api/1.0.14/api-1.0.14.jar",
+          "sha1": "d01c1f1af83f744c0465e407bff21149c8369418",
+          "sha256": "b376bc6b9fb4899016af8b8df8f2475131cdabd8631dd3c4f9357f8bf7e0beb9",
+          "size": 40355
+        },
+        {
+          "name": "net.labymod.serverapi:core:1.0.14",
+          "path": "net/labymod/serverapi/core/1.0.14/core-1.0.14.jar",
+          "sha1": "a06c5af0fd48236e4f39aa5da4f85a4a61346854",
+          "sha256": "5ed3a4164f6ef46bba441060ce21ef045d0079aeb60fbef636c09a2098ca0e2e",
+          "size": 107256
+        },
+        {
+          "name": "net.labymod.signed.com.github.usefulness:webp-imageio:0.8.0",
+          "path": "net/labymod/signed/com/github/usefulness/webp-imageio/0.8.0/webp-imageio-0.8.0.jar",
+          "sha1": "e4ac001afed04b9581506b6932ce1ed5e0fa3b9a",
+          "sha256": "8cce0395d0ffae56b55199b7bc85d04e949b901bf68858c99cf21b88b858bf29",
+          "size": 3276513
+        },
+        {
+          "name": "net.labymod.signed.net.java.dev.jna:jna-jpms:5.16.0",
+          "path": "net/labymod/signed/net/java/dev/jna/jna-jpms/5.16.0/jna-jpms-5.16.0.jar",
+          "sha1": "fef37f339e19cc46b7c904e22a2ca82db9c75323",
+          "sha256": "1f90845f6733b64cfdd9fa2cf3b07f3e4587141d2e095d6dc0c476c18ad9806b",
+          "size": 2030998
+        },
+        {
+          "name": "net.labymod.signed.net.labymod.imgui:imgui-java-app:1.0.2",
+          "path": "net/labymod/signed/net/labymod/imgui/imgui-java-app/1.0.2/imgui-java-app-1.0.2.jar",
+          "sha1": "d4b0845b9033bea80a5727ad596a1ef895af1fad",
+          "sha256": "ce04928f95955a9d62ccb64dd58680d02a4cc66d368daf7e79062d0358163970",
+          "size": 6717759
+        },
+        {
+          "name": "net.labymod.signed.net.labymod.imgui:imgui-java-natives-windows:1.0.2",
+          "path": "net/labymod/signed/net/labymod/imgui/imgui-java-natives-windows/1.0.2/imgui-java-natives-windows-1.0.2.jar",
+          "sha1": "dc25f27237c30c7ed042464a3a8f2ea52dc0dd0d",
+          "sha256": "c37fd643981b0d355ff0ff88dd48fa94c33505bb5a7cc447d56e51de451e1716",
+          "size": 1876871
+        },
+        {
+          "name": "net.labymod.signed.net.labymod.jncrmx:discord-game-sdk4j:0.5.6",
+          "path": "net/labymod/signed/net/labymod/jncrmx/discord-game-sdk4j/0.5.6/discord-game-sdk4j-0.5.6.jar",
+          "sha1": "3e311c508ed0d9b55cb068276341f725917ae0c9",
+          "sha256": "22332be52a293961a426b4345b84108ac48b8a1c80066308cdd82ac225f76edf",
+          "size": 237318
+        },
+        {
+          "name": "net.labymod:sponge-mixin:0.5.12+0.17.4+mixin.0.8.7",
+          "path": "net/labymod/sponge-mixin/0.5.12.0.17.4.mixin.0.8.7/sponge-mixin-0.5.12.0.17.4.mixin.0.8.7.jar",
+          "sha1": "03b5fdf09f769d01ef3f646da21e695d9bf2af09",
+          "sha256": "71b01613e5af672efc2f02402358e7ca9443860075c3da08b5dea635e31d795b",
+          "size": 1592346
+        },
+        {
+          "name": "net.minecraft:launchwrapper:4.1.4",
+          "path": "net/minecraft/launchwrapper/4.1.4/launchwrapper-4.1.4.jar",
+          "sha1": "36697940b243ec442e7a6f4ad2177359bc0af145",
+          "sha256": "7a4ef02edf61b12b140066e9dbcf329f0557e87d92585e7a51d3c153a61f0bec",
+          "size": 43281
+        },
+        {
+          "name": "net.minecraftforge:srgutils:0.5.4",
+          "path": "net/minecraftforge/srgutils/0.5.4/srgutils-0.5.4.jar",
+          "sha1": "466ab65867111d63542b1753f98daab797b7a048",
+          "sha256": "77bc2de440968713da0935708548d97c700074bfdbc776db0c2a8b54a0b27d2c",
+          "size": 72075
+        },
+        {
+          "name": "net.neoforged.installertools:cli-utils:2.1.2",
+          "path": "net/neoforged/installertools/cli-utils/2.1.2/cli-utils-2.1.2.jar",
+          "sha1": "e5a3115eb9e299117472675946be8a72e4990ad6",
+          "sha256": "023a5a0cc7579fbf10a0bdd2a47a8ac1a10046a6432fef36ec850ab1ccf5504d",
+          "size": 9379
+        },
+        {
+          "name": "net.neoforged.javadoctor:gson-io:2.0.0",
+          "path": "net/neoforged/javadoctor/gson-io/2.0.0/gson-io-2.0.0.jar",
+          "sha1": "84f94fa83ac3218e5b89802f2deec1115c0cbaa0",
+          "sha256": "dc5068515a3329b4f61f7a2e993d5d650593d891adf84e91a0f3459bf0376279",
+          "size": 5747
+        },
+        {
+          "name": "org.apache.commons:commons-math3:3.6.1",
+          "path": "org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar",
+          "sha1": "e4ba98f1d4b3c80ec46392f25e094a6a2e58fcbf",
+          "sha256": "1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308",
+          "size": 2213560
+        },
+        {
+          "name": "org.apache.logging.log4j:log4j-api:2.26.0",
+          "path": "org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar",
+          "sha1": "ad52af0ecf054a7e3f275a2e180ee06d9c490951",
+          "sha256": "820de7bbaf430eaf2e3e5ccb92f23e2085797c5ac4d4f7fc6c8b660fbefa1dbc",
+          "size": 351126
+        },
+        {
+          "name": "org.apache.logging.log4j:log4j-core:2.26.0",
+          "path": "org/apache/logging/log4j/log4j-core/2.26.0/log4j-core-2.26.0.jar",
+          "sha1": "d267ca60b27ddb075e0b4e75e7875859717bf85f",
+          "sha256": "406bb3132c47a5d322e5c571feb0787ca84496469f346eb51f1ef2ee45499902",
+          "size": 2015101
+        },
+        {
+          "name": "org.apache.logging.log4j:log4j-slf4j2-impl:2.26.0",
+          "path": "org/apache/logging/log4j/log4j-slf4j2-impl/2.26.0/log4j-slf4j2-impl-2.26.0.jar",
+          "sha1": "668c0f0e813d83f00a7182533aa658ec7e7a0a0d",
+          "sha256": "cfc1bddbd39e684b698ae968291d8a3b3a55ee0ec2ef3d3ea5c2336a9e151598",
+          "size": 30211
+        },
+        {
+          "name": "org.checkerframework:checker-qual:3.33.0",
+          "path": "org/checkerframework/checker-qual/3.33.0/checker-qual-3.33.0.jar",
+          "sha1": "de2b60b62da487644fc11f734e73c8b0b431238f",
+          "sha256": "e316255bbfcd9fe50d165314b85abb2b33cb2a66a93c491db648e498a82c2de1",
+          "size": 223979
+        },
+        {
+          "name": "org.codehaus.woodstox:stax2-api:4.2.1",
+          "path": "org/codehaus/woodstox/stax2-api/4.2.1/stax2-api-4.2.1.jar",
+          "sha1": "a3f7325c52240418c2ba257b103c3c550e140c83",
+          "sha256": "678567e48b51a42c65c699f266539ad3d676d4b1a5b0ad7d89ece8b9d5772579",
+          "size": 195909
+        },
+        {
+          "name": "org.jcraft:jorbis:0.0.17",
+          "path": "org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar",
+          "sha1": "8872d22b293e8f5d7d56ff92be966e6dc28ebdc6",
+          "sha256": "e067f29a3701426b67ed973036949c6e58ca5bb53eef7240b2e71e286d252a9e",
+          "size": 99701
+        },
+        {
+          "name": "org.jetbrains:annotations:13.0",
+          "path": "org/jetbrains/annotations/13.0/annotations-13.0.jar",
+          "sha1": "919f0dfe192fb4e063e7dacadee7f8bb9a2672a9",
+          "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+          "size": 17536
+        },
+        {
+          "name": "org.jetbrains:annotations:26.0.2",
+          "path": "org/jetbrains/annotations/26.0.2/annotations-26.0.2.jar",
+          "sha1": "c7ce3cdeda3d18909368dfe5977332dfad326c6d",
+          "sha256": "2037be378980d3ba9333e97955f3b2cde392aa124d04ca73ce2eee6657199297",
+          "size": 31170
+        },
+        {
+          "name": "org.jetbrains.kotlin:kotlin-reflect:2.2.20",
+          "path": "org/jetbrains/kotlin/kotlin-reflect/2.2.20/kotlin-reflect-2.2.20.jar",
+          "sha1": "665c83286bdf6e8ed541ff485e0d322ffeca8d2b",
+          "sha256": "8209083a4a7c4e476d9842b078308fa96a96f07a6bd99f05f3586ee13289ab26",
+          "size": 3349361
+        },
+        {
+          "name": "org.jetbrains.kotlin:kotlin-stdlib:2.2.20",
+          "path": "org/jetbrains/kotlin/kotlin-stdlib/2.2.20/kotlin-stdlib-2.2.20.jar",
+          "sha1": "5380b19fa1924399b62ce3a1faffebb2b4f82272",
+          "sha256": "8836ccffd3585fadda9901244b20d42901d2f3cd581058d8434e2ffabcf3a3e7",
+          "size": 1761444
+        },
+        {
+          "name": "org.joml:joml:1.10.7",
+          "path": "org/joml/joml/1.10.7/joml-1.10.7.jar",
+          "sha1": "f8c3f2e7db281bde099342dd36133de4bbba390c",
+          "sha256": "7adf695452b2f9e63cb13bf10ca61cd3fb0dc891a61d7f846fbbf5ab4728cac6",
+          "size": 778679
+        },
+        {
+          "name": "org.jspecify:jspecify:1.0.0",
+          "path": "org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar",
+          "sha1": "7425a601c1c7ec76645a78d22b8c6a627edee507",
+          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+          "size": 3819
+        },
+        {
+          "name": "org.junit.jupiter:junit-jupiter-api:5.13.4",
+          "path": "org/junit/jupiter/junit-jupiter-api/5.13.4/junit-jupiter-api-5.13.4.jar",
+          "sha1": "2817f736551fe4949b79924715ef6f594ee072f4",
+          "sha256": "d1bb81abfd9e03418306b4e6a3390c8db52c58372e749c2980ac29f0c08278f1",
+          "size": 240237
+        },
+        {
+          "name": "org.junit.jupiter:junit-jupiter-engine:5.13.4",
+          "path": "org/junit/jupiter/junit-jupiter-engine/5.13.4/junit-jupiter-engine-5.13.4.jar",
+          "sha1": "d29fc8b6a28d21b8741f299ae4deb3e3aa68b2e8",
+          "sha256": "027404a92fe618b72465792a257951495c503a7d5751e2791e0f51c87f67f5bc",
+          "size": 341150
+        },
+        {
+          "name": "org.junit.jupiter:junit-jupiter-params:5.13.4",
+          "path": "org/junit/jupiter/junit-jupiter-params/5.13.4/junit-jupiter-params-5.13.4.jar",
+          "sha1": "0c8930eb7fcfbed0b191703ab53f48475a75bd17",
+          "sha256": "3a8c6365716dbb698c0d49a05456c1e1ad05c406613c550f9dd50037872efc41",
+          "size": 660823
+        },
+        {
+          "name": "org.junit.jupiter:junit-jupiter:5.13.4",
+          "path": "org/junit/jupiter/junit-jupiter/5.13.4/junit-jupiter-5.13.4.jar",
+          "sha1": "93547b3eca48a61f65f735c1898d3ec196e34149",
+          "sha256": "b960f79217dd01c863031b678f07df4730bbf1eac650c74ad6b0c61faad78379",
+          "size": 6366
+        },
+        {
+          "name": "org.junit.platform:junit-platform-commons:1.13.4",
+          "path": "org/junit/platform/junit-platform-commons/1.13.4/junit-platform-commons-1.13.4.jar",
+          "sha1": "8f63c7ed05b473d95cc63d1082054d7bfcf9c0e5",
+          "sha256": "1c25ca641ebaae44ff3ad21ca1b2ef68d0dd84bfeb07c4805ba7840899b77408",
+          "size": 158512
+        },
+        {
+          "name": "org.junit.platform:junit-platform-engine:1.13.4",
+          "path": "org/junit/platform/junit-platform-engine/1.13.4/junit-platform-engine-1.13.4.jar",
+          "sha1": "cdd49063ae6e25494d1a9a08f4a9ab5de2b73bcb",
+          "sha256": "390c5f77b84283a64b644f88251b397e0b0debb80bdcc50f899881aecff43a5a",
+          "size": 268584
+        },
+        {
+          "name": "org.junit.platform:junit-platform-launcher:1.13.4",
+          "path": "org/junit/platform/junit-platform-launcher/1.13.4/junit-platform-launcher-1.13.4.jar",
+          "sha1": "e72a4d00af6177569fd57df4c8c4bb241c6aa4b6",
+          "sha256": "0b0beaeb6880a31149641d2d848b863712885469670c12099586d7f798522564",
+          "size": 223100
+        },
+        {
+          "name": "org.lwjgl:lwjgl-freetype:3.4.3:natives-linux",
+          "path": "org/lwjgl/lwjgl-freetype/3.4.3/lwjgl-freetype-3.4.3-natives-linux.jar",
+          "sha1": "38f27c9a0fbe000bfb38b295c32944d699e246e9",
+          "sha256": "cbc702aa1d9c8fece6fe46a4e606c7c164eb7f0f7ca79f668dd95544db53fb2c",
+          "size": 1385284
+        },
+        {
+          "name": "org.lwjgl:lwjgl-sdl:3.4.3:natives-linux",
+          "path": "org/lwjgl/lwjgl-sdl/3.4.3/lwjgl-sdl-3.4.3-natives-linux.jar",
+          "sha1": "6ed1b80b7c211a491612c70e43f27ba1f42cccd0",
+          "sha256": "e1880683a4af33299e9a1b8d7ec1799bed8fb709064ea08dcc2a15cd1101c0b3",
+          "size": 1665811
+        },
+        {
+          "name": "org.lwjgl:lwjgl-sdl:3.4.3",
+          "path": "org/lwjgl/lwjgl-sdl/3.4.3/lwjgl-sdl-3.4.3.jar",
+          "sha1": "c02146735d6ff70d070c73532b435e5c893a346b",
+          "sha256": "dcb33abcbd946553176bb668be80d7adc60cb9d919ab5c71fb01fc51cacc4c8f",
+          "size": 989769
+        },
+        {
+          "name": "org.lwjgl:lwjgl-shaderc:3.4.3:natives-linux",
+          "path": "org/lwjgl/lwjgl-shaderc/3.4.3/lwjgl-shaderc-3.4.3-natives-linux.jar",
+          "sha1": "037faa5824f75901f4961e56805aedf68e13cf8b",
+          "sha256": "0dced6d3362cbcd68d8ac9a07f2ce045c604a9abce371e1f66c77cfb837f7fd7",
+          "size": 3872753
+        },
+        {
+          "name": "org.lwjgl:lwjgl-shaderc:3.4.3",
+          "path": "org/lwjgl/lwjgl-shaderc/3.4.3/lwjgl-shaderc-3.4.3.jar",
+          "sha1": "ba9fbc8fc4d50b3e4b436cc958ddb4abdb05867c",
+          "sha256": "82c7b5270d2c78458f5720c639459710c8f086ca050eea9ab0c44256fee7a626",
+          "size": 153441
+        },
+        {
+          "name": "org.lwjgl:lwjgl-spvc:3.4.3:natives-linux",
+          "path": "org/lwjgl/lwjgl-spvc/3.4.3/lwjgl-spvc-3.4.3-natives-linux.jar",
+          "sha1": "709eb01deec4bdafb7634b125a63fd8de172fc50",
+          "sha256": "8898165a90911bfd6be0aa1168449d9092f1747f6b7a16c2270d8265981725b3",
+          "size": 1265592
+        },
+        {
+          "name": "org.lwjgl:lwjgl-spvc:3.4.3",
+          "path": "org/lwjgl/lwjgl-spvc/3.4.3/lwjgl-spvc-3.4.3.jar",
+          "sha1": "98e5b5ef5159100b26a169a9aed6c24e820e3eaa",
+          "sha256": "d737eba8512caa2f53db7a8dbea4c08d9c3d94493bb0a244e6d64af95541f742",
+          "size": 150189
+        },
+        {
+          "name": "org.lwjgl:lwjgl-vma:3.4.3:natives-linux",
+          "path": "org/lwjgl/lwjgl-vma/3.4.3/lwjgl-vma-3.4.3-natives-linux.jar",
+          "sha1": "3a9a95d3e83f7fc49c6ed8d0e1c853b77662d90e",
+          "sha256": "f8690711c842de5aa15759459b8294fd682e452441b063bd7f902710db801804",
+          "size": 64034
+        },
+        {
+          "name": "org.lwjgl:lwjgl-vma:3.4.3",
+          "path": "org/lwjgl/lwjgl-vma/3.4.3/lwjgl-vma-3.4.3.jar",
+          "sha1": "816a6ac87f1e447e5346ca0e7a1078353f51fbd6",
+          "sha256": "254162ef94bd213663a417368902ea916d51e0e0fa3054d07ea0ce9a8b7ac9e6",
+          "size": 110265
+        },
+        {
+          "name": "org.lwjgl:lwjgl-vulkan:3.4.3",
+          "path": "org/lwjgl/lwjgl-vulkan/3.4.3/lwjgl-vulkan-3.4.3.jar",
+          "sha1": "ffdaf1898192059f059d66f9fa37e3debcac10e0",
+          "sha256": "acdb40767775ed1223dc3b2a8c9d3ce740c9e3c4af074444ce2dfe2ea9ba62e0",
+          "size": 8866042
+        },
+        {
+          "name": "org.lwjgl:lwjgl:3.4.3:unsafe",
+          "path": "org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-unsafe.jar",
+          "sha1": "18fa7dbff2867bdcb70599ed5ee3c286741dedc2",
+          "sha256": "8223ef3fd79695a152df9d2dac9811dfe0d2f48f91a4ba2bfd03dfda192f2f9d",
+          "size": 1182209
+        },
+        {
+          "name": "org.openjdk.jmh:jmh-core:1.37",
+          "path": "org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar",
+          "sha1": "896f27e49105b35ea1964319c83d12082e7a79ef",
+          "sha256": "dc0eaf2bbf0036a70b60798c785d6e03a9daf06b68b8edb0f1ba9eb3421baeb3",
+          "size": 552986
+        },
+        {
+          "name": "org.opentest4j:opentest4j:1.3.0",
+          "path": "org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar",
+          "sha1": "152ea56b3a72f655d4fd677fc0ef2596c3dd5e6e",
+          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
+          "size": 14304
+        },
+        {
+          "name": "org.ow2.asm:asm-analysis:9.9.1",
+          "path": "org/ow2/asm/asm-analysis/9.9.1/asm-analysis-9.9.1.jar",
+          "sha1": "1ab8d9316ef7a67240087919a708246c37ed1660",
+          "sha256": "6260bffc8ec008dd1b713702c7994e2c94d188a3da5bef9e87278a16df6a7522",
+          "size": 35170
+        },
+        {
+          "name": "org.ow2.asm:asm-commons:9.9.1",
+          "path": "org/ow2/asm/asm-commons/9.9.1/asm-commons-9.9.1.jar",
+          "sha1": "ab35de4c537184a09339069f1a3b3aacf2289149",
+          "sha256": "c2319e014ce7199f2b7f7d56d6bb991863168c3f4b6cd6c9f542a4937ef7ef88",
+          "size": 75010
+        },
+        {
+          "name": "org.ow2.asm:asm-tree:9.9.1",
+          "path": "org/ow2/asm/asm-tree/9.9.1/asm-tree-9.9.1.jar",
+          "sha1": "b6b1b3366296163b4b1f540731aad0a2baa484d8",
+          "sha256": "0f3555096b720b820bbacab0b515589bee0200bee099bda14c561738ae837ba1",
+          "size": 51963
+        },
+        {
+          "name": "org.ow2.asm:asm-util:9.9.1",
+          "path": "org/ow2/asm/asm-util/9.9.1/asm-util-9.9.1.jar",
+          "sha1": "e51f5b0ae0b0c1960687ae970a2a3434d39d8abb",
+          "sha256": "c5ebbbeaf68126af094b42fa4800f59bc4413abd02d95b9aefad722cd257e207",
+          "size": 94643
+        },
+        {
+          "name": "org.ow2.asm:asm:9.9.1",
+          "path": "org/ow2/asm/asm/9.9.1/asm-9.9.1.jar",
+          "sha1": "2ceea6ab43bcae1979b2a6d85fc0ca429877e5ab",
+          "sha256": "6f3828a215c920059a5efa2fb55c233d6c54ec5cadca99ce1b1bdd10077c7ddd",
+          "size": 126252
+        },
+        {
+          "name": "org.slf4j:slf4j-api:2.0.18",
+          "path": "org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18.jar",
+          "sha1": "78a9e7a37cd6360e0b818e86341b24123d28d4df",
+          "sha256": "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55",
+          "size": 69982
+        },
+        {
+          "name": "pt.davidafsilva.apple:jkeychain:1.1.0",
+          "path": "pt/davidafsilva/apple/jkeychain/1.1.0/jkeychain-1.1.0.jar",
+          "sha1": "428c91b45e1a34f04cf092e8147a25afa2ede2ab",
+          "sha256": "0c100a04f7006f1a6e471385305d8839120568edbd80f57b787b71ab8d79b173",
+          "size": 12967
+        },
+        {
+          "name": "uk.co.caprica:vlcj-natives:4.12.0",
+          "path": "uk/co/caprica/vlcj-natives/4.12.0/vlcj-natives-4.12.0.jar",
+          "sha1": "ac0216f59e2946d04302e2af201b1db7e1d2c481",
+          "sha256": "a40d0e22a86555de3d00da9fe3c440b23246644d9e2b0f30e3e8c7c96284b93d",
+          "size": 95477
+        },
+        {
+          "name": "uk.co.caprica:vlcj:4.12.1",
+          "path": "uk/co/caprica/vlcj/4.12.1/vlcj-4.12.1.jar",
+          "sha1": "1690481ab971e630f2abd15d1fbb9201094be027",
+          "sha256": "02335d28587f48b38b3a514f188469eaa019dd5bbe900b5b6828a3751f28a6dc",
+          "size": 409408
+        }
+      ],
+      "isolated": [
+        {
+          "path": "net/labymod/mojang/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-linux.jar",
+          "sha1": "f20ae220999240d484896d839694b02c2a655608",
+          "sha256": "d9a30dec04dad96544ce98be8eff1c3887d0e0566abd57cc02e62de115200f74",
+          "size": 1423204,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/mojang/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-macos-arm64.jar",
+          "sha1": "95ef1d3420179187f0b5e1ba947329b539e73412",
+          "sha256": "b06e865989de732a2f4144b45536fb16e8e4874001fb42ef1ce7ed22c5f70f4c",
+          "size": 1125234,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/mojang/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-macos.jar",
+          "sha1": "6a46815640d9ce43533200986a330642a96e9590",
+          "sha256": "0232ad6d5107f5a582f66b55732356c9ca861e5b717b08018b787b776f2f42e9",
+          "size": 1225020,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/mojang/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-windows-arm64.jar",
+          "sha1": "5f475c76490bb368f235017985d8d9dc6b5b5121",
+          "sha256": "1b45d57c2e7fc9746b10b21ca4883d5ce12f7dae60899e17f92b0da142eecdc5",
+          "size": 1043884,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/mojang/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-windows.jar",
+          "sha1": "f85d0f5acaa594f9e93d657f8feff85d6a427b6a",
+          "sha256": "efdce69d4bc8b63c04a7ea133f4b1acc9005eea00893078d696ca219b3a1bfd1",
+          "size": 1190826,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-freetype/3.4.3/lwjgl-freetype-3.4.3-natives-windows-x86.jar",
+          "sha1": "07ae5425eb9169964d204e43ad9f2397d890fd85",
+          "sha256": "dcbcb364e5a94910e4b204dc003975bccb194e6de8f9ff616925b096d49ceb75",
+          "size": 975634,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3-natives-windows-arm64.jar",
+          "sha1": "8c8c9253aed462cd6dccc95f4bc6bf5db45e1e88",
+          "sha256": "4ffb1469396a4cf23dd8fe924dcf7d8a765c4098bf2c63587cfbb86cfe40c86d",
+          "size": 165196,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3-natives-windows-x86.jar",
+          "sha1": "b2d369684f758b51f4286bc4fc822d49f7e9d3e5",
+          "sha256": "8dd984a3a8684da4ecc3dd78a0258789d596b1ef404d5789c250f9a85d817f8f",
+          "size": 176931,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3-natives-windows.jar",
+          "sha1": "96207a366c198a06ad99c9ddaf8b8879b52960dd",
+          "sha256": "1dc0ada99c37d6e4374facb8561334d8fdcd49ada4bd50824a40badca6240f7a",
+          "size": 184301,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-windows-arm64.jar",
+          "sha1": "57f3a7906bb4fcfe485248e5686c07f3c731531c",
+          "sha256": "e230d3c23a31f51f3ab70da701039f118b6eb5ef9739690e25c9a259794c8993",
+          "size": 167478,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-windows-x86.jar",
+          "sha1": "8107b6b764c969b99cd147d2197ab92f24505a8c",
+          "sha256": "c858d64e64b1980de31d88f882f604f3f723de98953d5146fc7d4002b7a03e4f",
+          "size": 161003,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-windows.jar",
+          "sha1": "a29f616c7372a13103b305bc2271d4727d617da6",
+          "sha256": "5ff85443cda50ea2bc95b9426d3005395f755d8ed7f52f13feb5f501be6f144f",
+          "size": 194167,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3-natives-windows-arm64.jar",
+          "sha1": "83fd3ca9e9cf3e32d5cc96e889e536ee110d9ddc",
+          "sha256": "0ec0ee31f320b39ba70941db93b9cb3633c5be26ac1109b1b4865707e4ac7ef2",
+          "size": 124400,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3-natives-windows-x86.jar",
+          "sha1": "6b9be0197b0c5b09e14ad6fce4cc7300442a2514",
+          "sha256": "a26425b5216c0aacfd524d674f2d300815759ce0a7fef00753c454221fdb0489",
+          "size": 140315,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3-natives-windows.jar",
+          "sha1": "bc3d3a929865423cb3cbd35b1a26e7f827f3aec8",
+          "sha256": "998f694512abecf4cea3e7c4caf0565ceb8285cbb7bf3b5561adbd44a3e74fa4",
+          "size": 151991,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-windows-arm64.jar",
+          "sha1": "082932f20e3fd59c135b0b77efb79eb880a5169e",
+          "sha256": "9522e9ab047ad5774ef174db551083b6895f611336975d813cbb3c78b9486662",
+          "size": 909856,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-windows-x86.jar",
+          "sha1": "7991a3de7d0cabfc02bae3c351c4035480021882",
+          "sha256": "bf14e58176d2243575879618a593f44ca2f26268819010869d1c5b35d14ee48d",
+          "size": 930388,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-windows.jar",
+          "sha1": "9791a66bc7a16b2bd1d38c7c0b11dbcd07358112",
+          "sha256": "3eb3399ae930af0aa298cdc290d7d45eac19650d7d1d2fbb0327bb076560d5fc",
+          "size": 1005494,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-windows-arm64.jar",
+          "sha1": "1a86ec70451360fc4af679df6c731283b72a93e2",
+          "sha256": "7c2ccfe339d519304b639dab75b809e56c15421791533b77da1a7ecb83d86625",
+          "size": 95718,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-windows-x86.jar",
+          "sha1": "58bb719e7f8de44039b55ca837e1e287919def4a",
+          "sha256": "b2b0f593ee8ab0d0bb48124f39af3c911ad58ffb7e5b03e09a5ad987421107d8",
+          "size": 101117,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-windows.jar",
+          "sha1": "41d4ee6826cb2369651399f4c9ce1dc4b6358740",
+          "sha256": "f484db12582f05e88b6544b801c07f50f4212b946ba5bbc0bd627bd2979ab11e",
+          "size": 108894,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-windows-arm64.jar",
+          "sha1": "4979b3b9804a56fd4b9bc87d010d5fde3260df5e",
+          "sha256": "ac85acfe3539407fd70d48c92a7049ef82e612ec23f842fa67f2e447da9bd948",
+          "size": 250962,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-windows-x86.jar",
+          "sha1": "46b10f571b3f15026d810b7b9ed83e7d14a5d680",
+          "sha256": "d05e83b1165ed44f24ab812e4cfa17030802ff272a30ca9d355fb1bb938c08c9",
+          "size": 264497,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-windows.jar",
+          "sha1": "49881379b6ed80f0c14fbda340efee469d13dbc6",
+          "sha256": "3e85adf76638cb58beae1bc7a0a3de1a8a973b2b2b453388dd2600ba13cbbcee",
+          "size": 303291,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3-natives-windows-arm64.jar",
+          "sha1": "d58e73bab15650adf31ed2ee93c54f92ac67e40e",
+          "sha256": "f6cf514c54f0c78a09d21450255e68344a7909e728e1620867e7f3dab1b3cc80",
+          "size": 123588,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3-natives-windows-x86.jar",
+          "sha1": "969aed13b6277e07c395d95310d40d1c9be7a9c0",
+          "sha256": "1232761fa256360ffe335e6660d4a6bb8845ddab3b4c40bceadf422ca437a11c",
+          "size": 122832,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3-natives-windows.jar",
+          "sha1": "512dd5f0e417454be07971ca095940eb27df9fec",
+          "sha256": "b1cd4ba18d0b0e3e1ae05202d398ed82938d3b354e4c681386c06f3257f40069",
+          "size": 140693,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-windows-arm64.jar",
+          "sha1": "4e7f9f487d1360c509ee7a85032ce34bd0b4984c",
+          "sha256": "9178846e6d96f614ec7063ccb5150b6ca67a447fead952f1245845c62c111d52",
+          "size": 162849,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-windows-x86.jar",
+          "sha1": "0c7248b29c2bef87af78d5bb45e84beb79141506",
+          "sha256": "51ec5e69317bf74400e7b04c1b30737a2bc06c6e0b98520b6f9673211cbc082b",
+          "size": 161626,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/signed/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-windows.jar",
+          "sha1": "a29a1af895e0a0b843d744e631ff2db09e31c76f",
+          "sha256": "b0c2424013461bf378d3a922a3c3f48d1d3526be1bc0c45f6aa4f692a02a66f0",
+          "size": 189343,
+          "games": "all"
+        },
+        {
+          "path": "net/labymod/thin-lwjgl/1.0.0/thin-lwjgl-1.0.0.jar",
+          "sha1": "0013ab956dcc8fd460278b605d1a1f09f6f203c9",
+          "sha256": "6446726314a2966dbd965acbfbe1c8caf451e5106999b43bfe68b315946b643c",
+          "size": 109838,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-freetype/3.4.3/lwjgl-freetype-3.4.3-natives-linux-arm32.jar",
+          "sha1": "f82afc37ae859522411571b4c4e736c6378da3c8",
+          "sha256": "a5d4c30c5a0918096281eea431ce7c890a5be2f5cc2232c596aae31bebbd2ce4",
+          "size": 1062807,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-freetype/3.4.3/lwjgl-freetype-3.4.3-natives-linux-arm64.jar",
+          "sha1": "6babd5ddf9b4850e91a952d494cfd22b895ce200",
+          "sha256": "b18cb621c7a91164328a79f0e79d6140302f137004189aff0aa26ea2c9f94f9d",
+          "size": 1300898,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-freetype/3.4.3/lwjgl-freetype-3.4.3.jar",
+          "sha1": "d2b12961d44f92860fb1ab501f9c69b7a2975236",
+          "sha256": "b331b9d2a29c1b330c3887d33c14dab9d7eed3f763bb8f5ca559eec02d73f075",
+          "size": 468438,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3-natives-linux-arm32.jar",
+          "sha1": "ad6ff064ad2ee878ecdf70abb0a87e962fb015cb",
+          "sha256": "3d16f5fb934f8759ec9008d953c1c4f5a1422441e2ce0e52dcfafabad1df9499",
+          "size": 122715,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3-natives-linux-arm64.jar",
+          "sha1": "e2f84903e71f7f2c5fe11a0f6de9576da270c503",
+          "sha256": "df031b5b97bcb589f8bbd66714c752460ed9965caf659916be69c44138c32ee5",
+          "size": 144552,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3-natives-linux.jar",
+          "sha1": "1f1f2686de3fa8daf190b91ed6ef4acacc1547ed",
+          "sha256": "aa25296d8fc96355acf0b69eb39083e98c881a204950a708a0c47ab1be34a5d4",
+          "size": 142186,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3-natives-macos-arm64.jar",
+          "sha1": "e1fceba2af4b5e993dfd774ad68903ea0f7e25df",
+          "sha256": "0ded43fd421c832e7ec6fbb4f63b6860c3760fa4385d58e2a17778e59a951ace",
+          "size": 148045,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3-natives-macos.jar",
+          "sha1": "17f77075b1323f632e31662201da5457ac04c950",
+          "sha256": "8ac6cda49aa08b528452fa45c71ed49762a83b1924b2cb1278065b463c236fe1",
+          "size": 153909,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3.jar",
+          "sha1": "06ef4a0ab443924a1efb5dd6afdaa7bb25d36b44",
+          "sha256": "2a60dbe93711632129a2ce6aa7e073aa58fa5450a88cde48a6af0a4dfeed606d",
+          "size": 152633,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-linux-arm32.jar",
+          "sha1": "18f09dbc78d06f1209a256b32488db4526828d09",
+          "sha256": "43ba7a4a9e04e064f576bc6af2c798a90d833020a78dfdba7f319ce7e3c37adf",
+          "size": 187432,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-linux-arm64.jar",
+          "sha1": "b558d38d8eaa32831bb66835aae163428fe69646",
+          "sha256": "f226e4be1a688d673039841e194c071a063824f85138413871ee3d1ad9685766",
+          "size": 235928,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-linux.jar",
+          "sha1": "ca21b4b4c6d223907de645a18436ef6f677a5d4f",
+          "sha256": "1c7fc271f132e3d606d3044b2520fcb663481e55e5783c6ef4272e3bae73a7d9",
+          "size": 224040,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-macos-arm64.jar",
+          "sha1": "e3b0e4bb74f9ff9c9165638cebe8efb49af3d599",
+          "sha256": "5b82039f6f32a0f7b1229dcd132561b4f8aa3c37fe0b37fc2d7ebd3330d9d9af",
+          "size": 136030,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-macos.jar",
+          "sha1": "ea839adbed91b7423f7e0cbe7dfaabcb922f1a64",
+          "sha256": "c80576c9a562233288cfc06a724e4734d3690e5310fd52f7fb500cc6af09a183",
+          "size": 146288,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3.jar",
+          "sha1": "350f317eaf5295b1e53f6664ef5fdeeaaa7dcbf0",
+          "sha256": "f34062b6489454f7e2c3bf5979e37667e62c7c85cd00f73760f441557cb1978a",
+          "size": 48061,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3-natives-linux-arm32.jar",
+          "sha1": "42b1d8c7189a42dd11c74d029f698f9686049dda",
+          "sha256": "9b16d35775d09b95694e0fd5dcee3d80713d80796a695188fe3c77d5ceca278f",
+          "size": 70308,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3-natives-linux-arm64.jar",
+          "sha1": "c04177af594583da3c025976cca59f204fed3b3f",
+          "sha256": "05fd0eec823fc640653f1c7f82b2887a4b846de0655299619a26c53124c82229",
+          "size": 79973,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3-natives-linux.jar",
+          "sha1": "4c76780650156bbc3a878978bf24fb5efd8683d8",
+          "sha256": "9120ce847b6a23ad3c0f748767028c6abdb159b92d3278cccc9bcd313b5df967",
+          "size": 90644,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3-natives-macos-arm64.jar",
+          "sha1": "595081f657c62586172c70b764daf453fac5f80d",
+          "sha256": "b41c4f3601c4013afee3a901d36953a269cfaaad92af91af8f665dcc2284b50b",
+          "size": 91336,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3-natives-macos.jar",
+          "sha1": "287e72cad4d742b834ea96203f64cab4d8cdb52b",
+          "sha256": "a3bdeb1af5f71fd0af7eaa59fde860cec5077ab9b0b3c34e4783e6ce4b079419",
+          "size": 114742,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3.jar",
+          "sha1": "d27a0c0442da5382700aaa234501619dd8661f06",
+          "sha256": "0d8ae46029136ede590fcc3bd09381b0f79188f03600db4ad84c5e1195a0e58a",
+          "size": 49064,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-linux-arm32.jar",
+          "sha1": "2aafe713dbd026dbc3775d27b8258898607380a1",
+          "sha256": "9e90dcad7a79890b7e081b03799c6f20e23530da05f3635f18dab885b1069fc2",
+          "size": 797825,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-linux-arm64.jar",
+          "sha1": "f2083556a7d8a02e4abeb2b933642250ef06c61d",
+          "sha256": "4411b0632c545331b24c0d04d21eb86236996d15c902d914f2098095c508390b",
+          "size": 866036,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-linux.jar",
+          "sha1": "7daa62f9f7b38b30e8a3d3bc7069e9b2e3cd52f0",
+          "sha256": "433cbf19b16b177dd12897ef24c37117d9ffff48736b6c81616efc72ad4691f9",
+          "size": 1159799,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-macos-arm64.jar",
+          "sha1": "12ab2b7de803ea315a56f39aebfcf148823ffe01",
+          "sha256": "95cd48b0349f5b51d25304995a4ef5bb63f31972524cc4c05ad2206beec14777",
+          "size": 646627,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-macos.jar",
+          "sha1": "7aaf1d333ee024867c7a55790d568f1435d9c3f2",
+          "sha256": "aba4513a98956e64f472059c9b814150f1ff404ce143dd8f0e0e58fe23c324c3",
+          "size": 689297,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3.jar",
+          "sha1": "32b52cda5af6937a4e4bd321bdb83082025cb332",
+          "sha256": "4a0049c8554d6890718fee76507572f2f9f8f3f6144d25d7d2ea76bccc2d9605",
+          "size": 154573,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-linux-arm32.jar",
+          "sha1": "beb372b0a56c3b747ef2a518d5517b33a5e35bb6",
+          "sha256": "66838b402fdf51a1b6d2feb482b9372d3cd49b1efc7a9d122a713f73bc815c28",
+          "size": 59341,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-linux-arm64.jar",
+          "sha1": "84f229d793388be57ae5555b0cfee09b5990fa20",
+          "sha256": "07f6f7f69cac519ac0506fd264479020675b03ef59c1f4671e4d8615ab500d43",
+          "size": 80850,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-linux.jar",
+          "sha1": "ec6fb42167943e94f7f0b14707c1737653c4044b",
+          "sha256": "4056e81c1174201f63e980f76b9955746c0f13d712e4d30ee02c38ae6bccd4ce",
+          "size": 82244,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-macos-arm64.jar",
+          "sha1": "102115f47189fbdaecce4f6e1bbff60f0435284b",
+          "sha256": "13aafa148f6f2d81403f1eb0635691443a5f463db7c5655d65c83cbdadd6268d",
+          "size": 43491,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-macos.jar",
+          "sha1": "fa2d57d9983c89503ee63d6d508f87c25e40a1cd",
+          "sha256": "bca6ab5d50b483a571b8070f7a08177d487c502ec6863279754206d93a643e6b",
+          "size": 54960,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3.jar",
+          "sha1": "b81769ee48050f8c71e70839505f350bf9219d90",
+          "sha256": "a92cf30f25b6fb6066f3508511f83c5c4fe2a0cff14fc2e7373bc1f6c726374f",
+          "size": 953649,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-linux-arm32.jar",
+          "sha1": "d048de698db91eacef92c90ce919bb67ec958eb1",
+          "sha256": "578df7bfd9a0c8b7ba1e584983ae908a732416b7ecc74c4a3d677f9d543d6771",
+          "size": 197476,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-linux-arm64.jar",
+          "sha1": "74f1cd22ccf4fd7432b982372b8a34c93cd9aacf",
+          "sha256": "1b8ac3ca18850a967cad194587c5b6c51016f9ff2f8a4c442c2b9c38ccc22345",
+          "size": 258996,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-linux.jar",
+          "sha1": "3878e44ce27c12791e570b5c8754ef3b68401dd3",
+          "sha256": "5c66a2f11b18062b62ef9c6433f753720f7bdad44b18ab4078a0a6404a64a720",
+          "size": 286507,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-macos-arm64.jar",
+          "sha1": "fbbcc42d384898287f92689e65c35e8969d820c0",
+          "sha256": "c038b8f586214fe762eb0876890103ffc77869c96c94572f13b1428b384df034",
+          "size": 191327,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-macos.jar",
+          "sha1": "3b4a6438e19f79f4a065f231731fcd37263e7296",
+          "sha256": "d9df3af9177a9bd2123975b559048f190ef86fe4972bf0942f4cd8c06c74e0f4",
+          "size": 221810,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3.jar",
+          "sha1": "cdce54785bd3758e44a81f345d6260774d921c78",
+          "sha256": "544753f5e49c53580949b9f1fc341f0e434991303c93d5a428fbaafaacc2cd69",
+          "size": 143041,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3-natives-linux-arm32.jar",
+          "sha1": "58a3072739a259d7263bbd808cde0cbd4b137e42",
+          "sha256": "1bde030d2ae52983b7e42482af6152ce7d8f2e69cd9c2731f4bd89aad9628ab5",
+          "size": 49902,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3-natives-linux-arm64.jar",
+          "sha1": "97296e394d3d7dfebcc68754ab8273d44d8e9602",
+          "sha256": "475ae223a6068f562bd2d8a831ed1c3355678c9d5582697e22dc9008c36e1992",
+          "size": 45345,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3-natives-linux.jar",
+          "sha1": "ec7519cfa18378a456180709e0a17d05b05420c0",
+          "sha256": "69f5798f990c3bd66e70191d3bb1a277bf8a20213e8fb0167783cda41c7b8ecf",
+          "size": 45099,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3-natives-macos-arm64.jar",
+          "sha1": "6640bf3f07af80d53042f622e51852df5c807370",
+          "sha256": "73e187a708433d3adfe516d0cdc3d1b745e0f31263b96fcb51aca874f72c62f2",
+          "size": 34315,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3-natives-macos.jar",
+          "sha1": "5b9184a2cf488421beaa79fd0d18afc6aa80a618",
+          "sha256": "eb8bb7129028ac6bd554220726eb699628eb99d0c7f4877431b30808cb32fcad",
+          "size": 37150,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3.jar",
+          "sha1": "6ca8a0675eb70bf5b0bc200e320bfdfb5a3d8139",
+          "sha256": "c05382c17c2e107eecd2b11f65d84b7cd7061ed89f33226d7223db66785f3ced",
+          "size": 15925,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-linux-arm32.jar",
+          "sha1": "627a61d4be8e5119b934826c407471942bc2b509",
+          "sha256": "3afc0b496f90d1979a17f2aa7dd3725b493eacbe8f6f53b413487bdcef8777c0",
+          "size": 99435,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-linux-arm64.jar",
+          "sha1": "101c753b129dbdeed565798d259b2b9544ef3878",
+          "sha256": "80a500dfb39fdea719a6bb2458235756e9b1e488fcbd7345aee9fd2cdaced6ff",
+          "size": 126343,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-linux.jar",
+          "sha1": "2800e134537db1a175eba41c430b1018eddc48f0",
+          "sha256": "d719e545a6db4ea87eb64d55630ba628755572bb5b56d51a1548347b5354cadb",
+          "size": 137717,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-macos-arm64.jar",
+          "sha1": "9e41227b9e0aca9510f3196d45b3c6dd4048bd78",
+          "sha256": "0cf1eac3c360395846320ec47a5e0da313fbb5ee92414ce09ba7e7cc11274509",
+          "size": 54330,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-macos.jar",
+          "sha1": "ca43c26e86ed9805f3b3e2ffdb9ccb965aabd083",
+          "sha256": "77422addd5bedbbe9679b5b37b18d942233f2c22c5b34dac9143d8f3d4bc11f2",
+          "size": 84421,
+          "games": "all"
+        },
+        {
+          "path": "org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3.jar",
+          "sha1": "7ab5265a73d8a959ed62332d546536ae6be2f0d5",
+          "sha256": "46eeca5471833c3cf5da3c1da015b41e3bb3eb16dd3da03f366886da10096751",
+          "size": 1255440,
+          "games": "all"
+        }
+      ],
+      "patches": [
+        {
+          "class": "net/labymod/core/main/updater/Updater",
+          "method": "initialize",
+          "descriptor": "()V"
+        },
+        {
+          "class": "net/labymod/core/main/updater/Updater",
+          "method": "executeUpdater",
+          "descriptor": "(Lnet/labymod/api/event/client/lifecycle/ShutdownEvent;)V"
+        },
+        {
+          "class": "net/labymod/core/main/updater/Updater",
+          "method": "downloadUpdater",
+          "descriptor": "(Ljava/lang/String;)V"
+        },
+        {
+          "class": "net/labymod/core/main/AssetLoader",
+          "method": "downloadAssets",
+          "descriptor": "(ZLnet/labymod/core/main/updater/manifest/LabyModManifest$Version;)V"
+        },
+        {
+          "class": "net/labymod/core/main/AssetLoader",
+          "method": "applyStagedUpdates",
+          "descriptor": "()V"
+        },
+        {
+          "class": "net/labymod/core/addon/loader/update/AddonUpdater",
+          "method": "handle",
+          "descriptor": "()V"
+        },
+        {
+          "class": "net/labymod/core/main/LibraryLoader",
+          "method": "downloadLibrary",
+          "descriptor": "(Ljava/lang/String;Ljava/nio/file/Path;)V"
+        },
+        {
+          "class": "net/labymod/core/thirdparty/discord/natives/DiscordNativeDownloader",
+          "method": "download",
+          "descriptor": "(Ljava/util/function/Consumer;)V"
+        },
+        {
+          "class": "net/labymod/core/main/serverapi/protocol/neo/handler/game/feature/media/natives/VlcNativeDownloader",
+          "method": "prepareNatives",
+          "descriptor": "()Z"
+        },
+        {
+          "class": "net/labymod/core/main/serverapi/protocol/neo/handler/game/feature/media/natives/VlcNativeLoader",
+          "method": "loadVLC",
+          "descriptor": "(Lnet/labymod/core/main/serverapi/protocol/neo/handler/game/feature/media/natives/NativeLoadStrategy;)Luk/co/caprica/vlcj/factory/MediaPlayerFactory;"
+        },
+        {
+          "class": "net/labymod/core/thirdparty/DefaultSentryService",
+          "method": "initialize",
+          "descriptor": "()V"
+        },
+        {
+          "class": "net/labymod/core/thirdparty/DefaultSentryService",
+          "method": "capture",
+          "descriptor": "(Ljava/lang/Throwable;)V"
+        },
+        {
+          "class": "net/labymod/core/thirdparty/DefaultSentryService",
+          "method": "configureScope",
+          "descriptor": "(Lio/sentry/ScopeCallback;)V"
+        },
+        {
+          "class": "net/labymod/core/platform/launcher/DefaultMinecraftLauncherFactory",
+          "method": "create",
+          "descriptor": "(Lnet/labymod/api/platform/launcher/LauncherVendorType;)Lnet/labymod/api/platform/launcher/MinecraftLauncher;"
+        },
+        {
+          "class": "net/labymod/core/platform/launcher/MojangMinecraftLauncher",
+          "method": "kill",
+          "descriptor": "()Z"
+        },
+        {
+          "class": "net/labymod/core/client/gui/screen/activity/activities/debug/MemoryUpgradeActivity",
+          "method": "killLauncher",
+          "descriptor": "(Lnet/labymod/api/platform/launcher/MinecraftLauncher;)V"
+        },
+        {
+          "class": "net/labymod/core/client/gui/screen/activity/activities/debug/MemoryUpgradeActivity",
+          "method": "updateLauncherProfile",
+          "descriptor": "(Ljava/io/File;J)Z"
+        },
+        {
+          "class": "net/labymod/core/client/gui/screen/activity/activities/debug/MemoryUpgradeActivity",
+          "method": "updateLauncherProfile",
+          "descriptor": "(Ljava/nio/file/Path;J)Z"
+        },
+        {
+          "class": "net/labymod/core/client/gui/screen/activity/activities/debug/MemoryUpgradeActivity",
+          "method": "updateLauncherProfile",
+          "descriptor": "(Lcom/google/gson/JsonElement;J)Z"
+        },
+        {
+          "class": "net/labymod/accountmanager/AccountManager",
+          "method": "registerMinecraftStorages",
+          "descriptor": "(Ljava/io/File;[Lnet/labymod/accountmanager/storage/StorageType;)V"
+        }
+      ],
+      "parental_patches": [
+        {
+          "class": "net/labymod/core/labyconnect/DefaultLabyConnect",
+          "method": "connect",
+          "descriptor": "()V"
+        },
+        {
+          "class": "net/labymod/core/labyconnect/DefaultLabyConnect",
+          "method": "connect",
+          "descriptor": "(Ljava/lang/String;I)V"
+        },
+        {
+          "class": "net/laby/lib/labyconnect/LabyConnectService",
+          "method": "connect",
+          "descriptor": "(Lnet/laby/lib/labyconnect/Endpoint;Lnet/laby/lib/platform/GameSession;)V"
+        },
+        {
+          "class": "net/laby/lib/labyconnect/LabyConnectService",
+          "method": "open",
+          "descriptor": "(Lnet/laby/lib/labyconnect/Endpoint;Lnet/laby/lib/platform/GameSession;)V"
+        },
+        {
+          "class": "net/labymod/core/main/notification/DefaultNotificationController",
+          "method": "push",
+          "descriptor": "(Lnet/labymod/api/notification/Notification;)V"
+        },
+        {
+          "class": "net/labymod/core/main/notification/DefaultNotificationController",
+          "method": "addNotification",
+          "descriptor": "(Lnet/labymod/api/notification/Notification;Z)V"
+        },
+        {
+          "class": "net/labymod/core/labyconnect/session/DefaultTokenStorage",
+          "method": "getToken",
+          "descriptor": "(Lnet/labymod/api/labyconnect/TokenStorage$Purpose;Ljava/util/UUID;)Lnet/labymod/api/labyconnect/TokenStorage$Token;"
+        }
+      ]
+    },
+    {
       "version": "50.7",
       "commit": "9ca785c4",
       "channel": "production",
@@ -1717,1719 +3497,6 @@
           "descriptor": "(Lnet/labymod/api/labyconnect/TokenStorage$Purpose;Ljava/util/UUID;)Lnet/labymod/api/labyconnect/TokenStorage$Token;"
         }
       ]
-    },
-    {
-      "version": "50.6",
-      "commit": "b2a1f7e5",
-      "channel": "production",
-      "core": {
-        "sha1": "79d10a1da0516e79db07c674841ef5e37a8b2af5",
-        "sha256": "eae30e2841d990c71c5154bb739ae301edf09aae93a309ddee263746ec3359b8",
-        "size": 43859327
-      },
-      "assets": {
-        "shader": {
-          "sha1": "6f5d3e2febe7f5106ce76e5dcb56b2360b3837ee",
-          "sha256": "6c5f0f16d3bf33ca5675f34963ebd009f5baf918a451f5cf7d2eece8bfc54c7e",
-          "size": 225248
-        },
-        "common": {
-          "sha1": "6fea79f61b65e05b843cf6a36c37539b11f31a67",
-          "sha256": "3b394888dd948df59eedaca1114e19f3b53d9aa0e58f37c4c520ff85c327c246",
-          "size": 34473151
-        },
-        "fonts": {
-          "sha1": "ff48448bd6b1d64d02b3d58aa6409baf83625d18",
-          "sha256": "ab2cfb56f0cb8fc9739d507c34a34f02c4b6673f40c7b1103d1e4010f1e010a6",
-          "size": 11381490
-        },
-        "vanilla-theme": {
-          "sha1": "583b92e4cae90f49b93d44b22d6f339a3eb82c93",
-          "sha256": "31fdc069a69dfa9c96c5a35f6c780ec93819d0fbdcf76895c9d52f013cbcf22a",
-          "size": 164436
-        },
-        "fancy-theme": {
-          "sha1": "f7cd7af0158a85fc36a27858df52c66ecf30741e",
-          "sha256": "fe4808ead93f6b288a7f2dab0317cafb0100ded65cf5137982655f2597b8be46",
-          "size": 4586842
-        },
-        "i18n": {
-          "sha1": "3a4cc7907983f9065db629cb6e060fcbf1d4da59",
-          "sha256": "e8c4d770c5bf1b3330b55e1ded117034e919e99bc957b5282b18464ceef26be0",
-          "size": 997213
-        }
-      },
-      "games": [
-        {
-          "game": "26.3",
-          "java": 25,
-          "profile": {
-            "sha1": "fcc2f6730e9b27f662414071f67b872fb6317815",
-            "sha256": "9a51ba700f810c616a6aa9d4800ee1539390daf6f2825f032af2dd2dfe97bf1a",
-            "size": 26936
-          }
-        },
-        {
-          "game": "26.2",
-          "java": 25,
-          "profile": {
-            "sha1": "07b51c268ff0f55a75262cb11e505ba746fdd853",
-            "sha256": "311bf8b62c5970dac3dba94335a213dc6cb42abaa5f1e2c0158c53d1354182b2",
-            "size": 25903
-          }
-        },
-        {
-          "game": "26.1.2",
-          "java": 25,
-          "profile": {
-            "sha1": "308c5cbea11dbee29ac098bfd26be1d0357b0253",
-            "sha256": "1c8850b9c8ef6bac929dff30b5cbf4ebc9d7709401251f1fd3549bbeaeeaac98",
-            "size": 17046
-          }
-        },
-        {
-          "game": "26.1.1",
-          "java": 25,
-          "profile": {
-            "sha1": "a4416c4fb0864174bdd7e9deb5ce4679c682fef1",
-            "sha256": "cff375e88730edcd347be1e85a7b4198ff91153554769a38acf2c9a68c30f9fe",
-            "size": 17046
-          }
-        },
-        {
-          "game": "26.1",
-          "java": 25,
-          "profile": {
-            "sha1": "22b226baacf40b320f4ff36157e8cfcf6eaa8e01",
-            "sha256": "50e1df3aa2b6b148ce351ec8a575b05b8180d1e0b04de39a7fda539111658f60",
-            "size": 17040
-          }
-        },
-        {
-          "game": "1.21.11",
-          "java": 21,
-          "profile": {
-            "sha1": "c06d7359daedd7663dc5f72533449870aff26cf8",
-            "sha256": "53580a3b4c190a578760ab6a20b3aa0fe8182ca40dd02c41a0a5b68e51539235",
-            "size": 16755
-          }
-        },
-        {
-          "game": "1.21.10",
-          "java": 21,
-          "profile": {
-            "sha1": "e89bbd5b7fc6665c7d355af9c6e7e1cb24c342c5",
-            "sha256": "3378c949186676cbbd46a9719b744bd3b5cdb00b42dcdd9da2b75e2e36621906",
-            "size": 17599
-          }
-        },
-        {
-          "game": "1.21.8",
-          "java": 21,
-          "profile": {
-            "sha1": "dba918bcf3c747e9ef61df8c6bb60ac6bf4da728",
-            "sha256": "36b46c30d055c043144509e7a603be9f0c554868c44c26603efa34f7f7393ec7",
-            "size": 16912
-          }
-        },
-        {
-          "game": "1.21.5",
-          "java": 21,
-          "profile": {
-            "sha1": "1bdc528532a895233d9214a8d854fa99b5f60682",
-            "sha256": "80b7be3936d11c7709939546322dfd59930d9d40ceeb6ff317277c77a59e3798",
-            "size": 16912
-          }
-        },
-        {
-          "game": "1.21.4",
-          "java": 21,
-          "profile": {
-            "sha1": "31c9943d6b5aa4260aeb6f5d54d195543bd0042d",
-            "sha256": "ac5331a112f1530a30bf1757ccd10b29675dc6b8d3bad13695a310865f70cbd0",
-            "size": 16907
-          }
-        },
-        {
-          "game": "1.21.3",
-          "java": 21,
-          "profile": {
-            "sha1": "2a3cb7d5f84c3f692207e0f4cd8816a0e8ce0873",
-            "sha256": "b37ba06f8528d690c55aaf3e4cfae515eb61d7ea96074e2785bbf8b9b6f1008b",
-            "size": 16867
-          }
-        },
-        {
-          "game": "1.21.1",
-          "java": 21,
-          "profile": {
-            "sha1": "a159e848204fc4b6db070def4df8b0ea9011e1fc",
-            "sha256": "229d171039c67ccfa37c7736b5a06379862bb9b82cd5c78e168866a784663dc3",
-            "size": 13146
-          }
-        },
-        {
-          "game": "1.21",
-          "java": 21,
-          "profile": {
-            "sha1": "c2bf72d9f596ed73f40ac00f2fe96ef678a18ace",
-            "sha256": "0b49ac24c3d17d6a97f727ffdccbe50b60b3a88a21c9557cc40c489a9a99fc3e",
-            "size": 13135
-          }
-        },
-        {
-          "game": "1.20.6",
-          "java": 21,
-          "profile": {
-            "sha1": "b20fa03a686ea02abb7182b8022a0af0484bb4e1",
-            "sha256": "76484519727431c1c89d9113792117fc343ceb7c1ed8efa4db4b3c256c7b995b",
-            "size": 13141
-          }
-        },
-        {
-          "game": "1.20.4",
-          "java": 21,
-          "profile": {
-            "sha1": "00606b07f56c05471a225a356a9a29efdc4dc4eb",
-            "sha256": "c514ea006d1f40f179c62fb1f5dcdf8096d0b320d344d2a9d49ba879f3dfa026",
-            "size": 12602
-          }
-        },
-        {
-          "game": "1.20.1",
-          "java": 21,
-          "profile": {
-            "sha1": "75b627cd3c7223d393e44f45d4acd31d32279601",
-            "sha256": "b018336419b69fac75a2438b9d421de5f0bb730022da21a6ee5ba6fab5700cc0",
-            "size": 12579
-          }
-        },
-        {
-          "game": "1.19.4",
-          "java": 21,
-          "profile": {
-            "sha1": "be2475f529d20f35fc9f7f6270e663655f793b24",
-            "sha256": "31c9c12c2df57d651ea351ff71eea0244bc06eae5ab2db5b05e70575b6ff771e",
-            "size": 12040
-          }
-        },
-        {
-          "game": "1.18.2",
-          "java": 21,
-          "profile": {
-            "sha1": "29ee9def18d0cff5348869872edd148f1c6860ba",
-            "sha256": "11eb4fd1b0254201e974c8e43813b176c0cfb36fe8a9c3c7ac70e51801d32bf5",
-            "size": 9853
-          }
-        },
-        {
-          "game": "1.17.1",
-          "java": 21,
-          "profile": {
-            "sha1": "2d64d677cd52ad696457a97c0d395c138bfdd945",
-            "sha256": "50b68daef91d0402674cd5d3756d120b3eb592e15611d161c3ad522a0106b476",
-            "size": 9909
-          }
-        },
-        {
-          "game": "1.16.5",
-          "java": 21,
-          "profile": {
-            "sha1": "60eaa1428e9cc24a84b33a64c69cc83b505d527c",
-            "sha256": "8f1b9ce48edf504db344687a00d7c29f324c453ae72f9c467b8c2372b33c0213",
-            "size": 9620
-          }
-        },
-        {
-          "game": "1.12.2",
-          "java": 21,
-          "profile": {
-            "sha1": "e207bd139f8052c2180e6b57bc4c6ba97f3498f6",
-            "sha256": "751f6ec50c4386358efe3650ed8adc5f4715d255b3a664e4f3a7eb22df8a7e62",
-            "size": 11182
-          }
-        },
-        {
-          "game": "1.8.9",
-          "java": 21,
-          "profile": {
-            "sha1": "bda4a228d821aebe6af985bd63dd98d2935b036f",
-            "sha256": "4c84788c050f9e899403de5b5af3d6d3b741888f4d15f4b7c9f72257cf0d75f4",
-            "size": 12323
-          }
-        }
-      ],
-      "libraries": [
-        {
-          "name": "aopalliance:aopalliance:1.0",
-          "path": "aopalliance/aopalliance/1.0/aopalliance-1.0.jar",
-          "sha1": "0235ba8b489512805ac13a8f9ea77a1ca5ebe3e8",
-          "sha256": "0addec670fedcd3f113c5c8091d783280d23f75e3acb841b61a9cdb079376a08",
-          "size": 4467
-        },
-        {
-          "name": "ca.weblite:java-objc-bridge:1.1",
-          "path": "ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar",
-          "sha1": "1227f9e0666314f9de41477e3ec277e542ed7f7b",
-          "sha256": "77e34a13bccffc6c8b1a0e3ed46ddb0ea7dd56f2104ecdfacaaec9e4054ac332",
-          "size": 1330045
-        },
-        {
-          "name": "com.fasterxml.jackson.core:jackson-annotations:2.13.4",
-          "path": "com/fasterxml/jackson/core/jackson-annotations/2.13.4/jackson-annotations-2.13.4.jar",
-          "sha1": "858c6cc78e1f08a885b1613e1d817c829df70a6e",
-          "sha256": "ac5b27a634942391ca113850ee7db01df1499a240174021263501c05fc653b44",
-          "size": 75717
-        },
-        {
-          "name": "com.fasterxml.jackson.core:jackson-core:2.13.4",
-          "path": "com/fasterxml/jackson/core/jackson-core/2.13.4/jackson-core-2.13.4.jar",
-          "sha1": "0cf934c681294b97ef6d80082faeefbe1edadf56",
-          "sha256": "4c2e043200edd9ee7ba6fc378bd5c17784a5bf2388e152d208068b51fd0839cf",
-          "size": 374895
-        },
-        {
-          "name": "com.fasterxml.jackson.core:jackson-databind:2.13.4",
-          "path": "com/fasterxml/jackson/core/jackson-databind/2.13.4/jackson-databind-2.13.4.jar",
-          "sha1": "98b0edfa8e4084078f10b7b356c300ded4a71491",
-          "sha256": "c9faff420d9e2c7e1e4711dbeebec2506a32c9942027211c5c293d8d87807eb6",
-          "size": 1536894
-        },
-        {
-          "name": "com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.13.4",
-          "path": "com/fasterxml/jackson/dataformat/jackson-dataformat-xml/2.13.4/jackson-dataformat-xml-2.13.4.jar",
-          "sha1": "b739978806ffc80967ba0efe43b1296c29c4cfe8",
-          "sha256": "76fbf0cedd51af6a13aba39c27c8c29a5a280dc24ee66577d559e4660d8709ce",
-          "size": 122319
-        },
-        {
-          "name": "com.fasterxml.woodstox:woodstox-core:6.3.1",
-          "path": "com/fasterxml/woodstox/woodstox-core/6.3.1/woodstox-core-6.3.1.jar",
-          "sha1": "bf29b07ca4dd81ef3c0bc18c8bd5617510a81c5d",
-          "sha256": "8b39cb6f28d3f946fbc0a2563dcca550a597471e162d60a3fa228132498d1584",
-          "size": 1585771
-        },
-        {
-          "name": "com.github.ben-manes.caffeine:caffeine:3.2.3",
-          "path": "com/github/ben-manes/caffeine/caffeine/3.2.3/caffeine-3.2.3.jar",
-          "sha1": "c097f0f6d21a0e6db88ea55836e26419b30dfe19",
-          "sha256": "ca70c90a5d1ce1511880ce9c93d4ad22108f61111d3daf91eb52762b571bd179",
-          "size": 1020615
-        },
-        {
-          "name": "com.github.javaparser:javaparser-core:3.28.0",
-          "path": "com/github/javaparser/javaparser-core/3.28.0/javaparser-core-3.28.0.jar",
-          "sha1": "59829d055a8327d017e83316fc01b182335da9d6",
-          "sha256": "d3852d78461c02602eb9bfc15e9fc21ad7c765e6013a1b6d5809a5d0e7db5309",
-          "size": 1472249
-        },
-        {
-          "name": "com.github.vatbub:mslinks:1.0.6.2",
-          "path": "com/github/vatbub/mslinks/1.0.6.2/mslinks-1.0.6.2.jar",
-          "sha1": "c05b2457b5bed0dce6a451245604871d2ece510b",
-          "sha256": "b9ee73adb5232e75900e0fff9dcec26f38fea6e44eab13db6ee773121f684420",
-          "size": 67773
-        },
-        {
-          "name": "com.google.auto:auto-common:1.2.1",
-          "path": "com/google/auto/auto-common/1.2.1/auto-common-1.2.1.jar",
-          "sha1": "f6da26895f759010f5f170c8044e84c1b17ef83e",
-          "sha256": "f43f29fe2a6ebaf04b2598cdeec32a4e346d49a9404e990f5fc19c19f3a28d0e",
-          "size": 111326
-        },
-        {
-          "name": "com.google.auto.service:auto-service-annotations:1.1.1",
-          "path": "com/google/auto/service/auto-service-annotations/1.1.1/auto-service-annotations-1.1.1.jar",
-          "sha1": "da12a15cd058ba90a0ff55357fb521161af4736d",
-          "sha256": "16a76dd00a2650568447f5d6e3a9e2c809d9a42367d56b45215cfb89731f4d24",
-          "size": 3172
-        },
-        {
-          "name": "com.google.auto.service:auto-service:1.1.1",
-          "path": "com/google/auto/service/auto-service/1.1.1/auto-service-1.1.1.jar",
-          "sha1": "bfeb4c40087b49e23700f074807d3f2a6d36d2d1",
-          "sha256": "1f48f451503e623daba7d9ed368cca0f81e1e3815653a4560113e12c0129ebd5",
-          "size": 12910
-        },
-        {
-          "name": "com.google.code.findbugs:jsr305:3.0.2",
-          "path": "com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar",
-          "sha1": "25ea2e8b0c338a877313bd4672d3fe056ea78f0d",
-          "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
-          "size": 19936
-        },
-        {
-          "name": "com.google.code.gson:gson:2.14.0",
-          "path": "com/google/code/gson/gson/2.14.0/gson-2.14.0.jar",
-          "sha1": "efc0e34ede4e3204eaefb84a00e55e8c86634382",
-          "sha256": "2cbd119bf1961c28788310963dc80ba65f58cdeec1dd139c8bdb1240faa2c36f",
-          "size": 313604
-        },
-        {
-          "name": "com.google.errorprone:error_prone_annotations:2.48.0",
-          "path": "com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.jar",
-          "sha1": "bbe30942a31d1778c74cb272321267eca82dc708",
-          "sha256": "b49c5c958316ed67a09c699dda9aa749caf434d51d863dea599ef36a49b9c855",
-          "size": 20255
-        },
-        {
-          "name": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
-          "path": "com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
-          "sha1": "b421526c5f297295adef1c886e5246c39d4ac629",
-          "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
-          "size": 2199
-        },
-        {
-          "name": "com.google.j2objc:j2objc-annotations:2.8",
-          "path": "com/google/j2objc/j2objc-annotations/2.8/j2objc-annotations-2.8.jar",
-          "sha1": "c85270e307e7b822f1086b93689124b89768e273",
-          "sha256": "f02a95fa1a5e95edb3ed859fd0fb7df709d121a35290eff8b74dce2ab7f4d6ed",
-          "size": 9301
-        },
-        {
-          "name": "com.mojang:logging:1.7.12",
-          "path": "com/mojang/logging/1.7.12/logging-1.7.12.jar",
-          "sha1": "351cea64a5233361327d8d54c44277041beed97f",
-          "sha256": "3c7ac9742fa98c773275379eb1046c048b5d2ee989152a8c69e7ba696c3f8538",
-          "size": 19540
-        },
-        {
-          "name": "com.squareup:javapoet:1.13.0",
-          "path": "com/squareup/javapoet/1.13.0/javapoet-1.13.0.jar",
-          "sha1": "d6562d385049f35eb50403fa86bb11cce76b866a",
-          "sha256": "4c7517e848a71b36d069d12bb3bf46a70fd4cda3105d822b0ed2e19c00b69291",
-          "size": 106068
-        },
-        {
-          "name": "io.github.llamalad7:mixinextras-common:0.5.5",
-          "path": "io/github/llamalad7/mixinextras-common/0.5.5/mixinextras-common-0.5.5.jar",
-          "sha1": "50d37e763fe461b5e9df961436b399e9b681ac35",
-          "sha256": "6aca5ce982d7924413c0a65fb8709735c09a59cc2354fc0430932549b5ca24ce",
-          "size": 725859
-        },
-        {
-          "name": "io.sentry:sentry:8.43.2",
-          "path": "io/sentry/sentry/8.43.2/sentry-8.43.2.jar",
-          "sha1": "44e452ec7dc8bc09bb81afaa9b4309d4347ed579",
-          "sha256": "8f3d16c54f013694fd987689a2b37fa6ed7767b95de79d1949a0e24a1d62cc1a",
-          "size": 1221492
-        },
-        {
-          "name": "it.unimi.dsi:fastutil:8.5.18",
-          "path": "it/unimi/dsi/fastutil/8.5.18/fastutil-8.5.18.jar",
-          "sha1": "a6cff377eecc19c2037bf31568a6d7106b50ba1f",
-          "sha256": "9094ae67d01d0ad246f886f11ad557fc2e79c72cbf3feed83e1512a8ae90a74a",
-          "size": 23965563
-        },
-        {
-          "name": "javax.annotation:javax.annotation-api:1.3.2",
-          "path": "javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar",
-          "sha1": "934c04d3cfef185a8008e7bf34331b79730a9d43",
-          "sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
-          "size": 26586
-        },
-        {
-          "name": "javax.inject:javax.inject:1",
-          "path": "javax/inject/javax.inject/1/javax.inject-1.jar",
-          "sha1": "6975da39a7040257bd51d21a231b76c915872d38",
-          "sha256": "91c77044a50c481636c32d916fd89c9118a72195390452c81065080f957de7ff",
-          "size": 2497
-        },
-        {
-          "name": "net.java.dev.jna:jna-platform-jpms:5.16.0",
-          "path": "net/java/dev/jna/jna-platform-jpms/5.16.0/jna-platform-jpms-5.16.0.jar",
-          "sha1": "af1425dfa5e0d28f0f620d6989d0984dc4fa008b",
-          "sha256": "49ad273625a7ce5dc106259cdb88fdb186f319b54d2cacf37f4fe0896a7a6c19",
-          "size": 1376384
-        },
-        {
-          "name": "net.java.dev.jna:jna-platform:5.17.0",
-          "path": "net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.jar",
-          "sha1": "a4934c44d25a9d8c2ddf4203affd20330cb3426f",
-          "sha256": "b7e3d46c87bad2eb409b0e704916bcd81206168e357312dfddd0e253679cd9e0",
-          "size": 1378617
-        },
-        {
-          "name": "net.java.dev.jna:jna:5.17.0",
-          "path": "net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar",
-          "sha1": "33d12735bef894440780fce64f9758d420c7bae2",
-          "sha256": "b3a9408e7c51e08ef0e3bfcc08f443f6ec0f6191ba8cd7c18d53d2b22e5bdbc0",
-          "size": 2002589
-        },
-        {
-          "name": "net.laby:labyconnect-client:1.0.29",
-          "path": "net/laby/labyconnect-client/1.0.29/labyconnect-client-1.0.29.jar",
-          "sha1": "e716f6d39cfe6a3c3b88a00ff4b7333bb328f30d",
-          "sha256": "df60387a176063136c2fb9ee932c9c79c90752b529d875ee4d151e964bf2ac4b",
-          "size": 18011
-        },
-        {
-          "name": "net.laby:labyconnect-protocol:1.0.29",
-          "path": "net/laby/labyconnect-protocol/1.0.29/labyconnect-protocol-1.0.29.jar",
-          "sha1": "e52ef60e2e0bbb74061f1fac6a27362658c7b269",
-          "sha256": "51be27b80698c388da3603896d457f58c3af7767babab04d9e281958d7821973",
-          "size": 295062
-        },
-        {
-          "name": "net.laby:labylib-bedrock:1.2.0",
-          "path": "net/laby/labylib-bedrock/1.2.0/labylib-bedrock-1.2.0.jar",
-          "sha1": "9a196a221850c673c4d06caae136c86a69da981b",
-          "sha256": "1161a4075f50ebb88ac97b07da2d92fc275c99275ddbdad28264e45489623015",
-          "size": 95824
-        },
-        {
-          "name": "net.laby:labylib-blockmodel:1.2.0",
-          "path": "net/laby/labylib-blockmodel/1.2.0/labylib-blockmodel-1.2.0.jar",
-          "sha1": "ea3a674401230980b97b3c919814c1d37d7701f2",
-          "sha256": "e7557020769bf299203f64d3f69a70d732c4b5899fcf592e042005d3af246873",
-          "size": 70437
-        },
-        {
-          "name": "net.laby:labylib-core:1.2.0",
-          "path": "net/laby/labylib-core/1.2.0/labylib-core-1.2.0.jar",
-          "sha1": "d037cfbfe14eb8dbed6e573960c162a9d9904cc7",
-          "sha256": "96b0326543942cca2bad9c31f87bb3b99bd39adee0759ea53575eb18f53c16be",
-          "size": 22068
-        },
-        {
-          "name": "net.laby:labylib-cosmetics:1.2.0",
-          "path": "net/laby/labylib-cosmetics/1.2.0/labylib-cosmetics-1.2.0.jar",
-          "sha1": "a5e7277d21f4eb9ea58e1da12e6b59bd9071116e",
-          "sha256": "5a5386c137ac62d6bdb1aac7ccf6501d7da746cf53cb5a16091bd7158cb43541",
-          "size": 59343
-        },
-        {
-          "name": "net.laby:labylib-http-cache:1.2.0",
-          "path": "net/laby/labylib-http-cache/1.2.0/labylib-http-cache-1.2.0.jar",
-          "sha1": "9845a00f8376c3bebf12eee68112cb93043c8e5b",
-          "sha256": "8f7fedc9491e6fbc924db79e47d35f0ac521ecbdef630f0e5ef979dec55146ef",
-          "size": 10851
-        },
-        {
-          "name": "net.laby:labylib-http-jdk:1.2.0",
-          "path": "net/laby/labylib-http-jdk/1.2.0/labylib-http-jdk-1.2.0.jar",
-          "sha1": "ec83baaaef02218e75ae8accfce8e022a7e14268",
-          "sha256": "42531ff40707d368ce1a81331149b91f14a917049c9168e54bc8b2bcfaea46ea",
-          "size": 5408
-        },
-        {
-          "name": "net.laby:labylib-http-validation:1.2.0",
-          "path": "net/laby/labylib-http-validation/1.2.0/labylib-http-validation-1.2.0.jar",
-          "sha1": "64628561c434ff1f7c673832750e686ed9033412",
-          "sha256": "1875345c91bb02247986fdfb3d184130a75b549265631ec6702c849b5023555d",
-          "size": 10369
-        },
-        {
-          "name": "net.laby:labylib-http:1.2.0",
-          "path": "net/laby/labylib-http/1.2.0/labylib-http-1.2.0.jar",
-          "sha1": "ca09501529f8275058fbed6e3de3510a08bef93e",
-          "sha256": "0c2fc5f00a9022cce4c4a284d17cda4346c4802e27ae5d33df4512eb68060d27",
-          "size": 15568
-        },
-        {
-          "name": "net.laby:labylib-mojang:1.2.0",
-          "path": "net/laby/labylib-mojang/1.2.0/labylib-mojang-1.2.0.jar",
-          "sha1": "5ec026694944c9425710426261751c882ec44bae",
-          "sha256": "d058e9e97c2c7cf1661eea050fdd2c0eefb0b45e10696eb44cab8a133e5dd7ab",
-          "size": 42297
-        },
-        {
-          "name": "net.laby:labylib-remote-zip:1.2.0",
-          "path": "net/laby/labylib-remote-zip/1.2.0/labylib-remote-zip-1.2.0.jar",
-          "sha1": "d9e9358cf6c713e474e196a88385711471e210e5",
-          "sha256": "710ac673a63fa0ad35ef680a41815a579423ab1d8cb95fd21571a25ee1e69488",
-          "size": 24880
-        },
-        {
-          "name": "net.laby:labylib-user:1.2.0",
-          "path": "net/laby/labylib-user/1.2.0/labylib-user-1.2.0.jar",
-          "sha1": "67ba693d603bc9c206098ab019067d914429d343",
-          "sha256": "0ef34acb982b4c15cbbf60175ce737b66f415fc09cbeec691a6226c6e57a02cb",
-          "size": 31136
-        },
-        {
-          "name": "net.laby:labylib-validation:1.2.0",
-          "path": "net/laby/labylib-validation/1.2.0/labylib-validation-1.2.0.jar",
-          "sha1": "647e59435d292335dd9807b0ced45eeabfdf35c5",
-          "sha256": "08eb9f6d9cb2b9ea9d9e9444c38969c1e83ef2aac536b288e376e1f9b3006c12",
-          "size": 21050
-        },
-        {
-          "name": "net.labymod:AccessWidener:0.2.2",
-          "path": "net/labymod/AccessWidener/0.2.2/AccessWidener-0.2.2.jar",
-          "sha1": "553754583c6ef733adefed3c2e0f58c062d9fd32",
-          "sha256": "e898c6cafd08c7718ade44538019ad13614b9d4969692099c9a7b064e6d1597f",
-          "size": 27075
-        },
-        {
-          "name": "net.labymod:account-manager:1.5.4",
-          "path": "net/labymod/account-manager/1.5.4/account-manager-1.5.4.jar",
-          "sha1": "167d4dcf5eee57566311456352d70cfaa67ac74b",
-          "sha256": "a37b2b5dd304d29a84ffe5c55f6114b77078fb8fd482485504db769dcc208b8d",
-          "size": 111927
-        },
-        {
-          "name": "net.labymod:AutoRenamingTool:0.1.4+1.0.2",
-          "path": "net/labymod/AutoRenamingTool/0.1.4.1.0.2/AutoRenamingTool-0.1.4.1.0.2.jar",
-          "sha1": "aba76a10e4ff6ec0c0fbdef8810d75924bee6859",
-          "sha256": "f11dd90379da70942fea38f6a54db7d748753891134e1f8103474d38831bf31b",
-          "size": 102297
-        },
-        {
-          "name": "net.labymod:dnsjava:4.0.0",
-          "path": "net/labymod/dnsjava/4.0.0/dnsjava-4.0.0.jar",
-          "sha1": "9605a26f5115cd7571a1a5577eadb228ca875799",
-          "sha256": "af89f90c1e653fddd13cf3614699ef0f187cb11a72e606a561979b047b779a22",
-          "size": 525051
-        },
-        {
-          "name": "net.labymod.imgui:imgui-java-binding:1.0.2",
-          "path": "net/labymod/imgui/imgui-java-binding/1.0.2/imgui-java-binding-1.0.2.jar",
-          "sha1": "53783ed9b042c508c8a0a97c26f8992a989cfc2c",
-          "sha256": "1378f64ecfcf36b36911ebe3cd65670dbdd037ba5a88dc40bef9df469ce66f5c",
-          "size": 148943
-        },
-        {
-          "name": "net.labymod.imgui:imgui-java-lwjgl3:1.0.2",
-          "path": "net/labymod/imgui/imgui-java-lwjgl3/1.0.2/imgui-java-lwjgl3-1.0.2.jar",
-          "sha1": "e7148b3954dc12c628613df2a7cf8dfda0c1f61f",
-          "sha256": "eb6a118eb39a335722e15e4f859009928569cb5227f071e622a83ab0bd6f264e",
-          "size": 34021
-        },
-        {
-          "name": "net.labymod.imgui:imgui-java-natives-linux:1.0.2",
-          "path": "net/labymod/imgui/imgui-java-natives-linux/1.0.2/imgui-java-natives-linux-1.0.2.jar",
-          "sha1": "01141d0057f523ad843055c6faf5751a20f696f2",
-          "sha256": "a041430c59d26e77c65569a2d46527fb949c5c0bb02a03e1e4c27fbcdf06fff2",
-          "size": 1703774
-        },
-        {
-          "name": "net.labymod.imgui:imgui-java-natives-macos-arm64:1.0.2",
-          "path": "net/labymod/imgui/imgui-java-natives-macos-arm64/1.0.2/imgui-java-natives-macos-arm64-1.0.2.jar",
-          "sha1": "f1eec30680ce7cf02eb347258ab2ff29bf5f23d2",
-          "sha256": "ed45908f5487efc2903e797ace358cec84a26d0e1104700282cb429084d67cf5",
-          "size": 1279880
-        },
-        {
-          "name": "net.labymod.imgui:imgui-java-natives-macos:1.0.2",
-          "path": "net/labymod/imgui/imgui-java-natives-macos/1.0.2/imgui-java-natives-macos-1.0.2.jar",
-          "sha1": "50789a15b02e21dc1446b050be091bef0f0c4eac",
-          "sha256": "da55cc4650967e4415f3ecc506b155cc66492101a4e39da1717761a860714236",
-          "size": 1553020
-        },
-        {
-          "name": "net.labymod:laby-dev-login:1.0.2",
-          "path": "net/labymod/laby-dev-login/1.0.2/laby-dev-login-1.0.2.jar",
-          "sha1": "0b1713ec790675c85393c231fed8410c275db833",
-          "sha256": "c5bba4fb583e7645d163b5957f9ccbb1771b8803f174fc5ce405ae42020d7574",
-          "size": 23741
-        },
-        {
-          "name": "net.labymod:laby3d-api-opengl:0.9.25",
-          "path": "net/labymod/laby3d-api-opengl/0.9.25/laby3d-api-opengl-0.9.25.jar",
-          "sha1": "f63865f92969cf3db63f61e4c7046b929d2a159b",
-          "sha256": "d7267ffcca3bc5337f1a3a8c7949ddfb3feada8a70a9b380dacd850a1b64ba1c",
-          "size": 182612
-        },
-        {
-          "name": "net.labymod:laby3d-api:0.9.25",
-          "path": "net/labymod/laby3d-api/0.9.25/laby3d-api-0.9.25.jar",
-          "sha1": "bd720d3a8d072c176a5b208fbf3ce327f3ec34e5",
-          "sha256": "3eee9795d4906a7664436db7b0567c333dc7a42ec3c3879f8f596ff39f923f16",
-          "size": 266005
-        },
-        {
-          "name": "net.labymod:laby3d-backend-opengl:0.9.25",
-          "path": "net/labymod/laby3d-backend-opengl/0.9.25/laby3d-backend-opengl-0.9.25.jar",
-          "sha1": "6b8b5bdb9527d9ef4a48284cf96636d07f44188d",
-          "sha256": "aeff5f7be1d63a127921d08c9a0d7bd72c37692253e7b7ceddcf8ada7a926db5",
-          "size": 97457
-        },
-        {
-          "name": "net.labymod:laby3d-compat-rhi:0.9.25",
-          "path": "net/labymod/laby3d-compat-rhi/0.9.25/laby3d-compat-rhi-0.9.25.jar",
-          "sha1": "3a7e0e509a0795ff82a2d8810446213d9f51a43e",
-          "sha256": "65aae2de9eb9709bd3228789961eb62331fc1908b30630bbdc354318038b5e95",
-          "size": 78354
-        },
-        {
-          "name": "net.labymod:laby3d-rhi-api:0.9.25",
-          "path": "net/labymod/laby3d-rhi-api/0.9.25/laby3d-rhi-api-0.9.25.jar",
-          "sha1": "04344d732b64aeb929d490ccdedb9c2565ae02e9",
-          "sha256": "f1e153cb5ca17d4903a9d620f803ee974a3bed16f1b5311a38b8c7dbe90f0c7d",
-          "size": 88652
-        },
-        {
-          "name": "net.labymod.serverapi:api:1.0.14",
-          "path": "net/labymod/serverapi/api/1.0.14/api-1.0.14.jar",
-          "sha1": "d01c1f1af83f744c0465e407bff21149c8369418",
-          "sha256": "b376bc6b9fb4899016af8b8df8f2475131cdabd8631dd3c4f9357f8bf7e0beb9",
-          "size": 40355
-        },
-        {
-          "name": "net.labymod.serverapi:core:1.0.14",
-          "path": "net/labymod/serverapi/core/1.0.14/core-1.0.14.jar",
-          "sha1": "a06c5af0fd48236e4f39aa5da4f85a4a61346854",
-          "sha256": "5ed3a4164f6ef46bba441060ce21ef045d0079aeb60fbef636c09a2098ca0e2e",
-          "size": 107256
-        },
-        {
-          "name": "net.labymod.signed.com.github.usefulness:webp-imageio:0.8.0",
-          "path": "net/labymod/signed/com/github/usefulness/webp-imageio/0.8.0/webp-imageio-0.8.0.jar",
-          "sha1": "e4ac001afed04b9581506b6932ce1ed5e0fa3b9a",
-          "sha256": "8cce0395d0ffae56b55199b7bc85d04e949b901bf68858c99cf21b88b858bf29",
-          "size": 3276513
-        },
-        {
-          "name": "net.labymod.signed.net.java.dev.jna:jna-jpms:5.16.0",
-          "path": "net/labymod/signed/net/java/dev/jna/jna-jpms/5.16.0/jna-jpms-5.16.0.jar",
-          "sha1": "fef37f339e19cc46b7c904e22a2ca82db9c75323",
-          "sha256": "1f90845f6733b64cfdd9fa2cf3b07f3e4587141d2e095d6dc0c476c18ad9806b",
-          "size": 2030998
-        },
-        {
-          "name": "net.labymod.signed.net.labymod.imgui:imgui-java-app:1.0.2",
-          "path": "net/labymod/signed/net/labymod/imgui/imgui-java-app/1.0.2/imgui-java-app-1.0.2.jar",
-          "sha1": "d4b0845b9033bea80a5727ad596a1ef895af1fad",
-          "sha256": "ce04928f95955a9d62ccb64dd58680d02a4cc66d368daf7e79062d0358163970",
-          "size": 6717759
-        },
-        {
-          "name": "net.labymod.signed.net.labymod.imgui:imgui-java-natives-windows:1.0.2",
-          "path": "net/labymod/signed/net/labymod/imgui/imgui-java-natives-windows/1.0.2/imgui-java-natives-windows-1.0.2.jar",
-          "sha1": "dc25f27237c30c7ed042464a3a8f2ea52dc0dd0d",
-          "sha256": "c37fd643981b0d355ff0ff88dd48fa94c33505bb5a7cc447d56e51de451e1716",
-          "size": 1876871
-        },
-        {
-          "name": "net.labymod.signed.net.labymod.jncrmx:discord-game-sdk4j:0.5.6",
-          "path": "net/labymod/signed/net/labymod/jncrmx/discord-game-sdk4j/0.5.6/discord-game-sdk4j-0.5.6.jar",
-          "sha1": "3e311c508ed0d9b55cb068276341f725917ae0c9",
-          "sha256": "22332be52a293961a426b4345b84108ac48b8a1c80066308cdd82ac225f76edf",
-          "size": 237318
-        },
-        {
-          "name": "net.labymod:sponge-mixin:0.5.12+0.17.4+mixin.0.8.7",
-          "path": "net/labymod/sponge-mixin/0.5.12.0.17.4.mixin.0.8.7/sponge-mixin-0.5.12.0.17.4.mixin.0.8.7.jar",
-          "sha1": "03b5fdf09f769d01ef3f646da21e695d9bf2af09",
-          "sha256": "71b01613e5af672efc2f02402358e7ca9443860075c3da08b5dea635e31d795b",
-          "size": 1592346
-        },
-        {
-          "name": "net.minecraft:launchwrapper:4.1.4",
-          "path": "net/minecraft/launchwrapper/4.1.4/launchwrapper-4.1.4.jar",
-          "sha1": "36697940b243ec442e7a6f4ad2177359bc0af145",
-          "sha256": "7a4ef02edf61b12b140066e9dbcf329f0557e87d92585e7a51d3c153a61f0bec",
-          "size": 43281
-        },
-        {
-          "name": "net.minecraftforge:srgutils:0.5.4",
-          "path": "net/minecraftforge/srgutils/0.5.4/srgutils-0.5.4.jar",
-          "sha1": "466ab65867111d63542b1753f98daab797b7a048",
-          "sha256": "77bc2de440968713da0935708548d97c700074bfdbc776db0c2a8b54a0b27d2c",
-          "size": 72075
-        },
-        {
-          "name": "net.neoforged.installertools:cli-utils:2.1.2",
-          "path": "net/neoforged/installertools/cli-utils/2.1.2/cli-utils-2.1.2.jar",
-          "sha1": "e5a3115eb9e299117472675946be8a72e4990ad6",
-          "sha256": "023a5a0cc7579fbf10a0bdd2a47a8ac1a10046a6432fef36ec850ab1ccf5504d",
-          "size": 9379
-        },
-        {
-          "name": "net.neoforged.javadoctor:gson-io:2.0.0",
-          "path": "net/neoforged/javadoctor/gson-io/2.0.0/gson-io-2.0.0.jar",
-          "sha1": "84f94fa83ac3218e5b89802f2deec1115c0cbaa0",
-          "sha256": "dc5068515a3329b4f61f7a2e993d5d650593d891adf84e91a0f3459bf0376279",
-          "size": 5747
-        },
-        {
-          "name": "org.apache.logging.log4j:log4j-api:2.26.0",
-          "path": "org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar",
-          "sha1": "ad52af0ecf054a7e3f275a2e180ee06d9c490951",
-          "sha256": "820de7bbaf430eaf2e3e5ccb92f23e2085797c5ac4d4f7fc6c8b660fbefa1dbc",
-          "size": 351126
-        },
-        {
-          "name": "org.apache.logging.log4j:log4j-core:2.26.0",
-          "path": "org/apache/logging/log4j/log4j-core/2.26.0/log4j-core-2.26.0.jar",
-          "sha1": "d267ca60b27ddb075e0b4e75e7875859717bf85f",
-          "sha256": "406bb3132c47a5d322e5c571feb0787ca84496469f346eb51f1ef2ee45499902",
-          "size": 2015101
-        },
-        {
-          "name": "org.apache.logging.log4j:log4j-slf4j2-impl:2.26.0",
-          "path": "org/apache/logging/log4j/log4j-slf4j2-impl/2.26.0/log4j-slf4j2-impl-2.26.0.jar",
-          "sha1": "668c0f0e813d83f00a7182533aa658ec7e7a0a0d",
-          "sha256": "cfc1bddbd39e684b698ae968291d8a3b3a55ee0ec2ef3d3ea5c2336a9e151598",
-          "size": 30211
-        },
-        {
-          "name": "org.checkerframework:checker-qual:3.33.0",
-          "path": "org/checkerframework/checker-qual/3.33.0/checker-qual-3.33.0.jar",
-          "sha1": "de2b60b62da487644fc11f734e73c8b0b431238f",
-          "sha256": "e316255bbfcd9fe50d165314b85abb2b33cb2a66a93c491db648e498a82c2de1",
-          "size": 223979
-        },
-        {
-          "name": "org.codehaus.woodstox:stax2-api:4.2.1",
-          "path": "org/codehaus/woodstox/stax2-api/4.2.1/stax2-api-4.2.1.jar",
-          "sha1": "a3f7325c52240418c2ba257b103c3c550e140c83",
-          "sha256": "678567e48b51a42c65c699f266539ad3d676d4b1a5b0ad7d89ece8b9d5772579",
-          "size": 195909
-        },
-        {
-          "name": "org.jcraft:jorbis:0.0.17",
-          "path": "org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar",
-          "sha1": "8872d22b293e8f5d7d56ff92be966e6dc28ebdc6",
-          "sha256": "e067f29a3701426b67ed973036949c6e58ca5bb53eef7240b2e71e286d252a9e",
-          "size": 99701
-        },
-        {
-          "name": "org.jetbrains:annotations:13.0",
-          "path": "org/jetbrains/annotations/13.0/annotations-13.0.jar",
-          "sha1": "919f0dfe192fb4e063e7dacadee7f8bb9a2672a9",
-          "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
-          "size": 17536
-        },
-        {
-          "name": "org.jetbrains:annotations:26.0.2",
-          "path": "org/jetbrains/annotations/26.0.2/annotations-26.0.2.jar",
-          "sha1": "c7ce3cdeda3d18909368dfe5977332dfad326c6d",
-          "sha256": "2037be378980d3ba9333e97955f3b2cde392aa124d04ca73ce2eee6657199297",
-          "size": 31170
-        },
-        {
-          "name": "org.jetbrains.kotlin:kotlin-reflect:2.2.20",
-          "path": "org/jetbrains/kotlin/kotlin-reflect/2.2.20/kotlin-reflect-2.2.20.jar",
-          "sha1": "665c83286bdf6e8ed541ff485e0d322ffeca8d2b",
-          "sha256": "8209083a4a7c4e476d9842b078308fa96a96f07a6bd99f05f3586ee13289ab26",
-          "size": 3349361
-        },
-        {
-          "name": "org.jetbrains.kotlin:kotlin-stdlib:2.2.20",
-          "path": "org/jetbrains/kotlin/kotlin-stdlib/2.2.20/kotlin-stdlib-2.2.20.jar",
-          "sha1": "5380b19fa1924399b62ce3a1faffebb2b4f82272",
-          "sha256": "8836ccffd3585fadda9901244b20d42901d2f3cd581058d8434e2ffabcf3a3e7",
-          "size": 1761444
-        },
-        {
-          "name": "org.joml:joml:1.10.7",
-          "path": "org/joml/joml/1.10.7/joml-1.10.7.jar",
-          "sha1": "f8c3f2e7db281bde099342dd36133de4bbba390c",
-          "sha256": "7adf695452b2f9e63cb13bf10ca61cd3fb0dc891a61d7f846fbbf5ab4728cac6",
-          "size": 778679
-        },
-        {
-          "name": "org.jspecify:jspecify:1.0.0",
-          "path": "org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar",
-          "sha1": "7425a601c1c7ec76645a78d22b8c6a627edee507",
-          "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
-          "size": 3819
-        },
-        {
-          "name": "org.junit.jupiter:junit-jupiter-api:5.13.4",
-          "path": "org/junit/jupiter/junit-jupiter-api/5.13.4/junit-jupiter-api-5.13.4.jar",
-          "sha1": "2817f736551fe4949b79924715ef6f594ee072f4",
-          "sha256": "d1bb81abfd9e03418306b4e6a3390c8db52c58372e749c2980ac29f0c08278f1",
-          "size": 240237
-        },
-        {
-          "name": "org.junit.jupiter:junit-jupiter-engine:5.13.4",
-          "path": "org/junit/jupiter/junit-jupiter-engine/5.13.4/junit-jupiter-engine-5.13.4.jar",
-          "sha1": "d29fc8b6a28d21b8741f299ae4deb3e3aa68b2e8",
-          "sha256": "027404a92fe618b72465792a257951495c503a7d5751e2791e0f51c87f67f5bc",
-          "size": 341150
-        },
-        {
-          "name": "org.junit.jupiter:junit-jupiter-params:5.13.4",
-          "path": "org/junit/jupiter/junit-jupiter-params/5.13.4/junit-jupiter-params-5.13.4.jar",
-          "sha1": "0c8930eb7fcfbed0b191703ab53f48475a75bd17",
-          "sha256": "3a8c6365716dbb698c0d49a05456c1e1ad05c406613c550f9dd50037872efc41",
-          "size": 660823
-        },
-        {
-          "name": "org.junit.jupiter:junit-jupiter:5.13.4",
-          "path": "org/junit/jupiter/junit-jupiter/5.13.4/junit-jupiter-5.13.4.jar",
-          "sha1": "93547b3eca48a61f65f735c1898d3ec196e34149",
-          "sha256": "b960f79217dd01c863031b678f07df4730bbf1eac650c74ad6b0c61faad78379",
-          "size": 6366
-        },
-        {
-          "name": "org.junit.platform:junit-platform-commons:1.13.4",
-          "path": "org/junit/platform/junit-platform-commons/1.13.4/junit-platform-commons-1.13.4.jar",
-          "sha1": "8f63c7ed05b473d95cc63d1082054d7bfcf9c0e5",
-          "sha256": "1c25ca641ebaae44ff3ad21ca1b2ef68d0dd84bfeb07c4805ba7840899b77408",
-          "size": 158512
-        },
-        {
-          "name": "org.junit.platform:junit-platform-engine:1.13.4",
-          "path": "org/junit/platform/junit-platform-engine/1.13.4/junit-platform-engine-1.13.4.jar",
-          "sha1": "cdd49063ae6e25494d1a9a08f4a9ab5de2b73bcb",
-          "sha256": "390c5f77b84283a64b644f88251b397e0b0debb80bdcc50f899881aecff43a5a",
-          "size": 268584
-        },
-        {
-          "name": "org.junit.platform:junit-platform-launcher:1.13.4",
-          "path": "org/junit/platform/junit-platform-launcher/1.13.4/junit-platform-launcher-1.13.4.jar",
-          "sha1": "e72a4d00af6177569fd57df4c8c4bb241c6aa4b6",
-          "sha256": "0b0beaeb6880a31149641d2d848b863712885469670c12099586d7f798522564",
-          "size": 223100
-        },
-        {
-          "name": "org.lwjgl:lwjgl-freetype:3.4.3:natives-linux",
-          "path": "org/lwjgl/lwjgl-freetype/3.4.3/lwjgl-freetype-3.4.3-natives-linux.jar",
-          "sha1": "38f27c9a0fbe000bfb38b295c32944d699e246e9",
-          "sha256": "cbc702aa1d9c8fece6fe46a4e606c7c164eb7f0f7ca79f668dd95544db53fb2c",
-          "size": 1385284
-        },
-        {
-          "name": "org.lwjgl:lwjgl-shaderc:3.4.3:natives-linux",
-          "path": "org/lwjgl/lwjgl-shaderc/3.4.3/lwjgl-shaderc-3.4.3-natives-linux.jar",
-          "sha1": "037faa5824f75901f4961e56805aedf68e13cf8b",
-          "sha256": "0dced6d3362cbcd68d8ac9a07f2ce045c604a9abce371e1f66c77cfb837f7fd7",
-          "size": 3872753
-        },
-        {
-          "name": "org.lwjgl:lwjgl-shaderc:3.4.3",
-          "path": "org/lwjgl/lwjgl-shaderc/3.4.3/lwjgl-shaderc-3.4.3.jar",
-          "sha1": "ba9fbc8fc4d50b3e4b436cc958ddb4abdb05867c",
-          "sha256": "82c7b5270d2c78458f5720c639459710c8f086ca050eea9ab0c44256fee7a626",
-          "size": 153441
-        },
-        {
-          "name": "org.lwjgl:lwjgl-spvc:3.4.3:natives-linux",
-          "path": "org/lwjgl/lwjgl-spvc/3.4.3/lwjgl-spvc-3.4.3-natives-linux.jar",
-          "sha1": "709eb01deec4bdafb7634b125a63fd8de172fc50",
-          "sha256": "8898165a90911bfd6be0aa1168449d9092f1747f6b7a16c2270d8265981725b3",
-          "size": 1265592
-        },
-        {
-          "name": "org.lwjgl:lwjgl-spvc:3.4.3",
-          "path": "org/lwjgl/lwjgl-spvc/3.4.3/lwjgl-spvc-3.4.3.jar",
-          "sha1": "98e5b5ef5159100b26a169a9aed6c24e820e3eaa",
-          "sha256": "d737eba8512caa2f53db7a8dbea4c08d9c3d94493bb0a244e6d64af95541f742",
-          "size": 150189
-        },
-        {
-          "name": "org.lwjgl:lwjgl-vma:3.4.3:natives-linux",
-          "path": "org/lwjgl/lwjgl-vma/3.4.3/lwjgl-vma-3.4.3-natives-linux.jar",
-          "sha1": "3a9a95d3e83f7fc49c6ed8d0e1c853b77662d90e",
-          "sha256": "f8690711c842de5aa15759459b8294fd682e452441b063bd7f902710db801804",
-          "size": 64034
-        },
-        {
-          "name": "org.lwjgl:lwjgl-vma:3.4.3",
-          "path": "org/lwjgl/lwjgl-vma/3.4.3/lwjgl-vma-3.4.3.jar",
-          "sha1": "816a6ac87f1e447e5346ca0e7a1078353f51fbd6",
-          "sha256": "254162ef94bd213663a417368902ea916d51e0e0fa3054d07ea0ce9a8b7ac9e6",
-          "size": 110265
-        },
-        {
-          "name": "org.lwjgl:lwjgl-vulkan:3.4.3",
-          "path": "org/lwjgl/lwjgl-vulkan/3.4.3/lwjgl-vulkan-3.4.3.jar",
-          "sha1": "ffdaf1898192059f059d66f9fa37e3debcac10e0",
-          "sha256": "acdb40767775ed1223dc3b2a8c9d3ce740c9e3c4af074444ce2dfe2ea9ba62e0",
-          "size": 8866042
-        },
-        {
-          "name": "org.lwjgl:lwjgl:3.4.3:unsafe",
-          "path": "org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-unsafe.jar",
-          "sha1": "18fa7dbff2867bdcb70599ed5ee3c286741dedc2",
-          "sha256": "8223ef3fd79695a152df9d2dac9811dfe0d2f48f91a4ba2bfd03dfda192f2f9d",
-          "size": 1182209
-        },
-        {
-          "name": "org.opentest4j:opentest4j:1.3.0",
-          "path": "org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar",
-          "sha1": "152ea56b3a72f655d4fd677fc0ef2596c3dd5e6e",
-          "sha256": "48e2df636cab6563ced64dcdff8abb2355627cb236ef0bf37598682ddf742f1b",
-          "size": 14304
-        },
-        {
-          "name": "org.ow2.asm:asm-analysis:9.9.1",
-          "path": "org/ow2/asm/asm-analysis/9.9.1/asm-analysis-9.9.1.jar",
-          "sha1": "1ab8d9316ef7a67240087919a708246c37ed1660",
-          "sha256": "6260bffc8ec008dd1b713702c7994e2c94d188a3da5bef9e87278a16df6a7522",
-          "size": 35170
-        },
-        {
-          "name": "org.ow2.asm:asm-commons:9.9.1",
-          "path": "org/ow2/asm/asm-commons/9.9.1/asm-commons-9.9.1.jar",
-          "sha1": "ab35de4c537184a09339069f1a3b3aacf2289149",
-          "sha256": "c2319e014ce7199f2b7f7d56d6bb991863168c3f4b6cd6c9f542a4937ef7ef88",
-          "size": 75010
-        },
-        {
-          "name": "org.ow2.asm:asm-tree:9.9.1",
-          "path": "org/ow2/asm/asm-tree/9.9.1/asm-tree-9.9.1.jar",
-          "sha1": "b6b1b3366296163b4b1f540731aad0a2baa484d8",
-          "sha256": "0f3555096b720b820bbacab0b515589bee0200bee099bda14c561738ae837ba1",
-          "size": 51963
-        },
-        {
-          "name": "org.ow2.asm:asm-util:9.9.1",
-          "path": "org/ow2/asm/asm-util/9.9.1/asm-util-9.9.1.jar",
-          "sha1": "e51f5b0ae0b0c1960687ae970a2a3434d39d8abb",
-          "sha256": "c5ebbbeaf68126af094b42fa4800f59bc4413abd02d95b9aefad722cd257e207",
-          "size": 94643
-        },
-        {
-          "name": "org.ow2.asm:asm:9.9.1",
-          "path": "org/ow2/asm/asm/9.9.1/asm-9.9.1.jar",
-          "sha1": "2ceea6ab43bcae1979b2a6d85fc0ca429877e5ab",
-          "sha256": "6f3828a215c920059a5efa2fb55c233d6c54ec5cadca99ce1b1bdd10077c7ddd",
-          "size": 126252
-        },
-        {
-          "name": "org.slf4j:slf4j-api:2.0.18",
-          "path": "org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18.jar",
-          "sha1": "78a9e7a37cd6360e0b818e86341b24123d28d4df",
-          "sha256": "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55",
-          "size": 69982
-        },
-        {
-          "name": "pt.davidafsilva.apple:jkeychain:1.1.0",
-          "path": "pt/davidafsilva/apple/jkeychain/1.1.0/jkeychain-1.1.0.jar",
-          "sha1": "428c91b45e1a34f04cf092e8147a25afa2ede2ab",
-          "sha256": "0c100a04f7006f1a6e471385305d8839120568edbd80f57b787b71ab8d79b173",
-          "size": 12967
-        },
-        {
-          "name": "uk.co.caprica:vlcj-natives:4.12.0",
-          "path": "uk/co/caprica/vlcj-natives/4.12.0/vlcj-natives-4.12.0.jar",
-          "sha1": "ac0216f59e2946d04302e2af201b1db7e1d2c481",
-          "sha256": "a40d0e22a86555de3d00da9fe3c440b23246644d9e2b0f30e3e8c7c96284b93d",
-          "size": 95477
-        },
-        {
-          "name": "uk.co.caprica:vlcj:4.12.1",
-          "path": "uk/co/caprica/vlcj/4.12.1/vlcj-4.12.1.jar",
-          "sha1": "1690481ab971e630f2abd15d1fbb9201094be027",
-          "sha256": "02335d28587f48b38b3a514f188469eaa019dd5bbe900b5b6828a3751f28a6dc",
-          "size": 409408
-        }
-      ],
-      "isolated": [
-        {
-          "path": "net/labymod/mojang/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-linux.jar",
-          "sha1": "f20ae220999240d484896d839694b02c2a655608",
-          "sha256": "d9a30dec04dad96544ce98be8eff1c3887d0e0566abd57cc02e62de115200f74",
-          "size": 1423204,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/mojang/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-macos-arm64.jar",
-          "sha1": "95ef1d3420179187f0b5e1ba947329b539e73412",
-          "sha256": "b06e865989de732a2f4144b45536fb16e8e4874001fb42ef1ce7ed22c5f70f4c",
-          "size": 1125234,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/mojang/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-macos.jar",
-          "sha1": "6a46815640d9ce43533200986a330642a96e9590",
-          "sha256": "0232ad6d5107f5a582f66b55732356c9ca861e5b717b08018b787b776f2f42e9",
-          "size": 1225020,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/mojang/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-windows-arm64.jar",
-          "sha1": "5f475c76490bb368f235017985d8d9dc6b5b5121",
-          "sha256": "1b45d57c2e7fc9746b10b21ca4883d5ce12f7dae60899e17f92b0da142eecdc5",
-          "size": 1043884,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/mojang/lwjgl-freetype/3.4.3-mojang-2.15.0/lwjgl-freetype-3.4.3-mojang-2.15.0-natives-windows.jar",
-          "sha1": "f85d0f5acaa594f9e93d657f8feff85d6a427b6a",
-          "sha256": "efdce69d4bc8b63c04a7ea133f4b1acc9005eea00893078d696ca219b3a1bfd1",
-          "size": 1190826,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-freetype/3.4.3/lwjgl-freetype-3.4.3-natives-windows-x86.jar",
-          "sha1": "07ae5425eb9169964d204e43ad9f2397d890fd85",
-          "sha256": "dcbcb364e5a94910e4b204dc003975bccb194e6de8f9ff616925b096d49ceb75",
-          "size": 975634,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3-natives-windows-arm64.jar",
-          "sha1": "8c8c9253aed462cd6dccc95f4bc6bf5db45e1e88",
-          "sha256": "4ffb1469396a4cf23dd8fe924dcf7d8a765c4098bf2c63587cfbb86cfe40c86d",
-          "size": 165196,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3-natives-windows-x86.jar",
-          "sha1": "b2d369684f758b51f4286bc4fc822d49f7e9d3e5",
-          "sha256": "8dd984a3a8684da4ecc3dd78a0258789d596b1ef404d5789c250f9a85d817f8f",
-          "size": 176931,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3-natives-windows.jar",
-          "sha1": "96207a366c198a06ad99c9ddaf8b8879b52960dd",
-          "sha256": "1dc0ada99c37d6e4374facb8561334d8fdcd49ada4bd50824a40badca6240f7a",
-          "size": 184301,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-windows-arm64.jar",
-          "sha1": "57f3a7906bb4fcfe485248e5686c07f3c731531c",
-          "sha256": "e230d3c23a31f51f3ab70da701039f118b6eb5ef9739690e25c9a259794c8993",
-          "size": 167478,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-windows-x86.jar",
-          "sha1": "8107b6b764c969b99cd147d2197ab92f24505a8c",
-          "sha256": "c858d64e64b1980de31d88f882f604f3f723de98953d5146fc7d4002b7a03e4f",
-          "size": 161003,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-windows.jar",
-          "sha1": "a29f616c7372a13103b305bc2271d4727d617da6",
-          "sha256": "5ff85443cda50ea2bc95b9426d3005395f755d8ed7f52f13feb5f501be6f144f",
-          "size": 194167,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3-natives-windows-arm64.jar",
-          "sha1": "83fd3ca9e9cf3e32d5cc96e889e536ee110d9ddc",
-          "sha256": "0ec0ee31f320b39ba70941db93b9cb3633c5be26ac1109b1b4865707e4ac7ef2",
-          "size": 124400,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3-natives-windows-x86.jar",
-          "sha1": "6b9be0197b0c5b09e14ad6fce4cc7300442a2514",
-          "sha256": "a26425b5216c0aacfd524d674f2d300815759ce0a7fef00753c454221fdb0489",
-          "size": 140315,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3-natives-windows.jar",
-          "sha1": "bc3d3a929865423cb3cbd35b1a26e7f827f3aec8",
-          "sha256": "998f694512abecf4cea3e7c4caf0565ceb8285cbb7bf3b5561adbd44a3e74fa4",
-          "size": 151991,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-windows-arm64.jar",
-          "sha1": "082932f20e3fd59c135b0b77efb79eb880a5169e",
-          "sha256": "9522e9ab047ad5774ef174db551083b6895f611336975d813cbb3c78b9486662",
-          "size": 909856,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-windows-x86.jar",
-          "sha1": "7991a3de7d0cabfc02bae3c351c4035480021882",
-          "sha256": "bf14e58176d2243575879618a593f44ca2f26268819010869d1c5b35d14ee48d",
-          "size": 930388,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-windows.jar",
-          "sha1": "9791a66bc7a16b2bd1d38c7c0b11dbcd07358112",
-          "sha256": "3eb3399ae930af0aa298cdc290d7d45eac19650d7d1d2fbb0327bb076560d5fc",
-          "size": 1005494,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-windows-arm64.jar",
-          "sha1": "1a86ec70451360fc4af679df6c731283b72a93e2",
-          "sha256": "7c2ccfe339d519304b639dab75b809e56c15421791533b77da1a7ecb83d86625",
-          "size": 95718,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-windows-x86.jar",
-          "sha1": "58bb719e7f8de44039b55ca837e1e287919def4a",
-          "sha256": "b2b0f593ee8ab0d0bb48124f39af3c911ad58ffb7e5b03e09a5ad987421107d8",
-          "size": 101117,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-windows.jar",
-          "sha1": "41d4ee6826cb2369651399f4c9ce1dc4b6358740",
-          "sha256": "f484db12582f05e88b6544b801c07f50f4212b946ba5bbc0bd627bd2979ab11e",
-          "size": 108894,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-windows-arm64.jar",
-          "sha1": "4979b3b9804a56fd4b9bc87d010d5fde3260df5e",
-          "sha256": "ac85acfe3539407fd70d48c92a7049ef82e612ec23f842fa67f2e447da9bd948",
-          "size": 250962,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-windows-x86.jar",
-          "sha1": "46b10f571b3f15026d810b7b9ed83e7d14a5d680",
-          "sha256": "d05e83b1165ed44f24ab812e4cfa17030802ff272a30ca9d355fb1bb938c08c9",
-          "size": 264497,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-windows.jar",
-          "sha1": "49881379b6ed80f0c14fbda340efee469d13dbc6",
-          "sha256": "3e85adf76638cb58beae1bc7a0a3de1a8a973b2b2b453388dd2600ba13cbbcee",
-          "size": 303291,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3-natives-windows-arm64.jar",
-          "sha1": "d58e73bab15650adf31ed2ee93c54f92ac67e40e",
-          "sha256": "f6cf514c54f0c78a09d21450255e68344a7909e728e1620867e7f3dab1b3cc80",
-          "size": 123588,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3-natives-windows-x86.jar",
-          "sha1": "969aed13b6277e07c395d95310d40d1c9be7a9c0",
-          "sha256": "1232761fa256360ffe335e6660d4a6bb8845ddab3b4c40bceadf422ca437a11c",
-          "size": 122832,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3-natives-windows.jar",
-          "sha1": "512dd5f0e417454be07971ca095940eb27df9fec",
-          "sha256": "b1cd4ba18d0b0e3e1ae05202d398ed82938d3b354e4c681386c06f3257f40069",
-          "size": 140693,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-windows-arm64.jar",
-          "sha1": "4e7f9f487d1360c509ee7a85032ce34bd0b4984c",
-          "sha256": "9178846e6d96f614ec7063ccb5150b6ca67a447fead952f1245845c62c111d52",
-          "size": 162849,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-windows-x86.jar",
-          "sha1": "0c7248b29c2bef87af78d5bb45e84beb79141506",
-          "sha256": "51ec5e69317bf74400e7b04c1b30737a2bc06c6e0b98520b6f9673211cbc082b",
-          "size": 161626,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/signed/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-windows.jar",
-          "sha1": "a29a1af895e0a0b843d744e631ff2db09e31c76f",
-          "sha256": "b0c2424013461bf378d3a922a3c3f48d1d3526be1bc0c45f6aa4f692a02a66f0",
-          "size": 189343,
-          "games": "all"
-        },
-        {
-          "path": "net/labymod/thin-lwjgl/1.0.0/thin-lwjgl-1.0.0.jar",
-          "sha1": "0013ab956dcc8fd460278b605d1a1f09f6f203c9",
-          "sha256": "6446726314a2966dbd965acbfbe1c8caf451e5106999b43bfe68b315946b643c",
-          "size": 109838,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-freetype/3.4.3/lwjgl-freetype-3.4.3-natives-linux-arm32.jar",
-          "sha1": "f82afc37ae859522411571b4c4e736c6378da3c8",
-          "sha256": "a5d4c30c5a0918096281eea431ce7c890a5be2f5cc2232c596aae31bebbd2ce4",
-          "size": 1062807,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-freetype/3.4.3/lwjgl-freetype-3.4.3-natives-linux-arm64.jar",
-          "sha1": "6babd5ddf9b4850e91a952d494cfd22b895ce200",
-          "sha256": "b18cb621c7a91164328a79f0e79d6140302f137004189aff0aa26ea2c9f94f9d",
-          "size": 1300898,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-freetype/3.4.3/lwjgl-freetype-3.4.3.jar",
-          "sha1": "d2b12961d44f92860fb1ab501f9c69b7a2975236",
-          "sha256": "b331b9d2a29c1b330c3887d33c14dab9d7eed3f763bb8f5ca559eec02d73f075",
-          "size": 468438,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3-natives-linux-arm32.jar",
-          "sha1": "ad6ff064ad2ee878ecdf70abb0a87e962fb015cb",
-          "sha256": "3d16f5fb934f8759ec9008d953c1c4f5a1422441e2ce0e52dcfafabad1df9499",
-          "size": 122715,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3-natives-linux-arm64.jar",
-          "sha1": "e2f84903e71f7f2c5fe11a0f6de9576da270c503",
-          "sha256": "df031b5b97bcb589f8bbd66714c752460ed9965caf659916be69c44138c32ee5",
-          "size": 144552,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3-natives-linux.jar",
-          "sha1": "1f1f2686de3fa8daf190b91ed6ef4acacc1547ed",
-          "sha256": "aa25296d8fc96355acf0b69eb39083e98c881a204950a708a0c47ab1be34a5d4",
-          "size": 142186,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3-natives-macos-arm64.jar",
-          "sha1": "e1fceba2af4b5e993dfd774ad68903ea0f7e25df",
-          "sha256": "0ded43fd421c832e7ec6fbb4f63b6860c3760fa4385d58e2a17778e59a951ace",
-          "size": 148045,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3-natives-macos.jar",
-          "sha1": "17f77075b1323f632e31662201da5457ac04c950",
-          "sha256": "8ac6cda49aa08b528452fa45c71ed49762a83b1924b2cb1278065b463c236fe1",
-          "size": 153909,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-glfw/3.4.3/lwjgl-glfw-3.4.3.jar",
-          "sha1": "06ef4a0ab443924a1efb5dd6afdaa7bb25d36b44",
-          "sha256": "2a60dbe93711632129a2ce6aa7e073aa58fa5450a88cde48a6af0a4dfeed606d",
-          "size": 152633,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-linux-arm32.jar",
-          "sha1": "18f09dbc78d06f1209a256b32488db4526828d09",
-          "sha256": "43ba7a4a9e04e064f576bc6af2c798a90d833020a78dfdba7f319ce7e3c37adf",
-          "size": 187432,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-linux-arm64.jar",
-          "sha1": "b558d38d8eaa32831bb66835aae163428fe69646",
-          "sha256": "f226e4be1a688d673039841e194c071a063824f85138413871ee3d1ad9685766",
-          "size": 235928,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-linux.jar",
-          "sha1": "ca21b4b4c6d223907de645a18436ef6f677a5d4f",
-          "sha256": "1c7fc271f132e3d606d3044b2520fcb663481e55e5783c6ef4272e3bae73a7d9",
-          "size": 224040,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-macos-arm64.jar",
-          "sha1": "e3b0e4bb74f9ff9c9165638cebe8efb49af3d599",
-          "sha256": "5b82039f6f32a0f7b1229dcd132561b4f8aa3c37fe0b37fc2d7ebd3330d9d9af",
-          "size": 136030,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3-natives-macos.jar",
-          "sha1": "ea839adbed91b7423f7e0cbe7dfaabcb922f1a64",
-          "sha256": "c80576c9a562233288cfc06a724e4734d3690e5310fd52f7fb500cc6af09a183",
-          "size": 146288,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-jemalloc/3.4.3/lwjgl-jemalloc-3.4.3.jar",
-          "sha1": "350f317eaf5295b1e53f6664ef5fdeeaaa7dcbf0",
-          "sha256": "f34062b6489454f7e2c3bf5979e37667e62c7c85cd00f73760f441557cb1978a",
-          "size": 48061,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3-natives-linux-arm32.jar",
-          "sha1": "42b1d8c7189a42dd11c74d029f698f9686049dda",
-          "sha256": "9b16d35775d09b95694e0fd5dcee3d80713d80796a695188fe3c77d5ceca278f",
-          "size": 70308,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3-natives-linux-arm64.jar",
-          "sha1": "c04177af594583da3c025976cca59f204fed3b3f",
-          "sha256": "05fd0eec823fc640653f1c7f82b2887a4b846de0655299619a26c53124c82229",
-          "size": 79973,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3-natives-linux.jar",
-          "sha1": "4c76780650156bbc3a878978bf24fb5efd8683d8",
-          "sha256": "9120ce847b6a23ad3c0f748767028c6abdb159b92d3278cccc9bcd313b5df967",
-          "size": 90644,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3-natives-macos-arm64.jar",
-          "sha1": "595081f657c62586172c70b764daf453fac5f80d",
-          "sha256": "b41c4f3601c4013afee3a901d36953a269cfaaad92af91af8f665dcc2284b50b",
-          "size": 91336,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3-natives-macos.jar",
-          "sha1": "287e72cad4d742b834ea96203f64cab4d8cdb52b",
-          "sha256": "a3bdeb1af5f71fd0af7eaa59fde860cec5077ab9b0b3c34e4783e6ce4b079419",
-          "size": 114742,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-msdfgen/3.4.3/lwjgl-msdfgen-3.4.3.jar",
-          "sha1": "d27a0c0442da5382700aaa234501619dd8661f06",
-          "sha256": "0d8ae46029136ede590fcc3bd09381b0f79188f03600db4ad84c5e1195a0e58a",
-          "size": 49064,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-linux-arm32.jar",
-          "sha1": "2aafe713dbd026dbc3775d27b8258898607380a1",
-          "sha256": "9e90dcad7a79890b7e081b03799c6f20e23530da05f3635f18dab885b1069fc2",
-          "size": 797825,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-linux-arm64.jar",
-          "sha1": "f2083556a7d8a02e4abeb2b933642250ef06c61d",
-          "sha256": "4411b0632c545331b24c0d04d21eb86236996d15c902d914f2098095c508390b",
-          "size": 866036,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-linux.jar",
-          "sha1": "7daa62f9f7b38b30e8a3d3bc7069e9b2e3cd52f0",
-          "sha256": "433cbf19b16b177dd12897ef24c37117d9ffff48736b6c81616efc72ad4691f9",
-          "size": 1159799,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-macos-arm64.jar",
-          "sha1": "12ab2b7de803ea315a56f39aebfcf148823ffe01",
-          "sha256": "95cd48b0349f5b51d25304995a4ef5bb63f31972524cc4c05ad2206beec14777",
-          "size": 646627,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3-natives-macos.jar",
-          "sha1": "7aaf1d333ee024867c7a55790d568f1435d9c3f2",
-          "sha256": "aba4513a98956e64f472059c9b814150f1ff404ce143dd8f0e0e58fe23c324c3",
-          "size": 689297,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-openal/3.4.3/lwjgl-openal-3.4.3.jar",
-          "sha1": "32b52cda5af6937a4e4bd321bdb83082025cb332",
-          "sha256": "4a0049c8554d6890718fee76507572f2f9f8f3f6144d25d7d2ea76bccc2d9605",
-          "size": 154573,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-linux-arm32.jar",
-          "sha1": "beb372b0a56c3b747ef2a518d5517b33a5e35bb6",
-          "sha256": "66838b402fdf51a1b6d2feb482b9372d3cd49b1efc7a9d122a713f73bc815c28",
-          "size": 59341,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-linux-arm64.jar",
-          "sha1": "84f229d793388be57ae5555b0cfee09b5990fa20",
-          "sha256": "07f6f7f69cac519ac0506fd264479020675b03ef59c1f4671e4d8615ab500d43",
-          "size": 80850,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-linux.jar",
-          "sha1": "ec6fb42167943e94f7f0b14707c1737653c4044b",
-          "sha256": "4056e81c1174201f63e980f76b9955746c0f13d712e4d30ee02c38ae6bccd4ce",
-          "size": 82244,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-macos-arm64.jar",
-          "sha1": "102115f47189fbdaecce4f6e1bbff60f0435284b",
-          "sha256": "13aafa148f6f2d81403f1eb0635691443a5f463db7c5655d65c83cbdadd6268d",
-          "size": 43491,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3-natives-macos.jar",
-          "sha1": "fa2d57d9983c89503ee63d6d508f87c25e40a1cd",
-          "sha256": "bca6ab5d50b483a571b8070f7a08177d487c502ec6863279754206d93a643e6b",
-          "size": 54960,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-opengl/3.4.3/lwjgl-opengl-3.4.3.jar",
-          "sha1": "b81769ee48050f8c71e70839505f350bf9219d90",
-          "sha256": "a92cf30f25b6fb6066f3508511f83c5c4fe2a0cff14fc2e7373bc1f6c726374f",
-          "size": 953649,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-linux-arm32.jar",
-          "sha1": "d048de698db91eacef92c90ce919bb67ec958eb1",
-          "sha256": "578df7bfd9a0c8b7ba1e584983ae908a732416b7ecc74c4a3d677f9d543d6771",
-          "size": 197476,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-linux-arm64.jar",
-          "sha1": "74f1cd22ccf4fd7432b982372b8a34c93cd9aacf",
-          "sha256": "1b8ac3ca18850a967cad194587c5b6c51016f9ff2f8a4c442c2b9c38ccc22345",
-          "size": 258996,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-linux.jar",
-          "sha1": "3878e44ce27c12791e570b5c8754ef3b68401dd3",
-          "sha256": "5c66a2f11b18062b62ef9c6433f753720f7bdad44b18ab4078a0a6404a64a720",
-          "size": 286507,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-macos-arm64.jar",
-          "sha1": "fbbcc42d384898287f92689e65c35e8969d820c0",
-          "sha256": "c038b8f586214fe762eb0876890103ffc77869c96c94572f13b1428b384df034",
-          "size": 191327,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3-natives-macos.jar",
-          "sha1": "3b4a6438e19f79f4a065f231731fcd37263e7296",
-          "sha256": "d9df3af9177a9bd2123975b559048f190ef86fe4972bf0942f4cd8c06c74e0f4",
-          "size": 221810,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-stb/3.4.3/lwjgl-stb-3.4.3.jar",
-          "sha1": "cdce54785bd3758e44a81f345d6260774d921c78",
-          "sha256": "544753f5e49c53580949b9f1fc341f0e434991303c93d5a428fbaafaacc2cd69",
-          "size": 143041,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3-natives-linux-arm32.jar",
-          "sha1": "58a3072739a259d7263bbd808cde0cbd4b137e42",
-          "sha256": "1bde030d2ae52983b7e42482af6152ce7d8f2e69cd9c2731f4bd89aad9628ab5",
-          "size": 49902,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3-natives-linux-arm64.jar",
-          "sha1": "97296e394d3d7dfebcc68754ab8273d44d8e9602",
-          "sha256": "475ae223a6068f562bd2d8a831ed1c3355678c9d5582697e22dc9008c36e1992",
-          "size": 45345,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3-natives-linux.jar",
-          "sha1": "ec7519cfa18378a456180709e0a17d05b05420c0",
-          "sha256": "69f5798f990c3bd66e70191d3bb1a277bf8a20213e8fb0167783cda41c7b8ecf",
-          "size": 45099,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3-natives-macos-arm64.jar",
-          "sha1": "6640bf3f07af80d53042f622e51852df5c807370",
-          "sha256": "73e187a708433d3adfe516d0cdc3d1b745e0f31263b96fcb51aca874f72c62f2",
-          "size": 34315,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3-natives-macos.jar",
-          "sha1": "5b9184a2cf488421beaa79fd0d18afc6aa80a618",
-          "sha256": "eb8bb7129028ac6bd554220726eb699628eb99d0c7f4877431b30808cb32fcad",
-          "size": 37150,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl-tinyfd/3.4.3/lwjgl-tinyfd-3.4.3.jar",
-          "sha1": "6ca8a0675eb70bf5b0bc200e320bfdfb5a3d8139",
-          "sha256": "c05382c17c2e107eecd2b11f65d84b7cd7061ed89f33226d7223db66785f3ced",
-          "size": 15925,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-linux-arm32.jar",
-          "sha1": "627a61d4be8e5119b934826c407471942bc2b509",
-          "sha256": "3afc0b496f90d1979a17f2aa7dd3725b493eacbe8f6f53b413487bdcef8777c0",
-          "size": 99435,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-linux-arm64.jar",
-          "sha1": "101c753b129dbdeed565798d259b2b9544ef3878",
-          "sha256": "80a500dfb39fdea719a6bb2458235756e9b1e488fcbd7345aee9fd2cdaced6ff",
-          "size": 126343,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-linux.jar",
-          "sha1": "2800e134537db1a175eba41c430b1018eddc48f0",
-          "sha256": "d719e545a6db4ea87eb64d55630ba628755572bb5b56d51a1548347b5354cadb",
-          "size": 137717,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-macos-arm64.jar",
-          "sha1": "9e41227b9e0aca9510f3196d45b3c6dd4048bd78",
-          "sha256": "0cf1eac3c360395846320ec47a5e0da313fbb5ee92414ce09ba7e7cc11274509",
-          "size": 54330,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3-natives-macos.jar",
-          "sha1": "ca43c26e86ed9805f3b3e2ffdb9ccb965aabd083",
-          "sha256": "77422addd5bedbbe9679b5b37b18d942233f2c22c5b34dac9143d8f3d4bc11f2",
-          "size": 84421,
-          "games": "all"
-        },
-        {
-          "path": "org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3.jar",
-          "sha1": "7ab5265a73d8a959ed62332d546536ae6be2f0d5",
-          "sha256": "46eeca5471833c3cf5da3c1da015b41e3bb3eb16dd3da03f366886da10096751",
-          "size": 1255440,
-          "games": "all"
-        }
-      ],
-      "patches": [
-        {
-          "class": "net/labymod/core/main/updater/Updater",
-          "method": "initialize",
-          "descriptor": "()V"
-        },
-        {
-          "class": "net/labymod/core/main/updater/Updater",
-          "method": "executeUpdater",
-          "descriptor": "(Lnet/labymod/api/event/client/lifecycle/ShutdownEvent;)V"
-        },
-        {
-          "class": "net/labymod/core/main/updater/Updater",
-          "method": "downloadUpdater",
-          "descriptor": "(Ljava/lang/String;)V"
-        },
-        {
-          "class": "net/labymod/core/main/AssetLoader",
-          "method": "downloadAssets",
-          "descriptor": "(ZLnet/labymod/core/main/updater/manifest/LabyModManifest$Version;)V"
-        },
-        {
-          "class": "net/labymod/core/main/AssetLoader",
-          "method": "applyStagedUpdates",
-          "descriptor": "()V"
-        },
-        {
-          "class": "net/labymod/core/addon/loader/update/AddonUpdater",
-          "method": "handle",
-          "descriptor": "()V"
-        },
-        {
-          "class": "net/labymod/core/main/LibraryLoader",
-          "method": "downloadLibrary",
-          "descriptor": "(Ljava/lang/String;Ljava/nio/file/Path;)V"
-        },
-        {
-          "class": "net/labymod/core/thirdparty/discord/natives/DiscordNativeDownloader",
-          "method": "download",
-          "descriptor": "(Ljava/util/function/Consumer;)V"
-        },
-        {
-          "class": "net/labymod/core/main/serverapi/protocol/neo/handler/game/feature/media/natives/VlcNativeDownloader",
-          "method": "prepareNatives",
-          "descriptor": "()Z"
-        },
-        {
-          "class": "net/labymod/core/main/serverapi/protocol/neo/handler/game/feature/media/natives/VlcNativeLoader",
-          "method": "loadVLC",
-          "descriptor": "(Lnet/labymod/core/main/serverapi/protocol/neo/handler/game/feature/media/natives/NativeLoadStrategy;)Luk/co/caprica/vlcj/factory/MediaPlayerFactory;"
-        },
-        {
-          "class": "net/labymod/core/thirdparty/DefaultSentryService",
-          "method": "initialize",
-          "descriptor": "()V"
-        },
-        {
-          "class": "net/labymod/core/thirdparty/DefaultSentryService",
-          "method": "capture",
-          "descriptor": "(Ljava/lang/Throwable;)V"
-        },
-        {
-          "class": "net/labymod/core/thirdparty/DefaultSentryService",
-          "method": "configureScope",
-          "descriptor": "(Lio/sentry/ScopeCallback;)V"
-        },
-        {
-          "class": "net/labymod/core/platform/launcher/DefaultMinecraftLauncherFactory",
-          "method": "create",
-          "descriptor": "(Lnet/labymod/api/platform/launcher/LauncherVendorType;)Lnet/labymod/api/platform/launcher/MinecraftLauncher;"
-        },
-        {
-          "class": "net/labymod/core/platform/launcher/MojangMinecraftLauncher",
-          "method": "kill",
-          "descriptor": "()Z"
-        },
-        {
-          "class": "net/labymod/core/client/gui/screen/activity/activities/debug/MemoryUpgradeActivity",
-          "method": "killLauncher",
-          "descriptor": "(Lnet/labymod/api/platform/launcher/MinecraftLauncher;)V"
-        },
-        {
-          "class": "net/labymod/core/client/gui/screen/activity/activities/debug/MemoryUpgradeActivity",
-          "method": "updateLauncherProfile",
-          "descriptor": "(Ljava/io/File;J)Z"
-        },
-        {
-          "class": "net/labymod/core/client/gui/screen/activity/activities/debug/MemoryUpgradeActivity",
-          "method": "updateLauncherProfile",
-          "descriptor": "(Ljava/nio/file/Path;J)Z"
-        },
-        {
-          "class": "net/labymod/core/client/gui/screen/activity/activities/debug/MemoryUpgradeActivity",
-          "method": "updateLauncherProfile",
-          "descriptor": "(Lcom/google/gson/JsonElement;J)Z"
-        },
-        {
-          "class": "net/labymod/accountmanager/AccountManager",
-          "method": "registerMinecraftStorages",
-          "descriptor": "(Ljava/io/File;[Lnet/labymod/accountmanager/storage/StorageType;)V"
-        }
-      ],
-      "parental_patches": [
-        {
-          "class": "net/labymod/core/labyconnect/DefaultLabyConnect",
-          "method": "connect",
-          "descriptor": "()V"
-        },
-        {
-          "class": "net/labymod/core/labyconnect/DefaultLabyConnect",
-          "method": "connect",
-          "descriptor": "(Lnet/labymod/core/labyconnect/DefaultLabyConnect$ServerEndpoint;)V"
-        },
-        {
-          "class": "net/labymod/core/labyconnect/DefaultLabyConnect",
-          "method": "connect",
-          "descriptor": "(Lnet/labymod/core/labyconnect/DefaultLabyConnect$ServerEndpoint;Lnet/labymod/api/client/session/Session;)V"
-        },
-        {
-          "class": "net/labymod/core/labyconnect/DefaultLabyConnect",
-          "method": "connect",
-          "descriptor": "(Ljava/lang/String;I)V"
-        },
-        {
-          "class": "net/labymod/core/labyconnect/DefaultLabyConnect",
-          "method": "connect",
-          "descriptor": "(Ljava/lang/String;ILnet/labymod/api/client/session/Session;)V"
-        },
-        {
-          "class": "net/labymod/core/main/notification/DefaultNotificationController",
-          "method": "push",
-          "descriptor": "(Lnet/labymod/api/notification/Notification;)V"
-        },
-        {
-          "class": "net/labymod/core/main/notification/DefaultNotificationController",
-          "method": "addNotification",
-          "descriptor": "(Lnet/labymod/api/notification/Notification;Z)V"
-        },
-        {
-          "class": "net/labymod/core/labyconnect/session/DefaultTokenStorage",
-          "method": "getToken",
-          "descriptor": "(Lnet/labymod/api/labyconnect/TokenStorage$Purpose;Ljava/util/UUID;)Lnet/labymod/api/labyconnect/TokenStorage$Token;"
-        }
-      ]
     }
   ],
   "parental": ["1.21.4"],
@@ -3564,9 +3631,9 @@
     },
     {
       "namespace": "controller",
-      "sha1": "524181756e5f8128bcc764627d13082bff6e62fc",
-      "sha256": "54457421771685de62d10994d72efa37e405464a23ab1eaf330c9a546b38fc7e",
-      "size": 318013,
+      "sha1": "ffd9943f101287a845238a11c22ff74f8c27a8b7",
+      "sha256": "f86150ace923e2761590eb2aacd717d18a3b7002180b700eb0c962185f6082a9",
+      "size": 325791,
       "flag": "blocked"
     },
     {
@@ -3871,9 +3938,9 @@
     },
     {
       "namespace": "labyfabric",
-      "sha1": "e47cfd9740429a8032fc856ad36e9326526b45a0",
-      "sha256": "3dab64879c60092dea135a25e898cc363147074d7199b754a977adbd26b64292",
-      "size": 339889,
+      "sha1": "862c48c0a5a2e1d16494183212a911bad0ea1a3a",
+      "sha256": "162cdf8bddfda44f042805cf0d7bbe392a535fffdf3df635323226ba920cc7d3",
+      "size": 339887,
       "libraries": [
         "org/ow2/sat4j/org.ow2.sat4j.core/2.3.6/org.ow2.sat4j.core-2.3.6.jar",
         "net/fabricmc/tiny-remapper/0.11.2/tiny-remapper-0.11.2.jar",
@@ -3890,9 +3957,9 @@
     },
     {
       "namespace": "labyforge",
-      "sha1": "6da26135f8bce03c62b824a76b3f0ff18fae6b07",
-      "sha256": "c79cdd155b191ae0adde9808d9d0ac390f43c09fc7a5a5d510fd65ce71cf2ff5",
-      "size": 3498609,
+      "sha1": "891fdea17f3b464d2f020facb5ad845621efd04b",
+      "sha256": "51ed4aad13c35e3b8c0f5a70874b0e0ecff76457a43b910a1ee67f43ffd74b5b",
+      "size": 3498562,
       "libraries": [
         "com/github/jponge/lzma-java/1.3/lzma-java-1.3.jar",
         "trove/trove/1.0.2/trove-1.0.2.jar",
@@ -3929,9 +3996,9 @@
     },
     {
       "namespace": "labyneoforge",
-      "sha1": "b0e0c2d8663a8e62a0ae9559ee9b505bd84dc1b8",
-      "sha256": "bf2ac8ef71332d849996b7ade685f633cbd1b41871bbc4faeaa7fa880172a5ed",
-      "size": 93192,
+      "sha1": "5ea480ce54e846e75a27bd5418b84b19c3459712",
+      "sha256": "04e7241c9d24f9c8898acc2524f85eede4ca8a71ecb58c3f7708d43238323370",
+      "size": 107648,
       "libraries": ["org/tukaani/xz/1.10/xz-1.10.jar"],
       "flag": "blocked"
     },
@@ -3986,9 +4053,9 @@
     },
     {
       "namespace": "modcompat",
-      "sha1": "165e943679cc2ee321830cda1f1dc598b7480cca",
-      "sha256": "b95539feb621f28ffadefb9fa0ce7670d09e4fa1f3d0e650427b924ae071de48",
-      "size": 664229,
+      "sha1": "7ddaafdf731ab22aa6e3ec44d9384b002a7695bf",
+      "sha256": "b3901e756a17f028cb247602c46f9ce195920e82a73145a083da9d980b7a528e",
+      "size": 669417,
       "flag": "blocked"
     },
     {

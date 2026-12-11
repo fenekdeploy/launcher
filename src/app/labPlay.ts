@@ -31,6 +31,21 @@ function code(error: unknown): string {
   return raw.replace(/[^a-z0-9_]/gi, '').slice(0, 60) || 'no_code';
 }
 
+/** How far the install got, in fixed words and numbers: phase, megabytes, files, speed. */
+function progressWords(now: AppSnapshot | null): string {
+  if (!now) return 'no snapshot';
+  const p = now.operationProgress;
+  if (!p) return now.activeOperation ? 'running, no progress yet' : 'not running';
+  const mb = (bytes: number | null): string =>
+    bytes === null ? '?' : String(Math.round(bytes / 1e6));
+  const phase = p.phase.replace(/[^a-z_]/gi, '').slice(0, 30);
+  return (
+    `${phase}, ${mb(p.downloadedBytes)} of ${mb(p.totalDownloadBytes)} MB, ` +
+    `${String(p.verifiedFiles)} of ${p.totalFiles === null ? '?' : String(p.totalFiles)} files, ` +
+    `${p.bytesPerSecond === null ? '?' : String(Math.round(p.bytesPerSecond / 1e3))} kB/s`
+  );
+}
+
 async function play(): Promise<void> {
   say(`making the installation of ${VERSION}`);
   const instance = await invoke<InstanceSummary>('create_instance', {
@@ -44,11 +59,21 @@ async function play(): Promise<void> {
     request: { requestId: crypto.randomUUID(), payload: { instanceId: instance.id } },
   });
   let installed = false;
+  let saidMinute = 0;
   while (Date.now() - began < INSTALL_MINUTES * 60_000) {
     await sleep(5000);
     const now = await invoke<AppSnapshot>('get_app_snapshot').catch(() => null);
     const result = now?.recentOperations.find((r) => r.instanceId === instance.id);
-    if (!result) continue;
+    if (!result) {
+      // Once a minute how far the install got, so a phone that runs out of time shows
+      // whether it was the download, the checks or a wait.
+      const minute = Math.floor((Date.now() - began) / 60_000);
+      if (minute > saidMinute) {
+        saidMinute = minute;
+        say(`install at ${String(minute)} min: ${progressWords(now)}`);
+      }
+      continue;
+    }
     const seconds = Math.round((Date.now() - began) / 1000);
     const megabytes = Math.round(result.networkBytes / 1e6);
     if (result.outcome !== 'succeeded') {

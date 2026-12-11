@@ -1,5 +1,5 @@
 // 3D cosmetics: the catalog's cards to try on, and the stage with the tried items
-// on. The fitting room and the wardrobe both show them; only the wardrobe wears them,
+// on. The wardrobe shows them before the account too; only a signed-in one wears them,
 // through the account (decorData.ts has the rest).
 import { useEffect, useId, useMemo, useState } from 'react';
 import a11y from '../../components/a11y.module.css';
@@ -26,8 +26,8 @@ import {
   type TrophyLooks,
   toggleTrophy,
   useStageTrophies,
-  useTrophyPicture,
 } from '../achievements/trophies';
+import { useTrophyPicture } from '../achievements/rewards';
 import styles from './Skins.module.css';
 
 const previews = new Map<string, Promise<string>>();
@@ -114,17 +114,17 @@ function DecorCard({
 /** A trophy's card: its item pushed out, the achievement's name, a key while closed. */
 function TrophyCard({
   entry,
-  icon,
+  icons,
   tried,
   onTry,
 }: {
   entry: TrophyEntry;
-  icon: string | undefined;
+  icons: Readonly<Record<string, string>>;
   tried: boolean;
   onTry: () => void;
 }) {
   const d = strings.accounts.skins.decor;
-  const src = useTrophyPicture(icon);
+  const src = useTrophyPicture(entry.item, icons);
   const name = entry.name ?? strings.achievements.rewards.trophy;
   return (
     <li className={styles.card} data-trying={tried || undefined}>
@@ -263,7 +263,7 @@ export function DecorPicker({ catalog, tried, open, onTry, trophies }: PickerPro
             <TrophyCard
               key={entry.of}
               entry={entry}
-              icon={trophies.looks.icons[entry.item]}
+              icons={trophies.looks.icons}
               tried={trophies.tried.some((t) => t.of === entry.of)}
               onTry={() => {
                 trophies.onTry(toggleTrophy(trophies.tried, entry, catalog));

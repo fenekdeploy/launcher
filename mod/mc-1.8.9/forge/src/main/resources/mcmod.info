@@ -5,6 +5,8 @@
     "description": "Skins and capes of launcher accounts, HD and animated.",
     "version": "${version}",
     "mcversion": "${minecraft}",
-    "authorList": ["Launcher"]
+    "authorList": ["Fenek Studio"],
+    "url": "https://fenek.to/mod/fenek-skins/",
+    "logoFile": "fenekskins.png"
   }
 ]

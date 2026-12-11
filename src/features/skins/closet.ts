@@ -402,3 +402,37 @@ export function blockedLine(uploads: SkinUploads | null, now = Date.now()): stri
   }).format(date);
   return c.blockedUntil({ when });
 }
+
+/** Where the last wardrobe read is kept on this computer: an account signed out on
+ * its own still sees its wardrobe until it signs in again. */
+const LAST_KEY = 'skins.lastCloset';
+
+/** Keeps the account's wardrobe as last read (names, hashes and sizes; no picture). */
+export function keepLastCloset(accountId: string, closet: Closet): void {
+  try {
+    window.localStorage.setItem(LAST_KEY, JSON.stringify({ accountId, closet }));
+  } catch {
+    // Without the storage a signed-out account sees our own skins instead.
+  }
+}
+
+/** The wardrobe last read for this account, checked as an answer of the core is. */
+export function lastCloset(accountId: string | null): Closet | null {
+  if (accountId === null) return null;
+  try {
+    const kept: unknown = JSON.parse(window.localStorage.getItem(LAST_KEY) ?? 'null');
+    if (!isRecord(kept) || kept.accountId !== accountId) return null;
+    return closetOf(kept.closet);
+  } catch {
+    return null;
+  }
+}
+
+/** Forgets the kept wardrobe (signed out on purpose, or another account). */
+export function forgetLastCloset(): void {
+  try {
+    window.localStorage.removeItem(LAST_KEY);
+  } catch {
+    // Nothing kept.
+  }
+}

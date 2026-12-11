@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-share-looks"
+description = "Enables the mods_share_looks command without any pre-configured scope."
+commands.allow = ["mods_share_looks"]
+
+[[permission]]
+identifier = "deny-mods-share-looks"
+description = "Denies the mods_share_looks command without any pre-configured scope."
+commands.deny = ["mods_share_looks"]

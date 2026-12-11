@@ -43,10 +43,18 @@ export function refusalWords(
     case 'not_a_pack':
       return { says: t.notAPack, prompt: t.notAPackPrompt };
     case 'not_allowed':
-      return {
-        says: t.notAllowed({ paths: listed }),
-        prompt: t.notAllowedPrompt({ paths: listed }),
-      };
+      return draft.kind === 'world'
+        ? { says: t.mapNotAllowed({ paths: listed }), prompt: null }
+        : {
+            says: t.notAllowed({ paths: listed }),
+            prompt: t.notAllowedPrompt({ paths: listed }),
+          };
+    case 'not_a_world':
+      return { says: t.notAWorld, prompt: null };
+    case 'players_data':
+      return { says: t.playersData({ paths: listed }), prompt: null };
+    case 'bad_shot':
+      return { says: t.badShot, prompt: null };
     case 'too_big':
       return { says: t.tooBig, prompt: null };
     case 'words':

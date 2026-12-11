@@ -24,8 +24,13 @@ static GAME: OnceLock<PluginHandle<Wry>> = OnceLock::new();
 
 /// How long the game screen has to say which process it is.
 const PID_WAIT: Duration = Duration::from_secs(20);
+/// How long, at most, while its process is already there: a busy phone took longer than
+/// [`PID_WAIT`] to open the screen of a process it had started.
+const PID_WAIT_STARTED: Duration = Duration::from_secs(60);
 /// The game's launch and its arguments, at most.
 const MAX_LAUNCH: usize = 1024 * 1024;
+/// Entries of `/proc` read at most when looking for one of the app's processes.
+const MAX_PROCESSES: usize = 4096;
 
 /// The app's game screen (`to.fenek.launcher.game.GamePlugin`). It has no commands for the
 /// interface: no capability names it, so only the core reaches it.
@@ -232,21 +237,11 @@ pub fn start(
         ));
     }
     start_screen(game, &text)?;
-    let pid_file = launch.run.join(phone::PID_FILE);
-    let deadline = Instant::now() + PID_WAIT;
-    let pid = loop {
-        if let Some(pid) = std::fs::read_to_string(&pid_file)
-            .ok()
-            .and_then(|text| text.trim().parse::<u32>().ok())
-            .filter(|pid| *pid > 1)
-        {
-            break pid;
-        }
-        if Instant::now() > deadline {
-            return Err(unavailable().with_detail("step", "pid".to_owned()));
-        }
-        std::thread::sleep(Duration::from_millis(100));
-    };
+    let pid = written_pid(&launch.run, b":game").map_err(|process| {
+        unavailable()
+            .with_detail("step", "pid".to_owned())
+            .with_detail("process", process.to_owned())
+    })?;
     let process = GameProcess {
         pid,
         name: game_process_name().ok_or_else(unavailable)?,
@@ -261,6 +256,68 @@ pub fn start(
         on_exit,
     )
     .map_err(|_| unavailable())
+}
+
+/// The pid the app's process `suffix` writes into `run` once it took the launch. Waits
+/// [`PID_WAIT`], and up to [`PID_WAIT_STARTED`] while that process is already there.
+/// Otherwise says whether the process was there ("started"), not ("none"), or the phone
+/// keeps the names of processes from the app ("unknown").
+fn written_pid(run: &Path, suffix: &[u8]) -> Result<u32, &'static str> {
+    let pid_file = run.join(phone::PID_FILE);
+    let begun = Instant::now();
+    loop {
+        if let Some(pid) = std::fs::read_to_string(&pid_file)
+            .ok()
+            .and_then(|text| text.trim().parse::<u32>().ok())
+            .filter(|pid| *pid > 1)
+        {
+            return Ok(pid);
+        }
+        let waited = begun.elapsed();
+        if waited > PID_WAIT {
+            let process = own_process_name(suffix).and_then(|name| process_running(&name));
+            match process {
+                Some(true) if waited <= PID_WAIT_STARTED => {}
+                Some(true) => return Err("started"),
+                Some(false) => return Err("none"),
+                None => return Err("unknown"),
+            }
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
+
+/// Whether one of this app's processes is named `name`; `None` when no process of the
+/// app shows its name (some phones keep them from the app).
+fn process_running(name: &[u8]) -> Option<bool> {
+    let mut named = false;
+    for entry in std::fs::read_dir("/proc")
+        .ok()?
+        .flatten()
+        .take(MAX_PROCESSES)
+    {
+        let file_name = entry.file_name();
+        let Some(pid) = file_name
+            .to_str()
+            .filter(|n| n.bytes().all(|b| b.is_ascii_digit()))
+        else {
+            continue;
+        };
+        if pid.parse::<u32>().ok() == Some(std::process::id()) {
+            continue;
+        }
+        let Ok(cmdline) = std::fs::read(format!("/proc/{pid}/cmdline")) else {
+            continue;
+        };
+        let Some(own) = cmdline.split(|b| *b == 0).next().filter(|n| !n.is_empty()) else {
+            continue;
+        };
+        named = true;
+        if own == name {
+            return Some(true);
+        }
+    }
+    named.then_some(false)
 }
 
 fn start_screen<R: Runtime>(game: &PluginHandle<R>, launch: &str) -> LauncherResult<()> {
@@ -446,21 +503,11 @@ pub fn run_tool(
     }
     game.ask::<serde_json::Value>("tool", serde_json::json!({ "launch": text }))
         .map_err(|_| tool_unavailable().with_detail("step", "service".to_owned()))?;
-    let pid_file = tool.run.join(phone::PID_FILE);
-    let deadline = Instant::now() + PID_WAIT;
-    let pid = loop {
-        if let Some(pid) = std::fs::read_to_string(&pid_file)
-            .ok()
-            .and_then(|text| text.trim().parse::<u32>().ok())
-            .filter(|pid| *pid > 1)
-        {
-            break pid;
-        }
-        if Instant::now() > deadline {
-            return Err(tool_unavailable().with_detail("step", "pid".to_owned()));
-        }
-        std::thread::sleep(Duration::from_millis(100));
-    };
+    let pid = written_pid(&tool.run, b":tool").map_err(|process| {
+        tool_unavailable()
+            .with_detail("step", "pid".to_owned())
+            .with_detail("process", process.to_owned())
+    })?;
     let mut process = GameProcess {
         pid,
         name: own_process_name(b":tool").ok_or_else(tool_unavailable)?,

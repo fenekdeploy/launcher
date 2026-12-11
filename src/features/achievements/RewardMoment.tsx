@@ -28,13 +28,7 @@ import { handOverDecor, useStageDecor } from '../skins/decorData';
 import { type StageFocus, Stage3D, type Frames, webglAvailable } from '../skins/stage3d';
 import { loadImage, plainSkin, reducedMotion } from '../skins/textures';
 import { Badge } from './parts';
-import {
-  NO_LOOKS,
-  useStageTrophies,
-  useTrophyPicture,
-  useTrophyView,
-  wearTrophies,
-} from './trophies';
+import { NO_LOOKS, useStageTrophies, useTrophyView, wearTrophies } from './trophies';
 import {
   type Rewards,
   TrophyLooksContext,
@@ -44,6 +38,7 @@ import {
   useDecorMine,
   useDecorPreview,
   useOwnSkin,
+  useTrophyPicture,
   wearRewards,
 } from './rewards';
 import { words } from './words';
@@ -302,8 +297,8 @@ function RewardRow({
   );
 }
 
-function TrophyIcon({ src }: { src: string | undefined }) {
-  const picture = useTrophyPicture(src);
+function TrophyIcon({ item, icons }: { item: string; icons: Readonly<Record<string, string>> }) {
+  const picture = useTrophyPicture(item, icons);
   return picture === null ? null : (
     <img src={picture} alt="" width={20} height={20} className={styles.trophyIcon} />
   );
@@ -321,9 +316,9 @@ function TrophiesRow({
   return (
     <li className={[styles.rewardItem, styles.trophiesRow].join(' ')}>
       <span className={[styles.rewardThumb, styles.trophyThumbs].join(' ')}>
-        {earned.slice(0, MAX_TROPHY_ICONS).map((a) => (
-          <TrophyIcon key={a.id} src={a.trophy === null ? undefined : icons[a.trophy]} />
-        ))}
+        {earned
+          .slice(0, MAX_TROPHY_ICONS)
+          .map((a) => a.trophy !== null && <TrophyIcon key={a.id} item={a.trophy} icons={icons} />)}
       </span>
       <span className={styles.rewardText}>
         <strong>{r.trophiesGot({ count: earned.length })}</strong>

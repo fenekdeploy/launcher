@@ -21,6 +21,7 @@ pub mod held;
 pub mod import;
 pub mod links;
 pub mod markdown;
+pub mod mine;
 pub mod mood;
 pub mod own_file;
 pub mod pack;
@@ -2109,7 +2110,7 @@ impl Client {
     }
 }
 
-/// One of the player's own packs, as the catalog lists it.
+/// One of the player's own packs or own files, as the catalog lists it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OwnPack {
@@ -2120,18 +2121,38 @@ pub struct OwnPack {
     pub status: String,
     pub versions: u64,
     pub latest: Option<String>,
+    /// `modpack`, or a player's own file's kind: `mod`,
+    /// `resourcepack`, `shader`, `datapack` or `world`.
+    pub kind: String,
+    /// Who gets an own file: friends, link or all; `None` for a pack.
+    pub who: Option<String>,
+    /// The latest version's id.
+    pub version: Option<String>,
+    pub downloads: u64,
+    /// The catalog's picture address.
+    pub icon: Option<String>,
+    /// An own file still held while the catalog checks it.
+    pub checking: bool,
+    /// An own file's SHA-1, by which "Mine" finds it on disk.
+    #[serde(skip)]
+    pub sha1: Option<String>,
 }
 
 impl OwnPack {
     fn from(value: &Value) -> Option<Self> {
         let id = value["id"].as_str().filter(|i| our_id(i))?;
-        // A player's own file is not a pack.
-        if value["kind"].as_str().is_some_and(|k| k != "modpack") {
-            return None;
-        }
-        let status = value["status"]
-            .as_str()
-            .filter(|s| matches!(*s, "ready" | "hidden" | "removed" | "importing"))?;
+        let kind = value["kind"].as_str().filter(|k| {
+            matches!(
+                *k,
+                "modpack" | "mod" | "resourcepack" | "shader" | "datapack" | "world"
+            )
+        })?;
+        let status = value["status"].as_str().filter(|s| {
+            matches!(
+                *s,
+                "ready" | "hidden" | "removed" | "importing" | "unlisted"
+            )
+        })?;
         Some(Self {
             id: id.to_owned(),
             slug: value["slug"]
@@ -2143,6 +2164,26 @@ impl OwnPack {
             status: status.to_owned(),
             versions: value["versions"].as_u64().unwrap_or(0),
             latest: value["latest"].as_str().map(|v| line(v, 48)),
+            kind: kind.to_owned(),
+            who: value["who"]
+                .as_str()
+                .filter(|w| matches!(*w, "friends" | "link" | "all"))
+                .map(str::to_owned),
+            version: value["version"]
+                .as_str()
+                .filter(|v| our_id(v))
+                .map(str::to_owned),
+            downloads: value["downloads"].as_u64().unwrap_or(0),
+            icon: value["icon"]
+                .as_str()
+                .and_then(|i| url::Url::parse(i).ok())
+                .filter(|u| crate::net::SourcePolicy::ModsCatalog.allows(u))
+                .map(String::from),
+            checking: value["checking"].as_bool().unwrap_or(false),
+            sha1: value["sha1"]
+                .as_str()
+                .filter(|h| h.len() == 40 && h.bytes().all(|b| b.is_ascii_hexdigit()))
+                .map(str::to_ascii_lowercase),
         })
     }
 }
@@ -2267,6 +2308,7 @@ impl Client {
                 project_id: project.id,
                 slug: project.slug,
                 version_id: version.to_owned(),
+                code: None,
             });
         }
         if let Some(refused) = publish::refused(status, &value) {
@@ -2784,9 +2826,6 @@ pub struct Mods {
     pub import_places: std::sync::Mutex<Vec<std::path::PathBuf>>,
     /// The harmful files' SHA-1 and when they were read.
     harmful: std::sync::Mutex<Option<(std::time::Instant, Arc<HashSet<String>>)>>,
-    /// The icon the player picked for publishing a pack (stage 6): its name
-    /// in the archive and its bytes, checked.
-    pub icon: std::sync::Mutex<Option<(&'static str, Vec<u8>)>>,
     /// One change of the favourites at a time: a sync and a press
     /// never interleave over `favourites.json`.
     pub favs: tauri::async_runtime::Mutex<()>,
@@ -2808,7 +2847,6 @@ impl Mods {
             import: std::sync::Mutex::new(Vec::new()),
             import_places: std::sync::Mutex::new(Vec::new()),
             harmful: std::sync::Mutex::new(None),
-            icon: std::sync::Mutex::new(None),
             favs: tauri::async_runtime::Mutex::new(()),
             preparing: std::sync::Mutex::new(HashMap::new()),
             queued_imports: std::sync::Mutex::new(HashMap::new()),

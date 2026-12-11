@@ -666,8 +666,24 @@ input[type='range'] {
   flex: none;
 }
 
-.frameItem[data-dragged] {
+.frameItem[data-drag='moving'] {
   opacity: 0.5;
+}
+
+.frameItem[data-drag='before'] {
+  box-shadow: inset 2px 0 0 var(--color-accent);
+}
+
+.frameItem[data-drag='after'] {
+  box-shadow: inset -2px 0 0 var(--color-accent);
+}
+
+.frameItem[data-drag='before']:dir(rtl) {
+  box-shadow: inset -2px 0 0 var(--color-accent);
+}
+
+.frameItem[data-drag='after']:dir(rtl) {
+  box-shadow: inset 2px 0 0 var(--color-accent);
 }
 
 .frameButton {
@@ -682,6 +698,8 @@ input[type='range'] {
   font: inherit;
   font-size: var(--font-size-xs);
   cursor: pointer;
+  touch-action: pan-x;
+  user-select: none;
 }
 
 .frameButton:hover {

@@ -233,10 +233,10 @@ fn a_newer_list_wins_and_the_built_in_jars_fill_its_gaps() {
     assert!(choose(JARS, None, "99.1", fabric).is_none());
     // The list has no Forge jar: the built-in one.
     let forge = choose(JARS, Some(&newer), "26.3", Some(LoaderKind::Forge)).unwrap();
-    assert!(
-        forge.file.ends_with(&format!("-{MOD_VERSION}.jar")),
-        "{}",
-        forge.file
+    let built_in = |game, loader| crate::skins_mod::find_in(JARS, game, loader).map(|j| j.file);
+    assert_eq!(
+        Some(forge.file.as_str()),
+        built_in("26.3", Some(LoaderKind::Forge))
     );
 }
 
@@ -245,8 +245,9 @@ fn an_older_list_gives_way_unless_it_goes_back_on_purpose() {
     let fabric = Some(LoaderKind::Fabric);
     let older = listed("0.0.1", None);
     let pick = choose(JARS, Some(&older), "26.3", fabric).unwrap();
-    assert!(
-        pick.file.ends_with(&format!("-{MOD_VERSION}.jar")),
+    assert_eq!(
+        Some(pick.file.as_str()),
+        crate::skins_mod::find_in(JARS, "26.3", fabric).map(|j| j.file),
         "{}",
         pick.file
     );
@@ -266,8 +267,9 @@ fn an_older_list_gives_way_unless_it_goes_back_on_purpose() {
     assert!(fixed_since < semver::Version::parse(MOD_VERSION).unwrap());
     let replayed = listed(&floor, Some(&fixed_since.to_string()));
     let pick = choose(JARS, Some(&replayed), "26.3", fabric).unwrap();
-    assert!(
-        pick.file.ends_with(&format!("-{MOD_VERSION}.jar")),
+    assert_eq!(
+        Some(pick.file.as_str()),
+        crate::skins_mod::find_in(JARS, "26.3", fabric).map(|j| j.file),
         "{}",
         pick.file
     );
@@ -290,8 +292,9 @@ fn an_older_list_gives_way_unless_it_goes_back_on_purpose() {
     // version: such a list (or an old one served again) is set aside.
     let too_far = listed("0.0.1", Some("99.0.0"));
     let pick = choose(JARS, Some(&too_far), "26.3", fabric).unwrap();
-    assert!(
-        pick.file.ends_with(&format!("-{MOD_VERSION}.jar")),
+    assert_eq!(
+        Some(pick.file.as_str()),
+        crate::skins_mod::find_in(JARS, "26.3", fabric).map(|j| j.file),
         "{}",
         pick.file
     );
@@ -315,7 +318,9 @@ fn optifine_gets_the_agent_only_from_a_mod_that_reaches_launchwrapper() {
     );
     assert_eq!(
         choose(JARS, None, "1.20.1", optifine).unwrap().file,
-        format!("fenekskins-agent-1.20.1-{MOD_VERSION}.jar")
+        crate::skins_mod::find_in(JARS, "1.20.1", None)
+            .unwrap()
+            .file
     );
     assert!(choose(JARS, None, "1.20.1", None).is_some());
     // A newer list's agent wins, as for any loader.
@@ -328,7 +333,9 @@ fn optifine_gets_the_agent_only_from_a_mod_that_reaches_launchwrapper() {
     let back = listed("0.7.0", Some("99.0.0"));
     assert_eq!(
         choose(JARS, Some(&back), "1.20.1", optifine).unwrap().file,
-        format!("fenekskins-agent-1.20.1-{MOD_VERSION}.jar")
+        crate::skins_mod::find_in(JARS, "1.20.1", None)
+            .unwrap()
+            .file
     );
 }
 

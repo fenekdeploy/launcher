@@ -13,11 +13,16 @@ java {
 }
 
 // The core and the game layer shared by every loader of this version are compiled in.
+// The folder with this jar's own copies of the game layer (screen/, common/): its band's, or
+// the one `layer` names, where the newest test build shares a kept release's code
+// (mod/mc-kept, mod/README.md "Releases kept from the slot").
+def own = findProperty('layer') ? file("${rootDir}/${findProperty('layer')}") : file("${projectDir}/..")
+
 sourceSets.main {
     java.srcDirs = ["${rootDir}/core/src/main/java", "${rootDir}/mc-26.3/common/src/main/java",
                     // Screens drawn with 26.x's GuiGraphicsExtractor, which 1.21.11 (sharing common)
-                    // lacks; the newest snapshot keeps its own copy (mc-snapshot/screen).
-                    file("${projectDir}/../screen/java").isDirectory() ? "${projectDir}/../screen/java"
+                    // lacks; 26.4 on keep their own copy (mc-kept/26.4/screen, `layer`).
+                    file("${own}/screen/java").isDirectory() ? "${own}/screen/java"
                                                                         : "${rootDir}/mc-26.3/screen/java",
                     "${rootDir}/mc-26.3/across/java",
                     "${rootDir}/guard/mojang/java", "${rootDir}/guard/bound/java", "${rootDir}/guard/slot/java",
@@ -26,9 +31,9 @@ sourceSets.main {
                          "${rootDir}/mc-26.3/fabric/src/main/resources"]
 }
 
-// The newest snapshot (mc-snapshot) uses its own copy of each class in mc-snapshot/common
+// The newest test build and the kept releases use their own copy of each class in common/
 // instead of mc-26.3's, where its game code differs from 26.3's.
-def ownLayer = file("${projectDir}/../common/src/main/java")
+def ownLayer = file("${own}/common/src/main/java")
 def sharedLayer = file("${rootDir}/mc-26.3/common/src/main/java")
 if (ownLayer != sharedLayer && ownLayer.isDirectory()) {
     def replaced = fileTree(ownLayer).collect { ownLayer.toPath().relativize(it.toPath()).toString().replace('\\', '/') } as Set

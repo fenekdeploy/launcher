@@ -1,9 +1,11 @@
 //! Credential storage.
 //!
 //! Refresh credentials live only in the operating-system vault: Windows Credential
-//! Manager, macOS Keychain or the Linux Secret Service. When no usable vault exists
-//! the launcher offers an explicit session-only mode that keeps the secret in memory.
-//! There is no plaintext or "encrypted file" fallback.
+//! Manager, macOS Keychain or the Linux Secret Service. Inside Flatpak the vault is the
+//! Secret portal's own secret for this app (`portal_vault`): it seals the entries in a
+//! private file, and its key never touches the disk. When no usable vault exists the
+//! launcher offers an explicit session-only mode that keeps the secret in memory.
+//! There is no plaintext fallback, and no encrypted file whose key is on the disk.
 
 use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError};
@@ -28,6 +30,10 @@ pub const SERVICE: &str = "to.fenek.launcher.fulltest";
 pub fn system_store() -> std::sync::Arc<dyn SecretStore> {
     #[cfg(target_os = "android")]
     let store: std::sync::Arc<dyn SecretStore> = std::sync::Arc::new(super::phone::PhoneStore);
+    #[cfg(target_os = "linux")]
+    if crate::app_menu::is_flatpak() {
+        return std::sync::Arc::new(super::portal_vault::PortalStore::in_app_data());
+    }
     #[cfg(not(target_os = "android"))]
     let store: std::sync::Arc<dyn SecretStore> = std::sync::Arc::new(KeyringStore);
     store

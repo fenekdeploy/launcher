@@ -205,7 +205,7 @@ fi
 "$toolchain/bin/llvm-strip" --strip-unneeded "$libs/libSDL3.so"
 "$toolchain/bin/llvm-nm" -D --defined-only --format=just-symbols "$libs/libSDL3.so" |
   LC_ALL=C sort -u > "$work/sdl-exported.txt"
-if LC_ALL=C comm -23 "$work/sdl-functions.txt" "$work/sdl-exported.txt" | grep -q .; then
+if LC_ALL=C comm -23 "$work/sdl-functions.txt" "$work/sdl-exported.txt" | grep . >/dev/null; then
   echo "::error::libSDL3.so misses functions LWJGL looks up" >&2
   exit 1
 fi
@@ -243,7 +243,7 @@ if compgen -G "$libs/libEGL*.so" >/dev/null || compgen -G "$libs/libGLESv*.so" >
 fi
 
 # 5. The list. Paths as GameFiles.kt takes them: plain names, no "..", no hidden files.
-find "$assets" -type l | grep -q . && { echo "::error::assets/game has links" >&2; exit 1; }
+find "$assets" -type l | grep . >/dev/null && { echo "::error::assets/game has links" >&2; exit 1; }
 (
   cd "$assets"
   find . -type f ! -name files.txt -printf '%P\n' | LC_ALL=C sort | while IFS= read -r path; do

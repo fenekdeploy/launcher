@@ -3820,7 +3820,7 @@ pub async fn crash_solution(
     kind: String,
     signature: String,
     language: String,
-) -> LauncherResult<Option<crate::reports::solutions::Known>> {
+) -> LauncherResult<crate::reports::solutions::CrashSolution> {
     let plain = kind.len() <= 40 && kind.bytes().all(|b| b.is_ascii_lowercase() || b == b'_');
     let lang_ok = language.len() <= 16
         && language
@@ -3832,8 +3832,20 @@ pub async fn crash_solution(
         ));
     }
     let Some(root) = state.data_root() else {
-        return Ok(None);
+        return Ok(crate::reports::solutions::CrashSolution::default());
     };
+    let running = state.app_version().to_owned();
+    let update = state.update();
+    // Only an update the launcher can take now counts as reaching the fix.
+    let offered = matches!(
+        update.phase,
+        crate::update::Phase::Available
+            | crate::update::Phase::Downloading
+            | crate::update::Phase::Ready
+            | crate::update::Phase::Notice
+    )
+    .then_some(update.version)
+    .flatten();
     let mods = state
         .instance(instance_id)
         .filter(|i| i.loader.is_some())
@@ -3843,8 +3855,21 @@ pub async fn crash_solution(
     let lang = crate::i18n::tag(&language);
     let list =
         crate::reports::solutions::list(&client, &root, lang, chrono::Utc::now().timestamp()).await;
-    tauri::async_runtime::spawn_blocking(move || {
-        crate::reports::solutions::find(&list, &kind, &signature, lang, mods.as_deref())
+    tauri::async_runtime::spawn_blocking(move || crate::reports::solutions::CrashSolution {
+        known: crate::reports::solutions::find(
+            &list.solutions,
+            &kind,
+            &signature,
+            lang,
+            mods.as_deref(),
+        ),
+        fixed_in: crate::reports::solutions::fixed_in(
+            &list.fixed,
+            &kind,
+            &signature,
+            &running,
+            offered.as_deref(),
+        ),
     })
     .await
     .map_err(|_| {
@@ -10027,14 +10052,21 @@ pub async fn mods_export_pack<R: Runtime>(
     })
 }
 
-/// What publishing an installation as a pack would take, and the pack it
-/// was published as, if any (stage 6).
+/// What sharing an installation would take: its files sorted, the
+/// pack and the code it went out as before, and the next version numbers.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModsPublishCheck {
     pub check: crate::mods::publish::PublishCheck,
-    /// The account's pack this installation was published as.
+    /// The account's pack in the catalog's lists this installation became.
     pub pack: Option<crate::mods::OwnPack>,
+    /// The code it was shared by with friends or a link, as the player sees it.
+    pub code: Option<String>,
+    /// Who it last went to: friends, link or all.
+    pub who: Option<String>,
+    /// The next version for everyone in the catalog, and for friends and a link.
+    pub next_for_all: String,
+    pub next_for_code: String,
     /// The installation's name, for the title.
     pub name: String,
 }
@@ -10045,13 +10077,13 @@ pub async fn mods_publish_check<R: Runtime>(
     instance_id: crate::storage::paths::InstanceId,
     choice: crate::mods::pack::ExportChoice,
 ) -> LauncherResult<ModsPublishCheck> {
+    use crate::mods::{publish, share};
     crate::mods::online(&app.state::<AppState>())?;
     let mods = mods(&app);
     let state = app.state::<AppState>();
     let (root, instance) = crate::mods::content::instance_of(&state, instance_id)?;
     let lock = crate::mods::content::load_lock(&root, instance_id);
-    let sorted =
-        crate::mods::publish::sort(&mods.client, &root.game_dir(instance_id), choice).await?;
+    let sorted = publish::sort(&mods.client, &root.game_dir(instance_id), choice).await?;
     let mut check = sorted.check;
     check.published.clone_from(&lock.published);
     let pack = match &lock.published {
@@ -10063,14 +10095,25 @@ pub async fn mods_publish_check<R: Runtime>(
             .find(|p| &p.id == id),
         None => None,
     };
+    let record = share::record(&root, instance_id);
+    let live = pack.as_ref().filter(|p| p.status != "removed");
+    let who = if live.is_some() {
+        Some("all".to_owned())
+    } else {
+        record.as_ref().map(|r| r.who.clone())
+    };
     Ok(ModsPublishCheck {
         check,
+        next_for_all: publish::next_version(live.and_then(|p| p.latest.as_deref())),
+        next_for_code: publish::next_version(record.as_ref().map(|r| r.version.as_str())),
+        code: record.as_ref().map(|r| share::shown(&r.code)),
+        who,
         pack,
         name: instance.display_name,
     })
 }
 
-/// A picture for a pack's icon, checked; the next publish takes it.
+/// A picture the player picked for what they share, checked.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModsPickedIcon {
@@ -10083,21 +10126,28 @@ pub struct ModsPickedIcon {
 pub async fn mods_publish_icon<R: Runtime>(
     app: AppHandle<R>,
     title: Option<String>,
+    screenshot: Option<bool>,
 ) -> LauncherResult<Option<ModsPickedIcon>> {
     use base64::Engine as _;
     let title = window_title(title, "Choose the pack's icon");
+    // A screenshot for the page may be larger than an icon.
+    let most = if screenshot == Some(true) {
+        crate::mods::own_file::MAX_SHOT as u64
+    } else {
+        crate::mods::publish::MAX_ICON
+    };
     let filter = crate::file_dialog::Filter {
         name: "PNG, JPEG, WebP",
         extensions: &["png", "jpg", "jpeg", "webp"],
     };
-    let picked = crate::file_dialog::pick_file(&app, title, filter, crate::mods::publish::MAX_ICON)
+    let picked = crate::file_dialog::pick_file(&app, title, filter, most)
         .await
         .map_err(crate::file_dialog::FileProblem::launcher_error)?;
     let Some(picked) = picked else {
         return Ok(None);
     };
     let (name, bytes) = tauri::async_runtime::spawn_blocking(move || {
-        crate::mods::publish::read_icon(picked.path())
+        crate::mods::publish::read_picture(picked.path(), most)
     })
     .await
     .map_err(|_| crate::error::LauncherError::internal("Couldn’t read the icon."))??;
@@ -10110,10 +10160,6 @@ pub async fn mods_publish_icon<R: Runtime>(
         "data:{media_type};base64,{}",
         base64::engine::general_purpose::STANDARD.encode(&bytes)
     );
-    *mods(&app)
-        .icon
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some((name, bytes));
     Ok(Some(ModsPickedIcon { preview }))
 }
 
@@ -10122,52 +10168,110 @@ pub async fn mods_publish_icon<R: Runtime>(
 pub struct ModsPublishPayload {
     pub instance_id: crate::storage::paths::InstanceId,
     pub form: crate::mods::publish::PublishForm,
-    /// With the icon picked last.
+    /// friends, link or all.
+    pub who: String,
+    /// The pack's picture: a `data:` address of a PNG, JPEG or WebP picture.
     #[serde(default)]
-    pub icon: bool,
-    /// A new pack even when this installation was published before.
+    pub picture: Option<String>,
+    /// A new pack even when this installation was shared before.
     #[serde(default)]
     pub as_new: bool,
 }
 
-/// Publishes an installation as the player's own pack of the catalog, or a
-/// new version of the pack it was published as.
+/// Shares an installation: with everyone as the player's own pack
+/// of the catalog, or with friends and a link as a pack only a code leads
+/// to. The player's own mods go first, as their own files for the same
+/// people; a pack shared before gets a new version.
 #[tauri::command]
 pub async fn mods_publish<R: Runtime>(
     app: AppHandle<R>,
     payload: ModsPublishPayload,
 ) -> LauncherResult<crate::mods::publish::Published> {
-    use crate::mods::publish;
+    let icon = payload
+        .picture
+        .as_deref()
+        .map(crate::mods::own_file::picture_bytes)
+        .transpose()?
+        .map(|(bytes, name)| (name, bytes));
+    share_installation(
+        &app,
+        payload.instance_id,
+        payload.form,
+        &payload.who,
+        icon,
+        payload.as_new,
+        false,
+    )
+    .await
+}
+
+/// The heart of "Share", for the screen and for Fenek's quick code
+/// (`reuse`: an installation whose files did not change keeps its version).
+#[allow(clippy::too_many_lines)]
+async fn share_installation<R: Runtime>(
+    app: &AppHandle<R>,
+    id: crate::storage::paths::InstanceId,
+    mut form: crate::mods::publish::PublishForm,
+    who: &str,
+    icon: Option<(&'static str, Vec<u8>)>,
+    as_new: bool,
+    reuse: bool,
+) -> LauncherResult<crate::mods::publish::Published> {
+    use crate::mods::{own_file, publish, share};
     crate::mods::online(&app.state::<AppState>())?;
-    let id = payload.instance_id;
-    let mods = mods(&app);
-    let meta = publish::meta(&payload.form)?;
-    let icon =
-        if payload.icon {
-            let picked = mods
-                .icon
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .clone();
-            Some(picked.ok_or_else(|| {
-                crate::error::LauncherError::invalid_input("Choose the icon again.")
-            })?)
-        } else {
-            None
-        };
+    let who = match who {
+        "friends" => "friends",
+        "link" => "link",
+        "all" => "all",
+        _ => {
+            return Err(crate::error::LauncherError::invalid_input(
+                "Choose who gets it.",
+            ));
+        }
+    };
+    let listed = who == "all";
+    let mods = mods(app);
     let claim = mods.content.claim(id)?;
     let state = app.state::<AppState>();
     state.activity().ensure_instance_idle(id)?;
     let (root, instance) = crate::mods::content::instance_of(&state, id)?;
     let lock = crate::mods::content::load_lock(&root, id);
-    let sorted = publish::sort(&mods.client, &root.game_dir(id), payload.form.choice).await?;
+    let record = share::record(&root, id);
+    if form.version.trim().is_empty() {
+        form.version = if listed {
+            let pack = match &lock.published {
+                Some(p) if !as_new => mods
+                    .client
+                    .own_packs(app)
+                    .await?
+                    .into_iter()
+                    .find(|o| &o.id == p),
+                _ => None,
+            };
+            publish::next_version(
+                pack.as_ref()
+                    .filter(|p| p.status != "removed")
+                    .and_then(|p| p.latest.as_deref()),
+            )
+        } else {
+            publish::next_version(record.as_ref().map(|r| r.version.as_str()))
+        };
+    }
+    let meta = publish::meta(&form)?;
+    let game_dir = root.game_dir(id);
+    let mut sorted = publish::sort(&mods.client, &game_dir, form.choice.clone()).await?;
     if !sorted.check.ready() {
         return Err(crate::error::LauncherError::invalid_input(
-            "Some files in this installation can’t be added to a modpack. Check the list.",
+            "Some mods in this installation can’t be included. Check the list.",
+        ));
+    }
+    if sorted.check.linked == 0 && sorted.check.own.is_empty() {
+        return Err(crate::error::LauncherError::invalid_input(
+            "This installation has no mods, resource packs or shaders to share.",
         ));
     }
     // The dialog's rows; without them, what the installation itself passes on.
-    let graphics = payload.form.graphics.map_or_else(
+    let graphics = form.graphics.map_or_else(
         || crate::graphics::PackGraphics::of(&instance.graphics),
         crate::graphics::PackGraphics::from,
     );
@@ -10175,6 +10279,88 @@ pub async fn mods_publish<R: Runtime>(
         game: instance.version_id.clone(),
         loader: instance.loader.clone(),
         graphics,
+    };
+    // Unchanged since the last code: it still leads to it.
+    if reuse
+        && let Some(record) = record.as_ref()
+        && sorted.check.own.is_empty()
+        && record.digest == sorted.digest(&target)
+        && let Ok(found) = mods.client.shared(&record.code).await
+        && found.project == record.project
+    {
+        return Ok(publish::Published::Published {
+            project_id: found.project,
+            slug: String::new(),
+            version_id: found.version,
+            code: Some(found.code),
+        });
+    }
+    // The player's own mods first, as their own files for the same people.
+    let loader = instance.loader.as_ref().map(|l| l.kind.as_str());
+    for path in sorted.check.own.clone() {
+        let (file, kind, name) = own_file::resolve(&game_dir, &path)?;
+        let draft = {
+            let name = name.clone();
+            tauri::async_runtime::spawn_blocking(move || own_file::draft(file, kind, &name))
+                .await
+                .map_err(|_| crate::error::LauncherError::internal("Couldn’t read the file."))??
+        };
+        let title = if draft.title.chars().filter(|c| c.is_alphanumeric()).count() >= 2 {
+            draft.title.clone()
+        } else {
+            name.trim_end_matches(".jar").to_owned()
+        };
+        let share_form = own_file::ShareForm {
+            title: title.clone(),
+            summary: draft.summary.clone(),
+            who: who.to_owned(),
+            picture: draft.pictures.first().cloned(),
+            shots: Vec::new(),
+        };
+        let own_meta = own_file::meta(&share_form, kind, &instance.version_id, loader)?;
+        let picture = share_form
+            .picture
+            .as_deref()
+            .and_then(|p| own_file::picture_bytes(p).ok());
+        let (file, _, _) = own_file::resolve(&game_dir, &path)?;
+        let envelope = own_file::PartFile::unique(&root.instance_dir(id));
+        {
+            let out_path = envelope.path().to_path_buf();
+            let upload = own_file::upload_name(&name, kind);
+            tauri::async_runtime::spawn_blocking(move || {
+                own_file::envelope(
+                    &out_path,
+                    file,
+                    &upload,
+                    &own_meta,
+                    picture.as_ref().map(|(b, n)| (b.as_slice(), *n)),
+                    &[],
+                )
+            })
+            .await
+            .map_err(|_| crate::error::LauncherError::internal("Couldn’t prepare the file."))??;
+        }
+        if let own_file::Shared::Refused { code, paths } =
+            mods.client.share_own_file(app, envelope.path()).await?
+        {
+            return Ok(publish::Published::OwnRefused {
+                file: path,
+                title,
+                code,
+                paths,
+            });
+        }
+    }
+    sorted.take_own_along();
+    let digest = sorted.digest(&target);
+    // What "Mine" compares with later for "Changed".
+    let print = {
+        let (mods, root) = (Arc::clone(&mods), root.clone());
+        tauri::async_runtime::spawn_blocking(move || {
+            crate::mods::mine::local(&mods.content, &root, id, "").print
+        })
+        .await
+        .map_err(|_| crate::error::LauncherError::internal("Couldn’t read the installation."))?
     };
     let part = publish::part_path(&root.instance_dir(id));
     {
@@ -10186,19 +10372,14 @@ pub async fn mods_publish<R: Runtime>(
         .await
         .map_err(|_| crate::error::LauncherError::internal("Couldn’t save the modpack."))??;
     }
-    let project = if payload.as_new {
-        None
-    } else {
-        lock.published.as_deref()
-    };
     let emitter = app.clone();
-    let instance_id = id.to_string();
+    let instance_key = id.to_string();
     let sent = move |bytes: u64, total: u64| {
         let _ = tauri::Emitter::emit(
             &emitter,
             crate::mods::PROGRESS_EVENT,
             crate::mods::content::Progress {
-                instance_id: instance_id.clone(),
+                instance_id: instance_key.clone(),
                 phase: "uploading",
                 files: 0,
                 total_files: 0,
@@ -10207,29 +10388,125 @@ pub async fn mods_publish<R: Runtime>(
             },
         );
     };
-    let published = mods
+    let earlier = match (listed, as_new) {
+        (_, true) => None,
+        (true, false) => lock.published.as_deref(),
+        (false, false) => record.as_ref().map(|r| r.project.as_str()),
+    };
+    let mut published = mods
         .client
-        .publish(&app, &part, project, false, &claim.cancel, &sent)
+        .publish(app, &part, earlier, !listed, &claim.cancel, &sent)
         .await;
+    // The earlier pack is gone (removed, or of another account now): a new one.
+    if earlier.is_some() && published.as_ref().is_err_and(share::earlier_gone) {
+        published = mods
+            .client
+            .publish(app, &part, None, !listed, &claim.cancel, &sent)
+            .await;
+    }
     let _ = std::fs::remove_file(&part);
     let published = published?;
-    if let publish::Published::Published { project_id, .. } = &published {
+    let publish::Published::Published {
+        project_id,
+        slug,
+        version_id,
+        ..
+    } = published
+    else {
+        return Ok(published);
+    };
+    // The other kind of device's row is kept for the next share.
+    let (_, other) = graphics.here();
+    let _ = state.update_instance(id, |i| i.graphics.for_other = other);
+    if listed {
         let mut lock = crate::mods::content::load_lock(&root, id);
         lock.published = Some(project_id.clone());
+        lock.published_print = Some(print);
         crate::mods::content::save_published(&root, id, &lock)?;
-        // The other kind of device's row is kept for the next publish and share.
-        let (_, other) = graphics.here();
-        let _ = state.update_instance(id, |i| i.graphics.for_other = other);
-        *mods
-            .icon
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
         state
             .console()
             .info("Mods: an installation was published as a pack");
+        drop(claim);
+        return Ok(publish::Published::Published {
+            project_id,
+            slug,
+            version_id,
+            code: None,
+        });
+    }
+    let same_pack = record.as_ref().filter(|r| r.project == project_id);
+    let found = match same_pack {
+        // The installation's code, unless the player took it back.
+        Some(r) => match mods.client.share(app, &version_id, Some(&r.code)).await {
+            Err(e) if e.message == share::not_found_message() => {
+                mods.client.share(app, &version_id, None).await
+            }
+            other => other,
+        },
+        None => mods.client.share(app, &version_id, None).await,
+    }?;
+    let mut saved = share::Record::new(&found.project, &found.code, &digest, who, &form.version);
+    saved.print = print;
+    share::save_record(&root, id, &saved)?;
+    state
+        .console()
+        .info("Mods: an installation was shared by a code");
+    // "Update for friends": the same code leads to the new version now, and
+    // the friends online who have the pack hear of it at once.
+    if same_pack.is_some_and(|r| r.code == found.code) {
+        tell_pack_updated(app, found.code.clone());
     }
     drop(claim);
-    Ok(published)
+    Ok(publish::Published::Published {
+        project_id,
+        slug,
+        version_id,
+        code: Some(found.code),
+    })
+}
+
+/// One jar of an installation as the share screen shows it: the
+/// name the mod gives itself and its logo, as Fenek reads them.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ModsShareLook {
+    pub path: String,
+    pub title: String,
+    /// A `data:` address of the mod's logo.
+    pub picture: Option<String>,
+}
+
+/// Jars read for one share screen at most.
+const MAX_LOOKS: usize = 16;
+
+/// The names and logos of some jars of an installation: the
+/// player's own mods for their rows, and pictures for the pack's icon.
+#[tauri::command]
+pub async fn mods_share_looks<R: Runtime>(
+    app: AppHandle<R>,
+    instance_id: crate::storage::paths::InstanceId,
+    paths: Vec<String>,
+) -> LauncherResult<Vec<ModsShareLook>> {
+    let state = app.state::<AppState>();
+    let (root, _) = crate::mods::content::instance_of(&state, instance_id)?;
+    let game_dir = root.game_dir(instance_id);
+    tauri::async_runtime::spawn_blocking(move || {
+        paths
+            .into_iter()
+            .take(MAX_LOOKS)
+            .filter_map(|path| {
+                let (file, kind, name) = crate::mods::own_file::resolve(&game_dir, &path).ok()?;
+                let draft = crate::mods::own_file::draft(file, kind, &name).ok()?;
+                Some(ModsShareLook {
+                    path,
+                    title: draft.title,
+                    picture: draft.pictures.into_iter().next(),
+                })
+            })
+            .collect()
+    })
+    .await
+    .map_err(|_| crate::error::LauncherError::internal("Couldn’t read the files."))
 }
 
 /// What the share form of a player's own file starts with: the name,
@@ -10244,11 +10521,33 @@ pub async fn mods_own_file_draft<R: Runtime>(
     let (root, _) = crate::mods::content::instance_of(&state, instance_id)?;
     let game_dir = root.game_dir(instance_id);
     tauri::async_runtime::spawn_blocking(move || {
+        if let Some(folder) = crate::mods::own_file::world_of(&path) {
+            return world_draft(&game_dir, folder);
+        }
         let (file, kind, name) = crate::mods::own_file::resolve(&game_dir, &path)?;
         crate::mods::own_file::draft(file, kind, &name)
     })
     .await
     .map_err(|_| crate::error::LauncherError::internal("Couldn’t read the file."))?
+}
+
+/// The share form of a world as a map: its name and icon, its size,
+/// and what stays out of it.
+fn world_draft(
+    game_dir: &std::path::Path,
+    folder: &str,
+) -> LauncherResult<crate::mods::own_file::Draft> {
+    let details = crate::worlds::saves::details(game_dir, folder)?;
+    let dir = crate::worlds::saves::world_dir(game_dir, folder)?;
+    Ok(crate::mods::own_file::Draft {
+        kind: "world".to_owned(),
+        file_name: folder.to_owned(),
+        size: details.bytes.unwrap_or_default(),
+        title: details.summary.name,
+        summary: String::new(),
+        pictures: details.summary.icon.into_iter().collect(),
+        left_out: crate::worlds::saves::map_left_out(&dir)?,
+    })
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -10273,7 +10572,45 @@ pub async fn mods_own_file_share<R: Runtime>(
     let id = payload.instance_id;
     let (root, instance) = crate::mods::content::instance_of(&state, id)?;
     let game_dir = root.game_dir(id);
-    let (file, kind, name) = own_file::resolve(&game_dir, &payload.path)?;
+    let shots = {
+        let (root, wanted) = (root.clone(), payload.form.shots.clone());
+        tauri::async_runtime::spawn_blocking(move || own_file::shots_bytes_of(&root, id, &wanted))
+            .await
+            .map_err(|_| {
+                crate::error::LauncherError::internal("Couldn’t read the screenshots.")
+            })??
+    };
+    // A world goes as a map: packed first, without its players' data.
+    let packed_map = match own_file::world_of(&payload.path) {
+        Some(folder) => {
+            let dir = crate::worlds::saves::world_dir(&game_dir, folder)?;
+            if crate::worlds::level_rules::in_use(&dir) {
+                return Err(crate::error::LauncherError::invalid_input(
+                    "This world is open in the game. Close it and try again.",
+                ));
+            }
+            let zip = own_file::PartFile::unique(&root.instance_dir(id));
+            let out = zip.path().to_path_buf();
+            let name = folder.to_owned();
+            tauri::async_runtime::spawn_blocking(move || {
+                crate::worlds::saves::pack_map(&dir, &name, &out, own_file::MAX_FILE)
+            })
+            .await
+            .map_err(|_| crate::error::LauncherError::internal("Couldn’t prepare the world."))??;
+            Some((zip, folder.to_owned()))
+        }
+        None => None,
+    };
+    let (file, kind, name) = match &packed_map {
+        Some((zip, folder)) => (
+            std::fs::File::open(zip.path()).map_err(|_| {
+                crate::error::LauncherError::internal("Couldn’t prepare the world.")
+            })?,
+            "world",
+            crate::worlds::saves::zip_name(folder),
+        ),
+        None => own_file::resolve(&game_dir, &payload.path)?,
+    };
     let loader = instance.loader.as_ref().map(|l| l.kind.as_str());
     let meta = own_file::meta(&payload.form, kind, &instance.version_id, loader)?;
     let icon = payload
@@ -10293,11 +10630,13 @@ pub async fn mods_own_file_share<R: Runtime>(
                 &upload,
                 &meta,
                 icon.as_ref().map(|(b, n)| (b.as_slice(), *n)),
+                &shots,
             )
         })
         .await
         .map_err(|_| crate::error::LauncherError::internal("Couldn’t prepare the file."))??;
     }
+    drop(packed_map);
     let shared = mods(&app)
         .client
         .share_own_file(&app, envelope.path())
@@ -10308,155 +10647,27 @@ pub async fn mods_own_file_share<R: Runtime>(
     Ok(shared)
 }
 
-/// What sharing an installation by a code would carry: only files the
-/// catalog has go, named by their hashes (the comparison with other
-/// launchers, stage 2).
-#[tauri::command]
-pub async fn mods_share_check<R: Runtime>(
-    app: AppHandle<R>,
-    instance_id: crate::storage::paths::InstanceId,
-) -> LauncherResult<crate::mods::share::ShareCheck> {
-    crate::mods::online(&app.state::<AppState>())?;
-    let mods = mods(&app);
-    let state = app.state::<AppState>();
-    let (root, _) = crate::mods::content::instance_of(&state, instance_id)?;
-    let sorted = crate::mods::publish::sort(
-        &mods.client,
-        &root.game_dir(instance_id),
-        crate::mods::pack::ExportChoice::default(),
-    )
-    .await?;
-    let (sorted, left) = sorted.only_links();
-    Ok(crate::mods::share::ShareCheck {
-        linked: sorted.check.linked,
-        missing: sorted.check.missing.clone(),
-        left,
-        code: crate::mods::share::record(&root, instance_id)
-            .map(|r| crate::mods::share::shown(&r.code)),
-    })
-}
-
-/// Shares an installation by a short code: publishes it as a room pack of
-/// catalog files only and gives it the account's code. Shared again, the
-/// same code leads to its new state; unchanged, nothing is sent.
+/// Fenek's quick code for an installation: shared by a link,
+/// with its name; unchanged, the code still leads to it.
 #[tauri::command]
 pub async fn mods_share<R: Runtime>(
     app: AppHandle<R>,
     instance_id: crate::storage::paths::InstanceId,
 ) -> LauncherResult<crate::mods::share::Share> {
-    use crate::mods::{publish, share};
-    crate::mods::online(&app.state::<AppState>())?;
-    let id = instance_id;
-    let mods = mods(&app);
-    let claim = mods.content.claim(id)?;
     let state = app.state::<AppState>();
-    let (root, instance) = crate::mods::content::instance_of(&state, id)?;
-    let sorted = publish::sort(
-        &mods.client,
-        &root.game_dir(id),
-        crate::mods::pack::ExportChoice::default(),
-    )
-    .await?;
-    let (sorted, _) = sorted.only_links();
-    if !sorted.check.missing.is_empty() {
-        return Err(crate::error::LauncherError::invalid_input(
-            "Some mods in this installation aren’t in the catalog. Add them to the catalog first.",
-        ));
-    }
-    if sorted.check.linked == 0 {
-        return Err(crate::error::LauncherError::invalid_input(
-            "This installation has no mods, resource packs or shaders from the catalog to share.",
-        ));
-    }
-    let target = publish::Target {
-        game: instance.version_id.clone(),
-        loader: instance.loader.clone(),
-        graphics: crate::graphics::PackGraphics::of(&instance.graphics),
+    let (_, instance) = crate::mods::content::instance_of(&state, instance_id)?;
+    let form = crate::mods::publish::PublishForm {
+        title: crate::mods::share::title_of(&instance.display_name),
+        ..crate::mods::publish::PublishForm::default()
     };
-    let digest = sorted.digest(&target);
-    let record = share::record(&root, id);
-    // Unchanged since the last share: the code still leads to it.
-    if let Some(record) = record.as_ref().filter(|r| r.digest == digest)
-        && let Ok(found) = mods.client.shared(&record.code).await
-        && found.project == record.project
-    {
-        drop(claim);
-        return Ok(found);
+    match share_installation(&app, instance_id, form, "link", None, false, true).await? {
+        crate::mods::publish::Published::Published {
+            code: Some(code), ..
+        } => mods(&app).client.shared(&code).await,
+        _ => Err(crate::error::LauncherError::invalid_input(
+            "Some files in this installation are being held back by the catalog’s check or aren’t in the catalog. Check the mods.",
+        )),
     }
-    let meta = share::meta(&instance.display_name, chrono::Utc::now().timestamp());
-    let part = publish::part_path(&root.instance_dir(id));
-    {
-        let part = part.clone();
-        let cancel = claim.cancel.clone();
-        tauri::async_runtime::spawn_blocking(move || {
-            publish::write(&part, &sorted, &target, &meta, None, &cancel)
-        })
-        .await
-        .map_err(|_| crate::error::LauncherError::internal("Couldn’t save the modpack."))??;
-    }
-    let emitter = app.clone();
-    let instance_key = id.to_string();
-    let sent = move |bytes: u64, total: u64| {
-        let _ = tauri::Emitter::emit(
-            &emitter,
-            crate::mods::PROGRESS_EVENT,
-            crate::mods::content::Progress {
-                instance_id: instance_key.clone(),
-                phase: "uploading",
-                files: 0,
-                total_files: 0,
-                bytes,
-                total_bytes: total,
-            },
-        );
-    };
-    let earlier = record.as_ref().map(|r| r.project.as_str());
-    let mut published = mods
-        .client
-        .publish(&app, &part, earlier, true, &claim.cancel, &sent)
-        .await;
-    // The earlier pack is gone (removed, or of another account now): a new one.
-    if earlier.is_some() && published.as_ref().is_err_and(share::earlier_gone) {
-        published = mods
-            .client
-            .publish(&app, &part, None, true, &claim.cancel, &sent)
-            .await;
-    }
-    let _ = std::fs::remove_file(&part);
-    let (project, version) = match published? {
-        publish::Published::Published {
-            project_id,
-            version_id,
-            ..
-        } => (project_id, version_id),
-        publish::Published::Refused { .. } => {
-            return Err(crate::error::LauncherError::invalid_input(
-                "Some files in this installation are being held back by the catalog’s check or aren’t in the catalog. Check the mods.",
-            ));
-        }
-    };
-    let same_pack = record.as_ref().filter(|r| r.project == project);
-    let found = match same_pack {
-        // The installation's code, unless the player took it back.
-        Some(r) => match mods.client.share(&app, &version, Some(&r.code)).await {
-            Err(e) if e.message == crate::mods::share::not_found_message() => {
-                mods.client.share(&app, &version, None).await
-            }
-            other => other,
-        },
-        None => mods.client.share(&app, &version, None).await,
-    }?;
-    share::save_record(&root, id, &found.project, &found.code, &digest)?;
-    state
-        .console()
-        .info("Mods: an installation was shared by a code");
-    // "Update for friends": the same code leads to the new version now, and
-    // the friends online who have the pack hear of it at once.
-    if same_pack.is_some_and(|r| r.code == found.code) {
-        tell_pack_updated(&app, found.code.clone());
-    }
-    drop(claim);
-    Ok(found)
 }
 
 /// Where a code a friend gave leads: the pack's version to install.
@@ -10835,7 +11046,7 @@ pub async fn friends_react<R: Runtime>(
     app: AppHandle<R>,
     message: i64,
     emoji: String,
-) -> FriendsResult<bool> {
+) -> FriendsResult<crate::friends::Reacted> {
     friends(&app).react(&app, message, &emoji).await
 }
 
@@ -10894,41 +11105,63 @@ pub async fn mods_share_member_remove<R: Runtime>(
 pub async fn mods_share_changes<R: Runtime>(
     app: AppHandle<R>,
     instance_id: crate::storage::paths::InstanceId,
+    listed: bool,
 ) -> LauncherResult<Option<crate::mods::changes::Changes>> {
     use crate::mods::{publish, share};
     let state = app.state::<AppState>();
     crate::mods::online(&state)?;
     let (root, instance) = crate::mods::content::instance_of(&state, instance_id)?;
-    let Some(record) = share::record(&root, instance_id) else {
+    let lock = crate::mods::content::load_lock(&root, instance_id);
+    // Compared with what this update replaces: the pack shown to everyone, or
+    // the version the installation's code leads friends to.
+    let published = lock.published.clone().filter(|_| listed);
+    let record = share::record(&root, instance_id).filter(|_| !listed);
+    if published.is_none() && record.is_none() {
         return Ok(None);
-    };
+    }
     let client = &mods(&app).client;
-    let sorted = publish::sort(
+    let mut sorted = publish::sort(
         client,
         &root.game_dir(instance_id),
         crate::mods::pack::ExportChoice::default(),
     )
     .await?;
-    let (sorted, _) = sorted.only_links();
-    let target = publish::Target {
-        game: instance.version_id.clone(),
-        loader: instance.loader.clone(),
-        graphics: crate::graphics::PackGraphics::of(&instance.graphics),
+    sorted.take_own_along();
+    let shown = match &published {
+        Some(id) => client
+            .own_packs(&app)
+            .await?
+            .into_iter()
+            .find(|p| &p.id == id && p.status != "removed")
+            .and_then(|p| p.version),
+        None => None,
     };
-    if sorted.digest(&target) == record.digest {
-        return Ok(None);
-    }
-    let Some(lead) = client
-        .lead(&record.code)
-        .await?
-        .filter(|l| l.project == record.project)
-    else {
-        return Ok(None);
+    let version = match (shown, &record) {
+        (Some(version), _) => version,
+        (None, Some(record)) => {
+            let target = publish::Target {
+                game: instance.version_id.clone(),
+                loader: instance.loader.clone(),
+                graphics: crate::graphics::PackGraphics::of(&instance.graphics),
+            };
+            if sorted.digest(&target) == record.digest {
+                return Ok(None);
+            }
+            let Some(lead) = client
+                .lead(&record.code)
+                .await?
+                .filter(|l| l.project == record.project)
+            else {
+                return Ok(None);
+            };
+            lead.version
+        }
+        (None, None) => return Ok(None),
     };
-    let info = client.pack(&lead.version, false).await?;
+    let info = client.pack(&version, false).await?;
     let before = pack_entries(&info);
     let loader = info.loader_choice()?;
-    crate::mods::changes::between(
+    let changes = crate::mods::changes::between(
         client,
         &before,
         &sorted.linked_entries(),
@@ -10938,8 +11171,8 @@ pub async fn mods_share_changes<R: Runtime>(
             loader_line(instance.loader.as_ref()),
         ),
     )
-    .await
-    .map(Some)
+    .await?;
+    Ok((!changes.none()).then_some(changes))
 }
 
 /// The account's codes: its installations to install on this computer.
@@ -10949,6 +11182,30 @@ pub async fn mods_shares<R: Runtime>(
 ) -> LauncherResult<Vec<crate::mods::share::Share>> {
     crate::mods::online(&app.state::<AppState>())?;
     mods(&app).client.shares(&app).await
+}
+
+/// "Mine": what the player shared, matched with this computer's
+/// installations and files, and what they could share next.
+#[tauri::command]
+pub async fn mods_mine<R: Runtime>(app: AppHandle<R>) -> LauncherResult<crate::mods::mine::Mine> {
+    use crate::mods::mine;
+    let state = app.state::<AppState>();
+    crate::mods::online(&state)?;
+    let mods = mods(&app);
+    let own = mods.client.own_packs(&app).await?;
+    let codes = mods.client.shares(&app).await?;
+    let root = state.require_data_root()?;
+    let installations = mine::installations(&state.snapshot().instances);
+    let installer = std::sync::Arc::clone(&mods);
+    let locals = tauri::async_runtime::spawn_blocking(move || {
+        installations
+            .iter()
+            .map(|(id, name)| mine::local(&installer.content, &root, *id, name))
+            .collect::<Vec<_>>()
+    })
+    .await
+    .map_err(|_| crate::error::LauncherError::internal("Couldn’t read the installations."))?;
+    Ok(mine::join(own, codes, &locals))
 }
 
 /// Takes a code back: it leads nowhere from then on.
@@ -11000,8 +11257,13 @@ pub async fn mods_content<R: Runtime>(
     instance_id: crate::storage::paths::InstanceId,
 ) -> LauncherResult<crate::mods::content::ContentView> {
     blocking(app, move |state| {
-        let (root, _) = crate::mods::content::instance_of(state, instance_id)?;
-        Ok(crate::mods::content::list(&root, instance_id))
+        let (root, instance) = crate::mods::content::instance_of(state, instance_id)?;
+        let mut view = crate::mods::content::list(&root, instance_id);
+        // The launcher's own skins mod is on as the installation's switch is.
+        for item in view.items.iter_mut().filter(|i| i.launcher_mod) {
+            item.enabled = instance.launcher_skins;
+        }
+        Ok(view)
     })
     .await
 }
@@ -11545,6 +11807,10 @@ pub async fn mods_set_enabled<R: Runtime>(
     let _claim = mods.content.claim(payload.instance_id)?;
     blocking(app, move |state| {
         state.activity().ensure_instance_idle(payload.instance_id)?;
+        // The launcher's own skins mod is the installation's switch.
+        if crate::mods::content::is_launcher_mod(&payload.path) {
+            return state.set_launcher_skins(payload.instance_id, payload.enabled);
+        }
         let (root, _) = crate::mods::content::instance_of(state, payload.instance_id)?;
         crate::mods::content::set_enabled(
             &root,
@@ -11574,6 +11840,15 @@ pub async fn mods_set_enabled_many<R: Runtime>(
     let payload = request.payload;
     if payload.paths.len() > crate::mods::content::MAX_LISTED {
         return Err(LauncherError::invalid_input("Too many files selected."));
+    }
+    if payload
+        .paths
+        .iter()
+        .any(|p| crate::mods::content::is_launcher_mod(p))
+    {
+        return Err(LauncherError::invalid_input(
+            "Fenek Skins goes on and off with the installation’s Launcher skins setting.",
+        ));
     }
     let mods = mods(&app);
     let _claim = mods.content.claim(payload.instance_id)?;
@@ -11896,6 +12171,11 @@ pub async fn mods_remove<R: Runtime>(
 ) -> LauncherResult<()> {
     crate::state::ledger::validate_request_id(&request.request_id)?;
     let payload = request.payload;
+    if crate::mods::content::is_launcher_mod(&payload.path) {
+        return Err(LauncherError::invalid_input(
+            "Fenek Skins goes on and off with the installation’s Launcher skins setting.",
+        ));
+    }
     let mods = mods(&app);
     let _claim = mods.content.claim(payload.instance_id)?;
     blocking(app, move |state| {
@@ -11934,6 +12214,15 @@ pub async fn mods_remove_many<R: Runtime>(
     let payload = request.payload;
     if payload.paths.len() > crate::mods::content::MAX_LISTED {
         return Err(LauncherError::invalid_input("Too many files selected."));
+    }
+    if payload
+        .paths
+        .iter()
+        .any(|p| crate::mods::content::is_launcher_mod(p))
+    {
+        return Err(LauncherError::invalid_input(
+            "Fenek Skins goes on and off with the installation’s Launcher skins setting.",
+        ));
     }
     let mods = mods(&app);
     let _claim = mods.content.claim(payload.instance_id)?;

@@ -201,6 +201,7 @@ mod tests {
             schema_version: crate::storage::document::SCHEMA_VERSION,
             pack: None,
             published: None,
+            published_print: None,
             pinned: Vec::new(),
             items: vec![super::super::content::LockedItem {
                 path: "mods/friend.jar".to_owned(),

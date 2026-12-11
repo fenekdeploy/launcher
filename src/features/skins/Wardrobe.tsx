@@ -1,6 +1,15 @@
 import { Loading } from '../../components/Loading';
-import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Button } from '../../components/Button';
+import { MicrosoftMark } from '../../components/MicrosoftMark';
 import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
 import { Screen } from '../../components/Screen';
@@ -10,6 +19,7 @@ import type {
   CatalogEntry,
   CatalogReportReason,
   Closet,
+  LauncherAccountView,
   McPerson,
   McSkinProblem,
   McSkinSource,
@@ -41,6 +51,7 @@ import {
   decorName,
   decorOpen as decorOpenFor,
   decorTitle,
+  handOverDecor,
   removeTriedDecor,
   sameDecorSet,
   takeHandedDecor,
@@ -73,6 +84,8 @@ import { type Texture, cutFrames, loadImage, looksSlim } from './textures';
 import { PICKED_NAME } from './fixFile';
 import { pickFixed, takeFixed } from './takeFixed';
 import { useTextures } from './useTextures';
+import { GuestBar } from './GuestBar';
+import { SHOWCASE_PICTURES, showcaseCloset, showcaseOf } from './showcase';
 import { Picture, UploadCard, WardrobeCard } from './WardrobeCard';
 import {
   type Trial,
@@ -83,6 +96,8 @@ import {
   chipsOf,
   closetOf,
   displayName,
+  keepLastCloset,
+  lastCloset,
   isTried,
   room,
   sameTexture,
@@ -158,6 +173,20 @@ interface Props {
   accountId?: string | null | undefined;
   /** Account-scoped holder keeping Create's variants across screen switches. */
   createSession?: CreateSessionStore | undefined;
+  /** The launcher account while it is not signed in: the wardrobe then holds
+   * our own skins and capes to try on, and keeping or wearing asks to sign in. */
+  guest?: LauncherAccountView | null;
+  /** Before the account's window opens: a file of what is tried on, for the wardrobe
+   * to open on once signed in. */
+  onHandOver?: ((picked: PickedTexture | null) => void) | undefined;
+  /** Before the account's window opens: the catalog entry tried on. */
+  onHandOverEntry?: ((entry: CatalogEntry) => void) | undefined;
+  /** The Create session of the screen before signing in (its id), whose tried
+   * set the wardrobe opens "Create" on once signed in. */
+  createFrom?: string | null | undefined;
+  /** Before the account's window opens: a set made in "Create" is tried on, so its
+   * session (by this id) goes with it. */
+  onHandOverCreate?: ((sessionId: string) => void) | undefined;
 }
 
 /**
@@ -176,6 +205,11 @@ export function Wardrobe({
   played = null,
   accountId = null,
   createSession,
+  guest = null,
+  onHandOver,
+  onHandOverEntry,
+  createFrom = null,
+  onHandOverCreate,
 }: Props) {
   const s = strings.accounts.skins;
   const w = s.wardrobe;
@@ -183,21 +217,36 @@ export function Wardrobe({
   const session = createSession ?? localSession;
   const sessionId = accountId ?? nick;
   const [savedCreate] = useState(() =>
-    handed === null && handedEntry === null ? session.get(sessionId) : null,
+    handed !== null || handedEntry !== null
+      ? null
+      : createFrom !== null
+        ? session.carry(createFrom, sessionId)
+        : session.get(sessionId),
   );
   const reopenCreate = savedCreate !== null && savedCreate.returnToCreate;
-  const [closet, setCloset] = useState<Closet | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Before the account: the wardrobe last read here for a lapsed sign-in, or ours.
+  const [guestCloset] = useState(() =>
+    guest === null ? null : (lastCloset(accountId) ?? showcaseCloset()),
+  );
+  const [closet, setCloset] = useState<Closet | null>(guestCloset);
+  const [loading, setLoading] = useState(guest === null);
   const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<SkinsProblem | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [tab, setTab] = useState<WardrobeTab>(handedEntry?.kind ?? 'skin');
   const [sort, setSort] = useState<WardrobeSort>('worn');
-  const [trial, setTrial] = useState<Trial | null>(null);
+  const [trial, setTrial] = useState<Trial | null>(() => {
+    // Ours start with the first skin on the character: signing in opens it to wear.
+    if (guestCloset === null || handed !== null || handedEntry !== null) return null;
+    const first = guestCloset.items.find((item) => item.kind === 'skin');
+    return first === undefined || !SHOWCASE_PICTURES.has(first.texture.hash)
+      ? null
+      : { of: 'items', skin: first.id, cape: null };
+  });
   /** The catalog's tab is open (the closet's tab stays what it was). */
   const [catalogOpen, setCatalogOpen] = useState(handedEntry !== null);
-  // The 3D cosmetics: those tried on in the fitting room come along.
+  // The 3D cosmetics: those tried on before signing in come along.
   const [handedDecor] = useState(takeHandedDecor);
   const [decorOpen, setDecorOpen] = useState(handedDecor.length > 0);
   const [decorTried, setDecorTried] = useState<string[] | null>(
@@ -294,9 +343,18 @@ export function Wardrobe({
   const tabsId = useId();
   const sortId = useId();
 
-  const urls = useTextures(closet === null ? [] : picturesWanted(closet, tab, sort, fromCatalog));
+  const fetched = useTextures(
+    closet === null
+      ? []
+      : picturesWanted(closet, tab, sort, fromCatalog).filter((h) => !SHOWCASE_PICTURES.has(h)),
+  );
+  const urls = useMemo(
+    () => (guest === null ? fetched : new Map([...fetched, ...SHOWCASE_PICTURES])),
+    [guest, fetched],
+  );
 
   useEffect(() => {
+    if (guest !== null) return;
     let live = true;
     ipc
       .skinsWardrobe()
@@ -315,12 +373,21 @@ export function Wardrobe({
     return () => {
       live = false;
     };
+    // Signed in or not is the screen's key: it does not change while this one lives.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attempt]);
 
-  // The handed file is open now: it is not opened again on the next visit.
+  // The wardrobe as last read stays on this computer for an account signed out on its own.
   useEffect(() => {
-    if (handed !== null || handedEntry !== null) onPickedOpened?.();
-  }, [handed, handedEntry, onPickedOpened]);
+    if (guest === null && accountId !== null && closet !== null) keepLastCloset(accountId, closet);
+  }, [guest, accountId, closet]);
+
+  // The handed file is open now: it is not opened again on the next visit. One handed
+  // over later, before signing in, is for the wardrobe that opens once signed in.
+  const [openedHanded] = useState(handed !== null || handedEntry !== null || createFrom !== null);
+  useEffect(() => {
+    if (openedHanded) onPickedOpened?.();
+  }, [openedHanded, onPickedOpened]);
 
   // A new view (the new skin's screen, or back to the wardrobe) starts at its title.
   useEffect(() => {
@@ -375,6 +442,23 @@ export function Wardrobe({
     setDone(null);
     setProblem(null);
     setMcProblem(null);
+  };
+
+  const signInButton = useRef<HTMLDivElement>(null);
+  /** Keeping and wearing need the launcher account: before it, the screen says so and
+   * takes the player to its sign-in, with what is tried on still on. */
+  /** The editor's picture kept by the core before the account, to go with signing in. */
+  const [edited, setEdited] = useState<PickedTexture | null>(null);
+  const needsAccount = (): boolean => {
+    if (guest === null) return false;
+    setDone(null);
+    setProblem('signed_out');
+    const button = signInButton.current?.querySelector<HTMLElement>('button') ?? null;
+    if (button !== null && typeof button.scrollIntoView === 'function') {
+      button.scrollIntoView({ block: 'nearest' });
+    }
+    button?.focus();
+    return true;
   };
 
   /** Puts a skin on in Minecraft itself; whether it went. `source` may prepare
@@ -487,7 +571,7 @@ export function Wardrobe({
 
   /** Sends a change; the wardrobe as it is then. */
   const change = async (next: WardrobeChange, message: string | null): Promise<boolean> => {
-    if (busy) return false;
+    if (busy || needsAccount()) return false;
     remember();
     start();
     try {
@@ -517,7 +601,8 @@ export function Wardrobe({
     source: McSkinSource | (() => Promise<McSkinSource>),
     launcher: () => Promise<boolean>,
   ) => {
-    if (busy || !(await wearMc(source))) return;
+    // Before the account, "everywhere" asks to sign in first, and Minecraft waits too.
+    if (busy || needsAccount() || !(await wearMc(source))) return;
     if (await launcher()) setDone(s.minecraft.wornEverywhere);
   };
 
@@ -527,7 +612,7 @@ export function Wardrobe({
   /** Reports what is tried on from the catalog: someone else's work, or a picture
    * not fit to show. */
   const reportEntry = async (entry: CatalogEntry, reason: CatalogReportReason) => {
-    if (busy) return;
+    if (busy || needsAccount()) return;
     remember();
     start();
     setReportProblem(null);
@@ -543,7 +628,7 @@ export function Wardrobe({
   };
 
   const takeOff = async (kind: SkinKind) => {
-    if (busy || closet === null) return;
+    if (busy || closet === null || needsAccount()) return;
     remember();
     start();
     try {
@@ -564,7 +649,7 @@ export function Wardrobe({
 
   /** Puts on what is tried on: from the wardrobe, so never an upload. */
   const wearTrial = async (): Promise<boolean> => {
-    if (busy || closet === null) return false;
+    if (busy || closet === null || needsAccount()) return false;
     const changes = trialChanges(closet, trial);
     remember();
     start();
@@ -638,7 +723,7 @@ export function Wardrobe({
    * matching set (Option B: uploads both items and saves a Set card without changing worn
    * items when clicking "To wardrobe"). */
   const keepCreated = async (wear: boolean): Promise<boolean> => {
-    if (fromCreate === null || closet === null) return false;
+    if (fromCreate === null || closet === null || needsAccount()) return false;
     if (fromCreate.kind === 'cape') {
       if (fromCreate.cape === undefined) return false;
       const name =
@@ -816,6 +901,18 @@ export function Wardrobe({
     const kept = wardrobeName(name) || (wardrobeName(s.editor.defaultName) ?? '');
     const data = png.slice(png.indexOf(',') + 1);
     const basedOn = editing?.basedOn?.id ?? null;
+    if (guest !== null) {
+      // Before the account: the picture is kept by the core to go with signing in.
+      if (busy) return;
+      try {
+        setEdited(pickedOf(await ipc.skinsTake('skin', 'editor.png', data, basedOn)));
+      } catch {
+        setEdited(null);
+        // Signing in then opens the wardrobe as it is.
+      }
+      needsAccount();
+      return;
+    }
     const ok = await keepPicked('skin', slim, frameMs, kept, wear, async () => {
       await ipc.skinsTake('skin', 'editor.png', data, basedOn);
     });
@@ -864,7 +961,7 @@ export function Wardrobe({
     wear: boolean,
     prepare?: () => Promise<void>,
   ): Promise<boolean> => {
-    if (busy || closet === null) return false;
+    if (busy || closet === null || needsAccount()) return false;
     const space = room(closet, kind);
     start();
     try {
@@ -919,9 +1016,11 @@ export function Wardrobe({
   // The head's actions show while the wardrobe loads too, so the title stays where it is.
   const headActions = (
     <>
-      <span className={styles.accountChip} dir="auto">
-        {w.account({ nick })}
-      </span>
+      {guest === null && (
+        <span className={styles.accountChip} dir="auto">
+          {w.account({ nick })}
+        </span>
+      )}
       <Button
         aria-disabled={closet === null || undefined}
         onClick={() => {
@@ -980,6 +1079,20 @@ export function Wardrobe({
     cape: textureFor('cape', closet.worn.cape),
   };
 
+  /** Before the account, on the file's and the editor's own screens: the sign-in that
+   * takes what is there along (the wardrobe asks for it when keeping or wearing). */
+  const guestBar = (handing: () => PickedTexture | null) =>
+    guest === null ? null : (
+      <GuestBar
+        account={guest}
+        buttonsRef={signInButton}
+        onOpen={() => {
+          handOverDecor(decorTried ?? []);
+          onHandOver?.(handing());
+        }}
+      />
+    );
+
   if (draft !== null) {
     const space = room(closet, draft.picked.kind);
     return (
@@ -1015,6 +1128,7 @@ export function Wardrobe({
           }
         />
         {status}
+        {guestBar(() => draft.picked)}
       </>
     );
   }
@@ -1055,6 +1169,7 @@ export function Wardrobe({
               <p className={styles.hint}>{s.editor.remixRule}</p>
             </div>
           )}
+          {guestBar(() => edited)}
           <SkinEditor
             texts={s.editor}
             start={editing.start}
@@ -1159,7 +1274,7 @@ export function Wardrobe({
   ];
   /** Wears the unlocked cosmetics and held trophies tried on, skipping locked previews. */
   const wearDecor = async (ignoreBusy = false): Promise<boolean> => {
-    if ((!ignoreBusy && busy) || !canWearDecor) return false;
+    if ((!ignoreBusy && busy) || !canWearDecor || needsAccount()) return false;
     setBusy(true);
     setProblem(null);
     setDone(null);
@@ -1199,12 +1314,66 @@ export function Wardrobe({
     setMcOpen(next === 'minecraft');
     if (next === 'create') setCreateSeen(true);
   };
-  /** The skin tried on as Minecraft would take it: a texture of ours, by hash. */
-  const mcSource = (texture: { hash: string; slim: boolean }): McSkinSource => ({
-    from: 'texture',
-    hash: texture.hash,
-    slim: texture.slim,
-  });
+  /** The skin tried on as Minecraft would take it: a texture of ours, by hash, or one
+   * of the showcase, handed to the core as a picked file first. */
+  const mcSource = (texture: {
+    hash: string;
+    slim: boolean;
+  }): McSkinSource | (() => Promise<McSkinSource>) => {
+    const own = showcaseOf(texture.hash);
+    if (own === null) return { from: 'texture', hash: texture.hash, slim: texture.slim };
+    return async () => {
+      await ipc.skinsTake(own.kind, own.file, own.data);
+      return { from: 'picked', slim: texture.slim };
+    };
+  };
+  /** Before the account's window opens: what is tried on goes with it, for the
+   * wardrobe to open on once signed in (a file the core keeps, or the catalog's entry). */
+  const handOver = () => {
+    handOverDecor(decorTried ?? []);
+    if (fromCatalog !== null) {
+      onHandOverEntry?.(fromCatalog);
+      return;
+    }
+    const made = fromCreate;
+    // A set is two pictures: "Create" opens on it again, its session carried over.
+    if (made?.kind === 'set') {
+      session.patch(sessionId, { tried: made, returnToCreate: true });
+      onHandOverCreate?.(sessionId);
+      return;
+    }
+    const own =
+      [pieces?.skin, pieces?.cape]
+        .map((piece) => (piece === null || piece === undefined ? null : showcaseOf(piece.hash)))
+        .find((found) => found !== null) ?? undefined;
+    const taking: Promise<PickedTexture> | null =
+      made?.kind === 'skin' && made.recipe !== undefined
+        ? ipc.skinsCreateTake(
+            made.recipe,
+            wardrobeName(made.title ?? '') || (wardrobeName(s.create.defaultName) ?? ''),
+            made.finish ?? null,
+          )
+        : made?.kind === 'cape' && made.cape !== undefined
+          ? ipc.skinsCreateCapeTake(
+              made.cape,
+              wardrobeName(made.title ?? '') || (wardrobeName(s.create.defaultCapeName) ?? ''),
+              made.capeFinish ?? null,
+            )
+          : own === undefined
+            ? null
+            : ipc.skinsTake(own.kind, own.file, own.data);
+    // Nothing to take along: what an earlier, cancelled sign-in handed is let go.
+    if (taking === null) {
+      onHandOver?.(null);
+      return;
+    }
+    taking
+      .then((answer: unknown) => {
+        onHandOver?.(pickedOf(answer));
+      })
+      // The wardrobe then opens as it is; it can be tried on again there.
+      .catch(() => undefined);
+  };
   const trialSkin = pieces?.skin ?? null;
   const skinsRoom = room(closet, 'skin');
   const capesRoom = room(closet, 'cape');
@@ -1314,19 +1483,24 @@ export function Wardrobe({
                 },
               ]
             : []),
-          {
-            kind: 'item',
-            key: 'catalog',
-            label: s.catalog.send.menu,
-            onSelect: () => {
-              setToSend({
-                from: 'item',
-                id: item.id,
-                name: catalogSendName(item.name, name),
-                basedOn: item.basedOn,
-              });
-            },
-          },
+          // Ours before the account are not the player's to send.
+          ...(guest === null
+            ? [
+                {
+                  kind: 'item' as const,
+                  key: 'catalog',
+                  label: s.catalog.send.menu,
+                  onSelect: () => {
+                    setToSend({
+                      from: 'item',
+                      id: item.id,
+                      name: catalogSendName(item.name, name),
+                      basedOn: item.basedOn,
+                    });
+                  },
+                },
+              ]
+            : []),
         ]}
         onTry={() => {
           setFromCatalog(null);
@@ -1387,7 +1561,7 @@ export function Wardrobe({
             onSelect: () => void change({ action: 'wear', of: 'set', id: set.id }, w.worn),
           },
           // One picture alone is sent as a skin or a cape, not as a set.
-          ...(set.skin !== null && set.cape !== null
+          ...(guest === null && set.skin !== null && set.cape !== null
             ? [
                 {
                   kind: 'item' as const,
@@ -1435,7 +1609,11 @@ export function Wardrobe({
   return (
     <>
       <Screen title={strings.nav.skins} headingRef={heading} actions={headActions}>
-        {hint}
+        {guest === null ? (
+          hint
+        ) : (
+          <GuestBar account={guest} buttonsRef={signInButton} onOpen={handOver} />
+        )}
         {byNick !== null && (
           <ByNick
             key={byNick.opened}
@@ -1542,7 +1720,7 @@ export function Wardrobe({
                       </>
                     ) : item === 'minecraft' ? (
                       <>
-                        <Icon name="cube" size={16} />
+                        <MicrosoftMark size={14} />
                         {s.minecraft.tab}
                       </>
                     ) : (
@@ -1667,7 +1845,7 @@ export function Wardrobe({
               ) : catalogOpen ? (
                 <Catalog
                   tried={fromCatalog?.id ?? null}
-                  mine
+                  mine={guest === null}
                   onTry={(entry) => {
                     setTrial(null);
                     setFromCreate(null);

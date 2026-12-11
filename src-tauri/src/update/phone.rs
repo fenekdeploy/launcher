@@ -169,10 +169,31 @@ mod kotlin {
                 .is_ok_and(|answer| answer.metered)
         })
     }
+
+    /// An app store put the launcher on this phone and brings its updates. Asked
+    /// once Android's side is there; false when Android does not answer, so the launcher
+    /// keeps updating itself.
+    pub fn from_store() -> bool {
+        #[derive(serde::Deserialize)]
+        struct Answer {
+            store: bool,
+        }
+        static STORE: OnceLock<bool> = OnceLock::new();
+        if let Some(store) = STORE.get() {
+            return *store;
+        }
+        let Some(update) = UPDATE.get() else {
+            return false;
+        };
+        let store = update
+            .ask::<Answer>("source", serde_json::json!({}))
+            .is_ok_and(|answer| answer.store);
+        *STORE.get_or_init(|| store)
+    }
 }
 
 #[cfg(target_os = "android")]
-pub use kotlin::{Install, install, metered, plugin};
+pub use kotlin::{Install, from_store, install, metered, plugin};
 
 #[cfg(test)]
 mod tests {

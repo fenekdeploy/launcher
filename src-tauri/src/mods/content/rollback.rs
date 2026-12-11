@@ -734,6 +734,7 @@ mod tests {
             items,
             pack: None,
             published: None,
+            published_print: None,
             pinned: Vec::new(),
         };
         super::super::save_lock(root, id, &lock).unwrap();

@@ -16,6 +16,7 @@
     "accounts.launcherActions",
     "accounts.skins.wardrobe.byNick",
     "accounts.skins.wardrobe.actions",
+    "accounts.skins.viewOptions",
     "accounts.skins.catalog.mine.open",
     "accounts.skins.catalog.send.menu",
     "accounts.skins.editor.open",

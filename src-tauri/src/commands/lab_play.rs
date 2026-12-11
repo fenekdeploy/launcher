@@ -75,8 +75,30 @@ pub fn lab_play_world(state: State<'_, AppState>, instance_id: InstanceId) -> La
     if state.instance(instance_id).is_none() {
         return Err(LauncherError::instance_not_found());
     }
-    let dir = root.game_dir(instance_id).join("saves").join(WORLD);
-    write_world(&dir).map_err(|e| LauncherError::from_io(&e, "Opening the world for the game"))
+    let game = root.game_dir(instance_id);
+    // The device's first settings, as the launch would write them (launch/service.rs):
+    // `keep_frames` makes the file, and the launch writes them only where there is none.
+    let threads = std::thread::available_parallelism().map_or(0, usize::from);
+    let tier = crate::smooth::device_tier(state.physical_mib(), threads);
+    write_world(&game.join("saves").join(WORLD))
+        .and_then(|()| crate::smooth::first_options(&game, tier))
+        .and_then(|_| keep_frames(&game))
+        .map_err(|e| LauncherError::from_io(&e, "Opening the world for the game"))
+}
+
+/// The game's own rule (1.21.2+, "Reduce FPS when: AFK", the default) holds a world with no
+/// input for a minute at 30 frames a second, then 10: the lab never touches the screen, so
+/// every phone measured 30. Only a minimized game is held instead.
+fn keep_frames(game: &Path) -> std::io::Result<()> {
+    let options = game.join("options.txt");
+    let old = std::fs::read_to_string(&options).unwrap_or_default();
+    let mut text: String = old
+        .lines()
+        .filter(|line| !line.starts_with("inactivityFpsLimit:"))
+        .flat_map(|line| [line, "\n"])
+        .collect();
+    text.push_str("inactivityFpsLimit:minimized\n");
+    crate::storage::atomic::write(&options, text.as_bytes())
 }
 
 /// Writes the world's `level.dat` into `dir` unless one is there; also the game test's
@@ -243,6 +265,23 @@ fn packed(unpacked: &[u8]) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_lab_game_is_not_held_at_30_frames_when_left_alone() {
+        let dir = tempfile::tempdir().unwrap();
+        keep_frames(dir.path()).unwrap();
+        let options = dir.path().join("options.txt");
+        assert_eq!(
+            std::fs::read_to_string(&options).unwrap(),
+            "inactivityFpsLimit:minimized\n"
+        );
+        std::fs::write(&options, "lang:en_us\ninactivityFpsLimit:afk\nmaxFps:120\n").unwrap();
+        keep_frames(dir.path()).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(&options).unwrap(),
+            "lang:en_us\nmaxFps:120\ninactivityFpsLimit:minimized\n"
+        );
+    }
 
     #[test]
     fn the_lab_world_is_a_world_the_launcher_reads() {

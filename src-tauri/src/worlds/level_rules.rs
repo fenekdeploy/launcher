@@ -1019,6 +1019,54 @@ fn write_packed(dir: &Path, relative: &Path, unpacked: &[u8], before: &[u8]) -> 
 }
 
 // ---------------------------------------------------------------------------
+// A shared map.
+
+/// An unpacked `level.dat` without its single player (`Data.Player`: their
+/// things, place and health); the same bytes when it has none. None when the
+/// file does not read whole, so a map that cannot be cleaned is not shared.
+fn without_player(level: &[u8]) -> Option<Vec<u8>> {
+    let tags = spots(level)?;
+    let mut found = tags.iter().filter(|s| s.is(&["Data", "Player"]));
+    let Some(player) = found.next() else {
+        return Some(level.to_vec());
+    };
+    if found.next().is_some() || player.kind != COMPOUND {
+        return None;
+    }
+    // The tag's type, its name's length and the name come before its value.
+    let head = player.start.checked_sub(1 + 2 + "Player".len())?;
+    if level.get(head..player.start)? != [&[COMPOUND, 0, 6][..], b"Player"].concat() {
+        return None;
+    }
+    let mut walker = Walker {
+        bytes: level,
+        at: player.start,
+        spots: Vec::new(),
+        path: vec![Step::Name(b"Data"), Step::Name(b"Player")],
+    };
+    walker.tag(COMPOUND)?;
+    let mut out = Vec::with_capacity(level.len());
+    out.extend_from_slice(&level[..head]);
+    out.extend_from_slice(&level[walker.at..]);
+    // What is left must still read, and with no player in it.
+    let still = has(&spots(&out)?, &["Data", "Player"]);
+    (!still).then_some(out)
+}
+
+/// The `level.dat` of the world in `dir` as a shared map carries it: packed
+/// again without its single player. None when it is missing, a link, too big or
+/// does not read whole.
+pub fn shared_level(dir: &Path) -> Option<Vec<u8>> {
+    use std::io::Write as _;
+    packed_file(dir, Path::new("level.dat"), 1024 * 1024).ok()??;
+    let level = map::level(dir)?;
+    let cut = without_player(&level)?;
+    let mut packed = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+    packed.write_all(&cut).ok()?;
+    packed.finish().ok()
+}
+
+// ---------------------------------------------------------------------------
 // The copy from before the first change, kept 7 days.
 
 /// Where the launcher keeps the copies: `world-rules` in its data folder.

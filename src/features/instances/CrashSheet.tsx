@@ -4,6 +4,7 @@ import type { CrashDiagnosis, InstanceSummary, RunSummary } from '../../lib/cont
 import { crashText } from '../diagnostics/crashText';
 import { emoteUrl } from '../friends/emotes';
 import { onShowChat } from '../friends/showChat';
+import { onOpenUpdateAsked } from '../updates/openUpdate';
 import { CrashHelp } from './CrashHelp';
 import styles from './CrashSheet.module.css';
 
@@ -30,6 +31,8 @@ export function CrashSheet({
 }: CrashSheetProps) {
   // Asking Fenek opens the friends sheet on its chat: the window gives way to it.
   useEffect(() => onShowChat(onClose), [onClose]);
+  // So it does to the update's dialog.
+  useEffect(() => onOpenUpdateAsked(onClose), [onClose]);
   return (
     <Dialog
       title={crashText(run.diagnosis).title}

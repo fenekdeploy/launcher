@@ -18,8 +18,8 @@ subprojects {
     }
 }
 
-// The mod's words (core/texts, one catalog per launcher language) go into every jar whose
-// code has the core's, where to.fenek.skins.texts.Words reads them.
+// The mod's words (core/texts, one catalog per launcher language) and its icon go into
+// every jar whose code has the core's; to.fenek.skins.texts.Words reads the words there.
 subprojects {
     pluginManager.withPlugin('java') {
         afterEvaluate {
@@ -30,6 +30,8 @@ subprojects {
                         include '*.json'
                         into 'to/fenek/skins/texts'
                     }
+                    // The mod's icon in the loaders' mod lists: the launcher's mark.
+                    from(rootProject.file('core/fenekskins.png'))
                 }
             }
         }

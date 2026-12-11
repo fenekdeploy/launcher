@@ -1008,6 +1008,47 @@ impl AppState {
         self.memory.as_ref().ok().map(|m| m.max_heap_mib)
     }
 
+    /// Turns an installation's "Launcher skins" on or off: the Fenek Skins
+    /// row of its Installed tab is this switch, not a file of its own.
+    pub fn set_launcher_skins(&self, instance_id: InstanceId, on: bool) -> LauncherResult<()> {
+        let request = MutationRequest {
+            request_id: Uuid::new_v4().to_string(),
+            payload: SetLauncherSkins { instance_id, on },
+        };
+        let activity = self.activity.clone();
+        let result = self.mutate(
+            "set_launcher_skins",
+            request,
+            |data, store, payload, changes| {
+                let id = payload.instance_id;
+                let current = data
+                    .instances
+                    .get(&id)
+                    .ok_or_else(LauncherError::instance_not_found)?;
+                activity.ensure_instance_idle(id)?;
+                if current.launcher_skins != payload.on {
+                    let mut updated = current.clone();
+                    updated.launcher_skins = payload.on;
+                    store.save_instance(&updated)?;
+                    data.instances.insert(id, updated);
+                    changes.push(Change::Instance(id));
+                }
+                Ok(())
+            },
+        );
+        match &result {
+            Ok(()) => self.console.info(format!(
+                "Launcher skins of an installation: {}",
+                if on { "on" } else { "off" }
+            )),
+            Err(e) => self.console.warn(format!(
+                "Changing launcher skins of an installation failed: {}",
+                e.message
+            )),
+        }
+        result
+    }
+
     /// Keeps what "Smooth play" changed in an installation, or clears it
     /// The files and settings are changed by the caller first. Cleared, it was
     /// the player's switch: it never turns itself on there again.

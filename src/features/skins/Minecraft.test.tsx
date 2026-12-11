@@ -188,7 +188,7 @@ describe('the skin in Minecraft itself', () => {
     const calls = await wardrobe({}, []);
     tryOn('Fox');
     expect(screen.queryByRole('button', { name: 'In Minecraft' })).toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: 'Minecraft' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Microsoft' }));
     expect(screen.getByText(/Add a Microsoft account with Minecraft/)).toBeVisible();
     expect(named(calls, 'mc_skin_state')).toHaveLength(0);
   });
@@ -198,7 +198,7 @@ describe('the skin in Minecraft itself', () => {
       mc_skin_cape: mcView({ capes: mcView().capes.map((c) => ({ ...c, worn: false })) }),
       mc_skin_restore: mcView({ history: [] }),
     });
-    fireEvent.click(screen.getByRole('tab', { name: 'Minecraft' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Microsoft' }));
     const panel = screen.getByRole('tabpanel');
     expect(await within(panel).findByText('Now in Minecraft')).toBeVisible();
     expect(within(panel).getByRole('button', { name: 'Migrator' })).toHaveAttribute(
@@ -219,7 +219,7 @@ describe('the skin in Minecraft itself', () => {
 
   it('shows the skin worn in Minecraft on the character, and one it wore when pressed', async () => {
     await wardrobe({});
-    fireEvent.click(screen.getByRole('tab', { name: 'Minecraft' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Microsoft' }));
     const panel = screen.getByRole('tabpanel');
     const now = (await within(panel).findByText('Now in Minecraft')).closest('button');
     expect(now).toHaveAttribute('aria-pressed', 'true');
@@ -240,7 +240,7 @@ describe('the skin in Minecraft itself', () => {
       mc_skin_state: mcView({ changedElsewhere: true }),
       mc_skin_seen: mcView(),
     });
-    fireEvent.click(screen.getByRole('tab', { name: 'Minecraft' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Microsoft' }));
     expect(await screen.findByText(/changed on minecraft\.net/)).toBeVisible();
     fireEvent.click(within(screen.getByRole('tabpanel')).getByRole('button', { name: 'Got it' }));
     await waitFor(() => {
@@ -252,7 +252,7 @@ describe('the skin in Minecraft itself', () => {
   it('says what went wrong and asks again', async () => {
     let answer: unknown = 'sign_in';
     await wardrobe({ mc_skin_state: () => answer });
-    fireEvent.click(screen.getByRole('tab', { name: 'Minecraft' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Microsoft' }));
     expect(await screen.findByText(/Sign in to your Microsoft account again/)).toBeVisible();
     answer = mcView();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
@@ -267,7 +267,7 @@ describe('the skin in Minecraft itself', () => {
       },
       [account(A, 'Kotofey'), account(B, 'Second')],
     );
-    fireEvent.click(screen.getByRole('tab', { name: 'Minecraft' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Microsoft' }));
     // The account played as comes first.
     await waitFor(() => {
       expect(named(calls, 'mc_skin_state')[0]?.args).toEqual({ profileId: B });
@@ -280,21 +280,34 @@ describe('the skin in Minecraft itself', () => {
   });
 });
 
-describe('the fitting room without a launcher account', () => {
-  it('puts the skin tried on in Minecraft through the core', async () => {
+describe('before the launcher account', () => {
+  it('puts a skin of ours on in Minecraft through the core, as a picked file', async () => {
     const calls = backend({ mc_skin_wear: mcView(), skins_take: null });
     render_(false, [account(A, 'Kotofey')]);
-    fireEvent.click(await screen.findByRole('button', { name: 'In Minecraft' }));
+    const bar = await screen.findByRole('region', { name: 'Trying on' });
+    fireEvent.click(within(bar).getByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'In Minecraft' }));
     await waitFor(() => {
       expect(named(calls, 'mc_skin_wear')).toHaveLength(1);
     });
-    // One of ours is taken by the core first, as a picked file.
-    expect(named(calls, 'skins_take')[0]?.args).toMatchObject({ kind: 'skin', name: 'skin.png' });
+    expect(named(calls, 'skins_take')[0]?.args).toMatchObject({ kind: 'skin', name: 'fox.png' });
     expect(named(calls, 'mc_skin_wear')[0]?.args).toEqual({
       profileId: A,
       source: { from: 'picked', slim: false },
     });
     expect((await screen.findAllByText(/Now wearing it in Minecraft\./)).length).toBeGreaterThan(0);
+  });
+
+  it('asks to sign in before wearing everywhere, and Minecraft waits too', async () => {
+    const calls = backend({ mc_skin_wear: mcView() });
+    render_(false, [account(A, 'Kotofey')]);
+    const bar = await screen.findByRole('region', { name: 'Trying on' });
+    fireEvent.click(within(bar).getByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Wear everywhere' }));
+    expect(
+      await screen.findByText('Sign in to your Fenek account to save and wear skins.'),
+    ).toBeVisible();
+    expect(named(calls, 'mc_skin_wear')).toHaveLength(0);
   });
 });
 

@@ -2502,9 +2502,18 @@ EXPORT bool SDL_Vulkan_CreateSurface(void *w, void *instance, const void *alloca
   (void)allocator;  // the driver's surfaces are made anew; the game's own allocator stays out
   window *d = as_window(w);
   if (d == NULL) return false;
-  if (!d->vulkan || d->hidden) return fail("The window was not created with SDL_WINDOW_VULKAN");
+  if (!d->vulkan) return fail("The window was not created with SDL_WINDOW_VULKAN");
+  // Checked before the screen is taken: a call that fails leaves it free.
   if (instance == NULL || surface == NULL) return fail("Parameter 'instance' is invalid");
   if (!vk_load()) return fail("The phone has no Vulkan driver");
+  // 26.4 makes its window hidden and its surface before showing it. A Vulkan window has
+  // nowhere to draw but the screen (no pbuffer), so it takes the screen now, as
+  // SDL_ShowWindow would.
+  if (d->hidden) {
+    if (sdl.window != NULL) return fail("The phone has one game window on the screen");
+    d->width = 0;
+    take_screen(d);
+  }
   pthread_mutex_lock(&vk.lock);
   VkInstance vi = (VkInstance)instance;
   if (vk.instance != VK_NULL_HANDLE && vk.instance != vi) {

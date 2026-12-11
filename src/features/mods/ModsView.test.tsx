@@ -218,11 +218,23 @@ function pageFrom(list: ModsVersion[], query: ModsVersionsQuery): ModsVersionPag
 
 type Answers = Record<string, (args: Record<string, unknown>) => unknown>;
 
+/** The snapshot with a launcher account signed in as Alex. */
+function signed(base: ReturnType<typeof snapshotFixture>): ReturnType<typeof snapshotFixture> {
+  return {
+    ...base,
+    account: {
+      ...base.account,
+      launcherAccount: { ...base.account.launcherAccount, id: 'acct-1', nick: 'Alex' },
+    },
+  };
+}
+
 function setup(
   answers: Answers = {},
   start: ModsSection = 'mod',
   instanceId: string | null = fabric.id,
   instances = [fabric],
+  signedIn = false,
 ) {
   const calls: { cmd: string; args: Record<string, unknown> }[] = [];
   mockIPC((cmd, args) => {
@@ -274,7 +286,9 @@ function setup(
     const [instance, setInstance] = useState<string | null>(instanceId);
     return (
       <ModsView
-        snapshot={snapshotFixture({ instances })}
+        snapshot={
+          signedIn ? signed(snapshotFixture({ instances })) : snapshotFixture({ instances })
+        }
         instanceId={instance}
         section={section}
         onSection={setSection}
@@ -778,6 +792,37 @@ describe('ModsView', () => {
     }
     fireEvent.click(within(empty).getByRole('button', { name: 'Shaders' }));
     expect(await screen.findByRole('tab', { name: 'Shaders', selected: true })).toBeVisible();
+  });
+
+  it("shows the launcher skins mod as the catalog does, its switch the installation's", async () => {
+    const ours = {
+      ...(content.items[1] as (typeof content.items)[number]),
+      path: 'mods/fenekskins-fabric-1.21.1-1.0.39.jar',
+      name: 'fenekskins-fabric-1.21.1-1.0.39.jar',
+      enabled: true,
+      title: 'Fenek Skins',
+      versionNumber: '1.0.39',
+      launcherMod: true,
+    };
+    const calls = setup({ mods_content: () => ({ ...content, items: [ours] }) }, 'installed');
+    const mods = await screen.findByRole('region', { name: /^Mods \d/ });
+    const row = within(mods).getByText('Fenek Skins').closest('li') as HTMLElement;
+    expect(within(row).queryByText('Added by hand')).toBeNull();
+    expect(within(row).getByText(/Fenek Studio/)).toBeVisible();
+    expect(within(row).queryByRole('button', { name: 'Remove' })).toBeNull();
+    expect(within(row).getByRole('button', { name: 'In the catalog' })).toBeVisible();
+    fireEvent.click(within(row).getByRole('switch', { name: '\u2068Fenek Skins\u2069 is on' }));
+    await waitFor(() => {
+      expect(named('mods_set_enabled', calls)).toHaveLength(1);
+    });
+    const toggle = named('mods_set_enabled', calls)[0]?.args.request as {
+      payload: Record<string, unknown>;
+    };
+    expect(toggle.payload).toEqual({
+      instanceId: fabric.id,
+      path: 'mods/fenekskins-fabric-1.21.1-1.0.39.jar',
+      enabled: false,
+    });
   });
 
   it('lists, turns off and removes what an installation holds', async () => {
@@ -1448,65 +1493,70 @@ describe('ModsView', () => {
     }
   });
 
-  it('publishes an installation as a pack once its files can go in', async () => {
-    const check = (missing: string[]) => ({
-      check: {
-        linked: 3,
-        bundled: 2,
-        bytes: 2048,
-        missing,
-        refused: [],
-        tooBig: [],
-        published: null,
-      },
-      pack: null,
-      name: 'Modded',
-    });
+  const shareCheck = (over: Record<string, unknown> = {}) => ({
+    check: {
+      linked: 3,
+      linkedPaths: ['mods/sodium.jar'],
+      own: [],
+      bundled: 2,
+      bytes: 2048,
+      missing: [],
+      refused: [],
+      tooBig: [],
+      published: null,
+    },
+    pack: null,
+    code: null,
+    who: null,
+    nextForAll: '1.0.0',
+    nextForCode: '1.0.0',
+    name: 'Modded',
+    ...over,
+  });
+  const shareScreen = {
+    instance_saves: () => ({ worlds: [], total: 0, quickPlay: true, sync: {} }),
+    mods_share_changes: () => null,
+    mods_share_looks: () => [],
+  };
+
+  it('shares an installation with everyone from its menu, on the "Share" screen', async () => {
     const calls = setup(
       {
-        mods_publish_check: (args) =>
-          (args.choice as { worlds: boolean }).worlds ? check([]) : check(['mods/mine.jar']),
+        ...shareScreen,
+        mods_publish_check: () => shareCheck(),
         mods_publish: () => ({
           outcome: 'published',
           projectId: PROJECT,
           slug: 'modded',
           versionId: VERSION,
+          code: null,
         }),
       },
       'installed',
+      fabric.id,
+      [fabric],
+      true,
     );
-    await fromContentMenu('Publish to the catalog');
-    const dialog = await screen.findByRole('dialog', { name: 'Publish a modpack to the catalog' });
-    expect(await within(dialog).findByText(/These files aren’t in the catalog/)).toBeVisible();
-    expect(within(dialog).getByText('mods/mine.jar')).toBeVisible();
-    expect(within(dialog).getByRole('button', { name: 'Publish' })).toBeDisabled();
-
-    fireEvent.click(within(dialog).getByRole('checkbox', { name: 'Include worlds' }));
-    expect(await within(dialog).findByText(/3 from the catalog, 2 copied in/)).toBeVisible();
-    expect(within(dialog).getByLabelText('Title')).toHaveValue('Modded');
-    fireEvent.change(within(dialog).getByLabelText('Short description'), {
-      target: { value: 'Fast and pretty' },
+    await fromContentMenu('Share');
+    expect(await screen.findByRole('heading', { name: 'Share a modpack' })).toBeVisible();
+    fireEvent.click(screen.getByRole('radio', { name: 'Everyone in the catalog' }));
+    const go = screen.getByRole('button', { name: 'Share' });
+    await waitFor(() => {
+      expect(go).toBeEnabled();
     });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Publish' }));
-    expect(await within(dialog).findByText('The pack is in the catalog.')).toBeVisible();
-    expect(named('mods_publish', calls)[0]?.args).toEqual({
-      payload: {
-        instanceId: fabric.id,
-        form: {
-          title: 'Modded',
-          summary: 'Fast and pretty',
-          body: '',
-          version: '1.0.0',
-          changes: '',
-          choice: { worlds: true, options: false },
-        },
-        icon: false,
-        asNew: true,
-      },
-    });
+    fireEvent.click(go);
+    expect(await screen.findByText('Your pack is in the catalog!')).toBeVisible();
+    const sent = named('mods_publish', calls)[0]?.args.payload as Record<string, unknown>;
+    expect(sent.who).toBe('all');
+    expect((sent.form as Record<string, unknown>).title).toBe(fabric.displayName);
+    // Back on the list.
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(
+      await screen.findByRole('button', { name: 'More actions for installed files' }),
+    ).toBeVisible();
   });
 
-  it('offers a new version of a pack published before, and hides it', async () => {
+  it('updates a pack shared before, hides it from its menu, and says what the catalog held back', async () => {
     const pack = {
       id: PROJECT,
       slug: 'modded',
@@ -1517,40 +1567,31 @@ describe('ModsView', () => {
     };
     const calls = setup(
       {
-        mods_publish_check: () => ({
-          check: {
-            linked: 1,
-            bundled: 0,
-            bytes: 0,
-            missing: [],
-            refused: [],
-            tooBig: [],
-            published: PROJECT,
-          },
-          pack,
-          name: 'Modded',
-        }),
+        ...shareScreen,
+        mods_publish_check: () => shareCheck({ pack, who: 'all', nextForAll: '1.2' }),
         mods_pack_hidden: () => 'hidden',
         mods_publish: () => ({ outcome: 'refused', code: 'held', paths: ['mods/sodium.jar'] }),
       },
       'installed',
+      fabric.id,
+      [fabric],
+      true,
     );
-    await fromContentMenu('Publish to the catalog');
-    const dialog = await screen.findByRole('dialog', { name: 'Publish a modpack to the catalog' });
-    expect(await within(dialog).findByText(/Published as My pack: 2 versions/)).toBeVisible();
-    expect(within(dialog).getByLabelText('Title')).toHaveValue('My pack');
-    expect(within(dialog).getByLabelText('Version number')).toHaveValue('');
-    expect(within(dialog).queryByLabelText('Short description')).toBeNull();
-
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Hide from the catalog' }));
-    expect(await within(dialog).findByText('The pack is hidden from the catalog.')).toBeVisible();
+    await fromContentMenu('Share');
+    expect(await screen.findByRole('heading', { name: 'Update a modpack' })).toBeVisible();
+    expect(screen.getByText('My pack')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    fireEvent.click(
+      within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Hide from the catalog' }),
+    );
+    expect(await screen.findByText('Hidden')).toBeVisible();
     expect(named('mods_pack_hidden', calls)[0]?.args).toEqual({ project: PROJECT, hidden: true });
-
-    fireEvent.change(within(dialog).getByLabelText('Version number'), {
-      target: { value: '1.2' },
+    const go = screen.getByRole('button', { name: 'Update for everyone' });
+    await waitFor(() => {
+      expect(go).toBeEnabled();
     });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Publish new version' }));
-    expect(await within(dialog).findByText(/The catalog's malware check is holding/)).toBeVisible();
+    fireEvent.click(go);
+    expect(await screen.findByText(/safety check is still looking/)).toBeVisible();
     const sent = named('mods_publish', calls)[0]?.args.payload as Record<string, unknown>;
     expect(sent.asNew).toBe(false);
     expect((sent.form as Record<string, unknown>).version).toBe('1.2');
@@ -1598,7 +1639,7 @@ describe('ModsView', () => {
           };
         },
       },
-      'requests',
+      'mine',
     );
     expect(
       await screen.findByText('Sign in to your launcher account to add to the catalog.'),
@@ -2222,14 +2263,12 @@ describe('Catalog', () => {
     });
     expect(screen.queryByRole('region', { name: 'Collections' })).toBeNull();
     expect(screen.getByRole('button', { name: /^Performance$/ })).toBeEnabled();
-    // No request waits: My requests is in the menu only.
-    expect(screen.queryByRole('button', { name: /^My requests/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'More' }));
-    expect(screen.getByRole('menuitem', { name: 'My requests' })).toBeVisible();
+    // No request waits: Mine shows without a count.
+    expect(screen.getByRole('button', { name: 'Mine' })).toBeVisible();
     expect(named('mods_search', calls)).toHaveLength(1);
   });
 
-  it('counts the requests still on their way beside My requests', async () => {
+  it('counts the requests still on their way beside Mine', async () => {
     const request = (state: ModsImportRequest['state']): ModsImportRequest => ({
       id: state,
       input: 'x',
@@ -2272,14 +2311,12 @@ describe('Catalog', () => {
     }
     render(<SignedHarness />);
     expect(
-      await screen.findByRole('button', { name: 'My requests 2 requests are waiting' }),
+      await screen.findByRole('button', { name: 'Mine 2 requests are waiting' }),
     ).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: /^My requests/ }));
-    expect(await screen.findByRole('region', { name: 'My requests' })).toBeVisible();
-    expect(screen.getByRole('button', { name: /^My requests/ })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    fireEvent.click(screen.getByRole('button', { name: /^Mine/ }));
+    expect(await screen.findByRole('region', { name: 'Mine' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'My requests' })).toBeVisible();
+    expect(screen.getByRole('button', { name: /^Mine/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('skips mods_imports on mount when signed out of launcher account', async () => {
@@ -4530,21 +4567,67 @@ describe('Favourites', () => {
     const LITHIUM = '00000000-0000-4000-8000-000000000002';
     const lithium = { ...card, id: LITHIUM, slug: 'lithium', title: 'Lithium' };
     let sent: unknown[] = [];
+    let currentOrder = [PROJECT, LITHIUM];
     setup(
       {
-        mods_favs: () => favs([PROJECT, LITHIUM]),
+        mods_favs: () => favs(currentOrder),
         mods_fav_cards: () => ({ cards: [card, lithium], gone: [] }),
         mods_favs_change: (args) => {
           sent = args.ops as unknown[];
-          return favs([LITHIUM, PROJECT]);
+          const op = (args.ops as { op: string; projects?: string[] }[])[0];
+          if (op?.op === 'order' && op.projects) currentOrder = op.projects;
+          return favs(currentOrder);
         },
       },
       'favourites',
     );
     fireEvent.click(await screen.findByRole('button', { name: /^Speed/ }));
     await screen.findByRole('button', { name: 'Lithium' });
-    const rows = screen.getAllByRole('listitem').filter((li) => li.getAttribute('draggable'));
+    const rows = screen.getAllByRole('listitem').filter((li) => li.hasAttribute('data-movable'));
     expect(rows).toHaveLength(2);
+    // Uses Pointer Events rather than HTML5 draggable so Tauri's native file drop does not eat it.
+    expect(rows.every((li) => !li.hasAttribute('draggable'))).toBe(true);
+    // Give each row deterministic vertical bounds and drag the first item down past the second.
+    const box = (top: number): DOMRect =>
+      ({ top, bottom: top + 50, left: 0, right: 400, width: 400, height: 50 }) as DOMRect;
+    const [firstRow, secondRow] = rows;
+    if (firstRow === undefined || secondRow === undefined) throw new Error('expected two rows');
+    firstRow.getBoundingClientRect = () => box(100);
+    secondRow.getBoundingClientRect = () => box(150);
+    const grip0 = firstRow.querySelector<HTMLElement>('[title="Drag to change the order"]');
+    if (grip0 === null) throw new Error('expected top grip');
+    fireEvent.pointerDown(grip0, { button: 0, pointerId: 1, clientY: 120 });
+    fireEvent.pointerMove(window, { pointerId: 1, clientY: 175 });
+    expect(firstRow.getAttribute('data-drag')).toBe('moving');
+    expect(secondRow.getAttribute('data-drag')).toBe('after');
+    fireEvent.pointerUp(window, { pointerId: 1, clientY: 175 });
+    await waitFor(() => {
+      expect(sent).toEqual([{ op: 'order', folder: FOLDER, projects: [LITHIUM, PROJECT] }]);
+    });
+    // Cancel leaves the order unchanged.
+    sent = [];
+    const rowsAfterDown = screen
+      .getAllByRole('listitem')
+      .filter((li) => li.hasAttribute('data-movable'));
+    const [topAfter, bottomAfter] = rowsAfterDown;
+    if (topAfter === undefined || bottomAfter === undefined) throw new Error('expected two rows');
+    topAfter.getBoundingClientRect = () => box(100);
+    bottomAfter.getBoundingClientRect = () => box(150);
+    const gripBottom = bottomAfter.querySelector<HTMLElement>('[title="Drag to change the order"]');
+    if (gripBottom === null) throw new Error('expected bottom grip');
+    fireEvent.pointerDown(gripBottom, { button: 0, pointerId: 2, clientY: 175 });
+    fireEvent.pointerMove(window, { pointerId: 2, clientY: 120 });
+    fireEvent.pointerCancel(window, { pointerId: 2, clientY: 120 });
+    expect(sent).toEqual([]);
+    // Drag the second item back up onto the first.
+    fireEvent.pointerDown(gripBottom, { button: 0, pointerId: 3, clientY: 175 });
+    fireEvent.pointerMove(window, { pointerId: 3, clientY: 120 });
+    expect(topAfter.getAttribute('data-drag')).toBe('before');
+    fireEvent.pointerUp(window, { pointerId: 3, clientY: 120 });
+    await waitFor(() => {
+      expect(sent).toEqual([{ op: 'order', folder: FOLDER, projects: [PROJECT, LITHIUM] }]);
+    });
+    sent = [];
     fireEvent.click(screen.getByRole('button', { name: /^More for \u2068?Lithium\u2069?$/ }));
     expect(screen.queryByRole('menuitem', { name: 'Move down' })).toBeNull();
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Move up' }));
@@ -4565,7 +4648,7 @@ describe('Favourites', () => {
     // Filtered, the order cannot change.
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'lith' } });
     expect(
-      screen.getAllByRole('listitem').filter((li) => li.getAttribute('draggable')),
+      screen.getAllByRole('listitem').filter((li) => li.hasAttribute('data-movable')),
     ).toHaveLength(0);
   });
 

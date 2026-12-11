@@ -98,6 +98,10 @@ pub enum SourcePolicy {
     /// `/phone-mesa/` on the update server only, checked against the sums of
     /// `shared/phone-mesa.json`. Not on the mirror.
     PhoneMesa,
+    /// Native libraries a phone's game needs that its APK lacks: our own
+    /// builds, under `/phone-natives/` on the update server only, checked against the
+    /// sums of `shared/phone-natives.json`. Not on the mirror.
+    PhoneNatives,
 }
 
 // `launchermeta` is Mojang's previous metadata host; older descriptors still
@@ -174,6 +178,10 @@ const MOD_LOADER_HOSTS: &[&str] = &[
     "maven.laby.net",
     "jitpack.io",
     "repo.spongepowered.org",
+    // ChickenBones' Maven for legacy Forge 1.7/1.8 DepLoader jars (CodeChickenLib,
+    // ForgeMultipart, MrTJPCore) whose embedded `files.minecraftforge.net/maven`
+    // URLs now return 301/404; every downloaded jar is verified against its `.sha1`.
+    "chickenbones.net",
     crate::mirror::MIRROR_HOST,
 ];
 
@@ -217,6 +225,7 @@ const ALL_SOURCE_HOSTS: &[&str] = &[
     "maven.laby.net",
     "jitpack.io",
     "repo.spongepowered.org",
+    "chickenbones.net",
     crate::mirror::MIRROR_HOST,
     "crash.lapi.sh",
     LOG_SHARE_HOST,
@@ -280,6 +289,9 @@ const PHONE_JAVA_HOSTS: &[&str] = &["upd.lapi.sh"];
 const PHONE_MESA_HOSTS: &[&str] = &["upd.lapi.sh"];
 /// The only path [`SourcePolicy::PhoneMesa`] reaches there.
 pub const PHONE_MESA_PATH: &str = "/phone-mesa/";
+const PHONE_NATIVES_HOSTS: &[&str] = &["upd.lapi.sh"];
+/// The only path [`SourcePolicy::PhoneNatives`] reaches there.
+pub const PHONE_NATIVES_PATH: &str = "/phone-natives/";
 /// The only path [`SourcePolicy::PhoneJava`] reaches there.
 pub const PHONE_JAVA_PATH: &str = "/phone-java/";
 /// The only path [`SourcePolicy::ExtraVersions`] reaches there.
@@ -314,6 +326,7 @@ impl SourcePolicy {
             Self::Routes => ROUTES_HOSTS,
             Self::PhoneJava => PHONE_JAVA_HOSTS,
             Self::PhoneMesa => PHONE_MESA_HOSTS,
+            Self::PhoneNatives => PHONE_NATIVES_HOSTS,
         }
     }
 
@@ -334,7 +347,8 @@ impl SourcePolicy {
             | Self::ExtraVersions
             | Self::Routes
             | Self::PhoneJava
-            | Self::PhoneMesa => Some(Service::Upd),
+            | Self::PhoneMesa
+            | Self::PhoneNatives => Some(Service::Upd),
             _ => None,
         }
     }
@@ -362,6 +376,7 @@ impl SourcePolicy {
                 | Self::Routes
                 | Self::PhoneJava
                 | Self::PhoneMesa
+                | Self::PhoneNatives
         )
     }
 
@@ -414,6 +429,7 @@ impl SourcePolicy {
                 || url.path().starts_with(crate::rtx::CURSEFORGE_PATH))
             && (self != Self::PhoneJava || url.path().starts_with(PHONE_JAVA_PATH))
             && (self != Self::PhoneMesa || url.path().starts_with(PHONE_MESA_PATH))
+            && (self != Self::PhoneNatives || url.path().starts_with(PHONE_NATIVES_PATH))
             // Our mirror as a loader source: ModLoader's copies only.
             && (self != Self::ModLoaders
                 || url.host_str() != Some(crate::mirror::MIRROR_HOST)
@@ -1723,6 +1739,7 @@ mod tests {
             SourcePolicy::Routes,
             SourcePolicy::PhoneJava,
             SourcePolicy::PhoneMesa,
+            SourcePolicy::PhoneNatives,
         ];
         // Exhaustive match so adding a new SourcePolicy without adding it above fails to compile.
         for policy in all {
@@ -1750,7 +1767,8 @@ mod tests {
                 | SourcePolicy::ExtraVersions
                 | SourcePolicy::Routes
                 | SourcePolicy::PhoneJava
-                | SourcePolicy::PhoneMesa => {}
+                | SourcePolicy::PhoneMesa
+                | SourcePolicy::PhoneNatives => {}
             }
             for host in policy.hosts() {
                 assert!(ALL_SOURCE_HOSTS.contains(host), "{host}");

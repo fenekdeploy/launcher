@@ -1292,3 +1292,29 @@ fn links_the_game_left_beside_its_files_are_never_written_through() {
             .exists()
     );
 }
+
+#[test]
+fn a_shared_map_leaves_its_single_player_out() {
+    let player = N::Compound(vec![
+        ("playerGameType", N::Int(0)),
+        (
+            "Inventory",
+            N::List(
+                10,
+                vec![N::Compound(vec![("id", N::Text("minecraft:diamond"))])],
+            ),
+        ),
+        ("Pos", N::List(4, vec![N::Long(1), N::Long(2)])),
+    ]);
+    let with = level(classic(vec![("Player", player)]));
+    let cut = without_player(&with).unwrap();
+    assert!(!has(&super::spots(&cut).unwrap(), &["Data", "Player"]));
+    // Everything else stays as it was.
+    assert_eq!(cut, level(classic(vec![])));
+    assert_eq!(read(&cut).unwrap().difficulty, Difficulty::Normal);
+    // No player: the same bytes; junk or a player that is not a compound: none.
+    let without = level(classic(vec![]));
+    assert_eq!(without_player(&without).unwrap(), without);
+    assert!(without_player(b"junk").is_none());
+    assert!(without_player(&level(classic(vec![("Player", N::Int(1))]))).is_none());
+}

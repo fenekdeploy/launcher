@@ -6,6 +6,7 @@ import { loadLanguage, setLanguage } from '../../lib/strings';
 import { instanceFixture } from '../../test/fixtures';
 import { crashText } from '../diagnostics/crashText';
 import { onShowChat } from '../friends/showChat';
+import { onOpenUpdateAsked } from '../updates/openUpdate';
 import { handed } from '../friends/fenekStore';
 import { CrashHelp } from './CrashHelp';
 
@@ -480,11 +481,13 @@ describe('CrashHelp', () => {
       calls.push({ cmd, args });
       if (cmd === 'crash_solution')
         return {
-          text: 'GeckoLib 4.2 breaks with this pack: turn it off until 4.3.',
-          lang: 'en',
-          action: 'disable_mod',
-          disable: 'geckolib-4.2.jar',
-          mod: 'geckolib',
+          known: {
+            text: 'GeckoLib 4.2 breaks with this pack: turn it off until 4.3.',
+            lang: 'en',
+            action: 'disable_mod',
+            disable: 'geckolib-4.2.jar',
+            mod: 'geckolib',
+          },
         };
       return null;
     });
@@ -686,6 +689,79 @@ describe('CrashHelp', () => {
     calls.length = 0;
     fireEvent.click(screen.getByRole('button', { name: 'Ask Fenek' }));
     expect(calls.some((c) => c.cmd === 'crash_ask')).toBe(false);
+  });
+
+  it('puts the report first for a game crash without mods, not with them', () => {
+    mockIPC(() => null);
+    const crashed = {
+      ...run,
+      diagnosis: {
+        ...diagnosis,
+        kind: 'game_crash' as const,
+        notes: [],
+        signature: 'game_crash:x',
+      },
+    };
+    const { unmount } = render(
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1', loader: null })}
+        run={crashed}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Send a report to the developers' })).toBeVisible();
+    unmount();
+    render(
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1', loader: { kind: 'fabric', version: '0.16.14' } })}
+        run={crashed}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    expect(
+      screen.queryByRole('button', { name: 'Send a report to the developers' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('offers the update when the crash is fixed in it, the fixes waiting in the menu', async () => {
+    mockIPC((cmd) => (cmd === 'crash_solution' ? { fixedIn: '1.1.1' } : null));
+    const asked = vi.fn();
+    const stop = onOpenUpdateAsked(asked);
+    const crashed = {
+      ...run,
+      diagnosis: {
+        ...diagnosis,
+        kind: 'game_crash' as const,
+        notes: [],
+        signature: 'game_crash:description=Loading JNA',
+      },
+    };
+    render(
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1', loader: null })}
+        run={crashed}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    expect(
+      await screen.findByText(
+        'This is fixed in Fenek 1.1.1. Update the launcher and start the game again.',
+      ),
+    ).toBeVisible();
+    expect(actionNames()[0]).toBe('Update launcher');
+    // The report a crash without mods puts first gives way to the update.
+    expect(
+      screen.queryByRole('button', { name: 'Send a report to the developers' }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Update launcher' }));
+    expect(asked).toHaveBeenCalledTimes(1);
+    stop();
   });
 
   it('says when Fenek could not take the crash, and keeps the chat', async () => {

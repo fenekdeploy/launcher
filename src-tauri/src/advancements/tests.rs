@@ -365,6 +365,16 @@ fn icons_are_the_first_square_of_small_textures() {
     // Too large, or no texture at all: the page draws its own.
     assert!(!world.icons.contains_key("minecraft:wooden_pickaxe"));
     assert!(!world.icons.contains_key("minecraft:netherrack"));
+    // Its item stays named all the same, for the trophy of it (a chest has no texture).
+    let nether = world
+        .tabs
+        .iter()
+        .find(|t| t.id == "minecraft:nether/root")
+        .unwrap();
+    assert_eq!(
+        nether.items[0].icon.as_deref(),
+        Some("minecraft:netherrack")
+    );
 
     use base64::Engine as _;
     let strip = sources::icon_png(&png(16, 64), true).unwrap();
@@ -852,7 +862,9 @@ fn real_mods() {
         let no_icon = tab
             .items
             .iter()
-            .filter(|i| i.icon.is_none() && i.title.is_some())
+            .filter(|i| {
+                i.title.is_some() && i.icon.as_ref().is_none_or(|k| !world.icons.contains_key(k))
+            })
             .count();
         let no_text = tab
             .items
@@ -875,7 +887,10 @@ fn real_mods() {
             let missing: Vec<_> = tab
                 .items
                 .iter()
-                .filter(|i| i.icon.is_none() && i.title.is_some())
+                .filter(|i| {
+                    i.title.is_some()
+                        && i.icon.as_ref().is_none_or(|k| !world.icons.contains_key(k))
+                })
                 .map(|i| i.id.as_str())
                 .collect();
             println!("  missing {missing:?}");

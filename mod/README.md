@@ -15,7 +15,7 @@ none for them: a profile without textures whose UUID is not a Mojang one (versio
   constructor (`AvatarRendererMixin`, `PlayerRendererMixin` before 1.21.9) adds
   `GlowLayer` to it; `CapeLayerMixin` draws the cape again in its glow. `GlowLayer` and
   `CapeLayerMixin` call the game's drawing, so 26.x (`mc-26.3/screen`), the newest test
-  build (`mc-snapshot/screen`), 1.21.11 (`mc-1.21.11/common`), 1.21.9 to 1.21.10, 1.21.5 to
+  build and 26.4 (`mc-kept/26.4/screen`), 1.21.11 (`mc-1.21.11/common`), 1.21.9 to 1.21.10, 1.21.5 to
   1.21.8, 1.21.2 to 1.21.4, 1.20.2 to 1.21.1, 1.15 to 1.20.1, 1.14.x and 1.13.2 each have
   their own; 1.20.2 to 1.21.1 draws the model's parts one by one, as its one jar serves
   releases whose whole-model draw differs. 1.15 to 1.20.1 keep theirs in
@@ -42,7 +42,7 @@ none for them: a profile without textures whose UUID is not a Mojang one (versio
   classes of their kind, which `GuardAgent` reads too.
 - The waving cape: `CapeWave` in `core/` gives the turn of each of the cape's 16
   rows from the moment and the player's movement; `WavyCape` (`mc-26.3/screen`, the newest
-  test build's copy in `mc-snapshot/screen`, and one in each `common` of 1.21.2 to 1.21.11)
+  test build's and 26.4's copy in `mc-kept/26.4/screen`, and one in each `common` of 1.21.2 to 1.21.11)
   draws the game's cape box as those strips in place of the game's one board, from
   `CapeLayerMixin`, the agents' cape hooks (`AgentHooks.cape`, `GlowTargets.cape`) and
   `GlowLayer.cape`, so the glow waves with it. 1.21.2 to 1.21.8 draw the strips into the
@@ -53,7 +53,7 @@ none for them: a profile without textures whose UUID is not a Mojang one (versio
   and texture (kind `DECOR`, a strip of square frames with its glow mask) and hands them
   to the game's side through `Sink.decor`. `DecorModel.emit` gives every face of the item
   at a moment: bones hung from the head, body or an arm, turned by the item's animation.
-  `DecorLayer` (`mc-26.3/screen`, copies in `mc-snapshot/screen`, `mc-1.21.11/common`
+  `DecorLayer` (`mc-26.3/screen`, copies in `mc-kept/26.4/screen`, `mc-1.21.11/common`
   and each `mc-1.21.*` band, a render layer drawing into buffers from 1.21.2 to 1.21.8,
   one-face cubes of the game's model parts drawn by `GlowLayer.body` in 1.20.2-1.21.1,
   whole vertices from `GlowLayer.body` in 1.15-1.20.1, the parts and pose matrix found
@@ -77,6 +77,8 @@ none for them: a profile without textures whose UUID is not a Mojang one (versio
   sources by its scripts; only gradle.properties name the snapshot. A newer snapshot
   replaces it there, in `builds.json` and in the launcher's `BUILDS`. Snapshots have no
   Forge, and NeoForge's come weeks later, so only Fabric and the agent.
+- `mc-kept/<release>/{fabric,agent}/`: releases the slot held, kept once it moved on
+  ("Releases kept from the slot"), with their own code in `screen/` and `common/`.
 - `mc-<versions>/{fabric,neoforge,forge}/`: thin entry points, one jar per loader for
   every version in the folder's name (`fenekskins-<loader>-<first>-<last>.jar`). Each
   loader build takes `core` and `common` as its own sources, so every jar stands alone.
@@ -435,20 +437,33 @@ the Gradle sums the new build needs, checks each against its repository and the 
 version json, and starts the mod's build on the branch. The pull request goes to the
 security thread for its sums. Its build shows whether the code needs step 2. When Mojang releases the version the slot led to, the
 slot holds that release (`snapshot_move.py <test build> <release>`) until the next test
-build comes out. By hand:
+build comes out, and then keeps it (below). By hand:
 
 1. Put its id in the four `gradle.properties` of `mc-snapshot/` and
    `gametest/mc-snapshot/`, in `builds.json`, in the Game test's version list
    (`.github/workflows/gametest.yml`) and in the support table of raise
    `mod/VERSION` (`.github/gametest/snapshot_move.py` does all of it).
 2. Build `-Ponly=mc-snapshot,gametest:mc-snapshot`. Where the game's code changed, the
-   snapshot takes its own copy of a class in `mc-snapshot/common` (26.4-snapshot-8:
-   `Textures`, for texture providers).
+   snapshot takes its own copy of a class in `mc-snapshot/common`, or shares a kept
+   release's through `layer` (26.4-snapshot-8 on: `Textures`, for texture providers, in
+   `mc-kept/26.4/common`).
    The game's jar needs no sum: Loom makes it on each runner, and
    `gradle/verification-metadata.xml` trusts it.
 3. The pull request raises `mod/VERSION`; after the merge main releases it on its own.
    The nightly game test gives it to stable (or run the Game test by hand with promote),
    then pin it in the launcher's `BUILDS` and `JARS`.
+
+### Releases kept from the slot
+
+When the slot moves on from a release (26.4 to 26.4.1-rc-1), the release keeps its jars:
+`snapshot_move.py` makes `mc-kept/<release>/{fabric,agent}` and
+`gametest/mc-kept/<release>/{fabric,agent}` from the slot's `gradle.properties`, moves the
+slot's own code (`mc-snapshot/screen`, `mc-snapshot/common`) there, and lists the release's
+builds in `builds.json` after the slot's. The slot then reads that code through `layer`
+(`layer=mc-kept/26.4`) until the next test build needs a copy of its own: then put it back
+in `mc-snapshot/` and drop `layer`. `settings.gradle` and the Game test find every folder
+of `mc-kept` by themselves; each is built by mc-26.3's scripts, with Fabric and the agent
+only. NeoForge and Forge for such a release, once they come out, need a band of their own.
 
 ## Releasing
 

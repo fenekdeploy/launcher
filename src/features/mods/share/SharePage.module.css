@@ -1,0 +1,367 @@
+/* "Share" for an installation: what goes on the left, the card and the button
+   on the right; one column on a narrow screen and on a phone, the card first. */
+.back {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(19rem, 24rem);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.what {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.result {
+  position: sticky;
+  inset-block-start: var(--space-4);
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* After `.result`, so that a narrow screen's rule wins. */
+@container screen (max-width: 760px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .result {
+    position: static;
+    order: -1;
+  }
+}
+
+.card,
+.switchCard {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.previewTile {
+  min-block-size: 0;
+}
+
+.previewTile:hover {
+  border-color: var(--color-border);
+}
+
+.subHead {
+  margin: 0;
+  font-weight: 600;
+}
+
+.go {
+  inline-size: 100%;
+  justify-content: center;
+}
+
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-block-size: 3.25rem;
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.row:last-child {
+  border-block-end: 0;
+}
+
+.rowIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+.rowText {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.rowName {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+  margin: 0;
+  font-weight: 500;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.stack {
+  display: flex;
+  flex: none;
+  padding-inline-start: 0.375rem;
+}
+
+.stack img {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  margin-inline-start: -0.375rem;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  object-fit: cover;
+}
+
+.own {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+}
+
+.letter {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  object-fit: cover;
+}
+
+.leftOut {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.paths {
+  margin: var(--space-1) 0 0;
+  padding-inline-start: var(--space-4);
+}
+
+.worlds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--space-3);
+}
+
+.worldTile {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.worldTile[aria-checked='true'] {
+  border-color: var(--color-accent);
+}
+
+.worldTile img,
+.worldBlank {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.worldBlank {
+  display: grid;
+  place-items: center;
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+}
+
+.worldName {
+  overflow: hidden;
+  padding-inline: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tick {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  display: grid;
+  place-items: center;
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+.graphicsRows {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+
+.editGrid {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.done {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-inline-size: 32rem;
+  margin: var(--space-6) auto;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.donePic {
+  inline-size: 9rem;
+  block-size: 9rem;
+}
+
+.doneTitle {
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+:root[data-android] .studio {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-android] .result {
+  position: static;
+  order: -1;
+}
+
+:root[data-android] .worlds {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+:root[data-android] .done {
+  margin: 0;
+  padding: var(--space-4);
+}
+
+/* A single file or a map: what Fenek found, as label and value rows. */
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+}
+
+.facts dd {
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.worldHead {
+  display: grid;
+  grid-template-columns: minmax(8rem, 14rem) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.worldPicture {
+  inline-size: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+/* The screenshots for the page: three in a row, two on a phone; the add tile last. */
+.shots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+.shots[data-drag] {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: var(--space-1);
+}
+
+.addShot {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  aspect-ratio: 16 / 9;
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.addShot:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+:root[data-android] .shots {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container screen (max-width: 560px) {
+  .worldHead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.order {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}

@@ -26,7 +26,9 @@ export function UpdateSettings({ snapshot }: { snapshot: AppSnapshot }) {
       {snapshot.update.configured ? (
         <Updates snapshot={snapshot} headingId={headingId} />
       ) : (
-        <p className={styles.muted}>{t.notConfigured}</p>
+        <p className={styles.muted}>
+          {snapshot.update.installKind === 'store' ? t.fromStore : t.notConfigured}
+        </p>
       )}
     </Panel>
   );

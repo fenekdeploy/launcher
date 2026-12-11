@@ -544,7 +544,7 @@ pub fn export(dir: &Path, folder: &str, destination: &Path) -> LauncherResult<u6
         .unwrap_or("world.zip");
     let temp = parent.join(format!(".{file_name}.tmp-{}", Uuid::new_v4().simple()));
     let top = crate::mods::world::world_name(folder);
-    let result = write_zip(&top, &files, &temp).and_then(|()| {
+    let result = write_zip(&top, &files, None, &temp).and_then(|()| {
         crate::storage::atomic::rename(&temp, destination)
             .map_err(|e| LauncherError::from_io(&e, "Saving the world as zip"))
     });
@@ -554,7 +554,107 @@ pub fn export(dir: &Path, folder: &str, destination: &Path) -> LauncherResult<u6
     result.map(|()| fs::metadata(destination).map_or(0, |m| m.len()))
 }
 
-fn write_zip(top: &str, files: &[crate::backup::store::Found], path: &Path) -> LauncherResult<()> {
+/// Folders of a world (first part of the path, any case) that hold its
+/// players' own things, statistics and progress: a shared map leaves them out
+/// (the catalog refuses a map with them, services/mods player.rs).
+const PLAYERS_DATA: &[&str] = &["playerdata", "players", "stats", "advancements"];
+/// Files a shared map leaves out by their extension: archives and code, which
+/// the catalog refuses inside a map.
+const NOT_IN_A_MAP: &[&str] = &[
+    "zip", "jar", "rar", "7z", "gz", "tar", "mrpack", "class", "jnilib", "litemod", "js", "jse",
+    "wsh", "ws", "zs", "lua", "groovy", "exe", "dll", "so", "dylib", "bat", "cmd", "sh", "ps1",
+    "vbs", "msi", "scr", "com", "app",
+];
+/// Paths named at most among what a map leaves out.
+const MAX_LEFT_OUT: usize = 50;
+
+/// What [`pack_map`] made.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PackedMap {
+    pub bytes: u64,
+    /// Files left out because the catalog would refuse them (an archive, such
+    /// as a zipped data pack, or code), as paths in the world.
+    pub left_out: Vec<String>,
+}
+
+/// Whether a file of a world stays out of a shared map without a word: the
+/// players' data, the lock and the game's old copies.
+fn players_part(relative: &str) -> bool {
+    let first = relative
+        .split('/')
+        .next()
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    (PLAYERS_DATA.contains(&first.as_str()) && relative.len() > first.len())
+        || matches!(first.as_str(), "session.lock" | "level.dat_old")
+}
+
+fn refused_in_a_map(relative: &str) -> bool {
+    let name = relative
+        .rsplit('/')
+        .next()
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    name.split('.').skip(1).any(|e| NOT_IN_A_MAP.contains(&e))
+}
+
+/// What [`pack_map`] would leave out of the world `dir` because the catalog
+/// refuses it, as paths in the world.
+pub fn map_left_out(dir: &Path) -> LauncherResult<Vec<String>> {
+    let (files, _) = super::safety::files_of(dir)?;
+    Ok(files
+        .into_iter()
+        .map(|(relative, ..)| relative)
+        .filter(|relative| !players_part(relative) && refused_in_a_map(relative))
+        .take(MAX_LEFT_OUT)
+        .collect())
+}
+
+/// Writes the world `dir` as a map to share at `destination`: like
+/// [`export`], but without its players' data (their folders and the single
+/// player in `level.dat`), the game's old copies and what the catalog refuses
+/// inside a map (named in [`PackedMap::left_out`]). At most `most` bytes.
+pub fn pack_map(
+    dir: &Path,
+    folder: &str,
+    destination: &Path,
+    most: u64,
+) -> LauncherResult<PackedMap> {
+    let (files, _) = super::safety::files_of(dir)?;
+    let level = super::level_rules::shared_level(dir).ok_or_else(|| {
+        LauncherError::invalid_input("This world’s files can’t be read, so it can’t be shared.")
+    })?;
+    let mut left_out = Vec::new();
+    let kept: Vec<_> = files
+        .into_iter()
+        .filter(|(relative, ..)| !players_part(relative))
+        .filter(|(relative, ..)| {
+            let refused = refused_in_a_map(relative);
+            if refused && left_out.len() < MAX_LEFT_OUT {
+                left_out.push(relative.clone());
+            }
+            !refused
+        })
+        .collect();
+    let top = crate::mods::world::world_name(folder);
+    write_zip(&top, &kept, Some(&level), destination)?;
+    let bytes = fs::metadata(destination).map_or(0, |m| m.len());
+    if bytes > most {
+        return Err(LauncherError::invalid_input(
+            "This world is larger than 64 MB packed and can’t be shared.",
+        ));
+    }
+    Ok(PackedMap { bytes, left_out })
+}
+
+/// Writes `files` under the folder `top` into a zip at `path`, `level.dat` as
+/// `level` when given.
+fn write_zip(
+    top: &str,
+    files: &[crate::backup::store::Found],
+    level: Option<&[u8]>,
+    path: &Path,
+) -> LauncherResult<()> {
     use zip::write::SimpleFileOptions;
     let failed = |_: zip::result::ZipError| LauncherError::internal("Couldn’t save the zip file.");
     let file = fs::File::create(path)
@@ -569,6 +669,11 @@ fn write_zip(top: &str, files: &[crate::backup::store::Found], path: &Path) -> L
         let entry = options.large_file(meta.len() > u64::from(u32::MAX));
         zip.start_file(format!("{top}/{relative}"), entry)
             .map_err(failed)?;
+        if let Some(level) = level.filter(|_| relative.eq_ignore_ascii_case("level.dat")) {
+            zip.write_all(level)
+                .map_err(|e| LauncherError::from_io(&e, "Saving the world as zip"))?;
+            continue;
+        }
         let mut input = full
             .open()
             .map_err(|e| LauncherError::from_io(&e, "Reading the world"))?

@@ -3120,8 +3120,9 @@ dependencies = [
 
 [[package]]
 name = "launcher"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
+ "aes-gcm",
  "android-tls",
  "android-voice",
  "apk-mark",
@@ -3143,6 +3144,7 @@ dependencies = [
  "gif",
  "gio",
  "hex",
+ "hkdf",
  "i18n-fmt",
  "iana-time-zone",
  "icu_normalizer",
@@ -3197,6 +3199,7 @@ dependencies = [
  "webpki-root-certs",
  "windows-registry",
  "xxhash-rust",
+ "zbus 5.19.0",
  "zeroize",
  "zip",
 ]

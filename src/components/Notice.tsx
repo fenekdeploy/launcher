@@ -57,7 +57,11 @@ export function Notice({
     ) : (
       <>
         {actions}
-        <ReportShown diagnosticId={shown.diagnosticId} category={shown.category} />
+        <ReportShown
+          diagnosticId={shown.diagnosticId}
+          category={shown.category}
+          subcategory={shown.subcategory}
+        />
       </>
     );
   const classes = [styles.notice, styles[tone], buttons !== undefined && styles.withActions]
@@ -91,16 +95,25 @@ export function Notice({
 export function ReportShown({
   diagnosticId,
   category,
+  subcategory = '',
 }: {
   diagnosticId: string;
   category: string;
+  /** '' leaves the form's first subcategory of `category`. */
+  subcategory?: string;
 }) {
   return (
     <Button
       variant="secondary"
       size="small"
       onClick={() => {
-        openReview({ kind: 'bug', category, diagnosticId, logs: true });
+        openReview({
+          kind: 'bug',
+          category,
+          ...(subcategory === '' ? {} : { subcategory }),
+          diagnosticId,
+          logs: true,
+        });
       }}
     >
       {strings.reports.reportShown}

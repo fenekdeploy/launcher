@@ -138,6 +138,9 @@ export function MoreMenu({
             rightLimit = Math.min(rightLimit, rect.right - margin);
           }
         }
+        // A fixed container (e.g. the Friends drawer mounted under the sidebar rail) breaks
+        // out of its DOM ancestors' overflow clipping, so stop after checking it.
+        if (cs.position === 'fixed') break;
         parent = parent.parentElement;
       }
       const box = menu.getBoundingClientRect();

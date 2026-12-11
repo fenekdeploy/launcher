@@ -58,14 +58,14 @@ export function useDecorCatalog(wanted = true): DecorCatalog | null | 'failed' {
   return catalog;
 }
 
-/** Items tried on in the fitting room, for the wardrobe to show once signed in. */
+/** Items tried on before the account, for the wardrobe to show once signed in. */
 let handedOver: string[] = [];
 
 export function handOverDecor(ids: readonly string[]) {
   handedOver = [...ids];
 }
 
-/** What the fitting room handed over, once. */
+/** What was handed over before signing in, once. */
 export function takeHandedDecor(): string[] {
   const ids = handedOver;
   handedOver = [];

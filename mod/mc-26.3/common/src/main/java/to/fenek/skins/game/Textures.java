@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
-/** Gives the game a texture made here; the newest snapshot has its own (mc-snapshot/common). */
+/** Gives the game a texture made here; 26.4 on have their own (mc-kept/26.4/common). */
 final class Textures {
     private Textures() {}
 

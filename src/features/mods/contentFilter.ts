@@ -87,7 +87,7 @@ export function countContentFilters(
     if (!item.pinned && ctx.updatesByPath.has(item.path)) updates += 1;
     if (item.pinned) pinned += 1;
     if (ctx.unusedNow.has(onPath(item.path))) unused += 1;
-    if (!item.fromPack && item.projectId === null) byHand += 1;
+    if (!item.fromPack && item.projectId === null && item.launcherMod !== true) byHand += 1;
   }
 
   return {
@@ -133,7 +133,7 @@ export function filterAndSortContent(
         if (!ctx.unusedNow.has(onPath(item.path))) return false;
         break;
       case 'byHand':
-        if (item.fromPack || item.projectId !== null) return false;
+        if (item.fromPack || item.projectId !== null || item.launcherMod === true) return false;
         break;
       default: {
         const folder = options.filter.slice('folder:'.length);

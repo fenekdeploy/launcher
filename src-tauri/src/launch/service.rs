@@ -334,6 +334,8 @@ pub struct LaunchService {
     skins_mod: Option<HttpTransport>,
     /// Downloads Mesa for zink on a phone (stage 8), from the update server only.
     phone_mesa: Option<HttpTransport>,
+    /// Downloads a phone game's native patches, from the update server only.
+    phone_natives: Option<HttpTransport>,
 }
 
 /// Accepted request IDs (oldest first) and the instance and run they started.
@@ -403,6 +405,7 @@ impl LaunchService {
             force_argfile: false,
             skins_mod: None,
             phone_mesa: None,
+            phone_natives: None,
         }
     }
 
@@ -416,6 +419,13 @@ impl LaunchService {
     /// Mesa already unpacked and checked is used.
     pub fn with_phone_mesa(mut self, transport: HttpTransport) -> Self {
         self.phone_mesa = Some(transport);
+        self
+    }
+
+    /// Downloads native patches for a phone's game through `transport`; without
+    /// it only a patch already downloaded and checked is used.
+    pub fn with_phone_natives(mut self, transport: HttpTransport) -> Self {
+        self.phone_natives = Some(transport);
         self
     }
 
@@ -1800,6 +1810,32 @@ impl LaunchService {
                 .map_err(|_| LauncherError::internal("A file check stopped unexpectedly."))??;
             check_cancel()?;
         }
+        // Legacy Forge 1.7/1.8 mods (CodeChickenCore, ForgeMultipart, MrTJPCore,
+        // bspkrsCore dependents, Thaumcraft 4/5) try to download runtime jars from
+        // dead or redirected hosts at startup, corrupting jars or blocking in a
+        // Swing dialog. Pre-fetch verified jars into `mods/<game_version>/`.
+        if lock
+            .loader
+            .as_ref()
+            .is_some_and(|l| l.kind == crate::loader::LoaderKind::Forge)
+            && super::deploader::is_legacy_deploader_version(&lock.version_id)
+        {
+            let placed = tokio::select! {
+                count = super::deploader::prepare_legacy_deps(
+                    &game_dir,
+                    &lock.version_id,
+                    &self.launcher_version,
+                ) => count,
+                () = cancel.cancelled() => return Err(cancelled()),
+            };
+            if placed > 0 {
+                self.host
+                    .app_state()
+                    .console()
+                    .info(format!("{placed} legacy dependency jars prepared"));
+            }
+            check_cancel()?;
+        }
         // The player's own jar mods: the jar the game plays is built with
         // them laid over it.
         let plan = if jar_mods.is_empty() {
@@ -2252,6 +2288,36 @@ impl LaunchService {
                         "Zink is not offered for this game here ({}): the game draws as usual",
                         refusal.word()
                     )),
+                }
+                check_cancel()?;
+            }
+            // Native patches: libraries this game needs that this APK lacks,
+            // checked file by file before every game and downloaded the first time;
+            // without them the game starts as it would.
+            if let Some(game) = self
+                .host
+                .app_state()
+                .instance(instance_id)
+                .map(|f| f.version_id.clone())
+            {
+                let list = crate::phone_natives::list();
+                if let Some(patch) = crate::phone_natives::for_game(
+                    &list,
+                    &game,
+                    self.host.app_state().app_version(),
+                ) {
+                    match crate::phone_natives::have(root, self.phone_natives.as_ref(), patch, cancel)
+                        .await
+                    {
+                        Some(dir) => {
+                            launch = launch.with_natives(dir, &root.runtimes_dir())?;
+                            console.info(format!("Native patch {} added to the game", patch.id));
+                        }
+                        None => console.warn(format!(
+                            "Native patch {} could not be downloaded or checked: the game starts without it",
+                            patch.id
+                        )),
+                    }
                 }
                 check_cancel()?;
             }

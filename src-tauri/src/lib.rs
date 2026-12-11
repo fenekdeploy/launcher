@@ -73,6 +73,7 @@ pub mod parental;
 pub mod pc_fps;
 pub mod phone_fps;
 pub mod phone_mesa;
+pub mod phone_natives;
 pub mod phone_pace;
 pub mod phone_resolution;
 pub mod phone_vulkan;
@@ -1492,6 +1493,10 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let phone_mesa =
         download::transport::HttpTransport::origin_only(net::SourcePolicy::PhoneMesa, &version)
             .map_err(|e| e.message)?;
+    // Native patches for a phone's game: from the update server only, never mirrored.
+    let phone_natives =
+        download::transport::HttpTransport::origin_only(net::SourcePolicy::PhoneNatives, &version)
+            .map_err(|e| e.message)?;
     let launcher = source.map(|source| {
         Arc::new(
             launch::service::LaunchService::new(
@@ -1501,7 +1506,8 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
                 &version,
             )
             .with_skins_mod(skins_mod)
-            .with_phone_mesa(phone_mesa),
+            .with_phone_mesa(phone_mesa)
+            .with_phone_natives(phone_natives),
         )
     });
     // A game that outlived a previous launcher keeps everything blocked
@@ -2326,7 +2332,7 @@ fn every_command<R: tauri::Runtime>()
         commands::mods_enqueue_import,
         commands::mods_export_pack,
         commands::mods_publish_check,
-        commands::mods_share_check,
+        commands::mods_share_looks,
         commands::mods_share,
         commands::mods_shared,
         commands::mods_pack_newest,
@@ -2341,6 +2347,7 @@ fn every_command<R: tauri::Runtime>()
         commands::mods_share_members,
         commands::mods_share_member_remove,
         commands::mods_shares,
+        commands::mods_mine,
         commands::mods_unshare,
         commands::favs::mods_favs,
         commands::favs::mods_favs_change,

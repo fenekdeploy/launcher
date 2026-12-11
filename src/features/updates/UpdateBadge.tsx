@@ -6,6 +6,7 @@ import { ipc, onOpenUpdate } from '../../lib/ipc';
 import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
+import { onOpenUpdateAsked } from './openUpdate';
 import { inSheet } from './phase';
 import { PhoneUpdate } from './PhoneUpdate';
 import { UpdateDialog } from './UpdateDialog';
@@ -31,11 +32,18 @@ export function UpdateBadge({ update, inGame = false }: { update: UpdateView; in
   const wasInGame = useRef(inGame);
   const { mandatory, phase, version } = update;
 
-  // Tray menu click ("Update X.Y.Z available") opens the dialog right away.
+  // Tray menu click ("Update X.Y.Z available") opens the dialog right away, and so
+  // does the crash window's "Update launcher".
   useEffect(() => {
-    return onOpenUpdate(() => {
+    const show = () => {
       setOpen(true);
-    });
+    };
+    const stopTray = onOpenUpdate(show);
+    const stopAsked = onOpenUpdateAsked(show);
+    return () => {
+      stopTray();
+      stopAsked();
+    };
   }, []);
 
   useEffect(() => {

@@ -173,6 +173,15 @@ pub struct SetSmooth {
     pub record: Option<crate::smooth::SmoothRecord>,
 }
 
+/// The installation's "Launcher skins" switch, turned from its Installed tab;
+/// made by the core only.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SetLauncherSkins {
+    pub instance_id: InstanceId,
+    pub on: bool,
+}
+
 /// What RTX Remix keeps for an installation; made by the core only. A
 /// record set also gives the installation its own memory, `heap_mib`.
 #[derive(Debug, Clone, Serialize, Deserialize)]

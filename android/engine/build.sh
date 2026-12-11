@@ -8,7 +8,8 @@
 #   - OpenAL Soft, the game's sound;
 #   - MobileGlues, which gives the game desktop OpenGL on top of the phone's OpenGL ES;
 #   - shaderc and SPIRV-Cross, the shader compilers of Minecraft 26.x's renderer;
-#   - gl4es, the older OpenGL with its fixed pipeline for the versions before 1.17.
+#   - gl4es, the older OpenGL with its fixed pipeline for the versions before 1.17;
+#   - JNA's native library (libjnidispatch.so), which Minecraft 26.4 loads at start.
 #   android/engine/build.sh <work folder> <out folder>
 # Needs: the pinned NDK in NDK_HOME (build/android-sdk.sh), JDK 25 in JAVA_HOME, git,
 # cmake, ninja, make, curl, xz. Every download is checked against the SHA-256 or commit
@@ -25,7 +26,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 # LGPL-2.0-or-later, MobileGlues LGPL-2.1-only, glslang BSD-3-Clause and others (its
 # LICENSE.txt), SPIRV-Cross Apache-2.0, xxhash (stbrumme) zlib, flat_hash_map BSL-1.0,
 # Apache Ant Apache-2.0 (build tool only), shaderc Apache-2.0, SPIRV-Tools Apache-2.0,
-# SPIRV-Headers MIT-style (its LICENSE), gl4es MIT.
+# SPIRV-Headers MIT-style (its LICENSE), gl4es MIT, JNA Apache-2.0 or LGPL-2.1 (we take
+# Apache-2.0).
 # LWJGL 3.4.3 with the fork's changes, which it keeps on 3.4.1 (branch wip/rebase_3.4.1):
 # its diff from upstream 3.4.1, laid over upstream 3.4.3 with a three-way apply, without
 # its build.xml and miniz.c, which take android/engine/lwjgl-build.diff and 3.4.3's own
@@ -42,7 +44,9 @@ LWJGL_TREE=2f4586fdfd577e956c0b594e46b5c21b36a81208
 LWJGL_VERSION=3.4.3
 LIBFFI_URL=https://github.com/libffi/libffi/releases/download/v3.8.0/libffi-3.8.0.tar.gz
 LIBFFI_SHA256=7da3e2d9a171eb0a038f592ecad3ff2bb2550f3496d87b3b29ad0cf4430c0db4
-FREETYPE_URL=https://download.savannah.gnu.org/releases/freetype/freetype-2.14.1.tar.xz
+# Savannah, then SourceForge's copy of the same release (Savannah answered 502 for an
+# hour on 2026-12-11).
+FREETYPE_URL="https://download.savannah.gnu.org/releases/freetype/freetype-2.14.1.tar.xz https://downloads.sourceforge.net/project/freetype/freetype2/2.14.1/freetype-2.14.1.tar.xz"
 FREETYPE_SHA256=32427e8c471ac095853212a37aef816c60b42052d4d9e48230bab3bdf2936ccc
 JSPECIFY_URL=https://repo.maven.apache.org/maven2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar
 JSPECIFY_SHA256=1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab
@@ -56,6 +60,14 @@ OPENAL_COMMIT=dc7d7054a5b4f3bec1dc23a42fd616a0847af948
 # which MobileGlues does not draw (it gives OpenGL 3.2 and newer).
 GL4ES_REPO=https://github.com/ptitSeb/gl4es
 GL4ES_COMMIT=bc4314d8369f169d3fa81c5ed1b46b3dba4e74a5 # master, 2026-10-30
+# JNA's native side for the game's JNA jar: Mojang's jar carries it for desktop systems
+# only, and its linux-aarch64 library needs glibc. 26.4 calls Native.getLastError() before
+# anything else and stops with "Loading JNA" when the library does not load. The tag of
+# the game's jar (5.19.1), its native API 7.0.4; JNA takes any 7.x native at least as new.
+JNA_REPO=https://github.com/java-native-access/jna
+JNA_TAG=5.19.1
+JNA_COMMIT=1a91122853f6ab6f1fb2a4a284a6cf2ed8af0a4d # the commit tag 5.19.1 points to
+JNA_NATIVE=7.0.4
 MG_REPO=https://github.com/MobileGL-Dev/MobileGlues
 MG_COMMIT=97558a69157b033b890958b1e49258c5b51a80c6
 # MobileGlues' submodules, at the commits its tree pins (perfetto is left out: it is
@@ -93,9 +105,15 @@ out=$(cd "$out" && pwd)
 jobs=$(nproc)
 git() { command git -c core.hooksPath=/dev/null -c advice.detachedHead=false "$@"; }
 
-# A download, checked before anything reads it.
-fetch() { # <url> <sha256> <file>
-  curl -sSfL --retry 4 -o "$3.part" "$1"
+# A download, checked before anything reads it. The URL may be several, separated by
+# spaces: each is tried in turn (the sum, not the host, says the file is right).
+fetch() { # <url[ url...]> <sha256> <file>
+  local url
+  for url in $1; do
+    curl -sSfL --retry 4 -o "$3.part" "$url" && break
+    rm -f "$3.part"
+  done
+  [ -f "$3.part" ] || { echo "::error::$(basename "$3") could not be downloaded" >&2; exit 1; }
   echo "$2  $3.part" | sha256sum -c --quiet || {
     echo "::error::$(basename "$3") does not match its pinned SHA-256" >&2
     exit 1
@@ -187,7 +205,10 @@ cmake_android "$work/mobileglues/MobileGlues-cpp" "$work/mobileglues-build"
 cp "$work/mobileglues-build/libmobileglues.so" "$lib/"
 
 # 2b. shaderc as LWJGL's libshaderc.so: its static library with glslang and SPIRV-Tools in
-# it, linked into one shared library that shows the shaderc_ C functions only. No HLSL
+# it, linked into one shared library that shows the shaderc_ C functions and SPIRV-Tools'
+# spv ones only (LWJGL's SPV class reads them from this library: 26.4's renderer checks
+# every shader with spvValidate, also on OpenGL, and dies at spvSoftwareVersionString
+# without them). No HLSL
 # (RenderPearl's shaders are GLSL), no tools, tests or examples. Its install rules stay
 # on (nothing is installed: one target is built): with them off for SPIRV-Tools only,
 # glslang's export set names SPIRV-Tools-opt and CMake refuses to configure. shaderc
@@ -210,17 +231,23 @@ CMAKE_TARGET=shaderc_combined cmake_android "$work/shaderc" "$work/shaderc-build
   -DSPIRV_WERROR=OFF -DENABLE_GLSLANG_BINARIES=OFF -DGLSLANG_TESTS=OFF \
   -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
   "-DCMAKE_CXX_FLAGS=-DSHADERC_SHAREDLIB -DSHADERC_IMPLEMENTATION"
-printf '{\n  global: shaderc_*;\n  local: *;\n};\n' > "$work/shaderc.map"
+printf '{\n  global: shaderc_*; spv*;\n  local: *;\n};\n' > "$work/shaderc.map"
 "$toolchain/bin/${target}${api}-clang++" -shared -fPIC -o "$lib/libshaderc.so" \
   -Wl,--whole-archive "$work/shaderc-build/libshaderc/libshaderc_combined.a" \
   -Wl,--no-whole-archive -static-libstdc++ -Wl,-soname,libshaderc.so \
   -Wl,--version-script="$work/shaderc.map" -Wl,-z,relro,-z,now -Wl,--no-undefined \
   -Wl,--build-id=none -lm
-"$toolchain/bin/llvm-nm" -D --defined-only "$lib/libshaderc.so" | grep -q ' T shaderc_compile_into_spv$' || {
-  echo "::error::libshaderc.so does not show shaderc_compile_into_spv" >&2
-  "$toolchain/bin/llvm-nm" -D --defined-only "$lib/libshaderc.so" | head -20 >&2
-  exit 1
-}
+# The list is read once: a grep -q at the end of a pipe stops reading at its match, and
+# with pipefail the writer's broken pipe failed checks like this now and then (every
+# check here reads all it is given for that reason).
+shown=$("$toolchain/bin/llvm-nm" -D --defined-only "$lib/libshaderc.so")
+for symbol in shaderc_compile_into_spv spvSoftwareVersionString spvContextCreate spvValidate; do
+  grep -qx "[0-9a-f]* T $symbol" <<< "$shown" || {
+    echo "::error::libshaderc.so does not show $symbol" >&2
+    head -20 <<< "$shown" >&2
+    exit 1
+  }
+done
 
 # 2c. SPIRV-Cross as LWJGL's libspirv-cross.so (its spvc binding): Minecraft 26.x's
 # renderer turns the SPIR-V shaderc made into the GLSL the driver takes. The same tree
@@ -240,7 +267,7 @@ printf '{\n  global: spvc_*;\n  local: *;\n};\n' > "$work/spvc.map"
   -Wl,--whole-archive "$work/spvc-build"/libspirv-cross-*.a -Wl,--no-whole-archive \
   -static-libstdc++ -Wl,-soname,libspirv-cross.so -Wl,--version-script="$work/spvc.map" \
   -Wl,-z,relro,-z,now -Wl,--no-undefined -Wl,--build-id=none -lm
-"$toolchain/bin/llvm-nm" -D --defined-only "$lib/libspirv-cross.so" | grep -q ' T spvc_context_create$' || {
+"$toolchain/bin/llvm-nm" -D --defined-only "$lib/libspirv-cross.so" | grep ' T spvc_context_create$' >/dev/null || {
   echo "::error::libspirv-cross.so does not show spvc_context_create" >&2
   "$toolchain/bin/llvm-nm" -D --defined-only "$lib/libspirv-cross.so" | head -20 >&2
   exit 1
@@ -271,7 +298,7 @@ so=$(find "$work/gl4es-build" "$work/gl4es/lib" -name libgl4es.so -type f 2>/dev
 [ -n "$so" ] || { echo "::error::gl4es left no libgl4es.so" >&2; exit 1; }
 cp "$so" "$lib/"
 # What LWJGL looks the OpenGL functions up with.
-"$toolchain/bin/llvm-nm" -D --defined-only "$lib/libgl4es.so" | grep -q ' T glXGetProcAddress$' || {
+"$toolchain/bin/llvm-nm" -D --defined-only "$lib/libgl4es.so" | grep ' T glXGetProcAddress$' >/dev/null || {
   echo "::error::libgl4es.so does not show glXGetProcAddress" >&2
   exit 1
 }
@@ -310,6 +337,39 @@ tar -xf "$dl/libffi.tar.gz" -C "$work/libffi" --strip-components 1
   make -j "$jobs" > "$work/libffi.build.log" 2>&1 || { tail -40 "$work/libffi.build.log"; exit 1; }
   make install > /dev/null
 )
+
+# 4b. JNA's libjnidispatch.so, from its own tree: its JNI headers from its Java sources
+# (javac -h), its C with the defines of its own Android build (native/Makefile) and the
+# libffi above linked in. The game process finds it by jna.boot.library.path, the app's
+# library folder (GameActivity), before JNA looks into the jar.
+echo "JNA $JNA_TAG"
+checkout "$JNA_REPO" "$JNA_COMMIT" "$work/jna"
+grep -q "<property name=\"jni.revision\" value=\"${JNA_NATIVE##*.}\"/>" "$work/jna/common.xml" || {
+  echo "::error::JNA $JNA_TAG no longer has native API $JNA_NATIVE" >&2
+  exit 1
+}
+rm -rf "$work/jna-headers" "$work/jna-classes"
+mkdir -p "$work/jna-headers" "$work/jna-classes"
+"$JAVA_HOME/bin/javac" -nowarn -proc:none -sourcepath "$work/jna/src" -h "$work/jna-headers" \
+  -d "$work/jna-classes" "$work/jna/src/com/sun/jna/Native.java" \
+  "$work/jna/src/com/sun/jna/Function.java" "$work/jna/src/com/sun/jna/win32/DLLCallback.java" \
+  > "$work/jna.javac.log" 2>&1 || { tail -40 "$work/jna.javac.log"; exit 1; }
+"$toolchain/bin/${target}${api}-clang" -shared -fPIC -O2 -fno-omit-frame-pointer \
+  -fno-strict-aliasing -ffunction-sections -funwind-tables -fno-short-enums \
+  -Werror=implicit-function-declaration -D_REENTRANT -DFFI_STATIC_BUILD -DNO_JAWT \
+  -DNO_WEAK_GLOBALS -DFFI_MMAP_EXEC_WRIT=1 -DFFI_MMAP_EXEC_SELINUX=0 \
+  '-Dmalloc_getpagesize=getpagesize()' "-DJNA_JNI_VERSION=\"$JNA_NATIVE\"" \
+  "-DCHECKSUM=\"$JNA_COMMIT\"" -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" \
+  -I"$work/jna-headers" -I"$work/libffi/prefix/include" -I"$work/jna/native" \
+  "$work/jna/native/dispatch.c" "$work/jna/native/callback.c" "$work/libffi/prefix/lib/libffi.a" \
+  -Wl,-z,max-page-size=16384 -Wl,--no-undefined -ldl -o "$lib/libjnidispatch.so" \
+  > "$work/jna.build.log" 2>&1 || { grep -E 'error' "$work/jna.build.log" | head -40; exit 1; }
+# Every native method of JNA's Native and Function is in it.
+"$toolchain/bin/llvm-nm" -D --defined-only --format=just-symbols "$lib/libjnidispatch.so" |
+  grep '^Java_com_sun_jna_Native_getLastError$' >/dev/null || {
+  echo "::error::libjnidispatch.so has no Native.getLastError" >&2
+  exit 1
+}
 
 # 5. LWJGL with Apache Ant, offline. The fork keeps its generated sources in the tree, so
 # its generator (Kotlin) is skipped, as in the fork's own Android build. JSpecify is the
@@ -471,22 +531,22 @@ find "$src/bin/RELEASE" -name '*.jar' ! -name '*-natives-*' ! -name '*-sources.j
 # LWJGL's dlopen is a call that comes back (bl), never a jump (b): see above.
 "$toolchain/bin/llvm-objdump" -d --no-show-raw-insn \
   --disassemble-symbols=Java_org_lwjgl_system_linux_DynamicLinkLoader_ndlopen "$lib/liblwjgl.so" |
-  grep -qE '^\s*[0-9a-f]+:\s+bl\s.*<dlopen@plt>' || {
+  grep -E '^\s*[0-9a-f]+:\s+bl\s.*<dlopen@plt>' >/dev/null || {
   echo "::error::LWJGL's dlopen is not a plain call: the linker would not see LWJGL as the caller" >&2
   exit 1
 }
 # The structs got their old allocation methods, and GL11 kept LWJGL 2's shapes.
 javap -cp "$jars/lwjgl-glfw.jar" org.lwjgl.glfw.GLFWImage |
-  grep -q 'mallocStack(int, org.lwjgl.system.MemoryStack)' || {
+  grep 'mallocStack(int, org.lwjgl.system.MemoryStack)' >/dev/null || {
   echo "::error::LWJGL's structs have no mallocStack" >&2
   exit 1
 }
 javap -cp "$jars/lwjgl-stb.jar" org.lwjgl.stb.STBImageResize |
-  grep -q 'public static int nstbir_resize_uint8(long, int, int, int, long, int, int, int, int)' || {
+  grep 'public static int nstbir_resize_uint8(long, int, int, int, long, int, int, int, int)' >/dev/null || {
   echo "::error::LWJGL's stb lost stb_image_resize 1's nstbir_resize_uint8" >&2
   exit 1
 }
-javap -cp "$jars/lwjgl-opengl.jar" org.lwjgl.opengl.GL11 | grep -q 'glGetFloat(int, java.nio.FloatBuffer)' || {
+javap -cp "$jars/lwjgl-opengl.jar" org.lwjgl.opengl.GL11 | grep 'glGetFloat(int, java.nio.FloatBuffer)' >/dev/null || {
   echo "::error::LWJGL's GL11 lost the fork's LWJGL 2 bridge" >&2
   exit 1
 }
@@ -502,7 +562,7 @@ if [ "$(wc -l < "$work/spvc-functions.txt")" -lt 50 ]; then
   echo "::error::the spvc functions of lwjgl-spvc.jar did not read right" >&2
   exit 1
 fi
-if LC_ALL=C comm -23 "$work/spvc-functions.txt" "$work/spvc-exported.txt" | grep -q .; then
+if LC_ALL=C comm -23 "$work/spvc-functions.txt" "$work/spvc-exported.txt" | grep . >/dev/null; then
   echo "::error::libspirv-cross.so misses functions LWJGL looks up:" >&2
   LC_ALL=C comm -23 "$work/spvc-functions.txt" "$work/spvc-exported.txt" >&2
   exit 1
@@ -512,13 +572,13 @@ fi
 "$toolchain/bin/llvm-strip" --strip-unneeded "$lib"/*.so
 for so in "$lib"/*.so; do
   # Built for arm64 and loadable at API 26 (no text relocations).
-  file "$so" | grep -q 'ARM aarch64' || { echo "::error::$(basename "$so") is not arm64" >&2; exit 1; }
-  if "$toolchain/bin/llvm-readelf" -d "$so" | grep -q TEXTREL; then
+  file "$so" | grep 'ARM aarch64' >/dev/null || { echo "::error::$(basename "$so") is not arm64" >&2; exit 1; }
+  if "$toolchain/bin/llvm-readelf" -d "$so" | grep TEXTREL >/dev/null; then
     echo "::error::$(basename "$so") has text relocations" >&2
     exit 1
   fi
   # Found by the folder they are loaded from, never through a search path of their own.
-  if "$toolchain/bin/llvm-readelf" -d "$so" | grep -qE '\((RPATH|RUNPATH)\)'; then
+  if "$toolchain/bin/llvm-readelf" -d "$so" | grep -E '\((RPATH|RUNPATH)\)' >/dev/null; then
     echo "::error::$(basename "$so") has its own library search path" >&2
     exit 1
   fi
@@ -557,7 +617,7 @@ licence() { # <name> <tree> [more files in the tree...]
   for file in "$tree"/* "${@/#/$tree/}"; do
     [ -f "$file" ] || continue
     case "$(basename "$file")" in
-      LICENSE* | LICENCE* | COPYING* | NOTICE* | COPYRIGHT* | FTL.TXT | GPLv2.TXT)
+      LICENSE* | LICENCE* | COPYING* | NOTICE* | COPYRIGHT* | FTL.TXT | GPLv2.TXT | AL2.0)
         cp "$file" "$pack/licenses/$name/"
         found=1
         ;;
@@ -582,6 +642,7 @@ for submodule in "${MG_SUBMODULES[@]}"; do
   licence "mobileglues-$(basename "$path")" "$work/mobileglues/$path"
 done
 licence gl4es "$work/gl4es"
+licence jna "$work/jna" AL2.0
 licence shaderc "$work/shaderc"
 for dep in "${SHADERC_DEPS[@]}"; do
   read -r name _ _ <<< "$dep"
@@ -605,8 +666,9 @@ cp "$jars"/*.jar "$pack/lwjgl/"
     echo "shaderc-$name - $url $commit"
   done
   echo "spirv-cross - $(read -r _ url commit <<< "${MG_SUBMODULES[1]}"; echo "$url $commit")"
-  echo "freetype $(basename "$FREETYPE_URL") $FREETYPE_URL sha256:$FREETYPE_SHA256"
+  echo "freetype $(basename "${FREETYPE_URL%% *}") ${FREETYPE_URL%% *} sha256:$FREETYPE_SHA256"
   echo "libffi $(basename "$LIBFFI_URL") $LIBFFI_URL sha256:$LIBFFI_SHA256"
+  echo "jna $JNA_TAG $JNA_REPO $JNA_COMMIT native $JNA_NATIVE"
 } > "$pack/versions.txt"
 name="engine-android-arm64.tar.xz"
 tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C "$pack" -cf - . |

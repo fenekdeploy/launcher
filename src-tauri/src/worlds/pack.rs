@@ -455,7 +455,9 @@ pub async fn publish_room(
             version_id,
             ..
         } => (project_id, version_id),
-        Published::Refused { paths, .. } => return Err(refused_by_catalog(&paths)),
+        Published::Refused { paths, .. } | Published::OwnRefused { paths, .. } => {
+            return Err(refused_by_catalog(&paths));
+        }
     };
     let mut world = super::world::load(root, world_id)?;
     let Some(now) = world

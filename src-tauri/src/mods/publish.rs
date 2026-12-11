@@ -1,12 +1,14 @@
 //! Publishing an installation as the player's own pack of the catalog
-//! (stage 6). Mods, resource packs and shaders the catalog keeps are
-//! named by their hashes; the player's settings go into `overrides/` by the
-//! catalog's rules (no mod files, no code or programs, bounded in size); a
-//! mod the catalog does not have stops the publish and is named, to be added
-//! to the catalog first. The archive carries `catalog.json` (title, summary,
-//! description, version number, changes) and the icon the player chose.
-//! The catalog checks all of it again; the installation remembers the pack,
-//! so the next publish is a new version of it.
+//! (stage 6; one "Share" screen since). Mods, resource packs
+//! and shaders the catalog keeps are named by their hashes; the player's
+//! settings go into `overrides/` by the catalog's rules (no mod files, no
+//! code or programs, bounded in size), and what the rules refuse is left out
+//! and named. A mod the catalog does not have that sits plainly in `mods/`
+//! is the player's own: it is shared first as their own file and the
+//! pack names it by its hash like the rest. The archive carries
+//! `catalog.json` (title, summary, description, version number, changes)
+//! and the icon the player chose. The catalog checks all of it again; the
+//! installation remembers the pack, so the next share is a new version of it.
 
 use std::collections::HashSet;
 use std::fs;
@@ -34,6 +36,10 @@ const MAX_BODY: usize = 65_536;
 const MAX_CHANGES: usize = 16_384;
 /// Paths named in a check.
 const MAX_NAMED: usize = 50;
+/// Catalog files named by their path in a check.
+const MAX_LINKED_NAMED: usize = 2000;
+/// The player's own mods one pack takes along at most.
+pub const MAX_OWN: usize = 20;
 const META: &str = "catalog.json";
 /// What a player may report a pack for.
 pub const REASONS: &[&str] = &["malware", "stolen", "inappropriate", "broken", "other"];
@@ -73,19 +79,27 @@ pub struct PublishCheck {
     /// The player's own files, copied in.
     pub bundled: u64,
     pub bytes: u64,
-    /// Mods the catalog does not have: to be added first.
+    /// The catalog's files by their path, for the screen's rows.
+    pub linked_paths: Vec<String>,
+    /// The player's own mods (`mods/<name>.jar` the catalog lacks): shared
+    /// as their own files first, then named by their hashes.
+    pub own: Vec<String>,
+    /// Mods the catalog does not have that can't go as the player's own
+    /// (in a subfolder, or too large): to be added to the catalog first.
     pub missing: Vec<String>,
-    /// Files the catalog never takes in a pack (code, programs).
+    /// Files the catalog never takes in a pack (code, programs): left out.
     pub refused: Vec<String>,
-    /// Files over the size a pack may bring.
+    /// Files over the size a pack may bring: left out; `*` when all the
+    /// copied files together are too large, which stops it.
     pub too_big: Vec<String>,
     /// The catalog's pack this installation was published as.
     pub published: Option<String>,
 }
 
 impl PublishCheck {
+    /// Whether it can go: refused and too large files are only left out.
     pub fn ready(&self) -> bool {
-        self.missing.is_empty() && self.refused.is_empty() && self.too_big.is_empty()
+        self.missing.is_empty() && !self.too_big.iter().any(|p| p == "*")
     }
 }
 
@@ -188,6 +202,11 @@ pub fn icon_name(bytes: &[u8]) -> LauncherResult<&'static str> {
             "The icon can’t be larger than 512 KB.",
         ));
     }
+    picture_name(bytes)
+}
+
+/// The envelope's name for a picture by its first bytes, whatever its size.
+fn picture_name(bytes: &[u8]) -> LauncherResult<&'static str> {
     if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
         Ok("icon.png")
     } else if bytes.starts_with(&[0xFF, 0xD8, 0xFF]) {
@@ -206,22 +225,16 @@ pub struct Sorted {
     pub check: PublishCheck,
     linked: Vec<Gathered>,
     bundled: Vec<Gathered>,
+    own: Vec<Gathered>,
 }
 
 impl Sorted {
-    /// Only what the catalog has, named by its hashes: a pack shared by a
-    /// code carries none of the player's own files. Returns how many of
-    /// them stay behind.
-    pub fn only_links(mut self) -> (Self, u64) {
-        let left = self.check.bundled
-            + self.check.refused.len() as u64
-            + self.check.too_big.iter().filter(|p| *p != "*").count() as u64;
-        self.bundled.clear();
-        self.check.bundled = 0;
-        self.check.bytes = 0;
-        self.check.refused.clear();
-        self.check.too_big.clear();
-        (self, left)
+    /// The player's own mods, once the catalog has them as their own files:
+    /// named by their hashes like the catalog's files.
+    pub fn take_own_along(&mut self) {
+        self.check.linked += self.own.len() as u64;
+        self.linked.append(&mut self.own);
+        self.check.own.clear();
     }
 
     /// The files the pack's index would name, by their SHA-256.
@@ -288,13 +301,24 @@ pub async fn sort<C: super::Catalog>(
         }
     }
     let mut check = PublishCheck::default();
-    let (mut linked, mut bundled) = (Vec::new(), Vec::new());
+    let (mut linked, mut bundled, mut own) = (Vec::new(), Vec::new(), Vec::new());
     for g in gathered {
         let top = g.path.split('/').next().unwrap_or_default();
+        // The launcher's own skins mod is never part of a pack: the launcher that
+        // installs the pack puts in the jar for its game, as for worlds with friends.
+        if is_skins_mod(&g.path) {
+            continue;
+        }
         let in_catalog = g.hashes.as_ref().is_some_and(|h| known.contains(&h.2));
         if in_catalog && LINKABLE.contains(&top) {
             check.linked += 1;
+            if check.linked_paths.len() < MAX_LINKED_NAMED {
+                check.linked_paths.push(g.path.clone());
+            }
             linked.push(g);
+        } else if own_mod(&g) && own.len() < MAX_OWN {
+            check.own.push(g.path.clone());
+            own.push(g);
         } else if top == "mods" {
             name_it(&mut check.missing, &g.path);
         } else if !overridable(&g.path) {
@@ -314,7 +338,40 @@ pub async fn sort<C: super::Catalog>(
         check,
         linked,
         bundled,
+        own,
     })
+}
+
+/// A mod the player may share as their own file: a jar right in `mods/`
+/// that the catalog takes (`own_file::resolve`).
+fn own_mod(g: &Gathered) -> bool {
+    g.hashes.is_some()
+        && (1..=super::own_file::MAX_FILE).contains(&g.size)
+        && g.path.strip_prefix("mods/").is_some_and(|name| {
+            !name.contains('/')
+                && !name.starts_with('.')
+                && name.to_ascii_lowercase().ends_with(".jar")
+        })
+}
+
+/// The version after `last`: its last number one higher (`1.0.9` → `1.0.10`),
+/// or `.1` added when it ends in no number; `1.0.0` for a first version.
+pub fn next_version(last: Option<&str>) -> String {
+    let Some(last) = last.map(str::trim).filter(|l| !l.is_empty()) else {
+        return "1.0.0".to_owned();
+    };
+    let digits = last.bytes().rev().take_while(u8::is_ascii_digit).count();
+    let (head, tail) = last.split_at(last.len() - digits);
+    match tail.parse::<u64>() {
+        Ok(n) if digits > 0 && digits <= 18 => format!("{head}{}", n + 1),
+        _ => format!("{last}.1").chars().take(48).collect(),
+    }
+}
+
+/// A jar the launcher itself writes into `mods/` (`crate::skins_mod`).
+fn is_skins_mod(path: &str) -> bool {
+    path.strip_prefix("mods/")
+        .is_some_and(|name| !name.contains('/') && crate::skins_mod::is_ours(name))
 }
 
 fn index_json(
@@ -459,14 +516,32 @@ pub fn read_part(path: &Path, offset: u64, len: u64) -> LauncherResult<Vec<u8>> 
 
 /// Reads the icon the player chose.
 pub fn read_icon(path: &Path) -> LauncherResult<(&'static str, Vec<u8>)> {
-    let meta = fs::metadata(path).map_err(|e| disk(&e))?;
-    if !meta.is_file() || meta.len() > MAX_ICON {
-        return Err(LauncherError::invalid_input(
-            "The icon can’t be larger than 512 KB.",
-        ));
+    read_picture(path, MAX_ICON)
+}
+
+/// A picture of at most `most` bytes: an icon, or a screenshot for the page
+/// and the name it goes under.
+pub fn read_picture(path: &Path, most: u64) -> LauncherResult<(&'static str, Vec<u8>)> {
+    let too_large = || {
+        if most == MAX_ICON {
+            LauncherError::invalid_input("The icon can’t be larger than 512 KB.")
+        } else {
+            LauncherError::invalid_input("This picture can’t be larger than 2 MB.")
+        }
+    };
+    // Opened once and read to one byte past the bound, so a file that grows
+    // after a look at its size is still refused.
+    let file = fs::File::open(path).map_err(|e| disk(&e))?;
+    if !file.metadata().map_err(|e| disk(&e))?.is_file() {
+        return Err(too_large());
     }
-    let bytes = fs::read(path).map_err(|e| disk(&e))?;
-    Ok((icon_name(&bytes)?, bytes))
+    let mut bytes = Vec::new();
+    std::io::Read::read_to_end(&mut std::io::Read::take(file, most + 1), &mut bytes)
+        .map_err(|e| disk(&e))?;
+    if bytes.len() as u64 > most {
+        return Err(too_large());
+    }
+    Ok((picture_name(&bytes)?, bytes))
 }
 
 /// What the catalog answered to a publish.
@@ -478,6 +553,16 @@ pub enum Published {
         project_id: String,
         slug: String,
         version_id: String,
+        /// The code friends install it by, for a pack not in the catalog's lists.
+        code: Option<String>,
+    },
+    /// One of the player's own mods was refused: `file` is its path, `title`
+    /// its name, `code` and `paths` the catalog's words (own_file `Refused`).
+    OwnRefused {
+        file: String,
+        title: String,
+        code: String,
+        paths: Vec<String>,
     },
     /// Some files stopped it: `code` says why (`not_in_catalog`, `held`,
     /// `not_allowed`, `too_big`), `paths` which.

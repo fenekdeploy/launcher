@@ -10,7 +10,7 @@ set -euo pipefail
 target="${1:?usage: build/release-files.sh <target> <dir> [<symbols dir>]}"
 dir="${2:?usage: build/release-files.sh <target> <dir> [<symbols dir>]}"
 symbols="${3:-}"
-[[ "$target" =~ ^(linux-x64|linux-arm64|windows-x64|windows-arm64|macos-arm64|macos-x64|android-arm64)$ ]] ||
+[[ "$target" =~ ^(linux-x64|linux-arm64|linux-flatpak-x64|windows-x64|windows-arm64|macos-arm64|macos-x64|android-arm64)$ ]] ||
   { echo "build/release-files.sh: not a target: $target" >&2; exit 2; }
 
 cd "$dir"

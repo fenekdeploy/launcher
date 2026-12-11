@@ -144,7 +144,7 @@ pub fn release_ok(release: &str) -> bool {
     parts.len() == 3 && parts.iter().all(|p| number(p)) && number(ours)
 }
 
-fn sha256_ok(text: &str) -> bool {
+pub(crate) fn sha256_ok(text: &str) -> bool {
     Sha256::parse(text).is_ok() && !text.bytes().all(|b| b == b'0')
 }
 
@@ -299,7 +299,7 @@ pub fn build_dir(root: &DataRoot, build: &Build) -> PathBuf {
 }
 
 /// Whether `path` is a plain file of `size` bytes with this sum, never a link.
-fn file_ok(path: &Path, sha256: &str, size: u64) -> bool {
+pub(crate) fn file_ok(path: &Path, sha256: &str, size: u64) -> bool {
     let Ok(metadata) = std::fs::symlink_metadata(path) else {
         return false;
     };
@@ -329,7 +329,7 @@ fn file_ok(path: &Path, sha256: &str, size: u64) -> bool {
 }
 
 /// The names in `dir`, when it is a plain folder (not a link).
-fn names(dir: &Path) -> Option<Vec<String>> {
+pub(crate) fn names(dir: &Path) -> Option<Vec<String>> {
     if !std::fs::symlink_metadata(dir).ok()?.is_dir() {
         return None;
     }

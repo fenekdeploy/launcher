@@ -52,6 +52,11 @@ add 'mc-26.3:agent'
 // and scripts against it.
 add 'mc-snapshot:fabric', '../../mc-26.3/fabric/build.gradle'
 add 'mc-snapshot:agent', '../../mc-26.3/agent/build.gradle'
+// Releases the slot held, kept once it moved on (mod/README.md "Releases kept from the slot"):
+// mc-26.3's sources and scripts against each, a folder of mc-kept per release.
+(file('mc-kept').listFiles() ?: []).findAll { it.isDirectory() }.sort { it.name }.each { release ->
+    ['fabric', 'agent'].each { loader -> add "mc-kept:${release.name}:${loader}", "../../../mc-26.3/${loader}/build.gradle" }
+}
 add 'mc-1.13.2:forge'
 add 'mc-1.12.2:forge'
 // Forge 1.8.9 to 1.11.2: mc-1.12.2's sources built against each release (Unimined).
@@ -116,6 +121,12 @@ if (file('gametest/core/build.gradle').exists()) {
     // 26.2's and the newest test build's bots: mc-26.3's sources and scripts against each.
     ['mc-26.2', 'mc-snapshot'].each { band ->
         ['fabric', 'agent'].each { loader -> add "gametest:${band}:${loader}", "../../mc-26.3/${loader}/build.gradle" }
+    }
+    // The bots of the releases the slot held (mod/mc-kept).
+    (file('gametest/mc-kept').listFiles() ?: []).findAll { it.isDirectory() }.sort { it.name }.each { release ->
+        ['fabric', 'agent'].each { loader ->
+            add "gametest:mc-kept:${release.name}:${loader}", "../../../mc-26.3/${loader}/build.gradle"
+        }
     }
     add 'gametest:mc-1.12.2:forge'
     add 'gametest:mc-1.8.9:forge'

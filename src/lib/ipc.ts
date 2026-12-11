@@ -36,7 +36,7 @@ import {
   type PhoneJava,
   type PhoneJavaChoice,
   type HelperOutcome,
-  type KnownSolution,
+  type CrashSolution,
   type GameLicenses,
   type AddedToAppMenu,
   type AppMenuOffer,
@@ -132,6 +132,7 @@ import {
   VOICE_PROBLEMS,
   LAUNCHER_ACCOUNT_PROBLEMS,
   type ChatMessage,
+  type Reacted,
   type EditedMessage,
   type FriendAction,
   type FriendRequestResult,
@@ -332,12 +333,14 @@ import {
   type ModsExportFormat,
   type ModsExportResult,
   type ModsOwnPack,
+  type Mine,
   type ModsPublishCheck,
   type ModsShare,
-  type ModsShareCheck,
+  type ModsShareLook,
   type ModsShareMembers,
   type ModsOwnFileDraft,
   type ModsOwnFileForm,
+  type ModsOwnFileWho,
   type ModsOwnFileShared,
   type ModsPublished,
   type ModsPublishForm,
@@ -1042,15 +1045,17 @@ export const ipc = {
     helpful: boolean,
     helper = false,
   ): Promise<void> => invoke('send_explanation_feedback', { kind, signature, helpful, helper }),
-  /** The owner's known solution of this crash, from the list kept on this
-   * computer; nothing about the crash is sent. */
+  /** The owner's known solution of this crash and the version it is fixed in, from
+   * the list kept on this computer; nothing about the crash is sent. */
   crashSolution: (
     instanceId: string,
     kind: string,
     signature: string,
     language: string,
-  ): Promise<KnownSolution | null> =>
-    invoke<KnownSolution | null>('crash_solution', { instanceId, kind, signature, language }),
+  ): Promise<CrashSolution> =>
+    invoke<CrashSolution | null>('crash_solution', { instanceId, kind, signature, language }).then(
+      (answer) => answer ?? {},
+    ),
   /** "Ask the helper": sends the error's lines of this run and the
    *  mod list to the crash helper, only on the player's press. */
   crashAsk: (
@@ -1267,8 +1272,8 @@ export const ipc = {
   friendsSendPack: (room: string, code: string): Promise<ChatMessage> =>
     invoke<ChatMessage>('friends_send_pack', { room, code }),
   /** Toggles a curated reaction (safe Unicode emoji or Fenek emote ID) on a message. */
-  friendsReact: (message: number, emoji: string): Promise<boolean> =>
-    invoke<boolean>('friends_react', { message, emoji }),
+  friendsReact: (message: number, emoji: string): Promise<Reacted> =>
+    invoke<Reacted>('friends_react', { message, emoji }),
   /** Sends a built-in Fenek sticker emote (`kind = "emote"`) to a room. */
   friendsSendEmote: (room: string, emote: string): Promise<ChatMessage> =>
     invoke<ChatMessage>('friends_send_emote', { room, emote }),
@@ -1409,7 +1414,7 @@ export const ipc = {
     finish: SkinFinish | null = null,
   ): Promise<PickedTexture> =>
     invoke<PickedTexture>('skins_create_take', { recipe, title, finish }),
-  /** A recipe drawn at the size and with the animation picked, for the fitting room. */
+  /** A recipe drawn at the size and with the animation picked, for the wardrobe's "Create". */
   skinsCreateFinish: (recipe: SkinRecipe, finish: SkinFinish): Promise<FinishedSkin> =>
     invoke<FinishedSkin>('skins_create_finish', { recipe, finish }),
   /** Four random cape recipes, made here without a model. */
@@ -1681,19 +1686,27 @@ export const ipc = {
     invoke<ModsExportResult>('mods_export_pack', {
       payload: { instanceId, choice, title: title ?? null, share, format },
     }),
-  /** What publishing an installation as a pack would take, and the pack it was published as. */
+  /** What sharing an installation would take, and where it went before. */
   modsPublishCheck: (instanceId: string, choice: ModsExportChoice): Promise<ModsPublishCheck> =>
     invoke<ModsPublishCheck>('mods_publish_check', { instanceId, choice }),
-  /** Picks the pack's icon; `null` when the dialog was closed. */
-  modsPublishIcon: (title?: string): Promise<{ preview: string } | null> =>
-    invoke<{ preview: string } | null>('mods_publish_icon', { title: title ?? null }),
-  /** Publishes an installation as the player's own pack, or a new version of it. */
+  /** Picks a picture for what is shared, an icon or a screenshot up to 2 MB
+   * for its page; `null` when the dialog was closed. */
+  modsPublishIcon: (title?: string, screenshot = false): Promise<{ preview: string } | null> =>
+    invoke<{ preview: string } | null>('mods_publish_icon', {
+      title: title ?? null,
+      screenshot,
+    }),
+  /** Shares an installation with friends, by a link or with everyone. */
   modsPublish: (payload: {
     instanceId: string;
     form: ModsPublishForm;
-    icon: boolean;
+    who: ModsOwnFileWho;
+    picture: string | null;
     asNew: boolean;
   }): Promise<ModsPublished> => invoke<ModsPublished>('mods_publish', { payload }),
+  /** The names and logos of some jars of an installation. */
+  modsShareLooks: (instanceId: string, paths: string[]): Promise<ModsShareLook[]> =>
+    invoke<ModsShareLook[]>('mods_share_looks', { instanceId, paths }),
   /** What the share form of a player's own file starts with. */
   modsOwnFileDraft: (instanceId: string, path: string): Promise<ModsOwnFileDraft> =>
     invoke<ModsOwnFileDraft>('mods_own_file_draft', { instanceId, path }),
@@ -1703,10 +1716,7 @@ export const ipc = {
     path: string;
     form: ModsOwnFileForm;
   }): Promise<ModsOwnFileShared> => invoke<ModsOwnFileShared>('mods_own_file_share', { payload }),
-  /** What sharing an installation by a short code would carry. */
-  modsShareCheck: (instanceId: string): Promise<ModsShareCheck> =>
-    invoke<ModsShareCheck>('mods_share_check', { instanceId }),
-  /** Shares an installation by a short code; shared again, the same code. */
+  /** Fenek's quick code for an installation; unchanged, the same code. */
   modsShare: (instanceId: string): Promise<ModsShare> =>
     invoke<ModsShare>('mods_share', { instanceId }),
   /** Where a friend's code leads. */
@@ -1737,8 +1747,9 @@ export const ipc = {
     unfollowed?: boolean;
   }): Promise<ContentPack> => invoke<ContentPack>('mods_pack_answer', { payload }),
   /** What sharing an installation again changes for friends; `null` when nothing. */
-  modsShareChanges: (instanceId: string): Promise<ModsChanges | null> =>
-    invoke<ModsChanges | null>('mods_share_changes', { instanceId }),
+  /** What an update changes: for everyone (`listed`) or for the code's friends. */
+  modsShareChanges: (instanceId: string, listed: boolean): Promise<ModsChanges | null> =>
+    invoke<ModsChanges | null>('mods_share_changes', { instanceId, listed }),
   /** Who has the pack of the account's code ("Installed by"). */
   modsShareMembers: (code: string): Promise<ModsShareMembers> =>
     invoke<ModsShareMembers>('mods_share_members', { code }),
@@ -1792,6 +1803,7 @@ export const ipc = {
       request: mutation(payload, requestId),
     }),
   modsShares: (): Promise<ModsShare[]> => invoke<ModsShare[]>('mods_shares'),
+  modsMine: (): Promise<Mine> => invoke<Mine>('mods_mine'),
   /** Takes a code back: it leads nowhere from then on. */
   modsUnshare: (code: string): Promise<void> => invoke('mods_unshare', { code }),
   /** Hides the player's own pack from the catalog, or shows it again; returns its status. */

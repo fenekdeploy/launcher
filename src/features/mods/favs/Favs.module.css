@@ -957,21 +957,33 @@
 
 /* Order by dragging, in a folder of one's own. */
 .rowDraggable {
-  grid-template-columns: 1.25rem 2.5rem minmax(0, 1fr) auto auto auto;
+  grid-template-columns: 1.5rem 2.5rem minmax(0, 1fr) auto auto auto;
   padding-inline-start: var(--space-2);
 }
 
 .grip {
   display: grid;
   place-items: center;
+  inline-size: 1.5rem;
+  block-size: 2.25rem;
   color: var(--color-text-muted);
   cursor: grab;
+  touch-action: none;
+  user-select: none;
 }
 
-.rowDraggable[data-dragged] {
+.rowDraggable[data-drag='moving'] {
   opacity: 0.5;
 }
 
-.rowDraggable[data-over] {
+.rowDraggable[data-drag='moving'] .grip {
+  cursor: grabbing;
+}
+
+.rowDraggable[data-drag='before'] {
   box-shadow: inset 0 2px 0 var(--color-accent);
+}
+
+.rowDraggable[data-drag='after'] {
+  box-shadow: inset 0 -2px 0 var(--color-accent);
 }

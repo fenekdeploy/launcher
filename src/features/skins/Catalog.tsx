@@ -41,7 +41,7 @@ interface Found {
 /**
  * The catalog in the Skins tab (variant A): a search, skins or capes, the
  * styles, and the shown entries newest first, 48 at a time. A card tries its entry
- * on; wearing and keeping are the wardrobe's (or the fitting room's).
+ * on; wearing and keeping are the wardrobe's.
  */
 export function Catalog({ tried, onTry, mine = false }: Props) {
   const s = strings.accounts.skins;

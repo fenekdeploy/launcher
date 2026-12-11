@@ -28,9 +28,9 @@ const LEVEL_BYTES: u64 = 1024 * 1024;
 const LEAST_CHUNKS: usize = 4;
 /// The first data version whose packed arrays keep each value in one long
 /// (20w17a, 1.16).
-const NON_SPANNING: i32 = 2529;
+pub(super) const NON_SPANNING: i32 = 2529;
 /// The first data version without the `Level` wrapper (21w43a, 1.18).
-const NO_LEVEL: i32 = 2844;
+pub(super) const NO_LEVEL: i32 = 2844;
 
 /// The map of the save in `dir` as a `data:image/png` URL, or none when it
 /// has too little of its world around the spawn to show.
@@ -38,33 +38,39 @@ pub fn render(dir: &Path) -> Option<String> {
     use base64::Engine as _;
     let (spawn_x, spawn_z) = spawn(dir).unwrap_or((0, 0));
     let (left, top) = (spawn_x - SIDE / 2, spawn_z - SIDE / 2);
-    let pixels = draw(dir, left, top)?;
-    let mut out = Vec::new();
-    let mut encoder = png::Encoder::new(&mut out, SIDE as u32, SIDE as u32);
-    encoder.set_color(png::ColorType::Rgba);
-    encoder.set_depth(png::BitDepth::Eight);
-    let mut writer = encoder.write_header().ok()?;
-    writer.write_image_data(&pixels).ok()?;
-    writer.finish().ok()?;
+    let pixels = draw(dir, left, top, SIDE)?;
+    let out = png_of(&pixels, SIDE)?;
     Some(format!(
         "data:image/png;base64,{}",
         base64::engine::general_purpose::STANDARD.encode(&out)
     ))
 }
 
-/// The RGBA pixels of the [`SIDE`]² blocks from (`left`, `top`), or none when
+/// RGBA pixels of a square `side` pixels wide, as a PNG.
+pub(super) fn png_of(pixels: &[u8], side: i32) -> Option<Vec<u8>> {
+    let mut out = Vec::new();
+    let mut encoder = png::Encoder::new(&mut out, side as u32, side as u32);
+    encoder.set_color(png::ColorType::Rgba);
+    encoder.set_depth(png::BitDepth::Eight);
+    let mut writer = encoder.write_header().ok()?;
+    writer.write_image_data(pixels).ok()?;
+    writer.finish().ok()?;
+    Some(out)
+}
+
+/// The RGBA pixels of the `side`² blocks from (`left`, `top`), or none when
 /// fewer than [`LEAST_CHUNKS`] chunks read.
-fn draw(dir: &Path, left: i32, top: i32) -> Option<Vec<u8>> {
-    let side = SIDE as usize;
+pub(super) fn draw(dir: &Path, left: i32, top: i32, side: i32) -> Option<Vec<u8>> {
+    let (span, side) = (side, side as usize);
     // The top block of each column: its colour and height, none where no chunk read.
     let mut columns: Vec<Option<Column>> = vec![None; side * side];
     let (first_cx, first_cz) = (left.div_euclid(16), top.div_euclid(16));
     let (last_cx, last_cz) = (
-        (left + SIDE - 1).div_euclid(16),
-        (top + SIDE - 1).div_euclid(16),
+        left.saturating_add(span - 1).div_euclid(16),
+        top.saturating_add(span - 1).div_euclid(16),
     );
     let mut read = 0usize;
-    // The map spans at most four region files, each opened once.
+    // Each region file the map spans is opened once.
     let mut regions: Vec<((i32, i32), Option<Region>)> = Vec::new();
     for cz in first_cz..=last_cz {
         for cx in first_cx..=last_cx {
@@ -88,7 +94,7 @@ fn draw(dir: &Path, left: i32, top: i32) -> Option<Vec<u8>> {
             read += 1;
             for (i, column) in tops.into_iter().enumerate() {
                 let (x, z) = (cx * 16 + (i % 16) as i32, cz * 16 + (i / 16) as i32);
-                if (left..left + SIDE).contains(&x) && (top..top + SIDE).contains(&z) {
+                if (left..left + span).contains(&x) && (top..top + span).contains(&z) {
                     columns[(z - top) as usize * side + (x - left) as usize] = column;
                 }
             }
@@ -197,23 +203,29 @@ pub fn saved_at(dir: &Path) -> Option<(i64, Option<i64>)> {
 
 /// The spawn in `level.dat`: `Data.SpawnX`/`SpawnZ`, or `Data.spawn.pos`
 /// since 1.21.9.
-fn spawn(dir: &Path) -> Option<(i32, i32)> {
+pub(super) fn spawn(dir: &Path) -> Option<(i32, i32)> {
     let bytes = level(dir)?;
     let root = nbt::parse(&bytes, &["Data"])?;
     let data = root.get("Data")?;
+    // The game's world ends 30 million blocks out: a crafted save's spawn past it is
+    // brought to the edge, so sums on it never overflow.
+    let edge = |v: i32| v.clamp(-WORLD_EDGE, WORLD_EDGE);
     if let (Some(x), Some(z)) = (
         data.get("SpawnX").and_then(nbt::Tag::int),
         data.get("SpawnZ").and_then(nbt::Tag::int),
     ) {
-        return Some((x, z));
+        return Some((edge(x), edge(z)));
     }
     let pos = data.get("spawn")?.get("pos")?.ints()?;
-    Some((*pos.first()?, *pos.get(2)?))
+    Some((edge(*pos.first()?), edge(*pos.get(2)?)))
 }
+
+/// How far out the game's world goes, in blocks.
+const WORLD_EDGE: i32 = 30_000_000;
 
 /// The overworld's region folder: `dimensions/minecraft/overworld/region`
 /// since 26.1, `region` in the save before.
-fn overworld(dir: &Path) -> std::path::PathBuf {
+pub(super) fn overworld(dir: &Path) -> std::path::PathBuf {
     let newer = dir
         .join("dimensions")
         .join("minecraft")
@@ -443,7 +455,7 @@ fn block_at(colours: &[[u8; 3]], longs: &[i64], index: usize, version: i32) -> O
 
 /// Value `index` of `bits` bits from packed longs, each value in one long
 /// (`whole`) or running on into the next.
-fn packed(longs: &[i64], index: usize, bits: usize, whole: bool) -> Option<usize> {
+pub(super) fn packed(longs: &[i64], index: usize, bits: usize, whole: bool) -> Option<usize> {
     if bits == 0 || bits > 32 {
         return None;
     }
@@ -463,7 +475,7 @@ fn packed(longs: &[i64], index: usize, bits: usize, whole: bool) -> Option<usize
 }
 
 /// A heightmap's 256 heights; their width follows from the number of longs.
-fn unpack_heights(longs: &[i64], version: i32) -> Option<Vec<u16>> {
+pub(super) fn unpack_heights(longs: &[i64], version: i32) -> Option<Vec<u16>> {
     let whole = version >= NON_SPANNING;
     let bits = (1..=16).find(|bits| {
         let needed = if whole {
@@ -526,6 +538,9 @@ fn legacy_tops(level: &nbt::Tag) -> Option<Vec<Option<Column>>> {
 
 const WATER: [u8; 3] = [64, 96, 196];
 const UNKNOWN: [u8; 3] = [128, 128, 128];
+/// [`UNKNOWN`] as [`shade`] draws it: on high, level and low ground.
+#[cfg(dev_tree)]
+pub(super) const UNKNOWN_SHADES: [[u8; 3]; 3] = [[128, 128, 128], [110, 110, 110], [90, 90, 90]];
 
 /// A block's colour on the map by its name, roughly as the game's maps
 /// colour it.

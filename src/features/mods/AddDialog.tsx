@@ -12,6 +12,7 @@ import { strings } from '../../lib/strings';
 import { Dialog } from '../../components/Dialog';
 import styles from './Mods.module.css';
 import { Problems } from './Problems';
+import { isLauncherMod } from './helpers';
 import { markStep } from '../../lib/onboarding';
 import { enqueueContent, whenContentOver } from '../downloads/contentJobs';
 
@@ -88,7 +89,7 @@ export function AddDialog({
     ipc
       .modsPlan(payloadFor(version))
       .then((found) => {
-        setStage({ step: 'plan', plan: found });
+        setStage({ step: 'plan', plan: launcherModPlan(found, instance.launcherSkins) });
       })
       .catch((e: unknown) => {
         setError(describeIpcError(e));
@@ -111,6 +112,27 @@ export function AddDialog({
   const install = (ready: ModsPlan) => {
     setError(null);
     setStage({ step: 'queueing', plan: ready });
+    // The launcher's own skins mod is the installation's "Launcher skins":
+    // installing it turns that on, and the launcher puts the jar in at the next start.
+    if (isLauncherModPlan(ready)) {
+      ipc
+        .updateInstanceSettings({
+          instanceId: instance.id,
+          maxHeapMib: instance.maxHeapMib,
+          resolution: instance.resolution,
+          launcherSkins: true,
+        })
+        .then(() => {
+          onClose();
+          markStep('mod');
+          onDone?.();
+        })
+        .catch((e: unknown) => {
+          setError(describeIpcError(e));
+          setStage({ step: 'plan', plan: ready });
+        });
+      return;
+    }
     const payload = payloadFor(versionId);
     enqueueContent(instance.id, target.title, {
       kind: 'mods',
@@ -206,6 +228,28 @@ export function AddDialog({
       )}
     </Dialog>
   );
+}
+
+/** A plan for the launcher's own skins mod: its jar alone, asked for by the player. */
+function isLauncherModPlan(plan: ModsPlan): boolean {
+  return plan.items.length === 1 && plan.items.every((i) => isLauncherMod(i.fileName));
+}
+
+/**
+ * The plan for the launcher's own skins mod as the switch sees it: nothing to
+ * fetch or in the way, and there already when "Launcher skins" is on.
+ */
+function launcherModPlan(plan: ModsPlan, on: boolean): ModsPlan {
+  const root = plan.items.find((i) => !i.dependency);
+  if (root === undefined || !isLauncherMod(root.fileName)) return plan;
+  return {
+    ...plan,
+    items: [{ ...root, kept: true, present: on, replaces: null }],
+    conflicts: plan.conflicts.filter((c) => !isLauncherMod(c.path.split('/').pop() ?? '')),
+    totalBytes: 0,
+    approval: null,
+    turnOn: [],
+  };
 }
 
 const emptyPlan: ModsPlan = {

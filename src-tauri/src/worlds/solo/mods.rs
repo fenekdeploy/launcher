@@ -116,7 +116,9 @@ pub async fn room_pack(
             version_id,
             ..
         } => (project_id, version_id),
-        Published::Refused { paths, .. } => return Err(pack::refused_by_catalog(&paths)),
+        Published::Refused { paths, .. } | Published::OwnRefused { paths, .. } => {
+            return Err(pack::refused_by_catalog(&paths));
+        }
     };
     let record = Record {
         fingerprint,
@@ -249,6 +251,7 @@ mod tests {
             project_id: "00000000-0000-4000-8000-000000000007".into(),
             slug: "world-pack".into(),
             version_id: version.into(),
+            code: None,
         }
     }
 

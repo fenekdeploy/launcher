@@ -349,7 +349,6 @@ export function RequestsSection({ onOpen }: { onOpen: (projectId: string) => voi
   }, []);
   return (
     <div className={styles.section}>
-      <p className={styles.muted}>{t.hint}</p>
       {error !== null && <SignInNotice error={error} />}
       {requests === null ? (
         error === null && <Loading label={strings.mods.loading} />

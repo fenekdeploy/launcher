@@ -551,3 +551,62 @@ fn a_rename_never_writes_through_a_level_dat_old_link() {
     rename(&dir, "Again").unwrap();
     assert!(!missing.exists());
 }
+
+#[test]
+fn a_shared_map_leaves_its_players_and_what_the_catalog_refuses_out() {
+    let game = game_with("World", &data(text("World")));
+    let dir = game.path().join("saves/World");
+    for path in [
+        "playerdata/0f.dat",
+        "PlayerData/1a.dat",
+        "players/data/2b.dat",
+        "stats/0f.json",
+        "advancements/0f.json",
+        "level.dat_old",
+        "datapacks/magic.zip",
+        "datapacks/tools/pack.mcmeta",
+        "data/scoreboard.dat",
+        "resources.zip",
+    ] {
+        let file = dir.join(path);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(file, b"x").unwrap();
+    }
+    let out = tempfile::tempdir().unwrap();
+    let zip_path = out.path().join("World.zip");
+    let packed = pack_map(&dir, "World", &zip_path, 64 << 20).unwrap();
+    let mut left = packed.left_out.clone();
+    left.sort();
+    assert_eq!(left, ["datapacks/magic.zip", "resources.zip"]);
+    let mut archive = zip::ZipArchive::new(fs::File::open(&zip_path).unwrap()).unwrap();
+    let mut names: Vec<String> = archive
+        .file_names()
+        .map(|n| n.unwrap().into_owned())
+        .collect();
+    names.sort();
+    assert_eq!(
+        names,
+        [
+            "World/data/scoreboard.dat",
+            "World/datapacks/tools/pack.mcmeta",
+            "World/level.dat",
+            "World/region/r.0.0.mca",
+        ]
+    );
+    // level.dat is the cleaned copy, still a world the game reads.
+    let mut level = Vec::new();
+    archive
+        .by_name("World/level.dat")
+        .unwrap()
+        .read_to_end(&mut level)
+        .unwrap();
+    assert!(!level.is_empty());
+    let other = tempfile::tempdir().unwrap();
+    let added = import_zip(other.path(), &zip_path).unwrap();
+    assert_eq!(details(other.path(), &added).unwrap().summary.name, "World");
+    // Too large packed: refused.
+    assert!(pack_map(&dir, "World", &zip_path, 10).is_err());
+    // A world whose level.dat does not read is not shared.
+    fs::write(dir.join("level.dat"), b"junk").unwrap();
+    assert!(pack_map(&dir, "World", &zip_path, 64 << 20).is_err());
+}

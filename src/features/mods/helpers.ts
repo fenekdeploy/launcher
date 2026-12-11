@@ -287,3 +287,12 @@ export function describeProblem(problem: ModsSetProblem): string {
     }
   }
 }
+
+/** The catalog page of the launcher's own skins mod, by its address. */
+export const LAUNCHER_MOD_PROJECT = 'fenek-skins';
+
+/** Whether a jar's file name is the launcher's own skins mod, as the core names it. */
+export function isLauncherMod(fileName: string): boolean {
+  const lower = fileName.toLowerCase();
+  return lower.startsWith('fenekskins-') && lower.endsWith('.jar') && !lower.includes('/');
+}

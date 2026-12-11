@@ -168,6 +168,28 @@ pub struct MessageReaction {
     pub users: Vec<String>,
 }
 
+/// What a reaction press did: whether the reaction is now on, and the player's own
+/// reaction it replaced (the oldest, when the message already had the most one player
+/// may add).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Reacted {
+    pub added: bool,
+    pub replaced: Option<String>,
+}
+
+/// The service's answer to a reaction press, bounded like a reaction the player sends.
+fn reacted(answer: &Value) -> Reacted {
+    let replaced = answer["replaced"]
+        .as_str()
+        .filter(|old| !old.trim().is_empty() && old.len() <= 40)
+        .map(str::to_owned);
+    Reacted {
+        added: answer["added"].as_bool() == Some(true),
+        replaced,
+    }
+}
+
 /// Compact snapshot of a quoted parent message for inline reply previews.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -1208,13 +1230,13 @@ impl Friends {
     }
 
     /// Toggles a curated reaction (safe Unicode emoji or built-in Fenek emote ID)
-    /// on a message; returns whether the reaction is now added.
+    /// on a message; returns whether the reaction is now added and which one it replaced.
     pub async fn react<R: Runtime>(
         &self,
         app: &AppHandle<R>,
         message: i64,
         emoji: &str,
-    ) -> Result<bool, FriendsProblem> {
+    ) -> Result<Reacted, FriendsProblem> {
         let emoji = emoji.trim();
         if message <= 0 || emoji.is_empty() || emoji.len() > 40 {
             return Err(FriendsProblem::Invalid);
@@ -1227,7 +1249,7 @@ impl Friends {
                 Some(json!({ "emoji": emoji })),
             )
             .await?;
-        Ok(answer["added"].as_bool() == Some(true))
+        Ok(reacted(&answer))
     }
 
     /// Sends a built-in Fenek sticker emote (`kind = "emote"`) to a room.
@@ -2144,6 +2166,23 @@ fn edited_of(event: &Value) -> Option<Edited> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_reaction_answer_names_the_one_it_replaced_within_bounds() {
+        let got = reacted(&json!({ "added": true, "replaced": "🔥" }));
+        assert_eq!(
+            got,
+            Reacted {
+                added: true,
+                replaced: Some("🔥".to_owned())
+            }
+        );
+        assert_eq!(reacted(&json!({ "added": false })), Reacted::default());
+        for bad in [json!(" "), json!("x".repeat(41)), json!(5)] {
+            let got = reacted(&json!({ "added": true, "replaced": bad }));
+            assert_eq!(got.replaced, None);
+        }
+    }
 
     #[test]
     fn only_known_projects_pass_from_the_website() {

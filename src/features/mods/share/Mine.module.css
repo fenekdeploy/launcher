@@ -1,0 +1,66 @@
+/* "Mine" in Mods: what the player shared and could share. */
+
+.mine {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.row:last-child {
+  border-block-end: 0;
+}
+
+.picture {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.text {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.acts {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+:root[data-android] .row {
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+}
+
+:root[data-android] .who {
+  display: none;
+}

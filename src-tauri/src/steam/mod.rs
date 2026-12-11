@@ -59,21 +59,7 @@ impl Target {
         }
     }
 
-    fn launch_options_for(self, flatpak: Option<&str>) -> String {
-        match flatpak {
-            Some(id) => format!("run {id} {}", self.launch_options()),
-            None => self.launch_options(),
-        }
-    }
-
-    fn of(options: &str) -> Option<Self> {
-        let rest = if let Some(after) = options.strip_prefix("run ") {
-            let (id, tail) = after.split_once(' ')?;
-            crate::app_menu::valid_flatpak_id(id)?;
-            tail
-        } else {
-            options
-        };
+    fn of(rest: &str) -> Option<Self> {
         if rest == "--from steam" {
             return Some(Self::Launcher);
         }
@@ -177,6 +163,12 @@ pub fn root() -> Option<PathBuf> {
     }
     #[cfg(target_os = "linux")]
     {
+        // Inside Flatpak the sandbox has no grant to Steam's folder: host Steam runs the
+        // launch options of `shortcuts.vdf` outside the sandbox, so sandboxed code must
+        // not write them (audit NV-07). No Steam here hides the tiles.
+        if crate::app_menu::is_flatpak() {
+            return None;
+        }
         let home = home()?;
         return [home.join(".local/share/Steam"), home.join(".steam/steam")]
             .into_iter()
@@ -276,9 +268,9 @@ pub fn running() -> bool {
     })
 }
 
-/// Whether the launcher can ask Steam to close (false inside Flatpak: no host-escape grant).
+/// Whether the launcher can ask Steam to close.
 pub fn can_close() -> bool {
-    cfg!(windows) || (cfg!(target_os = "linux") && !crate::app_menu::is_flatpak())
+    cfg!(any(windows, target_os = "linux"))
 }
 
 /// Steam's program, to ask it to close or to start it.
@@ -403,24 +395,12 @@ fn entries(top: &mut Value) -> Option<&mut Vec<(Vec<u8>, Value)>> {
         })
 }
 
-const FLATPAK_BIN: &str = "/usr/bin/flatpak";
-
 /// What an entry of ours starts, when it is ours: its launch options name a target and
-/// it runs this launcher (directly, through Flatpak, or an AppImage no longer where it
-/// was while this launcher is an AppImage too).
+/// it runs this launcher (directly, or an AppImage no longer where it was while this
+/// launcher is an AppImage too).
 fn ours(entry: &Value, program: &Path) -> Option<(Target, bool)> {
-    ours_for(entry, program, crate::app_menu::flatpak_id().as_deref())
-}
-
-fn ours_for(entry: &Value, program: &Path, flatpak: Option<&str>) -> Option<(Target, bool)> {
     let target = Target::of(entry.text("LaunchOptions")?)?;
     let exe = Path::new(unquoted(entry.text("Exe")?));
-    if let Some(id) = flatpak {
-        if exe == Path::new(FLATPAK_BIN) && entry.text("FlatpakAppID") == Some(id) {
-            return Some((target, false));
-        }
-        return None;
-    }
     if exe == program {
         return Some((target, false));
     }
@@ -456,34 +436,7 @@ fn upsert(
     grid: &Path,
     has_icon: bool,
 ) -> Option<u32> {
-    upsert_for(
-        top,
-        target,
-        name,
-        program,
-        grid,
-        has_icon,
-        crate::app_menu::flatpak_id().as_deref(),
-    )
-}
-
-fn upsert_for(
-    top: &mut Value,
-    target: Target,
-    name: &str,
-    program: &Path,
-    grid: &Path,
-    has_icon: bool,
-    flatpak: Option<&str>,
-) -> Option<u32> {
-    let (exe, start_dir, flatpak_app_id) = match flatpak {
-        Some(id) => (
-            quoted(Path::new(FLATPAK_BIN))?,
-            quoted(Path::new("/usr/bin"))?,
-            id,
-        ),
-        None => (quoted(program)?, quoted(program.parent()?)?, ""),
-    };
+    let (exe, start_dir) = (quoted(program)?, quoted(program.parent()?)?);
     let name: String = name
         .chars()
         .filter(|c| !c.is_control())
@@ -497,7 +450,7 @@ fn upsert_for(
     let entries = entries(top)?;
     let at = entries
         .iter()
-        .position(|(_, e)| ours_for(e, program, flatpak).is_some_and(|(t, _)| t == target));
+        .position(|(_, e)| ours(e, program).is_some_and(|(t, _)| t == target));
     // A tile keeps its id, so its covers and play time stay with it.
     let app = at
         .and_then(|i| entries[i].1.int("appid"))
@@ -519,7 +472,7 @@ fn upsert_for(
         (b"ShortcutPath".to_vec(), Value::str("")),
         (
             b"LaunchOptions".to_vec(),
-            Value::str(&target.launch_options_for(flatpak)),
+            Value::str(&target.launch_options()),
         ),
         (b"IsHidden".to_vec(), Value::Int(0)),
         (b"AllowDesktopConfig".to_vec(), Value::Int(1)),
@@ -529,7 +482,7 @@ fn upsert_for(
         (b"DevkitGameID".to_vec(), Value::str("")),
         (b"DevkitOverrideAppID".to_vec(), Value::Int(0)),
         (b"LastPlayTime".to_vec(), Value::Int(0)),
-        (b"FlatpakAppID".to_vec(), Value::str(flatpak_app_id)),
+        (b"FlatpakAppID".to_vec(), Value::str("")),
         (b"tags".to_vec(), Value::Map(Vec::new())),
     ]);
     match at {

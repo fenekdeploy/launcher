@@ -1036,12 +1036,10 @@ describe('App', () => {
           'page',
         );
       });
-      // Without a launcher account the skins are tried on, and signing in is right there.
-      expect(screen.getByRole('button', { name: 'Try on Fox' })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
-      expect(screen.getByRole('button', { name: 'Sign in and wear' })).toBeVisible();
+      // Without a launcher account the wardrobe shows our skins, the first one tried on,
+      // and signing in is right there.
+      expect(await screen.findByRole('region', { name: 'Trying on' })).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Sign in' })).toBeVisible();
       unmount();
     }
   });

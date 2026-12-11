@@ -2,12 +2,21 @@ import { onPhone } from '../instances/onPhone';
 import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { MoreMenu } from '../../app/MoreMenu';
 import { Icon, type IconName } from '../../components/Icon';
-import type { AppSnapshot, ModsKind, ModsProject, ModsVersion } from '../../lib/contracts';
+import type {
+  AppSnapshot,
+  InstanceSummary,
+  ModsKind,
+  ModsProject,
+  ModsVersion,
+} from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
 import { numberLocale, strings } from '../../lib/strings';
 import { AddDialog, type AddTarget } from './AddDialog';
-import { AddToCatalog, RequestsSection } from './AddToCatalog';
+import { AddToCatalog } from './AddToCatalog';
 import { ContentSection } from './ContentSection';
+import { MineSection } from './share/MineSection';
+import { ShareFilePage } from './share/ShareFilePage';
+import { SharePage } from './share/SharePage';
 import { InstallationSelect } from '../instances/InstallationSelect';
 import { LinkConfirm } from './LinkConfirm';
 import { PackDialog } from './PackDialog';
@@ -25,10 +34,10 @@ import { FavouritesSection } from './favs/FavouritesSection';
 import { FavsLayer } from './favs/FavsLayer';
 import { loadFavs, savedCount, useFavs } from './favs/store';
 
-export type ModsSection = ModsKind | 'installed' | 'requests' | 'favourites';
+export type ModsSection = ModsKind | 'installed' | 'mine' | 'favourites';
 
-/** The tabs, with their icons; "Favourites" and "My requests" open from the top end instead. */
-const TABS: { section: Exclude<ModsSection, 'requests' | 'favourites'>; icon: IconName }[] = [
+/** The tabs, with their icons; "Favourites" and "Mine" open from the top end instead. */
+const TABS: { section: Exclude<ModsSection, 'mine' | 'favourites'>; icon: IconName }[] = [
   { section: 'mod', icon: 'mods' },
   { section: 'resourcepack', icon: 'palette' },
   { section: 'shader', icon: 'sun' },
@@ -61,6 +70,11 @@ interface Props {
   initialShareFrom?: string | null | undefined;
   /** A favourites folder shown first, e.g. "Waiting for a version" from the feed. */
   initialFolder?: string | null | undefined;
+  /** A file of the installation whose Share screen opens first: a world from its
+   * installation's page (`saves/<folder>`). */
+  initialShareFile?: string | null | undefined;
+  /** Leaves that Share screen for the page it came from. */
+  onShareFileBack?: (() => void) | undefined;
 }
 
 /** How long a page opened by a website link takes no click. */
@@ -82,6 +96,8 @@ export function ModsView({
   initialShare = null,
   initialShareFrom = null,
   initialFolder = null,
+  initialShareFile = null,
+  onShareFileBack,
 }: Props) {
   const t = strings.mods;
   const selectId = useId();
@@ -100,6 +116,11 @@ export function ModsView({
     };
   }, [held]);
   const [adding, setAdding] = useState<AddTarget | null>(null);
+  /** The Share screen: an installation, or one of its files (`path`). */
+  const [sharing, setSharing] = useState<{ instance: InstanceSummary; path: string | null } | null>(
+    instance !== null && initialShareFile !== null ? { instance, path: initialShareFile } : null,
+  );
+  const sharedFromPage = sharing?.path != null && sharing.path === initialShareFile;
   const [packing, setPacking] = useState<{ project: ModsProject; version: ModsVersion } | null>(
     null,
   );
@@ -234,12 +255,51 @@ export function ModsView({
   };
 
   const searching =
-    project === null &&
-    section !== 'installed' &&
-    section !== 'requests' &&
-    section !== 'favourites';
+    project === null && section !== 'installed' && section !== 'mine' && section !== 'favourites';
   const current = TABS.findIndex((item) => item.section === section && project === null);
   const tabId = (item: ModsSection) => `${tabsId}-${item}`;
+
+  if (sharing?.path != null) {
+    return (
+      <ShareFilePage
+        key={`${sharing.instance.id}/${sharing.path}`}
+        instance={sharing.instance}
+        path={sharing.path}
+        nick={signedIn ? launcherAccount.nick : null}
+        account={launcherAccount}
+        back={
+          sharedFromPage && onShareFileBack !== undefined
+            ? strings.nav.home
+            : strings.mods.sharePack.back
+        }
+        onBack={() => {
+          if (sharedFromPage && onShareFileBack !== undefined) onShareFileBack();
+          else setSharing(null);
+        }}
+        onOpenProject={(projectId) => {
+          setSharing(null);
+          open(projectId);
+        }}
+      />
+    );
+  }
+  if (sharing !== null) {
+    return (
+      <SharePage
+        key={sharing.instance.id}
+        instance={sharing.instance}
+        nick={signedIn ? launcherAccount.nick : null}
+        account={launcherAccount}
+        onBack={() => {
+          setSharing(null);
+        }}
+        onOpen={(projectId) => {
+          setSharing(null);
+          open(projectId);
+        }}
+      />
+    );
+  }
 
   return (
     <section
@@ -324,31 +384,31 @@ export function ModsView({
                     </span>
                   )}
                 </button>
-                {/* My requests shows while one waits or it is open; the rest is in ⋯. */}
-                {(waiting > 0 || section === 'requests') && (
-                  <button
-                    type="button"
-                    className={catalog.smallButton}
-                    aria-pressed={section === 'requests'}
-                    onClick={() => {
-                      choose('requests');
-                    }}
-                  >
-                    <Icon name="inbox" size={18} />
-                    {t.sections.requests}
-                    {waiting > 0 && ' '}
-                    {waiting > 0 && (
-                      <span className={[catalog.chip, catalog.chipSuccess].join(' ')}>
-                        <span aria-hidden="true">
-                          {waiting > 99 ? '99+' : waiting.toLocaleString(numberLocale())}
-                        </span>
-                        <span className={catalog.visuallyHidden}>
-                          {t.catalog.requestsWaiting({ count: waiting })}
-                        </span>
+                {/* Mine: what the player shared, could share and asked for. */}
+                <button
+                  type="button"
+                  className={catalog.smallButton}
+                  aria-pressed={section === 'mine'}
+                  aria-label={onPhone() ? t.sections.mine : undefined}
+                  title={onPhone() ? t.sections.mine : undefined}
+                  onClick={() => {
+                    choose('mine');
+                  }}
+                >
+                  <Icon name="inbox" size={18} />
+                  {!onPhone() && t.sections.mine}
+                  {waiting > 0 && ' '}
+                  {waiting > 0 && (
+                    <span className={[catalog.chip, catalog.chipSuccess].join(' ')}>
+                      <span aria-hidden="true">
+                        {waiting > 99 ? '99+' : waiting.toLocaleString(numberLocale())}
                       </span>
-                    )}
-                  </button>
-                )}
+                      <span className={catalog.visuallyHidden}>
+                        {t.catalog.requestsWaiting({ count: waiting })}
+                      </span>
+                    </span>
+                  )}
+                </button>
                 <MoreMenu
                   label={strings.nav.more}
                   iconOnly={onPhone()}
@@ -357,14 +417,6 @@ export function ModsView({
                   current={false}
                   buttonClassName={catalog.smallButton}
                   entries={[
-                    {
-                      kind: 'item',
-                      key: 'requests',
-                      label: t.sections.requests,
-                      onSelect: () => {
-                        choose('requests');
-                      },
-                    },
                     {
                       kind: 'item',
                       key: 'add',
@@ -429,6 +481,12 @@ export function ModsView({
                       revision={revision}
                       onOpen={open}
                       onBrowse={choose}
+                      onShare={() => {
+                        setSharing({ instance, path: null });
+                      }}
+                      onShareFile={(path) => {
+                        setSharing({ instance, path });
+                      }}
                       onUpdate={(update, title, world) => {
                         setAdding({
                           instance,
@@ -465,11 +523,20 @@ export function ModsView({
                     onInstalled={() => {
                       setRevision((r) => r + 1);
                     }}
+                    onShare={(shared) => {
+                      setSharing({ instance: shared, path: null });
+                    }}
                   />
                 </div>
-              ) : section === 'requests' ? (
-                <div role="region" aria-label={t.sections.requests} className={catalog.panel}>
-                  <RequestsSection onOpen={open} />
+              ) : section === 'mine' ? (
+                <div role="region" aria-label={t.sections.mine} className={catalog.panel}>
+                  <MineSection
+                    onOpen={open}
+                    onShare={(target) => {
+                      const found = snapshot.instances.find((i) => i.id === target.instanceId);
+                      if (found !== undefined) setSharing({ instance: found, path: target.path });
+                    }}
+                  />
                 </div>
               ) : (
                 <SearchSection

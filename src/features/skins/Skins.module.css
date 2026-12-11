@@ -13,18 +13,20 @@
     grid-template-columns: minmax(14rem, 36%) minmax(0, 1fr);
   }
 
-  /* The character goes down with a long wardrobe or catalog: its
-     column stays in sight, and what does not fit under it scrolls inside. */
-  .wardrobeColumns > .stage,
-  .wardrobeColumns > .fitStage {
+  /* The character goes down with a long wardrobe or catalog with no
+     scroll of its own: the 3D view gives up height so the column fits
+     the window, more while pose, view and background are open. */
+  .wardrobeColumns > .stage {
     position: sticky;
     top: var(--space-4);
-    max-block-size: calc(100vh - 10rem);
-    overflow-y: auto;
-    scrollbar-width: thin;
-    /* Each row keeps its full height and the column scrolls, so the 3D view never
-       shrinks under its own corner controls or the chips below it. */
-    grid-auto-rows: max-content;
+  }
+
+  .wardrobeColumns > .stage .view {
+    max-block-size: max(16rem, calc(100vh - 19rem));
+  }
+
+  .wardrobeColumns > .stage[data-view-open] .view {
+    max-block-size: max(14rem, calc(100vh - 29rem));
   }
 }
 
@@ -1465,198 +1467,6 @@ button.cardTry:hover .cardPicture {
   transition: none;
 }
 
-/* ---------------------------------------------------------------- Fitting room */
-
-/* The Skins tab before the launcher account (variant 3): the character with
-   "Sign in and wear" under it, outlined as the way to go on; what to try beside it. */
-.fitStage {
-  display: grid;
-  align-content: start;
-  gap: var(--space-4);
-  min-width: 0;
-  padding: var(--space-4);
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-lg);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
-  background: var(--color-surface);
-}
-
-.fitWear {
-  display: grid;
-  gap: var(--space-3);
-  padding-block-start: var(--space-4);
-  border-block-start: 1px solid var(--color-border-soft);
-}
-
-.fitName {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-2);
-  margin: 0;
-  min-width: 0;
-}
-
-.fitTitle {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: var(--font-size-lg);
-  font-weight: 700;
-}
-
-.fitPick {
-  display: grid;
-  align-content: start;
-  gap: var(--space-4);
-  min-width: 0;
-}
-
-.fitNick {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
-.fitNick > :first-child {
-  flex: 1 1 14rem;
-  min-width: 0;
-}
-
-.fitBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-/* What a showcase skin is (HD, animated), on the picture's start corner. */
-.fitTag {
-  position: absolute;
-  inset-block-start: calc(var(--space-2) * 2);
-  inset-inline-start: calc(var(--space-2) * 2);
-  padding: 0 var(--space-2);
-  border: 1px solid var(--color-border-strong);
-  border-radius: 5px;
-  background: var(--color-surface);
-  color: var(--color-text-2);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  line-height: 1.375rem;
-  pointer-events: none;
-}
-
-/* From the fitting room to the game, under the showcase: four steps, the first one
-   is where the player is now. Four across when there is room, else two by two. */
-.fitPath {
-  container: fit-path / inline-size;
-  display: grid;
-  gap: var(--space-3);
-  margin-block-start: var(--space-2);
-}
-
-.fitPathTitle {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: 700;
-}
-
-.fitSteps {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-@container fit-path (min-width: 24rem) {
-  .fitSteps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container fit-path (min-width: 52rem) {
-  .fitSteps {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.fitStep {
-  display: grid;
-  align-content: start;
-  gap: var(--space-2);
-  min-width: 0;
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
-.fitStep[aria-current='step'] {
-  border-color: var(--color-accent);
-}
-
-.fitStepHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-block-end: var(--space-1);
-}
-
-.fitStepIcon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-}
-
-.fitStepNumber {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.fitStepNow {
-  margin-inline-start: auto;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-xs);
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  line-height: 1.6;
-}
-
-.fitStepTitle {
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.fitStepText {
-  color: var(--color-text-2);
-  font-size: var(--font-size-sm);
-  line-height: 1.45;
-}
-
-@media (forced-colors: active) {
-  .fitStepIcon,
-  .fitStepNow {
-    border: 1px solid CanvasText;
-  }
-}
-
 /* The skin check's notes under the character. */
 .checkNotes {
   display: grid;
@@ -2229,39 +2039,10 @@ button.cardTry:hover .cardPicture {
   color: var(--color-text-muted);
 }
 
-/* Android: two skins a row; the four steps as a short numbered list. */
+/* Android: two skins a row. */
 :root[data-android] .grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
-}
-
-:root[data-android] .fitSteps {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-:root[data-android] .fitStep {
-  padding: var(--space-2) var(--space-3);
-}
-
-:root[data-android] .fitStepIcon,
-:root[data-android] .fitStepNow,
-:root[data-android] .fitStepText {
-  display: none;
-}
-
-:root[data-android] .fitStepHead {
-  display: contents;
-}
-
-:root[data-android] .fitStep {
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: baseline;
-}
-
-/* Android: the nick and an icon Try on, one row. */
-:root[data-android] .fitNick {
-  flex-wrap: nowrap;
 }
 
 /* A cosmetic's card: its picture in the middle, smaller than a character. */
@@ -2313,4 +2094,48 @@ button.cardTry:hover .cardPicture {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+}
+
+/* The line before the launcher account: what it adds, under "?", and its
+   buttons; signed out on its own, why. */
+.guestBar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  margin-block-end: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.guestIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.guestTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Android: the line and its buttons, one under the other, no picture. */
+:root[data-android] .guestBar {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+:root[data-android] .guestIcon {
+  display: none;
 }

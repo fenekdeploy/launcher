@@ -286,15 +286,21 @@ export function trophyPicture(p: Pixels): string {
 
 const pictures = new Map<string, Promise<string>>();
 
-/** A trophy's card picture for an icon; null while it comes or without an icon. */
-export function useTrophyPicture(icon: string | undefined): string | null {
+/** Asks [`useIconPicture`] for the medal: an item whose icon is not known. */
+export const MEDAL_ICON = 'medal';
+
+/** A trophy's card picture for an icon (or the [`MEDAL_ICON`]); null while it comes or
+ * without one. */
+export function useIconPicture(icon: string | undefined): string | null {
   const [made, setMade] = useState<{ icon: string; src: string } | null>(null);
   useEffect(() => {
     if (icon === undefined) return;
     let live = true;
     let asked = pictures.get(icon);
     if (asked === undefined) {
-      asked = iconPixels(icon).then(trophyPicture);
+      asked = (icon === MEDAL_ICON ? Promise.resolve(medalPixels()) : iconPixels(icon)).then(
+        trophyPicture,
+      );
       pictures.set(icon, asked);
       asked.catch(() => pictures.delete(icon));
     }

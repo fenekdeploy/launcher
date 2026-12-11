@@ -1,13 +1,13 @@
 //! Sharing a file the player made: a mod (often made with an AI), a
-//! resource pack or a shader pack from an installation, with friends, by a
-//! link or with everyone in the catalog.
+//! resource pack or a shader pack from an installation, or a world of it as a
+//! map, with friends, by a link or with everyone in the catalog.
 //!
 //! The form starts filled from the file itself, as Fenek does it: the name
 //! and description the mod or pack gives itself, and pictures found inside
 //! it (its logo, then its items' textures). The player may change the words
 //! and pick one of the pictures or their own. The file goes to the catalog in
-//! an envelope (`player.json`, the file under `file/`, the icon), which the
-//! catalog checks again (services/mods player.rs); a shared file gets a code
+//! an envelope (`player.json`, the file under `file/`, the icon and up to
+//! [`MAX_SHOTS`] screenshots under `gallery/`), which the catalog checks again (services/mods player.rs); a shared file gets a code
 //! for friends and links.
 
 use std::io::{Read, Seek, Write};
@@ -29,6 +29,12 @@ pub const FOLDERS: &[(&str, &str)] = &[
     ("resourcepacks", "resourcepack"),
     ("shaderpacks", "shader"),
 ];
+/// Screenshots a share carries for its page, and one's bytes at most (the
+/// catalog's `MAX_SHOTS` and `MAX_SHOT`).
+pub const MAX_SHOTS: usize = 6;
+pub const MAX_SHOT: usize = 2 * 1024 * 1024;
+/// Where a world is shared from.
+pub const WORLDS: &str = "saves";
 /// Pictures found in a file and offered on the form.
 pub const MAX_PICTURES: usize = 4;
 /// A picture read from inside a file at most, and its largest side.
@@ -63,6 +69,14 @@ pub struct Draft {
     pub summary: String,
     /// `data:` addresses of PNG pictures found in the file, the best first.
     pub pictures: Vec<String>,
+    /// A world's files that stay out of the map because the catalog refuses
+    /// them (an archive, such as a zipped data pack, or code).
+    pub left_out: Vec<String>,
+}
+
+/// The world a path names: `saves/<folder>`; none for any other path.
+pub fn world_of(path: &str) -> Option<&str> {
+    path.strip_prefix(WORLDS)?.strip_prefix('/')
 }
 
 /// A unique temporary envelope file that deletes itself on drop so concurrent
@@ -485,6 +499,99 @@ pub struct ShareForm {
     /// The picture: a `data:` address of a PNG, JPEG or WebP picture.
     #[serde(default)]
     pub picture: Option<String>,
+    /// Screenshots for its page, the first its cover: `data:` addresses of
+    /// PNG, JPEG or WebP pictures.
+    #[serde(default)]
+    pub shots: Vec<String>,
+}
+
+/// Where a screenshot of the form comes from: `screenshot:<file>` names one
+/// of the installation's own screenshots, made again here at [`SHOT_WIDTH`]
+/// pixels wide (only its pixels leave); anything else is a picture the player
+/// picked, as a `data:` address.
+pub const FROM_GAME: &str = "screenshot:";
+/// The width an installation's screenshot is sent at, and a narrower one when
+/// that is still too large.
+const SHOT_WIDTH: u32 = 1280;
+const SHOT_NARROW: u32 = 854;
+
+/// The screenshots as sent: each a PNG, JPEG or WebP picture of at most
+/// [`MAX_SHOT`] bytes, with the file extension it goes under; the catalog
+/// decodes them. The installation's own screenshots are read from `root`'s
+/// installation `id` (blocking).
+pub fn shots_bytes_of(
+    root: &crate::storage::paths::DataRoot,
+    id: crate::storage::paths::InstanceId,
+    shots: &[String],
+) -> LauncherResult<Vec<(Vec<u8>, &'static str)>> {
+    if shots.len() > MAX_SHOTS {
+        return Err(LauncherError::invalid_input(
+            "Choose at most 6 screenshots.",
+        ));
+    }
+    shots
+        .iter()
+        .map(|shot| match shot.strip_prefix(FROM_GAME) {
+            Some(file) => game_shot(root, id, file),
+            None => shots_bytes(std::slice::from_ref(shot)).map(|mut one| one.remove(0)),
+        })
+        .collect()
+}
+
+/// One of the installation's screenshots, made again smaller as a plain PNG.
+fn game_shot(
+    root: &crate::storage::paths::DataRoot,
+    id: crate::storage::paths::InstanceId,
+    file: &str,
+) -> LauncherResult<(Vec<u8>, &'static str)> {
+    for width in [SHOT_WIDTH, SHOT_NARROW] {
+        let opened = crate::gallery::resolve(root, id, file)?.file;
+        let png = crate::gallery::make_thumbnail(opened, width)?;
+        if png.len() <= MAX_SHOT {
+            return Ok((png, "png"));
+        }
+    }
+    Err(LauncherError::invalid_input(
+        "This screenshot is too large. Choose a smaller one.",
+    ))
+}
+
+/// The pictures the player picked, as sent: each a PNG, JPEG or WebP picture
+/// of at most [`MAX_SHOT`] bytes, with the file extension it goes under.
+pub fn shots_bytes(shots: &[String]) -> LauncherResult<Vec<(Vec<u8>, &'static str)>> {
+    let bad = || LauncherError::invalid_input("A screenshot must be a PNG, JPEG or WebP picture.");
+    if shots.len() > MAX_SHOTS {
+        return Err(LauncherError::invalid_input(
+            "Choose at most 6 screenshots.",
+        ));
+    }
+    shots
+        .iter()
+        .map(|url| {
+            let (_, encoded) = url.split_once(";base64,").ok_or_else(bad)?;
+            if encoded.len() > MAX_SHOT / 3 * 4 + 4 {
+                return Err(LauncherError::invalid_input(
+                    "This screenshot is too large. Choose a smaller one.",
+                ));
+            }
+            let bytes = base64::engine::general_purpose::STANDARD
+                .decode(encoded)
+                .map_err(|_| bad())?;
+            let ext = if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+                "png"
+            } else if bytes.starts_with(&[0xFF, 0xD8, 0xFF]) {
+                "jpg"
+            } else if bytes.len() > 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WEBP" {
+                "webp"
+            } else {
+                return Err(bad());
+            };
+            if bytes.len() > MAX_SHOT {
+                return Err(bad());
+            }
+            Ok((bytes, ext))
+        })
+        .collect()
 }
 
 /// The picture as sent: checked, and a small PNG made larger with its
@@ -592,6 +699,7 @@ pub fn envelope(
     upload_name: &str,
     meta: &Value,
     icon: Option<(&[u8], &str)>,
+    shots: &[(Vec<u8>, &str)],
 ) -> LauncherResult<()> {
     let failed =
         |_: std::io::Error| LauncherError::internal("Couldn’t prepare the file for sharing.");
@@ -605,6 +713,11 @@ pub fn envelope(
     zip.write_all(meta.to_string().as_bytes()).map_err(failed)?;
     if let Some((bytes, name)) = icon {
         zip.start_file(name, stored).map_err(zip_failed)?;
+        zip.write_all(bytes).map_err(failed)?;
+    }
+    for (i, (bytes, ext)) in shots.iter().take(MAX_SHOTS).enumerate() {
+        zip.start_file(format!("gallery/{}.{ext}", i + 1), stored)
+            .map_err(zip_failed)?;
         zip.write_all(bytes).map_err(failed)?;
     }
     zip.start_file(format!("file/{upload_name}"), stored)
@@ -640,7 +753,7 @@ pub enum Shared {
     },
     /// Refused: `code` says why (`template_id`, `taken_id`, `not_allowed`,
     /// `not_a_mod`, `not_a_pack`, `wrong_loader`, `refused_by_scanner`,
-    /// `too_big`, `words`), `paths` what it names (a mod ID, a slug, paths).
+    /// `too_big`, `words`, `not_a_world`, `players_data`, `bad_shot`), `paths` what it names (a mod ID, a slug, paths).
     Refused { code: String, paths: Vec<String> },
 }
 
@@ -655,6 +768,9 @@ const REFUSALS: &[&str] = &[
     "refused_by_scanner",
     "too_big",
     "words",
+    "not_a_world",
+    "players_data",
+    "bad_shot",
 ];
 
 fn refused(status: u16, value: &Value) -> Option<Shared> {
@@ -930,12 +1046,48 @@ mod tests {
     }
 
     #[test]
+    fn screenshots_are_pictures_of_a_bounded_size_and_number() {
+        let png = format!(
+            "data:image/png;base64,{}",
+            base64::engine::general_purpose::STANDARD.encode(b"\x89PNG\r\n\x1a\nrest")
+        );
+        let jpg = format!(
+            "data:image/jpeg;base64,{}",
+            base64::engine::general_purpose::STANDARD.encode([0xFF, 0xD8, 0xFF, 0xE0])
+        );
+        let webp = format!(
+            "data:image/webp;base64,{}",
+            base64::engine::general_purpose::STANDARD.encode(b"RIFF\0\0\0\0WEBPVP8 ")
+        );
+        let got = shots_bytes(&[png.clone(), jpg, webp]).unwrap();
+        let exts: Vec<&str> = got.iter().map(|(_, e)| *e).collect();
+        assert_eq!(exts, ["png", "jpg", "webp"]);
+        assert!(shots_bytes(&vec![png.clone(); 7]).is_err());
+        let big = format!(
+            "data:image/png;base64,{}",
+            base64::engine::general_purpose::STANDARD
+                .encode([b"\x89PNG\r\n\x1a\n".as_slice(), &vec![0u8; MAX_SHOT]].concat())
+        );
+        for bad in [
+            "data:text/plain;base64,aGk=".to_owned(),
+            "junk".to_owned(),
+            big,
+        ] {
+            assert!(shots_bytes(&[bad]).is_err());
+        }
+        assert_eq!(world_of("saves/Kira Island"), Some("Kira Island"));
+        assert_eq!(world_of("mods/a.jar"), None);
+        assert_eq!(world_of("savesx/a"), None);
+    }
+
+    #[test]
     fn the_form_is_checked_as_the_catalog_checks_it() {
         let form = ShareForm {
             title: " Fire\nSwords ".into(),
             summary: "Hot".into(),
             who: "friends".into(),
             picture: None,
+            shots: Vec::new(),
         };
         let m = meta(&form, "mod", "1.21.1", Some("fabric")).unwrap();
         assert_eq!(m["title"], "Fire Swords");

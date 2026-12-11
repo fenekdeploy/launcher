@@ -421,7 +421,7 @@ const MODS_SECTIONS: Readonly<Record<ModsSection, true>> = {
   modpack: true,
   world: true,
   installed: true,
-  requests: true,
+  mine: true,
   favourites: true,
 };
 

@@ -297,7 +297,6 @@ export function SkinStage({
   const can3d = useMemo(() => webglAvailable(), []);
   // With "reduce motion" the character stands still until Play is pressed.
   const [paused, setPaused] = useState(reducedMotion);
-  const phoneView = onPhone();
   const [viewOpen, setViewOpen] = useState(false);
   const [openPanel, setOpenPanel] = useState<'poses' | 'options' | null>(null);
   const [posesAnchor, setPosesAnchor] = useState<HTMLButtonElement | null>(null);
@@ -475,7 +474,7 @@ export function SkinStage({
   const showsCape = shown.cape !== null;
 
   return (
-    <div className={styles.stage}>
+    <div className={styles.stage} data-view-open={viewOpen || undefined}>
       <div className={styles.stageHead}>
         {/* Trying on or worn shows in the picture and the grid; only a warning is said. */}
         {noMod && <span className={styles.stageTag}>{s.tag.noMod}</span>}
@@ -579,21 +578,21 @@ export function SkinStage({
       </div>
       {below}
 
-      {phoneView && (
-        <Button
-          variant="ghost"
-          size="small"
-          aria-expanded={viewOpen}
-          onClick={() => {
-            setViewOpen(!viewOpen);
-          }}
-        >
-          <Icon name="sliders" size={16} />
-          {s.viewOptions}
-          <Icon name="chev" size={16} />
-        </Button>
-      )}
-      {(!phoneView || viewOpen) && (
+      {/* Pose, view and background fold under one button: the column
+          then fits the window beside a long wardrobe, with no scroll of its own. */}
+      <Button
+        variant="ghost"
+        size="small"
+        aria-expanded={viewOpen}
+        onClick={() => {
+          setViewOpen(!viewOpen);
+        }}
+      >
+        <Icon name="sliders" size={16} />
+        {s.viewOptions}
+        <Icon name="chev" size={16} />
+      </Button>
+      {viewOpen && (
         <>
           <div className={styles.stageControls}>
             <div className={styles.poseSegmented} role="group" aria-label={s.animations.label}>

@@ -143,7 +143,7 @@ impl SharedFile {
     fn from(value: &Value) -> Option<Self> {
         let kind = value["kind"]
             .as_str()
-            .filter(|k| matches!(*k, "mod" | "resourcepack" | "shader"))?;
+            .filter(|k| matches!(*k, "mod" | "resourcepack" | "shader" | "world"))?;
         let file = &value["file"];
         let name = file["name"].as_str()?;
         let wanted = if kind == "mod" { ".jar" } else { ".zip" };
@@ -652,20 +652,6 @@ pub fn say_left<R: Runtime>(app: &AppHandle<R>, code: String) {
     });
 }
 
-/// What sharing an installation would carry, for the player to see first.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ShareCheck {
-    /// Files the catalog has: they go, named by their hashes.
-    pub linked: u64,
-    /// Mods the catalog does not have: to be added first.
-    pub missing: Vec<String>,
-    /// The player's own files that stay on this computer.
-    pub left: u64,
-    /// The code this installation was shared by, as the player sees it.
-    pub code: Option<String>,
-}
-
 /// What an installation remembers of its last share.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -676,6 +662,34 @@ pub struct Record {
     pub code: String,
     /// What the pack named (`publish::Sorted::digest`).
     pub digest: String,
+    /// Who it went to: friends or link.
+    #[serde(default = "by_link")]
+    pub who: String,
+    /// Its version number, for the next one.
+    #[serde(default)]
+    pub version: String,
+    /// A print of the installation's files then (`mine::print`), for
+    /// "Changed" in "Mine".
+    #[serde(default)]
+    pub print: String,
+}
+
+fn by_link() -> String {
+    "link".to_owned()
+}
+
+impl Record {
+    pub fn new(project: &str, code: &str, digest: &str, who: &str, version: &str) -> Self {
+        Self {
+            schema_version: crate::storage::document::SCHEMA_VERSION,
+            project: project.to_owned(),
+            code: read_code(code).unwrap_or_default(),
+            digest: digest.to_owned(),
+            who: if who == "friends" { "friends" } else { "link" }.to_owned(),
+            version: line(version, 48),
+            print: String::new(),
+        }
+    }
 }
 
 fn record_path(root: &DataRoot, id: InstanceId) -> PathBuf {
@@ -696,36 +710,20 @@ pub fn record(root: &DataRoot, id: InstanceId) -> Option<Record> {
     }
 }
 
-pub fn save_record(
-    root: &DataRoot,
-    id: InstanceId,
-    project: &str,
-    code: &str,
-    digest: &str,
-) -> LauncherResult<()> {
-    let record = Record {
-        schema_version: crate::storage::document::SCHEMA_VERSION,
-        project: project.to_owned(),
-        code: read_code(code).unwrap_or_default(),
-        digest: digest.to_owned(),
-    };
-    crate::storage::document::save(&record_path(root, id), &record, None)
+pub fn save_record(root: &DataRoot, id: InstanceId, record: &Record) -> LauncherResult<()> {
+    crate::storage::document::save(&record_path(root, id), record, None)
         .map_err(|e| LauncherError::from_io(&e, "Saving the installation's code"))
 }
 
-/// The pack's `catalog.json`: the installation's name, and the time as its
-/// version number (each share of a changed installation is a new version).
-pub fn meta(name: &str, now: i64) -> Value {
+/// A pack's title from an installation's name: `Minecraft` when the name has
+/// too few letters or digits for one.
+pub fn title_of(name: &str) -> String {
     let title: String = line(name, MAX_TITLE);
-    let title = if title.chars().filter(|c| c.is_alphanumeric()).count() < 2 {
+    if title.chars().filter(|c| c.is_alphanumeric()).count() < 2 {
         "Minecraft".to_owned()
     } else {
         title
-    };
-    json!({
-        "title": title, "summary": "", "body": "",
-        "version": now.max(1).to_string(), "changes": "",
-    })
+    }
 }
 
 #[cfg(test)]
@@ -792,6 +790,17 @@ mod tests {
         let mut icon = value.clone();
         icon["icon"] = json!("https://evil.example/i.png");
         assert!(Share::from(&icon).unwrap().file.unwrap().icon.is_none());
+        // A map is a zip.
+        let mut map = value.clone();
+        map["kind"] = json!("world");
+        map["file"]["name"] = json!("Kira-Island.zip");
+        map["file"]["url"] = json!(format!(
+            "https://{}/f/{sha}/Kira-Island.zip",
+            super::super::FILES_HOST
+        ));
+        assert_eq!(Share::from(&map).unwrap().file.unwrap().kind, "world");
+        map["file"]["name"] = json!("Kira-Island.jar");
+        assert!(Share::from(&map).is_none());
         for (key, bad) in [("kind", json!("datapack")), ("kind", json!("modpack"))] {
             let mut v = value.clone();
             v[key] = bad;
@@ -862,20 +871,9 @@ mod tests {
 
     #[test]
     fn a_share_is_named_after_the_installation() {
-        let meta = meta("  Survival\u{7}  ", 1_762_500_000);
-        assert_eq!(meta["title"], "Survival");
-        assert_eq!(meta["version"], "1762500000");
-        assert_eq!(super::meta("!", 0)["title"], "Minecraft");
-        assert_eq!(super::meta("!", 0)["version"], "1");
-        let long = "a".repeat(200);
-        assert_eq!(
-            super::meta(&long, 1)["title"]
-                .as_str()
-                .unwrap()
-                .chars()
-                .count(),
-            MAX_TITLE
-        );
+        assert_eq!(title_of("  Survival\u{7}  "), "Survival");
+        assert_eq!(title_of("!"), "Minecraft");
+        assert_eq!(title_of(&"a".repeat(200)).chars().count(), MAX_TITLE);
     }
 
     #[test]
@@ -886,13 +884,29 @@ mod tests {
         std::fs::create_dir_all(root.instance_dir(id)).unwrap();
         assert_eq!(record(&root, id), None);
         let project = "0190a000-0000-7000-8000-000000000002";
-        save_record(&root, id, project, "k7qm-3xrp", "d").unwrap();
+        let saved = Record::new(project, "k7qm-3xrp", "d", "friends", "1.0.2");
+        save_record(&root, id, &saved).unwrap();
         let kept = record(&root, id).unwrap();
         assert_eq!(
-            (kept.project.as_str(), kept.code.as_str()),
-            (project, "K7QM3XRP")
+            (
+                kept.project.as_str(),
+                kept.code.as_str(),
+                kept.who.as_str(),
+                kept.version.as_str()
+            ),
+            (project, "K7QM3XRP", "friends", "1.0.2")
         );
-        save_record(&root, id, "../x", "K7QM3XRP", "d").unwrap();
+        // Anything but friends is a link.
+        assert_eq!(
+            Record::new(project, "K7QM3XRP", "d", "all", "1").who,
+            "link"
+        );
+        save_record(
+            &root,
+            id,
+            &Record::new("../x", "K7QM3XRP", "d", "link", "1"),
+        )
+        .unwrap();
         assert_eq!(record(&root, id), None);
     }
 

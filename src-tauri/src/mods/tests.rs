@@ -2267,6 +2267,7 @@ async fn missing_and_incompatible_projects_stop_a_plan() {
         items: vec![locked("mods/enemy.jar", 3, 30)],
         pack: None,
         published: None,
+        published_print: None,
         pinned: Vec::new(),
     };
     let plan = content::plan(&fake, dir.path(), &fabric(), &lock, &wanted(&chosen), &[])
@@ -2633,6 +2634,7 @@ async fn a_mods_data_pack_version_goes_into_a_world() {
         items: vec![locked("mods/terralith.jar", 1, 10)],
         pack: None,
         published: None,
+        published_print: None,
         pinned: Vec::new(),
     };
     // A world to go into is needed, as for any data pack.
@@ -2676,6 +2678,7 @@ async fn a_mods_data_pack_version_goes_into_a_world() {
         items: vec![locked("mods/terralith.jar", 1, 10), pack],
         pack: None,
         published: None,
+        published_print: None,
         pinned: Vec::new(),
     };
     let offers = content::updates(&fake, &fabric(), &lock, &[], dir.path())
@@ -2706,6 +2709,7 @@ async fn a_data_pack_in_one_world_leaves_another_worlds_be() {
         items: vec![in_a],
         pack: None,
         published: None,
+        published_print: None,
         pinned: Vec::new(),
     };
     let w = Wanted {
@@ -2770,6 +2774,7 @@ async fn an_update_replaces_the_launchers_own_file() {
         items: vec![locked("mods/a-1.jar", 1, 10)],
         pack: None,
         published: None,
+        published_print: None,
         pinned: Vec::new(),
     };
     let plan = content::plan(&fake, dir.path(), &fabric(), &lock, &wanted(&new), &[])
@@ -2861,6 +2866,79 @@ fn instance() -> (tempfile::TempDir, DataRoot, InstanceId) {
     (dir, root, id)
 }
 
+#[tokio::test]
+async fn the_launcher_skins_mod_is_marked_and_never_offered_an_update() {
+    let (_dir, root, iid) = instance();
+    let game = root.game_dir(iid);
+    touch(&game, "mods/fenekskins-fabric-1.20.2-1.21.1-1.0.39.jar");
+    touch(&game, "mods/other.jar");
+    let view = content::list(&root, iid);
+    let marked: Vec<(&str, bool)> = view
+        .items
+        .iter()
+        .map(|i| (i.path.as_str(), i.launcher_mod))
+        .collect();
+    assert_eq!(
+        marked,
+        [
+            ("mods/fenekskins-fabric-1.20.2-1.21.1-1.0.39.jar", true),
+            ("mods/other.jar", false)
+        ]
+    );
+    for (path, ours) in [
+        ("mods/fenekskins-fabric-1.21.1-1.0.39.jar", true),
+        ("mods/FenekSkins-forge-1.21.1-1.0.39.jar.disabled", true),
+        ("mods/sub/fenekskins-fabric-1.21.1-1.0.39.jar", false),
+        ("resourcepacks/fenekskins-x.jar", false),
+        ("mods/fenekskins-.jar", false),
+        ("mods/fenekskins-notes.txt", false),
+    ] {
+        assert_eq!(content::is_launcher_mod(path), ours, "{path}");
+    }
+
+    // The catalog knows the jar and has a newer one: the launcher updates it itself.
+    let mut fake = Fake::default();
+    fake.add_project(1, "mod", "Fenek Skins");
+    fake.add_version(
+        2,
+        1,
+        "fenekskins-fabric-1.20.2-1.21.1-1.0.38.jar",
+        json!({}),
+    );
+    fake.add_version(
+        3,
+        1,
+        "fenekskins-fabric-1.20.2-1.21.1-1.0.39.jar",
+        json!({}),
+    );
+    let identified = [content::Identified {
+        path: "mods/fenekskins-fabric-1.20.2-1.21.1-1.0.38.jar".to_owned(),
+        project_id: id(1),
+        version_id: id(2),
+        title: None,
+        icon: None,
+        version_number: None,
+        source: None,
+    }];
+    let offers = content::updates(
+        &fake,
+        &fabric(),
+        &ContentLock::default(),
+        &identified,
+        &game,
+    )
+    .await
+    .unwrap();
+    assert!(offers.is_empty(), "{offers:?}");
+    // The same file under another name would be offered the newer one.
+    let mut other = identified[0].clone();
+    other.path = "mods/other.jar".to_owned();
+    let offers = content::updates(&fake, &fabric(), &ContentLock::default(), &[other], &game)
+        .await
+        .unwrap();
+    assert_eq!(offers.len(), 1, "{offers:?}");
+}
+
 #[test]
 fn the_content_view_lists_only_content() {
     let (_dir, root, id) = instance();
@@ -2882,6 +2960,7 @@ fn the_content_view_lists_only_content() {
         items: vec![b, pack],
         pack: None,
         published: None,
+        published_print: None,
         pinned: Vec::new(),
     };
     crate::storage::document::save(
@@ -2927,6 +3006,7 @@ fn installed_content_is_found_across_installations() {
         items: vec![locked("mods/b.jar", 1, 10)],
         pack: None,
         published: None,
+        published_print: None,
         pinned: Vec::new(),
     };
     crate::storage::document::save(
@@ -2995,6 +3075,7 @@ fn files_are_turned_off_on_and_removed() {
         items: vec![locked("mods/a.jar", 1, 10)],
         pack: None,
         published: None,
+        published_print: None,
         pinned: Vec::new(),
     };
     crate::storage::document::save(
@@ -3079,6 +3160,7 @@ async fn what_is_there_already_is_used_and_turned_on_when_off() {
         items: vec![locked("mods/lib-4.jar", 4, 40)],
         pack: None,
         published: None,
+        published_print: None,
         pinned: Vec::new(),
     };
     let identified = [
@@ -3150,6 +3232,7 @@ async fn an_install_turns_on_what_it_needs() {
         items: vec![locked("mods/a.jar", 1, 10), locked("mods/lib.jar", 2, 20)],
         pack: None,
         published: None,
+        published_print: None,
         pinned: Vec::new(),
     };
     lock.items[1].dependency = true;
@@ -3240,6 +3323,7 @@ async fn turning_off_or_removing_a_mod_says_who_needs_it_and_what_goes_unused() 
             items,
             pack: None,
             published: None,
+            published_print: None,
             pinned: Vec::new(),
         },
     )
@@ -4078,6 +4162,7 @@ mod packs {
             ExportChoice {
                 worlds: true,
                 options: true,
+                ..ExportChoice::default()
             },
             to.clone(),
             &CancelToken::new(),
@@ -6433,6 +6518,20 @@ mod publishing {
         let mut big = b"\x89PNG\r\n\x1a\n".to_vec();
         big.resize(512 * 1024 + 1, 0);
         assert!(icon_name(&big).is_err());
+        // A screenshot may be up to its own bound, past the icon's.
+        let dir = tempfile::tempdir().unwrap();
+        let shot = dir.path().join("shot.png");
+        fs::write(&shot, &big).unwrap();
+        assert_eq!(
+            crate::mods::publish::read_picture(&shot, 2 * 1024 * 1024)
+                .unwrap()
+                .0,
+            "icon.png"
+        );
+        assert!(crate::mods::publish::read_picture(&shot, 512 * 1024).is_err());
+        big.resize(2 * 1024 * 1024 + 1, 0);
+        fs::write(&shot, &big).unwrap();
+        assert!(crate::mods::publish::read_picture(&shot, 2 * 1024 * 1024).is_err());
         for ok in ["config/a.json", "options.txt", "resourcepacks/x.zip"] {
             assert!(overridable(ok), "{ok}");
         }
@@ -6452,12 +6551,65 @@ mod publishing {
         }
     }
 
+    #[test]
+    fn the_next_version_counts_on_from_the_last() {
+        use crate::mods::publish::next_version;
+        assert_eq!(next_version(None), "1.0.0");
+        assert_eq!(next_version(Some(" ")), "1.0.0");
+        assert_eq!(next_version(Some("1.0.9")), "1.0.10");
+        assert_eq!(next_version(Some("2")), "3");
+        assert_eq!(next_version(Some("1.0-beta")), "1.0-beta.1");
+        assert_eq!(next_version(Some("1762500000")), "1762500001");
+        assert!(next_version(Some(&"9".repeat(40))).len() <= 48);
+    }
+
+    #[tokio::test]
+    async fn only_the_worlds_the_player_ticked_go() {
+        let dir = tempfile::tempdir().unwrap();
+        let game = dir.path().join("game");
+        put(&game.join("mods/known.jar"), b"known");
+        put(&game.join("saves/Island/level.dat"), b"nbt");
+        put(&game.join("saves/Redstone/level.dat"), b"nbt");
+        let catalog = Fake::default();
+        let paths = |sorted: &crate::mods::publish::Sorted| sorted.check.bundled;
+        let every = ExportChoice {
+            worlds: true,
+            ..ExportChoice::default()
+        };
+        let all = sort(&catalog, &game, every).await.unwrap();
+        assert_eq!(paths(&all), 2);
+        let one = ExportChoice {
+            worlds: true,
+            saves: vec!["Island".to_owned()],
+            ..ExportChoice::default()
+        };
+        assert_eq!(paths(&sort(&catalog, &game, one).await.unwrap()), 1);
+        // A name that leads elsewhere takes nothing.
+        let junk = ExportChoice {
+            worlds: true,
+            saves: vec!["../mods".to_owned(), "a/b".to_owned(), String::new()],
+            ..ExportChoice::default()
+        };
+        assert_eq!(paths(&sort(&catalog, &game, junk).await.unwrap()), 0);
+        let none = ExportChoice {
+            worlds: false,
+            saves: vec!["Island".to_owned()],
+            ..ExportChoice::default()
+        };
+        assert_eq!(paths(&sort(&catalog, &game, none).await.unwrap()), 0);
+    }
+
     #[tokio::test]
     async fn an_installation_is_sorted_and_written_for_the_catalog() {
         let dir = tempfile::tempdir().unwrap();
         let game = dir.path().join("game");
         put(&game.join("mods/known.jar"), b"known");
         put(&game.join("mods/unknown.jar"), b"unknown");
+        // The launcher's own skins mod: left out, never asked of the catalog.
+        put(
+            &game.join("mods/fenekskins-fabric-1.20.2-1.21.1-1.0.15.jar"),
+            b"ours",
+        );
         put(&game.join("resourcepacks/mine.zip"), b"my pack");
         put(&game.join("config/a.toml"), b"a = 1");
         put(&game.join("config/b.jar"), b"code");
@@ -6469,15 +6621,37 @@ mod publishing {
         let choice = ExportChoice {
             worlds: false,
             options: true,
+            ..ExportChoice::default()
         };
-        let sorted = sort(&catalog, &game, choice).await.unwrap();
+        let sorted = sort(&catalog, &game, choice.clone()).await.unwrap();
         let check = &sorted.check;
         assert_eq!(check.linked, 1);
-        assert_eq!(check.missing, ["mods/unknown.jar"]);
+        assert_eq!(check.linked_paths, ["mods/known.jar"]);
+        // A jar the catalog lacks right in mods/ is the player's own: it goes along.
+        assert_eq!(check.own, ["mods/unknown.jar"]);
+        assert!(check.missing.is_empty(), "{check:?}");
         // config/b.jar is not a path a pack writes at all: left out.
         assert!(check.refused.is_empty(), "{check:?}");
         assert_eq!(check.bundled, 3, "{check:?}");
-        assert!(!check.ready());
+        assert!(check.ready());
+        // One in a subfolder can't go as the player's own: it stops the share.
+        put(&game.join("mods/extra/deep.jar"), b"deep");
+        let deep = sort(&catalog, &game, choice.clone()).await.unwrap();
+        assert_eq!(deep.check.missing, ["mods/extra/deep.jar"]);
+        assert!(!deep.check.ready());
+        fs::remove_dir_all(game.join("mods/extra")).unwrap();
+        // Code among the settings is only left out.
+        put(&game.join("kubejs/server_scripts/main.js"), b"code");
+        let script = sort(&catalog, &game, choice.clone()).await.unwrap();
+        assert_eq!(script.check.refused, ["kubejs/server_scripts/main.js"]);
+        assert!(script.check.ready());
+        fs::remove_dir_all(game.join("kubejs")).unwrap();
+        // Taken along, the own mod is named by its hash like the catalog's.
+        let mut along = sort(&catalog, &game, choice.clone()).await.unwrap();
+        along.take_own_along();
+        assert_eq!(along.check.linked, 2);
+        assert!(along.check.own.is_empty());
+        assert_eq!(along.linked_entries().len(), 2);
         fs::remove_file(game.join("mods/unknown.jar")).unwrap();
         let sorted = sort(&catalog, &game, choice).await.unwrap();
         assert!(sorted.check.ready(), "{:?}", sorted.check);
@@ -7087,6 +7261,7 @@ mod shared_packs {
             items: Vec::new(),
             pack: Some(installed(None)),
             published: None,
+            published_print: None,
             pinned: Vec::new(),
         };
         content::save_lock(&root, id_, &lock).unwrap();
@@ -7135,6 +7310,7 @@ mod shared_packs {
             items: Vec::new(),
             pack: Some(installed(None)),
             published: None,
+            published_print: None,
             pinned: Vec::new(),
         };
         content::save_lock(&root, id_, &lock).unwrap();
@@ -7201,6 +7377,7 @@ mod shared_packs {
             items: Vec::new(),
             pack: Some(installed(Some(CODE))),
             published: None,
+            published_print: None,
             pinned: Vec::new(),
         };
         content::save_lock(&root, id_, &lock).unwrap();
@@ -8391,6 +8568,7 @@ async fn updates_uses_batch_endpoint_without_per_project_version_calls() {
         items: vec![locked("mods/terralith.jar", 1, 10), dp],
         pack: None,
         published: None,
+        published_print: None,
         pinned: Vec::new(),
     };
     let catalog = BatchOnly {
@@ -8553,6 +8731,7 @@ fn remove_many_deletes_files_and_cleans_lock_and_pins() {
         ],
         pack: None,
         published: None,
+        published_print: None,
         pinned: Vec::new(),
     };
     content::save_published(&root, inst, &lock).unwrap();
@@ -8626,6 +8805,7 @@ async fn needed_by_many_ignores_co_selected_dependents_and_finds_shared_unused_l
         items: vec![app_one, app_two, shared_lib, other_app],
         pack: None,
         published: None,
+        published_print: None,
         pinned: Vec::new(),
     };
     content::save_published(&root, inst, &lock).unwrap();
@@ -8798,4 +8978,80 @@ async fn a_held_file_is_placed_from_its_checked_bytes_and_keeps_its_code() {
     assert_eq!(item.held_code.as_deref(), Some("K7QM-3XRP"));
     assert_eq!(item.sha256, "cd".repeat(32));
     assert_eq!(item.from.as_deref(), Some("Kira"));
+}
+
+#[tokio::test]
+async fn a_shared_map_becomes_a_new_world_and_is_not_kept_in_the_lock() {
+    let (_dir, root, instance_id) = instance();
+    let game = root.game_dir(instance_id);
+    let installer = content::Installer::new("0.0.0-test").unwrap();
+    let cancel = crate::download::CancelToken::new();
+    let mut map = shared_file(true);
+    map.title = "Kira Island".to_owned();
+    if let Some(file) = map.file.as_mut() {
+        file.kind = "world".to_owned();
+        file.name = "Kira-Island.zip".to_owned();
+    }
+    let bytes = {
+        let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        let options = zip::write::SimpleFileOptions::default();
+        for (name, data) in [
+            ("Kira Island/level.dat", b"level".as_slice()),
+            ("Kira Island/region/r.0.0.mca", b"r"),
+        ] {
+            zip.start_file(name, options).unwrap();
+            std::io::Write::write_all(&mut zip, data).unwrap();
+        }
+        zip.finish().unwrap().into_inner()
+    };
+    // Still being checked, a map waits: it would bypass the sandbox and the take-back.
+    let held = installer
+        .install_shared(
+            &root,
+            instance_id,
+            &map,
+            "Kira",
+            Some(("cd".repeat(32), bytes.clone())),
+            &cancel,
+        )
+        .await;
+    assert!(held.is_err());
+    assert!(!game.join("saves").exists());
+    let path = installer
+        .install_shared_map(
+            &root,
+            instance_id,
+            &map,
+            None,
+            Some(("cd".repeat(32), bytes.clone())),
+            &cancel,
+        )
+        .await
+        .unwrap();
+    assert_eq!(path, "saves/Kira Island");
+    assert_eq!(
+        fs::read(game.join("saves/Kira Island/level.dat")).unwrap(),
+        b"level"
+    );
+    // Again: a world of its own, the first one untouched.
+    let again = installer
+        .install_shared_map(
+            &root,
+            instance_id,
+            &map,
+            None,
+            Some(("cd".repeat(32), bytes)),
+            &cancel,
+        )
+        .await
+        .unwrap();
+    assert_ne!(again, path);
+    assert!(content::load_lock(&root, instance_id).items.is_empty());
+    // No zip is left behind.
+    let left: Vec<_> = fs::read_dir(&game)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .filter(|e| e.file_name().to_string_lossy().ends_with(".zip"))
+        .collect();
+    assert!(left.is_empty());
 }

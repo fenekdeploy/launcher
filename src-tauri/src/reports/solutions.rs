@@ -37,6 +37,8 @@ pub const ACTIONS: [&str; 8] = [
 ];
 pub const MAX_TEXT: usize = 300;
 pub const MAX_SOLUTIONS: usize = 500;
+/// Fixed marks in the list at most, as the service sends them.
+pub const MAX_FIXED: usize = 500;
 /// The list at most: 500 solutions of three languages each fit well within.
 /// (Three: the originals and the player's.)
 const MAX_BYTES: usize = 2 * 1024 * 1024;
@@ -55,6 +57,34 @@ pub struct Solution {
     pub action: Option<String>,
     #[serde(default, rename = "mod", skip_serializing_if = "Option::is_none")]
     pub mod_id: Option<String>,
+}
+
+/// A group of the game's crashes the owner marked fixed in a launcher version
+/// as the list gives it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct FixedIn {
+    pub kind: String,
+    pub signature: String,
+    pub version: String,
+}
+
+/// The list: the owner's solutions and the fixed marks.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Listed {
+    pub solutions: Vec<Solution>,
+    pub fixed: Vec<FixedIn>,
+}
+
+/// What the crash window is told about its crash: the owner's solution, and the
+/// launcher version the crash is fixed in when the update to it is offered.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CrashSolution {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub known: Option<Known>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fixed_in: Option<String>,
 }
 
 /// What the crash window shows: the words in the player's language (or the
@@ -87,6 +117,8 @@ struct Kept {
     tag: Option<String>,
     #[serde(default)]
     solutions: Vec<Solution>,
+    #[serde(default)]
+    fixed: Vec<FixedIn>,
 }
 
 /// Plain words for a player: one line, no control or direction characters, no
@@ -152,27 +184,76 @@ pub fn fine(s: &Solution) -> bool {
         }
 }
 
-/// The list from the service's answer: `{"schema":1,"solutions":[…]}`, only the
-/// solutions that may be shown, at most [`MAX_SOLUTIONS`]. None when the answer
-/// is not the list at all.
-pub fn parse(body: &[u8]) -> Option<Vec<Solution>> {
+/// A launcher version's numbers (`1.1.1`, `1.1.1-beta` as `1.1.1`); none for
+/// anything else.
+fn numbers(version: &str) -> Option<(u64, u64, u64)> {
+    let v = semver::Version::parse(version).ok()?;
+    Some((v.major, v.minor, v.patch))
+}
+
+/// Whether a fixed mark may be used: a cause and signature as the launcher names
+/// them, and a release's version.
+pub fn fixed_fine(f: &FixedIn) -> bool {
+    key_ok(&f.kind, &f.signature)
+        && f.version.len() <= 32
+        && numbers(&f.version).is_some()
+        && !f.version.contains('-')
+        && !f.version.contains('+')
+}
+
+/// The list from the service's answer:
+/// `{"schema":1,"solutions":[…],"fixed":[…]}`, only the solutions and marks that
+/// may be used, at most [`MAX_SOLUTIONS`] and [`MAX_FIXED`]. None when the
+/// answer is not the list at all.
+pub fn parse(body: &[u8]) -> Option<Listed> {
     #[derive(Deserialize)]
     struct List {
         schema: u32,
         solutions: Vec<serde_json::Value>,
+        #[serde(default)]
+        fixed: Vec<serde_json::Value>,
     }
     let list: List = serde_json::from_slice(body).ok()?;
     if list.schema != 1 {
         return None;
     }
-    Some(
-        list.solutions
+    Some(Listed {
+        solutions: list
+            .solutions
             .into_iter()
             .take(MAX_SOLUTIONS)
             .filter_map(|v| serde_json::from_value::<Solution>(v).ok())
             .filter(fine)
             .collect(),
-    )
+        fixed: list
+            .fixed
+            .into_iter()
+            .take(MAX_FIXED)
+            .filter_map(|v| serde_json::from_value::<FixedIn>(v).ok())
+            .filter(fixed_fine)
+            .collect(),
+    })
+}
+
+/// The version the crash is fixed in, when it is newer than the launcher that
+/// runs (`running`) and the update the launcher offers (`offered`) reaches it:
+/// the crash window then offers that update instead of the crash's own fixes.
+pub fn fixed_in(
+    fixed: &[FixedIn],
+    kind: &str,
+    signature: &str,
+    running: &str,
+    offered: Option<&str>,
+) -> Option<String> {
+    let mark = fixed
+        .iter()
+        .find(|f| f.kind == kind && f.signature == signature && fixed_fine(f))?;
+    let fixed = numbers(&mark.version)?;
+    let newer = numbers(running).is_some_and(|running| running < fixed);
+    let reached = offered
+        .and_then(numbers)
+        .is_some_and(|offered| offered >= fixed);
+    (newer && reached).then(|| mark.version.clone())
 }
 
 /// The words in `lang`, else in either original, else any.
@@ -233,6 +314,8 @@ fn read_kept(path: &Path) -> Option<Kept> {
     // What is on disk is checked again: it may be older than today's rules.
     kept.solutions.truncate(MAX_SOLUTIONS);
     kept.solutions.retain(fine);
+    kept.fixed.truncate(MAX_FIXED);
+    kept.fixed.retain(fixed_fine);
     Some(kept)
 }
 
@@ -257,7 +340,7 @@ pub async fn list(
     root: &DataRoot,
     lang: &'static str,
     now: i64,
-) -> Vec<Solution> {
+) -> Listed {
     let path = kept_path(root);
     let kept = {
         let path = path.clone();
@@ -271,7 +354,10 @@ pub async fn list(
         && same_lang
         && (0..FRESH).contains(&(now - kept.fetched))
     {
-        return kept.solutions.clone();
+        return Listed {
+            solutions: kept.solutions.clone(),
+            fixed: kept.fixed.clone(),
+        };
     }
     let tag = kept
         .as_ref()
@@ -283,22 +369,33 @@ pub async fn list(
             kept.fetched = now;
             kept
         }
-        (Some(Fetched::List(solutions, tag)), _) => Kept {
+        (Some(Fetched::List(listed, tag)), _) => Kept {
             fetched: now,
             lang: lang.to_owned(),
             tag,
-            solutions,
+            solutions: listed.solutions,
+            fixed: listed.fixed,
         },
-        (_, kept) => return kept.map(|k| k.solutions).unwrap_or_default(),
+        (_, kept) => {
+            return kept
+                .map(|k| Listed {
+                    solutions: k.solutions,
+                    fixed: k.fixed,
+                })
+                .unwrap_or_default();
+        }
     };
-    let solutions = fresh.solutions.clone();
+    let listed = Listed {
+        solutions: fresh.solutions.clone(),
+        fixed: fresh.fixed.clone(),
+    };
     let _ = tauri::async_runtime::spawn_blocking(move || write_kept(&path, &fresh)).await;
-    solutions
+    listed
 }
 
 enum Fetched {
     Same,
-    List(Vec<Solution>, Option<String>),
+    List(Listed, Option<String>),
 }
 
 async fn fetch(
@@ -444,7 +541,7 @@ mod tests {
             "junk",
             42,
         ]});
-        let list = parse(body.to_string().as_bytes()).unwrap();
+        let list = parse(body.to_string().as_bytes()).unwrap().solutions;
         assert_eq!(list.len(), 1);
         assert_eq!(list[0].action.as_deref(), Some("repair"));
         assert!(parse(br#"{"schema":2,"solutions":[]}"#).is_none());
@@ -458,8 +555,71 @@ mod tests {
             .collect();
         let body = json!({ "schema": 1, "solutions": many });
         assert_eq!(
-            parse(body.to_string().as_bytes()).unwrap().len(),
+            parse(body.to_string().as_bytes()).unwrap().solutions.len(),
             MAX_SOLUTIONS
+        );
+    }
+
+    #[test]
+    fn fixed_marks_are_read_strictly_and_offered_only_with_the_update_that_has_the_fix() {
+        let mark = |version: &str| {
+            json!({ "kind": "game_crash", "signature": "game_crash:description=Loading JNA",
+                "version": version })
+        };
+        // A list without marks (an older service) reads as none.
+        let old = parse(br#"{"schema":1,"solutions":[]}"#).unwrap();
+        assert!(old.fixed.is_empty());
+        let body = json!({ "schema": 1, "solutions": [], "fixed": [
+            mark("1.1.1"),
+            mark("1.1"),
+            mark("1.1.1-beta"),
+            mark("x.y.z"),
+            mark(&"1".repeat(40)),
+            { "kind": "Game Crash", "signature": "x", "version": "1.1.1" },
+            { "kind": "unknown", "signature": "unknown:x", "version": "1.1.1", "run": "calc" },
+            "junk",
+        ]});
+        let fixed = parse(body.to_string().as_bytes()).unwrap().fixed;
+        assert_eq!(fixed.len(), 1);
+        let (k, sig) = ("game_crash", "game_crash:description=Loading JNA");
+        // Offered when the running launcher is older and the update reaches the fix.
+        assert_eq!(
+            fixed_in(&fixed, k, sig, "1.1.0", Some("1.1.1")).as_deref(),
+            Some("1.1.1")
+        );
+        assert_eq!(
+            fixed_in(&fixed, k, sig, "1.0.9", Some("1.2.0")).as_deref(),
+            Some("1.1.1")
+        );
+        for (running, offered) in [
+            // The fix is already here (a test build of it counts).
+            ("1.1.1", Some("1.1.2")),
+            ("1.1.1-beta", Some("1.1.2")),
+            ("1.2.0", Some("1.2.1")),
+            // No update, or one that stops short of the fix.
+            ("1.1.0", None),
+            ("1.1.0", Some("1.1.0")),
+            ("1.0.9", Some("1.1.0")),
+            ("junk", Some("1.1.1")),
+            ("1.1.0", Some("junk")),
+        ] {
+            assert_eq!(
+                fixed_in(&fixed, k, sig, running, offered),
+                None,
+                "{running} {offered:?}"
+            );
+        }
+        assert_eq!(
+            fixed_in(&fixed, k, "game_crash:other", "1.1.0", Some("1.1.1")),
+            None
+        );
+        let many: Vec<_> = (0..MAX_FIXED + 50)
+            .map(|n| json!({ "kind": "unknown", "signature": format!("unknown:{n}"), "version": "1.0.0" }))
+            .collect();
+        let body = json!({ "schema": 1, "solutions": [], "fixed": many });
+        assert_eq!(
+            parse(body.to_string().as_bytes()).unwrap().fixed.len(),
+            MAX_FIXED
         );
     }
 
@@ -566,10 +726,23 @@ mod tests {
                     one(&[("en", "Fine words.")], None, None),
                     one(&[("en", "see http://x")], None, None),
                 ],
+                fixed: vec![
+                    FixedIn {
+                        kind: "unknown".into(),
+                        signature: "unknown:x".into(),
+                        version: "1.1.1".into(),
+                    },
+                    FixedIn {
+                        kind: "unknown".into(),
+                        signature: "unknown:y".into(),
+                        version: "1.1".into(),
+                    },
+                ],
             },
         );
         let kept = read_kept(&path).unwrap();
         assert_eq!((kept.fetched, kept.solutions.len()), (5, 1));
+        assert_eq!(kept.fixed.len(), 1);
         assert!(tag_ok("\"0a1b\""));
         for bad in ["0a1b", "\"x\r\nSet-Cookie: a\"", "\"\"", "\"zz\""] {
             assert!(!tag_ok(bad), "{bad:?}");

@@ -9,6 +9,7 @@ const draft: ModsOwnFileDraft = {
   title: 'Fire Swords!',
   summary: '',
   pictures: [],
+  leftOut: [],
 };
 const instance = {
   versionId: '1.21.1',

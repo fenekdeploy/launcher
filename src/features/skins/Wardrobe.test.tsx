@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   AccountSummary,
   CapeFinish,
@@ -243,6 +243,15 @@ function status(): HTMLElement {
   return region;
 }
 
+/** Opens the stage's fold, then its view options (the "without the mod" look). */
+function openViewOptions() {
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Pose, view and background', expanded: false }),
+  );
+  const named = screen.getAllByRole('button', { name: 'Pose, view and background' });
+  fireEvent.click(named[named.length - 1] as HTMLElement);
+}
+
 describe('the wardrobe', () => {
   it('shows what the account keeps, by kind, with nothing from the network', async () => {
     const calls = await setup({
@@ -262,7 +271,7 @@ describe('the wardrobe', () => {
       'Cosmetics',
       'Catalog',
       'Create',
-      'Minecraft',
+      'Microsoft',
     ]);
     expect(screen.getByRole('tab', { name: 'Wardrobe 4' })).toHaveAttribute(
       'aria-selected',
@@ -319,13 +328,13 @@ describe('the wardrobe', () => {
     expect(screen.getByRole('tab', { name: 'Cosmetics' })).toHaveFocus();
     expect(screen.getByRole('tab', { name: 'Cosmetics' })).toHaveAttribute('aria-selected', 'true');
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Cosmetics' }), { key: 'End' });
-    expect(screen.getByRole('tab', { name: 'Minecraft' })).toHaveFocus();
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'Minecraft' }), { key: 'ArrowRight' });
+    expect(screen.getByRole('tab', { name: 'Microsoft' })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Microsoft' }), { key: 'ArrowRight' });
     expect(screen.getByRole('tab', { name: 'Wardrobe 0' })).toHaveFocus();
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Wardrobe 0' }), { key: 'ArrowLeft' });
-    expect(screen.getByRole('tab', { name: 'Minecraft' })).toHaveFocus();
-    expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Minecraft');
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'Minecraft' }), { key: 'ArrowLeft' });
+    expect(screen.getByRole('tab', { name: 'Microsoft' })).toHaveFocus();
+    expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Microsoft');
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Microsoft' }), { key: 'ArrowLeft' });
     expect(screen.getByRole('tab', { name: 'Create' })).toHaveFocus();
     expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Create');
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Create' }), { key: 'ArrowLeft' });
@@ -411,7 +420,9 @@ describe('the wardrobe', () => {
     render(
       <SkinsView snapshot={{ ...base, account: { ...base.account, launcherAccount: view() } }} />,
     );
-    expect(await screen.findByText('You’ve been signed out. Please sign in again.')).toBeVisible();
+    expect(
+      await screen.findByText('Sign in to your Fenek account to save and wear skins.'),
+    ).toBeVisible();
   });
 });
 
@@ -841,7 +852,7 @@ describe('outfit', () => {
     await setup({
       skins_wardrobe: closet({ worn: { skin: texture(5), cape: null, uploads: null } }),
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Pose, view and background' }));
+    openViewOptions();
     fireEvent.click(screen.getByRole('switch', { name: 'Without the mod' }));
     expect(screen.getByText('Seen by players without the mod')).toBeVisible();
     expect(screen.getByText(/Players without the launcher’s mod see/)).toBeVisible();
@@ -851,6 +862,11 @@ describe('outfit', () => {
     await setup({
       skins_wardrobe: closet({ worn: { skin: texture(5), cape: null, uploads: null } }),
     });
+    // Pose, view and background fold under one button, closed at first.
+    expect(screen.queryByRole('button', { name: 'Standing' })).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Pose, view and background', expanded: false }),
+    );
     expect(screen.getByRole('button', { name: 'Standing' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -1277,74 +1293,54 @@ describe('the skins tab before the launcher account', () => {
     };
     return { calls, rerender };
   }
+  const guest = () => view({ id: null, nick: null });
+  const trying = () => screen.getByRole('region', { name: 'Trying on' });
 
-  it('tries our skins and capes on at once, asking nothing of the service', () => {
-    const { calls } = tab(view({ id: null, nick: null }));
-    const fox = screen.getByRole('button', { name: 'Try on Fox' });
-    expect(fox).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Sign in and wear' })).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Try on Knight' }));
-    expect(screen.getByRole('button', { name: 'Try on Knight' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(fox).toHaveAttribute('aria-pressed', 'false');
-    const knight = screen.getByRole('button', { name: 'Try on Knight' }).closest('li');
-    expect(knight).toHaveTextContent('Trying on');
-    fireEvent.click(screen.getByRole('radio', { name: 'Capes' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Try on Ember cape' }));
-    expect(screen.getByRole('button', { name: 'Try on Ember cape' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Try on No cape' }));
-    expect(screen.getByRole('button', { name: 'Try on No cape' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    // Trying on is the page's own: nothing reaches the core or the service.
-    expect(calls.some((c) => c.cmd.startsWith('skins_'))).toBe(false);
+  beforeEach(() => {
+    window.localStorage.clear();
   });
 
-  it("tries a player's skin by nick, and only a nick the service takes", async () => {
-    const { calls } = tab(view({ id: null, nick: null }), {
-      skins_by_nick: picked({ name: 'Alex', frames: 1, height: 64, slim: true }),
-    });
-    const nick = screen.getByRole('textbox', { name: /by a player/ });
-    fireEvent.change(nick, { target: { value: 'not a nick' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Try on' }));
-    expect(calls.some((c) => c.cmd === 'skins_by_nick')).toBe(false);
-    fireEvent.change(nick, { target: { value: 'Alex_01' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Try on' }));
-    expect(await screen.findByRole('button', { name: 'Try on Alex_01’s skin' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(named(calls, 'skins_by_nick')[0]?.args).toEqual({ kind: 'skin', nick: 'Alex_01' });
+  it('is the wardrobe with our skins and capes, every tab, asking nothing of the service', () => {
+    const { calls } = tab(guest());
+    expect(screen.getByRole('tablist', { name: 'Wardrobe' })).toBeVisible();
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'Wardrobe 11',
+      'Cosmetics',
+      'Catalog',
+      'Create',
+      'Microsoft',
+    ]);
+    expect(screen.getByRole('button', { name: 'Editor' })).toBeVisible();
+    // The first skin of ours is on the character.
+    expect(within(trying()).getByText('Trying on “Fox”')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Create account' })).toBeVisible();
+    expect(screen.queryByText(/^Launcher account:/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Try on “Knight”' }));
+    expect(within(trying()).getByText('Trying on “Knight”')).toBeVisible();
+    fireEvent.click(screen.getByRole('tab', { name: 'Wardrobe 11' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Capes 5' }));
+    expect(screen.getByRole('button', { name: 'Try on “Ember cape”' })).toBeVisible();
+    // Ours are the page's own: nothing reaches the skins service.
+    expect(calls.some((c) => c.cmd === 'skins_wardrobe' || c.cmd === 'skins_texture')).toBe(false);
   });
 
-  it('says why a nick could not be tried', async () => {
-    tab(view({ id: null, nick: null }), { skins_by_nick: 'not_found' });
-    fireEvent.change(screen.getByRole('textbox', { name: /by a player/ }), {
-      target: { value: 'Nobody' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Try on' }));
-    expect(
-      await screen.findByText('Nobody with that nick wears a launcher skin or cape.'),
-    ).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Try on Fox' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+  it('asks to sign in to wear, and sends nothing', () => {
+    const { calls } = tab(guest());
+    fireEvent.click(within(trying()).getByRole('button', { name: 'Wear' }));
+    expect(screen.getByText('Sign in to your Fenek account to save and wear skins.')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Sign in' })).toHaveFocus();
+    expect(changes(calls)).toEqual([]);
   });
 
   it('signs in, then opens the wardrobe on the skin that was tried', async () => {
-    const { calls, rerender } = tab(view({ id: null, nick: null }), {
+    const { calls, rerender } = tab(guest(), {
       skins_take: (args: Record<string, unknown>) =>
         picked({ name: String(args.name), frames: 2, height: 128 }),
+      skins_wardrobe: closet(),
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Try on Bee' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in and wear' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try on “Bee”' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() => {
       expect(named(calls, 'launcher_account_open')).toHaveLength(1);
     });
@@ -1360,20 +1356,89 @@ describe('the skins tab before the launcher account', () => {
   });
 
   it('opens the wardrobe as it is when nothing was tried', async () => {
-    const { rerender } = tab(view({ id: null, nick: null }));
-    fireEvent.click(screen.getByRole('button', { name: 'Try on Standard' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in and wear' }));
+    const { rerender } = tab(guest(), { skins_wardrobe: closet() });
+    fireEvent.click(within(trying()).getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     rerender(view());
     expect(await screen.findByRole('tablist', { name: 'Wardrobe' })).toBeVisible();
+    expect(await screen.findByText(/^Launcher account:/)).toBeVisible();
     expect(screen.queryByRole('form', { name: 'New skin' })).toBeNull();
   });
 
-  it('asks to sign in again when the sign-in ended, still letting skins be tried', () => {
-    const { calls } = tab(view({ needsSignIn: true, problem: 'sign_in_again' }));
-    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+  it('keeps a lapsed account’s wardrobe in sight until it signs in again', async () => {
+    const { calls, rerender } = tab(view(), {
+      skins_wardrobe: closet({ items: [item(1, { name: 'My knight' })] }),
+    });
+    expect(await screen.findByRole('button', { name: 'Try on “My knight”' })).toBeVisible();
+    rerender(view({ needsSignIn: true, problem: 'sign_in_again' }));
+    expect(await screen.findByRole('button', { name: 'Try on “My knight”' })).toBeVisible();
+    expect(screen.getByRole('region', { name: /signed out/i })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: /Create/ })).toBeNull();
-    expect(calls.some((c) => c.cmd.startsWith('skins_'))).toBe(false);
+    expect(screen.queryByRole('button', { name: 'Create account' })).toBeNull();
+    expect(named(calls, 'skins_wardrobe')).toHaveLength(1);
+  });
+
+  it('asks to sign in on a new file’s own screen, and opens it again once signed in', async () => {
+    const { calls, rerender } = tab(
+      guest(),
+      viaTake({
+        skins_pick: picked({ name: 'mine.png', frames: 1, height: 64 }),
+        skins_wardrobe: closet(),
+      }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Upload a skin/ }));
+    const form = await screen.findByRole('form', { name: 'New skin' });
+    // The new view has settled: its title took the focus, as it does for a player.
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'New skin' })).toHaveFocus();
+    });
+    fireEvent.click(within(form).getByRole('button', { name: 'Save and wear' }));
+    expect(screen.getByText('Sign in to your Fenek account to save and wear skins.')).toBeVisible();
+    const signIn = screen.getByRole('button', { name: 'Sign in' });
+    expect(signIn).toHaveFocus();
+    expect(changes(calls)).toEqual([]);
+    expect(named(calls, 'skins_upload')).toEqual([]);
+    fireEvent.click(signIn);
+    rerender(view());
+    expect(await screen.findByRole('form', { name: 'New skin' })).toBeVisible();
+    expect(screen.getByDisplayValue('mine')).toBeVisible();
+  });
+
+  it('offers no sending to the catalog and no submissions before the account', async () => {
+    tab(guest(), { skins_catalog: catalogPage([]) });
+    fireEvent.click(within(card('Knight')).getByRole('button', { name: 'Actions: Knight' }));
+    expect(screen.queryByRole('menuitem', { name: 'Send to the catalog' })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Catalog' }));
+    await screen.findByRole('tabpanel', { name: 'Catalog' });
+    expect(screen.queryByRole('button', { name: 'My submissions' })).toBeNull();
+  });
+
+  it('lets go of what a cancelled sign-in took along once nothing is tried', async () => {
+    const { calls, rerender } = tab(guest(), {
+      skins_take: (args: Record<string, unknown>) => picked({ name: String(args.name) }),
+      skins_wardrobe: closet(),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    await waitFor(() => {
+      expect(named(calls, 'skins_take')).toHaveLength(1);
+    });
+    // The window was closed; the try-on is cancelled and signing in starts again.
+    fireEvent.click(within(trying()).getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    rerender(view());
+    expect(await screen.findByText(/^Launcher account:/)).toBeVisible();
+    expect(screen.queryByRole('form', { name: 'New skin' })).toBeNull();
+  });
+
+  it('forgets the kept wardrobe once signed out on purpose', async () => {
+    const { rerender } = tab(view(), {
+      skins_wardrobe: closet({ items: [item(1, { name: 'My knight' })] }),
+    });
+    expect(await screen.findByRole('button', { name: 'Try on “My knight”' })).toBeVisible();
+    rerender(guest());
+    rerender(view({ needsSignIn: true, problem: 'sign_in_again' }));
+    expect(screen.queryByRole('button', { name: 'Try on “My knight”' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Try on “Fox”' })).toBeVisible();
   });
 });
 
@@ -2320,7 +2385,7 @@ describe('the character', () => {
       }),
     });
     expect(await screen.findByRole('img', { name: 'Cape from the back' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Pose, view and background' }));
+    openViewOptions();
     fireEvent.click(screen.getByRole('switch', { name: 'Without the mod' }));
     expect(screen.queryByRole('img', { name: 'Cape from the back' })).not.toBeInTheDocument();
   });

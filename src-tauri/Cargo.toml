@@ -1,6 +1,6 @@
 [package]
 name = "launcher"
-version = "1.1.0"
+version = "1.2.0"
 description = "Independent desktop launcher for Minecraft: Java Edition"
 # The first author is the Linux package's maintainer, which Debian wants with a mail address.
 authors = ["Fenek Launcher contributors <support@fenek.to>"]
@@ -158,6 +158,12 @@ process-tree = { path = "../crates/process-tree" }
 # Asks the desktop's file manager over D-Bus to show a folder the game in the sandbox
 # asked for, never an app chosen by a file's type; already linked through GTK.
 gio = "=0.18.4"
+# The Flatpak vault (auth/portal_vault.rs, audit NV-07): the Secret portal over D-Bus,
+# a key from its secret and the entries sealed with it. All three already in the tree
+# (notify-rust and single-instance, iroh, the keyring's secret service).
+zbus = "=5.19.0"
+hkdf = "=0.12.4"
+aes-gcm = { version = "=0.10.3", default-features = false, features = ["aes", "alloc"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # Asks macOS once for Accessibility, without which the push-to-talk key is

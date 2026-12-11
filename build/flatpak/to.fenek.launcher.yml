@@ -1,13 +1,19 @@
-# Flathub-compatible Flatpak manifest for Fenek Launcher.
-# For offline Flathub submissions, generate cargo-sources.json and
-# node-sources.json with flatpak-builder-tools and list them under sources.
+# The launcher's Flatpak, built from source by build/flatpak/build.sh into our own
+# repository on upd.lapi.sh (not Flathub). build.sh puts the sources beside a copy of
+# this file as `src/`, with the crates vendored and node_modules installed before the
+# sandbox, so the build itself runs with no network. The runtime and SDK extensions are
+# pinned by commit in build/flatpak/runtimes.txt; build.sh refuses others.
+#
+# finish-args are a grant to every installed copy on its next update: change them only
+# with the Security thread (`flatpak_metainfo_and_manifest_match_app_identity_and_permissions` in
+# src-tauri/tests/security_config.rs).
 id: to.fenek.launcher
 runtime: org.gnome.Platform
-runtime-version: '47'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
-  - org.freedesktop.Sdk.Extension.node22
+  - org.freedesktop.Sdk.Extension.node24
 command: fenek-launcher
 
 finish-args:
@@ -18,37 +24,32 @@ finish-args:
   - --socket=pulseaudio
   # Required for GPU (DRI) and evdev/hidraw gamepads on desktop Linux and Steam Deck.
   - --device=all
-  # System keyring for Microsoft account refresh tokens.
-  - --talk-name=org.freedesktop.secrets
+  # No Secret Service: sign-ins are sealed with the Secret portal's secret for this app
+  # alone (src-tauri/src/auth/portal_vault.rs, audit NV-07); portals need no grant.
   # System tray icon (StatusNotifierWatcher).
   - --talk-name=org.kde.StatusNotifierWatcher
   # Feral GameMode integration when available on the host.
   - --talk-name=com.feralinteractive.GameMode
   # Discord Rich Presence IPC socket.
   - --filesystem=xdg-run/app/com.discordapp.Discord:create
-  # Steam shortcuts and Steam Deck integration: the account list, read only, and the
-  # accounts' own folders, where the shortcuts and their pictures are. Never all of
-  # Steam's folder: it holds steam.sh and the runtime, which the host runs outside the
-  # sandbox.
-  - --filesystem=xdg-data/Steam/config/loginusers.vdf:ro
-  - --filesystem=xdg-data/Steam/userdata:rw
+  # No grant to Steam's folder: host Steam runs the launch options in shortcuts.vdf
+  # outside the sandbox, so the Flatpak build offers no Steam tiles (audit NV-07).
 
 modules:
   - name: fenek-launcher
     buildsystem: simple
     build-options:
-      append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/node22/bin
+      append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/node24/bin
       env:
         CARGO_HOME: /run/build/fenek-launcher/cargo
-        XDG_CACHE_HOME: /run/build/fenek-launcher/flatpak-node/cache
-        npm_config_cache: /run/build/fenek-launcher/flatpak-node/npm-cache
-        npm_config_offline: 'true'
+        CARGO_NET_OFFLINE: 'true'
     build-commands:
-      - npm ci --offline
       - npm run build
       # custom-protocol makes it a release build that serves the bundled interface; without
       # it the window loads the dev server at localhost:1420 (`npx tauri build` adds it).
-      - cargo build --manifest-path src-tauri/Cargo.toml --release --locked --features tauri/custom-protocol
+      # The release settings: a private file build.sh writes, never this manifest, which
+      # the app ships.
+      - set -a && if [ -f .build-env ]; then . ./.build-env; fi && set +a && cargo build --manifest-path src-tauri/Cargo.toml --release --locked --offline --features tauri/custom-protocol
       - install -Dm755 src-tauri/target/release/launcher /app/bin/fenek-launcher
       - install -Dm644 src-tauri/icons/32x32.png /app/share/icons/hicolor/32x32/apps/to.fenek.launcher.png
       - install -Dm644 src-tauri/icons/128x128.png /app/share/icons/hicolor/128x128/apps/to.fenek.launcher.png
@@ -67,4 +68,4 @@ modules:
         install -Dm644 to.fenek.launcher.desktop /app/share/applications/to.fenek.launcher.desktop
     sources:
       - type: dir
-        path: ../..
+        path: src

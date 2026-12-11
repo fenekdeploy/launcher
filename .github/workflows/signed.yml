@@ -63,6 +63,14 @@ jobs:
               echo "$tag: not on the site yet."
               continue
             fi
+            # A version that never shipped (a tag pushed, then skipped) has no release on
+            # the site, and the site sends an unknown release's file to its download page:
+            # a web page, not this version's release.json.
+            if ! jq -e --arg v "$version" '.version == $v and (.platforms | type == "array")' \
+              "$work/release.json" >/dev/null 2>&1; then
+              echo "$tag: not released on the site."
+              continue
+            fi
             jq -r '.platforms[] | "\(.sha256)  \(.file)"' "$work/release.json" | sort -u -k2 > "$work/SHA256SUMS"
             if grep -Evq '^[0-9a-f]{64}  [A-Za-z0-9_.+-]{1,200}$' "$work/SHA256SUMS" || [ ! -s "$work/SHA256SUMS" ]; then
               echo "::error::$tag: the site's release.json has a file of another shape."
