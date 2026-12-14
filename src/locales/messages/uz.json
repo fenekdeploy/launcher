@@ -5867,6 +5867,40 @@
         "inInstallation": "«{name}» ichida",
         "files": "{count, plural, one {# ta fayl} other {# ta fayl}}",
         "yours": "Sizniki: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "yana {count} ta",
+        "unverifiedTitle": "{count, plural, one {Katalogdan olinmagan mod} other {Katalogdan olinmagan modlar ({count})}}",
+        "unverifiedDesktopBody": "Bu faylni tekshirmaganmiz — u kompyuteringizdan qo‘shilmoqda. Himoyalangan muhitni yoqqaningiz ma’qul: u modning o‘yindan tashqariga chiqishiga yo‘l qo‘ymaydi.",
+        "unverifiedPhoneBody": "Bu faylni tekshirmaganmiz — u telefoningizdan ochilmoqda. Faqat o‘zingiz ishonadigan fayllarni qo‘shing.",
+        "unverifiedSandboxHint": "Izolyatsiya rejimini istalgan payt o‘yin nusxasi sozlamalarida o‘chirishingiz mumkin.",
+        "unverifiedPhoneNotice": "Telefonda himoyalangan muhit yo‘q, shuning uchun Launcher o‘yin vaqtida bu modni ajratib qo‘ya olmaydi.",
+        "enableSandboxAndAdd": "Himoyani yoqib qo‘shish",
+        "addWithoutSandbox": "Himoyasiz qo‘shish",
+        "addAnyway": "Baribir qo‘shish",
+        "structuralTitle": "{count, plural, one {Shubhali fayl} other {Shubhali fayllar ({count})}}",
+        "structuralLead": "Arxiv ichida odatda modlarda bo‘lmaydigan narsalar topildi:",
+        "structuralHint": "Oddiy Minecraft modiga ichki dasturlar kerak emas. Fayl qayerdan kelganiga ishonchingiz komil bo‘lmasa, uni qo‘shmaganingiz ma’qul.",
+        "addInOfflineSandbox": "Internetsiz himoyalangan muhitga qo‘shish",
+        "blockedTitle": "{count, plural, one {Fayl bloklandi} other {Fayllar bloklandi ({count})}}",
+        "blockedBody": "Bu fayl xavfli modlar ro‘yxatida bor. Kompyuteringiz va akkauntlaringizni himoya qilish uchun Launcher uni qo‘sha olmaydi yoki ishga tushira olmaydi.",
+        "blockedHint": "Buni xato deb hisoblasangiz, fayl nomini ko‘rsatib, yordam xizmatimizga yozing.",
+        "gotIt": "Tushunarli",
+        "prelaunchBlockedTitle": "{count, plural, one {mods jildida xavfli fayl bor} other {mods jildida xavfli fayllar bor ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {mods jildida shubhali fayl bor} other {mods jildida shubhali fayllar bor ({count})}}",
+        "prelaunchBody": "Bu fayl o‘yin nusxasi jildiga Launcher orqali emas, to‘g‘ridan-to‘g‘ri kompyuteringizdan tushgan.",
+        "prelaunchBlockedHint": "O‘yinni xavfsiz ishga tushirish uchun uni hozir o‘chiring.",
+        "prelaunchRiskHint": "Faylni hozir o‘chirib, o‘yinni usiz boshlashingiz yoki internetsiz himoyalangan muhitda ishga tushirishingiz mumkin.",
+        "removeAndPlay": "Faylni o‘chirib o‘ynash",
+        "playInOfflineSandbox": "Internetsiz himoyalangan muhitda",
+        "playAnyway": "Baribir boshlash",
+        "dontStart": "Boshlamaslik",
+        "cancel": "Bekor qilish",
+        "findingEmbeddedProgram": "Ichki dastur yoki skript ({entry})",
+        "findingDisguisedExecutable": "Boshqa fayl ko‘rinishida yashirilgan dastur ({entry})",
+        "findingNativeLibrary": "Tizimning nativ kutubxonasi ({entry})",
+        "findingUnreadableNested": "Ichki arxivni o‘qib bo‘lmaydi ({entry})"
       }
     },
     "worlds": {
@@ -7125,7 +7159,12 @@
           "joinPage": "Saytdagi sahifa",
           "joinArgs": "İşga tuşiriş parametrlari",
           "copy": "Nusxalaş: {what}",
-          "copied": "Nusxalandi"
+          "copied": "Nusxalandi",
+          "qr": "QR-kod",
+          "qrTitle": "Serverning QR-kodi",
+          "qrSave": "Rasmni saqlash",
+          "qrSaved": "Saqlandi: {name}",
+          "qrFailed": "Rasmni saqlab bo‘lmadi."
         },
         "month": "30 kunlik öyinçilar",
         "monthRange": "30 kunda: {min, number} dan {max, number} gaça",
@@ -7142,7 +7181,11 @@
         "alertsSaved": "Vebhuk saqlandi.",
         "alertsTested": "Discord’ga sinov xabari yuborildi.",
         "alertsRemoved": "Vebhuk öçirildi.",
-        "alertsActive": "Ulangan: {masked}"
+        "alertsActive": "Ulangan: {masked}",
+        "listed": "Serverlar katalogida ko‘rsatish",
+        "listedHint": "Buni o‘chirsangiz, serverni faqat havola yoki QR-kodi borlar topa oladi. Mod to‘plamlari va bir tugma bilan kirish ishlayveradi.",
+        "linkOnly": "Faqat havola orqali",
+        "listedFailed": "O‘zgartirib bo‘lmadi. Yana urinib ko‘ring."
       },
       "build": {
         "title": "Server mod töplami",

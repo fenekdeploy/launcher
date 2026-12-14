@@ -5750,6 +5750,40 @@
         "inInstallation": "instalācijā «{name}»",
         "files": "{count, plural, zero {# failu} one {# fails} other {# faili}}",
         "yours": "Jūsu: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "un vēl {count}",
+        "unverifiedTitle": "{count, plural, zero {Modi nav no kataloga ({count})} one {Mods nav no kataloga} other {Modi nav no kataloga ({count})}}",
+        "unverifiedDesktopBody": "Mēs neesam pārbaudījuši šo failu — tas pievienots no jūsu datora. Iesakām ieslēgt smilškasti: tā neļaus modam darboties ārpus spēles.",
+        "unverifiedPhoneBody": "Mēs neesam pārbaudījuši šo failu — tas atvērts no jūsu tālruņa. Pievienojiet tikai failus, kuriem uzticaties.",
+        "unverifiedSandboxHint": "Smilškasti var jebkurā brīdī izslēgt instalācijas iestatījumos.",
+        "unverifiedPhoneNotice": "Tālrunī nav smilškastes, tāpēc palaidējs nevar izolēt šo modu spēles laikā.",
+        "enableSandboxAndAdd": "Ieslēgt smilškasti un pievienot",
+        "addWithoutSandbox": "Pievienot bez smilškastes",
+        "addAnyway": "Tomēr pievienot",
+        "structuralTitle": "{count, plural, zero {Aizdomīgi faili ({count})} one {Aizdomīgs fails} other {Aizdomīgi faili ({count})}}",
+        "structuralLead": "Arhīvā atrasts kas tāds, kā parasti modos nav:",
+        "structuralHint": "Parastam Minecraft modam nav vajadzīgas iebūvētas programmas. Ja nezināt, no kurienes šis fails nācis, drošāk to nepievienot.",
+        "addInOfflineSandbox": "Pievienot bezsaistes smilškastē",
+        "blockedTitle": "{count, plural, zero {Faili bloķēti ({count})} one {Fails bloķēts} other {Faili bloķēti ({count})}}",
+        "blockedBody": "Šis fails ir bīstamo modu sarakstā. Lai pasargātu jūsu datoru un kontus, palaidējs neļauj to pievienot vai palaist.",
+        "blockedHint": "Ja uzskatāt, ka tā ir kļūda, sazinieties ar atbalsta dienestu un norādiet faila nosaukumu.",
+        "gotIt": "Skaidrs",
+        "prelaunchBlockedTitle": "{count, plural, zero {Bīstami faili mapē mods ({count})} one {Bīstams fails mapē mods} other {Bīstami faili mapē mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, zero {Aizdomīgi faili mapē mods ({count})} one {Aizdomīgs fails mapē mods} other {Aizdomīgi faili mapē mods ({count})}}",
+        "prelaunchBody": "Šis fails instalācijas mapē nonācis tieši no datora, nevis caur palaidēju.",
+        "prelaunchBlockedHint": "Izdzēsiet to, lai droši palaistu spēli.",
+        "prelaunchRiskHint": "Varat izdzēst failu tūlīt un spēlēt bez tā vai palaist spēli bezsaistes smilškastē.",
+        "removeAndPlay": "Dzēst failu un spēlēt",
+        "playInOfflineSandbox": "Spēlēt bezsaistes smilškastē",
+        "playAnyway": "Tomēr palaist",
+        "dontStart": "Nepalaist",
+        "cancel": "Atcelt",
+        "findingEmbeddedProgram": "Iebūvēta programma vai skripts ({entry})",
+        "findingDisguisedExecutable": "Programma, kas nomaskēta par citu failu ({entry})",
+        "findingNativeLibrary": "Sistēmai paredzēta bibliotēka ({entry})",
+        "findingUnreadableNested": "Nelasāms arhīvs citā arhīvā ({entry})"
       }
     },
     "worlds": {
@@ -7008,7 +7042,12 @@
           "joinPage": "Lapa vietnē",
           "joinArgs": "Palaišanas parametri",
           "copy": "Kopēt: {what}",
-          "copied": "Nokopēts"
+          "copied": "Nokopēts",
+          "qr": "QR kods",
+          "qrTitle": "Servera QR kods",
+          "qrSave": "Saglabāt attēlu",
+          "qrSaved": "Saglabāts: {name}",
+          "qrFailed": "Neizdevās saglabāt attēlu."
         },
         "month": "Spēlētāji 30 dienās",
         "monthRange": "30 dienās: no {min, number} līdz {max, number}",
@@ -7025,7 +7064,11 @@
         "alertsSaved": "Webhook saglabāts.",
         "alertsTested": "Pārbaudes ziņojums nosūtīts uz Discord.",
         "alertsRemoved": "Webhook izdzēsts.",
-        "alertsActive": "Pievienots: {masked}"
+        "alertsActive": "Pievienots: {masked}",
+        "listed": "Rādīt serveru katalogā",
+        "listedHint": "Ja izslēgts, serveri atradīs tikai tie, kam ir saite vai QR kods. Modu pakas un pievienošanās ar vienu pogu joprojām darbosies.",
+        "linkOnly": "Tikai ar saiti",
+        "listedFailed": "Neizdevās mainīt iestatījumu. Mēģiniet vēlreiz."
       },
       "build": {
         "title": "Servera modu paka",

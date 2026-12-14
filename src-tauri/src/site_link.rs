@@ -310,6 +310,24 @@ pub fn parse(text: &str) -> Option<SiteLink> {
     slug(name).then(|| SiteLink::new(section, name.to_owned()))
 }
 
+/// The server a phone's link to play names when it goes by a short name: the
+/// name, to be asked for its catalog number; None for a link with a number or no link to
+/// play.
+pub fn play_name(text: &str) -> Option<&str> {
+    let rest = text.strip_prefix("fenek://play/")?;
+    let target = rest.split(['/', '?']).next()?;
+    (!catalog_number(target) && crate::monitor::write::short_ok(target)).then_some(target)
+}
+
+/// The same link to play with the server's number in place of its name.
+pub fn with_number(text: &str, name: &str, number: &str) -> Option<SiteLink> {
+    let rest = text.strip_prefix("fenek://play/")?.strip_prefix(name)?;
+    if !rest.is_empty() && !rest.starts_with(['/', '?']) {
+        return None;
+    }
+    parse(&format!("fenek://play/{number}{rest}"))
+}
+
 /// A project by its Mods section and slug, as the friends service sends what the
 /// player sent from the website, or as a notification names it.
 pub fn of_section(section: &str, name: &str) -> Option<SiteLink> {
@@ -475,6 +493,38 @@ mod tests {
         ] {
             assert_eq!(launcher_tile_in_args(&args(list)), None, "{list:?}");
         }
+    }
+
+    #[test]
+    fn a_phone_s_link_by_a_short_name_takes_the_number_the_service_gives() {
+        assert_eq!(play_name("fenek://play/lesnoe"), Some("lesnoe"));
+        assert_eq!(play_name("fenek://play/lesnoe/2?from=qr"), Some("lesnoe"));
+        assert_eq!(play_name("fenek://play/4812/2"), None);
+        assert_eq!(play_name("fenek://server/lesnoe"), None);
+        for junk in [
+            "fenek://play/",
+            "fenek://play/a",
+            "fenek://play/Les",
+            "fenek://play/a--b",
+            "fenek://play/../x",
+        ] {
+            assert_eq!(play_name(junk), None, "{junk}");
+        }
+        assert_eq!(
+            with_number("fenek://play/lesnoe/2?from=qr", "lesnoe", "4812"),
+            play_link("4812", Some(2), Some("qr"))
+        );
+        assert_eq!(
+            with_number("fenek://play/lesnoe", "lesnoe", "4812"),
+            play_link("4812", None, None)
+        );
+        // A name that is only the start of the link's is not it, and the number is read again.
+        assert_eq!(
+            with_number("fenek://play/lesnoenet", "lesnoe", "4812"),
+            None
+        );
+        assert_eq!(with_number("fenek://play/lesnoe", "lesnoe", "0"), None);
+        assert_eq!(with_number("fenek://play/lesnoe/9", "lesnoe", "4812"), None);
     }
 
     fn play_link(number: &str, build: Option<u8>, from: Option<&'static str>) -> Option<SiteLink> {

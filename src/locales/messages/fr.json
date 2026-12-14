@@ -5925,6 +5925,40 @@
         "inInstallation": "dans « {name} »",
         "files": "{count, plural, one {# fichier} many {# fichiers} other {# fichiers}}",
         "yours": "dont {count} à vous"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} autres",
+        "unverifiedTitle": "{count, plural, one {Mod hors catalogue} many {Mods hors catalogue ({count})} other {Mods hors catalogue ({count})}}",
+        "unverifiedDesktopBody": "Nous n’avons pas vérifié ce fichier : il a été ajouté depuis votre ordinateur. Mieux vaut activer le bac à sable pour empêcher le mod d’agir en dehors du jeu.",
+        "unverifiedPhoneBody": "Nous n’avons pas vérifié ce fichier : il a été ouvert depuis votre téléphone. N’ajoutez que des fichiers auxquels vous faites confiance.",
+        "unverifiedSandboxHint": "Vous pouvez désactiver le bac à sable à tout moment dans les paramètres de l’installation.",
+        "unverifiedPhoneNotice": "Le bac à sable n’est pas disponible sur téléphone. Le Launcher ne peut donc pas isoler ce mod pendant le jeu.",
+        "enableSandboxAndAdd": "Activer le bac à sable et ajouter",
+        "addWithoutSandbox": "Ajouter sans bac à sable",
+        "addAnyway": "Ajouter quand même",
+        "structuralTitle": "{count, plural, one {Fichier suspect} many {Fichiers suspects ({count})} other {Fichiers suspects ({count})}}",
+        "structuralLead": "L’archive contient des éléments qu’on ne trouve habituellement pas dans les mods :",
+        "structuralHint": "Un mod Minecraft ordinaire n’a pas besoin de programmes intégrés. Si vous ne savez pas d’où vient ce fichier, mieux vaut ne pas l’ajouter.",
+        "addInOfflineSandbox": "Ajouter en bac à sable hors ligne",
+        "blockedTitle": "{count, plural, one {Fichier bloqué} many {Fichiers bloqués ({count})} other {Fichiers bloqués ({count})}}",
+        "blockedBody": "Ce fichier figure dans la liste des mods dangereux. Pour protéger votre ordinateur et vos comptes, le Launcher ne peut ni l’ajouter ni l’exécuter.",
+        "blockedHint": "Si vous pensez qu’il s’agit d’une erreur, contactez notre assistance en indiquant le nom du fichier.",
+        "gotIt": "Compris",
+        "prelaunchBlockedTitle": "{count, plural, one {Fichier dangereux dans le dossier mods} many {Fichiers dangereux dans le dossier mods ({count})} other {Fichiers dangereux dans le dossier mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Fichier suspect dans le dossier mods} many {Fichiers suspects dans le dossier mods ({count})} other {Fichiers suspects dans le dossier mods ({count})}}",
+        "prelaunchBody": "Ce fichier a été ajouté au dossier de l’installation directement depuis votre ordinateur, sans passer par le Launcher.",
+        "prelaunchBlockedHint": "Supprimez-le maintenant pour lancer le jeu en toute sécurité.",
+        "prelaunchRiskHint": "Vous pouvez supprimer le fichier maintenant et jouer sans lui, ou lancer le jeu dans un bac à sable sans accès à Internet.",
+        "removeAndPlay": "Supprimer le fichier et jouer",
+        "playInOfflineSandbox": "Jouer en bac à sable hors ligne",
+        "playAnyway": "Lancer quand même",
+        "dontStart": "Ne pas lancer",
+        "cancel": "Annuler",
+        "findingEmbeddedProgram": "Programme ou script intégré ({entry})",
+        "findingDisguisedExecutable": "Programme caché sous l’apparence d’un autre fichier ({entry})",
+        "findingNativeLibrary": "Bibliothèque système native ({entry})",
+        "findingUnreadableNested": "Archive imbriquée illisible ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Page sur le site",
           "joinArgs": "Options de lancement",
           "copy": "Copier : {what}",
-          "copied": "Copié"
+          "copied": "Copié",
+          "qr": "QR code",
+          "qrTitle": "QR code du serveur",
+          "qrSave": "Enregistrer l'image",
+          "qrSaved": "Enregistré : {name}",
+          "qrFailed": "Impossible d'enregistrer l'image."
         },
         "month": "Joueurs sur 30 jours",
         "monthRange": "Sur 30 jours : de {min, number} à {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webhook enregistré.",
         "alertsTested": "Message de test envoyé sur Discord.",
         "alertsRemoved": "Webhook supprimé.",
-        "alertsActive": "Connecté : {masked}"
+        "alertsActive": "Connecté : {masked}",
+        "listed": "Afficher dans le catalogue",
+        "listedHint": "Si vous désactivez cette option, seules les personnes disposant du lien ou du QR code trouveront le serveur. Les modpacks et la connexion en un clic continueront de fonctionner.",
+        "linkOnly": "Par lien uniquement",
+        "listedFailed": "Impossible de modifier cette option. Réessayez."
       },
       "build": {
         "title": "Modpack du serveur",

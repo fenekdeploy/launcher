@@ -5925,6 +5925,40 @@
         "inInstallation": "trong {name}",
         "files": "{count, plural, other {# tệp}}",
         "yours": "Của bạn: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} tệp nữa",
+        "unverifiedTitle": "{count, plural, other {Mod không thuộc danh mục ({count})}}",
+        "unverifiedDesktopBody": "Chúng tôi chưa kiểm tra tệp này — tệp được thêm từ máy tính của bạn. Bạn nên bật hộp cát để giữ mod hoạt động trong phạm vi trò chơi.",
+        "unverifiedPhoneBody": "Chúng tôi chưa kiểm tra tệp này — tệp được mở từ điện thoại của bạn. Chỉ thêm những tệp bạn tin tưởng.",
+        "unverifiedSandboxHint": "Bạn có thể tắt hộp cát bất cứ lúc nào trong phần cài đặt của bản cài đặt.",
+        "unverifiedPhoneNotice": "Điện thoại không có hộp cát nên trình khởi chạy không thể cách ly mod này khi trò chơi đang chạy.",
+        "enableSandboxAndAdd": "Bật hộp cát và thêm",
+        "addWithoutSandbox": "Thêm không dùng hộp cát",
+        "addAnyway": "Vẫn thêm",
+        "structuralTitle": "{count, plural, other {Tệp đáng ngờ ({count})}}",
+        "structuralLead": "Trong tệp nén có những thành phần thường không có trong mod:",
+        "structuralHint": "Mod Minecraft thông thường không cần chương trình đi kèm bên trong. Nếu bạn không chắc tệp này đến từ đâu, tốt nhất đừng thêm tệp.",
+        "addInOfflineSandbox": "Thêm trong hộp cát không mạng",
+        "blockedTitle": "{count, plural, other {Tệp bị chặn ({count})}}",
+        "blockedBody": "Tệp này nằm trong danh sách mod độc hại. Để bảo vệ máy tính và tài khoản của bạn, trình khởi chạy không thể thêm hoặc chạy tệp này.",
+        "blockedHint": "Nếu bạn cho rằng đây là nhầm lẫn, hãy liên hệ bộ phận hỗ trợ và gửi kèm tên tệp.",
+        "gotIt": "Đã hiểu",
+        "prelaunchBlockedTitle": "{count, plural, other {Tệp độc hại trong thư mục mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, other {Tệp đáng ngờ trong thư mục mods ({count})}}",
+        "prelaunchBody": "Tệp này được đưa trực tiếp từ máy tính vào thư mục bản cài đặt — không qua trình khởi chạy.",
+        "prelaunchBlockedHint": "Hãy xóa tệp ngay để khởi động trò chơi an toàn.",
+        "prelaunchRiskHint": "Bạn có thể xóa tệp ngay và chơi mà không có tệp đó, hoặc khởi động trò chơi trong hộp cát không có kết nối mạng.",
+        "removeAndPlay": "Xóa tệp và chơi",
+        "playInOfflineSandbox": "Chơi trong hộp cát không mạng",
+        "playAnyway": "Vẫn khởi động",
+        "dontStart": "Không khởi động",
+        "cancel": "Hủy",
+        "findingEmbeddedProgram": "Chương trình hoặc tập lệnh đi kèm bên trong ({entry})",
+        "findingDisguisedExecutable": "Chương trình ẩn giả dạng tệp khác ({entry})",
+        "findingNativeLibrary": "Thư viện hệ thống gốc ({entry})",
+        "findingUnreadableNested": "Tệp nén lồng bên trong không đọc được ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Trang trên website",
           "joinArgs": "Tùy chọn khởi chạy",
           "copy": "Sao chép: {what}",
-          "copied": "Đã sao chép"
+          "copied": "Đã sao chép",
+          "qr": "Mã QR",
+          "qrTitle": "Mã QR của máy chủ",
+          "qrSave": "Lưu ảnh",
+          "qrSaved": "Đã lưu: {name}",
+          "qrFailed": "Không thể lưu ảnh."
         },
         "month": "Người chơi trong 30 ngày",
         "monthRange": "Trong 30 ngày: từ {min, number} đến {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Đã lưu webhook.",
         "alertsTested": "Đã gửi tin nhắn thử đến Discord.",
         "alertsRemoved": "Đã xóa webhook.",
-        "alertsActive": "Đã kết nối: {masked}"
+        "alertsActive": "Đã kết nối: {masked}",
+        "listed": "Hiện trong danh mục máy chủ",
+        "listedHint": "Nếu tắt, chỉ những người có liên kết hoặc mã QR mới tìm thấy máy chủ. Modpack và tính năng tham gia bằng một nút bấm vẫn hoạt động.",
+        "linkOnly": "Chỉ qua liên kết",
+        "listedFailed": "Không thể đổi cài đặt này. Bạn hãy thử lại."
       },
       "build": {
         "title": "Modpack máy chủ",

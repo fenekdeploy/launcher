@@ -5925,6 +5925,40 @@
         "inInstallation": "itt: {name}",
         "files": "{count, plural, one {# fájl} other {# fájl}}",
         "yours": "ebből saját: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} további",
+        "unverifiedTitle": "{count, plural, one {Nem a katalógusból származó mod} other {Nem a katalógusból származó modok ({count})}}",
+        "unverifiedDesktopBody": "Ezt a fájlt nem ellenőriztük – közvetlenül a számítógépéről adja hozzá. Érdemes bekapcsolni a tesztkörnyezetet: ez megakadályozza, hogy a mod a játékon kívül bármihez hozzáférjen.",
+        "unverifiedPhoneBody": "Ezt a fájlt nem ellenőriztük – közvetlenül a telefonjáról nyitja meg. Csak olyan fájlokat adjon hozzá, amelyekben megbízik.",
+        "unverifiedSandboxHint": "A tesztkörnyezet bármikor kikapcsolható a telepítés beállításaiban.",
+        "unverifiedPhoneNotice": "Telefonon nincs tesztkörnyezet, ezért a Launcher nem tudja elkülöníteni ezt a modot játék közben.",
+        "enableSandboxAndAdd": "Tesztkörnyezet be és hozzáadás",
+        "addWithoutSandbox": "Hozzáadás tesztkörnyezet nélkül",
+        "addAnyway": "Hozzáadás mégis",
+        "structuralTitle": "{count, plural, one {Gyanús fájl} other {Gyanús fájlok ({count})}}",
+        "structuralLead": "Az archívumban olyan elemeket találtunk, amelyek általában nincsenek a modokban:",
+        "structuralHint": "Egy szokványos Minecraft-modnak nincs szüksége beépített programokra. Ha nem biztos benne, honnan származik ez a fájl, jobb, ha nem adja hozzá.",
+        "addInOfflineSandbox": "Hozzáadás offline tesztkörnyezetben",
+        "blockedTitle": "{count, plural, one {Fájl letiltva} other {Fájlok letiltva ({count})}}",
+        "blockedBody": "Ez a fájl szerepel a káros modok adatbázisában. Számítógépe és fiókjai védelme érdekében a Launcher nem engedi hozzáadni vagy futtatni.",
+        "blockedHint": "Ha úgy véli, hogy ez tévedés, írjon az ügyfélszolgálatnak, és adja meg a fájl nevét.",
+        "gotIt": "Értem",
+        "prelaunchBlockedTitle": "{count, plural, one {Káros fájl a mods mappában} other {Káros fájlok a mods mappában ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Gyanús fájl a mods mappában} other {Gyanús fájlok a mods mappában ({count})}}",
+        "prelaunchBody": "Ez a fájl közvetlenül a számítógépéről került a telepítés mappájába, nem a Launcheren keresztül.",
+        "prelaunchBlockedHint": "Törölje most, hogy biztonságosan elindíthassa a játékot.",
+        "prelaunchRiskHint": "Törölheti most a fájlt, és játszhat nélküle, vagy elindíthatja a játékot internet nélküli tesztkörnyezetben.",
+        "removeAndPlay": "Fájl törlése és játék",
+        "playInOfflineSandbox": "Játék offline tesztkörnyezetben",
+        "playAnyway": "Indítás mégis",
+        "dontStart": "Ne induljon el",
+        "cancel": "Mégse",
+        "findingEmbeddedProgram": "Beépített program vagy szkript ({entry})",
+        "findingDisguisedExecutable": "Más fájlnak álcázott rejtett program ({entry})",
+        "findingNativeLibrary": "Natív rendszerkönyvtár ({entry})",
+        "findingUnreadableNested": "Olvashatatlan beágyazott archívum ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Oldal a webhelyen",
           "joinArgs": "Indítási beállítások",
           "copy": "Másolás: {what}",
-          "copied": "Másolva"
+          "copied": "Másolva",
+          "qr": "QR-kód",
+          "qrTitle": "A szerver QR-kódja",
+          "qrSave": "Kép mentése",
+          "qrSaved": "Mentve: {name}",
+          "qrFailed": "Nem sikerült menteni a képet."
         },
         "month": "Játékosok, 30 nap",
         "monthRange": "30 nap alatt: {min, number}–{max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webhook mentve.",
         "alertsTested": "Tesztüzenet elküldve a Discordra.",
         "alertsRemoved": "Webhook törölve.",
-        "alertsActive": "Csatlakoztatva: {masked}"
+        "alertsActive": "Csatlakoztatva: {masked}",
+        "listed": "Megjelenítés a szerverkatalógusban",
+        "listedHint": "Ha kikapcsolod, csak azok találják meg a szervert, akiknek megvan a hivatkozás vagy a QR-kód. A modcsomagok és az egykattintásos csatlakozás továbbra is működnek.",
+        "linkOnly": "Csak hivatkozással",
+        "listedFailed": "Nem sikerült módosítani. Próbáld újra."
       },
       "build": {
         "title": "Szervermodcsomag",

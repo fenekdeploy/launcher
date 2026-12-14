@@ -5925,6 +5925,40 @@
         "inInstallation": "«{name}» में",
         "files": "{count, plural, one {# फ़ाइल} other {# फ़ाइलें}}",
         "yours": "आपके: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} और",
+        "unverifiedTitle": "{count, plural, one {कैटलॉग के बाहर का मॉड} other {कैटलॉग के बाहर के मॉड ({count})}}",
+        "unverifiedDesktopBody": "हमने इस फ़ाइल की जाँच नहीं की है — इसे आपके कंप्यूटर से जोड़ा जा रहा है। बेहतर होगा कि सैंडबॉक्स चालू करें: इससे मॉड गेम के बाहर कुछ नहीं कर पाएगा।",
+        "unverifiedPhoneBody": "हमने इस फ़ाइल की जाँच नहीं की है — इसे आपके फ़ोन से खोला जा रहा है। केवल भरोसेमंद फ़ाइलें ही जोड़ें।",
+        "unverifiedSandboxHint": "आप इंस्टॉलेशन की सेटिंग्स में कभी भी सैंडबॉक्स बंद कर सकते हैं।",
+        "unverifiedPhoneNotice": "फ़ोन पर सैंडबॉक्स नहीं है, इसलिए गेम चलते समय लॉन्चर इस मॉड को अलग-थलग नहीं रख पाएगा।",
+        "enableSandboxAndAdd": "सैंडबॉक्स चालू करके जोड़ें",
+        "addWithoutSandbox": "बिना सैंडबॉक्स जोड़ें",
+        "addAnyway": "फिर भी जोड़ें",
+        "structuralTitle": "{count, plural, one {संदिग्ध फ़ाइल} other {संदिग्ध फ़ाइलें ({count})}}",
+        "structuralLead": "आर्काइव में ऐसी चीज़ें मिली हैं जो आम तौर पर मॉड में नहीं होतीं:",
+        "structuralHint": "सामान्य Minecraft मॉड में अलग से प्रोग्राम शामिल करने की ज़रूरत नहीं होती। अगर आपको पक्का नहीं पता कि यह फ़ाइल कहाँ से आई है, तो इसे न जोड़ना ही सुरक्षित है।",
+        "addInOfflineSandbox": "ऑफ़लाइन सैंडबॉक्स में जोड़ें",
+        "blockedTitle": "{count, plural, one {फ़ाइल ब्लॉक की गई} other {फ़ाइलें ब्लॉक की गईं ({count})}}",
+        "blockedBody": "यह फ़ाइल हानिकारक मॉड की सूची में है। आपके कंप्यूटर और खातों की सुरक्षा के लिए लॉन्चर इसे जोड़ या चला नहीं सकता।",
+        "blockedHint": "अगर आपको लगता है कि यह गलती है, तो फ़ाइल के नाम के साथ सहायता टीम से संपर्क करें।",
+        "gotIt": "समझ गए",
+        "prelaunchBlockedTitle": "{count, plural, one {mods फ़ोल्डर में हानिकारक फ़ाइल} other {mods फ़ोल्डर में हानिकारक फ़ाइलें ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {mods फ़ोल्डर में संदिग्ध फ़ाइल} other {mods फ़ोल्डर में संदिग्ध फ़ाइलें ({count})}}",
+        "prelaunchBody": "यह फ़ाइल सीधे आपके कंप्यूटर से इंस्टॉलेशन के फ़ोल्डर में आई है — लॉन्चर के ज़रिए नहीं।",
+        "prelaunchBlockedHint": "गेम सुरक्षित रूप से शुरू करने के लिए इसे अभी हटा दें।",
+        "prelaunchRiskHint": "आप अभी फ़ाइल हटाकर उसके बिना खेल सकते हैं या गेम को बिना इंटरनेट वाले सैंडबॉक्स में शुरू कर सकते हैं।",
+        "removeAndPlay": "फ़ाइल हटाकर खेलें",
+        "playInOfflineSandbox": "ऑफ़लाइन सैंडबॉक्स में खेलें",
+        "playAnyway": "फिर भी शुरू करें",
+        "dontStart": "शुरू न करें",
+        "cancel": "रद्द करें",
+        "findingEmbeddedProgram": "अंदर शामिल प्रोग्राम या स्क्रिप्ट ({entry})",
+        "findingDisguisedExecutable": "दूसरी फ़ाइल के रूप में छिपा प्रोग्राम ({entry})",
+        "findingNativeLibrary": "नेटिव सिस्टम लाइब्रेरी ({entry})",
+        "findingUnreadableNested": "अंदर मौजूद आर्काइव पढ़ा नहीं जा सका ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "साइट पर पेज",
           "joinArgs": "लॉन्च विकल्प",
           "copy": "कॉपी करें: {what}",
-          "copied": "कॉपी किया गया"
+          "copied": "कॉपी किया गया",
+          "qr": "QR कोड",
+          "qrTitle": "सर्वर का QR कोड",
+          "qrSave": "तस्वीर सहेजें",
+          "qrSaved": "सहेज दिया गया: {name}",
+          "qrFailed": "तस्वीर सहेजी नहीं जा सकी।"
         },
         "month": "30 दिनों में खिलाड़ी",
         "monthRange": "30 दिनों में: {min, number} से {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "वेबहुक सहेज दिया गया।",
         "alertsTested": "Discord पर टेस्ट संदेश भेज दिया गया।",
         "alertsRemoved": "वेबहुक हटा दिया गया।",
-        "alertsActive": "जुड़ा हुआ: {masked}"
+        "alertsActive": "जुड़ा हुआ: {masked}",
+        "listed": "सर्वर कैटलॉग में दिखाएँ",
+        "listedHint": "इसे बंद करने पर सिर्फ़ लिंक या QR कोड वाले लोग ही सर्वर ढूँढ पाएँगे। मॉडपैक और एक क्लिक में जुड़ने की सुविधा काम करती रहेंगी।",
+        "linkOnly": "सिर्फ़ लिंक से",
+        "listedFailed": "यह सेटिंग बदल नहीं पाई। फिर से कोशिश करें।"
       },
       "build": {
         "title": "सर्वर मॉडपैक",

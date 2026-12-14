@@ -5925,6 +5925,40 @@
         "inInstallation": "i {name}",
         "files": "{count, plural, one {# fil} other {# filer}}",
         "yours": "{count} egna"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} till",
+        "unverifiedTitle": "{count, plural, one {Mod utanför katalogen} other {Moddar utanför katalogen ({count})}}",
+        "unverifiedDesktopBody": "Vi har inte kontrollerat den här filen – den läggs till från din dator. Slå helst på sandlådan: den hindrar modden från att påverka något utanför spelet.",
+        "unverifiedPhoneBody": "Vi har inte kontrollerat den här filen – den öppnas från din telefon. Lägg bara till filer du litar på.",
+        "unverifiedSandboxHint": "Du kan stänga av sandlådan när som helst i installationens inställningar.",
+        "unverifiedPhoneNotice": "På en telefon finns ingen sandlåda, så launchern kan inte isolera modden medan du spelar.",
+        "enableSandboxAndAdd": "Slå på sandlådan och lägg till",
+        "addWithoutSandbox": "Lägg till utan sandlåda",
+        "addAnyway": "Lägg till ändå",
+        "structuralTitle": "{count, plural, one {Misstänkt fil} other {Misstänkta filer ({count})}}",
+        "structuralLead": "Arkivet innehåller sådant som normalt inte finns i moddar:",
+        "structuralHint": "En vanlig Minecraft-modd behöver inga inbyggda program. Om du är osäker på var filen kommer ifrån är det säkrast att inte lägga till den.",
+        "addInOfflineSandbox": "Lägg till i sandlåda utan internet",
+        "blockedTitle": "{count, plural, one {Fil blockerad} other {Filer blockerade ({count})}}",
+        "blockedBody": "Den här filen finns på listan över skadliga moddar. För att skydda din dator och dina konton kan launchern inte lägga till eller köra den.",
+        "blockedHint": "Om du tror att det är ett misstag kan du kontakta supporten och ange filnamnet.",
+        "gotIt": "Okej",
+        "prelaunchBlockedTitle": "{count, plural, one {Skadlig fil i mods-mappen} other {Skadliga filer i mods-mappen ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Misstänkt fil i mods-mappen} other {Misstänkta filer i mods-mappen ({count})}}",
+        "prelaunchBody": "Den här filen lades till i installationsmappen direkt från din dator – inte via launchern.",
+        "prelaunchBlockedHint": "Ta bort den nu för att starta spelet säkert.",
+        "prelaunchRiskHint": "Du kan ta bort filen nu och spela utan den, eller starta i en sandlåda utan internet.",
+        "removeAndPlay": "Ta bort filen och spela",
+        "playInOfflineSandbox": "Spela i sandlåda utan internet",
+        "playAnyway": "Starta ändå",
+        "dontStart": "Starta inte",
+        "cancel": "Avbryt",
+        "findingEmbeddedProgram": "Inbyggt program eller skript ({entry})",
+        "findingDisguisedExecutable": "Dolt program förklätt till en annan fil ({entry})",
+        "findingNativeLibrary": "Plattformsspecifikt systembibliotek ({entry})",
+        "findingUnreadableNested": "Inbäddat arkiv som inte går att läsa ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Sida på webbplatsen",
           "joinArgs": "Startalternativ",
           "copy": "Kopiera: {what}",
-          "copied": "Kopierat"
+          "copied": "Kopierat",
+          "qr": "QR-kod",
+          "qrTitle": "Serverns QR-kod",
+          "qrSave": "Spara bilden",
+          "qrSaved": "Sparat: {name}",
+          "qrFailed": "Det gick inte att spara bilden."
         },
         "month": "Spelare under 30 dagar",
         "monthRange": "30 dagar: {min, number} till {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webbhook sparad.",
         "alertsTested": "Testmeddelande skickat till Discord.",
         "alertsRemoved": "Webbhook borttagen.",
-        "alertsActive": "Ansluten: {masked}"
+        "alertsActive": "Ansluten: {masked}",
+        "listed": "Visa i serverkatalogen",
+        "listedHint": "Om du stänger av detta hittar bara de som har länken eller QR-koden servern. Modpaket och anslutning med ett klick fungerar fortfarande.",
+        "linkOnly": "Bara via länk",
+        "listedFailed": "Det gick inte att ändra inställningen. Försök igen."
       },
       "build": {
         "title": "Serverns modpaket",

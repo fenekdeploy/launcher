@@ -102,6 +102,7 @@ import { CreateSessionStore } from '../features/skins/createKit';
 import { FriendsCorner } from '../features/friends/FriendsCorner';
 import { hideFriends, showFriends } from '../features/friends/showChat';
 import { LaunchCheck } from '../features/mods/LaunchCheck';
+import { LaunchSafetyCheck } from '../features/mods/LaunchSafetyCheck';
 import { PackUpdatePrompt } from '../features/mods/PackUpdatePrompt';
 import { SmoothAutoWindow } from '../features/instances/SmoothAutoWindow';
 import { MeteredApproval } from '../features/network/MeteredApproval';
@@ -750,7 +751,17 @@ export function App() {
         .catch(() => undefined);
     };
     take();
-    return onSiteLink(take);
+    const stop = onSiteLink(take);
+    // A phone opened by a server's page on our site comes back to the front: the
+    // core asks the app for the link when the interface takes one.
+    const shown = () => {
+      if (document.visibilityState === 'visible') take();
+    };
+    if (onPhone()) document.addEventListener('visibilitychange', shown);
+    return () => {
+      stop();
+      document.removeEventListener('visibilitychange', shown);
+    };
   }, [linksOpen]);
   // The game's [To a friend] ("Screenshot to a friend"): the shot opens in Screenshots with its
   // friends window, where the player picks who gets it. Nothing goes by itself.
@@ -1901,6 +1912,7 @@ export function App() {
                 )}
                 {snapshot !== null && <PackUpdatePrompt instances={snapshot.instances} />}
                 {snapshot !== null && <SmoothAutoWindow instances={snapshot.instances} />}
+                <LaunchSafetyCheck />
                 <LaunchCheck
                   instances={snapshot?.instances ?? []}
                   onOpenMods={(instanceId) => {

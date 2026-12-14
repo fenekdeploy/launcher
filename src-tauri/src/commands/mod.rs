@@ -42,6 +42,7 @@ pub mod mc_skin;
 pub mod nick;
 pub mod opened;
 pub mod rtx;
+pub mod safety;
 pub mod saves;
 pub mod space;
 pub mod transfer;
@@ -2743,15 +2744,21 @@ pub fn instance_jar_mods(
 }
 
 /// Adds a jar mod the player picks in the native dialog to the end of the list;
-/// `Ok(None)` when the dialog was closed. The file is checked and kept in the
-/// installation's folder; the webview never supplies a path.
+/// `Ok(None)` when the dialog was closed. The file is checked through the unified
+/// safety gate (`harmful()`, structural archive check, sandbox offer) before being kept
+/// in the installation's folder; the webview never supplies a path.
 #[tauri::command]
 pub async fn instance_jar_mods_add<R: Runtime>(
     app: AppHandle<R>,
     instance_id: crate::storage::paths::InstanceId,
     title: Option<String>,
 ) -> LauncherResult<Option<crate::jar_mods::JarModsView>> {
-    let root = jar_mods_root(&app.state::<AppState>(), instance_id)?;
+    let (root, sandbox_on, current_view) = {
+        let state = app.state::<AppState>();
+        let root = jar_mods_root(&state, instance_id)?;
+        let instance = state.require_instance(instance_id)?;
+        (root, instance.sandbox.on, crate::jar_mods::view(&instance))
+    };
     let title = window_title(title, "Choose a jar mod (zip or jar)");
     let filter = crate::file_dialog::Filter {
         name: "Zip, Jar",
@@ -2764,13 +2771,89 @@ pub async fn instance_jar_mods_add<R: Runtime>(
     let Some(picked) = picked else {
         return Ok(None);
     };
-    let (path, _copy) = picked.into_parts();
+    let (path, copy) = picked.into_parts();
     let name = path
         .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_default();
+        .map(|n| crate::jar_mods::clean_name(&n.to_string_lossy()))
+        .unwrap_or_else(|| "jar mod".to_owned());
+
+    // Hash and inspect file metadata off the async runtime.
+    let read_path = path.clone();
+    let (bytes, sha1) = tauri::async_runtime::spawn_blocking(move || {
+        let bytes = std::fs::metadata(&read_path).map(|m| m.len()).ok()?;
+        let (sha1, _, _) = crate::mods::pack::hashes_of(&read_path).ok()?;
+        Some((bytes, sha1))
+    })
+    .await
+    .map_err(|_| LauncherError::internal("A file operation stopped unexpectedly."))?
+    .ok_or_else(|| LauncherError::new(ErrorCode::StorageError, "Couldn’t read the file."))?;
+
+    let mods_state = mods(&app);
+    let harmful = mods_state.harmful().await.map_err(|_| {
+        LauncherError::new(
+            ErrorCode::ServiceUnavailable,
+            "Couldn’t check the catalog to see if this mod is safe. Try again when you’re online.",
+        )
+    })?;
+
+    let is_known_pinned = crate::storage::paths::Sha1::parse(&sha1)
+        .ok()
+        .and_then(|parsed| crate::jar_mods::known(&parsed))
+        .is_some();
+
+    let eval_path = path.clone();
+    let eval_name = name.clone();
+    let eval_sha1 = sha1.clone();
+    let verdict = tauri::async_runtime::spawn_blocking(move || {
+        crate::mods::safety::evaluate_file(
+            &eval_path,
+            &eval_name,
+            bytes,
+            &eval_sha1,
+            true,
+            &harmful,
+            is_known_pinned,
+            sandbox_on,
+        )
+    })
+    .await
+    .map_err(|_| LauncherError::internal("A file operation stopped unexpectedly."))?;
+
+    match verdict.level {
+        crate::mods::safety::SafetyLevel::Blocked => {
+            let mut view = current_view;
+            view.pending_safety = Some(crate::mods::safety::SafetyPrompt::new(
+                String::new(),
+                instance_id,
+                vec![verdict],
+            ));
+            return Ok(Some(view));
+        }
+        crate::mods::safety::SafetyLevel::Unverified
+        | crate::mods::safety::SafetyLevel::StructuralRisk => {
+            let token = mods_state
+                .safety
+                .stage(crate::mods::safety::StagedBatch::JarMod {
+                    instance_id,
+                    path,
+                    _guard: copy,
+                    name,
+                    sha1,
+                });
+            let mut view = current_view;
+            view.pending_safety = Some(crate::mods::safety::SafetyPrompt::new(
+                token,
+                instance_id,
+                vec![verdict],
+            ));
+            return Ok(Some(view));
+        }
+        crate::mods::safety::SafetyLevel::Safe => {}
+    }
+
     let keep_root = root.clone();
     let kept = tauri::async_runtime::spawn_blocking(move || {
+        let _keep_alive = copy;
         crate::jar_mods::keep(&keep_root, instance_id, &path, &name)
     })
     .await
@@ -4311,9 +4394,27 @@ pub fn game_shot_take<R: Runtime>(app: AppHandle<R>) -> Option<crate::gallery::g
     app.state::<crate::gallery::game::GameShots>().take()
 }
 
-/// The website link that waits for the interface, once.
+/// The website link that waits for the interface, once. On a phone a server's
+/// page on our site that opened the app comes first; a short name in it is asked
+/// for the server's number.
 #[tauri::command]
-pub fn site_link_take<R: Runtime>(app: AppHandle<R>) -> Option<crate::site_link::SiteLink> {
+pub async fn site_link_take<R: Runtime>(app: AppHandle<R>) -> Option<crate::site_link::SiteLink> {
+    if let Some(text) = crate::launch::wanted_play().await {
+        let link = match crate::site_link::play_name(&text) {
+            Some(name) => {
+                let monitor = Arc::clone(&app.state::<Arc<crate::monitor::Monitor>>());
+                match monitor.number_of(name).await {
+                    Some(number) => crate::site_link::with_number(&text, name, &number),
+                    None => None,
+                }
+            }
+            None => crate::site_link::parse(&text),
+        };
+        if let Some(link) = link {
+            app.state::<crate::site_link::SiteLinks>()
+                .offer(link, std::time::Instant::now());
+        }
+    }
     app.state::<crate::site_link::SiteLinks>().take()
 }
 
@@ -13528,6 +13629,23 @@ pub async fn monitor_build_picture_remove<R: Runtime>(
     monitor_writes(&app)
         .build_picture(&app.state::<AppState>(), &*accounts, &id, n, None)
         .await
+}
+
+/// Saves the picture of a server's QR code the page drew (a PNG as base64, without the
+/// `data:` prefix) where the player picks, or shares it on a phone. `Ok(None)`
+/// when the dialog was closed; else the file's name.
+#[tauri::command]
+pub async fn monitor_save_qr<R: Runtime>(
+    app: AppHandle<R>,
+    data: String,
+    title: Option<String>,
+    share: Option<bool>,
+) -> SkinsResult<Option<String>> {
+    let png = tauri::async_runtime::spawn_blocking(move || crate::skins::picture(&data))
+        .await
+        .map_err(|_| crate::skins::SkinsProblem::Invalid)??;
+    let title = window_title(title, "Save the QR code");
+    save_png(&app, png, "server-qr", title, share.unwrap_or(false)).await
 }
 
 /// Takes a server's banner away.

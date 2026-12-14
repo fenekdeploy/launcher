@@ -5925,6 +5925,40 @@
         "inInstallation": "i «{name}»",
         "files": "{count, plural, one {# fil} other {# filer}}",
         "yours": "{count} av dine"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} til",
+        "unverifiedTitle": "{count, plural, one {Mod utenfor katalogen} other {Mods utenfor katalogen ({count})}}",
+        "unverifiedDesktopBody": "Vi har ikke kontrollert denne filen – den legges til fra datamaskinen din. Slå gjerne på sandkassen: Den hindrer mods i å få tilgang til noe utenfor spillet.",
+        "unverifiedPhoneBody": "Vi har ikke kontrollert denne filen – den åpnes fra telefonen din. Legg bare til filer du stoler på.",
+        "unverifiedSandboxHint": "Du kan når som helst slå av sandkassen i innstillingene for installasjonen.",
+        "unverifiedPhoneNotice": "Telefoner har ingen sandkasse, så launcheren kan ikke isolere denne modden mens du spiller.",
+        "enableSandboxAndAdd": "Slå på sandkasse og legg til",
+        "addWithoutSandbox": "Legg til uten sandkasse",
+        "addAnyway": "Legg til likevel",
+        "structuralTitle": "{count, plural, one {Mistenkelig fil} other {Mistenkelige filer ({count})}}",
+        "structuralLead": "Arkivet inneholder noe som vanligvis ikke finnes i mods:",
+        "structuralHint": "En vanlig Minecraft-mod trenger ikke innebygde programmer. Hvis du er usikker på hvor filen kommer fra, er det tryggest å ikke legge den til.",
+        "addInOfflineSandbox": "Legg til i frakoblet sandkasse",
+        "blockedTitle": "{count, plural, one {Fil blokkert} other {Filer blokkert ({count})}}",
+        "blockedBody": "Denne filen står på listen over skadelige modder. For å beskytte datamaskinen og kontoene dine kan ikke launcheren legge den til eller kjøre den.",
+        "blockedHint": "Hvis du tror dette er en feil, kan du kontakte brukerstøtten og oppgi filnavnet.",
+        "gotIt": "Skjønner",
+        "prelaunchBlockedTitle": "{count, plural, one {Skadelig fil i mods-mappen} other {Skadelige filer i mods-mappen ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Mistenkelig fil i mods-mappen} other {Mistenkelige filer i mods-mappen ({count})}}",
+        "prelaunchBody": "Denne filen ble lagt i installasjonsmappen direkte fra datamaskinen – ikke via launcheren.",
+        "prelaunchBlockedHint": "Fjern den nå for å starte spillet trygt.",
+        "prelaunchRiskHint": "Du kan fjerne filen nå og spille uten den, eller starte i en sandkasse uten internett.",
+        "removeAndPlay": "Fjern fil og spill",
+        "playInOfflineSandbox": "Spill i frakoblet sandkasse",
+        "playAnyway": "Start likevel",
+        "dontStart": "Ikke start",
+        "cancel": "Avbryt",
+        "findingEmbeddedProgram": "Innebygd program eller skript ({entry})",
+        "findingDisguisedExecutable": "Skjult program forkledd som en annen fil ({entry})",
+        "findingNativeLibrary": "Plattformspesifikt systembibliotek ({entry})",
+        "findingUnreadableNested": "Innebygd arkiv som ikke kan leses ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Side på nettstedet",
           "joinArgs": "Oppstartsalternativer",
           "copy": "Kopier: {what}",
-          "copied": "Kopiert"
+          "copied": "Kopiert",
+          "qr": "QR-kode",
+          "qrTitle": "Serverens QR-kode",
+          "qrSave": "Lagre bildet",
+          "qrSaved": "Lagret: {name}",
+          "qrFailed": "Kunne ikke lagre bildet."
         },
         "month": "Spillere siste 30 dager",
         "monthRange": "Siste 30 dager: {min, number} til {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webhook lagret.",
         "alertsTested": "Testmelding sendt til Discord.",
         "alertsRemoved": "Webhook fjernet.",
-        "alertsActive": "Tilkoblet: {masked}"
+        "alertsActive": "Tilkoblet: {masked}",
+        "listed": "Vis i serverkatalogen",
+        "listedHint": "Slår du dette av, finner bare de som har lenken eller QR-koden serveren. Modpakker og tilkobling med ett klikk fungerer fortsatt.",
+        "linkOnly": "Bare via lenke",
+        "listedFailed": "Kunne ikke endre innstillingen. Prøv igjen."
       },
       "build": {
         "title": "Serverens modpakke",

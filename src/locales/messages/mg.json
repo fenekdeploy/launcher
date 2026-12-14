@@ -5740,6 +5740,40 @@
         "inInstallation": "ao amin'ny {name}",
         "files": "{count, plural, one {Rakitra #} other {Rakitra #}}",
         "yours": "Anao: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} hafa",
+        "unverifiedTitle": "{count, plural, one {Mod tsy avy amin'ny katalaogy} other {Mod tsy avy amin'ny katalaogy ({count})}}",
+        "unverifiedDesktopBody": "Mbola tsy nohamarininay ity rakitra ity — avy amin'ny solosainao no anampiana azy. Aleo alefa ny sandbox mba tsy hahafahan'ny mod miasa ivelan'ny lalao.",
+        "unverifiedPhoneBody": "Mbola tsy nohamarininay ity rakitra ity — avy amin'ny findainao no anokafana azy. Izay rakitra atokisanao ihany no ampio.",
+        "unverifiedSandboxHint": "Azonao vonoina amin'ny fotoana rehetra ny sandbox ao amin'ny fikirakiran'ny dika lalao.",
+        "unverifiedPhoneNotice": "Tsy misy sandbox amin'ny finday, ka tsy afaka manokana ity mod ity tsy hikasika zavatra ivelan'ny lalao ny Launcher rehefa mandeha ny lalao.",
+        "enableSandboxAndAdd": "Alefa ny sandbox dia ampiana",
+        "addWithoutSandbox": "Ampiana tsy misy sandbox",
+        "addAnyway": "Ampiana ihany",
+        "structuralTitle": "{count, plural, one {Rakitra mampiahiahy} other {Rakitra mampiahiahy ({count})}}",
+        "structuralLead": "Nahitana zavatra tsy fahita amin'ny mod mahazatra tao anatin'ilay arisiva:",
+        "structuralHint": "Tsy mila programa tafiditra ao anatiny ny mod Minecraft mahazatra. Raha tsy azonao antoka ny niavian'ity rakitra ity, aleo tsy ampiana.",
+        "addInOfflineSandbox": "Ao anaty sandbox tsy misy Internet",
+        "blockedTitle": "{count, plural, one {Rakitra voasakana} other {Rakitra voasakana ({count})}}",
+        "blockedBody": "Ao amin'ny lisitry ny mod mampidi-doza ity rakitra ity. Tsy afaka manampy na mampandeha azy ny Launcher mba hiarovana ny solosainao sy ny kaontinao.",
+        "blockedHint": "Raha heverinao fa fahadisoana izany, mifandraisa amin'ny mpanohana anay ary omeo ny anaran'ilay rakitra.",
+        "gotIt": "Mazava",
+        "prelaunchBlockedTitle": "{count, plural, one {Rakitra mampidi-doza ao amin'ny lahatahiry mods} other {Rakitra mampidi-doza ao amin'ny lahatahiry mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Rakitra mampiahiahy ao amin'ny lahatahiry mods} other {Rakitra mampiahiahy ao amin'ny lahatahiry mods ({count})}}",
+        "prelaunchBody": "Avy amin'ny solosainao mivantana ity rakitra tafiditra ao amin'ny lahatahirin'ny dika lalao ity — fa tsy nandalo tamin'ny Launcher.",
+        "prelaunchBlockedHint": "Fafao izao ilay izy mba hahafahana mampandeha ny lalao tsy misy atahorana.",
+        "prelaunchRiskHint": "Azonao fafana izao ilay rakitra dia milalao tsy misy azy, na alefa ao anaty sandbox tsy misy Internet ny lalao.",
+        "removeAndPlay": "Fafana dia milalao",
+        "playInOfflineSandbox": "Ao anaty sandbox tsy misy Internet",
+        "playAnyway": "Alefa ihany",
+        "dontStart": "Tsy alefa",
+        "cancel": "Ajanona",
+        "findingEmbeddedProgram": "Programa na script tafiditra ao anatiny ({entry})",
+        "findingDisguisedExecutable": "Programa miafina miseho ho rakitra hafa ({entry})",
+        "findingNativeLibrary": "Tranombokin'ny rafitra ({entry})",
+        "findingUnreadableNested": "Arisiva ao anatin'ny arisiva tsy azo vakina ({entry})"
       }
     },
     "worlds": {
@@ -6919,7 +6953,12 @@
           "joinPage": "Pejy ao amin'ny tranokala",
           "joinArgs": "Safidy fanombohana",
           "copy": "Handika: {what}",
-          "copied": "Voadika"
+          "copied": "Voadika",
+          "qr": "Kaody QR",
+          "qrTitle": "Kaody QR an'ny serveur",
+          "qrSave": "Hitahiry sary",
+          "qrSaved": "Voatahiry: {name}",
+          "qrFailed": "Tsy voatahiry ilay sary."
         },
         "month": "Mpilalao tao anatin'ny 30 andro",
         "monthRange": "Tao anatin'ny 30 andro: {min, number} hatramin'ny {max, number}",
@@ -6936,7 +6975,11 @@
         "alertsSaved": "Voatahiry ny webhook.",
         "alertsTested": "Nalefa tany amin'ny Discord ny hafatra andrana.",
         "alertsRemoved": "Nesorina ny webhook.",
-        "alertsActive": "Mifandray: {masked}"
+        "alertsActive": "Mifandray: {masked}",
+        "listed": "Haseho ao anaty lisitra",
+        "listedHint": "Raha vonoina ity dia izay manana ny rohy na kaody QR ihany no hahita ilay serveur. Mbola hiasa ny modpack sy ny fidirana amin'ny tsindry iray.",
+        "linkOnly": "Amin'ny rohy ihany",
+        "listedFailed": "Tsy nety ny fanovana. Andramo indray."
       },
       "build": {
         "title": "Modpack an'ny Serveur",

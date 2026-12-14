@@ -367,3 +367,18 @@
   font-size: var(--font-size-sm);
   overflow-wrap: anywhere;
 }
+
+/* "QR code": the code stays dark on white in either theme, for scanners. */
+.qr {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  text-align: center;
+}
+
+.qrPicture {
+  inline-size: 220px;
+  block-size: 220px;
+  border-radius: var(--radius-md);
+  background: #fff;
+}

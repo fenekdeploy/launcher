@@ -58,7 +58,11 @@
          (Cloudflare's, Fabric's, ours). -->
     <!-- Accounts, chats and settings never go to the system's cloud backup
          or to another device. -->
+    <!-- allowNativeHeapPointerTagging off: Android 11+ tags heap pointers in their top byte,
+         and the game's Java runtime drops that byte on some phones; the next free() then
+         aborts the game with "Pointer tag for 0x... was truncated" (Motorola G20, Test Lab). -->
     <application
+        android:allowNativeHeapPointerTagging="false"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -97,6 +101,17 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="fenek.to" android:path="/take" />
+            </intent-filter>
+            <!-- A server's page on our site: fenek.to/play/<number or name>, also under
+                 a language's folder, opens the server in the app (game/GamePlugin.kt reads the
+                 path's number or name, build and `from` only). Verified against
+                 fenek.to/.well-known/assetlinks.json, as /take. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="fenek.to" android:pathPattern="/play/..*" />
+                <data android:scheme="https" android:host="fenek.to" android:pathPattern="/..*/play/..*" />
             </intent-filter>
             <!-- Return from the browser after a localhost OAuth callback. Carries no
                  tokens or parameters; MainActivity is singleTask, so Android simply

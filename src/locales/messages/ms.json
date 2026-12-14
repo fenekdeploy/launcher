@@ -5925,6 +5925,40 @@
         "inInstallation": "dalam {name}",
         "files": "{count, plural, other {# fail}}",
         "yours": "Milik anda: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} lagi",
+        "unverifiedTitle": "{count, plural, other {Mod bukan dari katalog ({count})}}",
+        "unverifiedDesktopBody": "Kami belum memeriksa fail ini — fail ini ditambah dari komputer anda. Sebaiknya hidupkan kotak pasir supaya mod tidak dapat bertindak di luar permainan.",
+        "unverifiedPhoneBody": "Kami belum memeriksa fail ini — fail ini dibuka dari telefon anda. Tambah hanya fail yang anda percayai.",
+        "unverifiedSandboxHint": "Anda boleh mematikan kotak pasir pada bila-bila masa dalam tetapan pemasangan.",
+        "unverifiedPhoneNotice": "Kotak pasir tidak tersedia pada telefon, jadi pelancar tidak dapat mengasingkan mod ini semasa permainan berjalan.",
+        "enableSandboxAndAdd": "Hidupkan kotak pasir dan tambah",
+        "addWithoutSandbox": "Tambah tanpa kotak pasir",
+        "addAnyway": "Tambah juga",
+        "structuralTitle": "{count, plural, other {Fail mencurigakan ({count})}}",
+        "structuralLead": "Arkib ini mengandungi sesuatu yang biasanya tiada dalam mod:",
+        "structuralHint": "Mod Minecraft biasa tidak memerlukan program terbina dalam. Jika anda tidak pasti dari mana fail ini datang, lebih selamat untuk tidak menambahnya.",
+        "addInOfflineSandbox": "Tambah dalam kotak pasir luar talian",
+        "blockedTitle": "{count, plural, other {Fail disekat ({count})}}",
+        "blockedBody": "Fail ini tersenarai sebagai mod berbahaya. Untuk melindungi komputer dan akaun anda, pelancar tidak boleh menambah atau menjalankannya.",
+        "blockedHint": "Jika anda rasa ini satu kesilapan, hubungi sokongan kami dan sertakan nama fail.",
+        "gotIt": "Faham",
+        "prelaunchBlockedTitle": "{count, plural, other {Fail berbahaya dalam folder mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, other {Fail mencurigakan dalam folder mods ({count})}}",
+        "prelaunchBody": "Fail ini masuk ke folder pemasangan terus dari komputer anda — bukan melalui pelancar.",
+        "prelaunchBlockedHint": "Padam fail ini sekarang untuk memulakan permainan dengan selamat.",
+        "prelaunchRiskHint": "Anda boleh memadam fail ini sekarang dan bermain tanpanya, atau memulakan permainan dalam kotak pasir tanpa internet.",
+        "removeAndPlay": "Padam fail dan main",
+        "playInOfflineSandbox": "Main dalam kotak pasir luar talian",
+        "playAnyway": "Mulakan juga",
+        "dontStart": "Jangan mulakan",
+        "cancel": "Batal",
+        "findingEmbeddedProgram": "Program atau skrip terbina dalam ({entry})",
+        "findingDisguisedExecutable": "Program tersembunyi yang menyamar sebagai fail lain ({entry})",
+        "findingNativeLibrary": "Pustaka sistem natif ({entry})",
+        "findingUnreadableNested": "Arkib bersarang yang tidak dapat dibaca ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Halaman di laman web",
           "joinArgs": "Pilihan pelancaran",
           "copy": "Salin: {what}",
-          "copied": "Disalin"
+          "copied": "Disalin",
+          "qr": "Kod QR",
+          "qrTitle": "Kod QR pelayan",
+          "qrSave": "Simpan gambar",
+          "qrSaved": "Disimpan: {name}",
+          "qrFailed": "Gambar tidak dapat disimpan."
         },
         "month": "Pemain sepanjang 30 hari",
         "monthRange": "30 hari: {min, number} hingga {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webhook disimpan.",
         "alertsTested": "Mesej ujian dihantar ke Discord.",
         "alertsRemoved": "Webhook dibuang.",
-        "alertsActive": "Disambungkan: {masked}"
+        "alertsActive": "Disambungkan: {masked}",
+        "listed": "Papar dalam katalog pelayan",
+        "listedHint": "Jika dimatikan, hanya mereka yang mempunyai pautan atau kod QR boleh menemui pelayan ini. Pek Mod dan penyertaan satu klik masih berfungsi.",
+        "linkOnly": "Pautan sahaja",
+        "listedFailed": "Tetapan tidak dapat diubah. Cuba lagi."
       },
       "build": {
         "title": "Pek Mod Pelayan",

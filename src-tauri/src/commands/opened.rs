@@ -8,9 +8,23 @@ use super::{blocking, mods};
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::file_dialog::FileProblem;
 use crate::mods::Catalog as _;
+use crate::mods::safety::{
+    SafetyFileReport, SafetyLevel, SafetyPrompt, StagedBatch, evaluate_file,
+};
 use crate::opened::{Kind, Loader, Opened, OpenedFile};
 use crate::state::AppState;
 use crate::storage::paths::InstanceId;
+
+/// Result of picking a local `.jar` mod on Android: either added directly when safe,
+/// or staged behind a unified `ModSafetyDialog` prompt when unverified, risky, or blocked.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PhonePickModResult {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub added: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pending: Option<SafetyPrompt>,
+}
 
 /// A modpack the catalog knows by the file's hash.
 #[derive(Debug, Clone, Serialize)]
@@ -34,6 +48,9 @@ pub struct OpenedView {
     pub pack: Option<OpenedPack>,
     /// A mod the catalog knows (else the sheet says «Not from the catalog»).
     pub in_catalog: bool,
+    /// Unified safety report (blocklist + structural archive check) for mods and packs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub safety: Option<SafetyFileReport>,
 }
 
 /// Why nothing is shown for an opened file.
@@ -83,14 +100,35 @@ pub async fn phone_opened_file<R: Runtime>(app: AppHandle<R>) -> Option<OpenedAn
     }
     let file = OpenedFile::new(path, copy, sniffed, sha1.clone());
     let name = file.name.clone();
+    let mods_state = mods(&app);
     // The catalog by the file's hash: a modpack to open there, a mod it knows.
     let found = if matches!(sniffed.kind, Kind::Pack | Kind::Mod) {
-        mods(&app)
+        mods_state
             .client
             .lookup(std::slice::from_ref(&sha1))
             .await
             .ok()
             .and_then(|list| list.into_iter().find(|f| f.hash == sha1))
+    } else {
+        None
+    };
+    let in_catalog = found.is_some();
+    let safety = if matches!(
+        sniffed.kind,
+        Kind::Mod | Kind::ResourcePack | Kind::ShaderPack
+    ) {
+        let harmful = mods_state.harmful_best_effort().await;
+        let eval_path = file.path.clone();
+        let eval_name = name.clone();
+        let eval_sha1 = sha1.clone();
+        let is_mod = sniffed.kind == Kind::Mod;
+        tauri::async_runtime::spawn_blocking(move || {
+            evaluate_file(
+                &eval_path, &eval_name, bytes, &eval_sha1, is_mod, &harmful, in_catalog, false,
+            )
+        })
+        .await
+        .ok()
     } else {
         None
     };
@@ -108,7 +146,8 @@ pub async fn phone_opened_file<R: Runtime>(app: AppHandle<R>) -> Option<OpenedAn
                 project_id: f.project_id.clone(),
                 title: f.title.clone(),
             }),
-        in_catalog: found.is_some(),
+        in_catalog,
+        safety,
     }))
 }
 
@@ -150,14 +189,17 @@ pub async fn phone_opened_add<R: Runtime>(
             ));
         }
     }
+    let added_sha1 = file.sha1.clone();
     let waits = app.clone();
-    let (added, file) = blocking(app, move |state: &AppState| {
+    let (added, file) = blocking(app.clone(), move |state: &AppState| {
         Ok((add(state, instance_id, &file), file))
     })
     .await?;
     if added.is_err() {
         // A running game or a full folder: the file waits for the next try.
         waits.state::<Opened>().put_back(file);
+    } else {
+        mods(&app).safety.allow_prelaunch(instance_id, [added_sha1]);
     }
     added
 }
@@ -215,15 +257,15 @@ pub async fn phone_opened_skin<R: Runtime>(
     Ok(picked)
 }
 
-/// Picks a `.jar` mod file from the system file picker, checks it against the harmful
-/// catalog, and copies it into the installation's `mods/` folder. Returns `Ok(None)` when
-/// the picker is cancelled.
+/// Picks a `.jar` mod file from the system file picker, evaluates it through the unified
+/// safety gate, and either copies it immediately (if known safe) or stages it behind a
+/// `ModSafetyDialog` prompt. Returns `Ok(None)` when the picker is cancelled.
 #[tauri::command]
 pub async fn phone_pick_mod_file<R: Runtime>(
     app: AppHandle<R>,
     instance_id: InstanceId,
     title: Option<String>,
-) -> LauncherResult<Option<String>> {
+) -> LauncherResult<Option<PhonePickModResult>> {
     {
         let state = app.state::<AppState>();
         state.require_instance(instance_id)?;
@@ -244,12 +286,13 @@ pub async fn phone_pick_mod_file<R: Runtime>(
     let looked = path.clone();
     let read = tauri::async_runtime::spawn_blocking(move || {
         let sniffed = crate::opened::sniff(&looked);
+        let bytes = std::fs::metadata(&looked).map(|m| m.len()).ok()?;
         let (sha1, _, _) = crate::mods::pack::hashes_of(&looked).ok()?;
-        Some((sniffed, sha1))
+        Some((sniffed, bytes, sha1))
     })
     .await
     .map_err(|_| LauncherError::internal("A file operation stopped unexpectedly."))?;
-    let Some((sniffed, sha1)) = read else {
+    let Some((sniffed, bytes, sha1)) = read else {
         return Err(LauncherError::new(
             ErrorCode::StorageError,
             "Couldn’t read the file.",
@@ -260,21 +303,63 @@ pub async fn phone_pick_mod_file<R: Runtime>(
             "This file isn’t a Minecraft mod (.jar).",
         ));
     }
-    let Ok(harmful) = mods(&app).harmful().await else {
+    let mods_state = mods(&app);
+    let Ok(harmful) = mods_state.harmful().await else {
         return Err(LauncherError::new(
             ErrorCode::ServiceUnavailable,
             "Couldn’t check the catalog to see if this mod is safe. Try again when you’re online.",
         ));
     };
-    if harmful.contains(&sha1) {
-        return Err(LauncherError::new(
-            ErrorCode::PermissionDenied,
-            "The catalog marks this mod as harmful, so it wasn’t added.",
-        ));
-    }
-    let file = OpenedFile::new(path, copy, sniffed, sha1);
-    blocking(app, move |state: &AppState| {
-        add(state, instance_id, &file).map(Some)
+    let in_catalog = mods_state
+        .client
+        .lookup(std::slice::from_ref(&sha1))
+        .await
+        .ok()
+        .is_some_and(|list| list.iter().any(|f| f.hash == sha1));
+    let name = path
+        .file_name()
+        .map(|n| crate::file_dialog::clean_name(&n.to_string_lossy()))
+        .filter(|n| !n.is_empty())
+        .unwrap_or_else(|| "mod.jar".to_owned());
+
+    let eval_path = path.clone();
+    let eval_name = name.clone();
+    let eval_sha1 = sha1.clone();
+    let verdict = tauri::async_runtime::spawn_blocking(move || {
+        evaluate_file(
+            &eval_path, &eval_name, bytes, &eval_sha1, true, &harmful, in_catalog, false,
+        )
     })
     .await
+    .map_err(|_| LauncherError::internal("A file operation stopped unexpectedly."))?;
+
+    match verdict.level {
+        SafetyLevel::Safe => {
+            let file = OpenedFile::new(path, copy, sniffed, sha1);
+            let added =
+                blocking(app, move |state: &AppState| add(state, instance_id, &file)).await?;
+            Ok(Some(PhonePickModResult {
+                added: Some(added),
+                pending: None,
+            }))
+        }
+        SafetyLevel::Blocked => Ok(Some(PhonePickModResult {
+            added: None,
+            pending: Some(SafetyPrompt::new(String::new(), instance_id, vec![verdict])),
+        })),
+        SafetyLevel::Unverified | SafetyLevel::StructuralRisk => {
+            let token = mods_state.safety.stage(StagedBatch::PhonePickMod {
+                instance_id,
+                path,
+                _guard: copy,
+                name,
+                sha1,
+                sniffed,
+            });
+            Ok(Some(PhonePickModResult {
+                added: None,
+                pending: Some(SafetyPrompt::new(token, instance_id, vec![verdict])),
+            }))
+        }
+    }
 }

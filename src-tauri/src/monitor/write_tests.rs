@@ -103,6 +103,7 @@ fn form() -> ServerForm {
         langs: Some(vec!["ru".into(), "en".into()]),
         tags: Some(vec!["survival".into()]),
         modded: Some(false),
+        listed: None,
     }
 }
 
@@ -511,6 +512,21 @@ fn my_servers_are_read_through_the_rules() {
     assert_eq!(s.history[1].note.as_deref(), Some("No links, please."));
     assert!(s.people[0].me && !s.people[1].me);
     assert_eq!(found.claims.len(), 1);
+    // A service from before in the lists, by number.
+    assert!(s.listed);
+    assert_eq!(s.short, None);
+    let mut hidden = my_server();
+    hidden["listed"] = json!(false);
+    hidden["short"] = json!("lesnoe");
+    let (found2, _) = mine(&json!({ "servers": [hidden], "claims": [] }), ME).unwrap();
+    assert!(!found2.servers[0].listed);
+    assert_eq!(found2.servers[0].short.as_deref(), Some("lesnoe"));
+    for junk in ["Lesnoe", "les.noe", "../x", "1234", "a", "-a-"] {
+        let mut odd = my_server();
+        odd["short"] = json!(junk);
+        let (found3, _) = mine(&json!({ "servers": [odd], "claims": [] }), ME).unwrap();
+        assert_eq!(found3.servers[0].short, None, "{junk}");
+    }
 
     for (key, junk) in [
         ("address", json!("--server evil")),

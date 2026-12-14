@@ -329,6 +329,10 @@ pub struct JarModsView {
     /// The window offers the block: a game from the time of jar mods (up to 1.6),
     /// or one that has some.
     pub offered: bool,
+    /// Pending safety confirmation prompt when a picked jar mod is unverified,
+    /// structurally risky, or blocked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pending_safety: Option<crate::mods::safety::SafetyPrompt>,
 }
 
 /// A game from before loaders took over (up to 1.6.4): Alpha, Beta, Classic,
@@ -388,6 +392,7 @@ pub fn view(instance: &InstanceFile) -> JarModsView {
                 known: known(&o.sha1),
             })
             .collect(),
+        pending_safety: None,
     }
 }
 

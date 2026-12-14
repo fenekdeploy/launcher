@@ -1,4 +1,4 @@
-import type { ModsPackDue, ModsSetProblem } from './contracts';
+import type { ModsPackDue, ModsSetProblem, SafetyPrompt } from './contracts';
 
 /** A launch waiting on the player's answer about what the mods' files say. */
 export interface LaunchQuestion {
@@ -54,6 +54,55 @@ export function askToStart(instanceId: string, problems: ModsSetProblem[]): Prom
     };
     current = question;
     emit();
+  });
+}
+
+/** A launch waiting on the player's answer about flagged files in mods/ or jar_mods. */
+export interface SafetyLaunchQuestion {
+  prompt: SafetyPrompt;
+  answer: (proceed: boolean) => void;
+}
+
+type SafetyListener = (question: SafetyLaunchQuestion | null) => void;
+
+const safetyListeners = new Set<SafetyListener>();
+let safetyCurrent: SafetyLaunchQuestion | null = null;
+
+function emitSafety(): void {
+  for (const listener of safetyListeners) listener(safetyCurrent);
+}
+
+/** Hears each pre-launch safety question (and `null` once resolved). */
+export function onSafetyLaunchQuestion(listener: SafetyListener): () => void {
+  safetyListeners.add(listener);
+  listener(safetyCurrent);
+  return () => {
+    safetyListeners.delete(listener);
+  };
+}
+
+/**
+ * Asks the player before launch when `mods_safety_before_launch` finds blocked or
+ * structurally risky local files in `mods/` or `jar_mods`.
+ */
+export function askSafetyBeforeLaunch(prompt: SafetyPrompt | null): Promise<boolean> {
+  if (prompt === null || prompt.files.length === 0) return Promise.resolve(true);
+  if (safetyListeners.size === 0) {
+    return Promise.resolve(prompt.level !== 'blocked');
+  }
+  safetyCurrent?.answer(false);
+  return new Promise((resolve) => {
+    const question: SafetyLaunchQuestion = {
+      prompt,
+      answer: (proceed) => {
+        if (safetyCurrent !== question) return;
+        safetyCurrent = null;
+        emitSafety();
+        resolve(proceed);
+      },
+    };
+    safetyCurrent = question;
+    emitSafety();
   });
 }
 

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { drift, noise, systemStill, useSnow } from './winter';
+import { drift, noise, skyline } from './drift';
+import { systemStill, useSnow } from './winter';
 import styles from './Snow.module.css';
 
 /**
@@ -8,17 +9,6 @@ import styles from './Snow.module.css';
  * flakes fall at the top of the Feed while animations are on and the system does not
  * ask for reduced motion. Only pictures: nothing here is read out.
  */
-
-/** The drift's outline over its columns, in a box `columns × 4` wide and 16 high. */
-function skyline(heights: readonly number[]): { fill: string; edge: string } {
-  let edge = '';
-  heights.forEach((h, i) => {
-    const x = i * 4;
-    edge += `${i === 0 ? 'M' : 'L'}${String(x)} ${String(16 - h)}H${String(x + 4)}`;
-  });
-  const end = heights.length * 4;
-  return { fill: `M0 16${edge.replace(/^M/, 'L')}L${String(end)} 16Z`, edge };
-}
 
 /** A drift lying on the top edge of what holds it (which is positioned); `full` from
  * end to end, else clear of rounded corners. */

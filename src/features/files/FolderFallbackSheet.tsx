@@ -3,9 +3,10 @@ import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
-import type { FolderFallback, GameFolder } from '../../lib/contracts';
+import type { FolderFallback, GameFolder, SafetyPrompt } from '../../lib/contracts';
 import { describeIpcError, ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
+import { ModSafetyDialog } from '../mods/ModSafetyDialog';
 import { onFolderFallback } from './folderFallback';
 import styles from './FolderFallbackSheet.module.css';
 
@@ -42,6 +43,7 @@ export function FolderFallbackSheet() {
   const [retrying, setRetrying] = useState(false);
   const [addingMod, setAddingMod] = useState(false);
   const [addedModName, setAddedModName] = useState<string | null>(null);
+  const [safetyPrompt, setSafetyPrompt] = useState<SafetyPrompt | null>(null);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const eventSeq = useRef(0);
@@ -55,6 +57,7 @@ export function FolderFallbackSheet() {
       setRetrying(false);
       setAddingMod(false);
       setAddedModName(null);
+      setSafetyPrompt(null);
       setCopied(false);
       setError(null);
     });
@@ -110,9 +113,13 @@ export function FolderFallbackSheet() {
     setError(null);
     setAddedModName(null);
     try {
-      const added = await ipc.phonePickModFile(fallback.instanceId, t.pickModTitle);
-      if (added !== null) {
-        setAddedModName(added);
+      const picked = await ipc.phonePickModFile(fallback.instanceId, t.pickModTitle);
+      if (picked !== null) {
+        if (picked.pending !== undefined) {
+          setSafetyPrompt(picked.pending);
+        } else if (picked.added !== undefined) {
+          setAddedModName(picked.added);
+        }
       }
     } catch (e: unknown) {
       setError(describeIpcError(e));
@@ -135,130 +142,155 @@ export function FolderFallbackSheet() {
   };
 
   return (
-    <Dialog title={title} onClose={close} describedBy={introId} closable={!busy} sheet>
-      <p className={styles.subtitle}>
-        <span className={styles.icon} aria-hidden="true">
-          <Icon name="folder" />
-        </span>
-        <bdi>{fallback.targetName}</bdi>
-      </p>
-
-      <p id={introId} className={styles.intro}>
-        {t.intro}
-      </p>
-
-      <div className={styles.pathBox}>
-        <p className={styles.pathLabel}>{t.pathLabel}</p>
-        <div className={styles.crumbs} aria-label={pathText}>
-          <span className={styles.crumb}>{t.filesApp}</span>
-          <span className={styles.crumbPair}>
-            <span className={styles.sep} aria-hidden="true">
-              ›
-            </span>
-            <span className={[styles.crumb, styles.crumbAccent].filter(Boolean).join(' ')}>
-              {t.appName}
-            </span>
+    <>
+      <Dialog title={title} onClose={close} describedBy={introId} closable={!busy} sheet>
+        <p className={styles.subtitle}>
+          <span className={styles.icon} aria-hidden="true">
+            <Icon name="folder" />
           </span>
-          <span className={styles.crumbPair}>
-            <span className={styles.sep} aria-hidden="true">
-              ›
+          <bdi>{fallback.targetName}</bdi>
+        </p>
+
+        <p id={introId} className={styles.intro}>
+          {t.intro}
+        </p>
+
+        <div className={styles.pathBox}>
+          <p className={styles.pathLabel}>{t.pathLabel}</p>
+          <div className={styles.crumbs} aria-label={pathText}>
+            <span className={styles.crumb}>{t.filesApp}</span>
+            <span className={styles.crumbPair}>
+              <span className={styles.sep} aria-hidden="true">
+                ›
+              </span>
+              <span className={[styles.crumb, styles.crumbAccent].filter(Boolean).join(' ')}>
+                {t.appName}
+              </span>
             </span>
-            <span className={styles.crumb}>
-              <bdi>{fallback.targetName}</bdi>
-            </span>
-          </span>
-          {fallback.subpath !== '' && (
             <span className={styles.crumbPair}>
               <span className={styles.sep} aria-hidden="true">
                 ›
               </span>
               <span className={styles.crumb}>
-                <bdi>{fallback.subpath}</bdi>
+                <bdi>{fallback.targetName}</bdi>
               </span>
             </span>
-          )}
+            {fallback.subpath !== '' && (
+              <span className={styles.crumbPair}>
+                <span className={styles.sep} aria-hidden="true">
+                  ›
+                </span>
+                <span className={styles.crumb}>
+                  <bdi>{fallback.subpath}</bdi>
+                </span>
+              </span>
+            )}
+          </div>
         </div>
-      </div>
 
-      <ol className={styles.steps}>
-        <li className={styles.step}>
-          <span className={styles.stepNum} aria-hidden="true">
-            1
-          </span>
-          <span>{t.step1}</span>
-        </li>
-        <li className={styles.step}>
-          <span className={styles.stepNum} aria-hidden="true">
-            2
-          </span>
-          <span>{t.step2}</span>
-        </li>
-        <li className={styles.step}>
-          <span className={styles.stepNum} aria-hidden="true">
-            3
-          </span>
-          <span>
-            {fallback.subpath !== ''
-              ? t.step3Sub({ target: fallback.targetName, subpath: fallback.subpath })
-              : t.step3Root({ target: fallback.targetName })}
-          </span>
-        </li>
-      </ol>
+        <ol className={styles.steps}>
+          <li className={styles.step}>
+            <span className={styles.stepNum} aria-hidden="true">
+              1
+            </span>
+            <span>{t.step1}</span>
+          </li>
+          <li className={styles.step}>
+            <span className={styles.stepNum} aria-hidden="true">
+              2
+            </span>
+            <span>{t.step2}</span>
+          </li>
+          <li className={styles.step}>
+            <span className={styles.stepNum} aria-hidden="true">
+              3
+            </span>
+            <span>
+              {fallback.subpath !== ''
+                ? t.step3Sub({ target: fallback.targetName, subpath: fallback.subpath })
+                : t.step3Root({ target: fallback.targetName })}
+            </span>
+          </li>
+        </ol>
 
-      {addedModName !== null && <Notice tone="info">{t.modAdded({ name: addedModName })}</Notice>}
-      {error !== null && <Notice tone="danger">{error}</Notice>}
+        {addedModName !== null && <Notice tone="info">{t.modAdded({ name: addedModName })}</Notice>}
+        {error !== null && <Notice tone="danger">{error}</Notice>}
 
-      <div className={styles.actions}>
-        {showAddMod ? (
-          <Button
-            variant="primary"
-            className={styles.primaryAction}
-            disabled={busy}
-            onClick={() => {
-              void addMod();
-            }}
-          >
-            {addingMod ? t.addingMod : t.addMod}
-          </Button>
-        ) : (
-          <Button
-            variant="primary"
-            className={styles.primaryAction}
-            disabled={busy}
-            onClick={() => {
-              void retry();
-            }}
-          >
-            {retrying ? t.retrying : t.retryFull}
-          </Button>
-        )}
-
-        <div className={styles.secondaryRow}>
+        <div className={styles.actions}>
           {showAddMod ? (
             <Button
-              variant="secondary"
-              className={styles.secondaryAction}
+              variant="primary"
+              className={styles.primaryAction}
+              disabled={busy}
+              onClick={() => {
+                void addMod();
+              }}
+            >
+              {addingMod ? t.addingMod : t.addMod}
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              className={styles.primaryAction}
               disabled={busy}
               onClick={() => {
                 void retry();
               }}
             >
-              {retrying ? t.retrying : t.retry}
-            </Button>
-          ) : (
-            <Button
-              variant="secondary"
-              className={styles.secondaryAction}
-              disabled={busy}
-              onClick={() => {
-                void copyPath();
-              }}
-            >
-              {copied ? t.copied : t.copyPath}
+              {retrying ? t.retrying : t.retryFull}
             </Button>
           )}
+
+          <div className={styles.secondaryRow}>
+            {showAddMod ? (
+              <Button
+                variant="secondary"
+                className={styles.secondaryAction}
+                disabled={busy}
+                onClick={() => {
+                  void retry();
+                }}
+              >
+                {retrying ? t.retrying : t.retry}
+              </Button>
+            ) : (
+              <Button
+                variant="secondary"
+                className={styles.secondaryAction}
+                disabled={busy}
+                onClick={() => {
+                  void copyPath();
+                }}
+              >
+                {copied ? t.copied : t.copyPath}
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
-    </Dialog>
+      </Dialog>
+      {safetyPrompt !== null && (
+        <ModSafetyDialog
+          mode="add"
+          prompt={safetyPrompt}
+          onClose={() => {
+            if (safetyPrompt.token !== '') {
+              void ipc.modsSafetyConfirm(safetyPrompt.token, 'cancel').catch(() => undefined);
+            }
+            setSafetyPrompt(null);
+          }}
+          onResolve={async (choice) => {
+            if (safetyPrompt.token === '') {
+              setSafetyPrompt(null);
+              return;
+            }
+            const result = await ipc.modsSafetyConfirm(safetyPrompt.token, choice);
+            setSafetyPrompt(null);
+            if (result.kind === 'phoneMod') {
+              setAddedModName(result.name);
+            }
+          }}
+        />
+      )}
+    </>
   );
 }

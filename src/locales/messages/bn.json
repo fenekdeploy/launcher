@@ -5925,6 +5925,40 @@
         "inInstallation": "“{name}”-এ",
         "files": "{count, plural, one {#টি ফাইল} other {#টি ফাইল}}",
         "yours": "আপনার: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count}টি আরও",
+        "unverifiedTitle": "{count, plural, one {ক্যাটালগের বাইরের মড} other {ক্যাটালগের বাইরের মড ({count})}}",
+        "unverifiedDesktopBody": "এই ফাইলটি আমরা পরীক্ষা করিনি — এটি আপনার কম্পিউটার থেকে যোগ করা হচ্ছে। স্যান্ডবক্স চালু রাখাই ভালো: এতে মড গেমের বাইরে কিছু করতে পারবে না।",
+        "unverifiedPhoneBody": "এই ফাইলটি আমরা পরীক্ষা করিনি — এটি আপনার ফোন থেকে খোলা হচ্ছে। শুধু ভরসা করা যায় এমন ফাইলই যোগ করুন।",
+        "unverifiedSandboxHint": "ইনস্টলেশনের সেটিংস থেকে যেকোনো সময় স্যান্ডবক্স বন্ধ করতে পারবেন।",
+        "unverifiedPhoneNotice": "ফোনে স্যান্ডবক্স নেই, তাই গেম চলার সময় লঞ্চার এই মডকে আলাদা করে রাখতে পারবে না।",
+        "enableSandboxAndAdd": "স্যান্ডবক্স চালু করে যোগ করুন",
+        "addWithoutSandbox": "স্যান্ডবক্স ছাড়া যোগ করুন",
+        "addAnyway": "তবুও যোগ করুন",
+        "structuralTitle": "{count, plural, one {সন্দেহজনক ফাইল} other {সন্দেহজনক ফাইল ({count})}}",
+        "structuralLead": "আর্কাইভের ভেতরে এমন কিছু পাওয়া গেছে, যা সাধারণত মডে থাকে না:",
+        "structuralHint": "সাধারণ Minecraft মডের ভেতরে আলাদা প্রোগ্রাম থাকার দরকার হয় না। ফাইলটি কোথা থেকে এসেছে তা নিশ্চিত না হলে, এটি যোগ না করাই নিরাপদ।",
+        "addInOfflineSandbox": "অফলাইন স্যান্ডবক্সে যোগ করুন",
+        "blockedTitle": "{count, plural, one {ফাইল ব্লক করা হয়েছে} other {ফাইল ব্লক করা হয়েছে ({count})}}",
+        "blockedBody": "এই ফাইলটি ক্ষতিকর মডের তালিকায় আছে। আপনার কম্পিউটার ও অ্যাকাউন্ট সুরক্ষিত রাখতে লঞ্চার এটি যোগ করতে বা চালাতে পারবে না।",
+        "blockedHint": "এটি ভুল বলে মনে হলে, ফাইলের নাম দিয়ে আমাদের সহায়তা দলে যোগাযোগ করুন।",
+        "gotIt": "বুঝেছি",
+        "prelaunchBlockedTitle": "{count, plural, one {mods ফোল্ডারে ক্ষতিকর ফাইল} other {mods ফোল্ডারে ক্ষতিকর ফাইল ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {mods ফোল্ডারে সন্দেহজনক ফাইল} other {mods ফোল্ডারে সন্দেহজনক ফাইল ({count})}}",
+        "prelaunchBody": "এই ফাইলটি লঞ্চারের মাধ্যমে নয়, সরাসরি কম্পিউটার থেকে ইনস্টলেশনের ফোল্ডারে এসেছে।",
+        "prelaunchBlockedHint": "নিরাপদে গেম চালু করতে ফাইলটি এখনই মুছে ফেলুন।",
+        "prelaunchRiskHint": "এখনই ফাইলটি মুছে সেটি ছাড়া খেলতে পারেন, অথবা ইন্টারনেট ছাড়া স্যান্ডবক্সে গেম চালু করতে পারেন।",
+        "removeAndPlay": "ফাইল মুছে খেলুন",
+        "playInOfflineSandbox": "অফলাইন স্যান্ডবক্সে খেলুন",
+        "playAnyway": "তবুও চালু করুন",
+        "dontStart": "চালু করবেন না",
+        "cancel": "বাতিল",
+        "findingEmbeddedProgram": "ভেতরে থাকা প্রোগ্রাম বা স্ক্রিপ্ট ({entry})",
+        "findingDisguisedExecutable": "অন্য ফাইলের ছদ্মবেশে লুকানো প্রোগ্রাম ({entry})",
+        "findingNativeLibrary": "নেটিভ সিস্টেম লাইব্রেরি ({entry})",
+        "findingUnreadableNested": "ভেতরে থাকা আর্কাইভটি পড়া যাচ্ছে না ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "সাইটের পৃষ্ঠা",
           "joinArgs": "চালুর অপশন",
           "copy": "কপি করুন: {what}",
-          "copied": "কপি হয়েছে"
+          "copied": "কপি হয়েছে",
+          "qr": "QR কোড",
+          "qrTitle": "সার্ভারের QR কোড",
+          "qrSave": "ছবি সেভ করুন",
+          "qrSaved": "সেভ হয়েছে: {name}",
+          "qrFailed": "ছবি সেভ করা যায়নি।"
         },
         "month": "30 দিনে খেলোয়াড়",
         "monthRange": "30 দিনে: {min, number} থেকে {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "ওয়েবহুক সেভ হয়েছে।",
         "alertsTested": "Discord-এ পরীক্ষামূলক বার্তা পাঠানো হয়েছে।",
         "alertsRemoved": "ওয়েবহুক সরানো হয়েছে।",
-        "alertsActive": "সংযুক্ত: {masked}"
+        "alertsActive": "সংযুক্ত: {masked}",
+        "listed": "সার্ভার ক্যাটালগে দেখান",
+        "listedHint": "এটি বন্ধ করলে শুধু লিংক বা QR কোড যাঁদের কাছে আছে, তাঁরাই সার্ভারটি খুঁজে পাবেন। মডপ্যাক আর এক ক্লিকে যোগ দেওয়া আগের মতোই কাজ করবে।",
+        "linkOnly": "শুধু লিংক দিয়ে",
+        "listedFailed": "সেটিংটি বদলানো যায়নি। আবার চেষ্টা করুন।"
       },
       "build": {
         "title": "সার্ভার মডপ্যাক",

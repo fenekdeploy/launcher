@@ -5911,6 +5911,40 @@
         "inInstallation": "«{name}» daxilində",
         "files": "{count, plural, one {# fayl} other {# fayl}}",
         "yours": "Sizə aid: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} əlavə",
+        "unverifiedTitle": "{count, plural, one {Kataloqdan olmayan mod} other {Kataloqdan olmayan modlar ({count})}}",
+        "unverifiedDesktopBody": "Bu faylı yoxlamamışıq — o, kompüterinizdən əlavə olunur. Təcrid mühitini aktivləşdirmək daha yaxşıdır: bu, modun oyundan kənara çıxmasına imkan vermir.",
+        "unverifiedPhoneBody": "Bu faylı yoxlamamışıq — o, telefonunuzdan açılır. Yalnız etibar etdiyiniz faylları əlavə edin.",
+        "unverifiedSandboxHint": "Təcrid mühitini istənilən vaxt oyun nüsxəsinin ayarlarında söndürə bilərsiniz.",
+        "unverifiedPhoneNotice": "Telefonda təcrid mühiti yoxdur, ona görə də Launcher oyun zamanı bu modu təcrid edə bilməz.",
+        "enableSandboxAndAdd": "Təcridi aktivləşdir və əlavə et",
+        "addWithoutSandbox": "Təcridsiz əlavə et",
+        "addAnyway": "Yenə də əlavə et",
+        "structuralTitle": "{count, plural, one {Şübhəli fayl} other {Şübhəli fayllar ({count})}}",
+        "structuralLead": "Arxivdə adətən modlarda olmayan məzmun tapıldı:",
+        "structuralHint": "Adi Minecraft moduna daxilində əlavə proqramlar lazım deyil. Bu faylın haradan gəldiyinə əmin deyilsinizsə, onu əlavə etməmək daha təhlükəsizdir.",
+        "addInOfflineSandbox": "İnternetsiz təcriddə əlavə et",
+        "blockedTitle": "{count, plural, one {Fayl bloklandı} other {Fayllar bloklandı ({count})}}",
+        "blockedBody": "Bu fayl zərərli modlar siyahısındadır. Kompüterinizi və hesablarınızı qorumaq üçün Launcher onu əlavə edə və ya işə sala bilməz.",
+        "blockedHint": "Bunun səhv olduğunu düşünürsünüzsə, faylın adını qeyd edərək dəstək xidmətinə yazın.",
+        "gotIt": "Aydındır",
+        "prelaunchBlockedTitle": "{count, plural, one {mods qovluğunda zərərli fayl var} other {mods qovluğunda zərərli fayllar var ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {mods qovluğunda şübhəli fayl var} other {mods qovluğunda şübhəli fayllar var ({count})}}",
+        "prelaunchBody": "Bu fayl oyun nüsxəsinin qovluğuna Launcher vasitəsilə deyil, birbaşa kompüterdən əlavə olunub.",
+        "prelaunchBlockedHint": "Oyunu təhlükəsiz başlatmaq üçün onu indi silin.",
+        "prelaunchRiskHint": "Faylı indi silib oyunu onsuz başlada və ya internetsiz təcrid mühitində oynaya bilərsiniz.",
+        "removeAndPlay": "Faylı sil və oyna",
+        "playInOfflineSandbox": "İnternetsiz təcriddə oyna",
+        "playAnyway": "Yenə də başlat",
+        "dontStart": "Başlatma",
+        "cancel": "Ləğv et",
+        "findingEmbeddedProgram": "Daxilə yerləşdirilmiş proqram və ya skript ({entry})",
+        "findingDisguisedExecutable": "Başqa fayl kimi gizlədilmiş proqram ({entry})",
+        "findingNativeLibrary": "Sistemə məxsus kitabxana ({entry})",
+        "findingUnreadableNested": "Daxildəki arxiv oxunmur ({entry})"
       }
     },
     "worlds": {
@@ -7169,7 +7203,12 @@
           "joinPage": "Saytdakı səhifə",
           "joinArgs": "Başlatma parametrləri",
           "copy": "Kopyala: {what}",
-          "copied": "Kopyalandı"
+          "copied": "Kopyalandı",
+          "qr": "QR-kod",
+          "qrTitle": "Serverin QR-kodu",
+          "qrSave": "Şəkli saxla",
+          "qrSaved": "Saxlanıldı: {name}",
+          "qrFailed": "Şəkli saxlamaq alınmadı."
         },
         "month": "30 gündə oyunçu sayı",
         "monthRange": "30 gündə: {min, number} – {max, number}",
@@ -7186,7 +7225,11 @@
         "alertsSaved": "Vebhuk saxlanıldı.",
         "alertsTested": "Discord-a sınaq mesajı göndərildi.",
         "alertsRemoved": "Vebhuk silindi.",
-        "alertsActive": "Qoşulub: {masked}"
+        "alertsActive": "Qoşulub: {masked}",
+        "listed": "Server kataloqunda göstər",
+        "listedHint": "Bunu söndürsəniz, serveri yalnız linki və ya QR-kodu olanlar tapa biləcək. Mod paketləri və bir düymə ilə qoşulma işləməyə davam edəcək.",
+        "linkOnly": "Yalnız linklə",
+        "listedFailed": "Dəyişmək alınmadı. Yenidən cəhd edin."
       },
       "build": {
         "title": "Serverin mod paketi",

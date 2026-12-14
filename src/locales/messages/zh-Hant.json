@@ -5925,6 +5925,40 @@
         "inInstallation": "在「{name}」中",
         "files": "{count, plural, other {# 個檔案}}",
         "yours": "您的：{count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "還有 {count} 個",
+        "unverifiedTitle": "{count, plural, other {非目錄來源的模組（{count} 個）}}",
+        "unverifiedDesktopBody": "這個檔案是從您的電腦加入的，我們尚未檢查過。建議開啟沙箱，將模組限制在遊戲內運作。",
+        "unverifiedPhoneBody": "這個檔案是從您的手機開啟的，我們尚未檢查過。請只加入您信任的檔案。",
+        "unverifiedSandboxHint": "您隨時可以在實例設定中關閉沙箱。",
+        "unverifiedPhoneNotice": "手機上沒有沙箱，因此啟動器無法在遊戲執行時隔離這個模組。",
+        "enableSandboxAndAdd": "開啟沙箱並加入",
+        "addWithoutSandbox": "不開啟沙箱並加入",
+        "addAnyway": "仍要加入",
+        "structuralTitle": "{count, plural, other {可疑檔案（{count} 個）}}",
+        "structuralLead": "在壓縮檔內發現了一般模組通常不會包含的項目：",
+        "structuralHint": "一般的 Minecraft 模組不需要內建程式。如果您不確定這個檔案的來源，最好不要加入。",
+        "addInOfflineSandbox": "以離線沙箱加入",
+        "blockedTitle": "{count, plural, other {已封鎖檔案（{count} 個）}}",
+        "blockedBody": "這個檔案已列入有害模組清單。為了保護您的電腦和帳號，啟動器無法加入或執行這個檔案。",
+        "blockedHint": "如果您認為這是誤判，請聯絡客服並提供檔案名稱。",
+        "gotIt": "知道了",
+        "prelaunchBlockedTitle": "{count, plural, other {mods 資料夾中有有害檔案（{count} 個）}}",
+        "prelaunchRiskTitle": "{count, plural, other {mods 資料夾中有可疑檔案（{count} 個）}}",
+        "prelaunchBody": "這個檔案是從電腦直接放入實例資料夾的，並非透過啟動器加入。",
+        "prelaunchBlockedHint": "請立即移除這個檔案，才能安全啟動遊戲。",
+        "prelaunchRiskHint": "您可以立即移除這個檔案，再啟動遊戲，或是在離線沙箱中啟動。",
+        "removeAndPlay": "移除檔案並遊玩",
+        "playInOfflineSandbox": "以離線沙箱遊玩",
+        "playAnyway": "仍要啟動",
+        "dontStart": "不要啟動",
+        "cancel": "取消",
+        "findingEmbeddedProgram": "內建程式或指令碼（{entry}）",
+        "findingDisguisedExecutable": "偽裝成其他檔案的隱藏程式（{entry}）",
+        "findingNativeLibrary": "原生系統程式庫（{entry}）",
+        "findingUnreadableNested": "無法讀取的內嵌壓縮檔（{entry}）"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "網站頁面",
           "joinArgs": "啟動選項",
           "copy": "複製：{what}",
-          "copied": "已複製"
+          "copied": "已複製",
+          "qr": "QR 碼",
+          "qrTitle": "伺服器 QR 碼",
+          "qrSave": "儲存圖片",
+          "qrSaved": "已儲存：{name}",
+          "qrFailed": "無法儲存圖片。"
         },
         "month": "30 天玩家人數",
         "monthRange": "30 天內：{min, number} 至 {max, number} 人",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "已儲存 Webhook。",
         "alertsTested": "已傳送測試訊息至 Discord。",
         "alertsRemoved": "已移除 Webhook。",
-        "alertsActive": "已連接：{masked}"
+        "alertsActive": "已連接：{masked}",
+        "listed": "顯示於伺服器列表",
+        "listedHint": "關閉後，只有持有連結或 QR 碼的人才能找到伺服器。模組包與一鍵加入功能仍可正常使用。",
+        "linkOnly": "僅限連結",
+        "listedFailed": "無法變更設定，請再試一次。"
       },
       "build": {
         "title": "伺服器模組包",

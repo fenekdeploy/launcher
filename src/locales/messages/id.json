@@ -5925,6 +5925,40 @@
         "inInstallation": "di {name}",
         "files": "{count, plural, other {# file}}",
         "yours": "{count} milikmu"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} lagi",
+        "unverifiedTitle": "{count, plural, other {Mod di luar katalog ({count})}}",
+        "unverifiedDesktopBody": "Kami belum memeriksa file ini — file ini ditambahkan dari komputermu. Sebaiknya aktifkan sandbox agar Mod tidak bisa mengakses apa pun di luar game.",
+        "unverifiedPhoneBody": "Kami belum memeriksa file ini — file ini dibuka dari ponselmu. Tambahkan hanya file yang kamu percaya.",
+        "unverifiedSandboxHint": "Kamu bisa menonaktifkan sandbox kapan saja di pengaturan Instalasi.",
+        "unverifiedPhoneNotice": "Sandbox tidak tersedia di ponsel, jadi Launcher tidak bisa mengisolasi Mod ini saat game berjalan.",
+        "enableSandboxAndAdd": "Aktifkan sandbox & tambah",
+        "addWithoutSandbox": "Tambah tanpa sandbox",
+        "addAnyway": "Tetap tambah",
+        "structuralTitle": "{count, plural, other {File mencurigakan ({count})}}",
+        "structuralLead": "Ada isi arsip yang biasanya tidak ditemukan dalam Mod:",
+        "structuralHint": "Mod Minecraft biasa tidak membutuhkan program bawaan. Kalau kamu tidak yakin dari mana asal file ini, lebih aman jangan menambahkannya.",
+        "addInOfflineSandbox": "Tambah di sandbox offline",
+        "blockedTitle": "{count, plural, other {File diblokir ({count})}}",
+        "blockedBody": "File ini masuk daftar Mod berbahaya. Demi melindungi komputer dan Akun kamu, Launcher tidak bisa menambahkan atau menjalankannya.",
+        "blockedHint": "Kalau menurutmu ini keliru, hubungi dukungan dan sertakan nama filenya.",
+        "gotIt": "Mengerti",
+        "prelaunchBlockedTitle": "{count, plural, other {File berbahaya di folder mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, other {File mencurigakan di folder mods ({count})}}",
+        "prelaunchBody": "File ini ditambahkan langsung dari komputermu ke folder Instalasi — bukan lewat Launcher.",
+        "prelaunchBlockedHint": "Hapus sekarang agar game bisa dijalankan dengan aman.",
+        "prelaunchRiskHint": "Kamu bisa menghapus file ini sekarang lalu bermain tanpanya, atau menjalankan game di sandbox tanpa internet.",
+        "removeAndPlay": "Hapus file & main",
+        "playInOfflineSandbox": "Main di sandbox offline",
+        "playAnyway": "Tetap jalankan",
+        "dontStart": "Jangan jalankan",
+        "cancel": "Batal",
+        "findingEmbeddedProgram": "Program atau skrip bawaan ({entry})",
+        "findingDisguisedExecutable": "Program tersembunyi yang menyamar sebagai file lain ({entry})",
+        "findingNativeLibrary": "Pustaka sistem native ({entry})",
+        "findingUnreadableNested": "Arsip di dalam arsip yang tidak bisa dibaca ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Halaman di Situs",
           "joinArgs": "Opsi Peluncuran",
           "copy": "Salin: {what}",
-          "copied": "Disalin"
+          "copied": "Disalin",
+          "qr": "Kode QR",
+          "qrTitle": "Kode QR Server",
+          "qrSave": "Simpan Gambar",
+          "qrSaved": "Tersimpan: {name}",
+          "qrFailed": "Gagal menyimpan gambar."
         },
         "month": "Pemain Selama 30 Hari",
         "monthRange": "30 hari: {min, number} hingga {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webhook tersimpan.",
         "alertsTested": "Pesan tes dikirim ke Discord.",
         "alertsRemoved": "Webhook dihapus.",
-        "alertsActive": "Terhubung: {masked}"
+        "alertsActive": "Terhubung: {masked}",
+        "listed": "Tampilkan di Katalog Server",
+        "listedHint": "Kalau dimatikan, hanya orang yang punya tautan atau kode QR yang bisa menemukan server. Modpack dan fitur masuk sekali klik tetap berfungsi.",
+        "linkOnly": "Hanya lewat Tautan",
+        "listedFailed": "Pengaturan gagal diubah. Coba lagi."
       },
       "build": {
         "title": "Modpack Server",

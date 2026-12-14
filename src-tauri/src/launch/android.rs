@@ -156,6 +156,17 @@ pub fn wanted_take() -> Option<String> {
     crate::transfer::link::Link::parse_fragment(fragment).map(|_| fragment.to_owned())
 }
 
+/// A server's page on our site from an opened `fenek.to/play/…` (`GamePlugin.wantedPlay`):
+///the `fenek://play/…` link the app made of it, taken once; the core reads it again.
+pub fn wanted_play() -> Option<String> {
+    let answer = GAME
+        .get()?
+        .ask::<serde_json::Value>("wantedPlay", serde_json::json!({}))
+        .ok()?;
+    let link = answer.get("link")?.as_str()?;
+    (!link.is_empty() && link.len() <= 120).then(|| link.to_owned())
+}
+
 /// The system build (`GamePlugin.systemBuild`), printable and bounded; it is only
 /// for knowing when to check the phone's Vulkan again, and is never logged or sent.
 pub fn system_build() -> Option<String> {

@@ -54,6 +54,7 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
     if (activity.intent?.action == ACTION_WORLDS) wanted = WORLDS
     linkCode = codeOf(activity.intent)
     takeLink = takeOf(activity.intent)
+    playLink = playOf(activity.intent)
   }
 
   // The game screen's "Invite friends" (stage 15) brings the launcher back with
@@ -66,6 +67,7 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
     if (intent.action == ACTION_WORLDS) wanted = WORLDS
     codeOf(intent)?.let { linkCode = it }
     takeOf(intent)?.let { takeLink = it }
+    playOf(intent)?.let { playLink = it }
   }
 
   // A computer's sign-in code from https://oauth.lapi.sh/link?code=… (stage 6): Android
@@ -96,6 +98,47 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
     return fragment.takeIf { f ->
       f.length <= 256 && f.all { c -> c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c in "-_.,:[]" }
     }
+  }
+
+  // A server's page on our site, https://fenek.to/[<language>/]play/<number or name>[/<build>]
+  // Android opens it in the app (App Links, as /take). It goes across as the
+  // launcher's own `fenek://play/…` link, made only of the path's number or short name, a
+  // build from 1 to 4 and a `from` word; the core reads it again and asks the service for
+  // a name's number. The link only opens the server's screen.
+  @Volatile private var playLink: String? = null
+
+  private fun playOf(intent: Intent?): String? {
+    if (intent?.action != Intent.ACTION_VIEW) return null
+    val uri = intent.data ?: return null
+    if (uri.scheme != "https" || uri.host != TAKE_HOST) return null
+    var parts = uri.pathSegments ?: return null
+    if (parts.size > 4) return null
+    if (parts.firstOrNull() != "play") {
+      val lang = parts.firstOrNull() ?: return null
+      if (lang.length !in 2..7 || !lang.all { c -> c in 'a'..'z' || c == '-' }) return null
+      parts = parts.drop(1)
+    }
+    if (parts.size !in 2..3 || parts[0] != "play") return null
+    val server = parts[1]
+    if (server.length !in 1..40 || !server.all { c -> c in 'a'..'z' || c in '0'..'9' || c == '-' }) {
+      return null
+    }
+    val build = parts.getOrNull(2)
+    if (build != null && build !in listOf("1", "2", "3", "4")) return null
+    val from = uri.getQueryParameter("from")
+    val word = from?.takeIf { w -> w.length in 1..16 && w.all { c -> c in 'a'..'z' } }
+    return buildString {
+      append("fenek://play/").append(server)
+      if (build != null) append('/').append(build)
+      if (word != null) append("?from=").append(word)
+    }
+  }
+
+  @Command
+  fun wantedPlay(invoke: Invoke) {
+    val link = playLink
+    playLink = null
+    invoke.resolve(JSObject().put("link", link ?: ""))
   }
 
   @Command

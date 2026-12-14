@@ -107,6 +107,8 @@ function mine(overrides: Partial<MyServer> = {}): MyServer {
     join: { now: true, check: true, banned: [] },
     serverMods: null,
     alerts: { enabled: false, masked: null },
+    listed: true,
+    short: null,
     ...overrides,
   };
 }
@@ -458,6 +460,46 @@ describe('MyServers', () => {
     expect(sent(calls, 'monitor_edit')[0]?.args).toEqual({ id: '7', form: { name: 'New name' } });
     expect(await screen.findByText('The new name is waiting for review: “New name”.')).toBeTruthy();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true);
+  });
+
+  it('takes a live server out of the catalog lists at once and says it is link only', async () => {
+    let listed = true;
+    const calls = backend({
+      monitor_mine: () => ({ servers: [mine({ listed })], claims: [] }),
+      monitor_edit: (args) => {
+        listed = (args.form as { listed: boolean }).listed;
+        return { waiting: [] };
+      },
+    });
+    render(<MyServers snapshot={signedIn()} onBack={() => {}} onAdd={() => {}} />);
+    const list = await screen.findByRole('list', { name: 'Your servers' });
+    fireEvent.click(within(list).getByRole('button', { name: 'Old name' }));
+    const show = screen.getByRole<HTMLInputElement>('switch', {
+      name: /Show in the server catalog/,
+    });
+    expect(show.checked).toBe(true);
+    fireEvent.click(show);
+    await waitFor(() => {
+      expect(sent(calls, 'monitor_edit')[0]?.args).toEqual({ id: '7', form: { listed: false } });
+    });
+    expect(await screen.findAllByText('Link only')).not.toHaveLength(0);
+    expect(show.checked).toBe(false);
+  });
+
+  it('puts the switch back when the change did not go through', async () => {
+    backend({
+      monitor_mine: () => ({ servers: [mine()], claims: [] }),
+      monitor_edit: () => 'network',
+    });
+    render(<MyServers snapshot={signedIn()} onBack={() => {}} onAdd={() => {}} />);
+    const list = await screen.findByRole('list', { name: 'Your servers' });
+    fireEvent.click(within(list).getByRole('button', { name: 'Old name' }));
+    const show = screen.getByRole<HTMLInputElement>('switch', {
+      name: /Show in the server catalog/,
+    });
+    fireEvent.click(show);
+    expect(await screen.findByText("Couldn't change that. Try again.")).toBeTruthy();
+    expect(show.checked).toBe(true);
   });
 
   it('goes back from an opened server to the list by the one Back of the screen', async () => {

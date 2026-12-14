@@ -5925,6 +5925,40 @@
         "inInstallation": "įdiegtyje „{name}“",
         "files": "{count, plural, one {# failas} few {# failai} many {# failo} other {# failų}}",
         "yours": "Tavo: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} daugiau",
+        "unverifiedTitle": "{count, plural, one {Modas ne iš katalogo} few {{count} modai ne iš katalogo} many {{count} modo ne iš katalogo} other {{count} modų ne iš katalogo}}",
+        "unverifiedDesktopBody": "Šio failo netikrinome – jis pridedamas iš tavo kompiuterio. Įjunk smėlio dėžę, kad modai negalėtų veikti už žaidimo ribų.",
+        "unverifiedPhoneBody": "Šio failo netikrinome – jis atidaromas iš tavo telefono. Pridėk tik tuos failus, kuriais pasitiki.",
+        "unverifiedSandboxHint": "Smėlio dėžę gali bet kada išjungti įdiegties nustatymuose.",
+        "unverifiedPhoneNotice": "Telefone smėlio dėžės nėra, todėl paleidiklis negali izoliuoti šio modo, kol žaidi.",
+        "enableSandboxAndAdd": "Įjungti smėlio dėžę ir pridėti",
+        "addWithoutSandbox": "Pridėti be smėlio dėžės",
+        "addAnyway": "Vis tiek pridėti",
+        "structuralTitle": "{count, plural, one {Įtartinas failas} few {{count} įtartini failai} many {{count} įtartino failo} other {{count} įtartinų failų}}",
+        "structuralLead": "Archyve rasta dalykų, kurių moduose paprastai nebūna:",
+        "structuralHint": "Įprastam Minecraft modui nereikia įtaisytųjų programų. Jei nežinai, iš kur šis failas, saugiau jo nepridėti.",
+        "addInOfflineSandbox": "Pridėti smėlio dėžėje be interneto",
+        "blockedTitle": "{count, plural, one {Failas užblokuotas} few {Užblokuoti {count} failai} many {Užblokuota {count} failo} other {Užblokuota {count} failų}}",
+        "blockedBody": "Šis failas yra kenksmingų modų sąraše. Kad apsaugotų tavo kompiuterį ir paskyras, paleidiklis neleidžia jo pridėti ar paleisti.",
+        "blockedHint": "Jei manai, kad tai klaida, parašyk pagalbos komandai ir nurodyk failo pavadinimą.",
+        "gotIt": "Supratau",
+        "prelaunchBlockedTitle": "{count, plural, one {Kenksmingas failas aplanke mods} few {{count} kenksmingi failai aplanke mods} many {{count} kenksmingo failo aplanke mods} other {{count} kenksmingų failų aplanke mods}}",
+        "prelaunchRiskTitle": "{count, plural, one {Įtartinas failas aplanke mods} few {{count} įtartini failai aplanke mods} many {{count} įtartino failo aplanke mods} other {{count} įtartinų failų aplanke mods}}",
+        "prelaunchBody": "Šis failas į įdiegties aplanką pateko tiesiai iš tavo kompiuterio, o ne per paleidiklį.",
+        "prelaunchBlockedHint": "Pašalink jį dabar, kad galėtum saugiai paleisti žaidimą.",
+        "prelaunchRiskHint": "Gali dabar pašalinti failą ir žaisti be jo arba paleisti žaidimą smėlio dėžėje be interneto.",
+        "removeAndPlay": "Pašalinti failą ir žaisti",
+        "playInOfflineSandbox": "Žaisti smėlio dėžėje be interneto",
+        "playAnyway": "Vis tiek paleisti",
+        "dontStart": "Nepaleisti",
+        "cancel": "Atšaukti",
+        "findingEmbeddedProgram": "Įtaisytoji programa arba scenarijus ({entry})",
+        "findingDisguisedExecutable": "Programa, paslėpta po kito failo priedanga ({entry})",
+        "findingNativeLibrary": "Sistemos biblioteka ({entry})",
+        "findingUnreadableNested": "Neperskaitomas vidinis archyvas ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Puslapis svetainėje",
           "joinArgs": "Paleidimo parametrai",
           "copy": "Kopijuoti: {what}",
-          "copied": "Nukopijuota"
+          "copied": "Nukopijuota",
+          "qr": "QR kodas",
+          "qrTitle": "Serverio QR kodas",
+          "qrSave": "Išsaugoti paveikslėlį",
+          "qrSaved": "Išsaugota: {name}",
+          "qrFailed": "Nepavyko išsaugoti paveikslėlio."
         },
         "month": "Žaidėjai per 30 dienų",
         "monthRange": "Per 30 dienų: nuo {min, number} iki {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsTested": "Bandomasis pranešimas išsiųstas į Discord.",
         "alertsRemoved": "„Webhook“ nuoroda pašalinta.",
         "alertsActive": "Prijungta: {masked}",
-        "alertsHint": "Įklijuokite Discord kanalo „webhook“ adresą, kad gautumėte pranešimą, jei serveris neatsakys per 2 iš eilės kas valandą atliekamas patikras ir kai vėl pradės veikti."
+        "alertsHint": "Įklijuokite Discord kanalo „webhook“ adresą, kad gautumėte pranešimą, jei serveris neatsakys per 2 iš eilės kas valandą atliekamas patikras ir kai vėl pradės veikti.",
+        "listed": "Rodyti serverių kataloge",
+        "listedHint": "Jei išjungsi, serverį ras tik turintys nuorodą arba QR kodą. Modų paketai ir prisijungimas vienu mygtuku veiks toliau.",
+        "linkOnly": "Tik per nuorodą",
+        "listedFailed": "Nepavyko pakeisti. Bandyk dar kartą."
       },
       "build": {
         "title": "Serverio modų paketas",

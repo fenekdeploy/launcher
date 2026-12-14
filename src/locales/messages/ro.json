@@ -5925,6 +5925,40 @@
         "inInstallation": "în {name}",
         "files": "{count, plural, one {# fișier} few {# fișiere} other {# de fișiere}}",
         "yours": "ale tale: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+ încă {count}",
+        "unverifiedTitle": "{count, plural, one {Mod din afara catalogului} few {Moduri din afara catalogului ({count})} other {Moduri din afara catalogului ({count})}}",
+        "unverifiedDesktopBody": "Nu am verificat acest fișier — îl adaugi de pe calculatorul tău. Activează mediul izolat pentru ca modurile să nu poată acționa în afara jocului.",
+        "unverifiedPhoneBody": "Nu am verificat acest fișier — îl deschizi de pe telefonul tău. Adaugă doar fișiere în care ai încredere.",
+        "unverifiedSandboxHint": "Poți dezactiva oricând mediul izolat din setările instalării.",
+        "unverifiedPhoneNotice": "Pe telefon nu există un mediu izolat, așa că Launcherul nu poate izola acest mod în timpul jocului.",
+        "enableSandboxAndAdd": "Izolează și adaugă",
+        "addWithoutSandbox": "Adaugă fără izolare",
+        "addAnyway": "Adaugă oricum",
+        "structuralTitle": "{count, plural, one {Fișier suspect} few {Fișiere suspecte ({count})} other {Fișiere suspecte ({count})}}",
+        "structuralLead": "Am găsit în arhivă elemente care nu apar de obicei în moduri:",
+        "structuralHint": "Un mod obișnuit pentru Minecraft nu are nevoie de programe încorporate. Dacă nu știi sigur de unde provine fișierul, e mai sigur să nu-l adaugi.",
+        "addInOfflineSandbox": "Adaugă izolat, fără internet",
+        "blockedTitle": "{count, plural, one {Fișier blocat} few {Fișiere blocate ({count})} other {Fișiere blocate ({count})}}",
+        "blockedBody": "Acest fișier se află pe lista modurilor periculoase. Pentru a-ți proteja calculatorul și conturile, Launcherul nu îl poate adăuga sau rula.",
+        "blockedHint": "Dacă crezi că este o greșeală, contactează echipa de asistență și trimite numele fișierului.",
+        "gotIt": "Am înțeles",
+        "prelaunchBlockedTitle": "{count, plural, one {Fișier periculos în folderul mods} few {Fișiere periculoase în folderul mods ({count})} other {Fișiere periculoase în folderul mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Fișier suspect în folderul mods} few {Fișiere suspecte în folderul mods ({count})} other {Fișiere suspecte în folderul mods ({count})}}",
+        "prelaunchBody": "Acest fișier a ajuns în folderul instalării direct de pe calculatorul tău, nu prin Launcher.",
+        "prelaunchBlockedHint": "Șterge-l acum ca să poți porni jocul în siguranță.",
+        "prelaunchRiskHint": "Poți șterge fișierul acum și să te joci fără el sau poți porni jocul într-un mediu izolat, fără internet.",
+        "removeAndPlay": "Șterge fișierul și joacă",
+        "playInOfflineSandbox": "Joacă izolat, fără internet",
+        "playAnyway": "Pornește oricum",
+        "dontStart": "Nu porni",
+        "cancel": "Anulează",
+        "findingEmbeddedProgram": "Program sau script încorporat ({entry})",
+        "findingDisguisedExecutable": "Program ascuns sub forma altui fișier ({entry})",
+        "findingNativeLibrary": "Bibliotecă nativă de sistem ({entry})",
+        "findingUnreadableNested": "Arhivă inclusă care nu poate fi citită ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Pagină pe site",
           "joinArgs": "Opțiuni de pornire",
           "copy": "Copiază: {what}",
-          "copied": "Copiat"
+          "copied": "Copiat",
+          "qr": "Cod QR",
+          "qrTitle": "Codul QR al serverului",
+          "qrSave": "Salvează imaginea",
+          "qrSaved": "Salvat: {name}",
+          "qrFailed": "Nu s-a putut salva imaginea."
         },
         "month": "Jucători în 30 de zile",
         "monthRange": "În 30 de zile: de la {min, number} la {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webhook salvat.",
         "alertsTested": "Mesaj de test trimis pe Discord.",
         "alertsRemoved": "Webhook eliminat.",
-        "alertsActive": "Conectat: {masked}"
+        "alertsActive": "Conectat: {masked}",
+        "listed": "Arată în catalogul de servere",
+        "listedHint": "Dacă dezactivezi opțiunea, doar cei care au linkul sau codul QR vor găsi serverul. Modpackurile și conectarea cu un singur clic vor funcționa în continuare.",
+        "linkOnly": "Doar prin link",
+        "listedFailed": "Nu s-a putut schimba opțiunea. Încearcă din nou."
       },
       "build": {
         "title": "Modpack-ul serverului",

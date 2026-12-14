@@ -5925,6 +5925,40 @@
         "inInstallation": "{name}માં",
         "files": "{count, plural, one {# ફાઇલ} other {# ફાઇલો}}",
         "yours": "તમારાં: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} વધુ",
+        "unverifiedTitle": "{count, plural, one {કેટલોગ બહારનો મોડ} other {કેટલોગ બહારના મોડ ({count})}}",
+        "unverifiedDesktopBody": "અમે આ ફાઇલ તપાસી નથી — તે તમારા કમ્પ્યુટરમાંથી ઉમેરાઈ છે. સેન્ડબોક્સ ચાલુ કરવું વધુ સારું: તે મોડને ગેમની બહાર અસર કરતાં અટકાવે છે.",
+        "unverifiedPhoneBody": "અમે આ ફાઇલ તપાસી નથી — તે તમારા ફોનમાંથી ખોલવામાં આવી છે. તમને વિશ્વાસ હોય એવી ફાઇલો જ ઉમેરો.",
+        "unverifiedSandboxHint": "તમે ઇન્સ્ટોલેશનનાં સેટિંગ્સમાં ગમે ત્યારે સેન્ડબોક્સ બંધ કરી શકો છો.",
+        "unverifiedPhoneNotice": "ફોન પર સેન્ડબોક્સ નથી, એટલે ગેમ ચાલતી હોય ત્યારે લૉન્ચર આ મોડને અલગ રાખી શકશે નહીં.",
+        "enableSandboxAndAdd": "સેન્ડબોક્સ ચાલુ કરીને ઉમેરો",
+        "addWithoutSandbox": "સેન્ડબોક્સ વિના ઉમેરો",
+        "addAnyway": "તેમ છતાં ઉમેરો",
+        "structuralTitle": "{count, plural, one {શંકાસ્પદ ફાઇલ} other {શંકાસ્પદ ફાઇલો ({count})}}",
+        "structuralLead": "આર્કાઇવની અંદર એવી વસ્તુઓ મળી છે જે સામાન્ય રીતે મોડમાં હોતી નથી:",
+        "structuralHint": "સામાન્ય Minecraft મોડમાં પ્રોગ્રામ સામેલ કરવાની જરૂર હોતી નથી. આ ફાઇલ ક્યાંથી આવી છે તેની ખાતરી ન હોય, તો તેને ન ઉમેરવી વધુ સલામત છે.",
+        "addInOfflineSandbox": "ઑફલાઇન સેન્ડબોક્સમાં ઉમેરો",
+        "blockedTitle": "{count, plural, one {ફાઇલ બ્લૉક કરી} other {ફાઇલો બ્લૉક કરી ({count})}}",
+        "blockedBody": "આ ફાઇલ જોખમી મોડની યાદીમાં છે. તમારા કમ્પ્યુટર અને એકાઉન્ટની સુરક્ષા માટે લૉન્ચર તેને ઉમેરી કે ચલાવી શકતું નથી.",
+        "blockedHint": "તમને લાગે કે આ ભૂલ છે, તો ફાઇલના નામ સાથે સપોર્ટનો સંપર્ક કરો.",
+        "gotIt": "સમજાયું",
+        "prelaunchBlockedTitle": "{count, plural, one {mods ફોલ્ડરમાં જોખમી ફાઇલ છે} other {mods ફોલ્ડરમાં જોખમી ફાઇલો છે ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {mods ફોલ્ડરમાં શંકાસ્પદ ફાઇલ છે} other {mods ફોલ્ડરમાં શંકાસ્પદ ફાઇલો છે ({count})}}",
+        "prelaunchBody": "આ ફાઇલ ઇન્સ્ટોલેશનના ફોલ્ડરમાં સીધી કમ્પ્યુટરમાંથી આવી છે — લૉન્ચર દ્વારા નહીં.",
+        "prelaunchBlockedHint": "ગેમ સલામત રીતે શરૂ કરવા માટે તેને હમણાં જ કાઢી નાખો.",
+        "prelaunchRiskHint": "તમે હમણાં જ ફાઇલ કાઢી નાખીને તેના વિના રમી શકો છો, અથવા ઑફલાઇન સેન્ડબોક્સમાં ગેમ શરૂ કરી શકો છો.",
+        "removeAndPlay": "ફાઇલ કાઢીને રમો",
+        "playInOfflineSandbox": "ઑફલાઇન સેન્ડબોક્સમાં રમો",
+        "playAnyway": "તેમ છતાં શરૂ કરો",
+        "dontStart": "શરૂ ન કરો",
+        "cancel": "રદ કરો",
+        "findingEmbeddedProgram": "અંદર સામેલ પ્રોગ્રામ કે સ્ક્રિપ્ટ ({entry})",
+        "findingDisguisedExecutable": "બીજી ફાઇલના રૂપમાં છુપાવેલો પ્રોગ્રામ ({entry})",
+        "findingNativeLibrary": "નેટિવ સિસ્ટમ લાઇબ્રેરી ({entry})",
+        "findingUnreadableNested": "અંદરનું આર્કાઇવ વાંચી શકાતું નથી ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "સાઇટ પરનું પેજ",
           "joinArgs": "શરૂ કરવાના વિકલ્પો",
           "copy": "કૉપિ કરો: {what}",
-          "copied": "કૉપિ કર્યું"
+          "copied": "કૉપિ કર્યું",
+          "qr": "QR કોડ",
+          "qrTitle": "સર્વરનો QR કોડ",
+          "qrSave": "ચિત્ર સાચવો",
+          "qrSaved": "સાચવ્યું: {name}",
+          "qrFailed": "ચિત્ર સાચવી શકાયું નહીં."
         },
         "month": "30 દિવસના ખેલાડીઓ",
         "monthRange": "30 દિવસમાં: {min, number} થી {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "વેબહુક સાચવ્યો.",
         "alertsTested": "Discord પર ટેસ્ટ સંદેશ મોકલ્યો.",
         "alertsRemoved": "વેબહુક દૂર કર્યો.",
-        "alertsActive": "જોડાયેલ: {masked}"
+        "alertsActive": "જોડાયેલ: {masked}",
+        "listed": "સર્વર કૅટલોગમાં બતાવો",
+        "listedHint": "આ બંધ કરશો તો ફક્ત લિંક કે QR કોડ ધરાવતા લોકોને જ સર્વર મળશે. મોડપેક અને એક ક્લિકથી જોડાવાની સુવિધા કામ કરતી રહેશે.",
+        "linkOnly": "ફક્ત લિંકથી",
+        "listedFailed": "આ સેટિંગ બદલી શકાયું નહીં. ફરી પ્રયાસ કરો."
       },
       "build": {
         "title": "સર્વર મોડપેક",

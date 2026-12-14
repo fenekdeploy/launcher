@@ -313,6 +313,8 @@ export interface JarModsView {
   own: OwnJarMod[];
   /** A game of the time of jar mods (up to 1.6), or one that has some. */
   offered: boolean;
+  /** Pending safety prompt when a picked jar mod is unverified, risky, or blocked. */
+  pendingSafety?: SafetyPrompt;
 }
 
 export interface InstanceSummary {
@@ -2331,6 +2333,14 @@ export interface OpenedView {
   pack: { projectId: string; title: string | null } | null;
   /** A mod the catalog knows. */
   inCatalog: boolean;
+  /** Unified safety report (blocklist + structural archive check) for mods and packs. */
+  safety?: SafetyFileReport;
+}
+
+/** Result of picking a .jar mod from the Android file picker. */
+export interface PhonePickModResult {
+  added?: string;
+  pending?: SafetyPrompt;
 }
 
 /** A file opened on a phone, or why none is shown. */
@@ -5250,12 +5260,54 @@ export interface ModsImportFound {
   left: ModsImportLeft;
 }
 
+/** Structural finding inside a local .jar/.zip archive (pure format inspection). */
+export type SafetyFinding =
+  | { kind: 'embeddedProgram'; entry: string }
+  | { kind: 'disguisedExecutable'; entry: string }
+  | { kind: 'nativeLibrary'; entry: string }
+  | { kind: 'unreadableNested'; entry: string };
+
+/** Overall safety level returned by the unified client safety gate. */
+export type SafetyLevel = 'safe' | 'unverified' | 'structuralRisk' | 'blocked';
+
+/** Unified safety evaluation for a single local file. */
+export interface SafetyFileReport {
+  name: string;
+  bytes: number;
+  sha1: string;
+  level: SafetyLevel;
+  findings: SafetyFinding[];
+  inCatalog: boolean;
+  hasProgram: boolean;
+}
+
+/** Prompt shown in the unified ModSafetyDialog before copying or launching. */
+export interface SafetyPrompt {
+  token: string;
+  instanceId: string;
+  level: SafetyLevel;
+  sandboxOffered: boolean;
+  offlineSandboxOffered: boolean;
+  files: SafetyFileReport[];
+}
+
+export type SafetyConfirmChoice = 'cancel' | 'enableSandbox' | 'enableOfflineSandbox' | 'allowAsIs';
+
+export type PrelaunchSafetyAction = 'removeAndPlay' | 'enableOfflineSandbox' | 'allowAsIs';
+
+export type SafetyConfirmResult =
+  | { kind: 'cancelled' }
+  | { kind: 'contentDrop'; report: ModsContentDropReport }
+  | { kind: 'jarMod'; view: JarModsView }
+  | { kind: 'phoneMod'; name: string };
+
 /** Result of dropping content files onto the Installed tab on a computer. */
 export interface ModsContentDropReport {
   added: string[];
   blocked: string[];
   wrongLoader: string[];
   unsupported: string[];
+  pending?: SafetyPrompt;
 }
 
 /** What stays in the other launcher, by kind. */
@@ -6567,6 +6619,8 @@ export interface MonitorForm {
   langs?: string[];
   tags?: ServerTag[];
   modded?: boolean;
+  /** False: shown only by its link; true: in the catalog's lists again. */
+  listed?: boolean;
 }
 
 export interface MonitorChange {
@@ -6649,6 +6703,10 @@ export interface MyServer {
   serverMods: ServerMods | null;
   /** Owner-configured Discord downtime/recovery alert status (token stays masked). */
   alerts: ServerAlerts;
+  /** False when it shows only by its link. */
+  listed: boolean;
+  /** The name of its short link (`fenek.to/play/<name>`), or null. */
+  short: string | null;
 }
 
 export interface ServerAlerts {

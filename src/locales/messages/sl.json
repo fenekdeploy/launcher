@@ -5925,6 +5925,40 @@
         "inInstallation": "v »{name}«",
         "files": "{count, plural, one {# datoteka} two {# datoteki} few {# datoteke} other {# datotek}}",
         "yours": "vaših: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} več",
+        "unverifiedTitle": "{count, plural, one {Mod ni iz kataloga} two {Moda nista iz kataloga ({count})} few {Modi niso iz kataloga ({count})} other {Modi niso iz kataloga ({count})}}",
+        "unverifiedDesktopBody": "Te datoteke nismo preverili — dodana je iz vašega računalnika. Priporočamo vklop peskovnika, ki modu prepreči dostop zunaj igre.",
+        "unverifiedPhoneBody": "Te datoteke nismo preverili — odprta je iz vašega telefona. Dodajajte le datoteke, ki jim zaupate.",
+        "unverifiedSandboxHint": "Peskovnik lahko kadar koli izklopite v nastavitvah namestitve.",
+        "unverifiedPhoneNotice": "Na telefonu ni peskovnika, zato zaganjalnik med igro ne more izolirati tega moda.",
+        "enableSandboxAndAdd": "Vklopi peskovnik in dodaj",
+        "addWithoutSandbox": "Dodaj brez peskovnika",
+        "addAnyway": "Vseeno dodaj",
+        "structuralTitle": "{count, plural, one {Sumljiva datoteka} two {Sumljivi datoteki ({count})} few {Sumljive datoteke ({count})} other {Sumljive datoteke ({count})}}",
+        "structuralLead": "V arhivu smo našli vsebino, ki je modi običajno nimajo:",
+        "structuralHint": "Običajen mod za Minecraft ne potrebuje vgrajenih programov. Če niste prepričani, od kod je ta datoteka, je varneje, da je ne dodate.",
+        "addInOfflineSandbox": "Dodaj v peskovnik brez interneta",
+        "blockedTitle": "{count, plural, one {Datoteka blokirana} two {Datoteki blokirani ({count})} few {Datoteke blokirane ({count})} other {Datoteke blokirane ({count})}}",
+        "blockedBody": "Ta datoteka je na seznamu škodljivih modov. Zaradi zaščite vašega računalnika in računov je zaganjalnik ne more dodati ali zagnati.",
+        "blockedHint": "Če menite, da gre za napako, pišite podpori in navedite ime datoteke.",
+        "gotIt": "Razumem",
+        "prelaunchBlockedTitle": "{count, plural, one {Škodljiva datoteka v mapi mods} two {Škodljivi datoteki v mapi mods ({count})} few {Škodljive datoteke v mapi mods ({count})} other {Škodljive datoteke v mapi mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Sumljiva datoteka v mapi mods} two {Sumljivi datoteki v mapi mods ({count})} few {Sumljive datoteke v mapi mods ({count})} other {Sumljive datoteke v mapi mods ({count})}}",
+        "prelaunchBody": "Ta datoteka je bila v mapo namestitve dodana neposredno iz računalnika, ne prek zaganjalnika.",
+        "prelaunchBlockedHint": "Odstranite jo zdaj, da boste lahko varno zagnali igro.",
+        "prelaunchRiskHint": "Datoteko lahko takoj odstranite in igrate brez nje ali pa igro zaženete v peskovniku brez interneta.",
+        "removeAndPlay": "Odstrani datoteko in igraj",
+        "playInOfflineSandbox": "Igraj v peskovniku brez interneta",
+        "playAnyway": "Vseeno zaženi",
+        "dontStart": "Ne zaženi",
+        "cancel": "Prekliči",
+        "findingEmbeddedProgram": "Vgrajen program ali skript ({entry})",
+        "findingDisguisedExecutable": "Skrit program, zamaskiran v drugo datoteko ({entry})",
+        "findingNativeLibrary": "Izvorna sistemska knjižnica ({entry})",
+        "findingUnreadableNested": "Neberljiv ugnezden arhiv ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Stran na spletišču",
           "joinArgs": "Možnosti zagona",
           "copy": "Kopiraj: {what}",
-          "copied": "Kopirano"
+          "copied": "Kopirano",
+          "qr": "Koda QR",
+          "qrTitle": "Koda QR strežnika",
+          "qrSave": "Shrani sliko",
+          "qrSaved": "Shranjeno: {name}",
+          "qrFailed": "Slike ni bilo mogoče shraniti."
         },
         "month": "Igralci v 30 dneh",
         "monthRange": "V 30 dneh: od {min, number} do {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webhook shranjen.",
         "alertsTested": "Preizkusno sporočilo je poslano v Discord.",
         "alertsRemoved": "Webhook odstranjen.",
-        "alertsActive": "Povezan: {masked}"
+        "alertsActive": "Povezan: {masked}",
+        "listed": "Prikaži v katalogu strežnikov",
+        "listedHint": "Če to izklopiš, bodo strežnik našli le tisti s povezavo ali kodo QR. Paketi modov in pridružitev z enim klikom bodo še naprej delovali.",
+        "linkOnly": "Samo s povezavo",
+        "listedFailed": "Sprememba ni uspela. Poskusite znova."
       },
       "build": {
         "title": "Paket modov strežnika",

@@ -13,6 +13,10 @@ use super::{blocking, mods};
 use crate::dropped::Dropped;
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::loader::LoaderKind;
+use crate::mods::Catalog as _;
+use crate::mods::safety::{
+    SafetyFileReport, SafetyLevel, SafetyPrompt, StagedBatch, StagedDropFile, evaluate_file,
+};
 use crate::opened::{Kind, Loader, Sniffed, sniff};
 use crate::state::AppState;
 use crate::storage::paths::InstanceId;
@@ -33,13 +37,18 @@ pub struct ContentDropReport {
     pub wrong_loader: Vec<String>,
     /// Files skipped because they are unsupported, executable, or too large.
     pub unsupported: Vec<String>,
+    /// Present when one or more dropped files require safety confirmation (or were blocked)
+    /// via the unified `ModSafetyDialog`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pending: Option<SafetyPrompt>,
 }
 
 struct Classified {
     path: PathBuf,
     name: String,
+    bytes: u64,
     sniffed: Sniffed,
-    sha1: Option<String>,
+    sha1: String,
 }
 
 fn is_program(path: &Path) -> bool {
@@ -80,18 +89,14 @@ fn classify_paths(paths: Vec<PathBuf>) -> (Vec<Classified>, Vec<String>) {
             unsupported.push(name);
             continue;
         }
-        let sha1 = if sniffed.kind == Kind::Mod {
-            let Ok((sha1, _, _)) = crate::mods::pack::hashes_of(&path) else {
-                unsupported.push(name);
-                continue;
-            };
-            Some(sha1)
-        } else {
-            None
+        let Ok((sha1, _, _)) = crate::mods::pack::hashes_of(&path) else {
+            unsupported.push(name);
+            continue;
         };
         ready.push(Classified {
             path,
             name,
+            bytes: meta.len(),
             sniffed,
             sha1,
         });
@@ -99,6 +104,61 @@ fn classify_paths(paths: Vec<PathBuf>) -> (Vec<Classified>, Vec<String>) {
     (ready, unsupported)
 }
 
+fn copy_one(
+    game: &Path,
+    instance_loader: Option<LoaderKind>,
+    path: &Path,
+    name: &str,
+    sniffed: Sniffed,
+    report: &mut ContentDropReport,
+) -> LauncherResult<()> {
+    let folder = match sniffed.kind {
+        Kind::Mod => "mods",
+        Kind::ShaderPack => "shaderpacks",
+        Kind::ResourcePack => "resourcepacks",
+        _ => {
+            report.unsupported.push(name.to_owned());
+            return Ok(());
+        }
+    };
+    let target = crate::opened::put_in_game(game, folder, path, name)?;
+    let final_name = target
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_else(|| name.to_owned());
+    if sniffed.kind == Kind::Mod
+        && sniffed
+            .loader
+            .is_some_and(|l: Loader| !l.matches_instance(instance_loader))
+    {
+        report.wrong_loader.push(final_name.clone());
+    }
+    report.added.push(final_name);
+    Ok(())
+}
+
+/// Commits previously staged dropped files after the player confirms `ModSafetyDialog`.
+pub(crate) fn apply_staged_drop(
+    game: &Path,
+    instance_loader: Option<LoaderKind>,
+    files: &[StagedDropFile],
+    mut report: ContentDropReport,
+) -> LauncherResult<ContentDropReport> {
+    report.pending = None;
+    for file in files {
+        copy_one(
+            game,
+            instance_loader,
+            &file.path,
+            &file.name,
+            file.sniffed,
+            &mut report,
+        )?;
+    }
+    Ok(report)
+}
+
+#[cfg(test)]
 fn apply_classified(
     game: &Path,
     instance_loader: Option<LoaderKind>,
@@ -111,44 +171,26 @@ fn apply_classified(
         ..ContentDropReport::default()
     };
     for file in files {
-        if file.sniffed.kind == Kind::Mod
-            && file
-                .sha1
-                .as_deref()
-                .is_some_and(|sha| harmful.contains(sha))
-        {
+        if file.sniffed.kind == Kind::Mod && harmful.contains(&file.sha1) {
             report.blocked.push(file.name.clone());
             continue;
         }
-        let folder = match file.sniffed.kind {
-            Kind::Mod => "mods",
-            Kind::ShaderPack => "shaderpacks",
-            Kind::ResourcePack => "resourcepacks",
-            _ => {
-                report.unsupported.push(file.name.clone());
-                continue;
-            }
-        };
-        let target = crate::opened::put_in_game(game, folder, &file.path, &file.name)?;
-        let final_name = target
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_else(|| file.name.clone());
-        if file.sniffed.kind == Kind::Mod
-            && file
-                .sniffed
-                .loader
-                .is_some_and(|l: Loader| !l.matches_instance(instance_loader))
-        {
-            report.wrong_loader.push(final_name.clone());
-        }
-        report.added.push(final_name);
+        copy_one(
+            game,
+            instance_loader,
+            &file.path,
+            &file.name,
+            file.sniffed,
+            &mut report,
+        )?;
     }
     Ok(report)
 }
 
 /// Copies regular files from the last desktop drop into the installation's
 /// `mods/`, `resourcepacks/`, or `shaderpacks/` folder based on their content.
+/// Safe files are copied immediately; unverified or structurally risky files are staged
+/// and returned in `report.pending` for confirmation via `ModSafetyDialog`.
 #[tauri::command]
 pub async fn mods_content_drop<R: Runtime>(
     app: AppHandle<R>,
@@ -170,9 +212,10 @@ pub async fn mods_content_drop<R: Runtime>(
         });
     }
 
+    let mods_state = mods(&app);
     let needs_harmful = classified.iter().any(|c| c.sniffed.kind == Kind::Mod);
     let harmful = if needs_harmful {
-        mods(&app).harmful().await.map_err(|_| {
+        mods_state.harmful().await.map_err(|_| {
             LauncherError::new(
                 ErrorCode::ServiceUnavailable,
                 "Couldn’t check the catalog to see if this mod is safe. Try again when you’re online.",
@@ -182,23 +225,134 @@ pub async fn mods_content_drop<R: Runtime>(
         std::sync::Arc::new(HashSet::new())
     };
 
-    let mods_state = mods(&app);
+    // Best-effort catalog lookup so clean catalog mods skip the "Not from catalog" prompt.
+    let mod_hashes: Vec<String> = classified
+        .iter()
+        .filter(|c| c.sniffed.kind == Kind::Mod)
+        .map(|c| c.sha1.clone())
+        .collect();
+    let known_in_catalog: HashSet<String> = if !mod_hashes.is_empty() {
+        mods_state
+            .client
+            .lookup(&mod_hashes)
+            .await
+            .ok()
+            .into_iter()
+            .flatten()
+            .map(|found| found.hash)
+            .collect()
+    } else {
+        HashSet::new()
+    };
+
+    let sandbox_on = {
+        let state = app.state::<AppState>();
+        let instance = state.require_instance(instance_id)?;
+        state.activity().ensure_instance_idle(instance_id)?;
+        instance.sandbox.on
+    };
+
+    // Evaluate all dropped files through the unified safety gate off the async runtime.
+    let harmful_for_eval = std::sync::Arc::clone(&harmful);
+    let evaluated: Vec<(Classified, SafetyFileReport)> =
+        tauri::async_runtime::spawn_blocking(move || {
+            classified
+                .into_iter()
+                .map(|item| {
+                    let is_mod = item.sniffed.kind == Kind::Mod;
+                    let in_catalog = is_mod && known_in_catalog.contains(&item.sha1);
+                    let verdict = evaluate_file(
+                        &item.path,
+                        &item.name,
+                        item.bytes,
+                        &item.sha1,
+                        is_mod,
+                        &harmful_for_eval,
+                        in_catalog,
+                        sandbox_on,
+                    );
+                    (item, verdict)
+                })
+                .collect()
+        })
+        .await
+        .map_err(|_| LauncherError::internal("A file check stopped unexpectedly."))?;
+
+    let mut safe_items = Vec::new();
+    let mut staged_items = Vec::new();
+    let mut staged_reports = Vec::new();
+    let mut blocked_reports = Vec::new();
+    let mut blocked_names = Vec::new();
+
+    for (item, verdict) in evaluated {
+        match verdict.level {
+            SafetyLevel::Safe => safe_items.push(item),
+            SafetyLevel::Blocked => {
+                blocked_names.push(item.name);
+                blocked_reports.push(verdict);
+            }
+            SafetyLevel::Unverified | SafetyLevel::StructuralRisk => {
+                staged_items.push(StagedDropFile {
+                    path: item.path,
+                    name: item.name,
+                    sniffed: item.sniffed,
+                    sha1: item.sha1,
+                });
+                staged_reports.push(verdict);
+            }
+        }
+    }
+
     let _claim = mods_state.content.claim(instance_id)?;
-    blocking(app, move |state: &AppState| {
+    let (mut report, instance_loader) = blocking(app.clone(), move |state: &AppState| {
         let root = state.require_data_root()?;
         let instance = state.require_instance(instance_id)?;
         let instance_loader = instance.loader.as_ref().map(|l| l.kind);
         state.activity().ensure_instance_idle(instance_id)?;
         let game = root.game_dir(instance_id);
-        let report = apply_classified(&game, instance_loader, &classified, unsupported, &harmful)?;
+        let mut report = ContentDropReport {
+            unsupported,
+            blocked: blocked_names,
+            ..ContentDropReport::default()
+        };
+        for item in &safe_items {
+            copy_one(
+                &game,
+                instance_loader,
+                &item.path,
+                &item.name,
+                item.sniffed,
+                &mut report,
+            )?;
+        }
         if !report.added.is_empty() {
             state
                 .console()
                 .info("Dropped files: content was added to an installation");
         }
-        Ok(report)
+        Ok((report, instance_loader))
     })
-    .await
+    .await?;
+
+    if !staged_items.is_empty() {
+        let partial = report.clone();
+        let token = mods_state.safety.stage(StagedBatch::ContentDrop {
+            instance_id,
+            instance_loader,
+            files: staged_items,
+            partial_report: partial,
+        });
+        report.pending = Some(SafetyPrompt::new(token, instance_id, staged_reports));
+    } else if !blocked_reports.is_empty() && report.added.is_empty() {
+        // Every dropped file was blocked: surface the unified Blocked modal as well.
+        report.pending = Some(SafetyPrompt::new(
+            String::new(),
+            instance_id,
+            blocked_reports,
+        ));
+    }
+
+    Ok(report)
 }
 
 #[cfg(test)]

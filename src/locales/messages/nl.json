@@ -5925,6 +5925,40 @@
         "inInstallation": "in {name}",
         "files": "{count, plural, one {# bestand} other {# bestanden}}",
         "yours": "{count} van jou"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} meer",
+        "unverifiedTitle": "{count, plural, one {Mod niet uit de catalogus} other {Mods niet uit de catalogus ({count})}}",
+        "unverifiedDesktopBody": "We hebben dit bestand niet gecontroleerd. Het wordt vanaf je computer toegevoegd. Zet de sandbox aan om mods binnen de game te houden.",
+        "unverifiedPhoneBody": "We hebben dit bestand niet gecontroleerd. Het wordt vanaf je telefoon geopend. Voeg alleen bestanden toe die je vertrouwt.",
+        "unverifiedSandboxHint": "Je kunt de sandbox op elk moment uitzetten in de instellingen van de installatie.",
+        "unverifiedPhoneNotice": "Op een telefoon is er geen sandbox. De Launcher kan deze mod dus niet afschermen tijdens het spelen.",
+        "enableSandboxAndAdd": "Sandbox aan en toevoegen",
+        "addWithoutSandbox": "Toevoegen zonder sandbox",
+        "addAnyway": "Toch toevoegen",
+        "structuralTitle": "{count, plural, one {Verdacht bestand} other {Verdachte bestanden ({count})}}",
+        "structuralLead": "In het archief zijn dingen gevonden die normaal niet in mods zitten:",
+        "structuralHint": "Een gewone Minecraft-mod heeft geen ingebouwde programma’s nodig. Weet je niet zeker waar dit bestand vandaan komt? Dan kun je het beter niet toevoegen.",
+        "addInOfflineSandbox": "Toevoegen in offline sandbox",
+        "blockedTitle": "{count, plural, one {Bestand geblokkeerd} other {Bestanden geblokkeerd ({count})}}",
+        "blockedBody": "Dit bestand staat op de lijst met schadelijke mods. Om je computer en accounts te beschermen, kan de Launcher het niet toevoegen of uitvoeren.",
+        "blockedHint": "Denk je dat dit niet klopt? Neem dan contact op met de support en vermeld de bestandsnaam.",
+        "gotIt": "Begrepen",
+        "prelaunchBlockedTitle": "{count, plural, one {Schadelijk bestand in mods-map} other {Schadelijke bestanden in mods-map ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Verdacht bestand in mods-map} other {Verdachte bestanden in mods-map ({count})}}",
+        "prelaunchBody": "Dit bestand is rechtstreeks vanaf je computer in de installatiemap geplaatst, niet via de Launcher.",
+        "prelaunchBlockedHint": "Verwijder het nu om de game veilig te starten.",
+        "prelaunchRiskHint": "Je kunt het bestand nu verwijderen en zonder spelen, of de game starten in een sandbox zonder internet.",
+        "removeAndPlay": "Bestand verwijderen en spelen",
+        "playInOfflineSandbox": "Spelen in offline sandbox",
+        "playAnyway": "Toch starten",
+        "dontStart": "Niet starten",
+        "cancel": "Annuleren",
+        "findingEmbeddedProgram": "Ingebouwd programma of script ({entry})",
+        "findingDisguisedExecutable": "Verborgen programma vermomd als ander bestand ({entry})",
+        "findingNativeLibrary": "Native systeembibliotheek ({entry})",
+        "findingUnreadableNested": "Onleesbaar archief binnen het archief ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Pagina op de site",
           "joinArgs": "Startopties",
           "copy": "Kopiëren: {what}",
-          "copied": "Gekopieerd"
+          "copied": "Gekopieerd",
+          "qr": "QR-code",
+          "qrTitle": "QR-code van de server",
+          "qrSave": "Afbeelding opslaan",
+          "qrSaved": "Opgeslagen: {name}",
+          "qrFailed": "De afbeelding kon niet worden opgeslagen."
         },
         "month": "Spelers in 30 dagen",
         "monthRange": "30 dagen: {min, number} tot {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webhook opgeslagen.",
         "alertsTested": "Testbericht verstuurd naar Discord.",
         "alertsRemoved": "Webhook verwijderd.",
-        "alertsActive": "Verbonden: {masked}"
+        "alertsActive": "Verbonden: {masked}",
+        "listed": "Tonen in de servercatalogus",
+        "listedHint": "Als je dit uitzet, kunnen alleen mensen met de link of de QR-code de server vinden. Modpacks en meedoen met één klik blijven werken.",
+        "linkOnly": "Alleen via link",
+        "listedFailed": "Wijzigen is niet gelukt. Probeer het opnieuw."
       },
       "build": {
         "title": "Servermodpack",

@@ -5925,6 +5925,40 @@
         "inInstallation": "sa {name}",
         "files": "{count, plural, one {# file} other {# na file}}",
         "yours": "sa inyo: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} pa",
+        "unverifiedTitle": "{count, plural, one {Mod na wala sa katalogo} other {Mga Mod na wala sa katalogo ({count})}}",
+        "unverifiedDesktopBody": "Hindi pa namin nasuri ang file na ito — idinaragdag ito mula sa inyong computer. Mas mabuting i-on ang sandbox para hindi makalabas sa laro ang Mod.",
+        "unverifiedPhoneBody": "Hindi pa namin nasuri ang file na ito — binubuksan ito mula sa inyong telepono. Magdagdag lang ng mga file na pinagkakatiwalaan ninyo.",
+        "unverifiedSandboxHint": "Puwedeng i-off ang sandbox anumang oras sa mga setting ng Instance.",
+        "unverifiedPhoneNotice": "Walang sandbox sa telepono, kaya hindi maihihiwalay ng Launcher ang Mod habang tumatakbo ang laro.",
+        "enableSandboxAndAdd": "I-on ang sandbox at idagdag",
+        "addWithoutSandbox": "Idagdag nang walang sandbox",
+        "addAnyway": "Idagdag pa rin",
+        "structuralTitle": "{count, plural, one {Kahina-hinalang file} other {Mga kahina-hinalang file ({count})}}",
+        "structuralLead": "May nakita sa loob ng archive na karaniwang wala sa mga Mod:",
+        "structuralHint": "Hindi kailangan ng karaniwang Minecraft Mod ang mga nakapaloob na program. Kung hindi kayo sigurado kung saan galing ang file na ito, mas ligtas na huwag itong idagdag.",
+        "addInOfflineSandbox": "Idagdag sa offline sandbox",
+        "blockedTitle": "{count, plural, one {Na-block ang file} other {Na-block ang mga file ({count})}}",
+        "blockedBody": "Nasa listahan ng mga mapanganib na Mod ang file na ito. Hindi ito maaaring idagdag o patakbuhin ng Launcher para maprotektahan ang inyong computer at mga Account.",
+        "blockedHint": "Kung sa tingin ninyo ay pagkakamali ito, makipag-ugnayan sa support at ibigay ang pangalan ng file.",
+        "gotIt": "Naintindihan",
+        "prelaunchBlockedTitle": "{count, plural, one {Mapanganib na file sa mods folder} other {Mga mapanganib na file sa mods folder ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Kahina-hinalang file sa mods folder} other {Mga kahina-hinalang file sa mods folder ({count})}}",
+        "prelaunchBody": "Direktang nailagay ang file na ito sa folder ng Instance mula sa computer — hindi sa pamamagitan ng Launcher.",
+        "prelaunchBlockedHint": "Tanggalin ito ngayon para ligtas na masimulan ang laro.",
+        "prelaunchRiskHint": "Puwede ninyong tanggalin ang file ngayon at maglaro nang wala ito, o simulan ang laro sa sandbox na walang internet.",
+        "removeAndPlay": "Tanggalin ang file at maglaro",
+        "playInOfflineSandbox": "Maglaro sa offline sandbox",
+        "playAnyway": "Simulan pa rin",
+        "dontStart": "Huwag simulan",
+        "cancel": "Kanselahin",
+        "findingEmbeddedProgram": "Nakapaloob na program o script ({entry})",
+        "findingDisguisedExecutable": "Nakatagong program na nagpapanggap na ibang file ({entry})",
+        "findingNativeLibrary": "Native system library ({entry})",
+        "findingUnreadableNested": "Hindi mabasang archive sa loob ng archive ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Page sa site",
           "joinArgs": "Mga opsiyon sa paglunsad",
           "copy": "Kopyahin: {what}",
-          "copied": "Nakopya na"
+          "copied": "Nakopya na",
+          "qr": "QR code",
+          "qrTitle": "QR code ng Server",
+          "qrSave": "I-save ang larawan",
+          "qrSaved": "Na-save na: {name}",
+          "qrFailed": "Hindi na-save ang larawan."
         },
         "month": "Mga manlalaro sa 30 araw",
         "monthRange": "Sa 30 araw: {min, number} hanggang {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Na-save na ang webhook.",
         "alertsTested": "Naipadala na ang test message sa Discord.",
         "alertsRemoved": "Naalis na ang webhook.",
-        "alertsActive": "Nakakonekta: {masked}"
+        "alertsActive": "Nakakonekta: {masked}",
+        "listed": "Ipakita sa katalogo ng Server",
+        "listedHint": "Kapag naka-off ito, ang may link o QR code lang ang makakahanap sa Server. Gagana pa rin ang mga Modpack at pagsali sa isang pindot.",
+        "linkOnly": "Sa link lang",
+        "listedFailed": "Hindi nabago. Subukan ulit."
       },
       "build": {
         "title": "Modpack ng Server",

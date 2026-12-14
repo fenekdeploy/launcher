@@ -5925,6 +5925,40 @@
         "inInstallation": "در «{name}»",
         "files": "{count, plural, one {# فایل} other {# فایل}}",
         "yours": "متعلق به شما: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} مورد دیگر",
+        "unverifiedTitle": "{count, plural, one {ماد خارج از فهرست} other {مادهای خارج از فهرست ({count})}}",
+        "unverifiedDesktopBody": "این فایل را بررسی نکرده‌ایم؛ فایل از رایانه شما اضافه شده است. بهتر است محیط ایزوله را فعال کنید تا مادها نتوانند خارج از بازی کاری انجام دهند.",
+        "unverifiedPhoneBody": "این فایل را بررسی نکرده‌ایم؛ فایل از گوشی شما باز شده است. فقط فایل‌هایی را اضافه کنید که به آن‌ها اعتماد دارید.",
+        "unverifiedSandboxHint": "هر وقت بخواهید می‌توانید محیط ایزوله را در تنظیمات نمونه بازی غیرفعال کنید.",
+        "unverifiedPhoneNotice": "در گوشی محیط ایزوله وجود ندارد، بنابراین لانچر نمی‌تواند این ماد را هنگام اجرای بازی از بقیه بخش‌های گوشی جدا نگه دارد.",
+        "enableSandboxAndAdd": "فعال‌سازی محیط ایزوله و افزودن",
+        "addWithoutSandbox": "افزودن بدون محیط ایزوله",
+        "addAnyway": "بااین‌حال افزودن",
+        "structuralTitle": "{count, plural, one {فایل مشکوک} other {فایل‌های مشکوک ({count})}}",
+        "structuralLead": "در فایل فشرده مواردی پیدا شد که معمولاً در مادها وجود ندارند:",
+        "structuralHint": "یک ماد معمولی Minecraft به برنامه‌های جاسازی‌شده نیاز ندارد. اگر مطمئن نیستید این فایل از کجا آمده، بهتر است آن را اضافه نکنید.",
+        "addInOfflineSandbox": "افزودن در محیط ایزوله آفلاین",
+        "blockedTitle": "{count, plural, one {فایل مسدود شد} other {فایل‌ها مسدود شدند ({count})}}",
+        "blockedBody": "این فایل در فهرست مادهای خطرناک است. لانچر برای محافظت از رایانه و حساب‌های شما اجازه افزودن یا اجرای آن را نمی‌دهد.",
+        "blockedHint": "اگر فکر می‌کنید اشتباهی رخ داده، نام فایل را برای پشتیبانی بفرستید.",
+        "gotIt": "متوجه شدم",
+        "prelaunchBlockedTitle": "{count, plural, one {فایل خطرناک در پوشه mods} other {فایل‌های خطرناک در پوشه mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {فایل مشکوک در پوشه mods} other {فایل‌های مشکوک در پوشه mods ({count})}}",
+        "prelaunchBody": "این فایل مستقیماً از رایانه به پوشه نمونه بازی اضافه شده، نه از طریق لانچر.",
+        "prelaunchBlockedHint": "همین حالا آن را حذف کنید تا بازی با خیال راحت اجرا شود.",
+        "prelaunchRiskHint": "می‌توانید همین حالا فایل را حذف کنید و بدون آن بازی کنید، یا بازی را در محیط ایزوله بدون اینترنت اجرا کنید.",
+        "removeAndPlay": "حذف فایل و بازی",
+        "playInOfflineSandbox": "بازی در محیط ایزوله آفلاین",
+        "playAnyway": "بااین‌حال اجرا شود",
+        "dontStart": "اجرا نشود",
+        "cancel": "لغو",
+        "findingEmbeddedProgram": "برنامه یا اسکریپت جاسازی‌شده ({entry})",
+        "findingDisguisedExecutable": "برنامه پنهان‌شده با ظاهر فایلی دیگر ({entry})",
+        "findingNativeLibrary": "کتابخانه بومی سیستم ({entry})",
+        "findingUnreadableNested": "فایل فشرده تو‌در‌توی غیرقابل‌خواندن ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "صفحه در سایت",
           "joinArgs": "گزینه‌های اجرا",
           "copy": "کپی: {what}",
-          "copied": "کپی شد"
+          "copied": "کپی شد",
+          "qr": "کد QR",
+          "qrTitle": "کد QR سرور",
+          "qrSave": "ذخیره تصویر",
+          "qrSaved": "ذخیره شد: {name}",
+          "qrFailed": "تصویر ذخیره نشد."
         },
         "month": "بازیکن‌ها در ۳۰ روز",
         "monthRange": "در ۳۰ روز: از {min, number} تا {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "وب‌هوک ذخیره شد.",
         "alertsTested": "پیام آزمایشی به Discord فرستاده شد.",
         "alertsRemoved": "وب‌هوک حذف شد.",
-        "alertsActive": "متصل: {masked}"
+        "alertsActive": "متصل: {masked}",
+        "listed": "نمایش در فهرست سرورها",
+        "listedHint": "اگر این گزینه را خاموش کنید، فقط کسانی که لینک یا کد QR دارند می‌توانند سرور را پیدا کنند. مادپک‌ها و ورود با یک کلیک همچنان کار می‌کنند.",
+        "linkOnly": "فقط با لینک",
+        "listedFailed": "تغییر تنظیم انجام نشد. دوباره تلاش کنید."
       },
       "build": {
         "title": "مادپک سرور",

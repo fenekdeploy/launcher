@@ -5925,6 +5925,40 @@
         "inInstallation": "paigalduses „{name}”",
         "files": "{count, plural, one {# fail} other {# faili}}",
         "yours": "teie omi: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} veel",
+        "unverifiedTitle": "{count, plural, one {Mod pole kataloogist} other {Modid pole kataloogist ({count})}}",
+        "unverifiedDesktopBody": "Me pole seda faili kontrollinud — see lisatakse teie arvutist. Soovitame liivakasti sisse lülitada: see ei lase modil väljaspool mängu tegutseda.",
+        "unverifiedPhoneBody": "Me pole seda faili kontrollinud — see avatakse teie telefonist. Lisage ainult faile, mida usaldate.",
+        "unverifiedSandboxHint": "Liivakasti saab paigalduse seadetes igal ajal välja lülitada.",
+        "unverifiedPhoneNotice": "Telefonis pole liivakasti, seega ei saa käivitaja modi mängimise ajaks isoleerida.",
+        "enableSandboxAndAdd": "Lülita liivakast sisse ja lisa",
+        "addWithoutSandbox": "Lisa liivakastita",
+        "addAnyway": "Lisa ikkagi",
+        "structuralTitle": "{count, plural, one {Kahtlane fail} other {Kahtlased failid ({count})}}",
+        "structuralLead": "Arhiivist leiti midagi, mida modides tavaliselt pole:",
+        "structuralHint": "Tavaline Minecrafti mod ei vaja sisseehitatud programme. Kui te pole kindel, kust see fail pärit on, on turvalisem seda mitte lisada.",
+        "addInOfflineSandbox": "Lisa võrguühenduseta liivakasti",
+        "blockedTitle": "{count, plural, one {Fail blokeeritud} other {Failid blokeeritud ({count})}}",
+        "blockedBody": "See fail on ohtlike modide nimekirjas. Teie arvuti ja kontode kaitsmiseks ei saa käivitaja seda lisada ega käivitada.",
+        "blockedHint": "Kui arvate, et see on viga, kirjutage kasutajatoele ja lisage faili nimi.",
+        "gotIt": "Selge",
+        "prelaunchBlockedTitle": "{count, plural, one {Ohtlik fail kaustas mods} other {Ohtlikud failid kaustas mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Kahtlane fail kaustas mods} other {Kahtlased failid kaustas mods ({count})}}",
+        "prelaunchBody": "See fail lisati paigalduse kausta otse arvutist, mitte käivitaja kaudu.",
+        "prelaunchBlockedHint": "Eemaldage see kohe, et mäng turvaliselt käivitada.",
+        "prelaunchRiskHint": "Võite faili kohe eemaldada ja mängida ilma selleta või käivitada mängu võrguühenduseta liivakastis.",
+        "removeAndPlay": "Eemalda fail ja mängi",
+        "playInOfflineSandbox": "Mängi võrguühenduseta liivakastis",
+        "playAnyway": "Käivita ikkagi",
+        "dontStart": "Ära käivita",
+        "cancel": "Loobu",
+        "findingEmbeddedProgram": "Sisseehitatud programm või skript ({entry})",
+        "findingDisguisedExecutable": "Teiseks failiks maskeeritud peidetud programm ({entry})",
+        "findingNativeLibrary": "Süsteemi omateek ({entry})",
+        "findingUnreadableNested": "Loetamatu arhiiv teise arhiivi sees ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Veebileht",
           "joinArgs": "Käivitussuvandid",
           "copy": "Kopeeri: {what}",
-          "copied": "Kopeeritud"
+          "copied": "Kopeeritud",
+          "qr": "QR-kood",
+          "qrTitle": "Serveri QR-kood",
+          "qrSave": "Salvesta pilt",
+          "qrSaved": "Salvestatud: {name}",
+          "qrFailed": "Pilti ei saanud salvestada."
         },
         "month": "Mängijaid 30 päeva jooksul",
         "monthRange": "30 päeva: {min, number} kuni {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Veebikonks salvestatud.",
         "alertsTested": "Testsõnum saadetud Discordi.",
         "alertsRemoved": "Veebikonks eemaldatud.",
-        "alertsActive": "Ühendatud: {masked}"
+        "alertsActive": "Ühendatud: {masked}",
+        "listed": "Näita serverikataloogis",
+        "listedHint": "Kui see on välja lülitatud, leiavad serveri ainult need, kellel on link või QR-kood. Modipakid ja ühe nupuga liitumine töötavad edasi.",
+        "linkOnly": "Ainult lingiga",
+        "listedFailed": "Seadistust ei saanud muuta. Proovige uuesti."
       },
       "build": {
         "title": "Serveri modipakk",

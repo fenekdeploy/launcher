@@ -58,6 +58,22 @@ pub async fn wanted_take() -> Option<String> {
     }
 }
 
+/// A server's page on our site the phone was opened with (`android::wanted_play`),
+/// as a `fenek://play/…` link whose server may still be a short name; None on a computer.
+pub async fn wanted_play() -> Option<String> {
+    #[cfg(target_os = "android")]
+    {
+        tokio::task::spawn_blocking(android::wanted_play)
+            .await
+            .ok()
+            .flatten()
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        None
+    }
+}
+
 /// The launcher's tab the phone's game screen asked for when it brought the launcher back
 /// (stage 15, `android::wanted_screen`), asked once off the main thread (the
 /// plugin's answer comes from Android's); None on a computer.

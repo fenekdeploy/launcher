@@ -5925,6 +5925,40 @@
         "inInstallation": "位于「{name}」中",
         "files": "{count, plural, other {# 个文件}}",
         "yours": "您的：{count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "还有 {count} 个",
+        "unverifiedTitle": "{count, plural, other {非目录来源的模组（{count}）}}",
+        "unverifiedDesktopBody": "这个文件是从您的电脑添加的，我们尚未检查过。建议开启沙盒，防止模组影响游戏以外的内容。",
+        "unverifiedPhoneBody": "这个文件是从您的手机打开的，我们尚未检查过。请只添加您信任的文件。",
+        "unverifiedSandboxHint": "您随时可以在实例设置中关闭沙盒。",
+        "unverifiedPhoneNotice": "手机上没有沙盒，因此启动器无法在游戏运行时隔离这个模组。",
+        "enableSandboxAndAdd": "开启沙盒并添加",
+        "addWithoutSandbox": "不启用沙盒，直接添加",
+        "addAnyway": "仍然添加",
+        "structuralTitle": "{count, plural, other {可疑文件（{count}）}}",
+        "structuralLead": "在压缩包内发现了普通模组通常不会包含的内容：",
+        "structuralHint": "普通的 Minecraft 模组不需要内置程序。如果您不确定这个文件的来源，最好不要添加。",
+        "addInOfflineSandbox": "在断网沙盒中添加",
+        "blockedTitle": "{count, plural, other {文件已拦截（{count}）}}",
+        "blockedBody": "这个文件在有害模组名单中。为保护您的电脑和账户，启动器不会添加或运行它。",
+        "blockedHint": "如果您认为这是误判，请联系支持团队并提供文件名。",
+        "gotIt": "知道了",
+        "prelaunchBlockedTitle": "{count, plural, other {mods 文件夹中有有害文件（{count}）}}",
+        "prelaunchRiskTitle": "{count, plural, other {mods 文件夹中有可疑文件（{count}）}}",
+        "prelaunchBody": "这个文件是从电脑直接放入实例文件夹的，没有经过启动器。",
+        "prelaunchBlockedHint": "请先删除它，再安全启动游戏。",
+        "prelaunchRiskHint": "您可以立即删除这个文件后启动游戏，也可以在断网沙盒中启动。",
+        "removeAndPlay": "删除文件并开始游戏",
+        "playInOfflineSandbox": "在断网沙盒中游戏",
+        "playAnyway": "仍然启动",
+        "dontStart": "不启动",
+        "cancel": "取消",
+        "findingEmbeddedProgram": "内置程序或脚本（{entry}）",
+        "findingDisguisedExecutable": "伪装成其他文件的隐藏程序（{entry}）",
+        "findingNativeLibrary": "系统原生库（{entry}）",
+        "findingUnreadableNested": "无法读取的嵌套压缩包（{entry}）"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "网站页面",
           "joinArgs": "启动参数",
           "copy": "复制：{what}",
-          "copied": "已复制"
+          "copied": "已复制",
+          "qr": "二维码",
+          "qrTitle": "服务器二维码",
+          "qrSave": "保存图片",
+          "qrSaved": "已保存：{name}",
+          "qrFailed": "无法保存图片。"
         },
         "month": "近 30 天玩家人数",
         "monthRange": "近 30 天：{min, number} 至 {max, number} 人",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webhook 已保存。",
         "alertsTested": "测试消息已发送到 Discord。",
         "alertsRemoved": "Webhook 已移除。",
-        "alertsActive": "已连接：{masked}"
+        "alertsActive": "已连接：{masked}",
+        "listed": "在服务器列表中显示",
+        "listedHint": "关闭后，只有通过链接或二维码才能找到服务器。整合包和一键加入功能仍可正常使用。",
+        "linkOnly": "仅限链接访问",
+        "listedFailed": "更改失败，请重试。"
       },
       "build": {
         "title": "服务器整合包",

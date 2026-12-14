@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-safety-confirm"
+description = "Enables the mods_safety_confirm command without any pre-configured scope."
+commands.allow = ["mods_safety_confirm"]
+
+[[permission]]
+identifier = "deny-mods-safety-confirm"
+description = "Denies the mods_safety_confirm command without any pre-configured scope."
+commands.deny = ["mods_safety_confirm"]

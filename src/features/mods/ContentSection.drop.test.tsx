@@ -97,4 +97,92 @@ describe('ContentSection desktop drag-and-drop', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByText(/Added 2 files:/)).toBeNull();
   });
+
+  it('opens ModSafetyDialog when dropped files are staged and commits after confirmation', async () => {
+    const calls: { cmd: string; args: unknown }[] = [];
+    mockIPC(
+      (cmd, args) => {
+        calls.push({ cmd, args });
+        switch (cmd) {
+          case 'mods_content':
+            return { items: [], pack: null };
+          case 'mods_content_drop':
+            return {
+              added: [],
+              blocked: [],
+              wrongLoader: [],
+              unsupported: [],
+              pending: {
+                token: 'drop-tok-1',
+                instanceId: fabric.id,
+                level: 'unverified',
+                sandboxOffered: true,
+                offlineSandboxOffered: true,
+                files: [
+                  {
+                    name: 'custom.jar',
+                    bytes: 4096,
+                    sha1: 'a'.repeat(40),
+                    level: 'unverified',
+                    findings: [],
+                    inCatalog: false,
+                    hasProgram: false,
+                  },
+                ],
+              },
+            };
+          case 'mods_safety_confirm':
+            return {
+              kind: 'contentDrop',
+              report: {
+                added: ['custom.jar'],
+                blocked: [],
+                wrongLoader: [],
+                unsupported: [],
+              },
+            };
+          case 'mods_import_report':
+            return null;
+          case 'mods_folder_check':
+            return { problems: [], unused: [], own: [] };
+          case 'mods_identify':
+            return [];
+          case 'mods_harmful':
+            return [];
+          case 'mods_kept_at':
+            return null;
+          default:
+            return null;
+        }
+      },
+      { shouldMockEvents: true },
+    );
+
+    const { container } = render(
+      <ContentSection
+        instance={fabric}
+        onOpen={() => undefined}
+        onUpdate={() => undefined}
+        onBrowse={() => undefined}
+        onShare={() => undefined}
+        onShareFile={() => undefined}
+        revision={0}
+      />,
+    );
+    await screen.findByText('Open mods folder');
+    const root = container.firstElementChild as HTMLElement;
+
+    await dropOn(root, { items: 1, folders: 0, zips: 1 });
+
+    expect(
+      await screen.findByRole('dialog', { name: 'Mod not from the catalog' }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Turn on sandbox and add' }));
+
+    expect(await screen.findByText(/Added:.*custom\.jar/)).toBeVisible();
+    expect(calls.find((c) => c.cmd === 'mods_safety_confirm')?.args).toEqual({
+      token: 'drop-tok-1',
+      choice: 'enableSandbox',
+    });
+  });
 });

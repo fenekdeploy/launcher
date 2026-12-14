@@ -5925,6 +5925,40 @@
         "inInstallation": "në «{name}»",
         "files": "{count, plural, one {# skedar} other {# skedarë}}",
         "yours": "tuajat: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} të tjerë",
+        "unverifiedTitle": "{count, plural, one {Mod jashtë katalogut} other {Mode jashtë katalogut ({count})}}",
+        "unverifiedDesktopBody": "Nuk e kemi kontrolluar këtë skedar — po shtohet nga kompjuteri juaj. Ju këshillojmë të aktivizoni mjedisin e izoluar: ai nuk e lejon modin të veprojë jashtë lojës.",
+        "unverifiedPhoneBody": "Nuk e kemi kontrolluar këtë skedar — po hapet nga telefoni juaj. Shtoni vetëm skedarë të cilëve u besoni.",
+        "unverifiedSandboxHint": "Mjedisin e izoluar mund ta çaktivizoni në çdo kohë te cilësimet e instalimit.",
+        "unverifiedPhoneNotice": "Në telefon nuk ka mjedis të izoluar, ndaj Launcher nuk mund ta izolojë këtë mod gjatë lojës.",
+        "enableSandboxAndAdd": "Izoloni dhe shtoni",
+        "addWithoutSandbox": "Shtoni pa izolim",
+        "addAnyway": "Shtoni gjithsesi",
+        "structuralTitle": "{count, plural, one {Skedar i dyshimtë} other {Skedarë të dyshimtë ({count})}}",
+        "structuralLead": "Brenda arkivit u gjetën elemente që zakonisht nuk gjenden në mode:",
+        "structuralHint": "Një mod i zakonshëm për Minecraft nuk ka nevojë për programe të integruara. Nëse nuk jeni të sigurt nga vjen ky skedar, është më mirë të mos e shtoni.",
+        "addInOfflineSandbox": "Shtoni me izolim pa internet",
+        "blockedTitle": "{count, plural, one {Skedar i bllokuar} other {Skedarë të bllokuar ({count})}}",
+        "blockedBody": "Ky skedar është në listën e modeve të dëmshme. Për të mbrojtur kompjuterin dhe llogaritë tuaja, Launcher nuk mund ta shtojë apo ta ekzekutojë.",
+        "blockedHint": "Nëse mendoni se ky është një gabim, shkruajini mbështetjes duke përfshirë emrin e skedarit.",
+        "gotIt": "E kuptova",
+        "prelaunchBlockedTitle": "{count, plural, one {Skedar i dëmshëm në dosjen mods} other {Skedarë të dëmshëm në dosjen mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Skedar i dyshimtë në dosjen mods} other {Skedarë të dyshimtë në dosjen mods ({count})}}",
+        "prelaunchBody": "Ky skedar është shtuar në dosjen e instalimit drejtpërdrejt nga kompjuteri — jo përmes Launcher.",
+        "prelaunchBlockedHint": "Fshijeni tani për ta nisur lojën në mënyrë të sigurt.",
+        "prelaunchRiskHint": "Mund ta fshini skedarin tani dhe të luani pa të, ose ta nisni lojën në një mjedis të izoluar pa internet.",
+        "removeAndPlay": "Fshini skedarin dhe luani",
+        "playInOfflineSandbox": "Luani me izolim pa internet",
+        "playAnyway": "Niseni gjithsesi",
+        "dontStart": "Mos e nisni",
+        "cancel": "Anuloni",
+        "findingEmbeddedProgram": "Program ose skript i integruar ({entry})",
+        "findingDisguisedExecutable": "Program i fshehur që paraqitet si skedar tjetër ({entry})",
+        "findingNativeLibrary": "Bibliotekë vendase e sistemit ({entry})",
+        "findingUnreadableNested": "Arkiv i palexueshëm brenda arkivit ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Faqja në sajt",
           "joinArgs": "Opsionet e nisjes",
           "copy": "Kopjo: {what}",
-          "copied": "U kopjua"
+          "copied": "U kopjua",
+          "qr": "Kodi QR",
+          "qrTitle": "Kodi QR i serverit",
+          "qrSave": "Ruaj figurën",
+          "qrSaved": "U ruajt: {name}",
+          "qrFailed": "Figura nuk u ruajt."
         },
         "month": "Lojtarë në 30 ditë",
         "monthRange": "Në 30 ditë: nga {min, number} deri në {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webhook-u u ruajt.",
         "alertsTested": "Mesazhi i provës u dërgua në Discord.",
         "alertsRemoved": "Webhook-u u hoq.",
-        "alertsActive": "I lidhur: {masked}"
+        "alertsActive": "I lidhur: {masked}",
+        "listed": "Shfaq në katalogun e serverëve",
+        "listedHint": "Nëse e çaktivizoni, serverin do ta gjejnë vetëm ata që kanë lidhjen ose kodin QR. Paketat e modeve dhe hyrja me një klik do të vazhdojnë të funksionojnë.",
+        "linkOnly": "Vetëm me lidhje",
+        "listedFailed": "Nuk u ndryshua. Provoni përsëri."
       },
       "build": {
         "title": "Paketa e modeve të serverit",

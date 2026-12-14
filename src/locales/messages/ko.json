@@ -5925,6 +5925,40 @@
         "inInstallation": "{name} 내",
         "files": "{count, plural, other {파일 #개}}",
         "yours": "내 항목 {count}개"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "외 {count}개",
+        "unverifiedTitle": "{count, plural, other {카탈로그에 없는 모드 ({count})}}",
+        "unverifiedDesktopBody": "컴퓨터에서 직접 추가한 파일이라 아직 확인하지 못했어요. 모드가 게임 밖에 영향을 주지 못하도록 샌드박스를 켜는 게 좋아요.",
+        "unverifiedPhoneBody": "휴대폰에서 직접 연 파일이라 아직 확인하지 못했어요. 믿을 수 있는 파일만 추가하세요.",
+        "unverifiedSandboxHint": "샌드박스는 언제든지 설치본 설정에서 끌 수 있어요.",
+        "unverifiedPhoneNotice": "휴대폰에는 샌드박스가 없어서 게임 실행 중에 런처가 이 모드를 격리할 수 없어요.",
+        "enableSandboxAndAdd": "샌드박스 켜고 추가",
+        "addWithoutSandbox": "샌드박스 없이 추가",
+        "addAnyway": "그래도 추가",
+        "structuralTitle": "{count, plural, other {의심스러운 파일 ({count})}}",
+        "structuralLead": "압축 파일 안에서 일반적인 모드에는 없는 항목을 발견했어요:",
+        "structuralHint": "일반적인 Minecraft 모드에는 프로그램이 내장될 필요가 없어요. 어디서 온 파일인지 확실하지 않다면 추가하지 않는 게 안전해요.",
+        "addInOfflineSandbox": "오프라인 샌드박스로 추가",
+        "blockedTitle": "{count, plural, other {차단된 파일 ({count})}}",
+        "blockedBody": "이 파일은 유해한 모드 목록에 있어요. 컴퓨터와 계정을 보호하기 위해 런처에서 추가하거나 실행할 수 없어요.",
+        "blockedHint": "잘못 차단된 것 같다면 파일 이름과 함께 고객 지원에 문의해 주세요.",
+        "gotIt": "확인",
+        "prelaunchBlockedTitle": "{count, plural, other {mods 폴더의 유해한 파일 ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, other {mods 폴더의 의심스러운 파일 ({count})}}",
+        "prelaunchBody": "이 파일은 런처를 거치지 않고 컴퓨터에서 설치본 폴더로 직접 추가됐어요.",
+        "prelaunchBlockedHint": "게임을 안전하게 실행하려면 지금 이 파일을 삭제하세요.",
+        "prelaunchRiskHint": "지금 파일을 삭제하고 게임을 실행하거나, 오프라인 샌드박스에서 실행할 수 있어요.",
+        "removeAndPlay": "파일 삭제 후 플레이",
+        "playInOfflineSandbox": "오프라인 샌드박스로 플레이",
+        "playAnyway": "그래도 실행",
+        "dontStart": "실행 안 함",
+        "cancel": "취소",
+        "findingEmbeddedProgram": "내장된 프로그램 또는 스크립트 ({entry})",
+        "findingDisguisedExecutable": "다른 파일로 위장한 숨겨진 프로그램 ({entry})",
+        "findingNativeLibrary": "네이티브 시스템 라이브러리 ({entry})",
+        "findingUnreadableNested": "내부의 읽을 수 없는 압축 파일 ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "사이트 페이지",
           "joinArgs": "실행 옵션",
           "copy": "복사: {what}",
-          "copied": "복사됨"
+          "copied": "복사됨",
+          "qr": "QR 코드",
+          "qrTitle": "서버 QR 코드",
+          "qrSave": "이미지 저장",
+          "qrSaved": "저장했어요: {name}",
+          "qrFailed": "이미지를 저장하지 못했어요."
         },
         "month": "30일간 플레이어 수",
         "monthRange": "30일간: {min, number}~{max, number}명",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "웹훅을 저장했어요.",
         "alertsTested": "Discord로 테스트 메시지를 보냈어요.",
         "alertsRemoved": "웹훅을 삭제했어요.",
-        "alertsActive": "연결됨: {masked}"
+        "alertsActive": "연결됨: {masked}",
+        "listed": "서버 목록에 표시",
+        "listedHint": "끄면 링크나 QR 코드가 있는 사람만 서버를 찾을 수 있어요. 모드팩과 원클릭 접속은 계속 사용할 수 있어요.",
+        "linkOnly": "링크로만 접속",
+        "listedFailed": "설정을 바꾸지 못했어요. 다시 시도해 주세요."
       },
       "build": {
         "title": "서버 모드팩",

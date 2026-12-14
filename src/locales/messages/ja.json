@@ -5925,6 +5925,40 @@
         "inInstallation": "「{name}」内",
         "files": "{count, plural, other {#個のファイル}}",
         "yours": "自分のもの：{count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "ほか{count}件",
+        "unverifiedTitle": "{count, plural, other {カタログ外のMod（{count}件）}}",
+        "unverifiedDesktopBody": "このファイルはパソコンから直接追加されたため、安全性を確認できていません。サンドボックスを有効にすると、Modがゲームの外にアクセスするのを防げます。",
+        "unverifiedPhoneBody": "このファイルはスマートフォンから直接開かれたため、安全性を確認できていません。信頼できるファイルだけを追加してください。",
+        "unverifiedSandboxHint": "サンドボックスは、インスタンスの設定からいつでも無効にできます。",
+        "unverifiedPhoneNotice": "スマートフォンではサンドボックスを使えないため、ランチャーはゲーム中にModを隔離できません。",
+        "enableSandboxAndAdd": "サンドボックスを有効にして追加",
+        "addWithoutSandbox": "サンドボックスなしで追加",
+        "addAnyway": "それでも追加",
+        "structuralTitle": "{count, plural, other {不審なファイル（{count}件）}}",
+        "structuralLead": "アーカイブ内に、通常のModには含まれないものが見つかりました：",
+        "structuralHint": "通常のMinecraftのModには、別のプログラムを組み込む必要はありません。入手元がわからないファイルは、追加しないほうが安全です。",
+        "addInOfflineSandbox": "オフラインのサンドボックスで追加",
+        "blockedTitle": "{count, plural, other {ブロックされたファイル（{count}件）}}",
+        "blockedBody": "このファイルは危険なModのリストに登録されています。パソコンとアカウントを守るため、ランチャーでは追加も実行もできません。",
+        "blockedHint": "誤ってブロックされたと思われる場合は、ファイル名を添えてサポートにお問い合わせください。",
+        "gotIt": "OK",
+        "prelaunchBlockedTitle": "{count, plural, other {modsフォルダー内の危険なファイル（{count}件）}}",
+        "prelaunchRiskTitle": "{count, plural, other {modsフォルダー内の不審なファイル（{count}件）}}",
+        "prelaunchBody": "このファイルはランチャーを通さず、パソコンからインスタンスのフォルダーに直接追加されました。",
+        "prelaunchBlockedHint": "安全にゲームを起動するため、このファイルを削除してください。",
+        "prelaunchRiskHint": "今すぐファイルを削除してプレイするか、インターネットに接続しないサンドボックスで起動できます。",
+        "removeAndPlay": "ファイルを削除してプレイ",
+        "playInOfflineSandbox": "オフラインのサンドボックスでプレイ",
+        "playAnyway": "それでも起動",
+        "dontStart": "起動しない",
+        "cancel": "キャンセル",
+        "findingEmbeddedProgram": "組み込みのプログラムやスクリプト（{entry}）",
+        "findingDisguisedExecutable": "別のファイルに偽装された隠しプログラム（{entry}）",
+        "findingNativeLibrary": "システム用のネイティブライブラリ（{entry}）",
+        "findingUnreadableNested": "読み取れない入れ子のアーカイブ（{entry}）"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "サイトのページ",
           "joinArgs": "起動オプション",
           "copy": "コピー：{what}",
-          "copied": "コピーしました"
+          "copied": "コピーしました",
+          "qr": "QRコード",
+          "qrTitle": "サーバーのQRコード",
+          "qrSave": "画像を保存",
+          "qrSaved": "保存しました: {name}",
+          "qrFailed": "画像を保存できませんでした。"
         },
         "month": "30日間のプレイヤー数",
         "monthRange": "30日間：{min, number}～{max, number}人",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webhookを保存しました。",
         "alertsTested": "Discordにテストメッセージを送信しました。",
         "alertsRemoved": "Webhookを削除しました。",
-        "alertsActive": "接続済み：{masked}"
+        "alertsActive": "接続済み：{masked}",
+        "listed": "サーバーカタログに表示",
+        "listedHint": "オフにすると、リンクかQRコードを持っている人だけがサーバーを見つけられます。Modパックやワンクリックでの参加は引き続き利用できます。",
+        "linkOnly": "リンク限定",
+        "listedFailed": "設定を変更できませんでした。もう一度お試しください。"
       },
       "build": {
         "title": "サーバー用Modパック",

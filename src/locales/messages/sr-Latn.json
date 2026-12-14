@@ -5925,6 +5925,40 @@
         "inInstallation": "u „{name}“",
         "files": "{count, plural, one {# datoteka} few {# datoteke} other {# datoteka}}",
         "yours": "Tvojih: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+ još {count}",
+        "unverifiedTitle": "{count, plural, one {Mod van kataloga} few {Modovi van kataloga ({count})} other {Modovi van kataloga ({count})}}",
+        "unverifiedDesktopBody": "Nismo proverili ovu datoteku — dodaješ je sa svog računara. Najbolje je da uključiš izolovano okruženje: ono sprečava modove da pristupaju bilo čemu van igre.",
+        "unverifiedPhoneBody": "Nismo proverili ovu datoteku — otvaraš je sa svog telefona. Dodaj samo datoteke kojima veruješ.",
+        "unverifiedSandboxHint": "Izolovano okruženje možeš da isključiš kad god želiš u podešavanjima instalacije.",
+        "unverifiedPhoneNotice": "Na telefonu nema izolovanog okruženja, pa Launcher ne može da izoluje ovaj mod tokom igre.",
+        "enableSandboxAndAdd": "Uključi izolaciju i dodaj",
+        "addWithoutSandbox": "Dodaj bez izolacije",
+        "addAnyway": "Ipak dodaj",
+        "structuralTitle": "{count, plural, one {Sumnjiva datoteka} few {Sumnjive datoteke ({count})} other {Sumnjive datoteke ({count})}}",
+        "structuralLead": "U arhivi je pronađeno nešto čega obično nema u modovima:",
+        "structuralHint": "Običnom modu za Minecraft nisu potrebni ugrađeni programi. Ako ne znaš odakle je ova datoteka, sigurnije je da je ne dodaješ.",
+        "addInOfflineSandbox": "Dodaj uz izolaciju bez interneta",
+        "blockedTitle": "{count, plural, one {Datoteka je blokirana} few {Datoteke su blokirane ({count})} other {Datoteke su blokirane ({count})}}",
+        "blockedBody": "Ova datoteka je na listi štetnih modova. Da bi zaštitio tvoj računar i naloge, Launcher ne može da je doda ili pokrene.",
+        "blockedHint": "Ako misliš da je ovo greška, javi se podršci i navedi ime datoteke.",
+        "gotIt": "Jasno",
+        "prelaunchBlockedTitle": "{count, plural, one {Štetna datoteka u fascikli mods} few {Štetne datoteke u fascikli mods ({count})} other {Štetne datoteke u fascikli mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Sumnjiva datoteka u fascikli mods} few {Sumnjive datoteke u fascikli mods ({count})} other {Sumnjive datoteke u fascikli mods ({count})}}",
+        "prelaunchBody": "Ova datoteka je dodata u fasciklu instalacije direktno sa tvog računara, a ne preko Launchera.",
+        "prelaunchBlockedHint": "Ukloni je sada da bezbedno pokreneš igru.",
+        "prelaunchRiskHint": "Možeš odmah da ukloniš datoteku i igraš bez nje ili da pokreneš igru u izolovanom okruženju bez interneta.",
+        "removeAndPlay": "Ukloni datoteku i igraj",
+        "playInOfflineSandbox": "Igraj uz izolaciju bez interneta",
+        "playAnyway": "Ipak pokreni",
+        "dontStart": "Ne pokreći",
+        "cancel": "Otkaži",
+        "findingEmbeddedProgram": "Ugrađeni program ili skripta ({entry})",
+        "findingDisguisedExecutable": "Skriveni program prerušen u drugu datoteku ({entry})",
+        "findingNativeLibrary": "Izvorna sistemska biblioteka ({entry})",
+        "findingUnreadableNested": "Ugnježdena arhiva koja ne može da se pročita ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Stranica na sajtu",
           "joinArgs": "Opcije pokretanja",
           "copy": "Kopiraj: {what}",
-          "copied": "Kopirano"
+          "copied": "Kopirano",
+          "qr": "QR kod",
+          "qrTitle": "QR kod servera",
+          "qrSave": "Sačuvaj sliku",
+          "qrSaved": "Sačuvano: {name}",
+          "qrFailed": "Čuvanje slike nije uspelo."
         },
         "month": "Igrači tokom 30 dana",
         "monthRange": "Za 30 dana: od {min, number} do {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webhook je sačuvan.",
         "alertsTested": "Probna poruka je poslata na Discord.",
         "alertsRemoved": "Webhook je uklonjen.",
-        "alertsActive": "Povezan: {masked}"
+        "alertsActive": "Povezan: {masked}",
+        "listed": "Prikaži u katalogu servera",
+        "listedHint": "Ako ovo isključiš, server će moći da pronađu samo oni koji imaju link ili QR kod. Modpakovi i pridruživanje jednim klikom nastaviće da rade.",
+        "linkOnly": "Samo preko linka",
+        "listedFailed": "Promena nije uspela. Pokušaj ponovo."
       },
       "build": {
         "title": "Modpak servera",

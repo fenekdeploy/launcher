@@ -5925,6 +5925,40 @@
         "inInstallation": "{name}-asennuksessa",
         "files": "{count, plural, one {# tiedosto} other {# tiedostoa}}",
         "yours": "Omia: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} muuta",
+        "unverifiedTitle": "{count, plural, one {Modi luettelon ulkopuolelta} other {Modit luettelon ulkopuolelta ({count})}}",
+        "unverifiedDesktopBody": "Emme ole tarkistaneet tätä tiedostoa – se lisätään tietokoneeltanne. Suosittelemme hiekkalaatikon käyttöönottoa: se estää modia toimimasta pelin ulkopuolella.",
+        "unverifiedPhoneBody": "Emme ole tarkistaneet tätä tiedostoa — se avataan puhelimestanne. Lisätkää vain tiedostoja, joihin luotatte.",
+        "unverifiedSandboxHint": "Voitte poistaa hiekkalaatikon käytöstä milloin tahansa asennuksen asetuksissa.",
+        "unverifiedPhoneNotice": "Puhelimessa ei ole hiekkalaatikkoa, joten käynnistin ei voi eristää modia pelin ajaksi.",
+        "enableSandboxAndAdd": "Ota hiekkalaatikko käyttöön ja lisää",
+        "addWithoutSandbox": "Lisää ilman hiekkalaatikkoa",
+        "addAnyway": "Lisää silti",
+        "structuralTitle": "{count, plural, one {Epäilyttävä tiedosto} other {Epäilyttävät tiedostot ({count})}}",
+        "structuralLead": "Arkistosta löytyi sisältöä, jota modeissa ei yleensä ole:",
+        "structuralHint": "Tavallinen Minecraft-modi ei tarvitse sisäänrakennettuja ohjelmia. Jos ette ole varmoja tiedoston alkuperästä, on turvallisempaa jättää se lisäämättä.",
+        "addInOfflineSandbox": "Lisää verkottomaan hiekkalaatikkoon",
+        "blockedTitle": "{count, plural, one {Tiedosto estetty} other {Tiedostot estetty ({count})}}",
+        "blockedBody": "Tämä tiedosto on haitallisten modien luettelossa. Käynnistin ei voi lisätä eikä suorittaa sitä, jotta tietokoneenne ja tilinne pysyvät turvassa.",
+        "blockedHint": "Jos tämä on mielestänne virhe, ottakaa yhteyttä tukeen ja ilmoittakaa tiedoston nimi.",
+        "gotIt": "Selvä",
+        "prelaunchBlockedTitle": "{count, plural, one {Haitallinen tiedosto mods-kansiossa} other {Haitallisia tiedostoja mods-kansiossa ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Epäilyttävä tiedosto mods-kansiossa} other {Epäilyttäviä tiedostoja mods-kansiossa ({count})}}",
+        "prelaunchBody": "Tämä tiedosto on tullut asennuskansioon suoraan tietokoneeltanne, ei käynnistimen kautta.",
+        "prelaunchBlockedHint": "Poistakaa se nyt, jotta voitte käynnistää pelin turvallisesti.",
+        "prelaunchRiskHint": "Voitte poistaa tiedoston heti ja pelata ilman sitä tai käynnistää pelin hiekkalaatikossa ilman verkkoyhteyttä.",
+        "removeAndPlay": "Poista tiedosto ja pelaa",
+        "playInOfflineSandbox": "Pelaa verkottomassa hiekkalaatikossa",
+        "playAnyway": "Käynnistä silti",
+        "dontStart": "Älä käynnistä",
+        "cancel": "Peruuta",
+        "findingEmbeddedProgram": "Sisäänrakennettu ohjelma tai skripti ({entry})",
+        "findingDisguisedExecutable": "Toiseksi tiedostoksi naamioitu ohjelma ({entry})",
+        "findingNativeLibrary": "Järjestelmän natiivikirjasto ({entry})",
+        "findingUnreadableNested": "Sisäkkäistä arkistoa ei voi lukea ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Sivu sivustolla",
           "joinArgs": "Käynnistysasetukset",
           "copy": "Kopioi: {what}",
-          "copied": "Kopioitu"
+          "copied": "Kopioitu",
+          "qr": "QR-koodi",
+          "qrTitle": "Palvelimen QR-koodi",
+          "qrSave": "Tallenna kuva",
+          "qrSaved": "Tallennettu: {name}",
+          "qrFailed": "Kuvan tallentaminen epäonnistui."
         },
         "month": "Pelaajat 30 päivältä",
         "monthRange": "30 päivää: {min, number}–{max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webhook tallennettu.",
         "alertsTested": "Testiviesti lähetetty Discordiin.",
         "alertsRemoved": "Webhook poistettu.",
-        "alertsActive": "Yhdistetty: {masked}"
+        "alertsActive": "Yhdistetty: {masked}",
+        "listed": "Näytä palvelinluettelossa",
+        "listedHint": "Jos poistat tämän käytöstä, palvelimen löytävät vain ne, joilla on linkki tai QR-koodi. Modipaketit ja liittyminen yhdellä painalluksella toimivat edelleen.",
+        "linkOnly": "Vain linkillä",
+        "listedFailed": "Asetuksen muuttaminen epäonnistui. Yritä uudelleen."
       },
       "build": {
         "title": "Palvelimen modipaketti",

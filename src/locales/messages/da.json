@@ -5925,6 +5925,40 @@
         "inInstallation": "i {name}",
         "files": "{count, plural, one {# fil} other {# filer}}",
         "yours": "{count} af dine"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} mere",
+        "unverifiedTitle": "{count, plural, one {Mod uden for kataloget} other {Mods uden for kataloget ({count})}}",
+        "unverifiedDesktopBody": "Vi har ikke tjekket denne fil — den tilføjes fra din computer. Slå helst sandkassen til: Den holder mods inde i spillet.",
+        "unverifiedPhoneBody": "Vi har ikke tjekket denne fil — den åbnes fra din telefon. Tilføj kun filer, du stoler på.",
+        "unverifiedSandboxHint": "Sandkassen kan altid slås fra i installationens indstillinger.",
+        "unverifiedPhoneNotice": "Der er ingen sandkasse på telefoner, så Launcheren kan ikke isolere dette mod, mens spillet kører.",
+        "enableSandboxAndAdd": "Slå sandkasse til og tilføj",
+        "addWithoutSandbox": "Tilføj uden sandkasse",
+        "addAnyway": "Tilføj alligevel",
+        "structuralTitle": "{count, plural, one {Mistænkelig fil} other {Mistænkelige filer ({count})}}",
+        "structuralLead": "Arkivet indeholder noget, som normalt ikke findes i mods:",
+        "structuralHint": "Et almindeligt Minecraft-mod har ikke brug for indbyggede programmer. Hvis du er i tvivl om, hvor filen kommer fra, er det sikrest ikke at tilføje den.",
+        "addInOfflineSandbox": "Tilføj i offline-sandkasse",
+        "blockedTitle": "{count, plural, one {Fil blokeret} other {Filer blokeret ({count})}}",
+        "blockedBody": "Denne fil er på listen over skadelige mods. For at beskytte din computer og dine konti kan launcheren ikke tilføje eller køre den.",
+        "blockedHint": "Hvis du mener, at det er en fejl, så kontakt supporten og oplys filnavnet.",
+        "gotIt": "Forstået",
+        "prelaunchBlockedTitle": "{count, plural, one {Skadelig fil i mods-mappen} other {Skadelige filer i mods-mappen ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Mistænkelig fil i mods-mappen} other {Mistænkelige filer i mods-mappen ({count})}}",
+        "prelaunchBody": "Denne fil er lagt direkte i installationsmappen fra computeren – ikke gennem Launcheren.",
+        "prelaunchBlockedHint": "Fjern den nu for at starte spillet sikkert.",
+        "prelaunchRiskHint": "Du kan fjerne filen nu og spille uden den eller starte spillet i en sandkasse uden internet.",
+        "removeAndPlay": "Fjern fil og spil",
+        "playInOfflineSandbox": "Spil i offline-sandkasse",
+        "playAnyway": "Start alligevel",
+        "dontStart": "Start ikke",
+        "cancel": "Annuller",
+        "findingEmbeddedProgram": "Indbygget program eller script ({entry})",
+        "findingDisguisedExecutable": "Skjult program forklædt som en anden fil ({entry})",
+        "findingNativeLibrary": "Platformsafhængigt systembibliotek ({entry})",
+        "findingUnreadableNested": "Indlejret arkiv, der ikke kan læses ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Side på hjemmesiden",
           "joinArgs": "Startindstillinger",
           "copy": "Kopiér: {what}",
-          "copied": "Kopieret"
+          "copied": "Kopieret",
+          "qr": "QR-kode",
+          "qrTitle": "Serverens QR-kode",
+          "qrSave": "Gem billede",
+          "qrSaved": "Gemt: {name}",
+          "qrFailed": "Kunne ikke gemme billedet."
         },
         "month": "Spillere de seneste 30 dage",
         "monthRange": "30 dage: {min, number} til {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webhook gemt.",
         "alertsTested": "Testbesked sendt til Discord.",
         "alertsRemoved": "Webhook fjernet.",
-        "alertsActive": "Tilsluttet: {masked}"
+        "alertsActive": "Tilsluttet: {masked}",
+        "listed": "Vis i serverkataloget",
+        "listedHint": "Slår du det fra, kan kun dem med linket eller QR-koden finde serveren. Modpakker og adgang med ét klik virker stadig.",
+        "linkOnly": "Kun via link",
+        "listedFailed": "Kunne ikke ændre indstillingen. Prøv igen."
       },
       "build": {
         "title": "Servermodpakke",

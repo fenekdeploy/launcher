@@ -5925,6 +5925,40 @@
         "inInstallation": "en «{name}»",
         "files": "{count, plural, one {# archivo} many {# archivos} other {# archivos}}",
         "yours": "Suyos: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} más",
+        "unverifiedTitle": "{count, plural, one {Mod ajeno al catálogo} many {Mods ajenos al catálogo ({count})} other {Mods ajenos al catálogo ({count})}}",
+        "unverifiedDesktopBody": "No hemos comprobado este archivo: se está añadiendo desde su ordenador. Recomendamos activar el entorno aislado para que el mod no pueda actuar fuera del juego.",
+        "unverifiedPhoneBody": "No hemos comprobado este archivo: se está abriendo desde su móvil. Añada solo archivos de confianza.",
+        "unverifiedSandboxHint": "Puede desactivar el entorno aislado en cualquier momento desde los ajustes de la instalación.",
+        "unverifiedPhoneNotice": "En el móvil no hay un entorno aislado, así que el Launcher no puede aislar este mod durante la partida.",
+        "enableSandboxAndAdd": "Activar aislamiento y añadir",
+        "addWithoutSandbox": "Añadir sin aislamiento",
+        "addAnyway": "Añadir de todos modos",
+        "structuralTitle": "{count, plural, one {Archivo sospechoso} many {Archivos sospechosos ({count})} other {Archivos sospechosos ({count})}}",
+        "structuralLead": "El archivo comprimido contiene elementos que no suelen encontrarse en los mods:",
+        "structuralHint": "Un mod normal de Minecraft no necesita llevar programas integrados. Si no tiene claro de dónde viene este archivo, es más seguro no añadirlo.",
+        "addInOfflineSandbox": "Añadir aislado y sin red",
+        "blockedTitle": "{count, plural, one {Archivo bloqueado} many {Archivos bloqueados ({count})} other {Archivos bloqueados ({count})}}",
+        "blockedBody": "Este archivo figura en la lista de mods peligrosos. Para proteger su ordenador y sus cuentas, el Launcher no permite añadirlo ni ejecutarlo.",
+        "blockedHint": "Si cree que se trata de un error, contacte con soporte e indique el nombre del archivo.",
+        "gotIt": "Entendido",
+        "prelaunchBlockedTitle": "{count, plural, one {Archivo peligroso en la carpeta mods} many {Archivos peligrosos en la carpeta mods ({count})} other {Archivos peligrosos en la carpeta mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Archivo sospechoso en la carpeta mods} many {Archivos sospechosos en la carpeta mods ({count})} other {Archivos sospechosos en la carpeta mods ({count})}}",
+        "prelaunchBody": "Este archivo se ha añadido a la carpeta de la instalación directamente desde el ordenador, sin pasar por el Launcher.",
+        "prelaunchBlockedHint": "Elimínelo ahora para iniciar el juego de forma segura.",
+        "prelaunchRiskHint": "Puede eliminar el archivo ahora y jugar sin él, o iniciar el juego en un entorno aislado sin conexión a internet.",
+        "removeAndPlay": "Eliminar archivo y jugar",
+        "playInOfflineSandbox": "Jugar aislado y sin red",
+        "playAnyway": "Iniciar de todos modos",
+        "dontStart": "No iniciar",
+        "cancel": "Cancelar",
+        "findingEmbeddedProgram": "Programa o script integrado ({entry})",
+        "findingDisguisedExecutable": "Programa oculto que se hace pasar por otro archivo ({entry})",
+        "findingNativeLibrary": "Biblioteca nativa del sistema ({entry})",
+        "findingUnreadableNested": "Archivo comprimido anidado que no se puede leer ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "pictureLater": "Podrás añadir una imagen después de guardar el modpack.",
           "pictureTitle": "Imagen del modpack",
           "remove": "Quitar modpack",
-          "removeTitle": "¿Quitar el modpack?"
+          "removeTitle": "¿Quitar el modpack?",
+          "qr": "Código QR",
+          "qrTitle": "Código QR del servidor",
+          "qrSave": "Guardar imagen",
+          "qrSaved": "Guardado: {name}",
+          "qrFailed": "No se ha podido guardar la imagen."
         },
         "month": "Jugadores en 30 días",
         "monthRange": "En 30 días: de {min, number} a {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webhook guardado.",
         "alertsTested": "Mensaje de prueba enviado a Discord.",
         "alertsRemoved": "Webhook eliminado.",
-        "alertsActive": "Conectado: {masked}"
+        "alertsActive": "Conectado: {masked}",
+        "listed": "Mostrar en el catálogo de servidores",
+        "listedHint": "Si desactivas esta opción, solo podrán encontrar el servidor quienes tengan el enlace o el código QR. Los modpacks y el acceso con un clic seguirán funcionando.",
+        "linkOnly": "Solo con enlace",
+        "listedFailed": "No se ha podido cambiar la opción. Inténtalo de nuevo."
       },
       "build": {
         "title": "Modpack del servidor",

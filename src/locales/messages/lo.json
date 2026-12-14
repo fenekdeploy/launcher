@@ -5686,6 +5686,40 @@
         "inInstallation": "ໃນ «{name}»",
         "files": "{count, plural, other {# ໄຟລ໌}}",
         "yours": "ຂອງທ່ານ: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "ແລະອີກ {count}",
+        "unverifiedTitle": "{count, plural, other {ມອດນອກລາຍການ ({count})}}",
+        "unverifiedDesktopBody": "ພວກເຮົາຍັງບໍ່ໄດ້ກວດໄຟລ໌ນີ້ — ມັນຖືກເພີ່ມຈາກຄອມພິວເຕີຂອງທ່ານ. ແນະນຳໃຫ້ເປີດແຊນບັອກ ເພື່ອຈຳກັດໃຫ້ມອດເຮັດວຽກຢູ່ໃນເກມເທົ່ານັ້ນ.",
+        "unverifiedPhoneBody": "ພວກເຮົາຍັງບໍ່ໄດ້ກວດໄຟລ໌ນີ້ — ມັນຖືກເປີດຈາກໂທລະສັບຂອງທ່ານ. ກະລຸນາເພີ່ມສະເພາະໄຟລ໌ທີ່ທ່ານໄວ້ໃຈເທົ່ານັ້ນ.",
+        "unverifiedSandboxHint": "ທ່ານສາມາດປິດແຊນບັອກໄດ້ທຸກເວລາໃນການຕັ້ງຄ່າຊຸດເກມ.",
+        "unverifiedPhoneNotice": "ໂທລະສັບບໍ່ມີແຊນບັອກ ລັນເຊີຈຶ່ງບໍ່ສາມາດແຍກມອດນີ້ອອກຈາກລະບົບໃນຂະນະຫຼິ້ນເກມໄດ້.",
+        "enableSandboxAndAdd": "ເປີດແຊນບັອກແລະເພີ່ມ",
+        "addWithoutSandbox": "ເພີ່ມໂດຍບໍ່ໃຊ້ແຊນບັອກ",
+        "addAnyway": "ເພີ່ມຕໍ່ໄປ",
+        "structuralTitle": "{count, plural, other {ໄຟລ໌ໜ້າສົງໄສ ({count})}}",
+        "structuralLead": "ພົບສິ່ງທີ່ມອດທົ່ວໄປບໍ່ຄ່ອຍມີຢູ່ພາຍໃນໄຟລ໌ບີບອັດ:",
+        "structuralHint": "ມອດ Minecraft ທົ່ວໄປບໍ່ຈຳເປັນຕ້ອງມີໂປຣແກຣມຝັງມານຳ. ຖ້າທ່ານບໍ່ແນ່ໃຈວ່າໄຟລ໌ນີ້ມາຈາກໃສ ບໍ່ເພີ່ມຈະປອດໄພກວ່າ.",
+        "addInOfflineSandbox": "ເພີ່ມໃນແຊນບັອກອອບລາຍ",
+        "blockedTitle": "{count, plural, other {ໄຟລ໌ຖືກບລັອກ ({count})}}",
+        "blockedBody": "ໄຟລ໌ນີ້ຢູ່ໃນລາຍຊື່ມອດອັນຕະລາຍ. ລັນເຊີຈຶ່ງບໍ່ສາມາດເພີ່ມ ຫຼື ເປີດໃຊ້ມັນໄດ້ ເພື່ອປົກປ້ອງຄອມພິວເຕີແລະບັນຊີຂອງທ່ານ.",
+        "blockedHint": "ຖ້າທ່ານຄິດວ່ານີ້ແມ່ນຄວາມຜິດພາດ ກະລຸນາຕິດຕໍ່ຝ່າຍຊ່ວຍເຫຼືອ ພ້ອມແຈ້ງຊື່ໄຟລ໌.",
+        "gotIt": "ເຂົ້າໃຈແລ້ວ",
+        "prelaunchBlockedTitle": "{count, plural, other {ໄຟລ໌ອັນຕະລາຍໃນໂຟນເດີ mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, other {ໄຟລ໌ໜ້າສົງໄສໃນໂຟນເດີ mods ({count})}}",
+        "prelaunchBody": "ໄຟລ໌ນີ້ຖືກເພີ່ມໃສ່ໂຟນເດີຊຸດເກມໂດຍກົງຈາກຄອມພິວເຕີ — ບໍ່ໄດ້ຜ່ານລັນເຊີ.",
+        "prelaunchBlockedHint": "ກະລຸນາລຶບມັນດຽວນີ້ ເພື່ອເປີດເກມຢ່າງປອດໄພ.",
+        "prelaunchRiskHint": "ທ່ານສາມາດລຶບໄຟລ໌ດຽວນີ້ແລ້ວຫຼິ້ນໂດຍບໍ່ມີມັນ ຫຼື ເປີດເກມໃນແຊນບັອກທີ່ບໍ່ເຊື່ອມຕໍ່ອິນເຕີເນັດ.",
+        "removeAndPlay": "ລຶບໄຟລ໌ແລະຫຼິ້ນ",
+        "playInOfflineSandbox": "ຫຼິ້ນໃນແຊນບັອກອອບລາຍ",
+        "playAnyway": "ເປີດຕໍ່ໄປ",
+        "dontStart": "ບໍ່ເປີດ",
+        "cancel": "ຍົກເລີກ",
+        "findingEmbeddedProgram": "ໂປຣແກຣມ ຫຼື ສະຄຣິບທີ່ຝັງມານຳ ({entry})",
+        "findingDisguisedExecutable": "ໂປຣແກຣມທີ່ເຊື່ອງໂຕເປັນໄຟລ໌ຊະນິດອື່ນ ({entry})",
+        "findingNativeLibrary": "ໄລບຣາຣີສຳລັບລະບົບໂດຍກົງ ({entry})",
+        "findingUnreadableNested": "ໄຟລ໌ບີບອັດຊ້ອນທີ່ອ່ານບໍ່ໄດ້ ({entry})"
       }
     },
     "worlds": {
@@ -6968,7 +7002,12 @@
           "joinPage": "ໜ້າໃນເວັບ",
           "joinArgs": "ຕົວເລືອກການເປີດ",
           "copy": "ສຳເນົາ: {what}",
-          "copied": "ສຳເນົາແລ້ວ"
+          "copied": "ສຳເນົາແລ້ວ",
+          "qr": "ລະຫັດ QR",
+          "qrTitle": "ລະຫັດ QR ຂອງເຊີບເວີ",
+          "qrSave": "ບັນທຶກຮູບ",
+          "qrSaved": "ບັນທຶກແລ້ວ: {name}",
+          "qrFailed": "ບັນທຶກຮູບບໍ່ສຳເລັດ."
         },
         "month": "ຜູ້ຫຼິ້ນໃນ 30 ມື້",
         "monthRange": "ໃນ 30 ມື້: {min, number} ຫາ {max, number}",
@@ -6985,7 +7024,11 @@
         "alertsSaved": "ບັນທຶກເວັບຮຸກແລ້ວ.",
         "alertsTested": "ສົ່ງຂໍ້ຄວາມທົດສອບໄປ Discord ແລ້ວ.",
         "alertsRemoved": "ລຶບເວັບຮຸກແລ້ວ.",
-        "alertsActive": "ເຊື່ອມຕໍ່ແລ້ວ: {masked}"
+        "alertsActive": "ເຊື່ອມຕໍ່ແລ້ວ: {masked}",
+        "listed": "ສະແດງໃນລາຍການເຊີບເວີ",
+        "listedHint": "ຖ້າປິດ ຈະມີແຕ່ຄົນທີ່ມີລິ້ງຫຼືລະຫັດ QR ເທົ່ານັ້ນທີ່ຊອກພົບເຊີບເວີ. ມອດແພັກແລະການເຂົ້າຮ່ວມດ້ວຍປຸ່ມດຽວຍັງໃຊ້ໄດ້ຄືເກົ່າ.",
+        "linkOnly": "ຜ່ານລິ້ງເທົ່ານັ້ນ",
+        "listedFailed": "ປ່ຽນບໍ່ສຳເລັດ. ລອງໃໝ່ອີກຄັ້ງ."
       },
       "emptyTitle": "ຍັງບໍ່ມີເຊີບເວີໃນລາຍຊື່",
       "emptyText": "ເພີ່ມເຊີບເວີຂອງທ່ານເປັນເຊີບເວີທຳອິດໄດ້ເລີຍ. ບໍ່ເສຍຄ່າ!"

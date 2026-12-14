@@ -27,6 +27,7 @@ import type {
   ModsOwnMod,
   ModsPackNewest,
   ModsVersion,
+  SafetyPrompt,
 } from '../../lib/contracts';
 import { useFileDrop } from '../../lib/fileDrop';
 import { formatBytes } from '../../lib/format';
@@ -35,6 +36,7 @@ import { numberLocale, strings } from '../../lib/strings';
 import { HelpTip } from '../../components/HelpTip';
 import { useCommand } from '../../lib/useCommand';
 import { ProjectIcon } from './CatalogTile';
+import { ModSafetyDialog } from './ModSafetyDialog';
 import {
   FOLDERS,
   contentDisplayTitle,
@@ -941,7 +943,18 @@ export function ContentSection({
     id: string;
     report: ModsContentDropReport;
   } | null>(null);
+  const [dropSafetyPrompt, setDropSafetyPrompt] = useState<SafetyPrompt | null>(null);
   const dropReport = dropResult?.id === id ? dropResult.report : null;
+  const applyDropReport = (report: ModsContentDropReport) => {
+    const any =
+      report.added.length +
+        report.blocked.length +
+        report.wrongLoader.length +
+        report.unsupported.length >
+      0;
+    if (any) setDropResult({ id, report });
+    if (report.added.length > 0) load(true);
+  };
   const dropOver = useFileDrop(root, {
     enabled: !phone && !waiting && !own && !dropping && !instance.busy,
     accepts: (carried) => carried.items > carried.folders,
@@ -952,14 +965,13 @@ export function ContentSection({
       void ipc
         .modsContentDrop(id)
         .then((report) => {
-          const any =
-            report.added.length +
-              report.blocked.length +
-              report.wrongLoader.length +
-              report.unsupported.length >
-            0;
-          if (any) setDropResult({ id, report });
-          if (report.added.length > 0) load(true);
+          if (report.pending !== undefined) {
+            setDropSafetyPrompt(report.pending);
+            // If some safe files were already copied alongside staged ones, refresh the list.
+            if (report.added.length > 0) load(true);
+            return;
+          }
+          applyDropReport(report);
         })
         .catch((e: unknown) => {
           setError(describeIpcError(e));
@@ -1884,6 +1896,29 @@ export function ContentSection({
           instance={instance}
           onClose={() => {
             setExporting(false);
+          }}
+        />
+      )}
+      {dropSafetyPrompt !== null && (
+        <ModSafetyDialog
+          mode="add"
+          prompt={dropSafetyPrompt}
+          onClose={() => {
+            if (dropSafetyPrompt.token !== '') {
+              void ipc.modsSafetyConfirm(dropSafetyPrompt.token, 'cancel').catch(() => undefined);
+            }
+            setDropSafetyPrompt(null);
+          }}
+          onResolve={async (choice) => {
+            if (dropSafetyPrompt.token === '') {
+              setDropSafetyPrompt(null);
+              return;
+            }
+            const result = await ipc.modsSafetyConfirm(dropSafetyPrompt.token, choice);
+            setDropSafetyPrompt(null);
+            if (result.kind === 'contentDrop') {
+              applyDropReport(result.report);
+            }
           }}
         />
       )}

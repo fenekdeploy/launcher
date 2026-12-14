@@ -171,4 +171,59 @@ describe('OpenedSheet', () => {
       'Modded',
     ]);
   });
+
+  it('blocks harmful files and shows structural risk findings from the unified safety gate', async () => {
+    opened(
+      file({
+        name: 'evil.jar',
+        safety: {
+          name: 'evil.jar',
+          bytes: 2048,
+          sha1: SHA,
+          level: 'blocked',
+          findings: [],
+          inCatalog: false,
+          hasProgram: false,
+        },
+      }),
+    );
+    const { unmount } = render(
+      <OpenedSheet
+        instances={[vanilla, fabric]}
+        onOpenPack={() => undefined}
+        onOpenSkins={() => undefined}
+      />,
+    );
+    expect(await screen.findByText(/on the list of harmful mods/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add mod' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add anyway' })).toBeNull();
+    unmount();
+
+    opened(
+      file({
+        name: 'risky.jar',
+        safety: {
+          name: 'risky.jar',
+          bytes: 2048,
+          sha1: SHA,
+          level: 'structuralRisk',
+          findings: [{ kind: 'embeddedProgram', entry: 'bin/drop.exe' }],
+          inCatalog: false,
+          hasProgram: true,
+        },
+      }),
+    );
+    render(
+      <OpenedSheet
+        instances={[vanilla, fabric]}
+        onOpenPack={() => undefined}
+        onOpenSkins={() => undefined}
+      />,
+    );
+    expect(
+      await screen.findByText('Built-in program or script (bin/drop.exe)'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add anyway' })).toBeInTheDocument();
+  });
 });

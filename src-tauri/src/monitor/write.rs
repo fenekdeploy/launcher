@@ -251,6 +251,9 @@ pub struct ServerForm {
     pub tags: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub modded: Option<bool>,
+    /// False: shown only by its link; true: in the catalog's lists again.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub listed: Option<bool>,
 }
 
 impl ServerForm {
@@ -473,6 +476,10 @@ pub struct MyServer {
     /// with its builds (stage 5); None before.
     pub server_mods: Option<super::builds::ServerMods>,
     pub alerts: ServerAlerts,
+    /// False when it shows only by its link.
+    pub listed: bool,
+    /// The name of its short link (`fenek.to/play/<name>`), when it has one.
+    pub short: Option<String>,
 }
 
 /// Views of its row, openings, runs, joins and ten minutes played, in
@@ -877,10 +884,30 @@ fn my_server(
             join: super::builds::rules(value.get("join"))?,
             server_mods: super::builds::server_mods(value.get("serverMods")),
             alerts: parse_alerts(value.get("alerts")),
+            // A service from before sends neither: in the lists, by number.
+            listed: value.get("listed").and_then(Value::as_bool).unwrap_or(true),
+            short: value
+                .get("short")
+                .and_then(Value::as_str)
+                .filter(|s| short_ok(s))
+                .map(str::to_owned),
         },
         pictures,
         build_pictures,
     ))
+}
+
+/// A server's short name: 2 to 40 lower case letters, digits and single dashes
+/// inside, at least one letter, so it never reads as a number.
+pub fn short_ok(name: &str) -> bool {
+    (2..=40).contains(&name.len())
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        && name.bytes().any(|b| b.is_ascii_lowercase())
+        && !name.starts_with('-')
+        && !name.ends_with('-')
+        && !name.contains("--")
 }
 
 /// "My servers" as the service sent it: None when any part breaks a rule.

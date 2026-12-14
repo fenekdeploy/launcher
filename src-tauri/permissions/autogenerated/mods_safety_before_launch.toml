@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-safety-before-launch"
+description = "Enables the mods_safety_before_launch command without any pre-configured scope."
+commands.allow = ["mods_safety_before_launch"]
+
+[[permission]]
+identifier = "deny-mods-safety-before-launch"
+description = "Denies the mods_safety_before_launch command without any pre-configured scope."
+commands.deny = ["mods_safety_before_launch"]

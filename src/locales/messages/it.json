@@ -5925,6 +5925,40 @@
         "inInstallation": "in «{name}»",
         "files": "{count, plural, one {# file} many {# file} other {# file}}",
         "yours": "Suoi: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} in più",
+        "unverifiedTitle": "{count, plural, one {Mod non presente nel catalogo} many {Mod non presenti nel catalogo ({count})} other {Mod non presenti nel catalogo ({count})}}",
+        "unverifiedDesktopBody": "Non abbiamo verificato questo file: viene aggiunto dal suo computer. È meglio attivare la sandbox, che impedisce alle mod di agire al di fuori del gioco.",
+        "unverifiedPhoneBody": "Non abbiamo verificato questo file: viene aperto dal suo telefono. Aggiunga solo file di cui si fida.",
+        "unverifiedSandboxHint": "Può disattivare la sandbox in qualsiasi momento nelle impostazioni dell'installazione.",
+        "unverifiedPhoneNotice": "Sul telefono non è disponibile una sandbox, quindi il Launcher non può isolare questa mod durante il gioco.",
+        "enableSandboxAndAdd": "Attiva la sandbox e aggiungi",
+        "addWithoutSandbox": "Aggiungi senza sandbox",
+        "addAnyway": "Aggiungi comunque",
+        "structuralTitle": "{count, plural, one {File sospetto} many {File sospetti ({count})} other {File sospetti ({count})}}",
+        "structuralLead": "Nell'archivio sono stati trovati elementi che di solito non sono presenti nelle mod:",
+        "structuralHint": "Una normale mod per Minecraft non ha bisogno di programmi incorporati. Se non sa da dove proviene questo file, è meglio non aggiungerlo.",
+        "addInOfflineSandbox": "Aggiungi nella sandbox offline",
+        "blockedTitle": "{count, plural, one {File bloccato} many {File bloccati ({count})} other {File bloccati ({count})}}",
+        "blockedBody": "Questo file è nell'elenco delle mod dannose. Per proteggere il suo computer e i suoi account, il Launcher non può aggiungerlo né eseguirlo.",
+        "blockedHint": "Se ritiene che sia un errore, contatti l'assistenza indicando il nome del file.",
+        "gotIt": "Ho capito",
+        "prelaunchBlockedTitle": "{count, plural, one {File dannoso nella cartella mods} many {File dannosi nella cartella mods ({count})} other {File dannosi nella cartella mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {File sospetto nella cartella mods} many {File sospetti nella cartella mods ({count})} other {File sospetti nella cartella mods ({count})}}",
+        "prelaunchBody": "Questo file è stato inserito nella cartella dell'installazione direttamente dal computer, senza passare dal Launcher.",
+        "prelaunchBlockedHint": "Lo elimini ora per avviare il gioco in sicurezza.",
+        "prelaunchRiskHint": "Può eliminare subito il file e giocare senza, oppure avviare il gioco in una sandbox senza accesso a Internet.",
+        "removeAndPlay": "Elimina il file e gioca",
+        "playInOfflineSandbox": "Gioca nella sandbox offline",
+        "playAnyway": "Avvia comunque",
+        "dontStart": "Non avviare",
+        "cancel": "Annulla",
+        "findingEmbeddedProgram": "Programma o script incorporato ({entry})",
+        "findingDisguisedExecutable": "Programma nascosto sotto le sembianze di un altro file ({entry})",
+        "findingNativeLibrary": "Libreria nativa di sistema ({entry})",
+        "findingUnreadableNested": "Archivio incorporato illeggibile ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Pagina sul sito",
           "joinArgs": "Opzioni di avvio",
           "copy": "Copia: {what}",
-          "copied": "Copiato"
+          "copied": "Copiato",
+          "qr": "Codice QR",
+          "qrTitle": "Codice QR del server",
+          "qrSave": "Salva immagine",
+          "qrSaved": "Salvato: {name}",
+          "qrFailed": "Non è stato possibile salvare l'immagine."
         },
         "month": "Giocatori in 30 giorni",
         "monthRange": "In 30 giorni: da {min, number} a {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webhook salvato.",
         "alertsTested": "Messaggio di prova inviato su Discord.",
         "alertsRemoved": "Webhook rimosso.",
-        "alertsActive": "Collegato: {masked}"
+        "alertsActive": "Collegato: {masked}",
+        "listed": "Mostra nel catalogo server",
+        "listedHint": "Se disattivi questa opzione, solo chi ha il link o il codice QR troverà il server. I modpack e l'accesso con un clic continueranno a funzionare.",
+        "linkOnly": "Solo tramite link",
+        "listedFailed": "Non è stato possibile cambiare l'opzione. Riprova."
       },
       "build": {
         "title": "Modpack del server",

@@ -29,6 +29,7 @@ pub mod pending;
 pub mod publish;
 pub mod queue;
 pub mod review;
+pub mod safety;
 pub mod share;
 pub mod world;
 
@@ -2837,6 +2838,8 @@ pub struct Mods {
         std::sync::Mutex<HashMap<crate::storage::paths::InstanceId, import::Picked>>,
     /// Content work on installations waiting its turn in the background.
     pub queue: queue::ContentQueue,
+    /// Unified client-side safety staging store and pre-launch scan cache.
+    pub safety: safety::SafetyGate,
 }
 
 impl Mods {
@@ -2851,6 +2854,7 @@ impl Mods {
             preparing: std::sync::Mutex::new(HashMap::new()),
             queued_imports: std::sync::Mutex::new(HashMap::new()),
             queue: queue::ContentQueue::default(),
+            safety: safety::SafetyGate::default(),
         })
     }
 
@@ -2873,6 +2877,20 @@ impl Mods {
             .unwrap_or_else(std::sync::PoisonError::into_inner) =
             Some((std::time::Instant::now(), Arc::clone(&list)));
         Ok(list)
+    }
+
+    /// Returns the harmful SHA-1 set, falling back to the last cached copy (or empty)
+    /// when offline so offline launches and previews never block on the network.
+    pub async fn harmful_best_effort(&self) -> Arc<HashSet<String>> {
+        if let Ok(list) = self.harmful().await {
+            return list;
+        }
+        self.harmful
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .as_ref()
+            .map(|(_, list)| Arc::clone(list))
+            .unwrap_or_else(|| Arc::new(HashSet::new()))
     }
 }
 

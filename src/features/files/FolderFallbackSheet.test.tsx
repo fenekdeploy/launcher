@@ -35,7 +35,7 @@ describe('FolderFallbackSheet', () => {
     mockIPC((cmd, args) => {
       calls.push({ cmd, args });
       if (cmd === 'open_instance_folder') return fallback;
-      if (cmd === 'phone_pick_mod_file') return 'create-1.21.1.jar';
+      if (cmd === 'phone_pick_mod_file') return { added: 'create-1.21.1.jar' };
       return null;
     });
 

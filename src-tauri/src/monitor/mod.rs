@@ -827,6 +827,20 @@ impl Monitor {
         Ok(menu)
     }
 
+    /// The catalog number of a server that goes by a short name (`fenek.to/play/lesnoe`),
+    ///as the service answers for the name; None for a name it does not know.
+    pub async fn number_of(&self, name: &str) -> Option<String> {
+        if !crate::monitor::write::short_ok(name) {
+            return None;
+        }
+        let value = self
+            .json(&format!("/v1/listings/{name}"), MAX_SERVER_BYTES)
+            .await
+            .ok()?;
+        let (details, _) = details(&value)?;
+        listing_id(&details.server.id).then_some(details.server.id)
+    }
+
     /// One server in full, with its banner.
     pub async fn server(&self, root: Option<&DataRoot>, id: &str) -> FeedResult<MonitorDetails> {
         if !listing_id(id) {

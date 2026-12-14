@@ -5925,6 +5925,40 @@
         "inInstallation": "v „{name}“",
         "files": "{count, plural, one {# súbor} few {# súbory} many {# súboru} other {# súborov}}",
         "yours": "vaše: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} ďalších",
+        "unverifiedTitle": "{count, plural, one {Mod mimo katalógu} few {Mody mimo katalógu ({count})} many {Mody mimo katalógu ({count})} other {Mody mimo katalógu ({count})}}",
+        "unverifiedDesktopBody": "Tento súbor sme nekontrolovali — pridávate ho zo svojho počítača. Odporúčame zapnúť sandbox: zabráni modu zasahovať mimo hry.",
+        "unverifiedPhoneBody": "Tento súbor sme nekontrolovali — otvárate ho zo svojho telefónu. Pridávajte len súbory, ktorým dôverujete.",
+        "unverifiedSandboxHint": "Sandbox môžete kedykoľvek vypnúť v nastaveniach inštalácie.",
+        "unverifiedPhoneNotice": "Na telefóne nie je sandbox, takže launcher počas hry nedokáže tento mod izolovať.",
+        "enableSandboxAndAdd": "Zapnúť sandbox a pridať",
+        "addWithoutSandbox": "Pridať bez sandboxu",
+        "addAnyway": "Aj tak pridať",
+        "structuralTitle": "{count, plural, one {Podozrivý súbor} few {Podozrivé súbory ({count})} many {Podozrivé súbory ({count})} other {Podozrivé súbory ({count})}}",
+        "structuralLead": "V archíve sme našli niečo, čo bežné mody neobsahujú:",
+        "structuralHint": "Bežný mod pre Minecraft nepotrebuje vstavané programy. Ak si nie ste istí, odkiaľ tento súbor pochádza, radšej ho nepridávajte.",
+        "addInOfflineSandbox": "Pridať v sandboxe bez internetu",
+        "blockedTitle": "{count, plural, one {Zablokovaný súbor} few {Zablokované súbory ({count})} many {Zablokované súbory ({count})} other {Zablokované súbory ({count})}}",
+        "blockedBody": "Tento súbor je v zozname škodlivých modov. Launcher ho nemôže pridať ani spustiť, aby ochránil váš počítač a účty.",
+        "blockedHint": "Ak si myslíte, že ide o chybu, napíšte podpore a uveďte názov súboru.",
+        "gotIt": "Rozumiem",
+        "prelaunchBlockedTitle": "{count, plural, one {Škodlivý súbor v priečinku mods} few {Škodlivé súbory v priečinku mods ({count})} many {Škodlivé súbory v priečinku mods ({count})} other {Škodlivé súbory v priečinku mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Podozrivý súbor v priečinku mods} few {Podozrivé súbory v priečinku mods ({count})} many {Podozrivé súbory v priečinku mods ({count})} other {Podozrivé súbory v priečinku mods ({count})}}",
+        "prelaunchBody": "Tento súbor sa dostal do priečinka inštalácie priamo z počítača — nie cez launcher.",
+        "prelaunchBlockedHint": "Odstráňte ho, aby ste mohli bezpečne spustiť hru.",
+        "prelaunchRiskHint": "Súbor môžete hneď odstrániť a hrať bez neho alebo spustiť hru v sandboxe bez internetu.",
+        "removeAndPlay": "Odstrániť súbor a hrať",
+        "playInOfflineSandbox": "Hrať v sandboxe bez internetu",
+        "playAnyway": "Aj tak spustiť",
+        "dontStart": "Nespúšťať",
+        "cancel": "Zrušiť",
+        "findingEmbeddedProgram": "Vstavaný program alebo skript ({entry})",
+        "findingDisguisedExecutable": "Skrytý program vydávajúci sa za iný súbor ({entry})",
+        "findingNativeLibrary": "Natívna systémová knižnica ({entry})",
+        "findingUnreadableNested": "Nečitateľný vnorený archív ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Stránka na webe",
           "joinArgs": "Možnosti spustenia",
           "copy": "Kopírovať: {what}",
-          "copied": "Skopírované"
+          "copied": "Skopírované",
+          "qr": "QR kód",
+          "qrTitle": "QR kód servera",
+          "qrSave": "Uložiť obrázok",
+          "qrSaved": "Uložené: {name}",
+          "qrFailed": "Obrázok sa nepodarilo uložiť."
         },
         "month": "Hráči za 30 dní",
         "monthRange": "Za 30 dní: od {min, number} do {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Webhook bol uložený.",
         "alertsTested": "Testovacia správa bola odoslaná na Discord.",
         "alertsRemoved": "Webhook bol odstránený.",
-        "alertsActive": "Pripojený: {masked}"
+        "alertsActive": "Pripojený: {masked}",
+        "listed": "Zobraziť v katalógu serverov",
+        "listedHint": "Ak túto možnosť vypnete, server nájdu len tí, ktorí majú odkaz alebo QR kód. Modpacky a pripojenie jedným kliknutím budú fungovať aj naďalej.",
+        "linkOnly": "Len cez odkaz",
+        "listedFailed": "Nastavenie sa nepodarilo zmeniť. Skúste to znova."
       },
       "build": {
         "title": "Modpack servera",

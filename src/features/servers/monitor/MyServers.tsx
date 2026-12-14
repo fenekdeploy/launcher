@@ -8,6 +8,7 @@ import { Notice } from '../../../components/Notice';
 import { ProgressBar } from '../../../components/ProgressBar';
 import { Screen } from '../../../components/Screen';
 import { StateDot } from '../../../components/StateDot';
+import { Switch } from '../../../components/Switch';
 import { TabPanel, Tabs } from '../../../components/Tabs';
 import { Tag, type TagTone } from '../../../components/Tag';
 import forms from '../../../components/forms.module.css';
@@ -76,6 +77,57 @@ function saidOf(server: MyServer): Fields {
 function lastReason(server: MyServer): string | null {
   const event = server.history.find((one) => one.event === 'rejected');
   return event?.reason == null ? null : y.reasons[event.reason];
+}
+
+/** The server's state; a live one shown only by its link says so. */
+function StateTag({ server }: { server: MyServer }) {
+  return server.state === 'live' && !server.listed ? (
+    <Tag tone="neutral">{y.linkOnly}</Tag>
+  ) : (
+    <Tag tone={TONES[server.state]}>{y.states[server.state]}</Tag>
+  );
+}
+
+/**
+ * "Show in the server catalog": off, the server leaves the catalog's lists and
+ * search, and opens only by its link or QR code. It changes at once.
+ */
+function ListedSwitch({ server, onSaved }: { server: MyServer; onSaved: () => void }) {
+  // What the owner just chose, shown before the list comes back; null: the server's own.
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const listed = chosen ?? server.listed;
+  const change = async (on: boolean) => {
+    setChosen(on);
+    setBusy(true);
+    setFailed(false);
+    try {
+      await ipc.monitorEdit(server.id, { listed: on });
+      onSaved();
+    } catch {
+      setChosen(null);
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div>
+      <Switch
+        label={y.listed}
+        hint={y.listedHint}
+        checked={listed}
+        pending={busy}
+        onChange={(on) => void change(on)}
+      />
+      {failed && (
+        <p className={styles.error} role="alert">
+          {y.listedFailed}
+        </p>
+      )}
+    </div>
+  );
 }
 
 /** "Description": what the server says about itself, saved as one edit from the bar. */
@@ -150,6 +202,7 @@ function AboutTab({
           {y.waitingText}
         </Notice>
       )}
+      {server.state === 'live' && <ListedSwitch server={server} onSaved={onSaved} />}
       <ServerFields
         fields={fields}
         releases={releases}
@@ -413,7 +466,9 @@ function StatsTab({ server }: { server: MyServer }) {
         <Fact term={y.place}>
           {server.inCatalog && server.place > 0 && server.category !== null
             ? m.place({ place: server.place, category: m.category[server.category] })
-            : y.notInCatalog}
+            : server.inCatalog && !server.listed
+              ? y.linkOnly
+              : y.notInCatalog}
         </Fact>
       </Facts>
       <FromLauncher server={server} />
@@ -699,7 +754,7 @@ function Details({
                 {server.address}
               </span>
             </div>
-            <Tag tone={TONES[server.state]}>{y.states[server.state]}</Tag>
+            <StateTag server={server} />
           </header>
           <Tabs label={y.tabs} id={id} items={tabs} value={tab} onChange={setTab} />
           {tabs.map((item) => (
@@ -764,7 +819,7 @@ function MineCard({ server, onOpen }: { server: MyServer; onOpen: (tab: Tab) => 
           </div>
         )}
         <span className={styles.mineState}>
-          <Tag tone={TONES[server.state]}>{y.states[server.state]}</Tag>
+          <StateTag server={server} />
         </span>
       </div>
       <div className={styles.mineCardBody}>

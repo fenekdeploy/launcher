@@ -1,0 +1,934 @@
+//! Unified client-side safety gate for local mod/pack files.
+//!
+//! All local file entry points (desktop drag-and-drop, Android "Open with" and file
+//! picker, legacy jar mods, and pre-launch checks for files dropped manually into
+//! `mods/`) route through this module so they apply one consistent set of rules:
+//!
+//! 1. **Catalog blocklist** (`mods.harmful()`): hard refusal, never copied or launched.
+//! 2. **Pure structural archive inspection**: flags embedded executable programs/scripts,
+//!    disguised PE/ELF/Mach-O headers under non-native extensions, embedded native
+//!    libraries (`.dll`/`.so`/`.dylib`/`.jnilib`), and corrupted nested `.jar`/`.zip`
+//!    archives. No platform-specific string lists or AV signatures are embedded in the
+//!    client binary.
+//! 3. **Unverified external mods**: offers the installation's sandbox before
+//!    copying when the file is not in the catalog and the sandbox is off.
+
+use std::collections::{HashMap, HashSet};
+use std::fs::File;
+use std::io::{Cursor, Read, Seek};
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::{Duration, Instant, UNIX_EPOCH};
+
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
+
+use crate::commands::content_drop::ContentDropReport;
+use crate::file_dialog::PickedGuard;
+use crate::loader::LoaderKind;
+use crate::opened::Sniffed;
+use crate::storage::paths::{DataRoot, InstanceId};
+
+/// Maximum zip entries inspected per archive.
+const MAX_ENTRIES: usize = 20_000;
+/// Maximum nested `.jar`/`.zip` recursion depth.
+const MAX_DEPTH: usize = 2;
+/// Maximum uncompressed size of a nested `.jar`/`.zip` inspected in memory (32 MiB).
+const MAX_NESTED_BYTES: u64 = 32 * 1024 * 1024;
+/// Header bytes peeked per non-class archive entry to detect disguised executables.
+const HEADER_PEEK_BYTES: usize = 512;
+/// Maximum entries whose content header is peeked per archive.
+const MAX_PEEK_ENTRIES: usize = 4_096;
+/// Maximum findings reported per file to keep the UI concise.
+const MAX_FINDINGS: usize = 6;
+/// Maximum staged pending batches kept in memory at once.
+const MAX_PENDING_BATCHES: usize = 16;
+/// Time-to-live for an unanswered pending safety prompt.
+const PENDING_TTL: Duration = Duration::from_secs(15 * 60);
+/// Maximum file size scanned during pre-launch checks (512 MiB).
+const MAX_PRELAUNCH_FILE_BYTES: u64 = 512 * 1024 * 1024;
+/// Maximum cached pre-launch scan entries kept in memory.
+const MAX_SCAN_CACHE: usize = 2_048;
+
+/// Native shared library extensions (non-Java binary code).
+const NATIVE_LIB_EXTS: &[&str] = &["dll", "so", "dylib", "jnilib"];
+
+/// Standalone executable and script extensions (aligned with `pack::PROGRAMS`).
+const PROGRAM_EXTS: &[&str] = &[
+    "exe", "bat", "cmd", "com", "scr", "msi", "ps1", "psm1", "vbs", "vbe", "wsf", "lnk", "sh",
+    "command", "reg", "hta", "cpl", "app",
+];
+
+/// Structural finding inside a local `.jar`/`.zip` archive.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", tag = "kind")]
+pub enum SafetyFinding {
+    /// Embedded executable or script file (`.exe`, `.ps1`, `.bat`, `.sh`, etc.).
+    EmbeddedProgram { entry: String },
+    /// Disguised PE/ELF/Mach-O executable header under a non-native extension.
+    DisguisedExecutable { entry: String },
+    /// Embedded native library (`.dll`, `.so`, `.dylib`, `.jnilib`).
+    NativeLibrary { entry: String },
+    /// Nested `.jar`/`.zip` that could not be opened as a valid archive.
+    UnreadableNested { entry: String },
+}
+
+impl SafetyFinding {
+    fn priority(&self) -> u8 {
+        match self {
+            Self::DisguisedExecutable { .. } => 0,
+            Self::EmbeddedProgram { .. } => 1,
+            Self::UnreadableNested { .. } => 2,
+            Self::NativeLibrary { .. } => 3,
+        }
+    }
+
+    pub fn is_program_risk(&self) -> bool {
+        !matches!(self, Self::NativeLibrary { .. })
+    }
+}
+
+/// Overall safety verdict for one local file or a batch.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SafetyLevel {
+    /// Known clean catalog file, benign pack, or sandbox already active with no structural risks.
+    Safe,
+    /// External mod not from the catalog (when sandbox is off or unavailable).
+    Unverified,
+    /// Structural red flags found inside the archive.
+    StructuralRisk,
+    /// SHA-1 is in `mods.harmful()` (hard refusal; never copied or launched).
+    Blocked,
+}
+
+/// Safety evaluation summary for a single local file.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SafetyFileReport {
+    pub name: String,
+    pub bytes: u64,
+    pub sha1: String,
+    pub level: SafetyLevel,
+    pub findings: Vec<SafetyFinding>,
+    /// True when the catalog recognises this exact SHA-1 as a clean file.
+    pub in_catalog: bool,
+    /// True when findings include embedded/disguised executables or broken nested archives.
+    pub has_program: bool,
+}
+
+/// Prompt sent to the unified `ModSafetyDialog` UI before copying or launching.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SafetyPrompt {
+    /// Staging token used by `mods_safety_confirm`; empty for blocked-only or pre-launch prompts.
+    pub token: String,
+    pub instance_id: InstanceId,
+    pub level: SafetyLevel,
+    /// Whether this computer supports enabling the mod sandbox.
+    pub sandbox_offered: bool,
+    /// Whether this computer supports the offline ("No network") sandbox mode.
+    pub offline_sandbox_offered: bool,
+    pub files: Vec<SafetyFileReport>,
+}
+
+impl SafetyPrompt {
+    pub fn new(token: String, instance_id: InstanceId, files: Vec<SafetyFileReport>) -> Self {
+        let level = files
+            .iter()
+            .map(|f| f.level)
+            .max()
+            .unwrap_or(SafetyLevel::Safe);
+        let support = crate::sandbox::support();
+        Self {
+            token,
+            instance_id,
+            level,
+            sandbox_offered: crate::sandbox::OFFERED && support != crate::sandbox::Support::None,
+            offline_sandbox_offered: crate::sandbox::OFFERED
+                && support == crate::sandbox::Support::Full,
+            files,
+        }
+    }
+}
+
+/// Player's choice in `ModSafetyDialog` for staged local files.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SafetyConfirmChoice {
+    Cancel,
+    EnableSandbox,
+    EnableOfflineSandbox,
+    AllowAsIs,
+}
+
+/// Player's choice in `ModSafetyDialog` when flagged files are detected before launch.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PrelaunchSafetyAction {
+    /// Delete the flagged files from `mods/` (or `jar_mods`) and proceed to launch.
+    RemoveAndPlay,
+    /// Enable offline sandbox on the installation and proceed (never allowed for `Blocked`).
+    EnableOfflineSandbox,
+    /// Acknowledge the warning for this session and proceed (never allowed for `Blocked`).
+    AllowAsIs,
+}
+
+/// Result returned by the unified `mods_safety_confirm` command.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase", tag = "kind")]
+pub enum SafetyConfirmResult {
+    Cancelled,
+    ContentDrop { report: ContentDropReport },
+    JarMod { view: crate::jar_mods::JarModsView },
+    PhoneMod { name: String },
+}
+
+/// A single desktop-dropped file staged until the player answers `ModSafetyDialog`.
+pub struct StagedDropFile {
+    pub path: PathBuf,
+    pub name: String,
+    pub sniffed: Sniffed,
+    pub sha1: String,
+}
+
+/// Staged local file operation waiting for player confirmation.
+pub enum StagedBatch {
+    ContentDrop {
+        instance_id: InstanceId,
+        instance_loader: Option<LoaderKind>,
+        files: Vec<StagedDropFile>,
+        partial_report: ContentDropReport,
+    },
+    JarMod {
+        instance_id: InstanceId,
+        path: PathBuf,
+        _guard: PickedGuard,
+        name: String,
+        sha1: String,
+    },
+    PhonePickMod {
+        instance_id: InstanceId,
+        path: PathBuf,
+        _guard: PickedGuard,
+        name: String,
+        sha1: String,
+        sniffed: Sniffed,
+    },
+}
+
+struct PendingEntry {
+    created_at: Instant,
+    batch: StagedBatch,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct FileStamp {
+    size: u64,
+    mtime_secs: u64,
+    mtime_nanos: u32,
+}
+
+#[derive(Debug, Clone)]
+struct CachedScan {
+    stamp: FileStamp,
+    sha1: String,
+    findings: Vec<SafetyFinding>,
+}
+
+/// In-memory staging store and fast pre-launch scan cache owned by `mods::Mods`.
+#[derive(Default)]
+pub struct SafetyGate {
+    pending: Mutex<HashMap<String, PendingEntry>>,
+    scan_cache: Mutex<HashMap<PathBuf, CachedScan>>,
+    allowed_prelaunch: Mutex<HashSet<(InstanceId, String)>>,
+}
+
+impl SafetyGate {
+    /// Stores a staged batch and returns its opaque confirmation token.
+    pub fn stage(&self, batch: StagedBatch) -> String {
+        let token = Uuid::new_v4().to_string();
+        let now = Instant::now();
+        let mut guard = self
+            .pending
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        guard.retain(|_, entry| now.duration_since(entry.created_at) < PENDING_TTL);
+        while guard.len() >= MAX_PENDING_BATCHES {
+            if let Some(oldest_key) = guard
+                .iter()
+                .min_by_key(|(_, entry)| entry.created_at)
+                .map(|(k, _)| k.clone())
+            {
+                guard.remove(&oldest_key);
+            } else {
+                break;
+            }
+        }
+        guard.insert(
+            token.clone(),
+            PendingEntry {
+                created_at: now,
+                batch,
+            },
+        );
+        token
+    }
+
+    /// Removes and returns a staged batch by token, if still present and unexpired.
+    pub fn take(&self, token: &str) -> Option<StagedBatch> {
+        let now = Instant::now();
+        let mut guard = self
+            .pending
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        guard.retain(|_, entry| now.duration_since(entry.created_at) < PENDING_TTL);
+        guard.remove(token).map(|entry| entry.batch)
+    }
+
+    /// Records that the player acknowledged non-blocked pre-launch warnings for these SHA-1s.
+    pub fn allow_prelaunch(
+        &self,
+        instance_id: InstanceId,
+        sha1s: impl IntoIterator<Item = String>,
+    ) {
+        let mut guard = self
+            .allowed_prelaunch
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        for sha1 in sha1s {
+            guard.insert((instance_id, sha1));
+        }
+    }
+
+    /// Returns true if the player already allowed this `(instance_id, sha1)` in this session.
+    pub fn is_prelaunch_allowed(&self, instance_id: InstanceId, sha1: &str) -> bool {
+        let guard = self
+            .allowed_prelaunch
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        guard.contains(&(instance_id, sha1.to_owned()))
+    }
+
+    /// Reads `(sha1, findings)` for a file using the `(size, mtime)` cache when valid.
+    pub fn cached_scan(&self, path: &Path) -> Option<(u64, String, Vec<SafetyFinding>)> {
+        let meta = std::fs::metadata(path).ok()?;
+        if !meta.is_file() || meta.len() > MAX_PRELAUNCH_FILE_BYTES {
+            return None;
+        }
+        let stamp = stamp_of(&meta);
+        {
+            let guard = self
+                .scan_cache
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if let Some(cached) = guard.get(path)
+                && cached.stamp == stamp
+            {
+                return Some((meta.len(), cached.sha1.clone(), cached.findings.clone()));
+            }
+        }
+        let (sha1, _, _) = super::pack::hashes_of(path).ok()?;
+        let findings = inspect_archive(path);
+        {
+            let mut guard = self
+                .scan_cache
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if guard.len() >= MAX_SCAN_CACHE {
+                guard.clear();
+            }
+            guard.insert(
+                path.to_path_buf(),
+                CachedScan {
+                    stamp,
+                    sha1: sha1.clone(),
+                    findings: findings.clone(),
+                },
+            );
+        }
+        Some((meta.len(), sha1, findings))
+    }
+}
+
+fn stamp_of(meta: &std::fs::Metadata) -> FileStamp {
+    let (mtime_secs, mtime_nanos) = meta
+        .modified()
+        .ok()
+        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+        .map(|d| (d.as_secs(), d.subsec_nanos()))
+        .unwrap_or((0, 0));
+    FileStamp {
+        size: meta.len(),
+        mtime_secs,
+        mtime_nanos,
+    }
+}
+
+/// Evaluates a single local file against `harmful`, catalog status, sandbox state, and
+/// pure structural archive inspection.
+#[allow(clippy::too_many_arguments)]
+pub fn evaluate_file(
+    path: &Path,
+    name: &str,
+    bytes: u64,
+    sha1: &str,
+    is_mod: bool,
+    harmful: &HashSet<String>,
+    in_catalog: bool,
+    sandbox_on: bool,
+) -> SafetyFileReport {
+    if harmful.contains(sha1) {
+        return SafetyFileReport {
+            name: name.to_owned(),
+            bytes,
+            sha1: sha1.to_owned(),
+            level: SafetyLevel::Blocked,
+            findings: Vec::new(),
+            in_catalog,
+            has_program: false,
+        };
+    }
+
+    let findings = if in_catalog {
+        Vec::new()
+    } else {
+        inspect_archive(path)
+    };
+    let has_program = findings.iter().any(SafetyFinding::is_program_risk);
+
+    let level = if is_mod {
+        if !findings.is_empty() {
+            SafetyLevel::StructuralRisk
+        } else if !in_catalog && (!sandbox_on || !crate::sandbox::OFFERED) {
+            SafetyLevel::Unverified
+        } else {
+            SafetyLevel::Safe
+        }
+    } else if has_program {
+        // Even a resource pack or shader pack hiding executables/scripts is flagged.
+        SafetyLevel::StructuralRisk
+    } else {
+        SafetyLevel::Safe
+    };
+
+    SafetyFileReport {
+        name: name.to_owned(),
+        bytes,
+        sha1: sha1.to_owned(),
+        level,
+        findings,
+        in_catalog,
+        has_program,
+    }
+}
+
+/// Inspects an installation's `mods/` folder and legacy `jar_mods` right before launch.
+///
+/// Catches files that were copied manually into `mods/` bypassing the launcher UI, as well
+/// as any installed mod whose SHA-1 was later added to `mods.harmful()`. Catalog-locked
+/// files without harmful hits are skipped instantly; repeat scans use the `(size, mtime)`
+/// cache so normal launches stay fast.
+pub fn inspect_installation_before_launch(
+    gate: &SafetyGate,
+    root: &DataRoot,
+    instance_id: InstanceId,
+    jar_mods: &[crate::jar_mods::OwnJarMod],
+    harmful: &HashSet<String>,
+) -> Option<SafetyPrompt> {
+    let lock = super::content::load_lock(root, instance_id);
+    // Map active locked paths (`mods/foo.jar`) to their recorded file size when not held.
+    let locked_mods: HashMap<&str, u64> = lock
+        .items
+        .iter()
+        .filter(|item| item.held_code.is_none() && item.path.starts_with("mods/"))
+        .map(|item| (item.path.as_str(), item.size))
+        .collect();
+
+    let mut flagged: Vec<SafetyFileReport> = Vec::new();
+    let mods_dir = root.game_dir(instance_id).join("mods");
+    if let Ok(entries) = std::fs::read_dir(&mods_dir) {
+        let mut paths: Vec<PathBuf> = entries
+            .filter_map(Result::ok)
+            .map(|e| e.path())
+            .filter(|p| {
+                p.extension()
+                    .and_then(|ext| ext.to_str())
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("jar"))
+            })
+            .collect();
+        paths.sort();
+
+        for path in paths {
+            let Some(file_name) = path.file_name().and_then(|n| n.to_str()) else {
+                continue;
+            };
+            let rel = format!("mods/{file_name}");
+            let meta = match std::fs::metadata(&path) {
+                Ok(m) if m.is_file() => m,
+                _ => continue,
+            };
+            let locked_same_size = locked_mods
+                .get(rel.as_str())
+                .is_some_and(|&expected| expected == meta.len());
+            // Fast path: catalog-locked file with matching size when harmful list is empty.
+            if locked_same_size && harmful.is_empty() {
+                continue;
+            }
+            let Some((bytes, sha1, findings)) = gate.cached_scan(&path) else {
+                continue;
+            };
+            if harmful.contains(&sha1) {
+                flagged.push(SafetyFileReport {
+                    name: crate::file_dialog::clean_name(file_name),
+                    bytes,
+                    sha1,
+                    level: SafetyLevel::Blocked,
+                    findings: Vec::new(),
+                    in_catalog: locked_same_size,
+                    has_program: false,
+                });
+                continue;
+            }
+            if locked_same_size || findings.is_empty() {
+                continue;
+            }
+            // Only flag strong structural risks before launch (embedded/disguised executables,
+            // unreadable nested jars, or native libraries inside untracked manual jars).
+            if gate.is_prelaunch_allowed(instance_id, &sha1) {
+                continue;
+            }
+            let has_program = findings.iter().any(SafetyFinding::is_program_risk);
+            flagged.push(SafetyFileReport {
+                name: crate::file_dialog::clean_name(file_name),
+                bytes,
+                sha1,
+                level: SafetyLevel::StructuralRisk,
+                findings,
+                in_catalog: false,
+                has_program,
+            });
+        }
+    }
+
+    // Also inspect legacy jar mods against `harmful` and structural risks.
+    for own in jar_mods {
+        let sha1_str = own.sha1.as_str();
+        if harmful.contains(sha1_str) {
+            flagged.push(SafetyFileReport {
+                name: own.name.clone(),
+                bytes: own.size,
+                sha1: sha1_str.to_owned(),
+                level: SafetyLevel::Blocked,
+                findings: Vec::new(),
+                in_catalog: false,
+                has_program: false,
+            });
+            continue;
+        }
+        let path = crate::jar_mods::file_path(root, instance_id, &own.sha1);
+        if let Some((bytes, sha1, findings)) = gate.cached_scan(&path)
+            && !findings.is_empty()
+            && !gate.is_prelaunch_allowed(instance_id, &sha1)
+        {
+            let has_program = findings.iter().any(SafetyFinding::is_program_risk);
+            flagged.push(SafetyFileReport {
+                name: own.name.clone(),
+                bytes,
+                sha1,
+                level: SafetyLevel::StructuralRisk,
+                findings,
+                in_catalog: false,
+                has_program,
+            });
+        }
+    }
+
+    if flagged.is_empty() {
+        return None;
+    }
+
+    // Sort most severe first (`Blocked` before `StructuralRisk`), then by name.
+    flagged.sort_by(|a, b| b.level.cmp(&a.level).then_with(|| a.name.cmp(&b.name)));
+    Some(SafetyPrompt::new(String::new(), instance_id, flagged))
+}
+
+/// Removes flagged `.jar` files from `game_dir/mods/` and/or legacy `jar_mods` by SHA-1.
+/// Never touches paths outside `mods/` and verifies SHA-1 before removing from `mods/`.
+pub fn remove_flagged_files(
+    root: &DataRoot,
+    instance_id: InstanceId,
+    sha1s: &HashSet<String>,
+) -> Vec<String> {
+    let mut removed = Vec::new();
+    let mods_dir = root.game_dir(instance_id).join("mods");
+    if let Ok(entries) = std::fs::read_dir(&mods_dir) {
+        for entry in entries.filter_map(Result::ok) {
+            let path = entry.path();
+            if !path.is_file() {
+                continue;
+            }
+            let Ok((sha1, _, _)) = super::pack::hashes_of(&path) else {
+                continue;
+            };
+            if sha1s.contains(&sha1) && std::fs::remove_file(&path).is_ok() {
+                removed.push(sha1);
+            }
+        }
+    }
+    removed
+}
+
+/// Inspects a `.jar`/`.zip` archive on disk for structural red flags.
+/// Returns an empty list for non-zip files or clean archives.
+pub fn inspect_archive(path: &Path) -> Vec<SafetyFinding> {
+    let Ok(file) = File::open(path) else {
+        return Vec::new();
+    };
+    let mut findings = Vec::new();
+    let mut seen = HashSet::new();
+    inspect_zip_reader(file, 0, "", &mut findings, &mut seen);
+    findings.sort_by_key(SafetyFinding::priority);
+    findings.truncate(MAX_FINDINGS);
+    findings
+}
+
+fn inspect_zip_reader<R: Read + Seek>(
+    reader: R,
+    depth: usize,
+    prefix: &str,
+    findings: &mut Vec<SafetyFinding>,
+    seen: &mut HashSet<SafetyFinding>,
+) {
+    let Ok(mut archive) = zip::ZipArchive::new(reader) else {
+        return;
+    };
+    let count = archive.len().min(MAX_ENTRIES);
+    let mut peeked = 0usize;
+
+    for idx in 0..count {
+        let Ok(mut entry) = archive.by_index(idx) else {
+            continue;
+        };
+        if entry.is_dir() {
+            continue;
+        }
+        let Ok(raw_name) = entry.name().map(std::borrow::Cow::into_owned) else {
+            continue;
+        };
+        let display = display_entry(prefix, &raw_name);
+        let ext = extension_lower(&raw_name);
+
+        if let Some(ext) = ext.as_deref() {
+            if NATIVE_LIB_EXTS.contains(&ext) {
+                push_finding(
+                    findings,
+                    seen,
+                    SafetyFinding::NativeLibrary { entry: display },
+                );
+                continue;
+            }
+            if PROGRAM_EXTS.contains(&ext) {
+                push_finding(
+                    findings,
+                    seen,
+                    SafetyFinding::EmbeddedProgram { entry: display },
+                );
+                continue;
+            }
+            if matches!(ext, "jar" | "zip") && depth < MAX_DEPTH {
+                if entry.size() <= MAX_NESTED_BYTES {
+                    let mut buf = Vec::new();
+                    let mut limited = entry.take(MAX_NESTED_BYTES + 1);
+                    if limited.read_to_end(&mut buf).is_ok()
+                        && (buf.len() as u64) <= MAX_NESTED_BYTES
+                    {
+                        if zip::ZipArchive::new(Cursor::new(&buf)).is_err() {
+                            push_finding(
+                                findings,
+                                seen,
+                                SafetyFinding::UnreadableNested { entry: display },
+                            );
+                        } else {
+                            inspect_zip_reader(
+                                Cursor::new(buf),
+                                depth + 1,
+                                &display,
+                                findings,
+                                seen,
+                            );
+                        }
+                    }
+                }
+                continue;
+            }
+            if ext == "class" {
+                continue;
+            }
+        }
+
+        if entry.size() >= 4 && peeked < MAX_PEEK_ENTRIES {
+            peeked += 1;
+            let mut head = [0u8; HEADER_PEEK_BYTES];
+            let n = read_prefix(&mut entry, &mut head);
+            if n >= 4 && is_executable_magic(&head[..n]) {
+                push_finding(
+                    findings,
+                    seen,
+                    SafetyFinding::DisguisedExecutable { entry: display },
+                );
+            }
+        }
+    }
+}
+
+fn read_prefix<R: Read>(reader: &mut R, buf: &mut [u8]) -> usize {
+    let mut total = 0;
+    while total < buf.len() {
+        match reader.read(&mut buf[total..]) {
+            Ok(0) => break,
+            Ok(n) => total += n,
+            Err(_) => break,
+        }
+    }
+    total
+}
+
+fn push_finding(
+    findings: &mut Vec<SafetyFinding>,
+    seen: &mut HashSet<SafetyFinding>,
+    finding: SafetyFinding,
+) {
+    if seen.insert(finding.clone()) {
+        findings.push(finding);
+    }
+}
+
+/// Checks whether a header buffer starts with a valid PE, ELF, or Mach-O executable magic.
+fn is_executable_magic(head: &[u8]) -> bool {
+    if head.len() < 4 {
+        return false;
+    }
+    // ELF executable / shared object
+    if head.starts_with(b"\x7fELF") {
+        return true;
+    }
+    // Mach-O 32/64-bit little/big endian (intentionally excludes 0xCAFEBABE Java class magic)
+    let magic = u32::from_be_bytes([head[0], head[1], head[2], head[3]]);
+    if matches!(magic, 0xFEED_FACE | 0xFEED_FACF | 0xCEFA_EDFE | 0xCFFA_EDFE) {
+        return true;
+    }
+    // Windows PE: `MZ` + valid `e_lfanew` pointing to `PE\0\0`
+    if head.starts_with(b"MZ") && head.len() >= 64 {
+        let pe_off = u32::from_le_bytes([head[60], head[61], head[62], head[63]]) as usize;
+        if pe_off >= 64 && pe_off + 4 <= head.len() && &head[pe_off..pe_off + 4] == b"PE\0\0" {
+            return true;
+        }
+    }
+    false
+}
+
+fn extension_lower(name: &str) -> Option<String> {
+    let leaf = name.rsplit(['/', '\\']).next().unwrap_or(name);
+    let (_, ext) = leaf.rsplit_once('.')?;
+    if ext.is_empty() || ext.len() > 16 {
+        return None;
+    }
+    Some(ext.to_ascii_lowercase())
+}
+
+fn display_entry(prefix: &str, raw: &str) -> String {
+    let cleaned: String = raw.chars().filter(|c| !c.is_control()).take(120).collect();
+    if prefix.is_empty() {
+        cleaned
+    } else {
+        format!("{prefix}!/{cleaned}")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write as _;
+
+    fn write_zip(dir: &Path, name: &str, entries: &[(&str, &[u8])]) -> PathBuf {
+        let path = dir.join(name);
+        let mut file = File::create(&path).unwrap();
+        let mut writer = zip::ZipWriter::new(&mut file);
+        for (entry, bytes) in entries {
+            writer
+                .start_file(*entry, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            writer.write_all(bytes).unwrap();
+        }
+        writer.finish().unwrap();
+        path
+    }
+
+    fn minimal_pe() -> Vec<u8> {
+        let mut pe = vec![0u8; 128];
+        pe[0] = b'M';
+        pe[1] = b'Z';
+        // e_lfanew = 0x40 (64)
+        pe[60..64].copy_from_slice(&64u32.to_le_bytes());
+        pe[64..68].copy_from_slice(b"PE\0\0");
+        pe
+    }
+
+    #[test]
+    fn clean_mod_evaluation_respects_catalog_harmful_and_sandbox() {
+        let dir = tempfile::tempdir().unwrap();
+        let jar = write_zip(dir.path(), "clean.jar", &[("fabric.mod.json", b"{}")]);
+        let (sha1, _, _) = super::super::pack::hashes_of(&jar).unwrap();
+        let empty = HashSet::new();
+
+        // Known in catalog -> Safe even with sandbox off.
+        let known = evaluate_file(&jar, "clean.jar", 100, &sha1, true, &empty, true, false);
+        assert_eq!(known.level, SafetyLevel::Safe);
+        assert!(known.findings.is_empty());
+
+        // External local mod with sandbox off -> Unverified.
+        let unverified = evaluate_file(&jar, "clean.jar", 100, &sha1, true, &empty, false, false);
+        assert_eq!(unverified.level, SafetyLevel::Unverified);
+
+        // External local mod with sandbox on (desktop) -> Safe.
+        let sandboxed = evaluate_file(&jar, "clean.jar", 100, &sha1, true, &empty, false, true);
+        if crate::sandbox::OFFERED {
+            assert_eq!(sandboxed.level, SafetyLevel::Safe);
+        }
+
+        // Known harmful SHA-1 -> always Blocked, even if in_catalog or sandbox_on.
+        let harmful: HashSet<String> = [sha1.clone()].into_iter().collect();
+        let blocked = evaluate_file(&jar, "clean.jar", 100, &sha1, true, &harmful, true, true);
+        assert_eq!(blocked.level, SafetyLevel::Blocked);
+    }
+
+    #[test]
+    fn structural_inspection_detects_programs_disguised_binaries_natives_and_broken_nested() {
+        let dir = tempfile::tempdir().unwrap();
+        let jar = write_zip(
+            dir.path(),
+            "risky.jar",
+            &[
+                ("fabric.mod.json", b"{}"),
+                ("assets/icon.png", &minimal_pe()),
+                ("META-INF/setup.ps1", b"echo test"),
+                ("natives/helper.dll", b"not-even-pe"),
+                ("META-INF/jars/broken.jar", b"not a zip at all"),
+                // Random binary starting with MZ but no PE signature must not trigger.
+                ("assets/raw.bin", b"MZ\x00\x01random-data-only"),
+                // Standard Java class magic (0xCAFEBABE) must not trigger.
+                (
+                    "net/example/Main.class",
+                    b"\xca\xfe\xba\xbe\x00\x00\x00\x3d",
+                ),
+            ],
+        );
+        let findings = inspect_archive(&jar);
+        assert!(findings.contains(&SafetyFinding::DisguisedExecutable {
+            entry: "assets/icon.png".to_owned()
+        }));
+        assert!(findings.contains(&SafetyFinding::EmbeddedProgram {
+            entry: "META-INF/setup.ps1".to_owned()
+        }));
+        assert!(findings.contains(&SafetyFinding::NativeLibrary {
+            entry: "natives/helper.dll".to_owned()
+        }));
+        assert!(findings.contains(&SafetyFinding::UnreadableNested {
+            entry: "META-INF/jars/broken.jar".to_owned()
+        }));
+        assert_eq!(findings.len(), 4, "{findings:?}");
+
+        let (sha1, _, _) = super::super::pack::hashes_of(&jar).unwrap();
+        let empty = HashSet::new();
+        let report = evaluate_file(&jar, "risky.jar", 500, &sha1, true, &empty, false, true);
+        assert_eq!(report.level, SafetyLevel::StructuralRisk);
+        assert!(report.has_program);
+    }
+
+    #[test]
+    fn resourcepack_is_safe_unless_hiding_programs() {
+        let dir = tempfile::tempdir().unwrap();
+        let clean_rp = write_zip(dir.path(), "faithful.zip", &[("pack.mcmeta", b"{}")]);
+        let (sha1, _, _) = super::super::pack::hashes_of(&clean_rp).unwrap();
+        let empty = HashSet::new();
+        let ok = evaluate_file(
+            &clean_rp,
+            "faithful.zip",
+            100,
+            &sha1,
+            false,
+            &empty,
+            false,
+            false,
+        );
+        assert_eq!(ok.level, SafetyLevel::Safe);
+
+        let shady_rp = write_zip(
+            dir.path(),
+            "bad-pack.zip",
+            &[
+                ("pack.mcmeta", b"{}"),
+                ("textures/block.png", b"\x7fELF\x02\x01\x01\x00"),
+            ],
+        );
+        let (bad_sha1, _, _) = super::super::pack::hashes_of(&shady_rp).unwrap();
+        let flagged = evaluate_file(
+            &shady_rp,
+            "bad-pack.zip",
+            200,
+            &bad_sha1,
+            false,
+            &empty,
+            false,
+            false,
+        );
+        assert_eq!(flagged.level, SafetyLevel::StructuralRisk);
+        assert!(flagged.has_program);
+    }
+
+    #[test]
+    fn prelaunch_catches_harmful_and_manual_structural_risk_and_uses_cache() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let instance_id = InstanceId::generate();
+        let mods_dir = root.game_dir(instance_id).join("mods");
+        std::fs::create_dir_all(&mods_dir).unwrap();
+
+        let _clean = write_zip(&mods_dir, "clean.jar", &[("fabric.mod.json", b"{}")]);
+        let risky = write_zip(
+            &mods_dir,
+            "manual-risky.jar",
+            &[("fabric.mod.json", b"{}"), ("bin/tool.exe", &minimal_pe())],
+        );
+        let (risky_sha1, _, _) = super::super::pack::hashes_of(&risky).unwrap();
+
+        let gate = SafetyGate::default();
+        let empty = HashSet::new();
+
+        // First scan finds only manual-risky.jar (clean manual mod produces zero noise).
+        let prompt =
+            inspect_installation_before_launch(&gate, &root, instance_id, &[], &empty).unwrap();
+        assert_eq!(prompt.level, SafetyLevel::StructuralRisk);
+        assert_eq!(prompt.files.len(), 1);
+        assert_eq!(prompt.files[0].name, "manual-risky.jar");
+
+        // After player acknowledges it for this session, pre-launch stays quiet.
+        gate.allow_prelaunch(instance_id, [risky_sha1.clone()]);
+        assert!(
+            inspect_installation_before_launch(&gate, &root, instance_id, &[], &empty).is_none()
+        );
+
+        // If the same SHA-1 is marked harmful, it is ALWAYS blocked regardless of acknowledgement.
+        let harmful: HashSet<String> = [risky_sha1.clone()].into_iter().collect();
+        let blocked =
+            inspect_installation_before_launch(&gate, &root, instance_id, &[], &harmful).unwrap();
+        assert_eq!(blocked.level, SafetyLevel::Blocked);
+        assert_eq!(blocked.files[0].sha1, risky_sha1);
+
+        // One-click removal deletes the file by verified SHA-1.
+        let removed = remove_flagged_files(&root, instance_id, &harmful);
+        assert_eq!(removed, vec![risky_sha1]);
+        assert!(!risky.exists());
+    }
+}

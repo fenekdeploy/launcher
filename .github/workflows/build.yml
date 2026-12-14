@@ -15,8 +15,20 @@ on:
   push:
     tags: ['v*']
   # To build a version again: run it with "Use workflow from" set to the tag, so the
-  # attestations name the tag as their source (scripts check that).
+  # attestations name the tag as their source (scripts check that). When GitHub leaves the
+  # Mac jobs waiting for a machine, run it again with the other Mac and "only the Mac":
+  # the release gets the two Mac builds and opens, the rest stays as built.
   workflow_dispatch:
+    inputs:
+      mac:
+        description: Which of GitHub's Macs builds both Mac targets
+        type: choice
+        options: [apple-silicon, intel]
+        default: apple-silicon
+      only_mac:
+        description: Build only the Mac packages (the rest of the release is already there)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -69,6 +81,7 @@ jobs:
   linux:
     name: ${{ matrix.name }}
     needs: release
+    if: ${{ !inputs.only_mac }}
     strategy:
       fail-fast: false
       matrix:
@@ -120,6 +133,7 @@ jobs:
   flatpak:
     name: linux-flatpak-x64
     needs: release
+    if: ${{ !inputs.only_mac }}
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     permissions:
@@ -181,6 +195,7 @@ jobs:
   windows:
     name: ${{ matrix.name }}
     needs: release
+    if: ${{ !inputs.only_mac }}
     strategy:
       fail-fast: false
       matrix:
@@ -252,9 +267,10 @@ jobs:
         include:
           - { name: macos-arm64, target: aarch64-apple-darwin }
           - { name: macos-x64, target: x86_64-apple-darwin }
-    # GitHub's Intel Mac: its Apple silicon pool has left jobs unacquired for hours since
-    # late 2026-11. Both targets build on it; the arm64 one cross-compiles.
-    runs-on: macos-15-intel
+    # GitHub's Apple silicon Mac by default, its Intel Mac when the run asks for it: each
+    # pool has left a version's jobs waiting for hours (v1.0.5 Apple silicon, v1.2.1
+    # Intel). Both targets build on the one machine; the other cross-compiles.
+    runs-on: ${{ inputs.mac == 'intel' && 'macos-15-intel' || 'macos-15' }}
     # GitHub's Intel Macs are slow: v1.0.9's x64 build was cut off at 2 hours while
     # still compiling.
     timeout-minutes: 240
@@ -305,6 +321,7 @@ jobs:
   android:
     name: Android arm64
     needs: release
+    if: ${{ !inputs.only_mac }}
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     permissions:
@@ -375,6 +392,7 @@ jobs:
   skins-mod-parts:
     name: Skins mod's folders
     needs: release
+    if: ${{ !inputs.only_mac }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -530,11 +548,30 @@ jobs:
   publish:
     name: Publish the release
     needs: [release, linux, flatpak, windows, macos, android]
+    # A Mac-only run opens the release once its Mac builds are in; the other jobs are
+    # skipped there and done by the run before.
+    if: >-
+      ${{ !cancelled() && needs.release.result == 'success' && needs.macos.result == 'success' &&
+      (inputs.only_mac || (needs.linux.result == 'success' && needs.flatpak.result == 'success' &&
+      needs.windows.result == 'success' && needs.android.result == 'success')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
+      # A Mac-only run opens the release only if the run before left every other target.
+      - name: The other targets are in
+        if: inputs.only_mac
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          names=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          for target in linux-x64 linux-arm64 linux-flatpak-x64 windows-x64 windows-arm64 android-arm64; do
+            grep -qx "$target.SHA256SUMS" <<< "$names" ||
+              { echo "::error::$target has no files in the release: build everything again."; exit 1; }
+          done
       - name: Out of draft
         env:
           GH_TOKEN: ${{ github.token }}

@@ -24,6 +24,7 @@ import { playPageUrl } from '../../../lib/serverShare';
 import { language, strings } from '../../../lib/strings';
 import { type BuildFacts, useBuildFacts } from './buildFacts';
 import { missingMods } from './modsCheck';
+import { ServerQr } from './ServerQr';
 import { useReleases } from './useMonitor';
 import styles from './Monitor.module.css';
 import own from './BuildsTab.module.css';
@@ -725,13 +726,20 @@ function CopyLine({ label, value }: { label: string; value: string }) {
  * "How players join": the link, the site's page and the launch options that
  * join the server with its main build, to put where its players are.
  */
-function JoinLines({ id, main }: { id: string; main: number }) {
+function JoinLines({ id, short, main }: { id: string; short: string | null; main: number }) {
+  // The page goes by the server's short name when it has one (fenek.to/play/lesnoe).
+  const page = playPageUrl(short ?? id, language());
   return (
-    <ul className={own.copyLines}>
-      <CopyLine label={t.joinLink} value={`fenek://play/${id}`} />
-      <CopyLine label={t.joinPage} value={playPageUrl(id, language())} />
-      <CopyLine label={t.joinArgs} value={`--play ${id} --build ${String(main)}`} />
-    </ul>
+    <>
+      <ul className={own.copyLines}>
+        <CopyLine label={t.joinLink} value={`fenek://play/${id}`} />
+        <CopyLine label={t.joinPage} value={page} />
+        <CopyLine label={t.joinArgs} value={`--play ${id} --build ${String(main)}`} />
+      </ul>
+      <div>
+        <ServerQr link={`${page}?from=qr`} shown={page.replace(/^https:\/\//, '')} />
+      </div>
+    </>
   );
 }
 
@@ -879,7 +887,7 @@ export function BuildsTab({ server, onSaved }: { server: MyServer; onSaved: () =
       {first !== undefined && (
         <section className={own.part}>
           <h4 className={styles.subTitle}>{t.join}</h4>
-          <JoinLines id={server.id} main={first.n} />
+          <JoinLines id={server.id} short={server.short} main={first.n} />
         </section>
       )}
       <section className={own.part}>

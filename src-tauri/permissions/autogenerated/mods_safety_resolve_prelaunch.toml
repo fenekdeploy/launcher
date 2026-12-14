@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-safety-resolve-prelaunch"
+description = "Enables the mods_safety_resolve_prelaunch command without any pre-configured scope."
+commands.allow = ["mods_safety_resolve_prelaunch"]
+
+[[permission]]
+identifier = "deny-mods-safety-resolve-prelaunch"
+description = "Denies the mods_safety_resolve_prelaunch command without any pre-configured scope."
+commands.deny = ["mods_safety_resolve_prelaunch"]

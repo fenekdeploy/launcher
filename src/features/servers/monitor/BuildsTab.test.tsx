@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { AppSnapshot, MyBuild, MyServer } from '../../../lib/contracts';
 import { accountFixture, snapshotFixture } from '../../../test/fixtures';
 import { MyServers } from './MyServers';
+import { serverQrSvg } from './qrPicture';
 import { forgetMonitor } from './useMonitor';
 
 type Calls = { cmd: string; args: Record<string, unknown> }[];
@@ -92,6 +93,8 @@ function server(overrides: Partial<MyServer> = {}): MyServer {
     join: { now: true, check: true, banned: [] },
     serverMods: null,
     alerts: { enabled: false, masked: null },
+    listed: true,
+    short: null,
     ...overrides,
   };
 }
@@ -236,6 +239,28 @@ describe('BuildsTab', () => {
     );
     expect(within(dialog).queryByLabelText('Minecraft version')).toBeNull();
     expect(sent(calls, 'mods_shared')[0]?.args).toEqual({ code: 'K7QM3XRP' });
+  });
+
+  it('gives the page by its short name and its QR code with our logo', async () => {
+    await openBuilds({}, server({ builds: [full], short: 'blocktown' }));
+    expect(screen.getByText('https://fenek.to/play/blocktown/')).toBeTruthy();
+    // The launcher's own link keeps the number.
+    expect(screen.getByText('fenek://play/7')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'QR code' }));
+    const dialog = screen.getByRole('dialog', { name: "The server's QR code" });
+    const picture = within(dialog).getByRole<HTMLImageElement>('img');
+    const svg = decodeURIComponent(picture.src.slice(picture.src.indexOf(',') + 1));
+    expect(svg.startsWith('<svg')).toBe(true);
+    expect(svg).toContain('<svg x="'); // the nested logo
+    expect(within(dialog).getByText('fenek.to/play/blocktown/')).toBeTruthy();
+    expect(within(dialog).getByRole('button', { name: 'Save the picture' })).toBeTruthy();
+  });
+
+  it('makes a level H code of the link that carries the logo', () => {
+    const svg = serverQrSvg('https://fenek.to/play/blocktown/?from=qr', 256, 'A <b>"code"</b>');
+    expect(svg).not.toBeNull();
+    expect(svg).toContain('aria-label="A &#60;b&#62;&#34;code&#34;&#60;/b&#62;"');
+    expect(svg).not.toContain('<script');
   });
 
   it('shows the server mods each Forge or NeoForge build lacks', async () => {

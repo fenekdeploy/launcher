@@ -5925,6 +5925,40 @@
         "inInstallation": "ב־{name}",
         "files": "{count, plural, one {קובץ #} two {# קבצים} other {# קבצים}}",
         "yours": "שלכם: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} נוספים",
+        "unverifiedTitle": "{count, plural, one {מוד שלא מהקטלוג} two {מודים שלא מהקטלוג ({count})} other {מודים שלא מהקטלוג ({count})}}",
+        "unverifiedDesktopBody": "לא בדקנו את הקובץ הזה — הוא נוסף מהמחשב שלכם. כדאי להפעיל את ארגז החול: הוא ימנע מהמוד לפעול מחוץ למשחק.",
+        "unverifiedPhoneBody": "לא בדקנו את הקובץ הזה — הוא נפתח מהטלפון שלכם. הוסיפו רק קבצים שאתם סומכים עליהם.",
+        "unverifiedSandboxHint": "אפשר לכבות את ארגז החול בכל רגע בהגדרות ההתקנה.",
+        "unverifiedPhoneNotice": "בטלפון אין ארגז חול, ולכן הלאנצ'ר לא יכול לבודד את המוד בזמן המשחק.",
+        "enableSandboxAndAdd": "הפעלת ארגז חול והוספה",
+        "addWithoutSandbox": "הוספה בלי ארגז חול",
+        "addAnyway": "הוספה בכל זאת",
+        "structuralTitle": "{count, plural, one {קובץ חשוד} two {קבצים חשודים ({count})} other {קבצים חשודים ({count})}}",
+        "structuralLead": "בתוך הארכיון נמצאו דברים שבדרך כלל אין במודים:",
+        "structuralHint": "מוד רגיל ל־Minecraft לא צריך תוכנות מובנות. אם אתם לא בטוחים מאיפה הקובץ הזה הגיע, עדיף לא להוסיף אותו.",
+        "addInOfflineSandbox": "הוספה בארגז חול בלי אינטרנט",
+        "blockedTitle": "{count, plural, one {הקובץ נחסם} two {הקבצים נחסמו ({count})} other {הקבצים נחסמו ({count})}}",
+        "blockedBody": "הקובץ הזה נמצא ברשימת המודים המזיקים. כדי להגן על המחשב והחשבונות שלכם, הלאנצ'ר לא יכול להוסיף או להפעיל אותו.",
+        "blockedHint": "אם לדעתכם זו טעות, פנו לתמיכה וציינו את שם הקובץ.",
+        "gotIt": "הבנתי",
+        "prelaunchBlockedTitle": "{count, plural, one {קובץ מזיק בתיקיית mods} two {קבצים מזיקים בתיקיית mods ({count})} other {קבצים מזיקים בתיקיית mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {קובץ חשוד בתיקיית mods} two {קבצים חשודים בתיקיית mods ({count})} other {קבצים חשודים בתיקיית mods ({count})}}",
+        "prelaunchBody": "הקובץ הזה הגיע לתיקיית ההתקנה ישירות מהמחשב — לא דרך הלאנצ'ר.",
+        "prelaunchBlockedHint": "הסירו אותו עכשיו כדי להפעיל את המשחק בבטחה.",
+        "prelaunchRiskHint": "אפשר להסיר את הקובץ עכשיו ולשחק בלעדיו, או להפעיל את המשחק בארגז חול בלי אינטרנט.",
+        "removeAndPlay": "הסרת הקובץ ומשחק",
+        "playInOfflineSandbox": "משחק בארגז חול בלי אינטרנט",
+        "playAnyway": "הפעלה בכל זאת",
+        "dontStart": "לא להפעיל",
+        "cancel": "ביטול",
+        "findingEmbeddedProgram": "תוכנה או סקריפט מובנים ({entry})",
+        "findingDisguisedExecutable": "תוכנה מוסתרת שמתחזה לקובץ אחר ({entry})",
+        "findingNativeLibrary": "ספרייה ייעודית למערכת ההפעלה ({entry})",
+        "findingUnreadableNested": "ארכיון פנימי שלא ניתן לקרוא ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "עמוד באתר",
           "joinArgs": "אפשרויות הפעלה",
           "copy": "העתקה: {what}",
-          "copied": "הועתק"
+          "copied": "הועתק",
+          "qr": "קוד QR",
+          "qrTitle": "קוד ה־QR של השרת",
+          "qrSave": "שמירת התמונה",
+          "qrSaved": "נשמר: {name}",
+          "qrFailed": "לא ניתן לשמור את התמונה."
         },
         "month": "שחקנים ב־30 יום",
         "monthRange": "ב־30 יום: מ־{min, number} עד {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "ה־webhook נשמר.",
         "alertsTested": "הודעת בדיקה נשלחה ל־Discord.",
         "alertsRemoved": "ה־webhook הוסר.",
-        "alertsActive": "מחובר: {masked}"
+        "alertsActive": "מחובר: {masked}",
+        "listed": "הצגה בקטלוג השרתים",
+        "listedHint": "כשהאפשרות כבויה, רק מי שיש להם קישור או קוד QR יוכלו למצוא את השרת. חבילות מודים והצטרפות בלחיצה ימשיכו לעבוד.",
+        "linkOnly": "רק דרך קישור",
+        "listedFailed": "לא ניתן לשנות את ההגדרה. נסו שוב."
       },
       "build": {
         "title": "חבילת המודים של השרת",

@@ -2,9 +2,10 @@ import { useEffect, useId, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { Icon } from '../../../components/Icon';
 import { Notice } from '../../../components/Notice';
-import type { InstanceSummary, JarModsView } from '../../../lib/contracts';
+import type { InstanceSummary, JarModsView, SafetyPrompt } from '../../../lib/contracts';
 import { describeIpcError, ipc } from '../../../lib/ipc';
 import { strings } from '../../../lib/strings';
+import { ModSafetyDialog } from '../../mods/ModSafetyDialog';
 import { loaderVersionLabel } from '../loaderLabel';
 import base from './InstanceSettings.module.css';
 import styles from './JarModsField.module.css';
@@ -23,6 +24,7 @@ export function JarModsField({ instance }: { instance: InstanceSummary }) {
   const [view, setView] = useState<JarModsView | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [safetyPrompt, setSafetyPrompt] = useState<SafetyPrompt | null>(null);
   const loader = instance.loader;
 
   useEffect(() => {
@@ -48,7 +50,12 @@ export function JarModsField({ instance }: { instance: InstanceSummary }) {
     setError(null);
     try {
       const next = await action();
-      if (next !== null) setView(next);
+      if (next !== null) {
+        if (next.pendingSafety !== undefined) {
+          setSafetyPrompt(next.pendingSafety);
+        }
+        setView(next);
+      }
     } catch (problem) {
       setError(describeIpcError(problem));
     } finally {
@@ -160,6 +167,29 @@ export function JarModsField({ instance }: { instance: InstanceSummary }) {
       )}
       {view.own.length > 0 && (
         <p className={[base.hint, styles.inset].join(' ')}>{t.jarModsNext}</p>
+      )}
+      {safetyPrompt !== null && (
+        <ModSafetyDialog
+          mode="add"
+          prompt={safetyPrompt}
+          onClose={() => {
+            if (safetyPrompt.token !== '') {
+              void ipc.modsSafetyConfirm(safetyPrompt.token, 'cancel').catch(() => undefined);
+            }
+            setSafetyPrompt(null);
+          }}
+          onResolve={async (choice) => {
+            if (safetyPrompt.token === '') {
+              setSafetyPrompt(null);
+              return;
+            }
+            const result = await ipc.modsSafetyConfirm(safetyPrompt.token, choice);
+            setSafetyPrompt(null);
+            if (result.kind === 'jarMod') {
+              setView(result.view);
+            }
+          }}
+        />
       )}
     </div>
   );

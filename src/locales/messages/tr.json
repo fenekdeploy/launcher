@@ -5925,6 +5925,40 @@
         "inInstallation": "{name} içinde",
         "files": "{count, plural, one {# dosya} other {# dosya}}",
         "yours": "Size ait: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} dosya daha",
+        "unverifiedTitle": "{count, plural, one {Katalog dışı mod} other {Katalog dışı modlar ({count})}}",
+        "unverifiedDesktopBody": "Bu dosyayı kontrol etmedik; bilgisayarınızdan ekleniyor. Korumalı alanı açmanız daha güvenli olur: modların oyun dışına erişmesini engeller.",
+        "unverifiedPhoneBody": "Bu dosyayı kontrol etmedik; telefonunuzdan açılıyor. Yalnızca güvendiğiniz dosyaları ekleyin.",
+        "unverifiedSandboxHint": "Korumalı alanı kurulum ayarlarından istediğiniz zaman kapatabilirsiniz.",
+        "unverifiedPhoneNotice": "Telefonda korumalı alan olmadığı için başlatıcı, oyun çalışırken bu modu yalıtamaz.",
+        "enableSandboxAndAdd": "Korumalı alanı aç ve ekle",
+        "addWithoutSandbox": "Korumalı alan olmadan ekle",
+        "addAnyway": "Yine de ekle",
+        "structuralTitle": "{count, plural, one {Şüpheli dosya} other {Şüpheli dosyalar ({count})}}",
+        "structuralLead": "Arşivde, modlarda normalde bulunmayan öğeler bulundu:",
+        "structuralHint": "Sıradan bir Minecraft modunun içine program eklenmesi gerekmez. Bu dosyanın nereden geldiğinden emin değilseniz eklememeniz daha güvenli olur.",
+        "addInOfflineSandbox": "Çevrimdışı korumalı alanda ekle",
+        "blockedTitle": "{count, plural, one {Dosya engellendi} other {Dosyalar engellendi ({count})}}",
+        "blockedBody": "Bu dosya, zararlı modlar listesinde. Başlatıcı, bilgisayarınızı ve hesaplarınızı korumak için bu dosyayı ekleyemez veya çalıştıramaz.",
+        "blockedHint": "Bunun bir hata olduğunu düşünüyorsanız dosya adını belirterek destek ekibimize yazın.",
+        "gotIt": "Anladım",
+        "prelaunchBlockedTitle": "{count, plural, one {mods klasöründe zararlı dosya var} other {mods klasöründe zararlı dosyalar var ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {mods klasöründe şüpheli dosya var} other {mods klasöründe şüpheli dosyalar var ({count})}}",
+        "prelaunchBody": "Bu dosya kurulum klasörüne başlatıcı üzerinden değil, doğrudan bilgisayarınızdan eklenmiş.",
+        "prelaunchBlockedHint": "Oyunu güvenle başlatmak için dosyayı şimdi silin.",
+        "prelaunchRiskHint": "Dosyayı şimdi silip onsuz oynayabilir veya oyunu çevrimdışı korumalı alanda başlatabilirsiniz.",
+        "removeAndPlay": "Dosyayı sil ve oyna",
+        "playInOfflineSandbox": "Çevrimdışı korumalı alanda oyna",
+        "playAnyway": "Yine de başlat",
+        "dontStart": "Başlatma",
+        "cancel": "İptal",
+        "findingEmbeddedProgram": "Gömülü program veya betik ({entry})",
+        "findingDisguisedExecutable": "Başka bir dosya gibi gizlenmiş program ({entry})",
+        "findingNativeLibrary": "Yerel sistem kitaplığı ({entry})",
+        "findingUnreadableNested": "Okunamayan iç içe arşiv ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Sitedeki sayfa",
           "joinArgs": "Başlatma seçenekleri",
           "copy": "Kopyala: {what}",
-          "copied": "Kopyalandı"
+          "copied": "Kopyalandı",
+          "qr": "QR kodu",
+          "qrTitle": "Sunucunun QR kodu",
+          "qrSave": "Resmi kaydet",
+          "qrSaved": "Kaydedildi: {name}",
+          "qrFailed": "Resim kaydedilemedi."
         },
         "month": "Son 30 günde oyuncular",
         "monthRange": "Son 30 gün: {min, number} ile {max, number} arası",
@@ -7200,7 +7239,11 @@
         "alertsTested": "Discord'a test mesajı gönderildi.",
         "alertsRemoved": "Webhook kaldırıldı.",
         "alertsActive": "Bağlı: {masked}",
-        "alertsHint": "Sunucu saat başı yapılan 2 kontrole art arda yanıt vermediğinde ve yeniden çalışmaya başladığında bildirim almak için bir Discord kanalının webhook adresini yapıştırın."
+        "alertsHint": "Sunucu saat başı yapılan 2 kontrole art arda yanıt vermediğinde ve yeniden çalışmaya başladığında bildirim almak için bir Discord kanalının webhook adresini yapıştırın.",
+        "listed": "Sunucu kataloğunda göster",
+        "listedHint": "Kapatırsan sunucuyu yalnızca bağlantısı veya QR kodu olanlar bulabilir. Mod paketleri ve tek tuşla katılma çalışmaya devam eder.",
+        "linkOnly": "Yalnızca bağlantıyla",
+        "listedFailed": "Değiştirilemedi. Tekrar deneyin."
       },
       "build": {
         "title": "Sunucu mod paketi",

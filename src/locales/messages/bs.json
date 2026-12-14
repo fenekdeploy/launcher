@@ -5925,6 +5925,40 @@
         "inInstallation": "u instalaciji {name}",
         "files": "{count, plural, one {# datoteka} few {# datoteke} other {# datoteka}}",
         "yours": "Tvojih: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "još {count}",
+        "unverifiedTitle": "{count, plural, one {Mod nije iz kataloga} few {Modovi nisu iz kataloga ({count})} other {Modovi nisu iz kataloga ({count})}}",
+        "unverifiedDesktopBody": "Nismo provjerili ovu datoteku — dodaje se s tvog računara. Najbolje je da uključiš izolirano okruženje: ono sprečava modove da djeluju izvan igre.",
+        "unverifiedPhoneBody": "Nismo provjerili ovu datoteku — otvara se s tvog telefona. Dodaj samo datoteke kojima vjeruješ.",
+        "unverifiedSandboxHint": "Izolirano okruženje možeš isključiti bilo kada u postavkama instalacije.",
+        "unverifiedPhoneNotice": "Na telefonu nema izoliranog okruženja, pa pokretač ne može izolirati ovaj mod tokom igre.",
+        "enableSandboxAndAdd": "Uključi izolaciju i dodaj",
+        "addWithoutSandbox": "Dodaj bez izolacije",
+        "addAnyway": "Ipak dodaj",
+        "structuralTitle": "{count, plural, one {Sumnjiva datoteka} few {Sumnjive datoteke ({count})} other {Sumnjive datoteke ({count})}}",
+        "structuralLead": "U arhivi je pronađen sadržaj koji modovi obično nemaju:",
+        "structuralHint": "Običnom modu za Minecraft ne trebaju ugrađeni programi. Ako ne znaš odakle je ova datoteka, sigurnije je da je ne dodaješ.",
+        "addInOfflineSandbox": "Dodaj izolirano bez interneta",
+        "blockedTitle": "{count, plural, one {Datoteka blokirana} few {Datoteke blokirane ({count})} other {Datoteke blokirane ({count})}}",
+        "blockedBody": "Ova datoteka je na spisku štetnih modova. Pokretač je ne može dodati ni pokrenuti kako bi zaštitio tvoj računar i račune.",
+        "blockedHint": "Ako misliš da je ovo greška, javi se podršci i navedi naziv datoteke.",
+        "gotIt": "Jasno",
+        "prelaunchBlockedTitle": "{count, plural, one {Štetna datoteka u mapi mods} few {Štetne datoteke u mapi mods ({count})} other {Štetne datoteke u mapi mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Sumnjiva datoteka u mapi mods} few {Sumnjive datoteke u mapi mods ({count})} other {Sumnjive datoteke u mapi mods ({count})}}",
+        "prelaunchBody": "Ova datoteka je dodana u mapu instalacije direktno s tvog računara, a ne putem pokretača.",
+        "prelaunchBlockedHint": "Ukloni je sada da sigurno pokreneš igru.",
+        "prelaunchRiskHint": "Možeš odmah ukloniti datoteku i igrati bez nje ili pokrenuti igru u izoliranom okruženju bez interneta.",
+        "removeAndPlay": "Ukloni datoteku i igraj",
+        "playInOfflineSandbox": "Igraj izolirano bez interneta",
+        "playAnyway": "Ipak pokreni",
+        "dontStart": "Ne pokreći",
+        "cancel": "Odustani",
+        "findingEmbeddedProgram": "Ugrađeni program ili skripta ({entry})",
+        "findingDisguisedExecutable": "Skriveni program prerušen u drugu datoteku ({entry})",
+        "findingNativeLibrary": "Nativna sistemska biblioteka ({entry})",
+        "findingUnreadableNested": "Ugniježđena arhiva koja se ne može pročitati ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Stranica na webu",
           "joinArgs": "Opcije pokretanja",
           "copy": "Kopiraj: {what}",
-          "copied": "Kopirano"
+          "copied": "Kopirano",
+          "qr": "QR kod",
+          "qrTitle": "QR kod servera",
+          "qrSave": "Sačuvaj sliku",
+          "qrSaved": "Sačuvano: {name}",
+          "qrFailed": "Sliku nije moguće sačuvati."
         },
         "month": "Igrači u 30 dana",
         "monthRange": "U 30 dana: od {min, number} do {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsTested": "Testna poruka poslana na Discord.",
         "alertsRemoved": "Webhook uklonjen.",
         "alertsActive": "Povezan: {masked}",
-        "alertsHint": "Zalijepite webhook Discord kanala da dobijete obavijest ako server propusti 2 uzastopne provjere koje se vrše svakog sata i kada ponovo bude dostupan."
+        "alertsHint": "Zalijepite webhook Discord kanala da dobijete obavijest ako server propusti 2 uzastopne provjere koje se vrše svakog sata i kada ponovo bude dostupan.",
+        "listed": "Prikaži u katalogu servera",
+        "listedHint": "Ako ovo isključiš, server će pronaći samo oni koji imaju link ili QR kod. Modpackovi i ulazak jednim klikom i dalje će raditi.",
+        "linkOnly": "Samo putem linka",
+        "listedFailed": "Promjena nije uspjela. Pokušaj ponovo."
       },
       "build": {
         "title": "Modpack servera",

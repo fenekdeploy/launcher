@@ -5925,6 +5925,40 @@
         "inInstallation": "í „{name}“",
         "files": "{count, plural, one {# skrá} other {# skrár}}",
         "yours": "{count} frá þér"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} í viðbót",
+        "unverifiedTitle": "{count, plural, one {Mod utan vörulista} other {Mod utan vörulista ({count})}}",
+        "unverifiedDesktopBody": "Við höfum ekki skoðað þessa skrá — henni er bætt við úr tölvunni þinni. Best er að kveikja á sandkassanum: hann kemur í veg fyrir að mod hafi áhrif utan leiksins.",
+        "unverifiedPhoneBody": "Við höfum ekki skoðað þessa skrá — hún er opnuð úr símanum þínum. Bættu aðeins við skrám sem þú treystir.",
+        "unverifiedSandboxHint": "Þú getur slökkt á sandkassanum hvenær sem er í stillingum uppsetningarinnar.",
+        "unverifiedPhoneNotice": "Sandkassi er ekki í boði í síma, svo ræsiforritið getur ekki einangrað þetta mod meðan leikurinn er í gangi.",
+        "enableSandboxAndAdd": "Virkja sandkassa og bæta við",
+        "addWithoutSandbox": "Bæta við án sandkassa",
+        "addAnyway": "Bæta samt við",
+        "structuralTitle": "{count, plural, one {Grunsamleg skrá} other {Grunsamlegar skrár ({count})}}",
+        "structuralLead": "Í safnskránni fannst efni sem er yfirleitt ekki í modum:",
+        "structuralHint": "Venjulegt Minecraft-mod þarf ekki innbyggð forrit. Ef þú veist ekki hvaðan þessi skrá kemur er öruggara að bæta henni ekki við.",
+        "addInOfflineSandbox": "Bæta við í ótengdum sandkassa",
+        "blockedTitle": "{count, plural, one {Lokað á skrá} other {Lokað á skrár ({count})}}",
+        "blockedBody": "Þessi skrá er á lista yfir skaðleg mod. Til að vernda tölvuna þína og aðganga getur ræsiforritið hvorki bætt henni við né keyrt hana.",
+        "blockedHint": "Ef þú telur þetta vera mistök skaltu hafa samband við aðstoðina og láta skráarheitið fylgja.",
+        "gotIt": "Skilið",
+        "prelaunchBlockedTitle": "{count, plural, one {Skaðleg skrá í mods-möppu} other {Skaðlegar skrár í mods-möppu ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {Grunsamleg skrá í mods-möppu} other {Grunsamlegar skrár í mods-möppu ({count})}}",
+        "prelaunchBody": "Þessari skrá var bætt beint í möppu uppsetningarinnar úr tölvunni — ekki í gegnum ræsiforritið.",
+        "prelaunchBlockedHint": "Fjarlægðu hana núna til að geta ræst leikinn á öruggan hátt.",
+        "prelaunchRiskHint": "Þú getur fjarlægt skrána núna og spilað án hennar eða ræst leikinn í sandkassa án nettengingar.",
+        "removeAndPlay": "Fjarlægja skrá og spila",
+        "playInOfflineSandbox": "Spila í ótengdum sandkassa",
+        "playAnyway": "Ræsa samt",
+        "dontStart": "Ekki ræsa",
+        "cancel": "Hætta við",
+        "findingEmbeddedProgram": "Innbyggt forrit eða skrifta ({entry})",
+        "findingDisguisedExecutable": "Falið forrit dulbúið sem önnur skrá ({entry})",
+        "findingNativeLibrary": "Kerfisbundið forritasafn ({entry})",
+        "findingUnreadableNested": "Ólæsileg safnskrá inni í safnskránni ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "Síða á vefnum",
           "joinArgs": "Ræsivalkostir",
           "copy": "Afrita: {what}",
-          "copied": "Afritað"
+          "copied": "Afritað",
+          "qr": "QR-kóði",
+          "qrTitle": "QR-kóði netþjónsins",
+          "qrSave": "Vista mynd",
+          "qrSaved": "Vistað: {name}",
+          "qrFailed": "Ekki tókst að vista myndina."
         },
         "month": "Spilarar á 30 dögum",
         "monthRange": "Á 30 dögum: {min, number} til {max, number}",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "Vefkrókur vistaður.",
         "alertsTested": "Prufuskilaboð send á Discord.",
         "alertsRemoved": "Vefkrókur fjarlægður.",
-        "alertsActive": "Tengdur: {masked}"
+        "alertsActive": "Tengdur: {masked}",
+        "listed": "Sýna í netþjónaskrá",
+        "listedHint": "Ef þú slekkur á þessu finna aðeins þeir netþjóninn sem eru með tengilinn eða QR-kóðann. Modpakkar og tenging með einum smelli virka áfram.",
+        "linkOnly": "Aðeins með tengli",
+        "listedFailed": "Ekki tókst að breyta þessu. Reyndu aftur."
       },
       "build": {
         "title": "Modpakki netþjóns",

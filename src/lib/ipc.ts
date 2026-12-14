@@ -6,13 +6,18 @@ import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { showFolderFallback } from '../features/files/folderFallback';
 import { diskStopped } from '../features/space/spaceStore';
 import { gameCover } from './gameCover';
-import { askPackUpdate, askToStart, playerReady } from './launchCheck';
+import { askPackUpdate, askSafetyBeforeLaunch, askToStart, playerReady } from './launchCheck';
 import { noteCommand } from './shownErrors';
 import { language, localizeError } from './strings';
 import { strings } from './strings';
 import {
   type AchievementsCheck,
   type AchievementsView,
+  type PhonePickModResult,
+  type PrelaunchSafetyAction,
+  type SafetyConfirmChoice,
+  type SafetyConfirmResult,
+  type SafetyPrompt,
   type ServerPackPreview,
   type ServerPackRequest,
   type ServerPackResult,
@@ -824,9 +829,9 @@ export const ipc = {
   /** The opened skin's file, for the wardrobe to check as a picked one. */
   phoneOpenedSkin: (sha1: string): Promise<PickedFile> =>
     invoke<PickedFile>('phone_opened_skin', { sha1 }),
-  /** Picks a .jar mod from the phone's file picker into the installation's mods folder. */
-  phonePickModFile: (instanceId: string, title?: string): Promise<string | null> =>
-    invoke<string | null>('phone_pick_mod_file', { instanceId, title }),
+  /** Picks a .jar mod from the phone's file picker through the unified safety gate. */
+  phonePickModFile: (instanceId: string, title?: string): Promise<PhonePickModResult | null> =>
+    invoke<PhonePickModResult | null>('phone_pick_mod_file', { instanceId, title }),
   /** A phone's share sheet for a screenshot. */
   shareScreenshot: (instanceId: string, file: string, requestId?: string): Promise<true> =>
     invoke('share_screenshot', { request: mutation({ instanceId, file }, requestId) }).then(
@@ -895,6 +900,10 @@ export const ipc = {
   ): Promise<RunSummary | null> => {
     if (!playerReady(instanceId)) return null;
     if (!(await askPackUpdate(instanceId, () => packDue(instanceId)))) return null;
+    const safety = await invoke<SafetyPrompt | null>('mods_safety_before_launch', {
+      instanceId,
+    }).catch(() => null);
+    if (!(await askSafetyBeforeLaunch(safety ?? null))) return null;
     const found = await invoke<ModsSetProblem[] | null>('mods_check', { instanceId }).catch(
       () => null,
     );
@@ -922,6 +931,10 @@ export const ipc = {
   ): Promise<RunSummary | null> => {
     if (!playerReady(instanceId)) return null;
     if (!(await askPackUpdate(instanceId, () => packDue(instanceId)))) return null;
+    const safety = await invoke<SafetyPrompt | null>('mods_safety_before_launch', {
+      instanceId,
+    }).catch(() => null);
+    if (!(await askSafetyBeforeLaunch(safety ?? null))) return null;
     const found = await invoke<ModsSetProblem[] | null>('mods_check', { instanceId }).catch(
       () => null,
     );
@@ -1575,6 +1588,18 @@ export const ipc = {
   /** Copies content files dropped on the Installed tab into mods, resourcepacks or shaderpacks. */
   modsContentDrop: (instanceId: string): Promise<ModsContentDropReport> =>
     invoke<ModsContentDropReport>('mods_content_drop', { instanceId }),
+  /** Confirms or cancels a staged local-file safety prompt (drop, jar mod, or phone picker). */
+  modsSafetyConfirm: (token: string, choice: SafetyConfirmChoice): Promise<SafetyConfirmResult> =>
+    invoke<SafetyConfirmResult>('mods_safety_confirm', { token, choice }),
+  /** Fast pre-launch safety inspection of an installation's mods/ and jar_mods. */
+  modsSafetyBeforeLaunch: (instanceId: string): Promise<SafetyPrompt | null> =>
+    invoke<SafetyPrompt | null>('mods_safety_before_launch', { instanceId }),
+  /** Applies the player's decision for flagged files detected before launch. */
+  modsSafetyResolvePrelaunch: (
+    instanceId: string,
+    action: PrelaunchSafetyAction,
+    sha1s: string[],
+  ): Promise<void> => invoke('mods_safety_resolve_prelaunch', { instanceId, action, sha1s }),
   /** Where Prism Launcher and MultiMC keep their instances on this computer. */
   modsImportPlaces: (): Promise<ModsImportPlace[]> =>
     invoke<ModsImportPlace[]>('mods_import_places'),
@@ -2033,6 +2058,9 @@ export const ipc = {
     invoke<{ waiting: string[] } | null>('monitor_banner_pick', { id, title }),
   monitorBannerRemove: (id: string): Promise<{ waiting: string[] }> =>
     invoke<{ waiting: string[] }>('monitor_banner_remove', { id }),
+  /** Saves the QR code's picture (PNG base64 without the prefix); null when closed. */
+  monitorSaveQr: (data: string, title?: string, share = false): Promise<string | null> =>
+    invoke<string | null>('monitor_save_qr', { data, title, share }),
   /** The server's builds and their rules, the whole set. */
   monitorBuildsSave: (
     id: string,

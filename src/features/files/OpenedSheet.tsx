@@ -12,6 +12,7 @@ import { strings } from '../../lib/strings';
 import { gameLabel } from '../instances/loaderLabel';
 import { giveOpenedSkin } from '../skins/openedSkin';
 import { takeFixed } from '../skins/takeFixed';
+import { SafetyFindingsList } from '../mods/ModSafetyDialog';
 import { installationsFor } from './installationsFor';
 
 /**
@@ -163,7 +164,13 @@ function OpenedFile({
             : file.kind === 'shaderPack'
               ? t.addShaderPack
               : t.addResourcePack;
-  const blocked = (file.kind === 'pack' && file.pack === null) || (into && rows.length === 0);
+  const safety = file.safety;
+  const safetyBlocked = safety?.level === 'blocked';
+  const safetyStructural = safety?.level === 'structuralRisk';
+  const safetyUnverified = safety?.level === 'unverified';
+  const safetyStrings = strings.mods.safety;
+  const blocked =
+    safetyBlocked || (file.kind === 'pack' && file.pack === null) || (into && rows.length === 0);
 
   return (
     <Dialog title={t.title} describedBy={bodyId} closable={!busy} onClose={cancel}>
@@ -173,12 +180,22 @@ function OpenedFile({
         {what}
         {file.kind === 'pack' && file.pack?.title != null ? ` · ${file.pack.title}` : ''}
       </p>
-      {file.kind === 'mod' && !file.inCatalog && <p className={dialog.hint}>{t.notFromCatalog}</p>}
+      {safetyBlocked && <Notice tone="danger">{safetyStrings.blockedBody}</Notice>}
+      {safety?.level === 'structuralRisk' && safety.findings.length > 0 && (
+        <Notice tone="danger">
+          <SafetyFindingsList findings={safety.findings} />
+        </Notice>
+      )}
+      {safetyStructural && <p className={dialog.hint}>{safetyStrings.structuralHint}</p>}
+      {safetyUnverified && <Notice tone="warning">{safetyStrings.unverifiedPhoneNotice}</Notice>}
+      {file.kind === 'mod' && !file.inCatalog && safety === undefined && (
+        <p className={dialog.hint}>{t.notFromCatalog}</p>
+      )}
       {file.kind === 'pack' && file.pack === null && (
         <Notice tone="warning">{t.packNotInCatalog}</Notice>
       )}
       {into && rows.length === 0 && <p>{t.noInstallations}</p>}
-      {into && rows.length > 0 && done === null && (
+      {into && rows.length > 0 && done === null && !safetyBlocked && (
         <fieldset className={forms.choices} disabled={busy}>
           <legend className={dialog.hint}>{t.where}</legend>
           {rows.map((instance) => (
@@ -202,22 +219,49 @@ function OpenedFile({
       {done !== null && <Notice tone="info">{done}</Notice>}
       {error !== null && <Notice tone="danger">{error}</Notice>}
       <div className={dialog.actions}>
-        {done === null && !blocked && (
-          <Button
-            variant="primary"
-            size="small"
-            aria-disabled={busy || undefined}
-            onClick={() => {
-              void step();
-            }}
-          >
-            {button}
-          </Button>
-        )}
-        {done === null && (
-          <Button size="small" disabled={busy} onClick={cancel}>
-            {t.cancel}
-          </Button>
+        {done === null && (safetyStructural || safetyUnverified) ? (
+          <>
+            <Button variant="primary" size="small" disabled={busy} onClick={cancel}>
+              {t.cancel}
+            </Button>
+            {!blocked && (
+              <Button
+                variant={safetyStructural ? 'danger' : 'secondary'}
+                size="small"
+                aria-disabled={busy || undefined}
+                onClick={() => {
+                  void step();
+                }}
+              >
+                {safetyStrings.addAnyway}
+              </Button>
+            )}
+          </>
+        ) : (
+          <>
+            {done === null && !blocked && (
+              <Button
+                variant="primary"
+                size="small"
+                aria-disabled={busy || undefined}
+                onClick={() => {
+                  void step();
+                }}
+              >
+                {button}
+              </Button>
+            )}
+            {done === null && (
+              <Button
+                variant={safetyBlocked ? 'primary' : 'secondary'}
+                size="small"
+                disabled={busy}
+                onClick={cancel}
+              >
+                {safetyBlocked ? safetyStrings.gotIt : t.cancel}
+              </Button>
+            )}
+          </>
         )}
       </div>
     </Dialog>

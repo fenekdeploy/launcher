@@ -5925,6 +5925,40 @@
         "inInstallation": "{name} میں",
         "files": "{count, plural, one {# فائل} other {# فائلیں}}",
         "yours": "آپ کی: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} مزید",
+        "unverifiedTitle": "{count, plural, one {موڈ کیٹلاگ سے نہیں ہے} other {موڈز کیٹلاگ سے نہیں ہیں ({count})}}",
+        "unverifiedDesktopBody": "ہم نے اس فائل کی جانچ نہیں کی — اسے آپ کے کمپیوٹر سے شامل کیا جا رہا ہے۔ بہتر ہے سینڈ باکس فعال کر دیں تاکہ موڈ گیم کی حدود سے باہر نہ جا سکے۔",
+        "unverifiedPhoneBody": "ہم نے اس فائل کی جانچ نہیں کی — اسے آپ کے فون سے کھولا جا رہا ہے۔ صرف وہی فائلیں شامل کریں جن پر آپ کو بھروسا ہے۔",
+        "unverifiedSandboxHint": "آپ انسٹالیشن کی ترتیبات میں کسی بھی وقت سینڈ باکس بند کر سکتے ہیں۔",
+        "unverifiedPhoneNotice": "فون پر سینڈ باکس نہیں ہوتا، اس لیے لانچر گیم چلتے وقت اس موڈ کو الگ تھلگ نہیں رکھ سکتا۔",
+        "enableSandboxAndAdd": "سینڈ باکس فعال کر کے شامل کریں",
+        "addWithoutSandbox": "سینڈ باکس کے بغیر شامل کریں",
+        "addAnyway": "پھر بھی شامل کریں",
+        "structuralTitle": "{count, plural, one {مشکوک فائل} other {مشکوک فائلیں ({count})}}",
+        "structuralLead": "آرکائیو میں ایسی چیزیں ملی ہیں جو عام طور پر موڈز میں نہیں ہوتیں:",
+        "structuralHint": "Minecraft کے عام موڈ کو اپنے اندر پروگرام رکھنے کی ضرورت نہیں ہوتی۔ اگر آپ کو یقین نہیں کہ یہ فائل کہاں سے آئی ہے، تو بہتر ہے اسے شامل نہ کریں۔",
+        "addInOfflineSandbox": "آف لائن سینڈ باکس میں شامل کریں",
+        "blockedTitle": "{count, plural, one {فائل بلاک کر دی گئی} other {فائلیں بلاک کر دی گئیں ({count})}}",
+        "blockedBody": "یہ فائل نقصان دہ موڈز کی فہرست میں ہے۔ آپ کے کمپیوٹر اور اکاؤنٹس کی حفاظت کے لیے لانچر اسے شامل یا چلا نہیں سکتا۔",
+        "blockedHint": "اگر آپ کو لگتا ہے کہ یہ غلطی ہے، تو فائل کے نام کے ساتھ سپورٹ سے رابطہ کریں۔",
+        "gotIt": "سمجھ گیا",
+        "prelaunchBlockedTitle": "{count, plural, one {mods فولڈر میں نقصان دہ فائل} other {mods فولڈر میں نقصان دہ فائلیں ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {mods فولڈر میں مشکوک فائل} other {mods فولڈر میں مشکوک فائلیں ({count})}}",
+        "prelaunchBody": "یہ فائل لانچر کے ذریعے نہیں، بلکہ براہ راست آپ کے کمپیوٹر سے انسٹالیشن کے فولڈر میں آئی ہے۔",
+        "prelaunchBlockedHint": "گیم محفوظ طریقے سے چلانے کے لیے اسے ابھی حذف کریں۔",
+        "prelaunchRiskHint": "آپ ابھی فائل حذف کر کے اس کے بغیر کھیل سکتے ہیں، یا گیم کو انٹرنیٹ کے بغیر سینڈ باکس میں چلا سکتے ہیں۔",
+        "removeAndPlay": "فائل حذف کر کے کھیلیں",
+        "playInOfflineSandbox": "آف لائن سینڈ باکس میں کھیلیں",
+        "playAnyway": "پھر بھی چلائیں",
+        "dontStart": "نہ چلائیں",
+        "cancel": "منسوخ کریں",
+        "findingEmbeddedProgram": "اندر موجود پروگرام یا اسکرپٹ ({entry})",
+        "findingDisguisedExecutable": "دوسری فائل کے بھیس میں چھپا پروگرام ({entry})",
+        "findingNativeLibrary": "سسٹم کی مقامی لائبریری ({entry})",
+        "findingUnreadableNested": "اندر موجود آرکائیو جسے پڑھا نہیں جا سکتا ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "سائٹ پر صفحہ",
           "joinArgs": "لانچ کے اختیارات",
           "copy": "کاپی کریں: {what}",
-          "copied": "کاپی ہو گیا"
+          "copied": "کاپی ہو گیا",
+          "qr": "QR کوڈ",
+          "qrTitle": "سرور کا QR کوڈ",
+          "qrSave": "تصویر محفوظ کریں",
+          "qrSaved": "محفوظ ہو گیا: {name}",
+          "qrFailed": "تصویر محفوظ نہیں ہو سکی۔"
         },
         "month": "30 دن میں کھلاڑی",
         "monthRange": "30 دن میں: {min, number} سے {max, number} تک",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "ویب ہُک محفوظ ہو گیا۔",
         "alertsTested": "ٹیسٹ پیغام Discord پر بھیج دیا گیا۔",
         "alertsRemoved": "ویب ہُک ہٹا دیا گیا۔",
-        "alertsActive": "منسلک ہے: {masked}"
+        "alertsActive": "منسلک ہے: {masked}",
+        "listed": "سرور کیٹلاگ میں دکھائیں",
+        "listedHint": "اسے بند کرنے پر صرف وہی لوگ سرور تلاش کر سکیں گے جن کے پاس لنک یا QR کوڈ ہو۔ موڈ پیکس اور ایک کلک سے شامل ہونے کی سہولت کام کرتے رہیں گے۔",
+        "linkOnly": "صرف لنک سے",
+        "listedFailed": "یہ ترتیب تبدیل نہیں ہو سکی۔ دوبارہ کوشش کریں۔"
       },
       "build": {
         "title": "سرور کا موڈ پیک",

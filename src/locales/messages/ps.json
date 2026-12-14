@@ -5925,6 +5925,40 @@
         "inInstallation": "په «{name}» کې",
         "files": "{count, plural, one {# فایل} other {# فایلونه}}",
         "yours": "ستاسو: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} نور",
+        "unverifiedTitle": "{count, plural, one {موډ له کتلاګ څخه نه دی} other {موډونه له کتلاګ څخه نه دي ({count})}}",
+        "unverifiedDesktopBody": "موږ دا فایل نه دی کتلی — دا ستاسو له کمپیوټر څخه ورزیاتېږي. غوره ده چې سانډباکس فعال کړئ: دا موډ د لوبې له حدودو بهر کار کولو ته نه پرېږدي.",
+        "unverifiedPhoneBody": "موږ دا فایل نه دی کتلی — دا ستاسو له ټیلیفون څخه پرانیستل کېږي. یوازې هغه فایلونه ورزیات کړئ چې باور پرې لرئ.",
+        "unverifiedSandboxHint": "د لوبې د کاپۍ په امستنو کې هر وخت سانډباکس بندولی شئ.",
+        "unverifiedPhoneNotice": "په ټیلیفون کې سانډباکس نشته، نو لانچر د لوبې پر مهال دا موډ جلا نه شي ساتلی.",
+        "enableSandboxAndAdd": "سانډباکس فعالول او زیاتول",
+        "addWithoutSandbox": "بې سانډباکسه زیاتول",
+        "addAnyway": "بیا هم زیاتول",
+        "structuralTitle": "{count, plural, one {شکمن فایل} other {شکمن فایلونه ({count})}}",
+        "structuralLead": "د ارشیف دننه داسې څه وموندل شول چې عادي موډونه یې نه لري:",
+        "structuralHint": "د Minecraft عادي موډ دننه ځای پر ځای شوو پروګرامونو ته اړتیا نه لري. که ډاډه نه یاست چې دا فایل له کومه راغلی، غوره ده چې ورزیات یې نه کړئ.",
+        "addInOfflineSandbox": "بې انټرنېټه سانډباکس کې زیاتول",
+        "blockedTitle": "{count, plural, one {فایل بند شوی} other {فایلونه بند شوي ({count})}}",
+        "blockedBody": "دا فایل د زیان رسوونکو موډونو په لېست کې دی. ستاسو د کمپیوټر او حسابونو د ساتنې لپاره، لانچر دا فایل نه شي ورزیاتولی یا چلولی.",
+        "blockedHint": "که فکر کوئ چې دا تېروتنه ده، د فایل له نوم سره زموږ د ملاتړ ډلې ته پیغام واستوئ.",
+        "gotIt": "سمه ده",
+        "prelaunchBlockedTitle": "{count, plural, one {په mods پوښۍ کې زیان رسوونکی فایل دی} other {په mods پوښۍ کې زیان رسوونکي فایلونه دي ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, one {په mods پوښۍ کې شکمن فایل دی} other {په mods پوښۍ کې شکمن فایلونه دي ({count})}}",
+        "prelaunchBody": "دا فایل د لوبې د کاپۍ پوښۍ ته نېغ له کمپیوټر څخه راغلی — د لانچر له لارې نه دی ورزیات شوی.",
+        "prelaunchBlockedHint": "همدا اوس یې ړنګ کړئ، څو لوبه په خوندي ډول پیل کړئ.",
+        "prelaunchRiskHint": "کولی شئ همدا اوس فایل ړنګ کړئ او بې له هغه لوبه پیل کړئ، یا لوبه په بې انټرنېټه سانډباکس کې پیل کړئ.",
+        "removeAndPlay": "فایل ړنګول او لوبېدل",
+        "playInOfflineSandbox": "بې انټرنېټه سانډباکس کې لوبېدل",
+        "playAnyway": "بیا هم پیلول",
+        "dontStart": "نه پیلول",
+        "cancel": "لغوه کول",
+        "findingEmbeddedProgram": "دننه ځای پر ځای شوی پروګرام یا سکرېپټ ({entry})",
+        "findingDisguisedExecutable": "د بل فایل په بڼه پټ شوی پروګرام ({entry})",
+        "findingNativeLibrary": "د سیسټم اصلي کتابتون ({entry})",
+        "findingUnreadableNested": "دننه پروت ارشیف چې لوستل یې نه کېږي ({entry})"
       }
     },
     "worlds": {
@@ -7183,7 +7217,12 @@
           "joinPage": "پر وېبپاڼه پاڼه",
           "joinArgs": "د پیل غوراوي",
           "copy": "کاپي کول: {what}",
-          "copied": "کاپي شو"
+          "copied": "کاپي شو",
+          "qr": "QR کوډ",
+          "qrTitle": "د سرور QR کوډ",
+          "qrSave": "انځور خوندي کول",
+          "qrSaved": "خوندي شو: {name}",
+          "qrFailed": "انځور خوندي نه شو."
         },
         "month": "په 30 ورځو کې لوبغاړي",
         "monthRange": "په 30 ورځو کې: له {min, number} تر {max, number} پورې",
@@ -7200,7 +7239,11 @@
         "alertsSaved": "وېبهوک خوندي شو.",
         "alertsTested": "ازمایښتي پیغام Discord ته ولېږل شو.",
         "alertsRemoved": "وېبهوک لرې شو.",
-        "alertsActive": "وصل دی: {masked}"
+        "alertsActive": "وصل دی: {masked}",
+        "listed": "د سرورونو په نوملړ کې ښودل",
+        "listedHint": "که دا بند کړئ، یوازې هغه کسان به سرور ومومي چې لینک یا QR کوډ یې لري. موډپکونه او په یوه تڼۍ ننوتل به لا هم کار کوي.",
+        "linkOnly": "یوازې د لینک له لارې",
+        "listedFailed": "دا بدل نه شو. بیا هڅه وکړئ."
       },
       "build": {
         "title": "د سرور موډپک",

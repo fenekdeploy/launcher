@@ -5926,6 +5926,40 @@
         "inInstallation": "في «{name}»",
         "files": "{count, plural, zero {# ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}",
         "yours": "لكم: {count}"
+      },
+      "safety": {
+        "fileLine": "{name} · {size}",
+        "moreFiles": "+{count} أخرى",
+        "unverifiedTitle": "{count, plural, zero {تعديلات من خارج الدليل ({count})} one {تعديل من خارج الدليل} two {تعديلان من خارج الدليل ({count})} few {تعديلات من خارج الدليل ({count})} many {تعديلات من خارج الدليل ({count})} other {تعديلات من خارج الدليل ({count})}}",
+        "unverifiedDesktopBody": "لم نفحص هذا الملف، فهو يُضاف من جهاز الكمبيوتر لديكم. يُفضّل تفعيل البيئة المعزولة لإبقاء التعديلات داخل حدود اللعبة.",
+        "unverifiedPhoneBody": "لم نفحص هذا الملف، فهو يُفتح من هاتفكم. لا تضيفوا إلا الملفات التي تثقون بها.",
+        "unverifiedSandboxHint": "يمكنكم إيقاف البيئة المعزولة في أي وقت من إعدادات التثبيت.",
+        "unverifiedPhoneNotice": "لا تتوفر بيئة معزولة على الهاتف، لذا لن يتمكن المشغّل من عزل هذا التعديل أثناء اللعب.",
+        "enableSandboxAndAdd": "تفعيل العزل والإضافة",
+        "addWithoutSandbox": "إضافة دون عزل",
+        "addAnyway": "إضافة على أي حال",
+        "structuralTitle": "{count, plural, zero {ملفات مشبوهة ({count})} one {ملف مشبوه} two {ملفان مشبوهان ({count})} few {ملفات مشبوهة ({count})} many {ملفات مشبوهة ({count})} other {ملفات مشبوهة ({count})}}",
+        "structuralLead": "عُثر داخل الأرشيف على عناصر لا توجد عادةً في التعديلات:",
+        "structuralHint": "لا يحتاج تعديل Minecraft العادي إلى برامج مدمجة. إن لم تكونوا متأكدين من مصدر هذا الملف، فمن الأسلم عدم إضافته.",
+        "addInOfflineSandbox": "إضافة بعزل دون إنترنت",
+        "blockedTitle": "{count, plural, zero {ملفات محظورة ({count})} one {ملف محظور} two {ملفان محظوران ({count})} few {ملفات محظورة ({count})} many {ملفات محظورة ({count})} other {ملفات محظورة ({count})}}",
+        "blockedBody": "هذا الملف مدرج في قائمة التعديلات الضارة. لحماية جهاز الكمبيوتر وحساباتكم، لا يسمح المشغّل بإضافته أو تشغيله.",
+        "blockedHint": "إذا كنتم تعتقدون أن هذا خطأ، فتواصلوا مع الدعم وأرسلوا اسم الملف.",
+        "gotIt": "حسنًا",
+        "prelaunchBlockedTitle": "{count, plural, zero {ملفات ضارة في مجلد mods ({count})} one {ملف ضار في مجلد mods} two {ملفان ضاران في مجلد mods ({count})} few {ملفات ضارة في مجلد mods ({count})} many {ملفات ضارة في مجلد mods ({count})} other {ملفات ضارة في مجلد mods ({count})}}",
+        "prelaunchRiskTitle": "{count, plural, zero {ملفات مشبوهة في مجلد mods ({count})} one {ملف مشبوه في مجلد mods} two {ملفان مشبوهان في مجلد mods ({count})} few {ملفات مشبوهة في مجلد mods ({count})} many {ملفات مشبوهة في مجلد mods ({count})} other {ملفات مشبوهة في مجلد mods ({count})}}",
+        "prelaunchBody": "أُضيف هذا الملف إلى مجلد التثبيت مباشرةً من جهاز الكمبيوتر، وليس عبر المشغّل.",
+        "prelaunchBlockedHint": "احذفوه الآن لتشغيل اللعبة بأمان.",
+        "prelaunchRiskHint": "يمكنكم حذف الملف الآن واللعب من دونه، أو تشغيل اللعبة في بيئة معزولة دون إنترنت.",
+        "removeAndPlay": "حذف الملف واللعب",
+        "playInOfflineSandbox": "لعب بعزل دون إنترنت",
+        "playAnyway": "تشغيل على أي حال",
+        "dontStart": "عدم التشغيل",
+        "cancel": "إلغاء",
+        "findingEmbeddedProgram": "برنامج أو نص برمجي مدمج ({entry})",
+        "findingDisguisedExecutable": "برنامج مخفي متنكر في هيئة ملف آخر ({entry})",
+        "findingNativeLibrary": "مكتبة أصلية للنظام ({entry})",
+        "findingUnreadableNested": "أرشيف متداخل يتعذّر قراءته ({entry})"
       }
     },
     "worlds": {
@@ -7200,8 +7234,17 @@
           "joinPage": "صفحة على الموقع",
           "joinArgs": "خيارات التشغيل",
           "copy": "نسخ: {what}",
-          "copied": "تم النسخ"
-        }
+          "copied": "تم النسخ",
+          "qr": "رمز QR",
+          "qrTitle": "رمز QR للخادم",
+          "qrSave": "حفظ الصورة",
+          "qrSaved": "حُفظ: {name}",
+          "qrFailed": "تعذّر حفظ الصورة."
+        },
+        "listed": "إظهار في دليل الخوادم",
+        "listedHint": "إذا عطّلت هذا الخيار، فلن يجد الخادم إلا من لديه الرابط أو رمز QR. ستظل حزم التعديلات والانضمام بضغطة واحدة تعمل كالمعتاد.",
+        "linkOnly": "بالرابط فقط",
+        "listedFailed": "تعذّر تغيير الخيار. حاول مجددًا."
       },
       "build": {
         "title": "حزمة تعديلات الخادم",
