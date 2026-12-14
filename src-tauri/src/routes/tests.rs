@@ -426,6 +426,37 @@ fn two_failures_within_the_window_ask_for_a_measurement() {
 }
 
 #[test]
+fn a_request_of_ours_is_asked_again_on_the_way_in_use() {
+    let url = |s: &str| url::Url::parse(s).unwrap();
+    let feed = url(&format!("https://friends.{DOMAIN}/v1/feed?lang=en"));
+    let on_eu = url(&format!("https://friends.eu.{DOMAIN}/v1/feed?lang=en"));
+    let mut state = state(two_edges());
+    assert_eq!(state.rerouted(&feed), Some(feed.clone()));
+    assert_eq!(state.rerouted(&on_eu), Some(feed.clone()));
+    assert!(state.choose(Some("eu")));
+    assert_eq!(state.rerouted(&feed), Some(on_eu.clone()));
+    assert!(state.choose(None));
+    assert_eq!(state.rerouted(&on_eu), Some(feed));
+    // Not ours, or not a service of ours: left to the caller.
+    for other in [
+        "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json".to_owned(),
+        format!("https://evil.com/feed.{DOMAIN}/x"),
+        format!("https://admin.{DOMAIN}/x"),
+        format!("https://cache.eu.{DOMAIN}/x"),
+        format!("https://feed.{DOMAIN}.evil.com/x"),
+    ] {
+        assert_eq!(state.rerouted(&url(&other)), None, "{other}");
+    }
+}
+
+#[test]
+fn one_timeout_asks_for_a_measurement_at_once() {
+    probe::timed_out();
+    assert!(probe::asked());
+    assert!(!probe::asked());
+}
+
+#[test]
 fn the_choice_is_kept_and_junk_in_its_file_is_ignored() {
     let dir = tempfile::tempdir().unwrap();
     let root = DataRoot::new(dir.path().join("data")).unwrap();

@@ -45,4 +45,11 @@ describe('ErrorHelp', () => {
     render(<ErrorHelp code="OPERATION_CANCELLED" />);
     expect(await screen.findByRole('button', { name: 'More on the site' })).toBeVisible();
   });
+
+  it('offers to free up space for a full disk instead of a report', () => {
+    mockIPC(() => null);
+    render(<ErrorHelp code="DISK_FULL" diagnosticId="d-1" />);
+    expect(screen.getByRole('button', { name: 'Free up space' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /report/i })).toBeNull();
+  });
 });

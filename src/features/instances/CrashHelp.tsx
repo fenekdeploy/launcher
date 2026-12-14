@@ -190,7 +190,8 @@ export function CrashHelp({
         return oneClick.javaMajor !== undefined && done !== action;
       case 'switch_graphics':
         return oneClick.graphics !== undefined && done !== action;
-      // LLVMpipe after Direct3D 12 starts by itself: no button for it.
+      // The mode the launcher turned on, or LLVMpipe after Direct3D 12, starts by itself:
+      // no button for it.
       case 'compat_mode':
         return oneClick.compat !== undefined && oneClick.compatRetry !== true && done !== action;
       // Only a person's press turns the sandbox off, never the launcher.
@@ -654,7 +655,9 @@ export function CrashHelp({
       )}
       {done === 'compat_mode' && <Notice tone="info">{t.compatOn}</Notice>}
       {done === 'without_sandbox' && <Notice tone="info">{t.sandboxOff}</Notice>}
-      {oneClick.compatRetry === true && <Notice tone="info">{t.compatRetry}</Notice>}
+      {oneClick.compatRetry === true && (
+        <Notice tone="info">{oneClick.compat === 'fast' ? t.compatAuto : t.compatRetry}</Notice>
+      )}
       {fixError !== null && <Notice tone="danger">{fixError}</Notice>}
       {repairing && <Notice tone="info">{t.repairStarted}</Notice>}
       {error !== null && <Notice tone="danger">{error}</Notice>}

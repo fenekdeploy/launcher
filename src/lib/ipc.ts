@@ -4,6 +4,7 @@
 import { invoke as tauriInvoke } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { showFolderFallback } from '../features/files/folderFallback';
+import { diskStopped } from '../features/space/spaceStore';
 import { gameCover } from './gameCover';
 import { askPackUpdate, askToStart, playerReady } from './launchCheck';
 import { noteCommand } from './shownErrors';
@@ -70,6 +71,9 @@ import {
   type DataLocation,
   type DataMoveProgress,
   type DataPlace,
+  type SpaceHint,
+  type SpaceView,
+  type InstallSize,
   type DataRisk,
   type ExportResult,
   type ExternalLink,
@@ -106,6 +110,7 @@ import {
   type KeySetAnswer,
   type TrafficSummary,
   type UpdateView,
+  type LauncherAccountEmail,
   type LauncherAccountProblem,
   type LauncherPhoneCode,
   type AccountSafetyView,
@@ -443,6 +448,32 @@ export const ipc = {
   /** "Free": deletes the old copy a move left; `forget` keeps it and stops asking. */
   freeOldData: (forget: boolean, requestId?: string): Promise<number> =>
     invoke<number>('free_old_data', { request: mutation({ forget }, requestId) }),
+  /** "Not enough space": free space, what Clear frees, other disks, the bin. */
+  spaceView: (opened: boolean): Promise<SpaceView> => invoke<SpaceView>('space_view', { opened }),
+  /** Free bytes on the data folder's disk, cheap enough to ask every few seconds. */
+  spaceFree: (): Promise<number | null> => invoke<number | null>('space_free'),
+  /** The home screen's word on a nearly full disk: a roomier disk, or a warning; null with room. */
+  spaceHint: (): Promise<SpaceHint | null> => invoke<SpaceHint | null>('space_hint'),
+  /** "Clear": removes what no installation uses; on a phone also asks Android for `need`. */
+  spaceSweep: (
+    need: number | null,
+    requestId?: string,
+  ): Promise<{ bytes: number; files: number }> =>
+    invoke<{ bytes: number; files: number }>('space_sweep', {
+      request: mutation({ need }, requestId),
+    }),
+  /** "Move": copies the data to one of the window's disks and restarts the launcher. */
+  spaceMoveToDisk: (mount: string, requestId?: string): Promise<void> =>
+    invoke('space_move_to_disk', { request: mutation({ mount }, requestId) }),
+  /** "Empty": the Recycle Bin after Windows' own question; true when emptied. */
+  spaceEmptyBin: (requestId?: string): Promise<boolean> =>
+    invoke<boolean>('space_empty_bin', { request: mutation({}, requestId) }),
+  /** The system's own cleaning screen. */
+  spaceOpenSystem: (): Promise<void> => invoke('space_open_system'),
+  /** Counts an install that went on by itself once there was room. */
+  spaceContinued: (): Promise<void> => invoke('space_continued'),
+  spaceInstallSize: (instanceId: string): Promise<InstallSize> =>
+    invoke<InstallSize>('space_install_size', { instanceId }),
   listBackups: (): Promise<BackupOverview> => invoke<BackupOverview>('list_backups'),
   createBackup: (instanceId: string, scope: BackupScope, requestId?: string): Promise<BackupInfo> =>
     invoke<BackupInfo>('create_backup', { request: mutation({ instanceId, scope }, requestId) }),
@@ -1132,9 +1163,10 @@ export const ipc = {
     invoke<LauncherAccountProblem | null>('launcher_account_set_nick', { nick }),
   launcherAccountResendConfirmation: (): Promise<LauncherAccountProblem | null> =>
     invoke<LauncherAccountProblem | null>('launcher_account_resend_confirmation'),
-  /** The account's own address, shown while it is put right. Rejects with a
-   * LauncherAccountProblem string. */
-  launcherAccountEmail: (): Promise<string> => invoke<string>('launcher_account_email'),
+  /** The account's own address, shown while it is put right, and whether a letter to it
+   * came back (`bounced`). Rejects with a LauncherAccountProblem string. */
+  launcherAccountEmail: (): Promise<LauncherAccountEmail> =>
+    invoke<LauncherAccountEmail>('launcher_account_email'),
   /** A new address for the account: `password` empty first; `password_needed`
    * asks for it. The service sends the letter to confirm it there. */
   launcherAccountSetEmail: (
@@ -2416,10 +2448,61 @@ export const ipc = {
 const UNNOTED = new Set(['note_shown_error', 'report_frontend_error', 'window_alive']);
 
 /**
+ * Commands the main window's first screen is drawn without: the rail's extras, offers and
+ * links from outside. Asked at the start, they waited in one queue with the screen's own
+ * calls and fonts (on a 2-core PC each took 50-160 ms instead of 2-10), so they wait until
+ * that screen has been drawn.
+ */
+const AFTER_FIRST_SCREEN = new Set([
+  'achievements_check',
+  'app_menu',
+  'app_place',
+  'earn_view',
+  'feed_server_ads',
+  'friends_state',
+  'game_shot_take',
+  'mc_friends_state',
+  'notification_clicked',
+  'reviews_mine',
+  'site_languages',
+  'site_link_take',
+  'stats_tab',
+  'steam_offer',
+  'steam_state',
+  'sync_state',
+  'voice_calls',
+  'voice_state',
+]);
+
+/** Longest wait for the first screen: a window that never draws one (the console, a
+ * failed start) still gets its answers. */
+const FIRST_SCREEN_WAIT_MS = 3000;
+
+let firstScreenOpen: () => void = () => undefined;
+let firstScreenShown = false;
+const firstScreen = new Promise<void>((resolve) => {
+  firstScreenOpen = () => {
+    firstScreenShown = true;
+    resolve();
+  };
+});
+setTimeout(() => {
+  firstScreenOpen();
+}, FIRST_SCREEN_WAIT_MS);
+
+/** The main window's first screen has been drawn: the commands held for it go now. */
+export function firstScreenDrawn(): void {
+  firstScreenOpen();
+}
+
+/**
  * Calls a command; a failure's code and diagnostic ID also go to the
  * launcher log, so a report shows what the player saw.
  */
 function invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  if (!firstScreenShown && AFTER_FIRST_SCREEN.has(command)) {
+    return firstScreen.then(() => invoke<T>(command, args));
+  }
   return tauriInvoke<T>(command, args).catch((error: unknown) => {
     if (!UNNOTED.has(command) && isLauncherError(error)) {
       noteCommand(error.diagnosticId, command);
@@ -2430,6 +2513,10 @@ function invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> 
         message: error.message,
         details: error.safeDetails ?? null,
       }).catch(() => undefined);
+    }
+    // A full disk opens "Not enough space" wherever it stopped the player.
+    if (isLauncherError(error) && error.code === 'DISK_FULL') {
+      diskStopped(command, args, error, (again, withArgs) => invoke(again, withArgs));
     }
     throw error;
   });

@@ -70,6 +70,31 @@ describe('mainActionOf', () => {
     expect(queued).toMatchObject({ kind: 'install', enabled: false, queued: true });
   });
 
+  it('offers to free up space after an install the full disk stopped', () => {
+    const fresh = instanceFixture();
+    const full: OperationResult = {
+      ...lastInstall('failed'),
+      error: { code: 'DISK_FULL', message: 'Full.', retryable: true, diagnosticId: 'd-1' },
+    };
+    expect(of(fresh, { recentOperations: [full] })).toEqual({
+      kind: 'space',
+      label: 'Free up space',
+      enabled: true,
+    });
+    // Known before the install not to fit: the same offer at once.
+    const snapshot = snapshotFixture({ instances: [fresh] });
+    expect(
+      mainActionOf(fresh, snapshot, { play: false, install: false, repair: false, full: true }),
+    ).toMatchObject({ kind: 'space', command: 'space', enabled: true });
+    // Busy elsewhere: the install waits in the queue as before.
+    expect(of(fresh, { recentOperations: [full], activeOperation: otherBusy }).kind).toBe('queue');
+    // Room was made since: the install can be tried again.
+    const cleared = snapshotFixture({ instances: [fresh], recentOperations: [full] });
+    expect(
+      mainActionOf(fresh, cleared, { play: false, install: false, repair: false, fits: true }),
+    ).toMatchObject({ kind: 'retry', command: 'install' });
+  });
+
   it('repairs damaged or unverified files, and has nothing for a newer launcher’s', () => {
     expect(of(instanceFixture({ health: 'repair_required' }))).toEqual({
       kind: 'repair',

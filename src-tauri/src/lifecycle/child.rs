@@ -28,26 +28,54 @@ pub const TAIL_BYTES: usize = 2 * 1024 * 1024;
 pub const TRUNCATION_MARKER: &str = " …[line truncated]";
 /// How long a start waits for a program that is still held open for writing.
 const BUSY_LIMIT: Duration = Duration::from_secs(3);
+/// How long a start on Windows tries again a program refused with "access denied".
+const DENIED_LIMIT: Duration = Duration::from_secs(8);
 
-/// Starts `command`, trying again for a moment while its program is "busy" (ETXTBSY).
+/// Whether a start that failed with `kind`, `elapsed` after the first try, is tried
+/// again, and after how long.
 ///
-/// A program the launcher has just written (a Java it unpacked, a script) is held
-/// open for writing by any process another thread forks while the file is open,
-/// until that process calls exec. Starting the program then fails with ETXTBSY:
-/// nothing ran, and the hold ends on its own.
-pub fn spawn_when_free(command: &mut Command) -> std::io::Result<Child> {
-    let deadline = Instant::now() + BUSY_LIMIT;
+/// - ETXTBSY: a program the launcher has just written (a Java it unpacked, a script)
+///   is held open for writing by any process another thread forks while the file is
+///   open, until that process calls exec. Nothing ran, and the hold ends on its own.
+/// - Access denied on Windows: an antivirus that scans the program as it starts can
+///   refuse `CreateProcess` for a moment, and the same Java starts a minute later (a
+///   player's log, 2026-12-10: four of eleven starts refused, the others fine). A
+///   program that stays refused (a folder without execute permission, AppLocker)
+///   still ends in the "Java was blocked" error, only a few seconds later.
+fn start_again_after(
+    kind: std::io::ErrorKind,
+    elapsed: Duration,
+    windows: bool,
+) -> Option<Duration> {
+    match kind {
+        std::io::ErrorKind::ExecutableFileBusy if elapsed < BUSY_LIMIT => {
+            Some(Duration::from_millis(10))
+        }
+        std::io::ErrorKind::PermissionDenied if windows && elapsed < DENIED_LIMIT => {
+            Some(Duration::from_millis(400))
+        }
+        _ => None,
+    }
+}
+
+/// Runs `start` until it succeeds or fails for good ([`start_again_after`]).
+fn start_retrying<T>(mut start: impl FnMut() -> std::io::Result<T>) -> std::io::Result<T> {
+    let first = Instant::now();
     loop {
-        match command.spawn() {
-            Err(error)
-                if error.kind() == std::io::ErrorKind::ExecutableFileBusy
-                    && Instant::now() < deadline =>
-            {
-                thread::sleep(Duration::from_millis(10));
-            }
+        match start() {
+            Err(error) => match start_again_after(error.kind(), first.elapsed(), cfg!(windows)) {
+                Some(pause) => thread::sleep(pause),
+                None => return Err(error),
+            },
             started => return started,
         }
     }
+}
+
+/// Starts `command`, trying again for a moment while its program is "busy" (ETXTBSY)
+/// or, on Windows, refused by a scan ([`start_again_after`]).
+pub fn spawn_when_free(command: &mut Command) -> std::io::Result<Child> {
+    start_retrying(|| command.spawn())
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -388,7 +416,8 @@ fn spawn_inner(
         let flags = WINDOWS_NO_WINDOW | windows_flags;
         match tree {
             Tree::EndsWithChild => {
-                let (child, job) = process_tree::Job::start(&mut command, flags)?;
+                let (child, job) =
+                    start_retrying(|| process_tree::Job::start(&mut command, flags))?;
                 (child, Some(job))
             }
             Tree::Alone | Tree::Group => {
@@ -727,6 +756,38 @@ pub fn supervise_remote(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_start_refused_for_a_moment_is_tried_again_only_where_that_happens() {
+        use std::io::ErrorKind::{ExecutableFileBusy, NotFound, PermissionDenied};
+        let now = Duration::ZERO;
+        assert!(start_again_after(ExecutableFileBusy, now, false).is_some());
+        assert!(start_again_after(ExecutableFileBusy, BUSY_LIMIT, false).is_none());
+        // An antivirus scan refuses a start on Windows only; elsewhere access denied
+        // is a real refusal.
+        assert!(start_again_after(PermissionDenied, now, true).is_some());
+        assert!(start_again_after(PermissionDenied, now, false).is_none());
+        assert!(start_again_after(PermissionDenied, DENIED_LIMIT, true).is_none());
+        assert!(start_again_after(NotFound, now, true).is_none());
+
+        let mut tries = 0;
+        let started = start_retrying(|| {
+            tries += 1;
+            if tries < 3 {
+                Err(std::io::Error::from(ExecutableFileBusy))
+            } else {
+                Ok(tries)
+            }
+        });
+        assert_eq!(started.unwrap(), 3);
+        let mut tries = 0;
+        let refused: std::io::Result<()> = start_retrying(|| {
+            tries += 1;
+            Err(std::io::Error::from(NotFound))
+        });
+        assert_eq!(refused.unwrap_err().kind(), NotFound);
+        assert_eq!(tries, 1);
+    }
 
     /// A close goes where `close_through` says, and to the child when it says nothing.
     #[cfg(all(unix, not(target_os = "android")))]

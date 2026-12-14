@@ -9,7 +9,8 @@ set -euo pipefail
 # Google's command-line tools and NDK r28c. The SHA-1 Google lists in
 # https://dl.google.com/android/repository/repository2-3.xml matched these files
 # when the SHA-256 was taken (2026-11-07).
-TOOLS_ZIP=commandlinetools-linux-16111833_latest.zip
+TOOLS_BUILD=16111833
+TOOLS_ZIP=commandlinetools-linux-${TOOLS_BUILD}_latest.zip
 TOOLS_SHA256=0877a1d048fe4a24efe2eff536ca4223f7adeb58648bb81909d33c446918cfa8
 NDK_VERSION=r28c
 NDK_ZIP=android-ndk-${NDK_VERSION}-linux.zip
@@ -20,6 +21,12 @@ PACKAGES=("platforms;android-37" "build-tools;36.0.0" "platform-tools")
 root="$HOME/.cache/android-sdk"
 sdk="$root/sdk"
 mkdir -p "$root"
+# The runners of one machine share this home: one job at a time checks and installs, from
+# the stamps through sdkmanager, so a job never removes a folder another is filling. Each
+# tool sits in a folder of its own version, so a new pin never removes one in use.
+exec 9> "$root/.lock"
+flock 9
+tools="$sdk/cmdline-tools/$TOOLS_BUILD"
 
 fetch() { # <zip> <sha256> <into>
   local zip="$1" sum="$2" into="$3" tmp
@@ -33,9 +40,9 @@ fetch() { # <zip> <sha256> <into>
   rm -rf "$tmp"
 }
 
-if [ "$(cat "$sdk/cmdline-tools/latest/.sum" 2>/dev/null)" != "$TOOLS_SHA256" ]; then
-  fetch "$TOOLS_ZIP" "$TOOLS_SHA256" "$sdk/cmdline-tools/latest"
-  echo "$TOOLS_SHA256" > "$sdk/cmdline-tools/latest/.sum"
+if [ "$(cat "$tools/.sum" 2>/dev/null)" != "$TOOLS_SHA256" ]; then
+  fetch "$TOOLS_ZIP" "$TOOLS_SHA256" "$tools"
+  echo "$TOOLS_SHA256" > "$tools/.sum"
 fi
 if [ "$(cat "$root/ndk-$NDK_VERSION/.sum" 2>/dev/null)" != "$NDK_SHA256" ]; then
   fetch "$NDK_ZIP" "$NDK_SHA256" "$root/ndk-$NDK_VERSION"
@@ -43,7 +50,7 @@ if [ "$(cat "$root/ndk-$NDK_VERSION/.sum" 2>/dev/null)" != "$NDK_SHA256" ]; then
 fi
 
 # sdkmanager checks each package against Google's list before it installs it.
-sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+sdkmanager="$tools/bin/sdkmanager"
 # Newer tools accept the licences on their own and close standard input early;
 # yes then fails on the closed pipe (the runner ignores SIGPIPE), which is fine.
 { yes 2>/dev/null || true; } | "$sdkmanager" --sdk_root="$sdk" --licenses > /dev/null
@@ -56,4 +63,5 @@ sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
   echo "ANDROID_SDK_ROOT=$sdk"
   echo "NDK_HOME=$root/ndk-$NDK_VERSION"
 } >> "${GITHUB_ENV:-/dev/null}"
+exec 9>&-
 echo "Android SDK and NDK $NDK_VERSION ready"

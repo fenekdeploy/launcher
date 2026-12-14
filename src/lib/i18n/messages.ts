@@ -815,6 +815,7 @@ export type Messages = {
     readonly launcherNick: string;
     readonly launcherEmailNotConfirmed: string;
     readonly launcherEmailUnconfirmed: string;
+    readonly launcherEmailBounced: string;
     readonly launcherResend: string;
     readonly launcherResent: string;
     readonly launcherFixEmail: string;
@@ -845,6 +846,7 @@ export type Messages = {
       readonly declined: string;
       readonly code_expired: string;
       readonly email_invalid: string;
+      readonly email_no_mail: string;
       readonly adult_own_email: string;
       readonly adult_kept: string;
       readonly wrong_password: string;
@@ -898,6 +900,7 @@ export type Messages = {
     readonly namePlaceholder: string;
     readonly signingInTitle: string;
     readonly launcherConfirmHint: string;
+    readonly launcherBouncedHint: string;
     readonly launcherConfirmedButton: string;
     readonly launcherSignInEnded: string;
     readonly launcherSignInAgain: string;
@@ -3156,6 +3159,7 @@ export type Messages = {
     readonly compatFix: string;
     readonly compatOn: string;
     readonly compatRetry: string;
+    readonly compatAuto: string;
     readonly sandboxOff: string;
     readonly helper: {
       readonly title: string;
@@ -3676,6 +3680,7 @@ export type Messages = {
     readonly sideJar: string;
     readonly sideCatalog: string;
     readonly sideDefault: string;
+    readonly sideNeeded: string;
     readonly clientOnly: string;
     readonly world: string;
     readonly newWorld: string;
@@ -10373,5 +10378,79 @@ export type Messages = {
     readonly setUp: string;
     readonly manage: string;
     readonly connect: string;
+  };
+  readonly space: {
+    readonly title: string;
+    readonly lead: (values: {
+      need: string | number;
+      where: string;
+      disk: string | number;
+      free: string | number;
+    }) => string;
+    readonly leadNamed: (values: {
+      name: string | number;
+      need: string | number;
+      where: string;
+      disk: string | number;
+      free: string | number;
+    }) => string;
+    readonly leadFree: (values: {
+      where: string;
+      disk: string | number;
+      free: string | number;
+    }) => string;
+    readonly leadUnknown: string;
+    readonly cleared: (values: { size: string | number }) => string;
+    readonly enough: string;
+    readonly freeLabel: string;
+    readonly waits: string;
+    readonly close: string;
+    readonly button: string;
+    readonly noticeTitle: string;
+    readonly noticeNumbers: (values: { need: string | number; free: string | number }) => string;
+    readonly noticeFree: (values: { free: string | number }) => string;
+    readonly spare: {
+      readonly title: (values: { size: string | number }) => string;
+      readonly text: string;
+      readonly short: string;
+      readonly button: string;
+      readonly clearing: string;
+    };
+    readonly copies: {
+      readonly title: (values: { size: string | number }) => string;
+      readonly text: (values: { count: number }) => string;
+      readonly button: string;
+    };
+    readonly disk: {
+      readonly title: (values: { name: string | number; free: string | number }) => string;
+      readonly text: string;
+      readonly button: string;
+    };
+    readonly bin: {
+      readonly title: (values: { size: string | number }) => string;
+      readonly text: string;
+      readonly button: string;
+    };
+    readonly system: {
+      readonly title: string;
+      readonly text: string;
+      readonly phoneTitle: string;
+      readonly phoneText: string;
+      readonly button: string;
+    };
+    readonly takes: (values: { size: string | number }) => string;
+    readonly freeNow: (values: { free: string | number }) => string;
+    readonly waitsOther: string;
+    readonly hintMove: (values: {
+      disk: string | number;
+      other: string | number;
+      free: string | number;
+    }) => string;
+    readonly hintMoveButton: (values: { other: string | number }) => string;
+    readonly hintLow: (values: {
+      where: string;
+      disk: string | number;
+      free: string | number;
+    }) => string;
   };
 };

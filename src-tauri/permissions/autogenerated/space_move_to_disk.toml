@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-space-move-to-disk"
+description = "Enables the space_move_to_disk command without any pre-configured scope."
+commands.allow = ["space_move_to_disk"]
+
+[[permission]]
+identifier = "deny-space-move-to-disk"
+description = "Denies the space_move_to_disk command without any pre-configured scope."
+commands.deny = ["space_move_to_disk"]

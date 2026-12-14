@@ -18,8 +18,10 @@
 //! own OpenGL layer) never take it.
 //!
 //! Only the player turns it on, with the crash button, the installation's switch or
-//! the shared one, or the launcher's check of a card it knows before an installation's
-//! first game ([`card`]); a pack, a code or a server never does. The log gets fixed words
+//! the shared one, or the launcher: its check of a card it knows before an
+//! installation's first game ([`card`]), and a game that crashed for want of OpenGL
+//! while the player had not turned the mode off themselves; a pack, a code or a server
+//! never does. The log gets fixed words
 //! only, never a path.
 
 use std::io::Read as _;

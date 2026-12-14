@@ -872,7 +872,8 @@
         "held": "Tài khoản vừa được khôi phục nên bạn chưa thể đổi tên người chơi trong 14 ngày.",
         "email_taken": "Email này đã được liên kết với tài khoản khác.",
         "password_needed": "Hãy nhập mật khẩu tài khoản để đổi email.",
-        "second_factor": "Tài khoản đã bật xác minh hai bước. Hãy thực hiện thay đổi này trong phần cài đặt bảo mật tài khoản trên trang web."
+        "second_factor": "Tài khoản đã bật xác minh hai bước. Hãy thực hiện thay đổi này trong phần cài đặt bảo mật tài khoản trên trang web.",
+        "email_no_mail": "Không thể gửi thư đến địa chỉ này. Hãy kiểm tra phần sau dấu @."
       },
       "skins": {
         "skin": "Ngoại hình",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Hiện tại: {email}",
       "launcherEmailNew": "Email mới",
       "launcherEmailSave": "Lưu",
-      "launcherEmailFixed": "Đã gửi liên kết đến {email}. Hãy mở liên kết để xác nhận email của bạn."
+      "launcherEmailFixed": "Đã gửi liên kết đến {email}. Hãy mở liên kết để xác nhận email của bạn.",
+      "launcherEmailBounced": "email không gửi được",
+      "launcherBouncedHint": "Email bị trả lại vì hộp thư không tồn tại. Hãy kiểm tra và sửa địa chỉ, chúng tôi sẽ gửi lại email mới."
     },
     "confirmEmail": {
       "resent": "Đã gửi email. Hãy kiểm tra cả thư mục thư rác.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Lần trước: {backend}",
       "graphicsNow": "Hiện tại: {backend}",
       "graphicsPhoneUnfit": "Điện thoại này không hỗ trợ Vulkan",
-      "graphicsShaders": "Shader chỉ hoạt động với OpenGL",
+      "graphicsShaders": "Iris trước phiên bản 1.12, Oculus và OptiFine chỉ hoạt động với OpenGL",
       "zinkUsual": "Thông thường",
       "zinkName": "Zink",
       "zinkAsk": "Với Zink, trò chơi chạy chậm hơn vài lần: ví dụ chỉ 10 khung hình/giây thay vì 60. Chỉ bật nếu bạn cần shader.",
@@ -3191,7 +3194,8 @@
         "fix": "Bạn hãy khởi động lại trò chơi. Thường thì trò chơi sẽ mở được ở lần thử tiếp theo."
       },
       "fixedIn": "Lỗi này đã được sửa trong Fenek {version}. Hãy cập nhật trình khởi chạy rồi khởi động lại trò chơi.",
-      "updateLauncher": "Cập nhật trình khởi chạy"
+      "updateLauncher": "Cập nhật trình khởi chạy",
+      "compatAuto": "Card đồ họa không mở được trò chơi, nên trình khởi chạy đã tự bật chế độ tương thích và đang khởi động lại trò chơi. Bạn có thể tắt chế độ này trong phần cài đặt của bản cài đặt."
     },
     "reports": {
       "offer": "Gửi báo cáo cho nhà phát triển",
@@ -3573,7 +3577,8 @@
       "step2": "Trong bảng điều khiển của dịch vụ lưu trữ, chọn Java {java} và tệp khởi động {start}. Trên máy tính, chạy start.bat (Windows) hoặc start.sh.",
       "step3": "Mở cổng 25565. Bạn bè cần dùng cùng bản cài đặt với cùng các mod để tham gia.",
       "unavailable": "Không thể tạo máy chủ từ bản cài đặt này: {reason}",
-      "readme": "{name}: máy chủ Minecraft\n\nMinecraft {minecraft}{loader}\n\nCách khởi động\n\nTrên dịch vụ lưu trữ có bảng điều khiển: tải lên tất cả tệp trong gói này, rồi chọn Java {java} và tệp khởi động {start}.\n\nTrên máy tính của bạn: cài Java {java}, rồi chạy start.bat (Windows) hoặc start.sh (Linux, macOS). Máy chủ dùng {memory} GB bộ nhớ theo thiết lập trong các tập lệnh.\n\nCổng\n\nMáy chủ lắng nghe trên cổng 25565 (TCP). Hãy mở cổng này trên bộ định tuyến hoặc trong tường lửa của dịch vụ lưu trữ.\n\nEULA Minecraft\n\nMáy chủ chỉ chạy sau khi EULA Minecraft được chấp nhận trong eula.txt: https://aka.ms/MinecraftEULA\n\nAi có thể tham gia\n\nwhitelist.json và ops.json liệt kê người chơi theo tài khoản Minecraft bản quyền của họ. Máy chủ sẽ tự tìm các tên người chơi trong white-list.txt và ops.txt khi khởi động lần đầu.\n\nBạn bè\n\nBạn bè cần dùng cùng bản cài đặt trong trình khởi chạy, với cùng các mod để tham gia.\n\nGói này chứa tệp của Mojang và các tác giả mod, chỉ dành cho máy chủ riêng của bạn. Đừng chia sẻ công khai."
+      "readme": "{name}: máy chủ Minecraft\n\nMinecraft {minecraft}{loader}\n\nCách khởi động\n\nTrên dịch vụ lưu trữ có bảng điều khiển: tải lên tất cả tệp trong gói này, rồi chọn Java {java} và tệp khởi động {start}.\n\nTrên máy tính của bạn: cài Java {java}, rồi chạy start.bat (Windows) hoặc start.sh (Linux, macOS). Máy chủ dùng {memory} GB bộ nhớ theo thiết lập trong các tập lệnh.\n\nCổng\n\nMáy chủ lắng nghe trên cổng 25565 (TCP). Hãy mở cổng này trên bộ định tuyến hoặc trong tường lửa của dịch vụ lưu trữ.\n\nEULA Minecraft\n\nMáy chủ chỉ chạy sau khi EULA Minecraft được chấp nhận trong eula.txt: https://aka.ms/MinecraftEULA\n\nAi có thể tham gia\n\nwhitelist.json và ops.json liệt kê người chơi theo tài khoản Minecraft bản quyền của họ. Máy chủ sẽ tự tìm các tên người chơi trong white-list.txt và ops.txt khi khởi động lần đầu.\n\nBạn bè\n\nBạn bè cần dùng cùng bản cài đặt trong trình khởi chạy, với cùng các mod để tham gia.\n\nGói này chứa tệp của Mojang và các tác giả mod, chỉ dành cho máy chủ riêng của bạn. Đừng chia sẻ công khai.",
+      "sideNeeded": "mod khác cần"
     },
     "toPhone": {
       "action": "Gửi tới điện thoại",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Kéo chuột trái để xoay · kéo chuột phải để di chuyển · cuộn để thu phóng · nhấp đúp để đặt lại"
       },
       "helpTip": "Ba thẻ tổng hợp thành tựu của Trình khởi chạy, Minecraft và Mod. Nhấn vào phần thưởng hoặc cúp bất kỳ để thử trong 3D: bạn có thể đeo tối đa 3 cúp và hiển thị tối đa 3 huy hiệu cạnh tên người chơi."
+    },
+    "space": {
+      "title": "Không đủ dung lượng",
+      "lead": "Trò chơi cần {need}, nhưng {where, select, phone {bộ nhớ điện thoại} none {ổ đĩa} other {ổ đĩa {disk}}} chỉ còn trống {free}.",
+      "leadNamed": "Bản cài đặt “{name}” cần {need}, nhưng {where, select, phone {bộ nhớ điện thoại} none {ổ đĩa} other {ổ đĩa {disk}}} chỉ còn trống {free}.",
+      "leadFree": "{where, select, phone {Bộ nhớ điện thoại} none {Ổ đĩa} other {Ổ đĩa {disk}}} còn trống {free}.",
+      "leadUnknown": "Ổ đĩa đã đầy. Có thể dọn các mục sau để giải phóng dung lượng.",
+      "cleared": "Xong: đã giải phóng {size}.",
+      "enough": "Giờ đã đủ dung lượng.",
+      "freeLabel": "Dung lượng trống",
+      "waits": "Quá trình cài đặt sẽ tự tiếp tục ngay khi có đủ dung lượng.",
+      "close": "Đóng",
+      "button": "Giải phóng dung lượng",
+      "noticeTitle": "Không đủ dung lượng ổ đĩa.",
+      "noticeNumbers": "Cần {need}, nhưng chỉ còn trống {free}.",
+      "noticeFree": "Chỉ còn trống {free}.",
+      "spare": {
+        "title": "Tệp thừa của trình khởi chạy · {size}",
+        "text": "Các phiên bản trò chơi, thư viện và Java không còn bản cài đặt nào dùng đến, cùng các tệp tải dở. Thế giới, mod và ảnh chụp màn hình vẫn được giữ lại.",
+        "short": "Các phiên bản trò chơi và Java không dùng đến, cùng các tệp tải dở. Thế giới và mod vẫn được giữ lại.",
+        "button": "Dọn",
+        "clearing": "Đang dọn…"
+      },
+      "copies": {
+        "title": "Sao lưu bản cài đặt đã xóa · {size}",
+        "text": "{count, plural, other {# bản sao lưu}}. Khi bản sao lưu còn ở đây, bạn vẫn có thể khôi phục các thế giới trong đó.",
+        "button": "Xem"
+      },
+      "disk": {
+        "title": "Ổ đĩa {name} · trống {free}",
+        "text": "Chuyển toàn bộ dữ liệu của trình khởi chạy sang đó. Trình khởi chạy sẽ tự khởi động lại và bản sao cũ sẽ bị xóa.",
+        "button": "Chuyển"
+      },
+      "bin": {
+        "title": "Thùng rác · {size}",
+        "text": "Các tệp đã xóa vẫn chiếm dung lượng. Windows sẽ yêu cầu xác nhận trước khi dọn sạch Thùng rác.",
+        "button": "Dọn sạch"
+      },
+      "system": {
+        "title": "Bộ nhớ hệ thống",
+        "text": "Hệ thống sẽ hiển thị các tệp lớn, tệp tạm và ứng dụng bạn không dùng đến.",
+        "phoneTitle": "Bộ nhớ điện thoại",
+        "phoneText": "Android sẽ hiển thị những gì đang chiếm bộ nhớ.",
+        "button": "Mở"
+      },
+      "takes": "Cần khoảng {size}",
+      "freeNow": "Ổ đĩa còn trống {free}",
+      "waitsOther": "Trình khởi chạy sẽ tự hoàn tất công việc đang dở ngay khi có đủ dung lượng.",
+      "hintMove": "Ổ đĩa {disk} gần đầy. Ổ đĩa {other} còn trống {free}. Chuyển trò chơi sang đó nhé?",
+      "hintMoveButton": "Chuyển sang {other}",
+      "hintLow": "{where, select, phone {Bộ nhớ điện thoại} none {Ổ đĩa} other {Ổ đĩa {disk}}} gần đầy: còn trống {free}."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Thế giới này đang mở trong trò chơi. Hãy đóng thế giới rồi thử lại.",
     "This world’s files can’t be read, so it can’t be shared.": "Không đọc được các tệp của thế giới này nên không thể chia sẻ.",
     "Couldn’t read the installation.": "Không thể đọc bản cài đặt.",
-    "Couldn’t read the installations.": "Không thể đọc các bản cài đặt."
+    "Couldn’t read the installations.": "Không thể đọc các bản cài đặt.",
+    "A phone keeps the launcher’s data in its own storage.": "Trên điện thoại, dữ liệu của trình khởi chạy được lưu trong bộ nhớ của điện thoại.",
+    "Choose one of the disks shown.": "Chọn một trong các ổ đĩa được hiển thị.",
+    "Couldn’t open the system’s storage settings.": "Không thể mở cài đặt lưu trữ của hệ thống.",
+    "Only Windows lets the launcher empty its bin.": "Trình khởi chạy chỉ có thể dọn sạch Thùng rác trên Windows.",
+    "A backup can’t hold this many files.": "Bản sao lưu không thể chứa nhiều tệp đến vậy.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Bản cài đặt này có tệp với tên không thể khôi phục từ bản sao lưu, nên bản cài đặt chưa bị xóa.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Lần xóa bản cài đặt này trước đó chưa hoàn tất, các tệp vẫn đang được sử dụng. Hãy khởi động lại trình khởi chạy rồi thử lại."
   }
 }

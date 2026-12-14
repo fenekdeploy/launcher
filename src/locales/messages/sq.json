@@ -872,7 +872,8 @@
         "held": "Llogaria është rikthyer së fundmi, ndaj nofka nuk mund të ndryshohet për 14 ditë.",
         "email_taken": "Kjo adresë emaili është e lidhur me një llogari tjetër.",
         "password_needed": "Për të ndryshuar emailin, shkruani fjalëkalimin e llogarisë.",
-        "second_factor": "Llogaria ka të aktivizuar verifikimin me dy hapa. Ky ndryshim bëhet te cilësimet e sigurisë së llogarisë në faqen e internetit."
+        "second_factor": "Llogaria ka të aktivizuar verifikimin me dy hapa. Ky ndryshim bëhet te cilësimet e sigurisë së llogarisë në faqen e internetit.",
+        "email_no_mail": "Mesazhet nuk mbërrijnë në këtë adresë emaili. Kontrolloni çfarë është shkruar pas @."
       },
       "skins": {
         "skin": "Pamje",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Adresa aktuale: {email}",
       "launcherEmailNew": "Email-i i ri",
       "launcherEmailSave": "Ruaj",
-      "launcherEmailFixed": "Dërguam një lidhje në {email}. Hapeni për të konfirmuar email-in."
+      "launcherEmailFixed": "Dërguam një lidhje në {email}. Hapeni për të konfirmuar email-in.",
+      "launcherEmailBounced": "email-i nuk mbërriti",
+      "launcherBouncedHint": "Email-i u kthye: kjo adresë nuk ekziston. Kontrolloni adresën dhe korrigjojeni, pastaj do t’ju dërgojmë një email të ri."
     },
     "confirmEmail": {
       "resent": "Email-i u dërgua. Kontrollo edhe dosjen e mesazheve të padëshiruara.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Herën e fundit: {backend}",
       "graphicsNow": "Tani: {backend}",
       "graphicsPhoneUnfit": "Ky telefon nuk e mbështet Vulkan",
-      "graphicsShaders": "Shader-at punojnë vetëm me OpenGL",
+      "graphicsShaders": "Iris para versionit 1.12, Oculus dhe OptiFine punojnë vetëm me OpenGL",
       "zinkUsual": "E zakonshme",
       "zinkName": "Zink",
       "zinkAsk": "Me Zink loja punon disa herë më ngadalë: për shembull, 10 kuadro në sekondë në vend të 60. Aktivizoje vetëm nëse të duhen shader-at.",
@@ -3191,7 +3194,8 @@
         "fix": "Niseni lojën edhe një herë. Zakonisht hapet në përpjekjen e radhës."
       },
       "fixedIn": "Ky problem është zgjidhur në Fenek {version}. Përditësoni Launcher-in dhe niseni lojën përsëri.",
-      "updateLauncher": "Përditëso Launcher-in"
+      "updateLauncher": "Përditëso Launcher-in",
+      "compatAuto": "Karta grafike nuk arriti ta hapte lojën, ndaj Launcher-i aktivizoi vetë modalitetin e përputhshmërisë dhe po e nis përsëri. Mund ta çaktivizosh këtë modalitet te cilësimet e instalimit."
     },
     "reports": {
       "offer": "Dërgo raport te zhvilluesit",
@@ -3573,7 +3577,8 @@
       "step2": "Në panelin e shërbimit të hostimit, zgjidh Java {java} dhe skedarin e nisjes {start}. Në kompjuter, ekzekuto start.bat (Windows) ose start.sh.",
       "step3": "Hap portën 25565. Shokët hyjnë duke përdorur të njëjtin instalim me të njëjtat mode.",
       "unavailable": "Nga ky instalim nuk mund të krijohet një server: {reason}",
-      "readme": "{name}: server Minecraft\n\nMinecraft {minecraft}{loader}\n\nSi ta nisësh\n\nNë një shërbim hostimi me panel kontrolli: ngarko të gjithë skedarët e kësaj pakete, pastaj zgjidh Java {java} dhe skedarin e nisjes {start}.\n\nNë kompjuterin tënd: instalo Java {java}, pastaj ekzekuto start.bat (Windows) ose start.sh (Linux, macOS). Serveri përdor {memory} GB kujtesë, siç është përcaktuar në skripte.\n\nPorta\n\nServeri pret lidhje në portën 25565 (TCP). Hape atë në ruter ose në murin mbrojtës të shërbimit të hostimit.\n\nEULA e Minecraft\n\nServeri punon vetëm pasi të pranohet EULA e Minecraft në eula.txt: https://aka.ms/MinecraftEULA\n\nKush mund të hyjë\n\nNë whitelist.json dhe ops.json, lojtarët renditen sipas llogarisë së tyre të licencuar të Minecraft. Serveri do t'i gjejë vetë nofkat nga white-list.txt dhe ops.txt në nisjen e parë.\n\nShokët\n\nShokët hyjnë duke përdorur të njëjtin instalim në Launcher, me të njëjtat mode.\n\nKjo paketë përmban skedarë nga Mojang dhe autorët e modeve dhe është vetëm për serverin tënd. Mos e shpërnda publikisht."
+      "readme": "{name}: server Minecraft\n\nMinecraft {minecraft}{loader}\n\nSi ta nisësh\n\nNë një shërbim hostimi me panel kontrolli: ngarko të gjithë skedarët e kësaj pakete, pastaj zgjidh Java {java} dhe skedarin e nisjes {start}.\n\nNë kompjuterin tënd: instalo Java {java}, pastaj ekzekuto start.bat (Windows) ose start.sh (Linux, macOS). Serveri përdor {memory} GB kujtesë, siç është përcaktuar në skripte.\n\nPorta\n\nServeri pret lidhje në portën 25565 (TCP). Hape atë në ruter ose në murin mbrojtës të shërbimit të hostimit.\n\nEULA e Minecraft\n\nServeri punon vetëm pasi të pranohet EULA e Minecraft në eula.txt: https://aka.ms/MinecraftEULA\n\nKush mund të hyjë\n\nNë whitelist.json dhe ops.json, lojtarët renditen sipas llogarisë së tyre të licencuar të Minecraft. Serveri do t'i gjejë vetë nofkat nga white-list.txt dhe ops.txt në nisjen e parë.\n\nShokët\n\nShokët hyjnë duke përdorur të njëjtin instalim në Launcher, me të njëjtat mode.\n\nKjo paketë përmban skedarë nga Mojang dhe autorët e modeve dhe është vetëm për serverin tënd. Mos e shpërnda publikisht.",
+      "sideNeeded": "i duhet një modi tjetër"
     },
     "toPhone": {
       "action": "Dërgo në telefon",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Zvarriteni për ta rrotulluar · zvarriteni me butonin e djathtë për ta lëvizur · përdorni rrotëzën për zmadhim · klikoni dy herë për ta rivendosur"
       },
       "helpTip": "Tri skeda mbledhin arritjet e Launcher-it, Minecraft dhe modeve. Klikoni mbi një shpërblim ose trofe për ta provuar në 3D: mund të mbani deri në 3 trofe dhe të shfaqni deri në 3 distinktivë pranë nofkës suaj."
+    },
+    "space": {
+      "title": "Nuk ka hapësirë të mjaftueshme",
+      "lead": "Lojës i duhen {need}, por {where, select, phone {në memorien e telefonit} none {në disk} other {në diskun {disk}}} ka vetëm {free} hapësirë të lirë.",
+      "leadNamed": "Instalimit «{name}» i duhen {need}, por {where, select, phone {në memorien e telefonit} none {në disk} other {në diskun {disk}}} ka vetëm {free} hapësirë të lirë.",
+      "leadFree": "{where, select, phone {Në memorien e telefonit} none {Në disk} other {Në diskun {disk}}} ka {free} hapësirë të lirë.",
+      "leadUnknown": "Disku është plot. Ja çfarë mund të hiqni për të liruar hapësirë.",
+      "cleared": "U krye: u liruan {size}.",
+      "enough": "Tani ka hapësirë të mjaftueshme.",
+      "freeLabel": "Hapësirë e lirë",
+      "waits": "Sapo të ketë hapësirë të mjaftueshme, instalimi vazhdon vetë.",
+      "close": "Mbyll",
+      "button": "Liro hapësirë",
+      "noticeTitle": "Nuk ka hapësirë të mjaftueshme në disk.",
+      "noticeNumbers": "Duhen {need}, por ka vetëm {free} hapësirë të lirë.",
+      "noticeFree": "Ka vetëm {free} hapësirë të lirë.",
+      "spare": {
+        "title": "Skedarë të papërdorur të Launcher-it · {size}",
+        "text": "Versione loje, biblioteka dhe Java që nuk i duhen më asnjë instalimi, si dhe skedarë të shkarkuar pjesërisht. Botët, modet dhe pamjet e ekranit ruhen.",
+        "short": "Versione loje dhe Java që nuk përdoren më, si dhe skedarë të shkarkuar pjesërisht. Botët dhe modet ruhen.",
+        "button": "Pastro",
+        "clearing": "Po pastrohet…"
+      },
+      "copies": {
+        "title": "Kopje të instalimeve të fshira · {size}",
+        "text": "{count, plural, one {# kopje rezervë} other {# kopje rezervë}}. Për sa kohë ruhet kopja rezervë, mund t'i riktheni botët prej saj.",
+        "button": "Shiko"
+      },
+      "disk": {
+        "title": "Disku {name} · {free} të lira",
+        "text": "Do t'i zhvendosim atje të gjitha të dhënat e Launcher-it. Launcher-i do të riniset vetë dhe kopja e vjetër do të fshihet.",
+        "button": "Zhvendos"
+      },
+      "bin": {
+        "title": "Koshi i riciklimit · {size}",
+        "text": "Skedarët e fshirë ende zënë hapësirë. Windows do t'ju kërkojë konfirmim para se ta zbrazë koshin.",
+        "button": "Zbraz"
+      },
+      "system": {
+        "title": "Memoria e sistemit",
+        "text": "Sistemi do të tregojë skedarët e mëdhenj, skedarët e përkohshëm dhe aplikacionet që nuk i përdorni.",
+        "phoneTitle": "Memoria e telefonit",
+        "phoneText": "Android do të tregojë çfarë po zë hapësirë.",
+        "button": "Hap"
+      },
+      "takes": "Zë rreth {size}",
+      "freeNow": "{free} hapësirë e lirë në disk",
+      "waitsOther": "Sapo të ketë hapësirë të mjaftueshme, Launcher-i përfundon vetë atë që ka nisur.",
+      "hintMove": "Disku {disk} është pothuajse plot. Në {other} ka {free} hapësirë të lirë. T'i zhvendosim lojërat atje?",
+      "hintMoveButton": "Zhvendos në {other}",
+      "hintLow": "{where, select, phone {Në memorien e telefonit} none {Në disk} other {Në diskun {disk}}} pothuajse nuk ka më vend: ka {free} hapësirë të lirë."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Kjo botë është e hapur në lojë. Mbylleni dhe provoni përsëri.",
     "This world’s files can’t be read, so it can’t be shared.": "Skedarët e kësaj bote nuk lexohen dot, ndaj ajo nuk mund të ndahet me të tjerët.",
     "Couldn’t read the installation.": "Nuk u lexua dot instalimi.",
-    "Couldn’t read the installations.": "Nuk u lexuan dot instalimet."
+    "Couldn’t read the installations.": "Nuk u lexuan dot instalimet.",
+    "A phone keeps the launcher’s data in its own storage.": "Në telefon, të dhënat e Launcher ruhen në memorien e vetë telefonit.",
+    "Choose one of the disks shown.": "Zgjidhni një nga disqet e shfaqura.",
+    "Couldn’t open the system’s storage settings.": "Nuk u hapën dot cilësimet e hapësirës së ruajtjes së sistemit.",
+    "Only Windows lets the launcher empty its bin.": "Launcher-i mund ta zbrazë Koshin e riciklimit vetëm në Windows.",
+    "A backup can’t hold this many files.": "Një kopje rezervë nuk mund të mbajë kaq shumë skedarë.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Një skedar në këtë instalim ka një emër që nuk mund të rikthehet nga kopja rezervë, prandaj instalimi nuk u fshi.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Fshirja e mëparshme e këtij instalimi nuk ka përfunduar dhe skedarët e tij janë ende në përdorim. Rinisni Launcher-in dhe provoni sërish."
   }
 }

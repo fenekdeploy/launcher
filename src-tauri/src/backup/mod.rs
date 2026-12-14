@@ -129,7 +129,8 @@ pub fn inspect(state: &AppState, instance_id: InstanceId) -> LauncherResult<User
 
 /// Deletes an installation, after a backup of its whole game folder when
 /// asked. Refused while anything runs; files shared with other
-/// installations (libraries, assets, Java) stay.
+/// installations (libraries, assets, Java) stay. The installation goes only once its
+/// backup reads back and every file in it would restore.
 pub fn delete_instance(
     state: &AppState,
     instance_id: InstanceId,
@@ -139,13 +140,7 @@ pub fn delete_instance(
     let instance = state.require_instance(instance_id)?;
     with_permit(state, OperationKind::Backup, Some(instance_id), || {
         let saved = if backup && root.game_dir(instance_id).is_dir() {
-            Some(create_locked(
-                state,
-                &root,
-                &instance,
-                Scope::Installation,
-                Reason::BeforeDelete,
-            )?)
+            Some(restorable_backup(state, &root, &instance)?)
         } else {
             None
         };
@@ -154,6 +149,64 @@ pub fn delete_instance(
         crate::mods::depot::sweep_later(root.clone());
         Ok(saved)
     })
+}
+
+/// A backup of the whole installation before it is deleted, checked as a restore
+/// would check it: its manifest reads back, every path is one this system can write,
+/// and every object holds the bytes it lists. A damaged object (an earlier backup's,
+/// which this one reused) is stored again from the installation once; a backup that
+/// still fails stops the delete.
+fn restorable_backup(
+    state: &AppState,
+    root: &DataRoot,
+    instance: &InstanceFile,
+) -> LauncherResult<SnapshotInfo> {
+    let store = Store::new(root.path());
+    let mut repaired = false;
+    loop {
+        let made = create_locked(
+            state,
+            root,
+            instance,
+            Scope::Installation,
+            Reason::BeforeDelete,
+        )?;
+        let snapshot = store.load(&made.id)?;
+        if let Some(entry) = snapshot
+            .files
+            .iter()
+            .find(|f| store::safe_relative(&f.path).is_none())
+        {
+            let _ = store.delete(&made.id);
+            return Err(LauncherError::invalid_input(
+                "A file in this installation has a name that can’t be restored, so it wasn’t deleted.",
+            )
+            .with_detail("path", entry.path.clone()));
+        }
+        let unsound = store.unsound_objects(&snapshot);
+        if unsound.is_empty() {
+            return Ok(made);
+        }
+        let _ = store.delete(&made.id);
+        if repaired {
+            return Err(store_damaged());
+        }
+        state.console().warn(format!(
+            "Backup: {} damaged stored files; storing them again",
+            unsound.len()
+        ));
+        for sha256 in &unsound {
+            store.drop_object(sha256);
+        }
+        repaired = true;
+    }
+}
+
+fn store_damaged() -> LauncherError {
+    LauncherError::new(
+        ErrorCode::HashMismatch,
+        "This backup is damaged and can’t be restored.",
+    )
 }
 
 /// World folders (with a `level.dat`) of a game folder, by name.
@@ -216,7 +269,8 @@ pub fn overview(state: &AppState) -> LauncherResult<BackupOverview> {
     let snapshots = store.list();
     let live = state.instance_ids();
     let gone = |id: InstanceId| !live.contains(&id);
-    let (each, deleted_total_bytes) = store::unshared_bytes(&snapshots, gone);
+    let (each, deleted_total_bytes) =
+        store::unshared_bytes(&snapshots, gone, &store.pinned_objects());
     let mut deleted_bytes: Vec<DeletedBytes> = Vec::new();
     for id in snapshots.iter().map(|s| s.info.instance_id) {
         if gone(id) && !deleted_bytes.iter().any(|d| d.instance_id == id) {
@@ -383,27 +437,17 @@ pub fn restore(state: &AppState, backup_id: &str, as_copy: bool) -> LauncherResu
     let store = Store::new(root.path());
     let snapshot = store.load(backup_id)?;
     let info = &snapshot.info;
-    let instance = match (
+    if as_copy && info.scope == Scope::Installation {
+        return Err(whole_in_place_only());
+    }
+    // The installation was deleted: a backup of all of it brings it back.
+    let target = match (
         state.instance(info.instance_id),
         &info.scope,
         &info.version_id,
     ) {
-        (Some(found), _, _) => found,
-        // The installation was deleted: a backup of all of it brings it back.
-        (None, Scope::Installation, Some(version)) => {
-            let recreated = state.recreate_instance(
-                info.instance_id,
-                &info.instance_name,
-                version,
-                info.loader.clone(),
-            )?;
-            state.console().info(format!(
-                "Brought back the deleted installation \"{}\" ({})",
-                recreated.display_name,
-                recreated.version_label()
-            ));
-            recreated
-        }
+        (Some(found), _, _) => Ok(found),
+        (None, Scope::Installation, Some(version)) => Err(version.clone()),
         _ => {
             return Err(LauncherError::new(
                 ErrorCode::InstanceNotFound,
@@ -411,58 +455,101 @@ pub fn restore(state: &AppState, backup_id: &str, as_copy: bool) -> LauncherResu
             ));
         }
     };
-    with_permit(state, OperationKind::Restore, Some(instance.id), || {
-        let console = state.console();
-        let scope = snapshot.info.scope.clone();
-        match (&scope, as_copy) {
-            (Scope::World { name }, true) => {
-                let game = root.game_dir(instance.id);
-                // Never through a link the game put in place of `saves`.
-                if !crate::sandbox::plain_way(&game, Path::new("saves/x")) {
-                    return Err(LauncherError::invalid_input(
-                        "This installation's saves folder is not a normal folder.",
-                    ));
+    with_permit(
+        state,
+        OperationKind::Restore,
+        Some(info.instance_id),
+        || {
+            let version = match target {
+                Ok(instance) => {
+                    return restore_locked(state, &root, &store, &snapshot, &instance, as_copy);
                 }
-                let saves = game.join("saves");
-                let copy = copy_name(&saves, name, snapshot.info.created_at);
-                store.restore_into(&snapshot, &saves.join(&copy))?;
-                console.info(format!("Backup restored as the world \"{copy}\""));
-                Ok(RestoreResult {
-                    world: Some(copy),
+                Err(version) => version,
+            };
+            let recreated = state.recreate_instance(
+                info.instance_id,
+                &info.instance_name,
+                &version,
+                info.loader.clone(),
+            )?;
+            // Nothing to keep in a folder just made: no backup of it before the restore.
+            let result = store
+                .restore_replacing(&snapshot, &root.game_dir(recreated.id))
+                .map(|()| RestoreResult {
+                    world: None,
                     instance_id: None,
-                })
-            }
-            (Scope::Installation, true) => Err(LauncherError::invalid_input(
-                "A whole installation can only be restored to its original place.",
-            )),
-            (_, false) => {
-                let target = source(&root, instance.id, &scope)?;
-                if target.is_dir() {
-                    create_locked(
-                        state,
-                        &root,
-                        &instance,
-                        scope.clone(),
-                        Reason::BeforeRestore,
-                    )?;
+                });
+            match &result {
+                Ok(_) => state.console().info(format!(
+                    "Brought back the deleted installation \"{}\" ({})",
+                    recreated.display_name,
+                    recreated.version_label()
+                )),
+                // A failed restore leaves no empty installation behind.
+                Err(_) => {
+                    let _ = state.remove_instance(recreated.id);
                 }
-                store.restore_replacing(&snapshot, &target)?;
-                console.info(format!(
-                    "Restored {} of \"{}\" from the backup of {}",
-                    describe(&scope),
-                    instance.display_name,
-                    snapshot.info.created_at.format("%Y-%m-%d %H:%M")
+            }
+            result
+        },
+    )
+}
+
+fn whole_in_place_only() -> LauncherError {
+    LauncherError::invalid_input("A whole installation can only be restored to its original place.")
+}
+
+/// [`restore`] into an installation that exists, under the permit.
+fn restore_locked(
+    state: &AppState,
+    root: &DataRoot,
+    store: &Store,
+    snapshot: &store::Snapshot,
+    instance: &InstanceFile,
+    as_copy: bool,
+) -> LauncherResult<RestoreResult> {
+    let console = state.console();
+    let scope = snapshot.info.scope.clone();
+    match (&scope, as_copy) {
+        (Scope::World { name }, true) => {
+            let game = root.game_dir(instance.id);
+            // Never through a link the game put in place of `saves`.
+            if !crate::sandbox::plain_way(&game, Path::new("saves/x")) {
+                return Err(LauncherError::invalid_input(
+                    "This installation's saves folder is not a normal folder.",
                 ));
-                Ok(RestoreResult {
-                    world: match scope {
-                        Scope::World { name } => Some(name),
-                        Scope::Installation => None,
-                    },
-                    instance_id: None,
-                })
             }
+            let saves = game.join("saves");
+            let copy = copy_name(&saves, name, snapshot.info.created_at);
+            store.restore_into(snapshot, &saves.join(&copy))?;
+            console.info(format!("Backup restored as the world \"{copy}\""));
+            Ok(RestoreResult {
+                world: Some(copy),
+                instance_id: None,
+            })
         }
-    })
+        (Scope::Installation, true) => Err(whole_in_place_only()),
+        (_, false) => {
+            let target = source(root, instance.id, &scope)?;
+            if target.is_dir() {
+                create_locked(state, root, instance, scope.clone(), Reason::BeforeRestore)?;
+            }
+            store.restore_replacing(snapshot, &target)?;
+            console.info(format!(
+                "Restored {} of \"{}\" from the backup of {}",
+                describe(&scope),
+                instance.display_name,
+                snapshot.info.created_at.format("%Y-%m-%d %H:%M")
+            ));
+            Ok(RestoreResult {
+                world: match scope {
+                    Scope::World { name } => Some(name),
+                    Scope::Installation => None,
+                },
+                instance_id: None,
+            })
+        }
+    }
 }
 
 /// Restores a backup of a whole installation as a new installation named
@@ -635,26 +722,33 @@ pub fn after_play(state: &AppState, instance_id: InstanceId, crashed: bool) {
     let keep = settings.backup_keep as usize;
     let _ = with_permit(state, OperationKind::Backup, Some(instance_id), || {
         let store = Store::new(root.path());
+        // One world that fails (an unreadable file) never stops the others' copies.
         for name in worlds(&root.game_dir(instance_id)) {
             let scope = Scope::World { name };
-            let folder = source(&root, instance_id, &scope)?;
-            if store
-                .latest(instance_id, &scope)
-                .is_some_and(|last| Store::unchanged(&folder, &last))
-            {
-                continue;
-            }
-            // A crashed game's copies are kept apart, two of them.
-            let reason = if crashed {
-                Reason::AfterCrash
-            } else {
-                Reason::AfterPlay
-            };
-            create_locked(state, &root, &instance, scope.clone(), reason)?;
-            if crashed {
-                store.prune_made_for(instance_id, &scope, Reason::AfterCrash, AFTER_CRASH_KEPT);
-            } else {
-                store.prune(instance_id, &scope, keep);
+            let made = (|| -> LauncherResult<()> {
+                let folder = source(&root, instance_id, &scope)?;
+                if store
+                    .latest(instance_id, &scope)
+                    .is_some_and(|last| Store::unchanged(&folder, &last))
+                {
+                    return Ok(());
+                }
+                // A crashed game's copies are kept apart, two of them.
+                let reason = if crashed {
+                    Reason::AfterCrash
+                } else {
+                    Reason::AfterPlay
+                };
+                create_locked(state, &root, &instance, scope.clone(), reason)?;
+                if crashed {
+                    store.prune_made_for(instance_id, &scope, Reason::AfterCrash, AFTER_CRASH_KEPT);
+                } else {
+                    store.prune(instance_id, &scope, keep);
+                }
+                Ok(())
+            })();
+            if let Err(error) = made {
+                state.console().warn(format!("Backup: {}", error.message));
             }
         }
         store.collect();

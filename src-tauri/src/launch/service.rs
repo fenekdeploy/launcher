@@ -3724,7 +3724,8 @@ fn offer_fixes(
             heap_limit_mib: state.heap_limit_mib(),
             java,
             graphics: instance.graphics.offered && !crate::smooth::PHONE,
-            compat: crate::compat::OFFERED.then_some(instance.compat),
+            // RTX Remix draws through NVIDIA's runtime, never Mesa's.
+            compat: (crate::compat::OFFERED && instance.rtx.is_none()).then_some(instance.compat),
         },
     );
     // A file in use or refused while the data is in a cloud, on a network drive or in a
@@ -3739,9 +3740,26 @@ fn offer_fixes(
             .actions
             .insert(0, super::crash::CrashAction::MoveData);
     }
+    // The game found no OpenGL it can run on with the mode off: the
+    // launcher turns it on, as its card check does, and the interface starts the game
+    // again at once.
+    if diagnosis.fix.compat_retry && !instance.compat.on {
+        crate::stats::compat(state, crate::stats::CompatStep::OnCrash);
+        let _ = state.update_instance(instance_id, |i| {
+            if !i.compat.on && !i.compat.chosen {
+                i.compat = crate::compat::Record::checked();
+                // The installation's own from now, like the card check's.
+                if let Some(shared) = i.shared.as_mut() {
+                    shared.compat = false;
+                }
+            }
+        });
+        state
+            .console()
+            .info("Compatibility mode: the game found no OpenGL, on and started again");
     // The fast driver did not open the game: the next game takes LLVMpipe, which
     // the interface starts at once.
-    if diagnosis.fix.compat_retry {
+    } else if diagnosis.fix.compat_retry {
         crate::stats::compat(state, crate::stats::CompatStep::Retry);
         let _ = state.update_instance(instance_id, |i| {
             if i.compat.on {

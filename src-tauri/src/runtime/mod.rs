@@ -273,11 +273,11 @@ fn promote(staged: &Path, dir: &Path) -> LauncherResult<()> {
     let old = parent.join(format!(".old-{name}-{}", Uuid::new_v4().simple()));
     let had_old = fs::symlink_metadata(dir).is_ok();
     if had_old {
-        crate::storage::atomic::rename(dir, &old).map_err(|e| io_error(&e))?;
+        crate::storage::atomic::rename_folder(dir, &old).map_err(|e| io_error(&e))?;
     }
-    if let Err(error) = crate::storage::atomic::rename(staged, dir) {
+    if let Err(error) = crate::storage::atomic::rename_folder(staged, dir) {
         if had_old {
-            let _ = crate::storage::atomic::rename(&old, dir);
+            let _ = crate::storage::atomic::rename_folder(&old, dir);
         }
         return Err(io_error(&error));
     }

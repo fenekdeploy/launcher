@@ -25,7 +25,10 @@ import android.view.animation.LinearInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import java.io.File
+import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 import to.fenek.launcher.MainActivity
 
 // «Open with» and «Share to» from another app: a browser, Telegram or Files hands
@@ -56,6 +59,10 @@ class OpenActivity : Activity() {
       return
     }
     val context = applicationContext
+    // Only the newest open counts: an older copy still waiting or running stops, so many
+    // documents sent at once never copy one after another to the end.
+    val turn = NEWEST.incrementAndGet()
+    val stale = { done.get() || NEWEST.get() != turn }
     val show = Runnable {
       if (done.get() || isFinishing || isDestroyed) return@Runnable
       val card = CopyCard(this)
@@ -74,7 +81,10 @@ class OpenActivity : Activity() {
           // One copy at a time: documents opened together wait their turn instead of
           // filling the phone side by side (only the newest is kept anyway).
           synchronized(COPYING) {
+            if (stale()) throw Superseded()
             FilesPlugin.copyIn(context, uri, OPENED_MAX, FilesPlugin.OPENED) { copied, total ->
+              // Thrown inside the copy, which then removes what it wrote.
+              if (stale()) throw Superseded()
               latestCopied = copied
               latestTotal = total
               val now = SystemClock.uptimeMillis()
@@ -91,6 +101,14 @@ class OpenActivity : Activity() {
         } catch (_: Exception) {
           null
         }
+      // A newer open, or the player leaving this screen, ended it: it says nothing.
+      if (stale()) {
+        // A copy that finished just as it went stale is nobody's: it goes too.
+        answer?.getString("path", null)?.let { File(it).parentFile?.deleteRecursively() }
+        done.set(true)
+        mainHandler.post { if (!isFinishing && !isDestroyed) finish() }
+        return@Thread
+      }
       // The nullable reads: JSObject's one-argument getString gives "" for a missing key,
       // which hid a too large file's or a full disk's word behind an empty path.
       val path = answer?.getString("path", null)
@@ -108,12 +126,15 @@ class OpenActivity : Activity() {
   }
 
   override fun onDestroy() {
+    // Leaving the screen before the copy ends stops it (a turned screen opens anew).
     done.set(true)
     showCard?.let { mainHandler.removeCallbacks(it) }
     overlay?.stop()
     overlay = null
     super.onDestroy()
   }
+
+  private class Superseded : IOException()
 
   private fun documentOf(intent: Intent?): Uri? {
     intent ?: return null
@@ -365,6 +386,8 @@ class OpenActivity : Activity() {
     // `IMPORT_ZIP_MAX`).
     const val OPENED_MAX = 8L * 1024 * 1024 * 1024
     private val COPYING = Any()
+    // The number of the newest open; older ones stop at their next step.
+    private val NEWEST = AtomicLong(0)
     private const val SHOW_DELAY_MS = 200L
     private const val PROGRESS_INTERVAL_MS = 64L
     private const val ROUND_MS = 810L

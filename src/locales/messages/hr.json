@@ -870,7 +870,8 @@
         "held": "Račun je nedavno vraćen, pa 14 dana nije moguće promijeniti nadimak.",
         "email_taken": "Ta je adresa e-pošte već povezana s drugim računom.",
         "password_needed": "Za promjenu adrese e-pošte unesite lozinku računa.",
-        "second_factor": "Za račun je uključena provjera u dva koraka. Ovu promjenu moguće je napraviti u sigurnosnim postavkama računa na webu."
+        "second_factor": "Za račun je uključena provjera u dva koraka. Ovu promjenu moguće je napraviti u sigurnosnim postavkama računa na webu.",
+        "email_no_mail": "Poruke ne stižu na ovu adresu. Provjerite što piše nakon @."
       },
       "skins": {
         "cape": "Plašt",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Trenutačna adresa: {email}",
       "launcherEmailNew": "Nova adresa e-pošte",
       "launcherEmailSave": "Spremi",
-      "launcherEmailFixed": "Poslali smo poveznicu na {email}. Otvorite je kako biste potvrdili adresu e-pošte."
+      "launcherEmailFixed": "Poslali smo poveznicu na {email}. Otvorite je kako biste potvrdili adresu e-pošte.",
+      "launcherEmailBounced": "poruka nije stigla",
+      "launcherBouncedHint": "Poruka e-pošte vraćena je jer taj sandučić ne postoji. Provjerite adresu i ispravite je pa ćemo poslati novu poruku."
     },
     "confirmEmail": {
       "resent": "E-poruka je poslana. Provjeri i mapu neželjene pošte.",
@@ -2549,7 +2552,7 @@
       "graphicsLast": "Zadnji put: {backend}",
       "graphicsNow": "Sada: {backend}",
       "graphicsPhoneUnfit": "Ovaj telefon ne podržava Vulkan",
-      "graphicsShaders": "Shaderi rade samo uz OpenGL",
+      "graphicsShaders": "Iris prije verzije 1.12, Oculus i OptiFine rade samo uz OpenGL",
       "zinkUsual": "Uobičajeno",
       "zinkName": "Zink",
       "zinkAsk": "Uz Zink igra radi nekoliko puta sporije: primjerice, 10 sličica u sekundi umjesto 60. Uključi ga samo ako ti trebaju shaderi.",
@@ -3191,7 +3194,8 @@
         "fix": "Ponovno pokrenite igru. Obično se otvori pri sljedećem pokušaju."
       },
       "fixedIn": "Ovo je ispravljeno u verziji Fenek {version}. Ažurirajte pokretač i ponovno pokrenite igru.",
-      "updateLauncher": "Ažuriraj pokretač"
+      "updateLauncher": "Ažuriraj pokretač",
+      "compatAuto": "Grafička kartica nije uspjela otvoriti igru pa je pokretač automatski uključio način kompatibilnosti i ponovno pokreće igru. Možeš ga isključiti u postavkama instalacije."
     },
     "reports": {
       "offer": "Pošalji izvješće razvojnom timu",
@@ -3573,7 +3577,8 @@
       "step2": "Na upravljačkoj ploči hostinga odaberi Java {java} i datoteku za pokretanje {start}. Na računalu pokreni start.bat (Windows) ili start.sh.",
       "step3": "Otvori priključak 25565. Prijatelji se pridružuju s istom instalacijom i istim modovima.",
       "unavailable": "Od ove instalacije nije moguće napraviti poslužitelj: {reason}",
-      "readme": "{name}: Minecraft poslužitelj\n\nMinecraft {minecraft}{loader}\n\nPokretanje\n\nNa hostingu s upravljačkom pločom: prenesi sve datoteke iz ovog paketa, zatim odaberi Java {java} i datoteku za pokretanje {start}.\n\nNa vlastitom računalu: instaliraj Java {java}, zatim pokreni start.bat (Windows) ili start.sh (Linux, macOS). Poslužitelj koristi {memory} GB memorije, kako je zadano u skriptama.\n\nPriključak\n\nPoslužitelj osluškuje priključak 25565 (TCP). Otvori ga na usmjerivaču ili u vatrozidu hostinga.\n\nMinecraft EULA\n\nPoslužitelj radi tek nakon što se u datoteci eula.txt prihvati Minecraft EULA: https://aka.ms/MinecraftEULA\n\nTko se može pridružiti\n\nU datotekama whitelist.json i ops.json igrači su navedeni prema svojem licenciranom Minecraft računu. Poslužitelj će pri prvom pokretanju sam pronaći igrače prema nadimcima iz datoteka white-list.txt i ops.txt.\n\nPrijatelji\n\nPrijatelji se pridružuju s istom instalacijom u pokretaču i istim modovima.\n\nOvaj paket sadrži datoteke Mojanga i autora modova te je namijenjen samo tvojem vlastitom poslužitelju. Nemoj ga javno dijeliti."
+      "readme": "{name}: Minecraft poslužitelj\n\nMinecraft {minecraft}{loader}\n\nPokretanje\n\nNa hostingu s upravljačkom pločom: prenesi sve datoteke iz ovog paketa, zatim odaberi Java {java} i datoteku za pokretanje {start}.\n\nNa vlastitom računalu: instaliraj Java {java}, zatim pokreni start.bat (Windows) ili start.sh (Linux, macOS). Poslužitelj koristi {memory} GB memorije, kako je zadano u skriptama.\n\nPriključak\n\nPoslužitelj osluškuje priključak 25565 (TCP). Otvori ga na usmjerivaču ili u vatrozidu hostinga.\n\nMinecraft EULA\n\nPoslužitelj radi tek nakon što se u datoteci eula.txt prihvati Minecraft EULA: https://aka.ms/MinecraftEULA\n\nTko se može pridružiti\n\nU datotekama whitelist.json i ops.json igrači su navedeni prema svojem licenciranom Minecraft računu. Poslužitelj će pri prvom pokretanju sam pronaći igrače prema nadimcima iz datoteka white-list.txt i ops.txt.\n\nPrijatelji\n\nPrijatelji se pridružuju s istom instalacijom u pokretaču i istim modovima.\n\nOvaj paket sadrži datoteke Mojanga i autora modova te je namijenjen samo tvojem vlastitom poslužitelju. Nemoj ga javno dijeliti.",
+      "sideNeeded": "potreban drugom modu"
     },
     "toPhone": {
       "action": "Na telefon",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Povucite lijevom tipkom za okretanje · desnom za pomicanje · kotačićem približite ili udaljite · dvoklikom vratite početni prikaz"
       },
       "helpTip": "Tri kartice prate postignuća Pokretača, Minecrafta i modova. Kliknite na bilo koju nagradu ili trofej za isprobavanje u 3D prikazu: možete nositi do 3 trofeja i prikazati do 3 značke uz svoj nadimak."
+    },
+    "space": {
+      "title": "Nema dovoljno prostora",
+      "lead": "Za igru je potrebno {need}, a {where, select, phone {u memoriji telefona} none {na disku} other {na disku {disk}}} slobodno je samo {free}.",
+      "leadNamed": "Za instalaciju „{name}” potrebno je {need}, a {where, select, phone {u memoriji telefona} none {na disku} other {na disku {disk}}} slobodno je samo {free}.",
+      "leadFree": "{where, select, phone {U memoriji telefona} none {Na disku} other {Na disku {disk}}} slobodno je {free}.",
+      "leadUnknown": "Disk je pun. Evo što se može očistiti.",
+      "cleared": "Gotovo: oslobođeno je {size}.",
+      "enough": "Sad ima dovoljno prostora.",
+      "freeLabel": "Slobodan prostor",
+      "waits": "Čim bude dovoljno prostora, instalacija će se automatski nastaviti.",
+      "close": "Zatvorite",
+      "button": "Oslobodite prostor",
+      "noticeTitle": "Nema dovoljno prostora na disku.",
+      "noticeNumbers": "Potrebno je {need}, a slobodno je samo {free}.",
+      "noticeFree": "Slobodno je samo {free}.",
+      "spare": {
+        "title": "Nepotrebne datoteke pokretača · {size}",
+        "text": "Verzije igre, biblioteke i Java koje više ne koristi nijedna instalacija te nepotpuna preuzimanja. Svjetovi, modovi i snimke zaslona ostaju.",
+        "short": "Nepotrebne verzije igre, Java i nepotpuna preuzimanja. Svjetovi i modovi ostaju.",
+        "button": "Očistite",
+        "clearing": "Čišćenje…"
+      },
+      "copies": {
+        "title": "Sigurnosne kopije izbrisanih instalacija · {size}",
+        "text": "{count, plural, one {# sigurnosna kopija} few {# sigurnosne kopije} other {# sigurnosnih kopija}}. Dok je sigurnosna kopija ovdje, iz nje možete vratiti svjetove.",
+        "button": "Pregledajte"
+      },
+      "disk": {
+        "title": "Disk {name} · slobodno {free}",
+        "text": "Svi podaci pokretača premjestit će se tamo. Pokretač će se automatski ponovno pokrenuti, a stara će se kopija izbrisati.",
+        "button": "Premjestite"
+      },
+      "bin": {
+        "title": "Koš za smeće · {size}",
+        "text": "Izbrisane datoteke i dalje zauzimaju prostor. Windows će tražiti potvrdu prije pražnjenja koša.",
+        "button": "Ispraznite"
+      },
+      "system": {
+        "title": "Pohrana sustava",
+        "text": "Sustav će prikazati velike i privremene datoteke te aplikacije koje ne koristite.",
+        "phoneTitle": "Memorija telefona",
+        "phoneText": "Android će pokazati što zauzima memoriju.",
+        "button": "Otvorite"
+      },
+      "takes": "Zauzet će oko {size}",
+      "freeNow": "Na disku je slobodno {free}",
+      "waitsOther": "Čim bude dovoljno prostora, pokretač će automatski dovršiti započeto.",
+      "hintMove": "Disk {disk} gotovo je pun. Na disku {other} slobodno je {free}. Premjestiti igre tamo?",
+      "hintMoveButton": "Premjesti na {other}",
+      "hintLow": "{where, select, phone {U memoriji telefona} none {Na disku} other {Na disku {disk}}} gotovo nema prostora: slobodno je {free}."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Ovaj je svijet otvoren u igri. Zatvorite ga i pokušajte ponovno.",
     "This world’s files can’t be read, so it can’t be shared.": "Nije moguće pročitati datoteke ovog svijeta pa ga nije moguće podijeliti.",
     "Couldn’t read the installation.": "Nije moguće pročitati instalaciju.",
-    "Couldn’t read the installations.": "Nije moguće pročitati instalacije."
+    "Couldn’t read the installations.": "Nije moguće pročitati instalacije.",
+    "A phone keeps the launcher’s data in its own storage.": "Na telefonu se podaci pokretača čuvaju u memoriji telefona.",
+    "Choose one of the disks shown.": "Odaberite jedan od prikazanih diskova.",
+    "Couldn’t open the system’s storage settings.": "Nije moguće otvoriti postavke pohrane sustava.",
+    "Only Windows lets the launcher empty its bin.": "Pokretač može isprazniti koš za smeće samo u sustavu Windows.",
+    "A backup can’t hold this many files.": "U sigurnosnu kopiju ne može stati toliko datoteka.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Instalacija sadrži datoteku čiji naziv nije moguće vratiti iz sigurnosne kopije, pa instalacija nije izbrisana.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Prethodno brisanje ove instalacije nije dovršeno, a njezine se datoteke još koriste. Ponovno pokrenite pokretač pa pokušajte ponovno."
   }
 }

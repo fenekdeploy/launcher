@@ -22,9 +22,9 @@ pub const PROBE_PATH: &str = "/probe/256k.bin";
 const PROBE_BYTES: usize = 262_144;
 /// Its SHA-256, as `shared/routes.md` names it.
 const PROBE_SUM: &str = "664951b921353ccc2e5ec8f58c07a564334e2ca88daae9febafe81591e330102";
-/// A way that brings nothing for this long, or not the whole file in
-/// [`PROBE_LIMIT`], fails: a cut connection often stalls after its first
-/// kilobytes.
+/// A way that answers nothing or brings nothing for this long, or not the whole
+/// file in [`PROBE_LIMIT`], fails: a cut connection often stalls after its first
+/// kilobytes (16 KB on some networks).
 const PROBE_STALL: Duration = Duration::from_secs(8);
 const PROBE_LIMIT: Duration = Duration::from_secs(30);
 /// The thresholds of the mirror's trial.
@@ -54,7 +54,12 @@ pub async fn measure(client: &PublicClient, way: Option<&str>) -> Option<Duratio
     let url = SourcePolicy::Routes.check(&probe_url(way)).ok()?;
     let started = Instant::now();
     let fetch = async {
-        let mut response = client.get(&url).ok()?.send().await.ok()?;
+        // No answer at all counts as a stall too: a way whose packets are dropped
+        // must not hold the choice for the client's longer connect timeout.
+        let mut response = tokio::time::timeout(PROBE_STALL, client.get(&url).ok()?.send())
+            .await
+            .ok()?
+            .ok()?;
         if response.status() != reqwest::StatusCode::OK
             || response
                 .content_length()
@@ -139,13 +144,23 @@ pub fn failed() {
     }
 }
 
+/// A request to one of our services on the way in use timed out: no answer, or
+/// silence after the first bytes, the way a dropped or throttled route behaves.
+/// One is enough to measure at once (a measurement keeps Cloudflare unless it
+/// fails the probe): waiting for a second timeout cost players a minute or two
+/// in the outage drill.
+pub fn timed_out() {
+    ask();
+}
+
 /// Whether the way in use failed [`FAILURES`] times within [`FAILURE_WINDOW`]:
 /// time to measure again.
 pub fn failing() -> bool {
     failing_at(Instant::now())
 }
 
-/// The player went back to the launcher's own choice: measure soon.
+/// The player went back to the launcher's own choice, or the way in use timed out:
+/// measure soon.
 static ASKED: AtomicBool = AtomicBool::new(false);
 
 /// Asks for a measurement at the next look.
@@ -153,6 +168,24 @@ pub fn ask() {
     ASKED.store(true, Ordering::Relaxed);
     WAKE.notify_one();
 }
+
+/// Rings when a measurement ends, whatever it found.
+static MEASURED: std::sync::LazyLock<tokio::sync::Notify> =
+    std::sync::LazyLock::new(tokio::sync::Notify::new);
+
+/// Asks for a measurement now and waits for it to end, at most `limit`: a
+/// request that timed out is asked again on the way it chose.
+pub async fn measure_now(limit: Duration) {
+    let ended = MEASURED.notified();
+    tokio::pin!(ended);
+    ended.as_mut().enable();
+    ask();
+    let _ = tokio::time::timeout(limit, ended).await;
+}
+
+/// How long a request that timed out waits for the measurement: the probe's
+/// own stall time and a little more.
+pub const MEASURE_WAIT: Duration = Duration::from_secs(12);
 
 /// Waits until a probe wake-up arrives or `timeout` elapses.
 pub async fn wait_or_timeout(timeout: Duration) {
@@ -222,6 +255,12 @@ fn keep_chosen(root: &DataRoot, way: Option<&str>) {
 /// now in use when it changed, `None` when it stayed. Nothing is measured
 /// while the player's pick sets the way, nor when the list names no edge.
 pub async fn measure_and_choose(root: &DataRoot, client: &PublicClient) -> Option<Option<String>> {
+    let chosen = choose_by_measuring(root, client).await;
+    MEASURED.notify_waiters();
+    chosen
+}
+
+async fn choose_by_measuring(root: &DataRoot, client: &PublicClient) -> Option<Option<String>> {
     if super::pinned() {
         return None;
     }

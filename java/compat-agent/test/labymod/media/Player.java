@@ -15,6 +15,12 @@ public class Player {
             System.out.println("search path refused");
         }
         try {
+            // A plain folder name is a folder under the working one.
+            NativeLibrary.addSearchPath("vlc", "vlc");
+        } catch (Throwable e) {
+            System.out.println("relative search path refused");
+        }
+        try {
             NativeLibrary.getInstance(System.getProperty("test.jna", "vlc"));
         } catch (Throwable e) {
             System.out.println("library refused");

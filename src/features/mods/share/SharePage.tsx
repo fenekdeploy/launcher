@@ -220,9 +220,11 @@ export function SharePage({
   const [check, setCheck] = useState<ModsPublishCheck | null>(null);
   const [checkedFor, setCheckedFor] = useState<string | null>(null);
   const [looks, setLooks] = useState<ModsShareLook[]>([]);
-  // What an update changes, and for whom it was read: everyone (true) or the code's friends.
+  // What an update changes, and for whom it was read: everyone (true) or the code's
+  // friends, as which player (a guest's answer is not a signed-in player's).
   const [changesFor, setChangesFor] = useState<{
     listed: boolean;
+    nick: string | null;
     changes: ModsChanges | null;
   } | null>(null);
   const [who, setWho] = useState<ModsOwnFileWho | null>(null);
@@ -328,14 +330,19 @@ export function SharePage({
     ipc
       .modsShareChanges(instance.id, listed)
       .then((found) => {
-        if (live) setChangesFor({ listed, changes: found });
+        if (live) setChangesFor({ listed, nick, changes: found });
       })
-      .catch(() => undefined);
+      .catch(() => {
+        // Unread changes leave the notes empty rather than hold the update.
+        if (live) setChangesFor({ listed, nick, changes: null });
+      });
     return () => {
       live = false;
     };
   }, [instance.id, listed, nick]);
-  const changes = changesFor?.listed === listed ? changesFor.changes : null;
+  // An update waits for its changes, so its notes never go out empty for want of time.
+  const changesRead = changesFor?.listed === listed && changesFor.nick === nick;
+  const changes = changesRead ? changesFor.changes : null;
   const pack = check?.pack ?? null;
   const removed = pack?.status === 'removed';
   const updating = !asNew && (listed ? pack !== null && !removed : (check?.code ?? null) !== null);
@@ -731,7 +738,8 @@ export function SharePage({
             go={{
               label: updating ? t.updateAll : t.share,
               icon: updating ? 'refresh' : 'share',
-              disabled: working || hiding || !ready || nothing || editing,
+              disabled:
+                working || hiding || !ready || nothing || editing || (updating && !changesRead),
               onClick: start,
             }}
           >

@@ -78,14 +78,22 @@ fn existing(path: &Path) -> &Path {
 }
 
 pub(crate) fn ensure_space(path: &Path, need: u64) -> LauncherResult<()> {
-    if enough_space(crate::download::available_space(existing(path)), need) {
+    let free = crate::download::available_space(existing(path));
+    if enough_space(free, need) {
         return Ok(());
     }
-    Err(LauncherError::templated(
+    let required = need.saturating_add(SPACE_MARGIN);
+    // The numbers for "Not enough space", as a download's refusal gives them.
+    let error = LauncherError::templated(
         ErrorCode::DiskFull,
         "Not enough free space: you need {need} MiB more.",
-        crate::error::params([("need", (need.saturating_add(SPACE_MARGIN) >> 20).into())]),
-    ))
+        crate::error::params([("need", (required >> 20).into())]),
+    )
+    .with_detail("requiredBytes", i64::try_from(required).unwrap_or(i64::MAX));
+    Err(match free {
+        Some(free) => error.with_detail("availableBytes", i64::try_from(free).unwrap_or(i64::MAX)),
+        None => error,
+    })
 }
 
 /// The files of a folder, bounded; links are left out.

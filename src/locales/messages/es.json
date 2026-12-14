@@ -870,7 +870,8 @@
         "held": "La cuenta se ha recuperado hace poco, así que no se puede cambiar el nick durante 14 días.",
         "email_taken": "Ese correo ya está vinculado a otra cuenta.",
         "password_needed": "Para cambiar el correo, introduzca la contraseña de su cuenta.",
-        "second_factor": "La cuenta tiene activada la verificación en dos pasos. Este cambio se hace en los ajustes de seguridad de la cuenta en la web."
+        "second_factor": "La cuenta tiene activada la verificación en dos pasos. Este cambio se hace en los ajustes de seguridad de la cuenta en la web.",
+        "email_no_mail": "Los correos no llegan a esta dirección. Revise lo que hay después de @."
       },
       "skins": {
         "cape": "Capa",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Actual: {email}",
       "launcherEmailNew": "Nuevo correo",
       "launcherEmailSave": "Guardar",
-      "launcherEmailFixed": "Te hemos enviado un enlace a {email}. Ábrelo para confirmar tu correo."
+      "launcherEmailFixed": "Te hemos enviado un enlace a {email}. Ábrelo para confirmar tu correo.",
+      "launcherEmailBounced": "el correo no ha llegado",
+      "launcherBouncedHint": "El correo nos ha llegado devuelto: esa dirección no existe. Comprueba la dirección y corrígela para que te enviemos otro."
     },
     "confirmEmail": {
       "resent": "Correo enviado. Revisa también la carpeta de spam.",
@@ -2549,7 +2552,7 @@
       "graphicsLast": "Última vez: {backend}",
       "graphicsNow": "Ahora: {backend}",
       "graphicsPhoneUnfit": "Este móvil no es compatible con Vulkan",
-      "graphicsShaders": "Los shaders solo funcionan con OpenGL",
+      "graphicsShaders": "Iris anterior a 1.12, Oculus y OptiFine solo funcionan con OpenGL",
       "zinkUsual": "Normal",
       "zinkName": "Zink",
       "zinkAsk": "Con Zink el juego va varias veces más lento: por ejemplo, a 10 fotogramas por segundo en vez de 60. Actívalo solo si necesitas shaders.",
@@ -3191,7 +3194,8 @@
         "fix": "Vuelva a iniciar el juego. Normalmente se abre al siguiente intento."
       },
       "fixedIn": "Este problema ya está solucionado en Fenek {version}. Actualiza el launcher y vuelve a iniciar el juego.",
-      "updateLauncher": "Actualizar launcher"
+      "updateLauncher": "Actualizar launcher",
+      "compatAuto": "Tu tarjeta gráfica no ha podido abrir el juego, así que el launcher ha activado el modo de compatibilidad y está volviendo a iniciarlo. Puedes desactivar este modo en los ajustes de la instalación."
     },
     "reports": {
       "offer": "Enviar informe a los desarrolladores",
@@ -3573,7 +3577,8 @@
       "step3": "Abre el puerto 25565. Tus amigos deben entrar con la misma instalación y los mismos mods.",
       "unavailable": "Esta instalación no puede usarse como servidor: {reason}",
       "readme": "{name}: un servidor de Minecraft\n\nMinecraft {minecraft}{loader}\n\nCómo iniciarlo\n\nEn un servicio de alojamiento con panel de control: sube todos los archivos de este paquete y elige Java {java} y el archivo de inicio {start}.\n\nEn tu propio ordenador: instala Java {java} y ejecuta start.bat (Windows) o start.sh (Linux, macOS). El servidor usa {memory} GB de memoria, según lo configurado en los scripts.\n\nPuerto\n\nEl servidor escucha en el puerto 25565 (TCP). Ábrelo en tu router o en el cortafuegos del servicio de alojamiento.\n\nCLUF de Minecraft\n\nEl servidor solo funciona si se ha aceptado el CLUF de Minecraft en eula.txt: https://aka.ms/MinecraftEULA\n\nQuién puede entrar\n\nEn whitelist.json y ops.json, los jugadores figuran con su cuenta de Minecraft con licencia. El servidor buscará por su cuenta los nicks de white-list.txt y ops.txt al iniciarse por primera vez.\n\nAmigos\n\nTus amigos deben entrar con la misma instalación del Launcher y los mismos mods.\n\nEste paquete contiene archivos de Mojang y de los autores de los mods y es solo para tu propio servidor. No lo compartas públicamente.",
-      "everyoneHint": "Puede entrar cualquiera con licencia de Minecraft. Puedes activar una lista blanca más adelante en server.properties."
+      "everyoneHint": "Puede entrar cualquiera con licencia de Minecraft. Puedes activar una lista blanca más adelante en server.properties.",
+      "sideNeeded": "necesario para otro mod"
     },
     "toPhone": {
       "action": "Al móvil",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Arrastrar para girar · arrastrar con el botón derecho para mover · rueda para acercar o alejar · doble clic para restablecer"
       },
       "helpTip": "Las tres pestañas reúnen los logros del Launcher, Minecraft y los mods. Pulse cualquier recompensa o trofeo para probárselo en 3D: puede llevar hasta 3 trofeos y mostrar hasta 3 insignias junto a su nick."
+    },
+    "space": {
+      "title": "No hay espacio suficiente",
+      "lead": "El juego necesita {need}, pero solo hay {free} libres {where, select, phone {en el teléfono} none {en el disco} other {en el disco {disk}}}.",
+      "leadNamed": "La instalación «{name}» necesita {need}, pero solo hay {free} libres {where, select, phone {en el teléfono} none {en el disco} other {en el disco {disk}}}.",
+      "leadFree": "{where, select, phone {En el teléfono} none {En el disco} other {En el disco {disk}}} hay {free} libres.",
+      "leadUnknown": "El disco está lleno. Estas opciones permiten liberar espacio.",
+      "cleared": "Listo: se han liberado {size}.",
+      "enough": "Ya hay espacio suficiente.",
+      "freeLabel": "Espacio libre",
+      "waits": "La instalación continuará automáticamente cuando haya espacio suficiente.",
+      "close": "Cerrar",
+      "button": "Liberar espacio",
+      "noticeTitle": "No hay espacio suficiente en el disco.",
+      "noticeNumbers": "Se necesitan {need}, pero solo hay {free} libres.",
+      "noticeFree": "Solo hay {free} libres.",
+      "spare": {
+        "title": "Archivos del Launcher sin usar · {size}",
+        "text": "Versiones del juego, bibliotecas y Java que ya no necesita ninguna instalación, además de descargas incompletas. Los mundos, mods y capturas de pantalla se conservan.",
+        "short": "Versiones del juego y Java sin usar, y descargas incompletas. Los mundos y mods se conservan.",
+        "button": "Limpiar",
+        "clearing": "Limpiando…"
+      },
+      "copies": {
+        "title": "Copias de instalaciones eliminadas · {size}",
+        "text": "{count, plural, one {# copia de seguridad} many {# copias de seguridad} other {# copias de seguridad}}. Mientras se conserve una copia, se podrán recuperar sus mundos.",
+        "button": "Ver"
+      },
+      "disk": {
+        "title": "Disco {name} · {free} libres",
+        "text": "Se moverán todos los datos del Launcher a ese disco. El Launcher se reiniciará automáticamente y se eliminará la copia anterior.",
+        "button": "Mover"
+      },
+      "bin": {
+        "title": "Papelera de reciclaje · {size}",
+        "text": "Los archivos eliminados siguen ocupando espacio. Windows pedirá confirmación antes de vaciar la papelera.",
+        "button": "Vaciar"
+      },
+      "system": {
+        "title": "Almacenamiento del sistema",
+        "text": "El sistema mostrará los archivos grandes, los temporales y las aplicaciones que no utiliza.",
+        "phoneTitle": "Almacenamiento del teléfono",
+        "phoneText": "Android mostrará qué ocupa espacio.",
+        "button": "Abrir"
+      },
+      "takes": "Ocupará unos {size}",
+      "freeNow": "{free} libres en el disco",
+      "waitsOther": "El Launcher terminará automáticamente lo que había empezado cuando haya espacio suficiente.",
+      "hintMove": "El disco {disk} está casi lleno. En {other} hay {free} libres. ¿Mover los juegos allí?",
+      "hintMoveButton": "Mover a {other}",
+      "hintLow": "{where, select, phone {El teléfono está casi lleno} none {El disco está casi lleno} other {El disco {disk} está casi lleno}}: quedan {free} libres."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Este mundo está abierto en el juego. Ciérralo e inténtalo de nuevo.",
     "This world’s files can’t be read, so it can’t be shared.": "No se pueden leer los archivos de este mundo, así que no se puede compartir.",
     "Couldn’t read the installation.": "No se ha podido leer la instalación.",
-    "Couldn’t read the installations.": "No se han podido leer las instalaciones."
+    "Couldn’t read the installations.": "No se han podido leer las instalaciones.",
+    "A phone keeps the launcher’s data in its own storage.": "En el móvil, los datos del launcher se guardan en la memoria del propio dispositivo.",
+    "Choose one of the disks shown.": "Elige uno de los discos que se muestran.",
+    "Couldn’t open the system’s storage settings.": "No se ha podido abrir la configuración de almacenamiento del sistema.",
+    "Only Windows lets the launcher empty its bin.": "El Launcher solo puede vaciar la papelera en Windows.",
+    "A backup can’t hold this many files.": "No caben tantos archivos en una copia de seguridad.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "La instalación contiene un archivo cuyo nombre no se puede restaurar desde una copia de seguridad, por lo que no se ha eliminado la instalación.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "La eliminación anterior de esta instalación no ha terminado y sus archivos siguen en uso. Reinicia el launcher e inténtalo de nuevo."
   }
 }

@@ -870,7 +870,8 @@
         "held": "החשבון הוחזר אליכם לאחרונה, ולכן אי אפשר לשנות את הכינוי שלו במשך 14 ימים.",
         "email_taken": "כתובת הדוא\"ל הזו כבר משויכת לחשבון אחר.",
         "password_needed": "כדי לשנות את כתובת הדוא\"ל, הזינו את סיסמת החשבון.",
-        "second_factor": "בחשבון שלך מופעל אימות דו-שלבי. את השינוי הזה יש לבצע בהגדרות האבטחה של החשבון באתר."
+        "second_factor": "בחשבון שלך מופעל אימות דו-שלבי. את השינוי הזה יש לבצע בהגדרות האבטחה של החשבון באתר.",
+        "email_no_mail": "הודעות דוא\"ל לא מגיעות לכתובת הזו. בדקו מה כתוב אחרי ה־@."
       },
       "skins": {
         "cape": "גלימה",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "הכתובת הנוכחית: {email}",
       "launcherEmailNew": "כתובת אימייל חדשה",
       "launcherEmailSave": "שמירה",
-      "launcherEmailFixed": "שלחנו קישור אל {email}. יש לפתוח אותו כדי לאמת את כתובת האימייל."
+      "launcherEmailFixed": "שלחנו קישור אל {email}. יש לפתוח אותו כדי לאמת את כתובת האימייל.",
+      "launcherEmailBounced": "המייל לא הגיע",
+      "launcherBouncedHint": "המייל חזר כי כתובת האימייל לא קיימת. יש לבדוק את הכתובת ולתקן אותה, ואז נשלח מייל חדש."
     },
     "confirmEmail": {
       "resent": "ההודעה נשלחה. בדקו גם בתיקיית הספאם.",
@@ -2549,7 +2552,7 @@
       "graphicsLast": "בפעם הקודמת: {backend}",
       "graphicsNow": "עכשיו: {backend}",
       "graphicsPhoneUnfit": "הטלפון הזה לא תומך ב־Vulkan",
-      "graphicsShaders": "שיידרים פועלים רק עם OpenGL",
+      "graphicsShaders": "Iris בגרסאות שלפני 1.12, Oculus ו־OptiFine פועלים רק עם OpenGL",
       "zinkUsual": "רגיל",
       "zinkName": "Zink",
       "zinkAsk": "עם Zink המשחק פועל לאט פי כמה: למשל, 10 פריימים בשנייה במקום 60. כדאי להפעיל אותו רק אם צריך שיידרים.",
@@ -3191,7 +3194,8 @@
         "fix": "הפעל את המשחק שוב. בדרך כלל הוא נפתח בניסיון הבא."
       },
       "fixedIn": "הבעיה כבר תוקנה ב-Fenek {version}. יש לעדכן את הלאנצ'ר ולהפעיל את המשחק מחדש.",
-      "updateLauncher": "עדכון הלאנצ'ר"
+      "updateLauncher": "עדכון הלאנצ'ר",
+      "compatAuto": "הכרטיס הגרפי לא הצליח לפתוח את המשחק, אז הלאנצ'ר הפעיל מצב תאימות ומפעיל את המשחק מחדש. אפשר לכבות את המצב בהגדרות ההתקנה."
     },
     "reports": {
       "offer": "שליחת דוח למפתחים",
@@ -3573,7 +3577,8 @@
       "step2": "בלוח הבקרה של שירות האחסון, יש לבחור Java {java} ואת קובץ ההפעלה {start}. במחשב, יש להפעיל את start.bat ‏(Windows) או את start.sh.",
       "step3": "יש לפתוח את פורט 25565. החברים מצטרפים עם אותה התקנה ואותם מודים.",
       "unavailable": "אי אפשר להפוך את ההתקנה הזאת לשרת: {reason}",
-      "readme": "{name}: שרת Minecraft\n\nMinecraft {minecraft}{loader}\n\nאיך מפעילים\n\nבשירות אחסון עם לוח בקרה: יש להעלות את כל הקבצים שבחבילה הזאת, ואז לבחור Java {java} ואת קובץ ההפעלה {start}.\n\nבמחשב שלך: יש להתקין Java {java}, ואז להפעיל את start.bat ‏(Windows) או את start.sh ‏(Linux, macOS). השרת משתמש בזיכרון בנפח {memory} GB, כפי שהוגדר בסקריפטים.\n\nפורט\n\nהשרת מאזין בפורט 25565 (TCP). יש לפתוח אותו בנתב או בחומת האש של שירות האחסון.\n\nה־EULA של Minecraft\n\nהשרת פועל רק אחרי אישור ה־EULA של Minecraft בקובץ eula.txt: https://aka.ms/MinecraftEULA\n\nמי יכול להצטרף\n\nבקבצים whitelist.json ו־ops.json השחקנים רשומים לפי חשבון Minecraft עם רישיון. השרת יאתר בעצמו את הכינויים שבקבצים white-list.txt ו־ops.txt בהפעלה הראשונה.\n\nחברים\n\nהחברים מצטרפים עם אותה התקנה בלאנצ'ר ועם אותם מודים.\n\nהחבילה מכילה קבצים של Mojang ושל יוצרי מודים, והיא מיועדת לשרת שלך בלבד. אין לפרסם אותה לציבור."
+      "readme": "{name}: שרת Minecraft\n\nMinecraft {minecraft}{loader}\n\nאיך מפעילים\n\nבשירות אחסון עם לוח בקרה: יש להעלות את כל הקבצים שבחבילה הזאת, ואז לבחור Java {java} ואת קובץ ההפעלה {start}.\n\nבמחשב שלך: יש להתקין Java {java}, ואז להפעיל את start.bat ‏(Windows) או את start.sh ‏(Linux, macOS). השרת משתמש בזיכרון בנפח {memory} GB, כפי שהוגדר בסקריפטים.\n\nפורט\n\nהשרת מאזין בפורט 25565 (TCP). יש לפתוח אותו בנתב או בחומת האש של שירות האחסון.\n\nה־EULA של Minecraft\n\nהשרת פועל רק אחרי אישור ה־EULA של Minecraft בקובץ eula.txt: https://aka.ms/MinecraftEULA\n\nמי יכול להצטרף\n\nבקבצים whitelist.json ו־ops.json השחקנים רשומים לפי חשבון Minecraft עם רישיון. השרת יאתר בעצמו את הכינויים שבקבצים white-list.txt ו־ops.txt בהפעלה הראשונה.\n\nחברים\n\nהחברים מצטרפים עם אותה התקנה בלאנצ'ר ועם אותם מודים.\n\nהחבילה מכילה קבצים של Mojang ושל יוצרי מודים, והיא מיועדת לשרת שלך בלבד. אין לפרסם אותה לציבור.",
+      "sideNeeded": "נדרש למוד אחר"
     },
     "toPhone": {
       "action": "שליחה לטלפון",
@@ -9968,6 +9973,57 @@
         "controlsHint": "גרירה לסיבוב · גרירה בלחצן הימני להזזה · גלילה לקירוב והרחקה · לחיצה כפולה לאיפוס"
       },
       "helpTip": "שלוש לשוניות מרכזות את ההישגים של הלאנצ'ר, Minecraft והמודים. לחצו על כל פרס או גביע כדי למדוד אותו בתלת־ממד: אפשר לענוד עד 3 גביעים ולהציג עד 3 תגים ליד הכינוי שלכם."
+    },
+    "space": {
+      "title": "אין מספיק מקום",
+      "lead": "למשחק דרושים {need}, אבל {where, select, phone {בזיכרון הטלפון} none {בדיסק} other {בדיסק {disk}}} פנויים רק {free}.",
+      "leadNamed": "להתקנה של ״{name}״ דרושים {need}, אבל {where, select, phone {בזיכרון הטלפון} none {בדיסק} other {בדיסק {disk}}} פנויים רק {free}.",
+      "leadFree": "{where, select, phone {בזיכרון הטלפון} none {בדיסק} other {בדיסק {disk}}} פנויים {free}.",
+      "leadUnknown": "הדיסק מלא. הנה מה שאפשר לפנות.",
+      "cleared": "סיימנו: התפנו {size}.",
+      "enough": "עכשיו יש מספיק מקום.",
+      "freeLabel": "מקום פנוי",
+      "waits": "ברגע שיהיה מספיק מקום, ההתקנה תמשיך אוטומטית.",
+      "close": "סגירה",
+      "button": "פינוי מקום",
+      "noticeTitle": "אין מספיק מקום בדיסק.",
+      "noticeNumbers": "דרושים {need}, אבל פנויים רק {free}.",
+      "noticeFree": "פנויים רק {free}.",
+      "spare": {
+        "title": "קבצים מיותרים בלאנצ'ר · {size}",
+        "text": "גרסאות משחק, ספריות ו-Java שכבר לא נחוצים לאף התקנה, וגם הורדות שלא הושלמו. העולמות, המודים וצילומי המסך נשארים.",
+        "short": "גרסאות משחק ו-Java שכבר לא בשימוש, וגם הורדות שלא הושלמו. העולמות והמודים נשארים.",
+        "button": "ניקוי",
+        "clearing": "מנקים…"
+      },
+      "copies": {
+        "title": "גיבויים של התקנות שנמחקו · {size}",
+        "text": "{count, plural, one {גיבוי #} two {# גיבויים} other {# גיבויים}}. כל עוד הגיבוי כאן, אפשר לשחזר את העולמות שבו.",
+        "button": "הצגה"
+      },
+      "disk": {
+        "title": "דיסק {name} · {free} פנויים",
+        "text": "נעביר לשם את כל נתוני הלאנצ'ר. הלאנצ'ר יופעל מחדש אוטומטית, והעותק הישן יימחק.",
+        "button": "העברה"
+      },
+      "bin": {
+        "title": "סל המיחזור · {size}",
+        "text": "קבצים שנמחקו עדיין תופסים מקום. Windows יבקש אישור לפני ריקון הסל.",
+        "button": "ריקון"
+      },
+      "system": {
+        "title": "אחסון המערכת",
+        "text": "המערכת תציג קבצים גדולים, קבצים זמניים ואפליקציות שאינן בשימוש.",
+        "phoneTitle": "אחסון הטלפון",
+        "phoneText": "Android יציג מה תופס מקום בזיכרון.",
+        "button": "פתיחה"
+      },
+      "takes": "יתפוס בערך {size}",
+      "freeNow": "פנויים {free} בדיסק",
+      "waitsOther": "ברגע שיהיה מספיק מקום, הלאנצ'ר יסיים אוטומטית את מה שהתחיל.",
+      "hintMove": "דיסק {disk} כמעט מלא. בדיסק {other} פנויים {free}. להעביר לשם את המשחקים?",
+      "hintMoveButton": "העברה אל {other}",
+      "hintLow": "{where, select, phone {בזיכרון הטלפון} none {בדיסק} other {בדיסק {disk}}} כמעט אין מקום: פנויים {free}."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "העולם הזה פתוח כרגע במשחק. סגרו אותו ונסו שוב.",
     "This world’s files can’t be read, so it can’t be shared.": "לא ניתן לקרוא את הקבצים של העולם הזה, ולכן אי אפשר לשתף אותו.",
     "Couldn’t read the installation.": "לא ניתן לקרוא את ההתקנה.",
-    "Couldn’t read the installations.": "לא ניתן לקרוא את ההתקנות."
+    "Couldn’t read the installations.": "לא ניתן לקרוא את ההתקנות.",
+    "A phone keeps the launcher’s data in its own storage.": "בטלפון, נתוני הלאנצ'ר נשמרים באחסון הפנימי של המכשיר.",
+    "Choose one of the disks shown.": "בחרו אחד מהכוננים המוצגים.",
+    "Couldn’t open the system’s storage settings.": "לא ניתן לפתוח את הגדרות האחסון של המערכת.",
+    "Only Windows lets the launcher empty its bin.": "הלאנצ'ר יכול לרוקן את סל המיחזור רק ב־Windows.",
+    "A backup can’t hold this many files.": "גיבוי לא יכול להכיל כל כך הרבה קבצים.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "בהתקנה הזו יש קובץ שאי אפשר לשחזר את שמו מהגיבוי, ולכן ההתקנה לא נמחקה.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "המחיקה הקודמת של ההתקנה הזו לא הסתיימה, והקבצים שלה עדיין בשימוש. הפעילו מחדש את הלאנצ'ר ונסו שוב."
   }
 }

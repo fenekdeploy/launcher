@@ -738,4 +738,75 @@ describe('CreateInstanceForm', () => {
     expect(calls.filter((c) => c.cmd === 'create_instance')).toHaveLength(1);
     expect(installs).toBe(2);
   });
+  it('starts on the version asked for when it arrives after the list read before (U02)', async () => {
+    const full = catalog('available');
+    const older = { ...full, versions: full.versions.filter((v) => v.id !== '1.12.2') };
+    setup(older);
+    expect(await screen.findByText('Selected: 1.21.1')).toBeVisible();
+    cleanup();
+    const calls: string[] = [];
+    mockIPC((cmd) => {
+      calls.push(cmd);
+      if (cmd === 'list_supported_versions') return full;
+      if (cmd === 'preview_install_plan') return plan;
+      return null;
+    });
+    render(<CreateInstanceForm onDone={() => undefined} initialVersion="1.12.2" />);
+    expect(await screen.findByText('Selected: 1.12.2')).toBeVisible();
+  });
+
+  it('keeps the version the player picked when the list arrives (U02)', async () => {
+    setup(catalog('available'));
+    expect(await screen.findByText('Selected: 1.21.1')).toBeVisible();
+    cleanup();
+    const later = deferred<CatalogView>();
+    mockIPC((cmd) => {
+      if (cmd === 'list_supported_versions') return later.promise;
+      if (cmd === 'preview_install_plan') return plan;
+      return null;
+    });
+    render(<CreateInstanceForm onDone={() => undefined} initialVersion="1.21.1" />);
+    fireEvent.click(screen.getByRole('button', { name: /^1\.12\.2/ }));
+    expect(screen.getByText('Selected: 1.12.2')).toBeVisible();
+    later.resolve(catalog('available'));
+    await waitFor(() => {
+      expect(screen.getByText('Selected: 1.12.2')).toBeVisible();
+    });
+  });
+
+  it('sends the skins choice again on a retry after the first change was saved (U04)', async () => {
+    let installs = 0;
+    const onDone = vi.fn();
+    const calls = setup(catalog('available'), {
+      onDone,
+      override: (cmd, args) => {
+        if (cmd === 'update_instance_settings') {
+          const payload = (args as { request: { payload: { launcherSkins: boolean } } }).request
+            .payload;
+          return instanceFixture({ id: 'made', launcherSkins: payload.launcherSkins });
+        }
+        if (cmd !== 'install_instance') return undefined;
+        installs += 1;
+        return installs === 1 ? Promise.reject(new Error('Offline.')) : { operationId: 'op' };
+      },
+    });
+    expect(await screen.findByText('Selected: 1.21.1')).toBeVisible();
+    const skins = screen.getByRole('switch', { name: /Launcher skins/ });
+    fireEvent.click(skins);
+    fireEvent.click(screen.getByRole('button', { name: 'Create and download' }));
+    expect(await screen.findByText(/Offline/)).toBeVisible();
+    fireEvent.click(skins);
+    fireEvent.click(screen.getByRole('button', { name: 'Create and download' }));
+    await waitFor(() => {
+      expect(onDone).toHaveBeenCalledWith('made');
+    });
+    const sent = calls
+      .filter((c) => c.cmd === 'update_instance_settings')
+      .map(
+        (c) =>
+          (c.args as { request: { payload: { launcherSkins: boolean } } }).request.payload
+            .launcherSkins,
+      );
+    expect(sent).toEqual([false, true]);
+  });
 });

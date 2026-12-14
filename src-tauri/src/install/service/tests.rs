@@ -858,6 +858,42 @@ async fn requests_wait_in_the_queue_and_start_in_order() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn requests_at_the_same_moment_both_stay_in_the_queue() {
+    let f = Fixture::new().await;
+    let _game = f
+        .state
+        .activity()
+        .try_acquire(OperationKind::Launch, None, "run-1")
+        .unwrap();
+    for round in 0..20 {
+        let ids: Vec<InstanceId> = (0..4).map(|n| f.create(&format!("R{round}-{n}"))).collect();
+        let barrier = std::sync::Barrier::new(ids.len());
+        std::thread::scope(|scope| {
+            for &id in &ids {
+                let (service, barrier) = (&f.service, &barrier);
+                scope.spawn(move || {
+                    barrier.wait();
+                    let started = service
+                        .enqueue(&Uuid::new_v4().to_string(), OperationKind::Install, id)
+                        .unwrap();
+                    assert!(started.queued);
+                });
+            }
+        });
+        let queued: Vec<InstanceId> = f.state.queue().iter().map(|q| q.instance_id).collect();
+        for id in &ids {
+            assert!(
+                queued.contains(id),
+                "round {round}: a queued request was lost"
+            );
+        }
+        for entry in f.state.queue() {
+            assert!(f.service.dequeue(&entry.queue_id));
+        }
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn progress_names_the_files_being_downloaded() {
     let f = Fixture::new().await;
     let a = f.create("A");

@@ -66,6 +66,18 @@ public final class LabyModGuard implements ClassFileTransformer {
 
     private static volatile LabyModGuard active;
 
+    /**
+     * The search paths as the game started with them. The JVM reads {@code java.library.path}
+     * once at start, and JNA its own when it first loads, so code that changes a property
+     * later must not change what the checks look at: they read both values.
+     */
+    private static final String[] STARTUP_PROPERTIES = {
+        "java.library.path", "jna.library.path", "jna.platform.library.path", "jna.boot.library.path",
+        "user.dir", "user.name", "user.home",
+    };
+
+    private static final Map<String, String> STARTUP = new ConcurrentHashMap<>();
+
     private final String root;
     private final Set<String> code;
     private final Set<String> laby;
@@ -97,6 +109,9 @@ public final class LabyModGuard implements ClassFileTransformer {
         } catch (IOException | RuntimeException e) {
             stop("no list");
             return;
+        }
+        for (String property : STARTUP_PROPERTIES) {
+            STARTUP.put(property, System.getProperty(property, ""));
         }
         active = guard;
         inst.addTransformer(guard);
@@ -373,7 +388,7 @@ public final class LabyModGuard implements ClassFileTransformer {
      * The folders where LabyMod writes each addon remapped for the running game. They are
      * emptied before the game starts, so every jar there was written in this run by
      * pinned code (nothing else runs) from the addon jar next to the folder; such a jar is
-     * allowed when that addon jar is.
+     * allowed when that addon jar is and it holds no class the addon jar lacks.
      */
     private static final String[] REMAPPED = {"addons/remapped/", "addons/bundled/remapped/"};
 
@@ -463,22 +478,74 @@ public final class LabyModGuard implements ClassFileTransformer {
             return false;
         }
         File source = remappedFrom(canonical);
-        if (source != null) {
-            return f.isFile() && allowedJar(source);
+        if (source != null && !allowedJar(source)) {
+            return false;
         }
-        String key;
-        try {
-            key = f.getCanonicalPath() + '|' + f.length() + '|' + f.lastModified();
-        } catch (IOException e) {
+        String key = stamp(f, canonical);
+        if (key == null) {
             return false;
         }
         return checked.computeIfAbsent(key, k -> {
             try {
-                return f.isFile() && allowed.contains(sha256(f));
-            } catch (IOException e) {
+                if (!f.isFile()) {
+                    return false;
+                }
+                return source == null ? allowed.contains(sha256(f)) : classesWithin(f, source);
+            } catch (IOException | RuntimeException e) {
                 return false;
             }
         });
+    }
+
+    /**
+     * A file's state as a cache key: its path, size and times, and where the system keeps
+     * them its identity and change time, which code cannot set. {@code null} on an error.
+     */
+    private static String stamp(File f, String canonical) {
+        try {
+            java.nio.file.Path p = f.toPath();
+            java.nio.file.attribute.BasicFileAttributes a = Files.readAttributes(p,
+                    java.nio.file.attribute.BasicFileAttributes.class);
+            StringBuilder key = new StringBuilder(canonical).append('|').append(a.size()).append('|')
+                    .append(a.lastModifiedTime().toMillis()).append('|')
+                    .append(a.creationTime().toMillis()).append('|').append(a.fileKey());
+            try {
+                key.append('|').append(Files.getAttribute(p, "unix:ctime"));
+            } catch (UnsupportedOperationException | IllegalArgumentException | IOException e) {
+                // Windows keeps no change time that Java reads: the rest is the key.
+            }
+            return key.toString();
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** Entries of a remapped jar that must come from its addon jar: code. */
+    private static final java.util.regex.Pattern KEPT = java.util.regex.Pattern.compile(
+            "\\.(class|jar|so|dll|dylib|jnilib)$", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /**
+     * Whether every class of a remapped jar is one of its addon jar's: remapping renames
+     * the game's names inside the classes, never adds a class, a nested jar or a library.
+     */
+    private static boolean classesWithin(File remapped, File source) throws IOException {
+        Set<String> own = new HashSet<>();
+        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(source)) {
+            java.util.Enumeration<? extends java.util.zip.ZipEntry> e = zip.entries();
+            while (e.hasMoreElements()) {
+                own.add(e.nextElement().getName());
+            }
+        }
+        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(remapped)) {
+            java.util.Enumeration<? extends java.util.zip.ZipEntry> e = zip.entries();
+            while (e.hasMoreElements()) {
+                String name = e.nextElement().getName();
+                if (KEPT.matcher(name).find() && !own.contains(name)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /** Called through each bridge before a library of LabyMod's loads. */
@@ -498,6 +565,73 @@ public final class LabyModGuard implements ClassFileTransformer {
             }
             throw new UnsatisfiedLinkError("not pinned by the launcher: " + name);
         }
+    }
+
+    /** A property as the game started with it and as it is now, each value once. */
+    private static List<String> values(String property) {
+        List<String> out = new ArrayList<>();
+        for (String value : new String[] {STARTUP.get(property), System.getProperty(property)}) {
+            if (value != null && !out.contains(value)) {
+                out.add(value);
+            }
+        }
+        return out;
+    }
+
+    /** The folders of a search path, as the game started with it and as it is now. */
+    static List<String> folders(String property) {
+        List<String> out = new ArrayList<>();
+        for (String value : new String[] {STARTUP.get(property), System.getProperty(property, "")}) {
+            if (value == null) {
+                continue;
+            }
+            for (String dir : value.split(java.util.regex.Pattern.quote(File.pathSeparator))) {
+                if (!dir.isEmpty() && !out.contains(dir)) {
+                    out.add(dir);
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Whether code of the game could have put a file in this folder: it can write there, or
+     * it owns the folder (and could take the right back). On an error the folder counts.
+     */
+    private static boolean gameCouldWrite(String dir) {
+        File f = new File(dir);
+        if (f.canWrite()) {
+            return true;
+        }
+        try {
+            String owner = Files.getOwner(f.toPath()).getName().toLowerCase(java.util.Locale.ROOT);
+            // The name as the game started with it: code can change the property later. With
+            // no name the folder counts.
+            List<String> users = values("user.name");
+            if (users.isEmpty()) {
+                return true;
+            }
+            for (String user : users) {
+                // Windows names an owner as its domain, a backslash and the user, in any case.
+                String u = user.toLowerCase(java.util.Locale.ROOT);
+                if (u.isEmpty() || owner.equals(u) || owner.endsWith("\\" + u)) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (IOException | RuntimeException e) {
+            return f.exists();
+        }
+    }
+
+    /** Called through the bridge of JNA's {@code addSearchPath}: a folder is never pinned. */
+    public static void checkJnaFolder(String path) {
+        String name = path == null ? "folder" : Agent.safe(new File(path).getName());
+        LabyModGuard guard = active;
+        if (guard == null || guard.told.add("native " + name)) {
+            System.out.println(REFUSED + "native " + name);
+        }
+        throw new UnsatisfiedLinkError("not pinned by the launcher: " + name);
     }
 
     /**
@@ -523,23 +657,21 @@ public final class LabyModGuard implements ClassFileTransformer {
         List<String> dirs = new ArrayList<>();
         List<String> writable = new ArrayList<>();
         for (int k = 0; k < JNA_PATHS.length; k++) {
-            String path = System.getProperty(JNA_PATHS[k], "");
-            for (String dir : path.split(java.util.regex.Pattern.quote(File.pathSeparator))) {
-                if (!dir.isEmpty()) {
-                    (k == 0 ? dirs : writable).add(dir);
-                }
-            }
+            (k == 0 ? dirs : writable).addAll(folders(JNA_PATHS[k]));
         }
-        writable.add(System.getProperty("user.dir", "."));
-        String home = System.getProperty("user.home", "");
-        if (!home.isEmpty()) {
-            writable.add(home + "/Library/Frameworks");
+        writable.addAll(folders("user.dir"));
+        // The home folder as the game started with it and as it is now.
+        for (String home : values("user.home")) {
+            if (!home.isEmpty()) {
+                writable.add(home + "/Library/Frameworks");
+            }
         }
         writable.add("/Library/Frameworks");
         // The system's own folders (JNA fills its platform path with them) hold libraries
-        // LabyMod opens by name and cannot write to: only a folder it can write to counts.
+        // LabyMod opens by name and cannot write to: only a folder it could have written to
+        // counts. A relative folder is under the working one, which the game writes to.
         for (String dir : writable) {
-            if (new File(dir).canWrite()) {
+            if (!new File(dir).isAbsolute() || gameCouldWrite(dir)) {
                 dirs.add(dir);
             }
         }
@@ -623,16 +755,14 @@ public final class LabyModGuard implements ClassFileTransformer {
 
     /**
      * Called through each bridge before a library loads by name: every file of that name
-     * in {@code java.library.path} must be pinned, and one must be there.
+     * in {@code java.library.path}, as the game started with it and as it is now, must be
+     * pinned, and one must be there.
      */
     public static void checkLibrary(String name) {
         String file = System.mapLibraryName(name);
-        String path = System.getProperty("java.library.path", "");
         boolean found = false;
-        for (String dir : path.split(java.util.regex.Pattern.quote(File.pathSeparator))) {
-            if (dir.isEmpty()) {
-                continue;
-            }
+        // The JVM searches the path it started with; a changed property must not hide a file.
+        for (String dir : folders("java.library.path")) {
             File f = new File(dir, file);
             if (f.isFile()) {
                 checkNative(f.getPath());

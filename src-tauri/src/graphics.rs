@@ -7,8 +7,9 @@
 //!
 //! - The argument is built only from [`Backend`], never from text of a form or a file,
 //!   and only for a game whose classpath has `lwjgl-vulkan` ([`offered`]).
-//! - "As in the game" passes OpenGL when Iris, Oculus or OptiFine has a shaderpack on
-//!   (their shaders work only on OpenGL), nothing when the game's own setting names a
+//! - "As in the game" passes OpenGL when Iris, Oculus or OptiFine is on and draws its
+//!   shaders only on OpenGL (Iris before 1.12, Oculus, OptiFine; Iris 1.12 for 26.3 and
+//!   26.4 has its own Vulkan renderer), nothing when the game's own setting names a
 //!   backend, and otherwise the backend the game last ran on, so 26.4 does not flip.
 //! - The game's own words are read with a size limit, and only the known words count.
 
@@ -349,8 +350,10 @@ pub struct Folder {
     /// The backend the game's own setting names; `None` for "Default", a missing
     /// file or anything else.
     pub preferred: Option<Backend>,
-    /// Iris, Oculus or OptiFine has a shaderpack on.
+    /// Iris, Oculus or OptiFine is on.
     pub shaders: bool,
+    /// Every shader mod that is on also draws on Vulkan (Iris 1.12 and later).
+    pub shaders_on_vulkan: bool,
 }
 
 /// Why a backend is passed, for the console.
@@ -369,7 +372,7 @@ impl Why {
     pub fn words(self) -> &'static str {
         match self {
             Self::Chosen => "chosen for the installation",
-            Self::Shaders => "shaders work only on OpenGL",
+            Self::Shaders => "this shader mod draws only on OpenGL",
             Self::Last => "the backend the game last ran on",
             Self::Phone => "the phone's own choice",
             Self::PhoneVulkan => "the phone's driver has all the game needs",
@@ -390,7 +393,7 @@ pub fn decide(
     if let Some(backend) = choice.backend() {
         return Some((backend, Why::Chosen));
     }
-    if folder.shaders {
+    if folder.shaders && !folder.shaders_on_vulkan {
         return Some((Backend::Opengl, Why::Shaders));
     }
     if folder.preferred.is_some() {
@@ -401,7 +404,8 @@ pub fn decide(
 
 /// The backend for a phone's game: always one, since a 26.4 snapshot picks at
 /// random and never falls back, and the game's own setting is not the player's to find
-/// on a phone. The installation's own choice first, OpenGL for shaders, and for
+/// on a phone. The installation's own choice first, OpenGL for shaders (even Iris's
+/// Vulkan renderer: no phone's driver was checked with it), and for
 /// "Smoothest" Vulkan where the phone's check allows it (`vulkan`,
 /// [`crate::phone_vulkan::allowed`]), else OpenGL.
 pub fn decide_on_phone(
@@ -468,26 +472,77 @@ fn mod_jar_named(jar: &str, name: &str) -> bool {
         .is_some_and(|b| matches!(b, b'-' | b'_' | b'+' | b'.'))
 }
 
-/// Whether the installation needs OpenGL for shaders. Iris and Oculus hook
-/// `RenderSystem.initRenderer` and query `GL.getCapabilities()` during startup even
-/// before a shaderpack is turned on, so an enabled jar in `mods/` requires OpenGL on
-/// 26.2+; OptiFine checks `optionsshaders.txt`. A settings file left behind by a
-/// removed or disabled mod does not count.
-fn shaders(game: &Path) -> bool {
-    let mods = mods_named(&game.join("mods"));
-    let iris_like = ["iris", "oculus"]
+/// Whether a shader mod is on, and whether every one on also draws on Vulkan. Iris and
+/// Oculus count as soon as their jar is on: before 1.12 Iris hooks
+/// `RenderSystem.initRenderer` and queries `GL.getCapabilities()` during startup even
+/// before a shaderpack is turned on, so it requires OpenGL on 26.2+. Iris 1.12 (26.3,
+/// 26.4) brings its own Vulkan renderer ([`draws_on_vulkan`]). OptiFine checks
+/// `optionsshaders.txt` and draws only on OpenGL. A settings file left behind by a removed
+/// or disabled mod does not count.
+fn shaders(game: &Path) -> (bool, bool) {
+    let mods_dir = game.join("mods");
+    let mods = mods_named(&mods_dir);
+    let iris_like: Vec<&Jar> = mods
         .iter()
-        .any(|name| mods.iter().any(|m| mod_jar_named(m, name)));
-    let optifine = mods.iter().any(|m| m.contains("optifine"))
+        .filter(|m| {
+            ["iris", "oculus"]
+                .iter()
+                .any(|name| mod_jar_named(&m.lower, name))
+        })
+        .collect();
+    let optifine = mods.iter().any(|m| m.lower.contains("optifine"))
         && read(&game.join("optionsshaders.txt")).is_some_and(|text| {
             value(&text, "shaderPack", '=')
                 .is_some_and(|pack| !pack.is_empty() && !pack.eq_ignore_ascii_case("off"))
         });
-    iris_like || optifine
+    let on = !iris_like.is_empty() || optifine;
+    let on_vulkan = on
+        && !optifine
+        && iris_like
+            .iter()
+            .all(|jar| draws_on_vulkan(&mods_dir, &jar.name));
+    (on, on_vulkan)
 }
 
-/// The lowercase names of the jars that are on in `mods/`, a bounded look.
-fn mods_named(mods: &Path) -> Vec<String> {
+/// The largest shader mod jar looked into: Iris is a few megabytes.
+const MAX_JAR_BYTES: u64 = 64 * 1024 * 1024;
+
+/// The most entries of a shader mod jar looked through: Iris has about 1,300.
+const MAX_JAR_ENTRIES: usize = 20_000;
+
+/// The folder of Iris's Vulkan renderer, there from Iris 1.12 (26.3, 26.4) on.
+const IRIS_VULKAN: &str = "net/irisshaders/iris/vulkan/";
+
+/// Whether a shader mod jar has Iris's Vulkan renderer: only its list of files is read,
+/// with a size and a count limit; a jar that cannot be read counts as OpenGL only.
+fn draws_on_vulkan(mods: &Path, jar: &std::ffi::OsStr) -> bool {
+    // By the name it has on disk, never through a link.
+    let Ok(Some(file)) = crate::storage::plain::open(mods, Path::new(jar)) else {
+        return false;
+    };
+    if !file
+        .metadata()
+        .is_ok_and(|m| m.is_file() && m.len() <= MAX_JAR_BYTES)
+    {
+        return false;
+    }
+    let Ok(archive) = zip::ZipArchive::new(std::io::BufReader::new(file)) else {
+        return false;
+    };
+    archive.len() <= MAX_JAR_ENTRIES
+        && archive
+            .file_names()
+            .any(|name| name.is_ok_and(|name| name.starts_with(IRIS_VULKAN)))
+}
+
+/// A jar that is on in `mods/`: its name on disk, and in lower case to compare.
+struct Jar {
+    name: std::ffi::OsString,
+    lower: String,
+}
+
+/// The jars that are on in `mods/`, a bounded look.
+fn mods_named(mods: &Path) -> Vec<Jar> {
     let Ok(entries) = std::fs::read_dir(mods) else {
         return Vec::new();
     };
@@ -496,17 +551,20 @@ fn mods_named(mods: &Path) -> Vec<String> {
         .flatten()
         .filter(|entry| entry.file_type().is_ok_and(|t| t.is_file()))
         .filter_map(|entry| {
-            let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
-            name.ends_with(".jar").then_some(name)
+            let name = entry.file_name();
+            let lower = name.to_string_lossy().to_ascii_lowercase();
+            lower.ends_with(".jar").then_some(Jar { name, lower })
         })
         .collect()
 }
 
 /// What the game folder says, read before a launch.
 pub fn folder(game: &Path) -> Folder {
+    let (shaders, shaders_on_vulkan) = shaders(game);
     Folder {
         preferred: read(&game.join("options.txt")).and_then(|text| preferred(&text)),
-        shaders: shaders(game),
+        shaders,
+        shaders_on_vulkan,
     }
 }
 
@@ -553,9 +611,20 @@ mod tests {
         let shaders = Folder {
             preferred: Some(Backend::Vulkan),
             shaders: true,
+            shaders_on_vulkan: false,
         };
         assert_eq!(
             decide_on_phone(Choice::Game, shaders, true, false),
+            Some((Backend::Opengl, Why::Shaders))
+        );
+        // Iris's own Vulkan renderer is not taken on a phone: no phone's driver was
+        // checked with it.
+        let iris_vulkan = Folder {
+            shaders_on_vulkan: true,
+            ..shaders
+        };
+        assert_eq!(
+            decide_on_phone(Choice::Game, iris_vulkan, true, true),
             Some((Backend::Opengl, Why::Shaders))
         );
         // "Smoothest" takes Vulkan where the phone's check allows it, never over shaders.
@@ -574,7 +643,7 @@ mod tests {
         // The game's own setting does not count on a phone.
         let preferred = Folder {
             preferred: Some(Backend::Vulkan),
-            shaders: false,
+            ..Folder::default()
         };
         assert_eq!(
             decide_on_phone(Choice::Game, preferred, true, false),
@@ -830,6 +899,29 @@ mod tests {
             decide(Choice::Game, last, none, true),
             Some((Backend::Vulkan, Why::Last))
         );
+        // Iris with its own Vulkan renderer (1.12+) holds nothing: the game's own
+        // setting, then the last backend, as with no shader mod.
+        let iris_vulkan = Folder {
+            shaders: true,
+            shaders_on_vulkan: true,
+            ..none
+        };
+        assert_eq!(
+            decide(Choice::Game, last, iris_vulkan, true),
+            Some((Backend::Vulkan, Why::Last))
+        );
+        assert_eq!(
+            decide(
+                Choice::Game,
+                last,
+                Folder {
+                    preferred: Some(Backend::Vulkan),
+                    ..iris_vulkan
+                },
+                true
+            ),
+            None
+        );
         assert_eq!(decide(Choice::Game, None, none, true), None);
     }
 
@@ -910,6 +1002,83 @@ mod tests {
         )
         .unwrap();
         assert_eq!(folder(root).preferred, Some(Backend::Opengl));
+    }
+
+    /// A jar with these entries, as a shader mod's.
+    fn jar(path: &Path, entries: &[&str]) {
+        let mut zip = zip::ZipWriter::new(std::fs::File::create(path).unwrap());
+        for entry in entries {
+            zip.start_file(*entry, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            std::io::Write::write_all(&mut zip, b"x").unwrap();
+        }
+        zip.finish().unwrap();
+    }
+
+    #[test]
+    fn iris_with_its_vulkan_renderer_does_not_hold_opengl() {
+        let game = tempfile::tempdir().unwrap();
+        let root = game.path();
+        let mods = root.join("mods");
+        std::fs::create_dir_all(&mods).unwrap();
+        // Iris 1.12 for 26.4 (its Vulkan renderer's folder).
+        let new_iris = mods.join("iris-fabric-1.12.4+mc26.4.jar");
+        jar(
+            &new_iris,
+            &[
+                "fabric.mod.json",
+                "net/irisshaders/iris/vulkan/VulkanChecks.class",
+            ],
+        );
+        let found = folder(root);
+        assert!(found.shaders && found.shaders_on_vulkan);
+        assert_eq!(decide(Choice::Game, None, found, true), None);
+        // Iris 1.11 for 26.2 has none: OpenGL.
+        std::fs::remove_file(&new_iris).unwrap();
+        let old_iris = mods.join("iris-fabric-1.11.4+mc26.2.jar");
+        jar(
+            &old_iris,
+            &[
+                "fabric.mod.json",
+                "net/irisshaders/iris/Iris.class",
+                // A name that only looks like the folder.
+                "net/irisshaders/iris/vulkanish/A.class",
+                "assets/net/irisshaders/iris/vulkan/a.png",
+            ],
+        );
+        let found = folder(root);
+        assert!(found.shaders && !found.shaders_on_vulkan);
+        assert_eq!(
+            decide(Choice::Game, Some(Backend::Vulkan), found, true),
+            Some((Backend::Opengl, Why::Shaders))
+        );
+        // A jar that is not a zip, or an empty one, is OpenGL only.
+        std::fs::write(&old_iris, b"not a zip").unwrap();
+        assert!(!folder(root).shaders_on_vulkan);
+        std::fs::write(&old_iris, b"").unwrap();
+        assert!(!folder(root).shaders_on_vulkan);
+        std::fs::remove_file(&old_iris).unwrap();
+        // With an old Oculus beside the new Iris, OpenGL still.
+        jar(
+            &new_iris,
+            &["net/irisshaders/iris/vulkan/VulkanChecks.class"],
+        );
+        std::fs::write(mods.join("oculus-mc26.2-1.8.0.jar"), b"").unwrap();
+        assert!(!folder(root).shaders_on_vulkan);
+        std::fs::remove_file(mods.join("oculus-mc26.2-1.8.0.jar")).unwrap();
+        // OptiFine with a shaderpack on is OpenGL only, whatever Iris is there.
+        std::fs::write(mods.join("OptiFine_26.3_HD_U_J1.jar"), b"").unwrap();
+        std::fs::write(
+            root.join("optionsshaders.txt"),
+            "shaderPack=BSL_v10.zip
+",
+        )
+        .unwrap();
+        assert!(!folder(root).shaders_on_vulkan);
+        // A folder named like a jar counts as nothing.
+        let game = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(game.path().join("mods/iris-1.12.jar")).unwrap();
+        assert_eq!(folder(game.path()), Folder::default());
     }
 
     #[test]

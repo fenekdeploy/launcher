@@ -4,6 +4,7 @@
 
 use std::ffi::c_void;
 
+use windows::Win32::Foundation::CloseHandle;
 use windows::Win32::Foundation::{COLORREF, HWND};
 use windows::Win32::Globalization::{
     GetUserDefaultUILanguage, GetUserPreferredUILanguages, LCIDToLocaleName, MUI_LANGUAGE_NAME,
@@ -12,8 +13,16 @@ use windows::Win32::Graphics::Dwm::{DWMWINDOWATTRIBUTE, DwmSetWindowAttribute};
 use windows::Win32::Graphics::Gdi::{
     BI_RGB, BITMAPINFO, BITMAPINFOHEADER, DIB_RGB_COLORS, DeleteObject, GetDC, GetDIBits, ReleaseDC,
 };
-use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
+use windows::Win32::Storage::FileSystem::{
+    BusTypeMmc, BusTypeSd, BusTypeUsb, CreateFileW, FILE_FLAGS_AND_ATTRIBUTES, FILE_SHARE_READ,
+    FILE_SHARE_WRITE, GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives, OPEN_EXISTING,
+};
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree};
+use windows::Win32::System::IO::DeviceIoControl;
+use windows::Win32::System::Ioctl::{
+    IOCTL_STORAGE_QUERY_PROPERTY, PropertyStandardQuery, STORAGE_DEVICE_DESCRIPTOR,
+    STORAGE_PROPERTY_QUERY, StorageDeviceProperty,
+};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Registry::HKEY_CURRENT_USER;
 use windows::Win32::UI::Shell::{
@@ -115,6 +124,74 @@ pub fn free_space(path: &str) -> Option<(char, u64)> {
     // SAFETY: writes one u64.
     unsafe { GetDiskFreeSpaceExW(&root, Some(&mut free), None, None) }.ok()?;
     Some((drive, free))
+}
+
+/// `GetDriveTypeW`'s answer for a fixed drive.
+const DRIVE_FIXED: u32 = 3;
+
+/// The fixed drives inside this computer, with the bytes free there for this user:
+/// no removable, network or optical drive, and no fixed one on USB or a card reader
+/// (an external disk, unplugged tomorrow). A drive that does not answer is left out.
+pub fn inner_drives() -> Vec<(char, u64)> {
+    // SAFETY: no arguments.
+    let mask = unsafe { GetLogicalDrives() };
+    ('A'..='Z')
+        .enumerate()
+        .filter(|(i, _)| mask & (1 << i) != 0)
+        .map(|(_, letter)| letter)
+        .filter(|&letter| {
+            let root = HSTRING::from(format!("{letter}:\\"));
+            // SAFETY: a NUL-terminated root path.
+            let kind = unsafe { GetDriveTypeW(&root) };
+            kind == DRIVE_FIXED && inside(letter)
+        })
+        .filter_map(|letter| free_space(&format!("{letter}:\\")))
+        .collect()
+}
+
+/// Whether the drive's disk sits inside the computer: its bus is not USB, SD or MMC.
+fn inside(letter: char) -> bool {
+    let volume = HSTRING::from(format!("\\\\.\\{letter}:"));
+    // SAFETY: opened with no access rights, only to ask the storage driver; closed below.
+    let Ok(handle) = (unsafe {
+        CreateFileW(
+            &volume,
+            0,
+            FILE_SHARE_READ | FILE_SHARE_WRITE,
+            None,
+            OPEN_EXISTING,
+            FILE_FLAGS_AND_ATTRIBUTES(0),
+            None,
+        )
+    }) else {
+        return false;
+    };
+    let query = STORAGE_PROPERTY_QUERY {
+        PropertyId: StorageDeviceProperty,
+        QueryType: PropertyStandardQuery,
+        ..Default::default()
+    };
+    let mut descriptor = STORAGE_DEVICE_DESCRIPTOR::default();
+    let mut returned = 0u32;
+    // SAFETY: both buffers live through the call and their sizes are given; the
+    // answer is only the descriptor's fixed head, which is all that is read.
+    let asked = unsafe {
+        DeviceIoControl(
+            handle,
+            IOCTL_STORAGE_QUERY_PROPERTY,
+            Some(std::ptr::from_ref(&query).cast::<c_void>()),
+            size_of::<STORAGE_PROPERTY_QUERY>() as u32,
+            Some(std::ptr::from_mut(&mut descriptor).cast::<c_void>()),
+            size_of::<STORAGE_DEVICE_DESCRIPTOR>() as u32,
+            Some(&mut returned),
+            None,
+        )
+    };
+    // SAFETY: the handle was opened above and is closed once.
+    let _ = unsafe { CloseHandle(handle) };
+    asked.is_ok()
+        && returned as usize >= size_of::<STORAGE_DEVICE_DESCRIPTOR>()
+        && ![BusTypeUsb, BusTypeSd, BusTypeMmc].contains(&descriptor.BusType)
 }
 
 /// Apps in dark mode (Settings → Personalization → Colors).

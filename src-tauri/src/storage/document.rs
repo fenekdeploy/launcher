@@ -73,6 +73,25 @@ fn parse_limited<T: DeserializeOwned>(path: &Path, max_bytes: u64) -> Result<T, 
     }
 }
 
+/// A document read without touching it ([`peek_limited`]).
+#[derive(Debug)]
+pub enum Peeked<T> {
+    Missing,
+    Valid(T),
+    /// Unreadable, corrupt or of a newer schema: left where it is.
+    Unusable,
+}
+
+/// Reads a document without touching it, for readers that only look, such as the space
+/// check, which must never move a corrupt file aside.
+pub fn peek_limited<T: DeserializeOwned>(path: &Path, max_bytes: u64) -> Peeked<T> {
+    match parse_limited(path, max_bytes) {
+        Ok(value) => Peeked::Valid(value),
+        Err(Problem::Missing) => Peeked::Missing,
+        Err(_) => Peeked::Unusable,
+    }
+}
+
 /// Renames a corrupt file to `<name>.corrupt-<timestamp>` next to it.
 pub fn preserve_corrupt(path: &Path) -> io::Result<PathBuf> {
     let name = path
@@ -134,8 +153,26 @@ pub fn save<T: Serialize + DeserializeOwned>(
     value: &T,
     backup: Option<&Path>,
 ) -> io::Result<()> {
+    save_limited(path, value, backup, u64::MAX)
+}
+
+/// [`save`] of a document read back with [`load_limited`] up to `max_bytes`: one
+/// larger is refused with [`io::ErrorKind::FileTooLarge`] and nothing is written, as
+/// reading it back would set it aside as damaged.
+pub fn save_limited<T: Serialize + DeserializeOwned>(
+    path: &Path,
+    value: &T,
+    backup: Option<&Path>,
+    max_bytes: u64,
+) -> io::Result<()> {
     let mut bytes = serde_json::to_vec_pretty(value).map_err(io::Error::other)?;
     bytes.push(b'\n');
+    if bytes.len() as u64 > max_bytes {
+        return Err(io::Error::new(
+            io::ErrorKind::FileTooLarge,
+            "the document is larger than can be read back",
+        ));
+    }
     if let Some(backup) = backup
         && parse::<T>(path).is_ok()
     {
@@ -249,6 +286,27 @@ mod tests {
             Loaded::UnsupportedSchema { found: 2 }
         ));
         assert_eq!(fs::read(&path).unwrap(), content);
+    }
+
+    #[test]
+    fn a_limited_save_writes_only_what_reads_back() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("doc.json");
+        let size = {
+            save(&path, &doc("fits"), None).unwrap();
+            fs::metadata(&path).unwrap().len()
+        };
+        fs::remove_file(&path).unwrap();
+        save_limited(&path, &doc("fits"), None, size).unwrap();
+        assert!(
+            matches!(load_limited::<Doc>(&path, None, size).unwrap(), Loaded::Valid(d) if d.name == "fits")
+        );
+        let error = save_limited(&path, &doc("fits!"), None, size).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::FileTooLarge);
+        // The earlier one stays.
+        assert!(
+            matches!(load_limited::<Doc>(&path, None, size).unwrap(), Loaded::Valid(d) if d.name == "fits")
+        );
     }
 
     #[test]

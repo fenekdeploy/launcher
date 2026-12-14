@@ -101,6 +101,12 @@ export function useNewInstallation({ initialVersion, initialLoader, network }: O
   // Only the latest request's answer counts: Check again, the connection's return
   // and the first load can finish in any order.
   const catalogAsked = useRef(0);
+  // Whether the player chose a version: a list that arrives later keeps it.
+  const picked = useRef(false);
+  const pickVersion = useCallback((id: string) => {
+    picked.current = true;
+    setVersionId(id);
+  }, []);
   const fetchCatalog = useCallback(
     (refresh: boolean) => {
       const asked = ++catalogAsked.current;
@@ -112,8 +118,13 @@ export function useNewInstallation({ initialVersion, initialLoader, network }: O
           setCatalog(view);
           // Preselect the version asked for, else the latest release.
           const initial = firstVersion(view, initialVersion);
+          // The version asked for wins over one preselected from the list read
+          // before, until the player picks one themselves.
+          const wantedHere = initialVersion !== null && initial === initialVersion;
           if (initial !== '') {
-            setVersionId((current) => (current === '' ? initial : current));
+            setVersionId((current) =>
+              current === '' || (wantedHere && !picked.current) ? initial : current,
+            );
           }
         })
         .catch(() => {
@@ -247,7 +258,7 @@ export function useNewInstallation({ initialVersion, initialLoader, network }: O
     checking,
     loadCatalog,
     versionId,
-    setVersionId,
+    setVersionId: pickVersion,
     versionName,
     selected,
     availability,

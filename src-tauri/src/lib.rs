@@ -103,6 +103,7 @@ pub mod skins_import;
 pub mod skins_mod;
 pub mod smooth;
 pub mod smooth_plan;
+pub mod space;
 pub mod state;
 pub mod stats;
 #[cfg(target_os = "android")]
@@ -1202,6 +1203,8 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             routes::probe::wait_or_timeout(initial_wait).await;
             let mut refreshed = false;
             let mut was_online = true;
+            // The signed lists are asked in a task of their own, one at a time.
+            let lists_running = Arc::new(std::sync::atomic::AtomicBool::new(false));
             loop {
                 let state = handle.state::<AppState>();
                 state.wait_until_loud().await;
@@ -1218,11 +1221,24 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
                     if failing {
                         stats::route(&state, stats::RouteStep::Failing);
                     }
-                    update::refresh_routes(&state, probe_due, reconnected).await;
-                    refreshed = true;
                     if probe_due {
+                        update::measure_ways(&state).await;
                         measured = Some(std::time::Instant::now());
                     }
+                    if !lists_running.swap(true, std::sync::atomic::Ordering::AcqRel) {
+                        let lists = handle.clone();
+                        let running = Arc::clone(&lists_running);
+                        tauri::async_runtime::spawn(async move {
+                            update::refresh_lists(
+                                &lists.state::<AppState>(),
+                                probe_due,
+                                reconnected,
+                            )
+                            .await;
+                            running.store(false, std::sync::atomic::Ordering::Release);
+                        });
+                    }
+                    refreshed = true;
                 }
                 routes::probe::wait_or_timeout(std::time::Duration::from_secs(60)).await;
             }
@@ -2034,6 +2050,15 @@ fn every_command<R: tauri::Runtime>()
         commands::keep_data_place,
         commands::move_data_to_safety,
         commands::free_old_data,
+        commands::space::space_view,
+        commands::space::space_free,
+        commands::space::space_hint,
+        commands::space::space_sweep,
+        commands::space::space_move_to_disk,
+        commands::space::space_empty_bin,
+        commands::space::space_open_system,
+        commands::space::space_continued,
+        commands::space::space_install_size,
         commands::pick_data_folder,
         commands::check_java,
         commands::set_instance_java,

@@ -23,9 +23,13 @@ import { forgetOwnSkin } from '../features/skins/useOwnSkin';
 import { forgetTextures } from '../features/skins/useTextures';
 import { forgetSettingsDefaults } from '../lib/useSettingsDefaults';
 import { forgetUnsaved } from '../lib/unsaved';
+import { firstScreenDrawn } from '../lib/ipc';
 
 // On CI's shared machines (vite.config.ts) a screen can take longer than the 1 s
 // findBy/waitFor default to settle.
+// Tests draw no first screen of the whole window: what waits for it goes at once (ipc.ts).
+firstScreenDrawn();
+
 if (import.meta.env.CI) configure({ asyncUtilTimeout: 10_000 });
 
 afterEach(() => {

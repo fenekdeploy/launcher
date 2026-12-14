@@ -872,7 +872,8 @@
         "held": "Paskyra neseniai grąžinta, todėl 14 dienų negalima keisti jos slapyvardžio.",
         "email_taken": "Šis el. pašto adresas jau susietas su kita paskyra.",
         "password_needed": "Norėdamas pakeisti el. pašto adresą, įvesk paskyros slaptažodį.",
-        "second_factor": "Tavo paskyroje įjungtas patvirtinimas dviem veiksmais, todėl šį pakeitimą atlik svetainėje, paskyros saugumo nustatymuose."
+        "second_factor": "Tavo paskyroje įjungtas patvirtinimas dviem veiksmais, todėl šį pakeitimą atlik svetainėje, paskyros saugumo nustatymuose.",
+        "email_no_mail": "Laiškai šiuo adresu nepasiekia gavėjo. Patikrink, kas parašyta po @."
       },
       "skins": {
         "skin": "Išvaizda",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Dabartinis: {email}",
       "launcherEmailNew": "Naujas el. paštas",
       "launcherEmailSave": "Išsaugoti",
-      "launcherEmailFixed": "Išsiuntėme nuorodą adresu {email}. Atverk ją, kad patvirtintum el. paštą."
+      "launcherEmailFixed": "Išsiuntėme nuorodą adresu {email}. Atverk ją, kad patvirtintum el. paštą.",
+      "launcherEmailBounced": "laiškas nepristatytas",
+      "launcherBouncedHint": "Laiškas grįžo: tokios pašto dėžutės nėra. Patikrink ir pataisyk adresą – tada išsiųsime naują laišką."
     },
     "confirmEmail": {
       "resent": "Laiškas išsiųstas. Patikrink ir šlamšto aplanką.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Praėjusį kartą: {backend}",
       "graphicsNow": "Dabar: {backend}",
       "graphicsPhoneUnfit": "Šis telefonas nepalaiko Vulkan",
-      "graphicsShaders": "Šeideriai veikia tik su OpenGL",
+      "graphicsShaders": "Iris versijos iki 1.12, Oculus ir OptiFine veikia tik su OpenGL",
       "zinkUsual": "Įprasta",
       "zinkName": "Zink",
       "zinkAsk": "Su Zink žaidimas veikia kelis kartus lėčiau: pavyzdžiui, 10 kadrų per sekundę vietoj 60. Įjunk tik jei reikia šeiderių.",
@@ -3191,7 +3194,8 @@
         "fix": "Paleisk žaidimą dar kartą. Paprastai iš antro karto jis atsidaro."
       },
       "fixedIn": "Ši klaida ištaisyta Fenek {version}. Atnaujink paleidiklį ir paleisk žaidimą iš naujo.",
-      "updateLauncher": "Atnaujinti paleidiklį"
+      "updateLauncher": "Atnaujinti paleidiklį",
+      "compatAuto": "Su tavo vaizdo plokšte žaidimas nepasileido, todėl paleidiklis įjungė suderinamumo režimą ir paleidžia žaidimą iš naujo. Šį režimą gali išjungti įdiegties nustatymuose."
     },
     "reports": {
       "offer": "Siųsti ataskaitą kūrėjams",
@@ -3573,7 +3577,8 @@
       "step2": "Prieglobos paslaugos valdymo skydelyje pasirink Java {java} ir paleidimo failą {start}. Kompiuteryje paleisk start.bat (Windows) arba start.sh.",
       "step3": "Atverk 25565 prievadą. Draugai turi jungtis naudodami tokią pačią įdiegtį su tais pačiais modais.",
       "unavailable": "Iš šios įdiegties nepavyks sukurti serverio: {reason}",
-      "readme": "{name}: Minecraft serveris\n\nMinecraft {minecraft}{loader}\n\nKaip paleisti\n\nPrieglobos paslaugoje su valdymo skydeliu: įkelk visus šio paketo failus, tada pasirink Java {java} ir paleidimo failą {start}.\n\nSavo kompiuteryje: įdiek Java {java}, tada paleisk start.bat (Windows) arba start.sh (Linux, macOS). Serveris naudoja {memory} GB atminties, kaip nustatyta scenarijuose.\n\nPrievadas\n\nServeris naudoja 25565 prievadą (TCP). Atverk jį maršrutizatoriuje arba prieglobos paslaugos užkardoje.\n\nMinecraft EULA\n\nServeris veikia tik sutikus su Minecraft EULA faile eula.txt: https://aka.ms/MinecraftEULA\n\nKas gali prisijungti\n\nFailuose whitelist.json ir ops.json žaidėjai nurodyti pagal jų Minecraft paskyras su licencija. Slapyvardžius iš white-list.txt ir ops.txt serveris suras pats pirmą kartą paleistas.\n\nDraugai\n\nDraugai turi jungtis naudodami tokią pačią įdiegtį paleidiklyje su tais pačiais modais.\n\nŠiame pakete yra Mojang ir modų autorių failų. Jis skirtas tik tavo serveriui. Viešai jo neplatink."
+      "readme": "{name}: Minecraft serveris\n\nMinecraft {minecraft}{loader}\n\nKaip paleisti\n\nPrieglobos paslaugoje su valdymo skydeliu: įkelk visus šio paketo failus, tada pasirink Java {java} ir paleidimo failą {start}.\n\nSavo kompiuteryje: įdiek Java {java}, tada paleisk start.bat (Windows) arba start.sh (Linux, macOS). Serveris naudoja {memory} GB atminties, kaip nustatyta scenarijuose.\n\nPrievadas\n\nServeris naudoja 25565 prievadą (TCP). Atverk jį maršrutizatoriuje arba prieglobos paslaugos užkardoje.\n\nMinecraft EULA\n\nServeris veikia tik sutikus su Minecraft EULA faile eula.txt: https://aka.ms/MinecraftEULA\n\nKas gali prisijungti\n\nFailuose whitelist.json ir ops.json žaidėjai nurodyti pagal jų Minecraft paskyras su licencija. Slapyvardžius iš white-list.txt ir ops.txt serveris suras pats pirmą kartą paleistas.\n\nDraugai\n\nDraugai turi jungtis naudodami tokią pačią įdiegtį paleidiklyje su tais pačiais modais.\n\nŠiame pakete yra Mojang ir modų autorių failų. Jis skirtas tik tavo serveriui. Viešai jo neplatink.",
+      "sideNeeded": "reikalingas kitam modui"
     },
     "toPhone": {
       "action": "Į telefoną",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Vilk, kad pasuktum · vilk dešiniuoju mygtuku, kad pastumtum · slink ratuką, kad keistum mastelį · dukart spustelėk, kad atkurtum pradinį vaizdą"
       },
       "helpTip": "Trijose kortelėse rasi paleidiklio, Minecraft ir modų pasiekimus. Spustelėk bet kurį apdovanojimą ar trofėjų ir pasimatuok jį 3D vaizde. Gali užsidėti iki 3 trofėjų, o šalia slapyvardžio rodyti iki 3 ženklelių."
+    },
+    "space": {
+      "title": "Trūksta vietos",
+      "lead": "Žaidimui reikia {need}, o {where, select, phone {telefono atmintyje} none {diske} other {diske {disk}}} laisva tik {free}.",
+      "leadNamed": "Įdiegčiai „{name}“ reikia {need}, o {where, select, phone {telefono atmintyje} none {diske} other {diske {disk}}} laisva tik {free}.",
+      "leadFree": "{where, select, phone {Telefono atmintyje} none {Diske} other {Diske {disk}}} laisva {free}.",
+      "leadUnknown": "Diskas pilnas. Štai ką gali išvalyti.",
+      "cleared": "Atlikta: atlaisvinta {size}.",
+      "enough": "Dabar vietos pakanka.",
+      "freeLabel": "Laisva vieta",
+      "waits": "Kai vietos pakaks, diegimas tęsis automatiškai.",
+      "close": "Uždaryti",
+      "button": "Atlaisvinti vietos",
+      "noticeTitle": "Trūksta vietos diske.",
+      "noticeNumbers": "Reikia {need}, o laisva tik {free}.",
+      "noticeFree": "Laisva tik {free}.",
+      "spare": {
+        "title": "Nenaudojami paleidiklio failai · {size}",
+        "text": "Žaidimo versijos, bibliotekos ir Java, kurių nebereikia jokiai įdiegčiai, bei nebaigti siųsti failai. Pasauliai, modai ir ekrano nuotraukos liks.",
+        "short": "Nenaudojamos žaidimo versijos, Java ir nebaigti siųsti failai. Pasauliai ir modai liks.",
+        "button": "Išvalyti",
+        "clearing": "Valoma…"
+      },
+      "copies": {
+        "title": "Pašalintų įdiegčių kopijos · {size}",
+        "text": "{count, plural, one {# atsarginė kopija} few {# atsarginės kopijos} many {# atsarginės kopijos} other {# atsarginių kopijų}}. Kol kopija yra čia, gali atkurti joje esančius pasaulius.",
+        "button": "Peržiūrėti"
+      },
+      "disk": {
+        "title": "Diskas {name} · laisva {free}",
+        "text": "Visi paleidiklio duomenys bus perkelti ten. Paleidiklis pasileis iš naujo automatiškai, o senoji kopija bus pašalinta.",
+        "button": "Perkelti"
+      },
+      "bin": {
+        "title": "Šiukšlinė · {size}",
+        "text": "Panaikinti failai vis dar užima vietos. Prieš ištuštindama šiukšlinę, Windows paprašys patvirtinti.",
+        "button": "Ištuštinti"
+      },
+      "system": {
+        "title": "Sistemos saugykla",
+        "text": "Sistema parodys didelius ir laikinuosius failus bei nenaudojamas programėles.",
+        "phoneTitle": "Telefono atmintis",
+        "phoneText": "Android parodys, kas užima vietą.",
+        "button": "Atidaryti"
+      },
+      "takes": "Užims apie {size}",
+      "freeNow": "Diske laisva {free}",
+      "waitsOther": "Kai vietos pakaks, paleidiklis automatiškai užbaigs pradėtą darbą.",
+      "hintMove": "Diske {disk} beveik nėra vietos. Diske {other} laisva {free}. Perkelti žaidimus ten?",
+      "hintMoveButton": "Perkelti į {other}",
+      "hintLow": "{where, select, phone {Telefono atmintyje} none {Diske} other {Diske {disk}}} beveik nėra vietos: laisva {free}."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Šis pasaulis atidarytas žaidime. Uždaryk jį ir bandyk dar kartą.",
     "This world’s files can’t be read, so it can’t be shared.": "Nepavyksta perskaityti šio pasaulio failų, todėl juo pasidalyti negalima.",
     "Couldn’t read the installation.": "Nepavyko perskaityti įdiegties.",
-    "Couldn’t read the installations.": "Nepavyko perskaityti įdiegčių."
+    "Couldn’t read the installations.": "Nepavyko perskaityti įdiegčių.",
+    "A phone keeps the launcher’s data in its own storage.": "Telefone paleidiklio duomenys saugomi vidinėje atmintyje.",
+    "Choose one of the disks shown.": "Pasirink vieną iš rodomų diskų.",
+    "Couldn’t open the system’s storage settings.": "Nepavyko atidaryti sistemos saugyklos parametrų.",
+    "Only Windows lets the launcher empty its bin.": "Paleidiklis gali ištuštinti šiukšlinę tik Windows sistemoje.",
+    "A backup can’t hold this many files.": "Į atsarginę kopiją netelpa tiek failų.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Šioje įdiegtyje yra failas, kurio pavadinimo negalima atkurti iš atsarginės kopijos, todėl įdiegtis nepašalinta.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Ankstesnis šios įdiegties šalinimas nebaigtas, o jos failai vis dar naudojami. Paleisk paleidiklį iš naujo ir bandyk dar kartą."
   }
 }

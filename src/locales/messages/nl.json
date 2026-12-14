@@ -872,7 +872,8 @@
         "adult_own_email": "Dat is je eigen e-mailadres. Voeg het e-mailadres van een ouder of een andere volwassene toe.",
         "email_taken": "Dat e-mailadres is al gekoppeld aan een ander account.",
         "password_needed": "Voer het wachtwoord van je account in om je e-mailadres te wijzigen.",
-        "second_factor": "Tweestapsverificatie staat aan voor je account. Voer deze wijziging door in de beveiligingsinstellingen van je account op de website."
+        "second_factor": "Tweestapsverificatie staat aan voor je account. Voer deze wijziging door in de beveiligingsinstellingen van je account op de website.",
+        "email_no_mail": "E-mails komen niet aan op dit adres. Controleer wat er na de @ staat."
       },
       "skins": {
         "skin": "Skin",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Huidig: {email}",
       "launcherEmailNew": "Nieuw e-mailadres",
       "launcherEmailSave": "Opslaan",
-      "launcherEmailFixed": "We hebben een link naar {email} gestuurd. Open die om je e-mailadres te bevestigen."
+      "launcherEmailFixed": "We hebben een link naar {email} gestuurd. Open die om je e-mailadres te bevestigen.",
+      "launcherEmailBounced": "e-mail niet aangekomen",
+      "launcherBouncedHint": "De e-mail kwam terug: dit e-mailadres bestaat niet. Controleer het adres en pas het aan, dan sturen we een nieuwe e-mail."
     },
     "confirmEmail": {
       "resent": "E-mail verstuurd. Kijk ook in je spammap.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Vorige keer: {backend}",
       "graphicsNow": "Nu: {backend}",
       "graphicsPhoneUnfit": "Deze telefoon ondersteunt Vulkan niet",
-      "graphicsShaders": "Shaders werken alleen met OpenGL",
+      "graphicsShaders": "Iris vóór versie 1.12, Oculus en OptiFine werken alleen met OpenGL",
       "zinkUsual": "Normaal",
       "zinkName": "Zink",
       "zinkAsk": "Met Zink draait het spel meerdere keren langzamer: bijvoorbeeld 10 beelden per seconde in plaats van 60. Zet het alleen aan als je shaders nodig hebt.",
@@ -3191,7 +3194,8 @@
         "fix": "Start het spel opnieuw. Meestal opent het venster bij de volgende poging wel."
       },
       "fixedIn": "Dit is opgelost in Fenek {version}. Werk de Launcher bij en start het spel opnieuw.",
-      "updateLauncher": "Launcher bijwerken"
+      "updateLauncher": "Launcher bijwerken",
+      "compatAuto": "Je videokaart kon het spel niet starten. Daarom heeft de Launcher de compatibiliteitsmodus aangezet en start het spel opnieuw. Je kunt deze modus uitzetten in de instellingen van de Installatie."
     },
     "reports": {
       "offer": "Rapport naar ontwikkelaars sturen",
@@ -3573,7 +3577,8 @@
       "step2": "Kies Java {java} en het startbestand {start} in het beheerpaneel van je hostingdienst. Start op een computer start.bat (Windows) of start.sh.",
       "step3": "Open poort 25565. Vrienden doen mee met dezelfde installatie en dezelfde mods.",
       "unavailable": "Van deze installatie kun je geen server maken: {reason}",
-      "readme": "{name}: een Minecraft-server\n\nMinecraft {minecraft}{loader}\n\nStarten\n\nBij een hostingdienst met een beheerpaneel: upload alle bestanden uit dit pakket en kies Java {java} en het startbestand {start}.\n\nOp je eigen computer: installeer Java {java} en start daarna start.bat (Windows) of start.sh (Linux, macOS). De server gebruikt {memory} GB geheugen, zoals ingesteld in de scripts.\n\nPoort\n\nDe server luistert op poort 25565 (TCP). Open deze in je router of in de firewall van de hostingdienst.\n\nMinecraft-EULA\n\nDe server werkt pas als de Minecraft-EULA is geaccepteerd in eula.txt: https://aka.ms/MinecraftEULA\n\nWie mag meedoen\n\nIn whitelist.json en ops.json staan spelers met hun Minecraft-account met licentie. De server zoekt de spelersnamen uit white-list.txt en ops.txt zelf op bij de eerste start.\n\nVrienden\n\nVrienden doen mee met dezelfde installatie in de launcher, met dezelfde mods.\n\nDit pakket bevat bestanden van Mojang en modmakers en is alleen voor je eigen server. Deel het niet openbaar."
+      "readme": "{name}: een Minecraft-server\n\nMinecraft {minecraft}{loader}\n\nStarten\n\nBij een hostingdienst met een beheerpaneel: upload alle bestanden uit dit pakket en kies Java {java} en het startbestand {start}.\n\nOp je eigen computer: installeer Java {java} en start daarna start.bat (Windows) of start.sh (Linux, macOS). De server gebruikt {memory} GB geheugen, zoals ingesteld in de scripts.\n\nPoort\n\nDe server luistert op poort 25565 (TCP). Open deze in je router of in de firewall van de hostingdienst.\n\nMinecraft-EULA\n\nDe server werkt pas als de Minecraft-EULA is geaccepteerd in eula.txt: https://aka.ms/MinecraftEULA\n\nWie mag meedoen\n\nIn whitelist.json en ops.json staan spelers met hun Minecraft-account met licentie. De server zoekt de spelersnamen uit white-list.txt en ops.txt zelf op bij de eerste start.\n\nVrienden\n\nVrienden doen mee met dezelfde installatie in de launcher, met dezelfde mods.\n\nDit pakket bevat bestanden van Mojang en modmakers en is alleen voor je eigen server. Deel het niet openbaar.",
+      "sideNeeded": "nodig voor een andere mod"
     },
     "toPhone": {
       "action": "Naar telefoon",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Sleep om te draaien · sleep met de rechtermuisknop om te verplaatsen · scrol om te zoomen · dubbelklik om te herstellen"
       },
       "helpTip": "De drie tabbladen houden je prestaties bij voor de Launcher, Minecraft en mods. Klik op een beloning of trofee om die in 3D te passen. Je kunt maximaal 3 trofeeën dragen en maximaal 3 badges naast je spelersnaam tonen."
+    },
+    "space": {
+      "title": "Niet genoeg ruimte",
+      "lead": "De game heeft {need} nodig, maar {where, select, phone {je telefoon heeft} none {de schijf heeft} other {schijf {disk} heeft}} nog maar {free} vrij.",
+      "leadNamed": "Voor de installatie ‘{name}’ is {need} nodig, maar {where, select, phone {je telefoon heeft} none {de schijf heeft} other {schijf {disk} heeft}} nog maar {free} vrij.",
+      "leadFree": "{where, select, phone {Je telefoon heeft} none {De schijf heeft} other {Schijf {disk} heeft}} {free} vrij.",
+      "leadUnknown": "De schijf is vol. Dit kun je opruimen.",
+      "cleared": "Klaar: {size} vrijgemaakt.",
+      "enough": "Er is nu genoeg ruimte.",
+      "freeLabel": "Vrije ruimte",
+      "waits": "Zodra er genoeg ruimte is, gaat de installatie vanzelf verder.",
+      "close": "Sluiten",
+      "button": "Ruimte vrijmaken",
+      "noticeTitle": "Niet genoeg schijfruimte.",
+      "noticeNumbers": "Je hebt {need} nodig, maar er is nog maar {free} vrij.",
+      "noticeFree": "Er is nog maar {free} vrij.",
+      "spare": {
+        "title": "Ongebruikte Launcher-bestanden · {size}",
+        "text": "Gameversies, bibliotheken en Java die geen enkele installatie meer nodig heeft, en onvoltooide downloads. Je werelden, mods en schermafbeeldingen blijven bewaard.",
+        "short": "Ongebruikte gameversies en Java, en onvoltooide downloads. Je werelden en mods blijven bewaard.",
+        "button": "Opruimen",
+        "clearing": "Opruimen…"
+      },
+      "copies": {
+        "title": "Back-ups van verwijderde installaties · {size}",
+        "text": "{count, plural, one {# back-up} other {# back-ups}}. Zolang een back-up hier staat, kun je de werelden daaruit nog terughalen.",
+        "button": "Bekijken"
+      },
+      "disk": {
+        "title": "Schijf {name} · {free} vrij",
+        "text": "Verplaats alle gegevens van de Launcher naar deze schijf. De Launcher start vanzelf opnieuw op en de oude kopie wordt verwijderd.",
+        "button": "Verplaatsen"
+      },
+      "bin": {
+        "title": "Prullenbak · {size}",
+        "text": "Verwijderde bestanden nemen nog steeds ruimte in. Windows vraagt om bevestiging voordat de prullenbak wordt geleegd.",
+        "button": "Legen"
+      },
+      "system": {
+        "title": "Systeemopslag",
+        "text": "Het systeem toont grote en tijdelijke bestanden en apps die je niet gebruikt.",
+        "phoneTitle": "Telefoonopslag",
+        "phoneText": "Android toont wat ruimte inneemt.",
+        "button": "Openen"
+      },
+      "takes": "Neemt ongeveer {size} in",
+      "freeNow": "{free} vrij op de schijf",
+      "waitsOther": "Zodra er genoeg ruimte is, maakt de Launcher vanzelf af waar hij mee bezig was.",
+      "hintMove": "Schijf {disk} is bijna vol. Op {other} is nog {free} vrij. Wil je je games daarheen verplaatsen?",
+      "hintMoveButton": "Verplaatsen naar {other}",
+      "hintLow": "{where, select, phone {Je telefoon} none {De schijf} other {Schijf {disk}}} is bijna vol: nog {free} vrij."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Deze wereld is geopend in het spel. Sluit de wereld en probeer het opnieuw.",
     "This world’s files can’t be read, so it can’t be shared.": "De bestanden van deze wereld kunnen niet worden gelezen. De wereld kan daarom niet worden gedeeld.",
     "Couldn’t read the installation.": "Kan de Installatie niet lezen.",
-    "Couldn’t read the installations.": "Kan de Installaties niet lezen."
+    "Couldn’t read the installations.": "Kan de Installaties niet lezen.",
+    "A phone keeps the launcher’s data in its own storage.": "Op een telefoon worden de gegevens van de Launcher in het eigen geheugen opgeslagen.",
+    "Choose one of the disks shown.": "Kies een van de getoonde schijven.",
+    "Couldn’t open the system’s storage settings.": "Kan de opslaginstellingen van het systeem niet openen.",
+    "Only Windows lets the launcher empty its bin.": "De Launcher kan de prullenbak alleen in Windows legen.",
+    "A backup can’t hold this many files.": "Er passen niet zoveel bestanden in een Back-up.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Een bestand in deze Installatie heeft een naam die niet uit een Back-up kan worden hersteld. Daarom is de Installatie niet verwijderd.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Een eerdere poging om deze Installatie te verwijderen is nog niet afgerond. De bestanden zijn nog in gebruik. Start de Launcher opnieuw op en probeer het nog eens."
   }
 }

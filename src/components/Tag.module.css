@@ -22,6 +22,11 @@
   color: var(--color-warning-text);
 }
 
+.danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
 .outline {
   background: var(--color-surface-sunken);
   color: var(--color-text-muted);

@@ -872,7 +872,8 @@
         "held": "Contul a fost recuperat recent, așa că nickul nu poate fi schimbat timp de 14 zile.",
         "email_taken": "Această adresă de e-mail este deja folosită de alt cont.",
         "password_needed": "Introdu parola contului ca să schimbi adresa de e-mail.",
-        "second_factor": "Contul tău are activată verificarea în doi pași. Pentru această modificare, intră în setările de securitate ale contului de pe site."
+        "second_factor": "Contul tău are activată verificarea în doi pași. Pentru această modificare, intră în setările de securitate ale contului de pe site.",
+        "email_no_mail": "Mesajele nu pot ajunge la această adresă. Verifică ce ai scris după @."
       },
       "skins": {
         "skin": "Skin",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Adresa actuală: {email}",
       "launcherEmailNew": "Noua adresă de e-mail",
       "launcherEmailSave": "Salvează",
-      "launcherEmailFixed": "Ți-am trimis un link la {email}. Deschide-l ca să-ți confirmi adresa de e-mail."
+      "launcherEmailFixed": "Ți-am trimis un link la {email}. Deschide-l ca să-ți confirmi adresa de e-mail.",
+      "launcherEmailBounced": "e-mailul nu a ajuns",
+      "launcherBouncedHint": "E-mailul s-a întors: această adresă nu există. Verifică adresa și corecteaz-o, apoi îți vom trimite un nou e-mail."
     },
     "confirmEmail": {
       "resent": "E-mail trimis. Verifică și dosarul Spam.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Ultima dată: {backend}",
       "graphicsNow": "Acum: {backend}",
       "graphicsPhoneUnfit": "Acest telefon nu acceptă Vulkan",
-      "graphicsShaders": "Shaderele funcționează doar cu OpenGL",
+      "graphicsShaders": "Iris înainte de versiunea 1.12, Oculus și OptiFine funcționează doar cu OpenGL",
       "zinkUsual": "Standard",
       "zinkName": "Zink",
       "zinkAsk": "Cu Zink, jocul merge de câteva ori mai încet: de exemplu, 10 cadre pe secundă în loc de 60. Activează-l doar dacă ai nevoie de shadere.",
@@ -3191,7 +3194,8 @@
         "fix": "Pornește jocul din nou. De obicei, se deschide la următoarea încercare."
       },
       "fixedIn": "Problema este rezolvată în Fenek {version}. Actualizează Launcherul și pornește din nou jocul.",
-      "updateLauncher": "Actualizează Launcherul"
+      "updateLauncher": "Actualizează Launcherul",
+      "compatAuto": "Placa video nu a putut porni jocul, așa că Launcherul a activat modul de compatibilitate și pornește din nou jocul. Poți dezactiva acest mod din setările instalării."
     },
     "reports": {
       "offer": "Trimite un raport dezvoltatorilor",
@@ -3573,7 +3577,8 @@
       "step2": "În panoul serviciului de găzduire, alege Java {java} și fișierul de pornire {start}. Pe un computer, rulează start.bat (Windows) sau start.sh.",
       "step3": "Deschide portul 25565. Prietenii se conectează folosind aceeași instalare, cu aceleași moduri.",
       "unavailable": "Nu se poate crea un server din această instalare: {reason}",
-      "readme": "{name}: un server Minecraft\n\nMinecraft {minecraft}{loader}\n\nCum îl pornești\n\nLa un serviciu de găzduire cu panou de control: încarcă toate fișierele din acest pachet, apoi alege Java {java} și fișierul de pornire {start}.\n\nPe propriul computer: instalează Java {java}, apoi rulează start.bat (Windows) sau start.sh (Linux, macOS). Serverul folosește {memory} GB de memorie, conform setărilor din scripturi.\n\nPort\n\nServerul ascultă pe portul 25565 (TCP). Deschide-l în router sau în paravanul de protecție al serviciului de găzduire.\n\nEULA Minecraft\n\nServerul rulează doar după ce accepți EULA Minecraft în eula.txt: https://aka.ms/MinecraftEULA\n\nCine se poate conecta\n\nÎn whitelist.json și ops.json, jucătorii sunt identificați prin contul lor Minecraft cu licență. Serverul va găsi automat conturile pentru nickurile din white-list.txt și ops.txt la prima pornire.\n\nPrieteni\n\nPrietenii se conectează folosind aceeași instalare din launcher, cu aceleași moduri.\n\nAcest pachet conține fișiere de la Mojang și de la autorii modurilor și este destinat doar propriului tău server. Nu îl distribui public."
+      "readme": "{name}: un server Minecraft\n\nMinecraft {minecraft}{loader}\n\nCum îl pornești\n\nLa un serviciu de găzduire cu panou de control: încarcă toate fișierele din acest pachet, apoi alege Java {java} și fișierul de pornire {start}.\n\nPe propriul computer: instalează Java {java}, apoi rulează start.bat (Windows) sau start.sh (Linux, macOS). Serverul folosește {memory} GB de memorie, conform setărilor din scripturi.\n\nPort\n\nServerul ascultă pe portul 25565 (TCP). Deschide-l în router sau în paravanul de protecție al serviciului de găzduire.\n\nEULA Minecraft\n\nServerul rulează doar după ce accepți EULA Minecraft în eula.txt: https://aka.ms/MinecraftEULA\n\nCine se poate conecta\n\nÎn whitelist.json și ops.json, jucătorii sunt identificați prin contul lor Minecraft cu licență. Serverul va găsi automat conturile pentru nickurile din white-list.txt și ops.txt la prima pornire.\n\nPrieteni\n\nPrietenii se conectează folosind aceeași instalare din launcher, cu aceleași moduri.\n\nAcest pachet conține fișiere de la Mojang și de la autorii modurilor și este destinat doar propriului tău server. Nu îl distribui public.",
+      "sideNeeded": "necesar pentru alt mod"
     },
     "toPhone": {
       "action": "Pe telefon",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Trage pentru a roti · trage cu butonul drept pentru a muta · derulează pentru zoom · dublu clic pentru resetare"
       },
       "helpTip": "Cele trei file adună realizările din Launcher, Minecraft și moduri. Apasă pe orice recompensă sau trofeu ca să vezi în 3D cum îți stă cu el. Poți purta până la 3 trofee și poți afișa până la 3 insigne lângă nick."
+    },
+    "space": {
+      "title": "Spațiu insuficient",
+      "lead": "Jocul are nevoie de {need}, dar {where, select, phone {în memoria telefonului} none {pe disc} other {pe discul {disk}}} mai ai doar {free} liberi.",
+      "leadNamed": "Instalarea „{name}” are nevoie de {need}, dar {where, select, phone {în memoria telefonului} none {pe disc} other {pe discul {disk}}} mai ai doar {free} liberi.",
+      "leadFree": "{where, select, phone {În memoria telefonului} none {Pe disc} other {Pe discul {disk}}} ai {free} liberi.",
+      "leadUnknown": "Discul este plin. Iată ce poți șterge ca să eliberezi spațiu.",
+      "cleared": "Gata: ai eliberat {size}.",
+      "enough": "Acum ai suficient spațiu.",
+      "freeLabel": "Spațiu liber",
+      "waits": "Instalarea continuă automat de îndată ce ai suficient spațiu.",
+      "close": "Închide",
+      "button": "Eliberează spațiu",
+      "noticeTitle": "Spațiu insuficient pe disc.",
+      "noticeNumbers": "Ai nevoie de {need}, dar ai doar {free} liberi.",
+      "noticeFree": "Ai doar {free} liberi.",
+      "spare": {
+        "title": "Fișiere Launcher nefolosite · {size}",
+        "text": "Versiuni ale jocului, biblioteci și versiuni Java de care nu mai are nevoie nicio instalare, plus descărcări neterminate. Lumile, modurile și capturile de ecran rămân.",
+        "short": "Versiuni ale jocului și Java nefolosite, plus descărcări neterminate. Lumile și modurile rămân.",
+        "button": "Șterge",
+        "clearing": "Se șterge…"
+      },
+      "copies": {
+        "title": "Backupuri ale instalărilor șterse · {size}",
+        "text": "{count, plural, one {# backup} few {# backupuri} other {# de backupuri}}. Cât timp păstrezi un backup aici, poți recupera lumile din el.",
+        "button": "Vezi"
+      },
+      "disk": {
+        "title": "Discul {name} · {free} liberi",
+        "text": "Mută acolo toate datele Launcherului. Launcherul repornește automat, iar copia veche este ștearsă.",
+        "button": "Mută"
+      },
+      "bin": {
+        "title": "Coș de reciclare · {size}",
+        "text": "Fișierele șterse încă ocupă spațiu. Windows îți cere confirmarea înainte să golească coșul.",
+        "button": "Golește"
+      },
+      "system": {
+        "title": "Stocare sistem",
+        "text": "Sistemul îți arată fișierele mari, fișierele temporare și aplicațiile pe care nu le folosești.",
+        "phoneTitle": "Stocare telefon",
+        "phoneText": "Android îți arată ce ocupă spațiu.",
+        "button": "Deschide"
+      },
+      "takes": "Va ocupa aproximativ {size}",
+      "freeNow": "{free} liberi pe disc",
+      "waitsOther": "De îndată ce ai suficient spațiu, Launcherul termină automat ce a început.",
+      "hintMove": "Discul {disk} este aproape plin. Pe {other} ai {free} liberi. Muți jocurile acolo?",
+      "hintMoveButton": "Mută pe {other}",
+      "hintLow": "{where, select, phone {În memoria telefonului} none {Pe disc} other {Pe discul {disk}}} aproape că nu mai ai spațiu: doar {free} liberi."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Această lume este deschisă în joc. Închide-o și încearcă din nou.",
     "This world’s files can’t be read, so it can’t be shared.": "Fișierele acestei lumi nu pot fi citite, așa că lumea nu poate fi partajată.",
     "Couldn’t read the installation.": "Nu s-a putut citi instalarea.",
-    "Couldn’t read the installations.": "Nu s-au putut citi instalările."
+    "Couldn’t read the installations.": "Nu s-au putut citi instalările.",
+    "A phone keeps the launcher’s data in its own storage.": "Pe telefon, datele Launcherului sunt stocate în memoria internă a telefonului.",
+    "Choose one of the disks shown.": "Alege unul dintre discurile afișate.",
+    "Couldn’t open the system’s storage settings.": "Nu s-au putut deschide setările de stocare ale sistemului.",
+    "Only Windows lets the launcher empty its bin.": "Launcherul poate goli coșul de reciclare doar în Windows.",
+    "A backup can’t hold this many files.": "Un Backup nu poate conține atât de multe fișiere.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Un fișier din această Instalare are un nume care nu poate fi restaurat din Backup, așa că Instalarea nu a fost ștearsă.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "O încercare anterioară de a șterge această Instalare nu s-a încheiat, iar fișierele ei sunt încă în uz. Repornește Launcherul și încearcă din nou."
   }
 }

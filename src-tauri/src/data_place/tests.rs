@@ -62,7 +62,7 @@ fn the_old_copy_is_measured_and_freed() {
     launcher_data(&old);
     launcher_data(&new);
     assert_eq!(leftover(&new), None);
-    record_moved_from(&new, &old, Some(Cloud::OneDrive)).unwrap();
+    record_moved_from(&new, &old, Some(Cloud::OneDrive), false).unwrap();
     let found = leftover(&new).unwrap();
     assert_eq!(found.cloud, Some("oneDrive"));
     assert_eq!(found.bytes, 1002);
@@ -70,11 +70,25 @@ fn the_old_copy_is_measured_and_freed() {
     assert_eq!(free(&new, true).unwrap(), 0);
     assert!(old.join("settings.json").is_file());
     assert_eq!(leftover(&new), None);
-    record_moved_from(&new, &old, Some(Cloud::OneDrive)).unwrap();
+    record_moved_from(&new, &old, Some(Cloud::OneDrive), false).unwrap();
     assert_eq!(free(&new, false).unwrap(), 1002);
     assert!(!old.exists());
     assert!(new.join("settings.json").is_file());
     assert_eq!(free(&new, false).unwrap(), 0, "nothing more to free");
+}
+
+#[test]
+fn a_move_for_room_says_its_old_copy_goes_at_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let (old, new) = (dir.path().join("c/l"), dir.path().join("d/l"));
+    launcher_data(&old);
+    launcher_data(&new);
+    record_moved_from(&new, &old, None, true).unwrap();
+    let found = leftover(&new).unwrap();
+    assert!(found.auto);
+    assert_eq!(found.cloud, None);
+    record_moved_from(&new, &old, None, false).unwrap();
+    assert!(!leftover(&new).unwrap().auto);
 }
 
 #[test]
@@ -86,7 +100,7 @@ fn only_an_apart_launcher_folder_is_freed() {
     let photos = dir.path().join("photos");
     fs::create_dir_all(&photos).unwrap();
     fs::write(photos.join("cat.jpg"), "cat").unwrap();
-    record_moved_from(&new, &photos, None).unwrap();
+    record_moved_from(&new, &photos, None, false).unwrap();
     assert_eq!(leftover(&new), None);
     assert_eq!(free(&new, false).unwrap(), 0);
     assert!(photos.join("cat.jpg").is_file());
@@ -94,18 +108,34 @@ fn only_an_apart_launcher_folder_is_freed() {
     for inside in [new.clone(), dir.path().to_path_buf()] {
         fs::write(dir.path().join("settings.json"), "{}").unwrap();
         fs::create_dir_all(dir.path().join("instances")).unwrap();
-        record_moved_from(&new, &inside, None).unwrap();
+        record_moved_from(&new, &inside, None, false).unwrap();
         assert_eq!(free(&new, false).unwrap(), 0);
         assert!(new.join("settings.json").is_file());
     }
-    // The launcher's own folder holds the pointer to the new one: never freed whole.
+    // The launcher's own folder holds the pointer to the new one: never freed whole, only
+    // the data the move copied.
     let own = dir.path().join("FenekData");
     launcher_data(&own);
     fs::write(own.join(crate::location::POINTER_FILE), "{}").unwrap();
-    record_moved_from(&new, &own, None).unwrap();
+    fs::create_dir_all(own.join("instances/a")).unwrap();
+    fs::write(own.join("instances/a/big.jar"), vec![0u8; 4096]).unwrap();
+    fs::create_dir_all(own.join("EBWebView")).unwrap();
+    fs::write(own.join("EBWebView/cache"), "web").unwrap();
+    fs::write(own.join("install-choices.json"), "{}").unwrap();
+    record_moved_from(&new, &own, None, true).unwrap();
+    let left = leftover(&new).expect("own folder's data is offered");
+    assert!(left.bytes >= 4096, "{}", left.bytes);
+    assert!(left.auto);
+    assert!(free(&new, false).unwrap() >= 4096);
+    assert!(!own.join("instances").exists());
+    assert!(!own.join("settings.json").exists());
+    assert!(own.join(crate::location::POINTER_FILE).is_file());
+    assert!(own.join("EBWebView/cache").is_file());
+    assert!(own.join("install-choices.json").is_file());
     assert_eq!(leftover(&new), None);
-    assert_eq!(free(&new, false).unwrap(), 0);
-    assert!(own.join("settings.json").is_file());
+    // Moving back fills the own folder again.
+    let (_, kind) = crate::location::check_target(&new, &own).unwrap();
+    assert_eq!(kind, crate::location::TargetState::Empty);
     // A relative or broken record.
     fs::write(new.join(MOVED_FROM_FILE), r#"{"path":"rel"}"#).unwrap();
     assert_eq!(leftover(&new), None);
@@ -124,7 +154,7 @@ fn freeing_does_not_follow_links_out() {
     fs::create_dir_all(&outside).unwrap();
     fs::write(outside.join("keep.txt"), "keep").unwrap();
     std::os::unix::fs::symlink(&outside, old.join("link")).unwrap();
-    record_moved_from(&new, &old, None).unwrap();
+    record_moved_from(&new, &old, None, false).unwrap();
     free(&new, false).unwrap();
     assert!(!old.exists());
     assert!(outside.join("keep.txt").is_file());

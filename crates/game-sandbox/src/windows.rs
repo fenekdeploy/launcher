@@ -2025,9 +2025,9 @@ fn read_passwords_file(path: &Path) -> Option<(String, String)> {
 pub fn low_main(argv: &[OsString]) -> Option<i32> {
     use windows::Win32::Foundation::{HANDLE_FLAG_INHERIT, SetHandleInformation};
     use windows::Win32::Security::{
-        DuplicateTokenEx, GetLengthSid, SID_AND_ATTRIBUTES, SecurityImpersonation,
-        SetTokenInformation, TOKEN_ADJUST_DEFAULT, TOKEN_ASSIGN_PRIMARY, TOKEN_DUPLICATE,
-        TOKEN_MANDATORY_LABEL, TOKEN_QUERY, TokenIntegrityLevel, TokenPrimary,
+        DuplicateTokenEx, SID_AND_ATTRIBUTES, SecurityImpersonation, SetTokenInformation,
+        TOKEN_ADJUST_DEFAULT, TOKEN_ASSIGN_PRIMARY, TOKEN_DUPLICATE, TOKEN_MANDATORY_LABEL,
+        TOKEN_QUERY, TokenIntegrityLevel, TokenPrimary,
     };
     use windows::Win32::System::Threading::{CreateProcessAsUserW, OpenProcessToken};
     const FAILED: i32 = 0x2000_0000;
@@ -2091,7 +2091,8 @@ pub fn low_main(argv: &[OsString]) -> Option<i32> {
                 Attributes: SE_GROUP_INTEGRITY as u32,
             },
         };
-        let size = std::mem::size_of::<TOKEN_MANDATORY_LABEL>() as u32 + GetLengthSid(low.0);
+        // The label alone: its SID is behind a pointer, so nothing past it is read.
+        let size = std::mem::size_of::<TOKEN_MANDATORY_LABEL>() as u32;
         if SetTokenInformation(
             copy.0,
             TokenIntegrityLevel,

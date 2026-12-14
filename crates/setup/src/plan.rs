@@ -55,7 +55,8 @@ pub trait Folders {
     fn state(&self, path: &str) -> FolderState;
     fn exists(&self, path: &str) -> bool;
     /// The folder's own path as Windows resolves it (short 8.3 names spelled out,
-    /// links followed), normalized; `None` if it cannot be resolved.
+    /// links followed), normalized; for a folder not made yet, its nearest existing
+    /// parent's so, and its own names after that. `None` if it cannot be resolved.
     fn real(&self, path: &str) -> Option<String>;
     /// Whether the player can make the folder (or write in it, when it exists), or
     /// an administrator would have to.
@@ -125,6 +126,28 @@ impl Env {
     }
 }
 
+const GIB: u64 = 1024 * 1024 * 1024;
+/// Below this much free space on the default drive, the fast path looks elsewhere.
+pub const LOW_SPACE: u64 = 10 * GIB;
+/// How much more free space another drive needs to be worth the games' move.
+pub const ROOMIER_BY: u64 = 20 * GIB;
+
+/// The drive the games go on instead of the default one (its letter and free bytes),
+/// when the default drive has less than [`LOW_SPACE`] free: of the other drives that
+/// suit the games (`others`: fixed, not removable, network or cloud), the one with the
+/// most free space, if it has at least [`ROOMIER_BY`] more.
+pub fn roomier_drive(default: (char, u64), others: &[(char, u64)]) -> Option<(char, u64)> {
+    if default.1 >= LOW_SPACE {
+        return None;
+    }
+    others
+        .iter()
+        .filter(|(letter, _)| !letter.eq_ignore_ascii_case(&default.0))
+        .filter(|(_, free)| *free >= default.1.saturating_add(ROOMIER_BY))
+        .max_by_key(|(_, free)| *free)
+        .copied()
+}
+
 /// A folder the player typed: a drive root means our folder on that drive.
 fn chosen(input: &str, wrap: fn(PathProblem) -> PlanError) -> Result<String, PlanError> {
     match winpath::normalize(input) {
@@ -137,11 +160,38 @@ fn chosen(input: &str, wrap: fn(PathProblem) -> PlanError) -> Result<String, Pla
     }
 }
 
+/// Whether `dir`, as written or as Windows resolves it (8.3 names, links), is inside
+/// Windows' folder.
+fn in_windows(env: &Env, dir: &str, folders: &dyn Folders) -> bool {
+    let windows = [Some(env.windir.clone()), folders.real(&env.windir)];
+    let forms = [Some(dir.to_owned()), folders.real(dir)];
+    windows
+        .iter()
+        .flatten()
+        .any(|w| forms.iter().flatten().any(|f| winpath::within(f, w)))
+}
+
+/// Whether a folder is a shared one itself, as typed or where its links lead.
+fn is_shared(env: &Env, dir: &str, folders: &dyn Folders) -> bool {
+    env.is_shared(dir) || folders.real(dir).is_some_and(|r| env.is_shared(&r))
+}
+
 fn program_dir(args: &Args, env: &Env, folders: &dyn Folders) -> Result<String, PlanError> {
+    // The registry's word is the player's own to change: a folder of Windows, a shared
+    // folder itself or one holding it is never taken as the launcher's.
     let installed = env
         .installed_dir
         .as_deref()
-        .and_then(|d| winpath::normalize(d).ok());
+        .and_then(|d| winpath::normalize(d).ok())
+        .filter(|d| {
+            let forms = [Some(d.clone()), folders.real(d)];
+            !in_windows(env, d, folders)
+                && !env
+                    .shared
+                    .iter()
+                    .chain([&env.local_appdata])
+                    .any(|s| forms.iter().flatten().any(|f| winpath::within(s, f)))
+        });
     let Some(asked) = &args.dir else {
         return match installed {
             Some(dir) => Ok(dir),
@@ -149,7 +199,7 @@ fn program_dir(args: &Args, env: &Env, folders: &dyn Folders) -> Result<String, 
         };
     };
     let mut dir = chosen(asked, PlanError::Program)?;
-    if winpath::within(&dir, &env.windir) {
+    if in_windows(env, &dir, folders) {
         return Err(PlanError::Program(PathProblem::SystemFolder));
     }
     let usable = |s: FolderState| {
@@ -158,10 +208,14 @@ fn program_dir(args: &Args, env: &Env, folders: &dyn Folders) -> Result<String, 
             FolderState::Missing | FolderState::Empty | FolderState::Program
         )
     };
-    if env.is_shared(&dir) || !usable(folders.state(&dir)) {
+    if is_shared(env, &dir, folders) || !usable(folders.state(&dir)) {
         dir = winpath::normalize(&winpath::join(&dir, SUBFOLDER)).map_err(PlanError::Program)?;
         if !usable(folders.state(&dir)) {
             return Err(PlanError::ProgramNotEmpty);
+        }
+        // The subfolder may be a link of its own.
+        if in_windows(env, &dir, folders) {
+            return Err(PlanError::Program(PathProblem::SystemFolder));
         }
     }
     if let Some(installed) = installed
@@ -182,7 +236,7 @@ fn data_dir(
         return Ok(None);
     };
     let mut dir = chosen(asked, PlanError::Data)?;
-    if winpath::within(&dir, &env.windir) {
+    if in_windows(env, &dir, folders) {
         return Err(PlanError::Data(PathProblem::SystemFolder));
     }
     let default = env.default_data_dir();
@@ -199,10 +253,13 @@ fn data_dir(
             FolderState::Missing | FolderState::Empty | FolderState::LauncherData
         )
     };
-    if env.is_shared(&dir) || !usable(folders.state(&dir)) {
+    if is_shared(env, &dir, folders) || !usable(folders.state(&dir)) {
         dir = winpath::normalize(&winpath::join(&dir, SUBFOLDER)).map_err(PlanError::Data)?;
         if !usable(folders.state(&dir)) {
             return Err(PlanError::DataNotEmpty);
+        }
+        if in_windows(env, &dir, folders) {
+            return Err(PlanError::Data(PathProblem::SystemFolder));
         }
     }
     if winpath::within(&dir, program) || winpath::within(program, &dir) {
@@ -498,6 +555,100 @@ mod tests {
         );
     }
 
+    /// A folder whose real path is another (an 8.3 name, a junction).
+    struct Aliased(Disk, &'static str, &'static str);
+
+    impl Folders for Aliased {
+        fn state(&self, path: &str) -> FolderState {
+            self.0.state(path)
+        }
+        fn exists(&self, path: &str) -> bool {
+            self.0.exists(path)
+        }
+        fn real(&self, path: &str) -> Option<String> {
+            if path.eq_ignore_ascii_case(self.1) {
+                Some(self.2.to_owned())
+            } else {
+                self.0.real(path)
+            }
+        }
+    }
+
+    #[test]
+    fn the_registrys_folder_is_never_windows_or_a_shared_one() {
+        let default = plan(&Args::default(), &env(), &Disk::default())
+            .unwrap()
+            .program_dir;
+        for bad in [
+            r"C:\Windows\System32",
+            r"C:\Program Files",
+            r"C:\Users\Alex",
+            r"C:\",
+        ] {
+            let mut e = env();
+            e.installed_dir = Some(bad.into());
+            assert_eq!(
+                plan(&Args::default(), &e, &Disk::default())
+                    .unwrap()
+                    .program_dir,
+                default,
+                "{bad}"
+            );
+        }
+        // Another spelling of Windows' folder: as Windows resolves it.
+        let mut e = env();
+        e.installed_dir = Some(r"D:\junction\sub".into());
+        let disk = Aliased(Disk::default(), r"D:\junction\sub", r"C:\Windows\System32");
+        assert_eq!(
+            plan(&Args::default(), &e, &disk).unwrap().program_dir,
+            default
+        );
+        assert_eq!(
+            plan(&args(Some(r"D:\junction\sub"), None), &env(), &disk),
+            Err(PlanError::Program(PathProblem::SystemFolder))
+        );
+        // A link to a shared folder is no more the launcher's than the folder itself.
+        let mut e = env();
+        e.installed_dir = Some(r"D:\to-home".into());
+        let disk = Aliased(Disk::default(), r"D:\to-home", r"C:\Users\Alex");
+        assert_eq!(
+            plan(&Args::default(), &e, &disk).unwrap().program_dir,
+            default
+        );
+    }
+
+    #[test]
+    fn a_games_folder_or_a_subfolder_through_a_link_is_never_windows_or_shared() {
+        // The games' folder typed as a link into Windows.
+        let disk = Aliased(Disk::default(), r"D:\junction\sub", r"C:\Windows\System32");
+        assert_eq!(
+            plan(&args(None, Some(r"D:\junction\sub")), &env(), &disk),
+            Err(PlanError::Data(PathProblem::SystemFolder))
+        );
+        // A link to a shared folder takes our subfolder, as the shared folder would.
+        let disk = Aliased(Disk::default(), r"D:\to-home", r"C:\Users\Alex");
+        assert_eq!(
+            plan(&args(Some(r"D:\to-home"), None), &env(), &disk)
+                .unwrap()
+                .program_dir,
+            r"D:\to-home\FenekLauncher"
+        );
+        // The subfolder of a shared folder, itself a link into Windows.
+        let disk = Aliased(
+            Disk::default(),
+            r"C:\Users\Alex\Desktop\FenekLauncher",
+            r"C:\Windows\Temp",
+        );
+        assert_eq!(
+            plan(&args(Some(r"C:\Users\Alex\Desktop"), None), &env(), &disk),
+            Err(PlanError::Program(PathProblem::SystemFolder))
+        );
+        assert_eq!(
+            plan(&args(None, Some(r"C:\Users\Alex\Desktop")), &env(), &disk),
+            Err(PlanError::Data(PathProblem::SystemFolder))
+        );
+    }
+
     #[test]
     fn an_installed_launcher_stays_where_it_is() {
         let mut e = env();
@@ -637,5 +788,23 @@ mod tests {
             )
             .is_ok()
         );
+    }
+
+    #[test]
+    fn a_nearly_full_drive_sends_the_games_to_the_roomiest_other() {
+        const G: u64 = 1024 * 1024 * 1024;
+        let others = [('D', 380 * G), ('E', 900 * G), ('F', 30 * G)];
+        assert_eq!(roomier_drive(('C', 4 * G), &others), Some(('E', 900 * G)));
+        // Enough on the default drive: nothing moves.
+        assert_eq!(roomier_drive(('C', 10 * G), &others), None);
+        // Another drive must have at least 20 GB more.
+        assert_eq!(roomier_drive(('C', 9 * G), &[('D', 28 * G)]), None);
+        assert_eq!(
+            roomier_drive(('C', 9 * G), &[('D', 29 * G)]),
+            Some(('D', 29 * G))
+        );
+        // The default drive itself is never "another".
+        assert_eq!(roomier_drive(('C', G), &[('c', 500 * G)]), None);
+        assert_eq!(roomier_drive(('C', G), &[]), None);
     }
 }

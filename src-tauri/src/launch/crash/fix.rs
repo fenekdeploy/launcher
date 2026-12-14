@@ -190,7 +190,9 @@ fn graphics_fix(d: &CrashDiagnosis, setup: &Setup<'_>) -> Option<crate::graphics
 
 /// Compatibility mode after a game that could not open its window: turned
 /// on from the fast driver, or, when the fast driver was the one that failed, LLVMpipe
-/// at once (`true`: the launcher starts it again by itself). Nothing after LLVMpipe.
+/// at once. `true`: the launcher turns it on or moves it to LLVMpipe and starts the game
+/// again by itself, unless the player turned the mode off themselves,
+/// where only the button offers it. Nothing after LLVMpipe.
 fn compat_fix(d: &CrashDiagnosis, setup: &Setup<'_>) -> Option<(crate::compat::Driver, bool)> {
     use crate::compat::Driver;
     let record = setup.compat?;
@@ -199,7 +201,7 @@ fn compat_fix(d: &CrashDiagnosis, setup: &Setup<'_>) -> Option<(crate::compat::D
         CrashKind::OpenglUnsupported | CrashKind::GraphicsDriver
     );
     if !record.on {
-        return (d.kind == CrashKind::OpenglUnsupported).then_some((Driver::Fast, false));
+        return (d.kind == CrashKind::OpenglUnsupported).then_some((Driver::Fast, !record.chosen));
     }
     crate::compat::falls_back(&record, graphics).then_some((Driver::Software, true))
 }
@@ -656,7 +658,15 @@ mod tests {
         assert_eq!(d.actions[0], CrashAction::CompatMode);
         assert_eq!(d.actions[1], CrashAction::SwitchGraphics);
         assert_eq!(d.fix.compat, Some(Driver::Fast));
+        // Turned on and started again by the launcher...
+        assert!(d.fix.compat_retry);
+        // ...unless the player turned the mode off themselves: then only the button.
+        here.compat = Some(Record::turned_off());
+        let mut d = failed(CrashKind::OpenglUnsupported);
+        offer(&mut d, &here);
+        assert_eq!(d.fix.compat, Some(Driver::Fast));
         assert!(!d.fix.compat_retry);
+        here.compat = Some(Record::default());
         // A driver crash mid-game with the mode off is not a missing OpenGL.
         let mut d = failed(CrashKind::GraphicsDriver);
         offer(&mut d, &here);

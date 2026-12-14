@@ -786,6 +786,7 @@
       "launcherNick": "Ник",
       "launcherEmailNotConfirmed": "Email ещё не подтверждён",
       "launcherEmailUnconfirmed": "ещё не подтверждён",
+      "launcherEmailBounced": "письмо не дошло",
       "launcherResend": "Отправить письмо ещё раз",
       "launcherResent": "Новое письмо отправлено.",
       "launcherFixEmail": "Исправить почту",
@@ -816,6 +817,7 @@
         "declined": "Вход отклонён на телефоне.",
         "code_expired": "Срок действия кода истёк. Получите новый.",
         "email_invalid": "Похоже, это не адрес почты. Проверьте и попробуйте ещё раз.",
+        "email_no_mail": "Письма на этот адрес не доходят. Проверьте, что написано после @.",
         "adult_own_email": "Это ваша собственная почта. Добавьте почту родителя или другого взрослого.",
         "adult_kept": "Почта взрослого уже добавлена. Чтобы добавить другую, сначала уберите эту.",
         "wrong_password": "Пароль не подходит. Проверьте его и попробуйте ещё раз.",
@@ -869,6 +871,7 @@
       "namePlaceholder": "Например, Steve",
       "signingInTitle": "Вход в Microsoft…",
       "launcherConfirmHint": "Откройте ссылку из письма. Пока email не подтверждён, друзья и чаты закрыты.",
+      "launcherBouncedHint": "Письмо вернулось: такого ящика нет. Проверьте адрес и исправьте его, тогда пришлём новое.",
       "launcherConfirmedButton": "Я подтвердил(а)",
       "launcherSignInEnded": "Нужно войти снова",
       "launcherSignInAgain": "Войти снова",
@@ -2554,7 +2557,7 @@
       "graphicsLast": "В прошлый раз: {backend}",
       "graphicsNow": "Сейчас: {backend}",
       "graphicsPhoneUnfit": "Vulkan не поддерживается этим телефоном",
-      "graphicsShaders": "Шейдеры работают только на OpenGL",
+      "graphicsShaders": "Iris до версии 1.12, Oculus и OptiFine работают только на OpenGL",
       "zinkUsual": "Обычная",
       "zinkName": "Zink",
       "zinkAsk": "С Zink игра идёт в несколько раз медленнее: например, 10 кадров в секунду вместо 60. Включайте его, только если нужны шейдеры.",
@@ -3054,6 +3057,7 @@
       "compatFix": "Установите последний драйвер с сайта производителя видеокарты. Если новее нет, включите режим совместимости: игра будет работать медленнее, но откроется.",
       "compatOn": "Режим совместимости включён. Выключить его можно в настройках установки.",
       "compatRetry": "С быстрой отрисовкой игра не открылась. Лаунчер запускает её снова с программной отрисовкой: так медленнее, но работает на любой видеокарте.",
+      "compatAuto": "Видеокарта не смогла открыть игру, поэтому лаунчер сам включил режим совместимости и запускает её снова. Выключить режим можно в настройках установки.",
       "sandboxOff": "Песочница для этой установки выключена. Включить её снова можно в настройках установки.",
       "helper": {
         "title": "Фенек",
@@ -3540,6 +3544,7 @@
       "sideJar": "указано в моде",
       "sideCatalog": "указано в каталоге",
       "sideDefault": "не указано, включён",
+      "sideNeeded": "нужен другому моду",
       "clientOnly": "только для игры",
       "world": "Мир",
       "newWorld": "Новый мир",
@@ -9968,6 +9973,57 @@
       "setUp": "Включить",
       "manage": "Настроить",
       "connect": "Привязать"
+    },
+    "space": {
+      "title": "Не хватает места",
+      "lead": "Для игры нужно {need}, а {where, select, phone {в памяти телефона} none {на диске} other {на диске {disk}}} свободно {free}.",
+      "leadNamed": "Для установки «{name}» нужно {need}, а {where, select, phone {в памяти телефона} none {на диске} other {на диске {disk}}} свободно {free}.",
+      "leadFree": "{where, select, phone {В памяти телефона} none {На диске} other {На диске {disk}}} свободно {free}.",
+      "leadUnknown": "Диск заполнен. Вот что можно освободить.",
+      "cleared": "Готово: освободилось {size}.",
+      "enough": "Теперь места хватает.",
+      "freeLabel": "Свободно",
+      "waits": "Как только места хватит, установка продолжится сама.",
+      "close": "Закрыть",
+      "button": "Освободить место",
+      "noticeTitle": "Не хватает места на диске.",
+      "noticeNumbers": "Нужно {need}, а свободно {free}.",
+      "noticeFree": "Свободно всего {free}.",
+      "spare": {
+        "title": "Лишнее в лаунчере · {size}",
+        "text": "Версии игры, библиотеки и Java, которые больше не нужны ни одной установке, и недокачанные файлы. Миры, моды и скриншоты не трогаем.",
+        "short": "Ненужные версии игры, Java и недокачанное. Миры и моды не трогаем.",
+        "button": "Убрать",
+        "clearing": "Убираем…"
+      },
+      "copies": {
+        "title": "Копии удалённых установок · {size}",
+        "text": "{count, plural, one {# копия} few {# копии} many {# копий} other {# копии}}. Пока копия есть, миры из неё можно вернуть.",
+        "button": "Посмотреть"
+      },
+      "disk": {
+        "title": "Диск {name} · свободно {free}",
+        "text": "Перенесём туда все данные лаунчера. Лаунчер перезапустится сам, а старая копия удалится.",
+        "button": "Перенести"
+      },
+      "bin": {
+        "title": "Корзина · {size}",
+        "text": "Удалённые файлы всё ещё занимают место. Windows спросит, точно ли очистить.",
+        "button": "Очистить"
+      },
+      "system": {
+        "title": "Память системы",
+        "text": "Система покажет большие и временные файлы и приложения, которыми вы не пользуетесь.",
+        "phoneTitle": "Память телефона",
+        "phoneText": "Android покажет, что занимает память.",
+        "button": "Открыть"
+      },
+      "takes": "Займёт около {size}",
+      "freeNow": "Свободно {free} на диске",
+      "waitsOther": "Как только места хватит, лаунчер сам доделает начатое.",
+      "hintMove": "На диске {disk} почти нет места. На {other} свободно {free}. Перенести игры туда?",
+      "hintMoveButton": "Перенести на {other}",
+      "hintLow": "{where, select, phone {На телефоне} none {На диске} other {На диске {disk}}} почти нет места: свободно {free}."
     }
   },
   "errors": {
@@ -10699,7 +10755,7 @@
     "Moving the advancements was interrupted.": "Перенос достижений прервался.",
     "There’s nothing to move in this world.": "В этом мире нечего переносить.",
     "This nick already has its own advancements in this world.": "У этого ника уже есть свои достижения в этом мире.",
-    "A data pack with this name is already there.": "Набор данных с таким именем там уже есть.",
+    "A data pack with this name is already there.": "Датапак с таким названием уже есть.",
     "Moving the data pack": "Перенос набора данных",
     "Moving to the phone stopped.": "Перенос на телефон остановлен.",
     "Reading the data packs": "Чтение датапаков",
@@ -10838,6 +10894,9 @@
     "This folder has too many files with that name.": "В этой папке слишком много файлов с таким именем.",
     "A file changed while the server pack was being made. Try again.": "Файл изменился, пока создавалась сборка сервера. Попробуйте снова.",
     "A file in the world has a name that can’t go into a server pack.": "В мире есть файл, имя которого не подходит для сборки сервера.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "В установке есть файл, имя которого нельзя восстановить из копии, поэтому установка не удалена.",
+    "A backup can’t hold this many files.": "В резервную копию не поместится столько файлов.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Прошлое удаление этой установки не закончилось, её файлы ещё заняты. Перезапустите лаунчер и попробуйте снова.",
     "A folder with this name already exists.": "Папка с таким именем уже есть.",
     "Couldn’t save a server list.": "Не удалось сохранить список серверов.",
     "A server pack needs Fabric, Quilt, Forge or NeoForge.": "Сборке сервера нужен Fabric, Quilt, Forge или NeoForge.",
@@ -11051,6 +11110,10 @@
     "The map couldn’t be added to this installation.": "Не получилось добавить карту в эту установку.",
     "This screenshot is too large. Choose a smaller one.": "Этот скриншот слишком большой. Выберите поменьше.",
     "Couldn’t read the installation.": "Не удалось прочитать установку.",
-    "Couldn’t read the installations.": "Не удалось прочитать установки."
+    "Couldn’t read the installations.": "Не удалось прочитать установки.",
+    "Choose one of the disks shown.": "Выберите один из показанных дисков.",
+    "A phone keeps the launcher’s data in its own storage.": "На телефоне данные лаунчера лежат в его собственной памяти.",
+    "Only Windows lets the launcher empty its bin.": "Очистить корзину лаунчер может только в Windows.",
+    "Couldn’t open the system’s storage settings.": "Не получилось открыть настройки памяти системы."
   }
 }

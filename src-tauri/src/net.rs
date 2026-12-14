@@ -178,10 +178,12 @@ const MOD_LOADER_HOSTS: &[&str] = &[
     "maven.laby.net",
     "jitpack.io",
     "repo.spongepowered.org",
-    // ChickenBones' Maven for legacy Forge 1.7/1.8 DepLoader jars (CodeChickenLib,
-    // ForgeMultipart, MrTJPCore) whose embedded `files.minecraftforge.net/maven`
-    // URLs now return 301/404; every downloaded jar is verified against its `.sha1`.
+    // ChickenBones' and ProjectRed's Mavens for legacy Forge 1.7/1.8 DepLoader jars
+    // (CodeChickenLib, ForgeMultipart, MrTJPCore, ForgeRelocation) whose embedded
+    // `files.minecraftforge.net/maven` URLs now return 301/404; every downloaded jar
+    // is verified against its `.sha1`.
     "chickenbones.net",
+    "files.projectredwiki.com",
     crate::mirror::MIRROR_HOST,
 ];
 
@@ -226,6 +228,7 @@ const ALL_SOURCE_HOSTS: &[&str] = &[
     "jitpack.io",
     "repo.spongepowered.org",
     "chickenbones.net",
+    "files.projectredwiki.com",
     crate::mirror::MIRROR_HOST,
     "crash.lapi.sh",
     LOG_SHARE_HOST,
@@ -667,7 +670,11 @@ pub fn log_transport_failure(service: &str, error: &reqwest::Error) {
         transport_cause(error),
         transport_chain(error),
     ));
-    crate::routes::probe::failed();
+    if error.is_timeout() {
+        crate::routes::probe::timed_out();
+    } else {
+        crate::routes::probe::failed();
+    }
 }
 
 /// Logs a safe, URL-free transport failure already mapped into a [`LauncherError`]
@@ -691,7 +698,11 @@ pub fn log_mapped_transport_failure(service: &str, error: &LauncherError) {
         detail("cause"),
         detail("chain"),
     ));
-    crate::routes::probe::failed();
+    if detail("transport") == "timeout" || detail("cause") == "timed_out" {
+        crate::routes::probe::timed_out();
+    } else {
+        crate::routes::probe::failed();
+    }
 }
 
 /// Worth asking again or asking the mirror: the request did not get an answer
@@ -1126,8 +1137,29 @@ impl PublicClient {
             && error.code == ErrorCode::NetworkError
         {
             self.reset_documents();
-            tokio::time::sleep(Duration::from_millis(300)).await;
-            let retry = prepare(self.document_get(url)?);
+            // One of our services that timed out: the way may be down or throttled, so
+            // the ways are measured first and the retry takes the one chosen.
+            // The same two signs as the measuring of ways reads: our transport's own
+            // timeout, or the system's (`cause` timed_out).
+            let detail_is = |key: &str, word: &str| {
+                error
+                    .safe_details
+                    .as_ref()
+                    .and_then(|d| d.get(key))
+                    .is_some_and(|v| matches!(v, SafeValue::Text(t) if t == word))
+            };
+            let timed_out = detail_is("transport", "timeout") || detail_is("cause", "timed_out");
+            let retry_url = match crate::routes::rerouted(url) {
+                Some(_) if timed_out => {
+                    crate::routes::probe::measure_now(crate::routes::probe::MEASURE_WAIT).await;
+                    crate::routes::rerouted(url).unwrap_or_else(|| url.clone())
+                }
+                _ => {
+                    tokio::time::sleep(Duration::from_millis(300)).await;
+                    url.clone()
+                }
+            };
+            let retry = prepare(self.document_get(&retry_url)?);
             return self.read_bounded(retry, max_bytes, false).await;
         }
         first

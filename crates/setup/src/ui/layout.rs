@@ -245,6 +245,18 @@ pub struct Model {
     pub removal: Option<Removal>,
     /// The language list, while it is open.
     pub picker: Option<Picker>,
+    /// What the fast path says about free space on a fresh install.
+    pub space: Option<SpaceNote>,
+}
+
+/// Free space for the games on a fresh install, said on the fast path.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SpaceNote {
+    /// The default drive (letter, free bytes) was nearly full, so the games go on a
+    /// roomier drive.
+    Roomier { from: (char, u64), to: (char, u64) },
+    /// The games' drive is nearly full and no other drive has room.
+    Low { drive: char, free: u64 },
 }
 
 impl Model {
@@ -1369,11 +1381,17 @@ fn main_screen(o: &mut Out) {
         None => (w.title.to_owned(), w.lead.to_owned()),
     };
     let notice = match standing {
-        None => o.m.webview_missing.then(|| {
-            (
-                vec![Span::bold(w.webview_bold), Span::plain(w.webview_rest)],
-                Tone::Info,
-            )
+        None if o.m.webview_missing => Some((
+            vec![Span::bold(w.webview_bold), Span::plain(w.webview_rest)],
+            Tone::Info,
+        )),
+        // The note holds only while the games go where it says.
+        None => o.m.space.filter(|_| !o.m.portable).map(|note| {
+            let ((bold, rest), tone) = match note {
+                SpaceNote::Roomier { from, to } => (text::roomier(lang, from, to), Tone::Info),
+                SpaceNote::Low { drive, free } => (text::low(lang, drive, free), Tone::Warn),
+            };
+            (vec![Span::bold(bold), Span::plain(rest)], tone)
         }),
         Some(Standing::Newer) => None,
         Some(standing) => {
@@ -2476,6 +2494,7 @@ pub mod tests {
             pressed: None,
             removal: None,
             picker: None,
+            space: None,
         }
     }
 
@@ -2536,11 +2555,32 @@ pub mod tests {
     }
 
     pub fn all_samples() -> Vec<(String, Model)> {
+        const GIB: u64 = 1024 * 1024 * 1024;
         let mut out = Vec::new();
         for &lang in langs() {
             for dark in [false, true] {
                 let screens: Vec<(&str, Model)> = vec![
                     ("main", sample(lang, dark, Screen::Main)),
+                    (
+                        "main-roomier",
+                        Model {
+                            space: Some(SpaceNote::Roomier {
+                                from: ('C', 4 * GIB),
+                                to: ('D', 380 * GIB),
+                            }),
+                            ..sample(lang, dark, Screen::Main)
+                        },
+                    ),
+                    (
+                        "main-low",
+                        Model {
+                            space: Some(SpaceNote::Low {
+                                drive: 'C',
+                                free: 3 * GIB,
+                            }),
+                            ..sample(lang, dark, Screen::Main)
+                        },
+                    ),
                     (
                         "main-webview",
                         Model {

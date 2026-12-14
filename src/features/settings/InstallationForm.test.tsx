@@ -325,7 +325,9 @@ describe('InstallationForm', () => {
     render(<Shown instance={instance} memory={snapshotFixture().memory} />);
     expect(screen.getByRole('radio', { name: 'Same as in game' })).toBeChecked();
     expect(screen.getByText('Last time: Vulkan')).toBeVisible();
-    expect(screen.getByText('Shaders work only on OpenGL')).toBeVisible();
+    expect(
+      screen.getByText('Iris before 1.12, Oculus and OptiFine only work on OpenGL'),
+    ).toBeVisible();
     fireEvent.click(screen.getByRole('radio', { name: 'OpenGL' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => {

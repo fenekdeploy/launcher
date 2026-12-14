@@ -872,7 +872,8 @@
         "held": "Du har for nylig fået kontoen tilbage, så spillernavnet kan ikke ændres i 14 dage.",
         "email_taken": "Mailadressen er allerede knyttet til en anden konto.",
         "password_needed": "Indtast adgangskoden til din konto for at ændre din mailadresse.",
-        "second_factor": "Totrinsbekræftelse er slået til på din konto. Du skal derfor foretage denne ændring i kontoens sikkerhedsindstillinger på hjemmesiden."
+        "second_factor": "Totrinsbekræftelse er slået til på din konto. Du skal derfor foretage denne ændring i kontoens sikkerhedsindstillinger på hjemmesiden.",
+        "email_no_mail": "E-mails kan ikke leveres til denne adresse. Tjek, hvad der står efter @."
       },
       "skins": {
         "skin": "Skin",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Nuværende: {email}",
       "launcherEmailNew": "Ny e-mailadresse",
       "launcherEmailSave": "Gem",
-      "launcherEmailFixed": "Vi har sendt et link til {email}. Åbn det for at bekræfte din e-mailadresse."
+      "launcherEmailFixed": "Vi har sendt et link til {email}. Åbn det for at bekræfte din e-mailadresse.",
+      "launcherEmailBounced": "e-mailen nåede ikke frem",
+      "launcherBouncedHint": "E-mailen kom retur: E-mailadressen findes ikke. Tjek adressen, og ret den, så sender vi en ny e-mail."
     },
     "confirmEmail": {
       "resent": "Mail sendt. Tjek også din spammappe.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Sidst: {backend}",
       "graphicsNow": "Nu: {backend}",
       "graphicsPhoneUnfit": "Denne telefon understøtter ikke Vulkan",
-      "graphicsShaders": "Shadere virker kun med OpenGL",
+      "graphicsShaders": "Iris før 1.12, Oculus og OptiFine virker kun med OpenGL",
       "zinkUsual": "Standard",
       "zinkName": "Zink",
       "zinkAsk": "Med Zink kører spillet flere gange langsommere: f.eks. 10 billeder i sekundet i stedet for 60. Slå det kun til, hvis du har brug for shadere.",
@@ -3191,7 +3194,8 @@
         "fix": "Start spillet igen. Det åbner som regel i næste forsøg."
       },
       "fixedIn": "Det er rettet i Fenek {version}. Opdater launcheren, og start spillet igen.",
-      "updateLauncher": "Opdater launcher"
+      "updateLauncher": "Opdater launcher",
+      "compatAuto": "Dit grafikkort kunne ikke åbne spillet, så launcheren har slået kompatibilitetstilstand til og starter spillet igen. Du kan slå den fra i installationens indstillinger."
     },
     "reports": {
       "offer": "Send rapport til udviklerne",
@@ -3573,7 +3577,8 @@
       "step2": "Vælg Java {java} og startfilen {start} i hostingtjenestens kontrolpanel. På en computer skal du køre start.bat (Windows) eller start.sh.",
       "step3": "Åbn port 25565. Dine venner skal bruge samme installation med de samme mods for at være med.",
       "unavailable": "Denne installation kan ikke bruges som server: {reason}",
-      "readme": "{name}: en Minecraft-server\n\nMinecraft {minecraft}{loader}\n\nSådan starter du\n\nHos en hostingtjeneste med kontrolpanel: Upload alle filerne i denne pakke, og vælg Java {java} og startfilen {start}.\n\nPå din egen computer: Installér Java {java}, og kør derefter start.bat (Windows) eller start.sh (Linux, macOS). Serveren bruger {memory} GB hukommelse, som angivet i scriptene.\n\nPort\n\nServeren lytter på port 25565 (TCP). Åbn den i din router eller i hostingtjenestens firewall.\n\nMinecrafts EULA\n\nServeren kører kun, når Minecrafts EULA er accepteret i eula.txt: https://aka.ms/MinecraftEULA\n\nHvem kan være med\n\nI whitelist.json og ops.json er spillerne angivet med deres licenserede Minecraft-konto. Serveren finder selv spillernavnene fra white-list.txt og ops.txt ved første start.\n\nVenner\n\nDine venner skal bruge samme installation i launcheren med de samme mods for at være med.\n\nDenne pakke indeholder filer fra Mojang og modskabere og er kun til din egen server. Del den ikke offentligt."
+      "readme": "{name}: en Minecraft-server\n\nMinecraft {minecraft}{loader}\n\nSådan starter du\n\nHos en hostingtjeneste med kontrolpanel: Upload alle filerne i denne pakke, og vælg Java {java} og startfilen {start}.\n\nPå din egen computer: Installér Java {java}, og kør derefter start.bat (Windows) eller start.sh (Linux, macOS). Serveren bruger {memory} GB hukommelse, som angivet i scriptene.\n\nPort\n\nServeren lytter på port 25565 (TCP). Åbn den i din router eller i hostingtjenestens firewall.\n\nMinecrafts EULA\n\nServeren kører kun, når Minecrafts EULA er accepteret i eula.txt: https://aka.ms/MinecraftEULA\n\nHvem kan være med\n\nI whitelist.json og ops.json er spillerne angivet med deres licenserede Minecraft-konto. Serveren finder selv spillernavnene fra white-list.txt og ops.txt ved første start.\n\nVenner\n\nDine venner skal bruge samme installation i launcheren med de samme mods for at være med.\n\nDenne pakke indeholder filer fra Mojang og modskabere og er kun til din egen server. Del den ikke offentligt.",
+      "sideNeeded": "kræves af et andet mod"
     },
     "toPhone": {
       "action": "Send til telefon",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Træk for at dreje · højretræk for at flytte · rul for at zoome · dobbeltklik for at nulstille"
       },
       "helpTip": "De tre faner viser fremskridt i Launcher, Minecraft og Mods. Klik på en belønning eller et trofæ for at prøve det i 3D. Du kan bære op til 3 trofæer og vise op til 3 mærker ved dit spillernavn."
+    },
+    "space": {
+      "title": "Ikke nok plads",
+      "lead": "Spillet kræver {need}, men der er kun {free} ledig plads {where, select, phone {på telefonen} none {på disken} other {på disk {disk}}}.",
+      "leadNamed": "Installationen »{name}« kræver {need}, men der er kun {free} ledig plads {where, select, phone {på telefonen} none {på disken} other {på disk {disk}}}.",
+      "leadFree": "Der er {free} ledig plads {where, select, phone {på telefonen} none {på disken} other {på disk {disk}}}.",
+      "leadUnknown": "Disken er fuld. Her kan du frigøre plads.",
+      "cleared": "Færdig: {size} frigjort.",
+      "enough": "Nu er der nok plads.",
+      "freeLabel": "Ledig plads",
+      "waits": "Installationen fortsætter automatisk, så snart der er nok plads.",
+      "close": "Luk",
+      "button": "Frigør plads",
+      "noticeTitle": "Ikke nok diskplads.",
+      "noticeNumbers": "Der skal bruges {need}, men der er kun {free} ledig plads.",
+      "noticeFree": "Der er kun {free} ledig plads.",
+      "spare": {
+        "title": "Ubrugte launcherfiler · {size}",
+        "text": "Spilversioner, biblioteker og Java, som ingen installation længere bruger, samt ufuldførte downloads. Verdener, mods og skærmbilleder bliver ikke slettet.",
+        "short": "Ubrugte spilversioner og Java samt ufuldførte downloads. Verdener og mods bliver ikke slettet.",
+        "button": "Ryd op",
+        "clearing": "Rydder op…"
+      },
+      "copies": {
+        "title": "Sikkerhedskopier af slettede installationer · {size}",
+        "text": "{count, plural, one {# sikkerhedskopi} other {# sikkerhedskopier}}. Så længe en sikkerhedskopi er her, kan du gendanne verdenerne fra den.",
+        "button": "Vis"
+      },
+      "disk": {
+        "title": "Disk {name} · {free} ledig",
+        "text": "Flyt alle launcherens data dertil. Launcheren genstarter automatisk, og den gamle kopi bliver slettet.",
+        "button": "Flyt"
+      },
+      "bin": {
+        "title": "Papirkurv · {size}",
+        "text": "Slettede filer optager stadig plads. Windows beder om bekræftelse, før papirkurven tømmes.",
+        "button": "Tøm"
+      },
+      "system": {
+        "title": "Systemlager",
+        "text": "Systemet viser store og midlertidige filer samt apps, du ikke bruger.",
+        "phoneTitle": "Telefonlager",
+        "phoneText": "Android viser, hvad der optager plads.",
+        "button": "Åbn"
+      },
+      "takes": "Kræver ca. {size}",
+      "freeNow": "{free} ledig plads på disken",
+      "waitsOther": "Launcheren gør automatisk det, den var i gang med, færdigt, så snart der er nok plads.",
+      "hintMove": "Disk {disk} er næsten fuld. Der er {free} ledig plads på {other}. Vil du flytte dine spil dertil?",
+      "hintMoveButton": "Flyt til {other}",
+      "hintLow": "Der er næsten ikke mere plads {where, select, phone {på telefonen} none {på disken} other {på disk {disk}}}: {free} ledig."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Denne verden er åben i spillet. Luk den, og prøv igen.",
     "This world’s files can’t be read, so it can’t be shared.": "Filerne til denne verden kan ikke læses, så den kan ikke deles.",
     "Couldn’t read the installation.": "Kunne ikke læse installationen.",
-    "Couldn’t read the installations.": "Kunne ikke læse installationerne."
+    "Couldn’t read the installations.": "Kunne ikke læse installationerne.",
+    "A phone keeps the launcher’s data in its own storage.": "På en telefon gemmes launcherens data i telefonens egen hukommelse.",
+    "Choose one of the disks shown.": "Vælg et af de viste drev.",
+    "Couldn’t open the system’s storage settings.": "Kunne ikke åbne systemets lagerindstillinger.",
+    "Only Windows lets the launcher empty its bin.": "Launcheren kan kun tømme papirkurven i Windows.",
+    "A backup can’t hold this many files.": "En sikkerhedskopi kan ikke rumme så mange filer.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "En fil i denne installation har et navn, der ikke kan gendannes fra en sikkerhedskopi. Derfor blev installationen ikke slettet.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "En tidligere sletning af denne installation er ikke afsluttet, og filerne er stadig i brug. Genstart launcheren, og prøv igen."
   }
 }

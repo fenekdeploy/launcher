@@ -1004,3 +1004,27 @@ fn creation_flags_always_include_no_window_for_every_priority_and_smooth() {
         assert_eq!(flags, expected, "{priority:?} (smooth={smooth})");
     }
 }
+
+#[test]
+fn utf8_locale_fallback_triggers_only_for_unset_or_c_posix_locales() {
+    assert!(needs_utf8_locale_fallback(None, None, None));
+    assert!(needs_utf8_locale_fallback(Some(""), Some(""), Some("")));
+    assert!(needs_utf8_locale_fallback(
+        Some("C"),
+        None,
+        Some("en_US.UTF-8")
+    ));
+    assert!(needs_utf8_locale_fallback(
+        None,
+        Some("POSIX"),
+        Some("en_US.UTF-8")
+    ));
+    assert!(needs_utf8_locale_fallback(None, None, Some("c")));
+    assert!(!needs_utf8_locale_fallback(Some("C.UTF-8"), None, None));
+    assert!(!needs_utf8_locale_fallback(
+        None,
+        Some("ru_RU.UTF-8"),
+        Some("C")
+    ));
+    assert!(!needs_utf8_locale_fallback(None, None, Some("en_US.UTF-8")));
+}

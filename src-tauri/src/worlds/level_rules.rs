@@ -1025,31 +1025,40 @@ fn write_packed(dir: &Path, relative: &Path, unpacked: &[u8], before: &[u8]) -> 
 /// things, place and health); the same bytes when it has none. None when the
 /// file does not read whole, so a map that cannot be cleaned is not shared.
 fn without_player(level: &[u8]) -> Option<Vec<u8>> {
+    let level = without(level, "Player", COMPOUND)?;
+    without(&level, "singleplayer_uuid", INTS)
+}
+
+/// `level` with the tag `Data.<name>` of type `kind` cut out: the same bytes
+/// when there is none; None when it is there twice, of another type, or what is
+/// left does not read.
+fn without(level: &[u8], name: &str, kind: u8) -> Option<Vec<u8>> {
     let tags = spots(level)?;
-    let mut found = tags.iter().filter(|s| s.is(&["Data", "Player"]));
-    let Some(player) = found.next() else {
+    let mut found = tags.iter().filter(|s| s.is(&["Data", name]));
+    let Some(tag) = found.next() else {
         return Some(level.to_vec());
     };
-    if found.next().is_some() || player.kind != COMPOUND {
+    if found.next().is_some() || tag.kind != kind {
         return None;
     }
     // The tag's type, its name's length and the name come before its value.
-    let head = player.start.checked_sub(1 + 2 + "Player".len())?;
-    if level.get(head..player.start)? != [&[COMPOUND, 0, 6][..], b"Player"].concat() {
+    let head = tag.start.checked_sub(1 + 2 + name.len())?;
+    let length = u16::try_from(name.len()).ok()?.to_be_bytes();
+    if level.get(head..tag.start)? != [&[kind][..], &length, name.as_bytes()].concat() {
         return None;
     }
     let mut walker = Walker {
         bytes: level,
-        at: player.start,
+        at: tag.start,
         spots: Vec::new(),
-        path: vec![Step::Name(b"Data"), Step::Name(b"Player")],
+        path: vec![Step::Name(b"Data"), Step::Name(name.as_bytes())],
     };
-    walker.tag(COMPOUND)?;
+    walker.tag(kind)?;
     let mut out = Vec::with_capacity(level.len());
     out.extend_from_slice(&level[..head]);
-    out.extend_from_slice(&level[walker.at..]);
-    // What is left must still read, and with no player in it.
-    let still = has(&spots(&out)?, &["Data", "Player"]);
+    out.extend_from_slice(level.get(walker.at..)?);
+    // What is left must still read, and without the tag.
+    let still = has(&spots(&out)?, &["Data", name]);
     (!still).then_some(out)
 }
 

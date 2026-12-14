@@ -347,7 +347,8 @@ mod tests {
     use super::*;
 
     /// Windows resolves a folder to its one path: the same for its own path, its
-    /// doubled-separator form and the result itself; nothing for a missing one.
+    /// doubled-separator form and the result itself; a missing one, through its
+    /// nearest existing parent, to the same path it had.
     #[test]
     fn a_folder_resolves_to_its_one_path() {
         use crate::plan::Folders;
@@ -360,7 +361,31 @@ mod tests {
         let doubled = text.replacen('\\', r"\\", 2);
         assert_eq!(Disk.real(&doubled).as_deref(), Some(real.as_str()));
         std::fs::remove_dir_all(&dir).unwrap();
-        assert_eq!(Disk.real(&text), None);
+        assert_eq!(Disk.real(&text).as_deref(), Some(real.as_str()));
+    }
+
+    /// A junction that leads nowhere is there but has no real path: neither it nor a
+    /// folder under it resolves to its parent instead.
+    #[test]
+    fn a_broken_junction_has_no_real_path() {
+        use crate::plan::Folders;
+        let base = std::env::temp_dir().join(format!("setup-broken-{}", std::process::id()));
+        let (target, link) = (base.join("target"), base.join("link"));
+        std::fs::create_dir_all(&target).unwrap();
+        let made = std::process::Command::new("cmd")
+            .args(["/c", "mklink", "/J"])
+            .arg(&link)
+            .arg(&target)
+            .output()
+            .unwrap();
+        assert!(made.status.success(), "mklink /J");
+        std::fs::remove_dir(&target).unwrap();
+        let link_s = link.to_str().unwrap().to_owned();
+        assert!(Disk.exists(&link_s));
+        assert_eq!(Disk.real(&link_s), None);
+        assert_eq!(Disk.real(&format!(r"{link_s}\Fenek Launcher")), None);
+        std::fs::remove_dir(&link).unwrap();
+        std::fs::remove_dir_all(&base).unwrap();
     }
 
     /// A run record naming this test's own process: running while the program

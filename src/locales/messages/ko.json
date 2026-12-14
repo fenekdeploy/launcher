@@ -872,7 +872,8 @@
         "held": "최근에 되찾은 계정이라 14일 동안은 닉네임을 바꿀 수 없어요.",
         "email_taken": "이미 다른 계정에서 사용 중인 이메일 주소예요.",
         "password_needed": "이메일 주소를 바꾸려면 계정 비밀번호를 입력해 주세요.",
-        "second_factor": "계정에 2단계 인증이 켜져 있어요. 이 변경은 웹사이트의 계정 보안 설정에서 해 주세요."
+        "second_factor": "계정에 2단계 인증이 켜져 있어요. 이 변경은 웹사이트의 계정 보안 설정에서 해 주세요.",
+        "email_no_mail": "이 주소로는 이메일이 전달되지 않아요. @ 뒤에 입력한 내용이 맞는지 확인해 주세요."
       },
       "skins": {
         "skin": "스킨",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "현재 주소: {email}",
       "launcherEmailNew": "새 이메일 주소",
       "launcherEmailSave": "저장",
-      "launcherEmailFixed": "{email} 주소로 링크를 보냈어요. 링크를 열어 이메일을 인증하세요."
+      "launcherEmailFixed": "{email} 주소로 링크를 보냈어요. 링크를 열어 이메일을 인증하세요.",
+      "launcherEmailBounced": "메일 전송 실패",
+      "launcherBouncedHint": "존재하지 않는 이메일 주소라 메일이 반송됐어요. 주소를 확인하고 수정하면 새 메일을 보내 드릴게요."
     },
     "confirmEmail": {
       "resent": "이메일을 보냈어요. 스팸 메일함도 확인해 보세요.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "지난번: {backend}",
       "graphicsNow": "현재: {backend}",
       "graphicsPhoneUnfit": "이 휴대폰은 Vulkan을 지원하지 않아요",
-      "graphicsShaders": "셰이더는 OpenGL에서만 작동해요",
+      "graphicsShaders": "1.12 미만 버전의 Iris, Oculus, OptiFine은 OpenGL에서만 작동해요",
       "zinkUsual": "일반",
       "zinkName": "Zink",
       "zinkAsk": "Zink를 사용하면 게임이 몇 배 더 느려져요. 예를 들어 초당 60프레임 대신 10프레임만 나올 수 있어요. 셰이더가 필요할 때만 켜세요.",
@@ -3191,7 +3194,8 @@
         "fix": "게임을 다시 실행해 보세요. 보통 다시 시도하면 열려요."
       },
       "fixedIn": "이 문제는 페넥 {version} 버전에서 해결됐어요. 런처를 업데이트하고 게임을 다시 실행해 주세요.",
-      "updateLauncher": "런처 업데이트"
+      "updateLauncher": "런처 업데이트",
+      "compatAuto": "그래픽 카드가 게임을 실행하지 못해 런처가 자동으로 호환 모드를 켜고 다시 실행하고 있어요. 설치본 설정에서 호환 모드를 끌 수 있어요."
     },
     "reports": {
       "offer": "개발자에게 보고서 보내기",
@@ -3573,7 +3577,8 @@
       "step2": "호스팅 서비스의 관리 패널에서 Java {java} 및 실행 파일 {start}을(를) 선택하세요. 컴퓨터에서는 start.bat(Windows) 또는 start.sh를 실행하세요.",
       "step3": "25565 포트를 여세요. 친구들은 같은 모드가 포함된 동일한 설치본으로 접속해야 해요.",
       "unavailable": "이 설치본은 서버로 사용할 수 없어요: {reason}",
-      "readme": "{name}: Minecraft 서버\n\nMinecraft {minecraft}{loader}\n\n실행 방법\n\n관리 패널이 있는 호스팅 서비스: 이 서버 패키지의 파일을 모두 업로드한 뒤, Java {java} 및 실행 파일 {start}을(를) 선택하세요.\n\n내 컴퓨터: Java {java} 설치 후 start.bat(Windows) 또는 start.sh(Linux, macOS)를 실행하세요. 서버는 스크립트에 설정된 대로 메모리 {memory} GB를 사용해요.\n\n포트\n\n서버는 25565(TCP) 포트를 사용해요. 공유기나 호스팅 서비스의 방화벽에서 이 포트를 열어 주세요.\n\nMinecraft EULA\n\neula.txt에서 Minecraft EULA에 동의해야 서버를 실행할 수 있어요: https://aka.ms/MinecraftEULA\n\n접속 허용 대상\n\nwhitelist.json과 ops.json에는 정품 Minecraft 계정으로 플레이어가 등록돼요. 서버는 처음 실행될 때 white-list.txt와 ops.txt에 적힌 닉네임으로 계정을 자동으로 찾아요.\n\n친구\n\n친구도 런처에서 같은 모드가 들어 있는 동일한 설치본으로 접속해야 해요.\n\n이 서버 패키지에는 Mojang과 모드 제작자의 파일이 포함되어 있으며, 내 서버에서만 사용할 수 있어요. 공개적으로 공유하지 마세요."
+      "readme": "{name}: Minecraft 서버\n\nMinecraft {minecraft}{loader}\n\n실행 방법\n\n관리 패널이 있는 호스팅 서비스: 이 서버 패키지의 파일을 모두 업로드한 뒤, Java {java} 및 실행 파일 {start}을(를) 선택하세요.\n\n내 컴퓨터: Java {java} 설치 후 start.bat(Windows) 또는 start.sh(Linux, macOS)를 실행하세요. 서버는 스크립트에 설정된 대로 메모리 {memory} GB를 사용해요.\n\n포트\n\n서버는 25565(TCP) 포트를 사용해요. 공유기나 호스팅 서비스의 방화벽에서 이 포트를 열어 주세요.\n\nMinecraft EULA\n\neula.txt에서 Minecraft EULA에 동의해야 서버를 실행할 수 있어요: https://aka.ms/MinecraftEULA\n\n접속 허용 대상\n\nwhitelist.json과 ops.json에는 정품 Minecraft 계정으로 플레이어가 등록돼요. 서버는 처음 실행될 때 white-list.txt와 ops.txt에 적힌 닉네임으로 계정을 자동으로 찾아요.\n\n친구\n\n친구도 런처에서 같은 모드가 들어 있는 동일한 설치본으로 접속해야 해요.\n\n이 서버 패키지에는 Mojang과 모드 제작자의 파일이 포함되어 있으며, 내 서버에서만 사용할 수 있어요. 공개적으로 공유하지 마세요.",
+      "sideNeeded": "다른 모드에 필요"
     },
     "toPhone": {
       "action": "휴대폰으로 보내기",
@@ -9968,6 +9973,57 @@
         "controlsHint": "드래그로 회전 · 우클릭 드래그로 이동 · 스크롤로 확대/축소 · 더블 클릭으로 초기화"
       },
       "helpTip": "런처, Minecraft, 모드 도전 과제를 세 탭에서 확인할 수 있어요. 보상이나 트로피를 누르면 3D로 착용해 볼 수 있어요. 트로피는 최대 3개까지 착용하고, 닉네임 옆에는 배지를 최대 3개까지 표시할 수 있어요."
+    },
+    "space": {
+      "title": "공간 부족",
+      "lead": "게임에 {need}가 필요하지만, {where, select, phone {휴대폰에는} none {디스크에는} other {{disk} 디스크에는}} {free}만 남아 있어요.",
+      "leadNamed": "‘{name}’ 설치에 {need}가 필요하지만, {where, select, phone {휴대폰에는} none {디스크에는} other {{disk} 디스크에는}} {free}만 남아 있어요.",
+      "leadFree": "{where, select, phone {휴대폰에} none {디스크에} other {{disk} 디스크에}} {free}가 남아 있어요.",
+      "leadUnknown": "디스크가 꽉 찼어요. 아래 항목을 정리해 공간을 확보할 수 있어요.",
+      "cleared": "완료: {size}를 확보했어요.",
+      "enough": "이제 공간이 충분해요.",
+      "freeLabel": "남은 공간",
+      "waits": "공간이 충분해지면 설치가 자동으로 계속돼요.",
+      "close": "닫기",
+      "button": "공간 확보",
+      "noticeTitle": "디스크 공간이 부족해요.",
+      "noticeNumbers": "{need}가 필요하지만 {free}만 남아 있어요.",
+      "noticeFree": "{free}만 남아 있어요.",
+      "spare": {
+        "title": "불필요한 런처 파일 · {size}",
+        "text": "어떤 설치본에서도 더 이상 쓰지 않는 게임 버전, 라이브러리, Java와 다운로드가 끝나지 않은 파일이에요. 세계, 모드, 스크린샷은 그대로 둬요.",
+        "short": "쓰지 않는 게임 버전, Java와 다운로드가 끝나지 않은 파일이에요. 세계와 모드는 그대로 둬요.",
+        "button": "정리",
+        "clearing": "정리 중…"
+      },
+      "copies": {
+        "title": "삭제한 설치본의 백업 · {size}",
+        "text": "{count, plural, other {백업 #개}}. 백업이 남아 있으면 그 안의 세계를 복원할 수 있어요.",
+        "button": "보기"
+      },
+      "disk": {
+        "title": "디스크 {name} · {free} 남음",
+        "text": "런처의 모든 데이터를 이곳으로 옮겨요. 런처가 자동으로 다시 시작되고, 원래 위치의 데이터는 삭제돼요.",
+        "button": "이동"
+      },
+      "bin": {
+        "title": "휴지통 · {size}",
+        "text": "삭제한 파일도 아직 공간을 차지하고 있어요. 휴지통을 비우기 전에 Windows에서 확인을 요청해요.",
+        "button": "비우기"
+      },
+      "system": {
+        "title": "시스템 저장 공간",
+        "text": "용량이 큰 파일, 임시 파일, 사용하지 않는 앱을 시스템에서 확인할 수 있어요.",
+        "phoneTitle": "휴대폰 저장 공간",
+        "phoneText": "Android에서 무엇이 공간을 차지하는지 확인할 수 있어요.",
+        "button": "열기"
+      },
+      "takes": "약 {size} 필요",
+      "freeNow": "디스크에 {free} 남음",
+      "waitsOther": "공간이 충분해지면 런처가 진행 중이던 작업을 자동으로 마저 끝내요.",
+      "hintMove": "{disk} 디스크가 거의 꽉 찼어요. {other} 디스크에는 {free}가 남아 있어요. 게임을 그쪽으로 옮길까요?",
+      "hintMoveButton": "{other}(으)로 이동",
+      "hintLow": "{where, select, phone {휴대폰에} none {디스크에} other {{disk} 디스크에}} 공간이 거의 없어요. {free}만 남아 있어요."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "이 세계가 게임에서 열려 있어요. 세계를 닫고 다시 시도해 주세요.",
     "This world’s files can’t be read, so it can’t be shared.": "이 세계의 파일을 읽을 수 없어 공유할 수 없어요.",
     "Couldn’t read the installation.": "설치본을 읽을 수 없어요.",
-    "Couldn’t read the installations.": "설치본 목록을 읽을 수 없어요."
+    "Couldn’t read the installations.": "설치본 목록을 읽을 수 없어요.",
+    "A phone keeps the launcher’s data in its own storage.": "휴대폰에서는 런처 데이터가 휴대폰 자체 저장 공간에 보관돼요.",
+    "Choose one of the disks shown.": "표시된 디스크 중 하나를 선택하세요.",
+    "Couldn’t open the system’s storage settings.": "시스템의 저장소 설정을 열 수 없어요.",
+    "Only Windows lets the launcher empty its bin.": "런처는 Windows에서만 휴지통을 비울 수 있어요.",
+    "A backup can’t hold this many files.": "백업에 담기에는 파일이 너무 많아요.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "이 설치본에 백업에서 이름을 복원할 수 없는 파일이 있어 설치본을 삭제하지 않았어요.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "이 설치본의 이전 삭제 작업이 끝나지 않아 파일이 아직 사용 중이에요. 런처를 다시 시작한 뒤 다시 시도해 주세요."
   }
 }

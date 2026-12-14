@@ -20,6 +20,8 @@ import {
 } from '../features/gamepad/gamepad';
 import { gameLabel } from '../features/instances/loaderLabel';
 import { mainActionOf } from '../features/instances/mainAction';
+import { tooBig, useInstallSize } from '../features/space/installSize';
+import { openSpaceFor } from '../features/space/spaceStore';
 import { PlayAs } from '../features/instances/PlayAs';
 import { BarSnow } from '../features/themes/Snow';
 import { SoloBarState } from '../features/worlds/Solo';
@@ -179,10 +181,14 @@ function ChosenBar({
   const offline = snapshot.network === 'offline';
   const health = instance.health;
   const error = play.error ?? install.error ?? repair.error ?? padOn.error;
+  // A disk already too full for this install offers room first.
+  const size = useInstallSize(instance.id, health === 'not_installed');
   const main = mainActionOf(instance, snapshot, {
     play: play.pending,
     install: install.pending,
     repair: repair.pending,
+    full: tooBig(size),
+    fits: size !== null && !tooBig(size),
   });
   // A press of Play: the first one with a gamepad connected asks about it first.
   const pressMain = () => {
@@ -203,6 +209,7 @@ function ChosenBar({
     if (main.command === 'launch') void play.run(instance.id);
     else if (main.command === 'install') void install.run(instance.id);
     else if (main.command === 'repair') void repair.run(instance.id);
+    else if (main.command === 'space') openSpaceFor(instance, snapshot, size);
   };
 
   // A request from elsewhere runs once, while it is fresh and the action can run;

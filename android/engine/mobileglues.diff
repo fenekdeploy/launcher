@@ -16,7 +16,7 @@ index c7eee88..d4f3ad9 100644
              if (scan_pos > chunk_start) {
                  result.append(glslCode, chunk_start, scan_pos - chunk_start);
              }
-@@ -346,6 +351,46 @@ std::string processOutColorLocations(const std::string& glslCode) {
+@@ -346,6 +351,48 @@ std::string processOutColorLocations(const std::string& glslCode) {
      return std::regex_replace(glslCode, pattern, replacement);
  }
  
@@ -44,7 +44,9 @@ index c7eee88..d4f3ad9 100644
 +            result.append(m[0].first, m[0].second);
 +        } else {
 +            for (int i = 0; i < count; ++i) {
-+                const std::string one = "mg_" + name + "_" + std::to_string(i);
++                // Named by location, not "mg_" + name: the game's names start with "_", and
++                // a name with "__" is reserved in GLSL ES, which PowerVR refuses outright.
++                const std::string one = "mg_out_" + std::to_string(location + i);
 +                result += "layout(location = " + std::to_string(location + i) + ") out " + type + " " + one + ";\n";
 +                copies += "    " + one + " = " + name + "[" + std::to_string(i) + "];\n";
 +            }
@@ -63,7 +65,7 @@ index c7eee88..d4f3ad9 100644
  std::string GLSLtoGLSLES(const char* glsl_code, GLenum glsl_type, uint essl_version, uint glsl_version,
                           int& return_code) {
      std::string sha256_string(glsl_code);
-@@ -868,6 +913,9 @@ std::string GLSLtoGLSLES_2(const char* glsl_code, GLenum glsl_type, uint essl_ve
+@@ -868,6 +915,9 @@ std::string GLSLtoGLSLES_2(const char* glsl_code, GLenum glsl_type, uint essl_ve
          essl = removeLayoutBinding(essl);
      }
      essl = processOutColorLocations(essl);

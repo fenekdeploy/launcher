@@ -872,7 +872,8 @@
         "held": "帳號最近才找回，因此 14 天內無法變更玩家名稱。",
         "email_taken": "這個電子郵件地址已由其他帳號使用。",
         "password_needed": "請輸入帳號密碼以變更電子郵件地址。",
-        "second_factor": "帳號已啟用兩步驟驗證，請前往網站的帳號安全性設定進行這項變更。"
+        "second_factor": "帳號已啟用兩步驟驗證，請前往網站的帳號安全性設定進行這項變更。",
+        "email_no_mail": "郵件無法寄達這個地址，請檢查 @ 後面的內容是否正確。"
       },
       "skins": {
         "skin": "外觀",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "目前地址：{email}",
       "launcherEmailNew": "新電子郵件地址",
       "launcherEmailSave": "儲存",
-      "launcherEmailFixed": "已將連結寄到 {email}。請開啟連結，完成電子郵件驗證。"
+      "launcherEmailFixed": "已將連結寄到 {email}。請開啟連結，完成電子郵件驗證。",
+      "launcherEmailBounced": "驗證信未送達",
+      "launcherBouncedHint": "驗證信被退回了：這個電子郵件地址不存在。請檢查並修正地址，我們就會重新寄送驗證信。"
     },
     "confirmEmail": {
       "resent": "郵件已寄出，也請檢查垃圾郵件資料夾。",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "上次：{backend}",
       "graphicsNow": "目前：{backend}",
       "graphicsPhoneUnfit": "這支手機不支援 Vulkan",
-      "graphicsShaders": "光影僅支援 OpenGL",
+      "graphicsShaders": "Iris 1.12 之前的版本、Oculus 和 OptiFine 僅支援 OpenGL",
       "zinkUsual": "一般",
       "zinkName": "Zink",
       "zinkAsk": "使用 Zink 會讓遊戲慢上好幾倍，例如從每秒 60 格降到 10 格。只有需要光影時才開啟。",
@@ -3191,7 +3194,8 @@
         "fix": "請再啟動一次遊戲，通常重試就能順利開啟。"
       },
       "fixedIn": "Fenek {version} 已修正這個問題。請更新啟動器，再重新啟動遊戲。",
-      "updateLauncher": "更新啟動器"
+      "updateLauncher": "更新啟動器",
+      "compatAuto": "顯示卡無法開啟遊戲，因此啟動器已自動開啟相容模式，正在重新啟動遊戲。你可以在實例設定中關閉相容模式。"
     },
     "reports": {
       "offer": "傳送報告給開發團隊",
@@ -3573,7 +3577,8 @@
       "step2": "在代管服務的控制台中，選擇 Java {java} 和啟動檔案 {start}。若使用自己的電腦，請執行 start.bat（Windows）或 start.sh。",
       "step3": "開放連接埠 25565。朋友須使用相同的實例和模組才能加入。",
       "unavailable": "此實例無法作為伺服器：{reason}",
-      "readme": "{name}：Minecraft 伺服器\n\nMinecraft {minecraft}{loader}\n\n啟動方式\n\n使用附控制台的代管服務：上傳此套件的所有檔案，然後選擇 Java {java} 和啟動檔案 {start}。\n\n使用自己的電腦：安裝 Java {java}，然後執行 start.bat（Windows）或 start.sh（Linux、macOS）。伺服器會依指令碼中的設定，使用 {memory} GB 記憶體。\n\n連接埠\n\n伺服器使用連接埠 25565（TCP）接收連線。請在路由器或代管服務的防火牆中開放此連接埠。\n\nMinecraft EULA\n\n必須先在 eula.txt 中同意 Minecraft EULA，伺服器才能執行：https://aka.ms/MinecraftEULA\n\n誰可以加入\n\nwhitelist.json 和 ops.json 以玩家的正版 Minecraft 帳號記錄名單。伺服器首次啟動時，會自動查找 white-list.txt 和 ops.txt 中的玩家名稱所對應的帳號。\n\n朋友\n\n朋友須使用啟動器中相同的實例，並安裝相同的模組才能加入。\n\n此套件內含 Mojang 和模組作者的檔案，僅供自己的伺服器使用。請勿公開分享。"
+      "readme": "{name}：Minecraft 伺服器\n\nMinecraft {minecraft}{loader}\n\n啟動方式\n\n使用附控制台的代管服務：上傳此套件的所有檔案，然後選擇 Java {java} 和啟動檔案 {start}。\n\n使用自己的電腦：安裝 Java {java}，然後執行 start.bat（Windows）或 start.sh（Linux、macOS）。伺服器會依指令碼中的設定，使用 {memory} GB 記憶體。\n\n連接埠\n\n伺服器使用連接埠 25565（TCP）接收連線。請在路由器或代管服務的防火牆中開放此連接埠。\n\nMinecraft EULA\n\n必須先在 eula.txt 中同意 Minecraft EULA，伺服器才能執行：https://aka.ms/MinecraftEULA\n\n誰可以加入\n\nwhitelist.json 和 ops.json 以玩家的正版 Minecraft 帳號記錄名單。伺服器首次啟動時，會自動查找 white-list.txt 和 ops.txt 中的玩家名稱所對應的帳號。\n\n朋友\n\n朋友須使用啟動器中相同的實例，並安裝相同的模組才能加入。\n\n此套件內含 Mojang 和模組作者的檔案，僅供自己的伺服器使用。請勿公開分享。",
+      "sideNeeded": "其他模組需要"
     },
     "toPhone": {
       "action": "傳到手機",
@@ -9968,6 +9973,57 @@
         "controlsHint": "左鍵拖曳旋轉 · 右鍵拖曳移動 · 滾輪縮放 · 按兩下重設"
       },
       "helpTip": "三個分頁分別記錄啟動器、Minecraft 和模組成就。點選任一獎勵或獎盃，就能以 3D 預覽試戴效果。你最多可以戴上 3 座獎盃，並在玩家名稱旁展示 3 枚徽章。"
+    },
+    "space": {
+      "title": "空間不足",
+      "lead": "遊戲需要 {need}，但{where, select, phone {手機} none {磁碟} other {磁碟 {disk}}}只剩 {free} 可用空間。",
+      "leadNamed": "實例「{name}」需要 {need}，但{where, select, phone {手機} none {磁碟} other {磁碟 {disk}}}只剩 {free} 可用空間。",
+      "leadFree": "{where, select, phone {手機} none {磁碟} other {磁碟 {disk}}}有 {free} 可用空間。",
+      "leadUnknown": "磁碟已滿。可以清理以下項目來釋出空間。",
+      "cleared": "完成：已釋出 {size}。",
+      "enough": "現在空間足夠了。",
+      "freeLabel": "可用空間",
+      "waits": "空間足夠後，就會自動繼續安裝。",
+      "close": "關閉",
+      "button": "釋出空間",
+      "noticeTitle": "磁碟空間不足。",
+      "noticeNumbers": "需要 {need}，但只剩 {free} 可用空間。",
+      "noticeFree": "只剩 {free} 可用空間。",
+      "spare": {
+        "title": "啟動器的多餘檔案 · {size}",
+        "text": "所有實例都不再需要的遊戲版本、程式庫和 Java，以及尚未下載完成的檔案。世界、模組和螢幕擷取畫面都會保留。",
+        "short": "不再使用的遊戲版本、Java 和尚未下載完成的檔案。世界和模組都會保留。",
+        "button": "清理",
+        "clearing": "清理中…"
+      },
+      "copies": {
+        "title": "已刪除實例的備份 · {size}",
+        "text": "{count, plural, other {# 份備份}}。只要備份還在，就能還原其中的世界。",
+        "button": "查看"
+      },
+      "disk": {
+        "title": "磁碟 {name} · 可用 {free}",
+        "text": "將啟動器的所有資料移到這裡。啟動器會自動重新啟動，並刪除原位置的資料。",
+        "button": "移動"
+      },
+      "bin": {
+        "title": "資源回收筒 · {size}",
+        "text": "刪除的檔案仍會占用空間。Windows 會先詢問是否確定清空資源回收筒。",
+        "button": "清空"
+      },
+      "system": {
+        "title": "系統儲存空間",
+        "text": "系統會列出大型檔案、暫存檔，以及您不使用的應用程式。",
+        "phoneTitle": "手機儲存空間",
+        "phoneText": "Android 會顯示哪些項目占用了儲存空間。",
+        "button": "開啟"
+      },
+      "takes": "約需 {size} 空間",
+      "freeNow": "磁碟可用空間：{free}",
+      "waitsOther": "空間足夠後，啟動器就會自動完成尚未完成的工作。",
+      "hintMove": "磁碟 {disk} 快滿了。{other} 還有 {free} 可用空間。要將遊戲移到那裡嗎？",
+      "hintMoveButton": "移到 {other}",
+      "hintLow": "{where, select, phone {手機} none {磁碟} other {磁碟 {disk}}}快滿了：只剩 {free} 可用空間。"
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "這個世界目前已在遊戲中開啟。請關閉後再試一次。",
     "This world’s files can’t be read, so it can’t be shared.": "無法讀取這個世界的檔案，因此無法分享。",
     "Couldn’t read the installation.": "無法讀取實例。",
-    "Couldn’t read the installations.": "無法讀取實例。"
+    "Couldn’t read the installations.": "無法讀取實例。",
+    "A phone keeps the launcher’s data in its own storage.": "手機會將啟動器資料儲存在本機儲存空間。",
+    "Choose one of the disks shown.": "請選擇其中一個顯示的磁碟。",
+    "Couldn’t open the system’s storage settings.": "無法開啟系統的儲存空間設定。",
+    "Only Windows lets the launcher empty its bin.": "啟動器只有在 Windows 上才能清空資源回收筒。",
+    "A backup can’t hold this many files.": "備份無法容納這麼多檔案。",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "此實例中有檔案的名稱無法從備份還原，因此未刪除此實例。",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "上次刪除此實例的作業尚未完成，檔案仍在使用中。請重新啟動啟動器後再試一次。"
   }
 }

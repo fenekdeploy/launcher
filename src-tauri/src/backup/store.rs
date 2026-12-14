@@ -9,11 +9,15 @@
 //!   same scope is not read again (incremental), as long as its object exists.
 //! - Restores write into a fresh folder, verify every file against its SHA-256,
 //!   and only then swap it in.
+//! - Writing a snapshot (its objects, then its manifest) and removing unused objects
+//!   ([`Store::collect`]) never overlap: objects already in and not yet listed are
+//!   never taken for unused.
 
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, LazyLock, Mutex, PoisonError, RwLock, RwLockReadGuard};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use chrono::{DateTime, Utc};
@@ -132,11 +136,20 @@ pub fn valid_world_name(name: &str) -> bool {
         && name.trim() == name
 }
 
-/// A manifest path: relative, `/`-separated, without `.`/`..` or drive letters.
+/// Characters a manifest path's part never holds here. On Windows `\` separates
+/// folders and `:` names a drive or a stream; elsewhere both are ordinary in a name
+/// (a note saved as `12:00.txt`), so a backup holds them and brings them back.
+#[cfg(windows)]
+const NOT_IN_A_NAME: &[char] = &['\\', ':', '\0'];
+#[cfg(not(windows))]
+const NOT_IN_A_NAME: &[char] = &['\0'];
+
+/// A manifest path: relative, `/`-separated, without `.`/`..` or, on Windows, drive
+/// letters and `\`.
 pub(crate) fn safe_relative(path: &str) -> Option<PathBuf> {
     let mut out = PathBuf::new();
     for part in path.split('/') {
-        if part.is_empty() || part == "." || part == ".." || part.contains(['\\', ':', '\0']) {
+        if part.is_empty() || part == "." || part == ".." || part.contains(NOT_IN_A_NAME) {
             return None;
         }
         out.push(part);
@@ -144,19 +157,62 @@ pub(crate) fn safe_relative(path: &str) -> Option<PathBuf> {
     (!out.as_os_str().is_empty()).then_some(out)
 }
 
-/// A snapshot manifest; large worlds list many files.
-fn read_manifest(path: &Path) -> Option<Snapshot> {
+/// Most bytes a manifest takes; large worlds list many files.
+const MANIFEST_LIMIT: u64 = crate::storage::document::MAX_LARGE_DOCUMENT_BYTES;
+
+/// A manifest: `Ok(None)` when it went between the listing and the read, an error when
+/// it is there but not one this launcher can use (unreadable, damaged or newer).
+fn read_manifest_as(path: &Path, limit: u64) -> Result<Option<Snapshot>, ()> {
     use crate::storage::document::{self, Loaded};
-    match document::load_limited::<Snapshot>(path, None, document::MAX_LARGE_DOCUMENT_BYTES) {
+    match document::load_limited::<Snapshot>(path, None, limit) {
         // A hash also names the object's file: anything but 64 hex digits
         // (a damaged or edited manifest) would point elsewhere.
         Ok(Loaded::Valid(s) | Loaded::RecoveredFromBackup { value: s, .. })
             if s.files.iter().all(|f| is_sha256(&f.sha256)) =>
         {
-            Some(s)
+            Ok(Some(s))
         }
-        _ => None,
+        Ok(Loaded::Missing) => Ok(None),
+        _ => Err(()),
     }
+}
+
+/// A snapshot manifest, when it is there and sound.
+fn read_manifest(path: &Path, limit: u64) -> Option<Snapshot> {
+    read_manifest_as(path, limit).ok().flatten()
+}
+
+/// Every manifest in `dir`, or `None` when any of them, or the folder, could not be
+/// read: what decides which objects are unused must see all of them. A folder that
+/// is not there holds none.
+fn every_manifest(dir: &Path, limit: u64) -> Option<Vec<Snapshot>> {
+    let entries = match fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Some(Vec::new()),
+        Err(_) => return None,
+    };
+    let mut found = Vec::new();
+    for entry in entries {
+        let path = entry.ok()?.path();
+        if path.extension().is_none_or(|x| x != "json") {
+            continue;
+        }
+        found.extend(read_manifest_as(&path, limit).ok()?);
+    }
+    Some(found)
+}
+
+/// One lock per store folder: writing a snapshot holds it shared, removing unused
+/// objects alone.
+fn gate(root: &Path) -> Arc<RwLock<()>> {
+    static GATES: LazyLock<Mutex<HashMap<PathBuf, Arc<RwLock<()>>>>> =
+        LazyLock::new(Mutex::default);
+    GATES
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .entry(root.to_path_buf())
+        .or_default()
+        .clone()
 }
 
 fn is_sha256(text: &str) -> bool {
@@ -529,19 +585,51 @@ fn final_root(dir: &Path) -> std::io::Result<Option<PathBuf>> {
 
 pub struct Store {
     root: PathBuf,
+    gate: Arc<RwLock<()>>,
+    manifest_limit: u64,
 }
 
 impl Store {
     /// The store under `data_root/backups`.
     pub fn new(data_root: &Path) -> Self {
-        Self {
-            root: data_root.join("backups"),
-        }
+        Self::at(data_root.join("backups"))
     }
 
     /// A store of its own in `root`, such as the hosted worlds' (W9).
     pub fn at(root: PathBuf) -> Self {
-        Self { root }
+        Self {
+            gate: gate(&root),
+            root,
+            manifest_limit: MANIFEST_LIMIT,
+        }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn with_manifest_limit(mut self, limit: u64) -> Self {
+        self.manifest_limit = limit;
+        self
+    }
+
+    /// Held while a snapshot is written: [`Self::collect`] waits for it.
+    pub(crate) fn writing(&self) -> RwLockReadGuard<'_, ()> {
+        self.gate.read().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Writes a manifest no larger than the store reads back.
+    fn save_manifest(&self, path: &Path, snapshot: &Snapshot) -> LauncherResult<()> {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)
+                .map_err(|e| LauncherError::from_io(&e, "Writing the backup"))?;
+        }
+        crate::storage::document::save_limited(path, snapshot, None, self.manifest_limit).map_err(
+            |e| {
+                if e.kind() == std::io::ErrorKind::FileTooLarge {
+                    LauncherError::invalid_input("A backup can’t hold this many files.")
+                } else {
+                    LauncherError::from_io(&e, "Writing the backup")
+                }
+            },
+        )
     }
 
     fn objects(&self) -> PathBuf {
@@ -580,15 +668,13 @@ impl Store {
         let path = self
             .pin_path(name)
             .ok_or_else(|| LauncherError::internal("That pinned copy name isn’t valid."))?;
-        fs::create_dir_all(self.pins())
-            .map_err(|e| LauncherError::from_io(&e, "Writing the backup"))?;
-        crate::storage::document::save(&path, snapshot, None)
-            .map_err(|e| LauncherError::from_io(&e, "Writing the backup"))
+        let _writing = self.writing();
+        self.save_manifest(&path, snapshot)
     }
 
     /// The pin `name`, when it is there and sound.
     pub fn pinned(&self, name: &str) -> Option<Snapshot> {
-        read_manifest(&self.pin_path(name)?)
+        read_manifest(&self.pin_path(name)?, self.manifest_limit)
     }
 
     /// Lets the pin `name` go; its files go with the next `collect`.
@@ -598,14 +684,16 @@ impl Store {
         }
     }
 
-    fn pinned_all(&self) -> Vec<Snapshot> {
+    /// The objects pins keep: deleting backups never frees them.
+    pub fn pinned_objects(&self) -> HashSet<String> {
         let Ok(entries) = fs::read_dir(self.pins()) else {
-            return Vec::new();
+            return HashSet::new();
         };
         entries
             .filter_map(Result::ok)
             .filter(|e| e.path().extension().is_some_and(|x| x == "json"))
-            .filter_map(|e| read_manifest(&e.path()))
+            .filter_map(|e| read_manifest(&e.path(), self.manifest_limit))
+            .flat_map(|s| s.files.into_iter().map(|f| f.sha256))
             .collect()
     }
 
@@ -649,7 +737,8 @@ impl Store {
                 .map_err(|e| LauncherError::from_io(&e, "Writing the backup"))?;
             let sha256 = hex::encode(hasher.finalize());
             let target = self.object_path(&sha256);
-            if target.is_file() {
+            // An object of another length is damaged: the fresh copy takes its place.
+            if fs::metadata(&target).is_ok_and(|m| m.is_file() && m.len() == len) {
                 return Ok((sha256, false, len));
             }
             fs::create_dir_all(target.parent().unwrap_or(&self.root))
@@ -747,18 +836,33 @@ impl Store {
         previous: Option<&Snapshot>,
         leave_out: &dyn Fn(&str) -> bool,
     ) -> LauncherResult<(Snapshot, u64)> {
-        let (snapshot, skipped) = self.take_in(source, origin, previous, leave_out)?;
-        fs::create_dir_all(self.snapshots())
-            .map_err(|e| LauncherError::from_io(&e, "Writing the backup"))?;
-        crate::storage::document::save(&self.manifest_path(&snapshot.info.id), &snapshot, None)
-            .map_err(|e| LauncherError::from_io(&e, "Writing the backup"))?;
+        let _writing = self.writing();
+        let (snapshot, skipped) = self.take_in_unlocked(source, origin, previous, leave_out)?;
+        self.publish(&snapshot)?;
         Ok((snapshot, skipped))
+    }
+
+    /// Lists `snapshot` as a backup. The caller holds [`Self::writing`] from before its
+    /// files went in.
+    pub(crate) fn publish(&self, snapshot: &Snapshot) -> LauncherResult<()> {
+        self.save_manifest(&self.manifest_path(&snapshot.info.id), snapshot)
     }
 
     /// [`Self::create_leaving_out`] without a backup to show: the files go into
     /// the store, and the snapshot is the caller's to [`Self::pin`]. Until it
     /// is pinned, a `collect` may take its files away.
     pub fn take_in(
+        &self,
+        source: &Path,
+        origin: Origin,
+        previous: Option<&Snapshot>,
+        leave_out: &dyn Fn(&str) -> bool,
+    ) -> LauncherResult<(Snapshot, u64)> {
+        let _writing = self.writing();
+        self.take_in_unlocked(source, origin, previous, leave_out)
+    }
+
+    fn take_in_unlocked(
         &self,
         source: &Path,
         origin: Origin,
@@ -888,7 +992,7 @@ impl Store {
         let mut snapshots: Vec<Snapshot> = entries
             .filter_map(Result::ok)
             .filter(|e| e.path().extension().is_some_and(|x| x == "json"))
-            .filter_map(|e| read_manifest(&e.path()))
+            .filter_map(|e| read_manifest(&e.path(), self.manifest_limit))
             .collect();
         snapshots.sort_by_key(|s| std::cmp::Reverse(s.info.created_at));
         snapshots
@@ -899,7 +1003,45 @@ impl Store {
         if !Uuid::parse_str(id).is_ok_and(|uuid| uuid.hyphenated().to_string() == id) {
             return Err(not_found());
         }
-        read_manifest(&self.manifest_path(id)).ok_or_else(not_found)
+        read_manifest(&self.manifest_path(id), self.manifest_limit).ok_or_else(not_found)
+    }
+
+    /// The objects of `snapshot` that are missing or hold other bytes than it lists.
+    pub fn unsound_objects(&self, snapshot: &Snapshot) -> Vec<String> {
+        let mut checked: HashSet<&str> = HashSet::new();
+        let mut unsound = Vec::new();
+        for entry in &snapshot.files {
+            if !checked.insert(&entry.sha256) {
+                continue;
+            }
+            let sound = fs::File::open(self.object_path(&entry.sha256)).is_ok_and(|mut file| {
+                let mut hasher = Sha256::new();
+                let mut buffer = vec![0u8; 256 * 1024];
+                let mut size = 0u64;
+                loop {
+                    match file.read(&mut buffer) {
+                        Ok(0) => break,
+                        Ok(n) => {
+                            hasher.update(&buffer[..n]);
+                            size += n as u64;
+                        }
+                        Err(_) => return false,
+                    }
+                }
+                size == entry.size && hex::encode(hasher.finalize()) == entry.sha256
+            });
+            if !sound {
+                unsound.push(entry.sha256.clone());
+            }
+        }
+        unsound
+    }
+
+    /// Removes a damaged object, so the next backup of the same file stores it again.
+    pub fn drop_object(&self, sha256: &str) {
+        if is_sha256(sha256) {
+            let _ = fs::remove_file(self.object_path(sha256));
+        }
     }
 
     /// The newest snapshot of `scope` of an installation.
@@ -1043,12 +1185,20 @@ impl Store {
             .map_err(|e| LauncherError::from_io(&e, "Deleting the backup"))
     }
 
-    /// Removes objects no snapshot or pin refers to; returns the bytes freed.
+    /// Removes objects no snapshot or pin refers to; returns the bytes freed. Waits
+    /// for a snapshot being written, and removes nothing unless every manifest and pin
+    /// was read: one it could not read may still need any object.
     pub fn collect(&self) -> u64 {
-        let referenced: HashSet<String> = self
-            .list()
+        let _alone = self.gate.write().unwrap_or_else(PoisonError::into_inner);
+        let (Some(snapshots), Some(pins)) = (
+            every_manifest(&self.snapshots(), self.manifest_limit),
+            every_manifest(&self.pins(), self.manifest_limit),
+        ) else {
+            return 0;
+        };
+        let referenced: HashSet<String> = snapshots
             .into_iter()
-            .chain(self.pinned_all())
+            .chain(pins)
             .flat_map(|s| s.files.into_iter().map(|f| f.sha256))
             .collect();
         let mut freed = 0;
@@ -1143,6 +1293,7 @@ fn after(now: DateTime<Utc>, newest: Option<DateTime<Utc>>) -> DateTime<Utc> {
 pub fn unshared_bytes(
     snapshots: &[Snapshot],
     group: impl Fn(InstanceId) -> bool,
+    held: &HashSet<String>,
 ) -> (HashMap<InstanceId, u64>, u64) {
     struct Use {
         size: u64,
@@ -1154,7 +1305,8 @@ pub fn unshared_bytes(
     for snapshot in snapshots {
         let id = snapshot.info.instance_id;
         let in_group = group(id);
-        for file in &snapshot.files {
+        // A pin keeps its files whatever is deleted: they free nothing.
+        for file in snapshot.files.iter().filter(|f| !held.contains(&f.sha256)) {
             uses.entry(file.sha256.as_str())
                 .and_modify(|used| {
                     if used.only != Some(id) {
@@ -1470,6 +1622,27 @@ mod tests {
     }
 
     #[test]
+    fn a_manifest_too_large_to_read_back_is_never_written() {
+        let dir = tempfile::tempdir().unwrap();
+        let data = dir.path().join("data");
+        let source = dir.path().join("world");
+        for i in 0..50 {
+            write(&source, &format!("file-{i:03}.txt"), "x");
+        }
+        let store = Store::new(&data).with_manifest_limit(2048);
+        let error = store
+            .create(&source, origin(Scope::Installation, Reason::Manual), None)
+            .unwrap_err();
+        assert_eq!(error.code, ErrorCode::InvalidInput);
+        assert!(store.list().is_empty());
+        assert!(
+            Store::new(&data)
+                .create(&source, origin(Scope::Installation, Reason::Manual), None)
+                .is_ok()
+        );
+    }
+
+    #[test]
     fn unshared_bytes_are_what_deleting_snapshots_frees() {
         let dir = tempfile::tempdir().unwrap();
         let store = Store::new(&dir.path().join("data"));
@@ -1510,13 +1683,16 @@ mod tests {
         );
         make(c, "c", &[("bc.dat", "ccccc"), ("c.dat", "c")]);
         let snapshots = store.list();
-        let (each, together) = unshared_bytes(&snapshots, |id| id == a || id == c);
+        let (each, together) = unshared_bytes(&snapshots, |id| id == a || id == c, &HashSet::new());
         assert_eq!(each.get(&a), Some(&(4 + 6)), "the same file once");
         assert_eq!(each.get(&b), Some(&2));
         assert_eq!(each.get(&c), Some(&1));
         assert_eq!(together, 4 + 6 + 1, "files B also uses stay");
         // Together can be more than each: what B and C share counts for the pair.
-        assert_eq!(unshared_bytes(&snapshots, |id| id != a).1, 2 + 5 + 1);
+        assert_eq!(
+            unshared_bytes(&snapshots, |id| id != a, &HashSet::new()).1,
+            2 + 5 + 1
+        );
 
         // Deleting all of A's snapshots frees what was said, and the jar is then B's.
         for s in snapshots.iter().filter(|s| s.info.instance_id == a) {
@@ -1524,7 +1700,7 @@ mod tests {
         }
         assert_eq!(store.collect(), 4 + 6);
         let snapshots = store.list();
-        let (each, together) = unshared_bytes(&snapshots, |_| true);
+        let (each, together) = unshared_bytes(&snapshots, |_| true, &HashSet::new());
         assert_eq!(each.get(&b), Some(&(3 + 2)));
         assert_eq!(each.get(&a), None);
         assert_eq!(together, 3 + 2 + 5 + 1);
@@ -1570,7 +1746,10 @@ mod tests {
 
     #[test]
     fn unshared_bytes_never_overflow() {
-        assert_eq!(unshared_bytes(&[], |_| true), (HashMap::new(), 0));
+        assert_eq!(
+            unshared_bytes(&[], |_| true, &HashSet::new()),
+            (HashMap::new(), 0)
+        );
         let dir = tempfile::tempdir().unwrap();
         let store = Store::new(&dir.path().join("data"));
         let world = dir.path().join("World");
@@ -1588,7 +1767,7 @@ mod tests {
             })
             .into();
         let id = snapshot.info.instance_id;
-        let (each, together) = unshared_bytes(&[snapshot], |_| true);
+        let (each, together) = unshared_bytes(&[snapshot], |_| true, &HashSet::new());
         assert_eq!(each.get(&id), Some(&u64::MAX));
         assert_eq!(together, u64::MAX);
     }
@@ -1790,10 +1969,14 @@ mod tests {
             assert!(!valid_world_name(bad), "{bad:?}");
         }
         assert!(valid_world_name("New World (1)"));
-        for bad in ["../x", "a//b", "/abs", "a/../b", "C:/x", "a\\b"] {
+        for bad in ["../x", "a//b", "/abs", "a/../b", "a\0b"] {
             assert!(safe_relative(bad).is_none(), "{bad}");
         }
         assert!(safe_relative("region/r.0.0.mca").is_some());
+        // A drive or `\` only means something to Windows; elsewhere they are names.
+        for system in ["C:/x", "a\\b", "notes 12:00.txt"] {
+            assert_eq!(safe_relative(system).is_none(), cfg!(windows), "{system}");
+        }
         let dir = tempfile::tempdir().unwrap();
         let store = Store::new(dir.path());
         assert!(store.load("../../etc/passwd").is_err());

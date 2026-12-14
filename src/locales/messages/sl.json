@@ -872,7 +872,8 @@
         "held": "Račun je bil pred kratkim povrnjen, zato vzdevka 14 dni ni mogoče spremeniti.",
         "email_taken": "Ta e-poštni naslov je že povezan z drugim računom.",
         "password_needed": "Za spremembo e-poštnega naslova vnesite geslo računa.",
-        "second_factor": "Za račun je vklopljeno preverjanje v dveh korakih. To spremembo lahko opraviš v varnostnih nastavitvah računa na spletni strani."
+        "second_factor": "Za račun je vklopljeno preverjanje v dveh korakih. To spremembo lahko opraviš v varnostnih nastavitvah računa na spletni strani.",
+        "email_no_mail": "Na ta naslov ni mogoče dostaviti e-pošte. Preverite, kaj piše za znakom @."
       },
       "skins": {
         "skin": "Izgled",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Trenutni: {email}",
       "launcherEmailNew": "Nov e-naslov",
       "launcherEmailSave": "Shrani",
-      "launcherEmailFixed": "Na {email} smo poslali povezavo. Odprite jo, da potrdite e-naslov."
+      "launcherEmailFixed": "Na {email} smo poslali povezavo. Odprite jo, da potrdite e-naslov.",
+      "launcherEmailBounced": "sporočilo ni prispelo",
+      "launcherBouncedHint": "E-poštno sporočilo se je vrnilo: tak poštni predal ne obstaja. Preverite in popravite e-naslov, pa vam bomo poslali novo sporočilo."
     },
     "confirmEmail": {
       "resent": "E-poštno sporočilo je poslano. Preveri tudi vsiljeno pošto.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Nazadnje: {backend}",
       "graphicsNow": "Zdaj: {backend}",
       "graphicsPhoneUnfit": "Ta telefon ne podpira Vulkana",
-      "graphicsShaders": "Senčilniki delujejo le z OpenGL",
+      "graphicsShaders": "Iris pred različico 1.12, Oculus in OptiFine delujejo le z OpenGL",
       "zinkUsual": "Običajna",
       "zinkName": "Zink",
       "zinkAsk": "Z Zinkom igra deluje večkrat počasneje: na primer 10 sličic na sekundo namesto 60. Vklopi ga le, če potrebuješ senčilnike.",
@@ -3191,7 +3194,8 @@
         "fix": "Znova zaženite igro. Običajno se odpre že ob naslednjem poskusu."
       },
       "fixedIn": "Ta težava je odpravljena v različici Fenek {version}. Posodobite zaganjalnik in znova zaženite igro.",
-      "updateLauncher": "Posodobi zaganjalnik"
+      "updateLauncher": "Posodobi zaganjalnik",
+      "compatAuto": "Grafična kartica ni mogla zagnati igre, zato je zaganjalnik sam vklopil združljivostni način in igro znova zaganja. Ta način lahko izklopiš v nastavitvah namestitve."
     },
     "reports": {
       "offer": "Pošlji poročilo razvijalcem",
@@ -3573,7 +3577,8 @@
       "step2": "Na nadzorni plošči gostovanja izberi Java {java} in zagonsko datoteko {start}. Na računalniku zaženi start.bat (Windows) ali start.sh.",
       "step3": "Odpri vrata 25565. Prijatelji se pridružijo z isto namestitvijo in istimi modi.",
       "unavailable": "Te namestitve ni mogoče uporabiti kot strežnik: {reason}",
-      "readme": "{name}: strežnik Minecraft\n\nMinecraft {minecraft}{loader}\n\nKako zagnati\n\nNa gostovanju z nadzorno ploščo: naloži vse datoteke iz tega paketa, nato izberi Java {java} in zagonsko datoteko {start}.\n\nNa svojem računalniku: namesti Java {java}, nato zaženi start.bat (Windows) ali start.sh (Linux, macOS). Strežnik uporablja {memory} GB pomnilnika, kot je nastavljeno v skriptah.\n\nVrata\n\nStrežnik posluša na vratih 25565 (TCP). Odpri jih na usmerjevalniku ali v požarnem zidu gostovanja.\n\nPogodba EULA za Minecraft\n\nStrežnik deluje šele, ko v eula.txt sprejmeš pogodbo EULA za Minecraft: https://aka.ms/MinecraftEULA\n\nKdo se lahko pridruži\n\nV whitelist.json in ops.json so igralci navedeni z računi, ki imajo licenco za Minecraft. Strežnik bo vzdevke iz white-list.txt in ops.txt sam poiskal ob prvem zagonu.\n\nPrijatelji\n\nPrijatelji se pridružijo z isto namestitvijo v zaganjalniku in istimi modi.\n\nTa paket vsebuje datoteke podjetja Mojang in avtorjev modov ter je namenjen samo tvojemu strežniku. Ne deli ga javno."
+      "readme": "{name}: strežnik Minecraft\n\nMinecraft {minecraft}{loader}\n\nKako zagnati\n\nNa gostovanju z nadzorno ploščo: naloži vse datoteke iz tega paketa, nato izberi Java {java} in zagonsko datoteko {start}.\n\nNa svojem računalniku: namesti Java {java}, nato zaženi start.bat (Windows) ali start.sh (Linux, macOS). Strežnik uporablja {memory} GB pomnilnika, kot je nastavljeno v skriptah.\n\nVrata\n\nStrežnik posluša na vratih 25565 (TCP). Odpri jih na usmerjevalniku ali v požarnem zidu gostovanja.\n\nPogodba EULA za Minecraft\n\nStrežnik deluje šele, ko v eula.txt sprejmeš pogodbo EULA za Minecraft: https://aka.ms/MinecraftEULA\n\nKdo se lahko pridruži\n\nV whitelist.json in ops.json so igralci navedeni z računi, ki imajo licenco za Minecraft. Strežnik bo vzdevke iz white-list.txt in ops.txt sam poiskal ob prvem zagonu.\n\nPrijatelji\n\nPrijatelji se pridružijo z isto namestitvijo v zaganjalniku in istimi modi.\n\nTa paket vsebuje datoteke podjetja Mojang in avtorjev modov ter je namenjen samo tvojemu strežniku. Ne deli ga javno.",
+      "sideNeeded": "potrebuje ga drug mod"
     },
     "toPhone": {
       "action": "Na telefon",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Vlečenje — vrtenje · vlečenje z desnim gumbom — premikanje · kolešček — povečava · dvojni klik — ponastavitev"
       },
       "helpTip": "Na treh zavihkih so zbrani dosežki zaganjalnika, Minecrafta in modov. Kliknite katero koli nagrado ali trofejo za pomerjanje v 3D. Nosite lahko do 3 trofeje in ob vzdevku prikažete do 3 značke."
+    },
+    "space": {
+      "title": "Ni dovolj prostora",
+      "lead": "Igra potrebuje {need}, {where, select, phone {v pomnilniku telefona} none {na disku} other {na disku {disk}}} pa je prostega le {free}.",
+      "leadNamed": "Namestitev »{name}« potrebuje {need}, {where, select, phone {v pomnilniku telefona} none {na disku} other {na disku {disk}}} pa je prostega le {free}.",
+      "leadFree": "{where, select, phone {V pomnilniku telefona} none {Na disku} other {Na disku {disk}}} je prostega {free}.",
+      "leadUnknown": "Disk je poln. Tukaj lahko sprostite nekaj prostora.",
+      "cleared": "Končano: sproščenega je {size} prostora.",
+      "enough": "Zdaj je prostora dovolj.",
+      "freeLabel": "Prosti prostor",
+      "waits": "Ko bo prostora dovolj, se bo nameščanje samodejno nadaljevalo.",
+      "close": "Zapri",
+      "button": "Sprosti prostor",
+      "noticeTitle": "Na disku ni dovolj prostora.",
+      "noticeNumbers": "Potrebujete {need}, prostega pa je le {free}.",
+      "noticeFree": "Prostega je le {free}.",
+      "spare": {
+        "title": "Odvečne datoteke zaganjalnika · {size}",
+        "text": "Različice igre, knjižnice in Java, ki jih ne potrebuje več nobena namestitev, ter nedokončani prenosi. Svetovi, modi in posnetki zaslona ostanejo.",
+        "short": "Nepotrebne različice igre, Java in nedokončani prenosi. Svetovi in modi ostanejo.",
+        "button": "Odstrani",
+        "clearing": "Odstranjevanje …"
+      },
+      "copies": {
+        "title": "Varnostne kopije izbrisanih namestitev · {size}",
+        "text": "{count, plural, one {# varnostna kopija} two {# varnostni kopiji} few {# varnostne kopije} other {# varnostnih kopij}}. Dokler je kopija tukaj, lahko iz nje obnovite svetove.",
+        "button": "Ogled"
+      },
+      "disk": {
+        "title": "Disk {name} · prosto {free}",
+        "text": "Tja bomo premaknili vse podatke zaganjalnika. Zaganjalnik se bo samodejno znova zagnal, stara kopija pa bo izbrisana.",
+        "button": "Premakni"
+      },
+      "bin": {
+        "title": "Koš · {size}",
+        "text": "Izbrisane datoteke še vedno zasedajo prostor. Windows bo pred praznjenjem koša zahteval potrditev.",
+        "button": "Izprazni"
+      },
+      "system": {
+        "title": "Sistemska shramba",
+        "text": "Sistem bo prikazal velike in začasne datoteke ter aplikacije, ki jih ne uporabljate.",
+        "phoneTitle": "Pomnilnik telefona",
+        "phoneText": "Android bo prikazal, kaj zaseda prostor.",
+        "button": "Odpri"
+      },
+      "takes": "Zasedlo bo približno {size}",
+      "freeNow": "Na disku je na voljo {free}",
+      "waitsOther": "Ko bo prostora dovolj, bo zaganjalnik samodejno dokončal začeto.",
+      "hintMove": "Disk {disk} je skoraj poln. Na disku {other} je prostega {free}. Želite igre premakniti tja?",
+      "hintMoveButton": "Premakni na {other}",
+      "hintLow": "{where, select, phone {V pomnilniku telefona} none {Na disku} other {Na disku {disk}}} skoraj ni več prostora: prostega je {free}."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Ta svet je odprt v igri. Zaprite ga in poskusite znova.",
     "This world’s files can’t be read, so it can’t be shared.": "Datotek tega sveta ni mogoče prebrati, zato ga ni mogoče deliti.",
     "Couldn’t read the installation.": "Namestitve ni bilo mogoče prebrati.",
-    "Couldn’t read the installations.": "Namestitev ni bilo mogoče prebrati."
+    "Couldn’t read the installations.": "Namestitev ni bilo mogoče prebrati.",
+    "A phone keeps the launcher’s data in its own storage.": "Na telefonu so podatki zaganjalnika shranjeni v pomnilniku telefona.",
+    "Choose one of the disks shown.": "Izberite enega od prikazanih diskov.",
+    "Couldn’t open the system’s storage settings.": "Sistemskih nastavitev shrambe ni bilo mogoče odpreti.",
+    "Only Windows lets the launcher empty its bin.": "Zaganjalnik lahko izprazni koš samo v sistemu Windows.",
+    "A backup can’t hold this many files.": "V varnostni kopiji ni prostora za toliko datotek.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Namestitev vsebuje datoteko, katere imena ni mogoče obnoviti iz varnostne kopije, zato namestitev ni bila izbrisana.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Prejšnje brisanje te namestitve se še ni končalo, njene datoteke pa so še vedno v uporabi. Znova zaženite zaganjalnik in poskusite znova."
   }
 }

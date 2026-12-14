@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-space-install-size"
+description = "Enables the space_install_size command without any pre-configured scope."
+commands.allow = ["space_install_size"]
+
+[[permission]]
+identifier = "deny-space-install-size"
+description = "Denies the space_install_size command without any pre-configured scope."
+commands.deny = ["space_install_size"]

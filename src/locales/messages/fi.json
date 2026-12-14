@@ -872,7 +872,8 @@
         "held": "Sait tilin hiljattain takaisin, joten sen nimimerkkiä ei voi vaihtaa 14 päivään.",
         "email_taken": "Tämä sähköpostiosoite on jo käytössä toisella tilillä.",
         "password_needed": "Vaihda sähköpostiosoite antamalla tilisi salasana.",
-        "second_factor": "Tililläsi on käytössä kaksivaiheinen vahvistus. Tee tämä muutos verkkosivustolla tilisi suojausasetuksissa."
+        "second_factor": "Tililläsi on käytössä kaksivaiheinen vahvistus. Tee tämä muutos verkkosivustolla tilisi suojausasetuksissa.",
+        "email_no_mail": "Tähän osoitteeseen ei voi lähettää sähköpostia. Tarkista @-merkin jälkeinen osa."
       },
       "skins": {
         "skin": "Skini",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Nykyinen: {email}",
       "launcherEmailNew": "Uusi sähköpostiosoite",
       "launcherEmailSave": "Tallenna",
-      "launcherEmailFixed": "Lähetimme linkin osoitteeseen {email}. Vahvista sähköpostiosoitteesi avaamalla linkki."
+      "launcherEmailFixed": "Lähetimme linkin osoitteeseen {email}. Vahvista sähköpostiosoitteesi avaamalla linkki.",
+      "launcherEmailBounced": "sähköposti ei mennyt perille",
+      "launcherBouncedHint": "Viesti palautui: sähköpostiosoitetta ei ole olemassa. Tarkista ja korjaa osoite, niin lähetämme uuden viestin."
     },
     "confirmEmail": {
       "resent": "Sähköposti lähetetty. Tarkista myös roskapostikansio.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Viimeksi: {backend}",
       "graphicsNow": "Nyt: {backend}",
       "graphicsPhoneUnfit": "Tämä puhelin ei tue Vulkania",
-      "graphicsShaders": "Shaderit toimivat vain OpenGL:llä",
+      "graphicsShaders": "Iris-versiot ennen versiota 1.12, Oculus ja OptiFine toimivat vain OpenGL:llä",
       "zinkUsual": "Tavallinen",
       "zinkName": "Zink",
       "zinkAsk": "Zinkillä peli toimii monta kertaa hitaammin: esimerkiksi 10 kuvaa sekunnissa 60:n sijaan. Ota se käyttöön vain, jos tarvitset shadereita.",
@@ -3191,7 +3194,8 @@
         "fix": "Käynnistä peli uudelleen. Yleensä se avautuu seuraavalla yrityksellä."
       },
       "fixedIn": "Tämä on korjattu Fenekin versiossa {version}. Päivitä käynnistin ja käynnistä peli uudelleen.",
-      "updateLauncher": "Päivitä käynnistin"
+      "updateLauncher": "Päivitä käynnistin",
+      "compatAuto": "Peli ei käynnistynyt näytönohjaimellasi, joten käynnistin otti yhteensopivuustilan käyttöön ja käynnistää pelin uudelleen. Voit poistaa tilan käytöstä asennuksen asetuksista."
     },
     "reports": {
       "offer": "Lähetä raportti kehittäjille",
@@ -3573,7 +3577,8 @@
       "step2": "Valitse palvelinpalvelun hallintapaneelissa Java {java} ja käynnistystiedosto {start}. Omalla tietokoneella käynnistä start.bat (Windows) tai start.sh.",
       "step3": "Avaa portti 25565. Kaverit liittyvät käyttämällä samaa asennusta ja samoja modeja.",
       "unavailable": "Tästä asennuksesta ei voi tehdä palvelinta: {reason}",
-      "readme": "{name}: Minecraft-palvelin\n\nMinecraft {minecraft}{loader}\n\nKäynnistäminen\n\nPalvelinpalvelussa, jossa on hallintapaneeli: lataa kaikki tämän paketin tiedostot ja valitse Java {java} sekä käynnistystiedosto {start}.\n\nOmalla tietokoneella: asenna Java {java} ja käynnistä sitten start.bat (Windows) tai start.sh (Linux, macOS). Palvelin käyttää {memory} Gt muistia skriptien asetusten mukaisesti.\n\nPortti\n\nPalvelin kuuntelee porttia 25565 (TCP). Avaa se reitittimessä tai palvelinpalvelun palomuurissa.\n\nMinecraftin EULA-käyttöoikeussopimus\n\nPalvelin toimii vasta, kun Minecraftin EULA-käyttöoikeussopimus on hyväksytty eula.txt-tiedostossa: https://aka.ms/MinecraftEULA\n\nKuka voi liittyä\n\nTiedostoissa whitelist.json ja ops.json pelaajat on lueteltu heidän lisensoitujen Minecraft-tiliensä mukaan. Palvelin etsii tiedostojen white-list.txt ja ops.txt nimimerkkejä vastaavat tilit itse ensimmäisellä käynnistyskerralla.\n\nKaverit\n\nKaverit liittyvät käyttämällä käynnistimessä samaa asennusta ja samoja modeja.\n\nTämä paketti sisältää Mojangin ja modien tekijöiden tiedostoja, ja se on tarkoitettu vain omalle palvelimellesi. Älä jaa sitä julkisesti."
+      "readme": "{name}: Minecraft-palvelin\n\nMinecraft {minecraft}{loader}\n\nKäynnistäminen\n\nPalvelinpalvelussa, jossa on hallintapaneeli: lataa kaikki tämän paketin tiedostot ja valitse Java {java} sekä käynnistystiedosto {start}.\n\nOmalla tietokoneella: asenna Java {java} ja käynnistä sitten start.bat (Windows) tai start.sh (Linux, macOS). Palvelin käyttää {memory} Gt muistia skriptien asetusten mukaisesti.\n\nPortti\n\nPalvelin kuuntelee porttia 25565 (TCP). Avaa se reitittimessä tai palvelinpalvelun palomuurissa.\n\nMinecraftin EULA-käyttöoikeussopimus\n\nPalvelin toimii vasta, kun Minecraftin EULA-käyttöoikeussopimus on hyväksytty eula.txt-tiedostossa: https://aka.ms/MinecraftEULA\n\nKuka voi liittyä\n\nTiedostoissa whitelist.json ja ops.json pelaajat on lueteltu heidän lisensoitujen Minecraft-tiliensä mukaan. Palvelin etsii tiedostojen white-list.txt ja ops.txt nimimerkkejä vastaavat tilit itse ensimmäisellä käynnistyskerralla.\n\nKaverit\n\nKaverit liittyvät käyttämällä käynnistimessä samaa asennusta ja samoja modeja.\n\nTämä paketti sisältää Mojangin ja modien tekijöiden tiedostoja, ja se on tarkoitettu vain omalle palvelimellesi. Älä jaa sitä julkisesti.",
+      "sideNeeded": "toinen modi tarvitsee tätä"
     },
     "toPhone": {
       "action": "Puhelimeen",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Kierrä vetämällä · siirrä vetämällä oikealla hiirenpainikkeella · zoomaa vierittämällä · palauta kaksoisnapsauttamalla"
       },
       "helpTip": "Käynnistin-, Minecraft- ja Modit-välilehdille kootaan saavutukset. Palkintoa tai pokaalia napsauttamalla sitä voi sovittaa 3D-näkymässä. Käytössä voi olla enintään 3 pokaalia ja nimimerkin vieressä enintään 3 merkkiä."
+    },
+    "space": {
+      "title": "Tila ei riitä",
+      "lead": "Peli tarvitsee {need} tilaa, mutta {where, select, phone {puhelimen muistissa} none {levyllä} other {levyllä {disk}}} on vapaana vain {free}.",
+      "leadNamed": "Asennus ”{name}” tarvitsee {need} tilaa, mutta {where, select, phone {puhelimen muistissa} none {levyllä} other {levyllä {disk}}} on vapaana vain {free}.",
+      "leadFree": "{where, select, phone {Puhelimen muistissa} none {Levyllä} other {Levyllä {disk}}} on vapaana {free}.",
+      "leadUnknown": "Levy on täynnä. Näillä keinoilla voi vapauttaa tilaa.",
+      "cleared": "Valmis: tilaa vapautui {size}.",
+      "enough": "Tilaa on nyt tarpeeksi.",
+      "freeLabel": "Vapaana",
+      "waits": "Asennus jatkuu automaattisesti, kun tilaa on tarpeeksi.",
+      "close": "Sulje",
+      "button": "Vapauta tilaa",
+      "noticeTitle": "Levytila ei riitä.",
+      "noticeNumbers": "Tilaa tarvitaan {need}, mutta vapaana on vain {free}.",
+      "noticeFree": "Vapaana on vain {free}.",
+      "spare": {
+        "title": "Käynnistimen turhat tiedostot · {size}",
+        "text": "Peliversiot, kirjastot ja Java, joita mikään asennus ei enää tarvitse, sekä kesken jääneet lataukset. Maailmat, modit ja kuvankaappaukset säilyvät.",
+        "short": "Tarpeettomat peliversiot, Java ja kesken jääneet lataukset. Maailmat ja modit säilyvät.",
+        "button": "Poista",
+        "clearing": "Poistetaan…"
+      },
+      "copies": {
+        "title": "Poistettujen asennusten varmuuskopiot · {size}",
+        "text": "{count, plural, one {# varmuuskopio} other {# varmuuskopiota}}. Maailmat voi palauttaa niin kauan kuin varmuuskopio on tallessa.",
+        "button": "Näytä"
+      },
+      "disk": {
+        "title": "Levy {name} · {free} vapaana",
+        "text": "Kaikki käynnistimen tiedot siirretään sinne. Käynnistin käynnistyy automaattisesti uudelleen ja vanha kopio poistetaan.",
+        "button": "Siirrä"
+      },
+      "bin": {
+        "title": "Roskakori · {size}",
+        "text": "Poistetut tiedostot vievät yhä tilaa. Windows pyytää vahvistuksen ennen roskakorin tyhjentämistä.",
+        "button": "Tyhjennä"
+      },
+      "system": {
+        "title": "Järjestelmän tallennustila",
+        "text": "Järjestelmä näyttää suuret ja väliaikaiset tiedostot sekä käyttämättömät sovellukset.",
+        "phoneTitle": "Puhelimen tallennustila",
+        "phoneText": "Android näyttää, mikä vie tallennustilaa.",
+        "button": "Avaa"
+      },
+      "takes": "Vie tilaa noin {size}",
+      "freeNow": "Levyllä on vapaana {free}",
+      "waitsOther": "Käynnistin tekee aloittamansa loppuun automaattisesti, kun tilaa on tarpeeksi.",
+      "hintMove": "Levy {disk} on melkein täynnä. Levyllä {other} on vapaana {free}. Siirretäänkö pelit sinne?",
+      "hintMoveButton": "Siirrä levylle {other}",
+      "hintLow": "{where, select, phone {Puhelimen muisti} none {Levy} other {Levy {disk}}} on melkein täynnä: vapaana {free}."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Tämä maailma on auki pelissä. Sulje se ja yritä uudelleen.",
     "This world’s files can’t be read, so it can’t be shared.": "Tämän maailman tiedostoja ei voida lukea, joten sitä ei voi jakaa.",
     "Couldn’t read the installation.": "Asennusta ei voitu lukea.",
-    "Couldn’t read the installations.": "Asennuksia ei voitu lukea."
+    "Couldn’t read the installations.": "Asennuksia ei voitu lukea.",
+    "A phone keeps the launcher’s data in its own storage.": "Puhelimella käynnistimen tiedot tallennetaan puhelimen omaan muistiin.",
+    "Choose one of the disks shown.": "Valitse jokin näytetyistä levyistä.",
+    "Couldn’t open the system’s storage settings.": "Järjestelmän tallennustilan asetuksia ei voitu avata.",
+    "Only Windows lets the launcher empty its bin.": "Käynnistin voi tyhjentää roskakorin vain Windowsissa.",
+    "A backup can’t hold this many files.": "Varmuuskopioon ei mahdu näin monta tiedostoa.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Asennuksessa on tiedosto, jonka nimeä ei voi palauttaa varmuuskopiosta. Siksi asennusta ei poistettu.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Tämän asennuksen aiempi poisto on kesken, ja sen tiedostot ovat yhä käytössä. Käynnistä käynnistin uudelleen ja yritä sitten uudelleen."
   }
 }

@@ -280,20 +280,22 @@ export function useSettingsDraft(instance: InstanceSummary, memory: MemoryLimits
     for (const command of commands) command.reset();
   };
 
-  /** Sends what changed, part by part; stops at the first part that fails. */
-  const save = async (acceptIssues = false) => {
-    if (pending || invalid || count === 0) return;
+  /** Sends what changed, part by part; stops at the first part that fails. True once
+   * everything is saved (the leave question, waits for it). */
+  const save = async (acceptIssues = false): Promise<boolean> => {
+    if (count === 0) return true;
+    if (pending || invalid) return false;
     setSaved(false);
     setWarnings(null);
     const sent = { ...draft };
-    if (changed.name && (await rename.run(sent.name.trim())) === undefined) return;
+    if (changed.name && (await rename.run(sent.name.trim())) === undefined) return false;
     if (sent.icon !== null) {
-      if ((await picture.run(sent.icon)) === undefined) return;
+      if ((await picture.run(sent.icon)) === undefined) return false;
       setDraft((now) => ({ ...now, icon: null }));
     }
     if (changed.shelf) {
       const done = await shelf.run(sent.group.trim(), sent.labels);
-      if (done === undefined) return;
+      if (done === undefined) return false;
       // The core may spell the group as another installation does.
       setDraft((now) => ({ ...now, group: done.group, labels: done.labels }));
     }
@@ -336,25 +338,27 @@ export function useSettingsDraft(instance: InstanceSummary, memory: MemoryLimits
         // Only on a Mac, and only when it changed.
         instance.retina != null && changed.retina ? sent.retina : null,
       );
-      if (done === undefined) return;
+      if (done === undefined) return false;
     }
     if (changed.java || changed.jvmArguments) {
       let path: string | null = null;
       if (sent.javaMode === 'custom') {
         const checked = await check.run(sent.javaPath.trim());
-        if (checked === undefined) return;
+        if (checked === undefined) return false;
         if (checked.issues.length > 0 && !acceptIssues) {
           setWarnings(checked);
-          return;
+          return false;
         }
         path = checked.path;
       }
-      if ((await java.run(sent, path, acceptIssues)) === undefined) return;
+      if ((await java.run(sent, path, acceptIssues)) === undefined) return false;
     }
     if (changed.loader && sent.loaderVersion !== null) {
-      if ((await loader.run(sent.loaderVersion, sent.loaderKind, queued)) === undefined) return;
+      if ((await loader.run(sent.loaderVersion, sent.loaderKind, queued)) === undefined)
+        return false;
     }
     setSaved(true);
+    return true;
   };
 
   return {

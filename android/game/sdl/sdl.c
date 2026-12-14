@@ -2507,20 +2507,19 @@ EXPORT bool SDL_Vulkan_CreateSurface(void *w, void *instance, const void *alloca
   if (instance == NULL || surface == NULL) return fail("Parameter 'instance' is invalid");
   if (!vk_load()) return fail("The phone has no Vulkan driver");
   // 26.4 makes its window hidden and its surface before showing it. A Vulkan window has
-  // nowhere to draw but the screen (no pbuffer), so it takes the screen now, as
-  // SDL_ShowWindow would.
-  if (d->hidden) {
-    if (sdl.window != NULL) return fail("The phone has one game window on the screen");
-    d->width = 0;
-    take_screen(d);
-  }
+  // nowhere to draw but the screen (no pbuffer), so it takes the screen, as SDL_ShowWindow
+  // would, once the surface is made: a call that fails leaves the screen free.
+  if (d->hidden && sdl.window != NULL) return fail("The phone has one game window on the screen");
   pthread_mutex_lock(&vk.lock);
   VkInstance vi = (VkInstance)instance;
   if (vk.instance != VK_NULL_HANDLE && vk.instance != vi) {
     pthread_mutex_unlock(&vk.lock);
     return fail("One Vulkan instance at a time on the phone");
   }
-  vk.instance = vi;
+  // The instance is kept only once a surface is made from it: vk_current makes the
+  // surface with vk.instance, so it is set for the try and put back on a refusal.
+  VkInstance was_instance = vk.instance;
+  PFN_vkCreateAndroidSurfaceKHR was_create = vk.create_surface;
   vk.create_surface =
       (PFN_vkCreateAndroidSurfaceKHR)vk.instance_proc(vi, "vkCreateAndroidSurfaceKHR");
   if (vk.destroy_surface == NULL)
@@ -2530,19 +2529,29 @@ EXPORT bool SDL_Vulkan_CreateSurface(void *w, void *instance, const void *alloca
     if (!vk.surfaces[i].used) s = &vk.surfaces[i];
   }
   if (s == NULL || vk.create_surface == NULL || vk.destroy_surface == NULL) {
+    vk.create_surface = was_create;
     pthread_mutex_unlock(&vk.lock);
     return fail("No Vulkan surface for the game's window");
   }
   s->used = 1;
+  vk.instance = vi;
   // The window it starts on: the game's first frame waits for it a little.
   vk_window_there(10);
   if (vk_current(s) == VK_NULL_HANDLE) {
+    gamehost_window_release(s->native);
+    s->native = NULL;
     s->used = 0;
+    vk.instance = was_instance;
+    vk.create_surface = was_create;
     pthread_mutex_unlock(&vk.lock);
     return fail("No Vulkan surface for the game's window");
   }
   *(VkSurfaceKHR *)surface = (VkSurfaceKHR)(uintptr_t)s;
   pthread_mutex_unlock(&vk.lock);
+  if (d->hidden) {
+    d->width = 0;
+    take_screen(d);
+  }
   return true;
 }
 EXPORT void SDL_Vulkan_DestroySurface(void *instance, uint64_t surface, const void *allocator) {

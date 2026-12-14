@@ -872,7 +872,8 @@
         "held": "Akkaunt yaqinda qaytarilgani uchun 14 kun davomida nikni o‘zgartirib bo‘lmaydi.",
         "email_taken": "Bu pochta manzili allaqachon boshqa akkauntga bog‘langan.",
         "password_needed": "Pochta manzilini o‘zgartirish uchun akkaunt parolini kiriting.",
-        "second_factor": "Akkauntingizda ikki bosqichli tasdiqlash yoqilgan. Bu o‘zgarishni saytdagi akkaunt xavfsizligi sozlamalarida kiriting."
+        "second_factor": "Akkauntingizda ikki bosqichli tasdiqlash yoqilgan. Bu o‘zgarishni saytdagi akkaunt xavfsizligi sozlamalarida kiriting.",
+        "email_no_mail": "Bu manzilga xat yetib bormaydi. @ belgisidan keyingi qismini tekshiring."
       },
       "skins": {
         "skin": "Qiyofa",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Hozirgi manzil: {email}",
       "launcherEmailNew": "Yangi email",
       "launcherEmailSave": "Saqlash",
-      "launcherEmailFixed": "{email} manziliga havola yubordik. Emailni tasdiqlash uchun uni oching."
+      "launcherEmailFixed": "{email} manziliga havola yubordik. Emailni tasdiqlash uchun uni oching.",
+      "launcherEmailBounced": "xat yetib bormadi",
+      "launcherBouncedHint": "Xat qaytib keldi: bunday poçta qutisi yo‘q. Manzilni tekşirib, tuzating — keyin yangi xat yuboramiz."
     },
     "confirmEmail": {
       "resent": "Xat yuborildi. Spam jildini ham tekşiring.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Ötgan safar: {backend}",
       "graphicsNow": "Hozir: {backend}",
       "graphicsPhoneUnfit": "Bu telefon Vulkan’ni qöllab-quvvatlamaydi",
-      "graphicsShaders": "Şeyderlar faqat OpenGL da işlaydi",
+      "graphicsShaders": "1.12 dan oldingi Iris versiyalari, Oculus va OptiFine faqat OpenGL da ishlaydi",
       "zinkUsual": "Oddiy",
       "zinkName": "Zink",
       "zinkAsk": "Zink bilan öyin bir neça baravar sekinlaşadi: masalan, soniyasiga 60 kadr örniga 10 kadr. Uni faqat şeyderlar kerak bölsa yoqing.",
@@ -3191,7 +3194,8 @@
         "fix": "O‘yinni yana ishga tushiring. Odatda keyingi urinishda ochiladi."
       },
       "fixedIn": "Bu xato Fenek {version} versiyasida tuzatilgan. Launcherni yangilang va o‘yinni qayta ishga tushiring.",
-      "updateLauncher": "Launcherni yangilash"
+      "updateLauncher": "Launcherni yangilash",
+      "compatAuto": "Videokarta o‘yinni ocha olmadi, shuning uchun launcher moslik rejimini o‘zi yoqib, o‘yinni qayta ishga tushiryapti. Bu rejimni o‘yin nusxasi sozlamalarida o‘chirish mumkin."
     },
     "reports": {
       "offer": "Dasturchilarga hisobot yuboriş",
@@ -3573,7 +3577,8 @@
       "step2": "Xosting boşqaruv panelida Java {java} va {start} işga tuşiriş faylini tanlang. Kompyuterda start.bat (Windows) yoki start.sh faylini işga tuşiring.",
       "step3": "25565-portni oçing. Döstlaringiz aynan şu öyin nusxasi va bir xil modlar bilan kiradi.",
       "unavailable": "Bu öyin nusxasidan server yaratib bölmaydi: {reason}",
-      "readme": "{name}: Minecraft serveri\n\nMinecraft {minecraft}{loader}\n\nQanday işga tuşiriladi\n\nBoşqaruv paneli bor xostingda: töplamdagi barcha fayllarni yuklang, söng Java {java} va {start} işga tuşiriş faylini tanlang.\n\nÖz kompyuteringizda: Java {java} ni örnating, söng start.bat (Windows) yoki start.sh (Linux, macOS) faylini işga tuşiring. Server skriptlarda belgilanganidek {memory} GB xotiradan foydalanadi.\n\nPort\n\nServer 25565-port (TCP) orqali ulanişlarni qabul qiladi. Uni routerda yoki xostingning tarmoq ekranida oçing.\n\nMinecraft EULA\n\nServer faqat eula.txt faylida Minecraft EULA qabul qilingandan keyin işlaydi: https://aka.ms/MinecraftEULA\n\nKim kira oladi\n\nwhitelist.json va ops.json fayllarida öyinçilar litsenziyali Minecraft akkauntlari böyiça yozilgan. Server ilk bor işga tuşganda white-list.txt va ops.txt fayllaridagi niklarni özi topadi.\n\nDöstlar\n\nDöstlaringiz Launcher’dagi aynan şu öyin nusxasi va bir xil modlar bilan kiradi.\n\nBu töplamda Mojang va mod mualliflarining fayllari bor. U faqat öz serveringiz uçun möljallangan. Uni hammaga oçiq tarqatmang."
+      "readme": "{name}: Minecraft serveri\n\nMinecraft {minecraft}{loader}\n\nQanday işga tuşiriladi\n\nBoşqaruv paneli bor xostingda: töplamdagi barcha fayllarni yuklang, söng Java {java} va {start} işga tuşiriş faylini tanlang.\n\nÖz kompyuteringizda: Java {java} ni örnating, söng start.bat (Windows) yoki start.sh (Linux, macOS) faylini işga tuşiring. Server skriptlarda belgilanganidek {memory} GB xotiradan foydalanadi.\n\nPort\n\nServer 25565-port (TCP) orqali ulanişlarni qabul qiladi. Uni routerda yoki xostingning tarmoq ekranida oçing.\n\nMinecraft EULA\n\nServer faqat eula.txt faylida Minecraft EULA qabul qilingandan keyin işlaydi: https://aka.ms/MinecraftEULA\n\nKim kira oladi\n\nwhitelist.json va ops.json fayllarida öyinçilar litsenziyali Minecraft akkauntlari böyiça yozilgan. Server ilk bor işga tuşganda white-list.txt va ops.txt fayllaridagi niklarni özi topadi.\n\nDöstlar\n\nDöstlaringiz Launcher’dagi aynan şu öyin nusxasi va bir xil modlar bilan kiradi.\n\nBu töplamda Mojang va mod mualliflarining fayllari bor. U faqat öz serveringiz uçun möljallangan. Uni hammaga oçiq tarqatmang.",
+      "sideNeeded": "boshqa mod uchun kerak"
     },
     "toPhone": {
       "action": "Telefonga",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Chap tugma bilan tortish — aylantirish · o‘ng tugma bilan tortish — surish · g‘ildirak — masshtab · ikki marta bosish — asliga qaytarish"
       },
       "helpTip": "Uchta varaqda Launcher, Minecraft va modlar yutuqlari jamlangan. Istalgan mukofot yoki sovrinni bosib, 3D ko‘rinishda taqib ko‘ring: 3 tagacha sovrin taqish va nik yonida 3 tagacha nishon ko‘rsatish mumkin."
+    },
+    "space": {
+      "title": "Joy yetarli emas",
+      "lead": "O‘yin uchun {need} kerak, lekin {where, select, phone {telefon xotirasida} none {diskda} other {{disk} diskida}} atigi {free} bo‘sh joy bor.",
+      "leadNamed": "«{name}» uchun {need} kerak, lekin {where, select, phone {telefon xotirasida} none {diskda} other {{disk} diskida}} atigi {free} bo‘sh joy bor.",
+      "leadFree": "{where, select, phone {Telefon xotirasida} none {Diskda} other {{disk} diskida}} {free} bo‘sh joy bor.",
+      "leadUnknown": "Disk to‘lgan. Quyidagilarni tozalab, joy bo‘shatish mumkin.",
+      "cleared": "Tayyor: {size} joy bo‘shatildi.",
+      "enough": "Endi joy yetarli.",
+      "freeLabel": "Bo‘sh joy",
+      "waits": "Joy yetarli bo‘lishi bilan o‘rnatish o‘zi davom etadi.",
+      "close": "Yopish",
+      "button": "Joy bo‘shatish",
+      "noticeTitle": "Diskda joy yetarli emas.",
+      "noticeNumbers": "{need} kerak, lekin atigi {free} bo‘sh joy bor.",
+      "noticeFree": "Atigi {free} bo‘sh joy bor.",
+      "spare": {
+        "title": "Launcherdagi keraksiz fayllar · {size}",
+        "text": "Hech bir o‘yin nusxasiga kerak bo‘lmagan o‘yin versiyalari, kutubxonalar va Java hamda chala yuklangan fayllar. Olamlar, modlar va skrinshotlar saqlanadi.",
+        "short": "Keraksiz o‘yin versiyalari, Java va chala yuklangan fayllar. Olamlar va modlar saqlanadi.",
+        "button": "Tozalash",
+        "clearing": "Tozalanmoqda…"
+      },
+      "copies": {
+        "title": "O‘chirilgan o‘yin nusxalarining zaxiralari · {size}",
+        "text": "{count, plural, one {# ta zaxira nusxasi} other {# ta zaxira nusxasi}}. Zaxira nusxasi bor ekan, undagi olamlarni tiklash mumkin.",
+        "button": "Ko‘rish"
+      },
+      "disk": {
+        "title": "{name} diski · {free} bo‘sh",
+        "text": "Launcherning barcha ma’lumotlarini u yerga ko‘chiramiz. Launcher o‘zi qayta ishga tushadi, eski nusxa esa o‘chiriladi.",
+        "button": "Ko‘chirish"
+      },
+      "bin": {
+        "title": "Chiqindi qutisi · {size}",
+        "text": "O‘chirilgan fayllar hali ham joy egallab turibdi. Windows qutini bo‘shatishdan oldin tasdiqlashingizni so‘raydi.",
+        "button": "Bo‘shatish"
+      },
+      "system": {
+        "title": "Tizim xotirasi",
+        "text": "Tizim katta va vaqtinchalik fayllarni hamda siz ishlatmaydigan ilovalarni ko‘rsatadi.",
+        "phoneTitle": "Telefon xotirasi",
+        "phoneText": "Android xotirani nima egallab turganini ko‘rsatadi.",
+        "button": "Ochish"
+      },
+      "takes": "Taxminan {size} joy egallaydi",
+      "freeNow": "Diskda {free} bo‘sh joy bor",
+      "waitsOther": "Joy yetarli bo‘lishi bilan Launcher boshlagan ishini o‘zi tugatadi.",
+      "hintMove": "{disk} diskida deyarli joy qolmadi. {other} diskida {free} bo‘sh joy bor. O‘yinlarni u yerga ko‘chirasizmi?",
+      "hintMoveButton": "{other} ga ko‘chirish",
+      "hintLow": "{where, select, phone {Telefon xotirasida} none {Diskda} other {{disk} diskida}} deyarli joy qolmadi: {free} bo‘sh joy bor."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Bu olam hozir o‘yinda ochiq. Uni yoping va qayta urinib ko‘ring.",
     "This world’s files can’t be read, so it can’t be shared.": "Bu olamning fayllarini o‘qib bo‘lmayapti, shuning uchun uni ulashib bo‘lmaydi.",
     "Couldn’t read the installation.": "O‘yin nusxasini o‘qib bo‘lmadi.",
-    "Couldn’t read the installations.": "O‘yin nusxalarini o‘qib bo‘lmadi."
+    "Couldn’t read the installations.": "O‘yin nusxalarini o‘qib bo‘lmadi.",
+    "A phone keeps the launcher’s data in its own storage.": "Telefonda Launcher ma’lumotlari uning ichki xotirasida saqlanadi.",
+    "Choose one of the disks shown.": "Ko‘rsatilgan disklardan birini tanlang.",
+    "Couldn’t open the system’s storage settings.": "Tizimning xotira sozlamalarini ochib bo‘lmadi.",
+    "Only Windows lets the launcher empty its bin.": "Launcher faqat Windows’da savatni tozalay oladi.",
+    "A backup can’t hold this many files.": "Zaxira nusxasiga buncha fayl sig‘maydi.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Bu o‘yin nusxasida nomini zaxira nusxasidan tiklab bo‘lmaydigan fayl bor, shuning uchun o‘yin nusxasi o‘chirilmadi.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Bu o‘yin nusxasining avvalgi o‘chirilishi hali tugamagan, uning fayllari band. Launcherni qayta ishga tushiring va yana urinib ko‘ring."
   }
 }

@@ -3120,7 +3120,7 @@ dependencies = [
 
 [[package]]
 name = "launcher"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "aes-gcm",
  "android-tls",
@@ -3163,6 +3163,7 @@ dependencies = [
  "process-tree",
  "pulldown-cmark",
  "qrcodegen",
+ "recycle-bin",
  "regex",
  "reqwest",
  "rustix",
@@ -4992,6 +4993,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "538895ccf2006b473aafbe8d72770e21038961ab67aae34f3c577485fc703a7d"
 dependencies = [
  "rustfft",
+]
+
+[[package]]
+name = "recycle-bin"
+version = "0.1.0"
+dependencies = [
+ "windows 0.62.2",
 ]
 
 [[package]]

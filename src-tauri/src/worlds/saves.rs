@@ -586,7 +586,9 @@ fn players_part(relative: &str) -> bool {
         .unwrap_or_default()
         .to_ascii_lowercase();
     (PLAYERS_DATA.contains(&first.as_str()) && relative.len() > first.len())
-        || matches!(first.as_str(), "session.lock" | "level.dat_old")
+        || first == "session.lock"
+        // `level.dat_old`, `level.dat_new` and the like hold the player too.
+        || (first.starts_with("level.dat") && first != "level.dat")
 }
 
 fn refused_in_a_map(relative: &str) -> bool {

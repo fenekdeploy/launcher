@@ -52,18 +52,40 @@ pub fn is_busy(error: &io::Error) -> bool {
 
 /// The next pause before trying again, or `None` once [`BUSY_WAIT`] is spent.
 pub fn busy_pause(error: &io::Error, started: Instant, tries: u32) -> Option<Duration> {
-    (is_busy(error) && started.elapsed() < BUSY_WAIT)
-        .then(|| Duration::from_millis(25 << tries.min(4)))
+    pause_within(error, started, tries, BUSY_WAIT)
+}
+
+fn pause_within(
+    error: &io::Error,
+    started: Instant,
+    tries: u32,
+    wait: Duration,
+) -> Option<Duration> {
+    (is_busy(error) && started.elapsed() < wait).then(|| Duration::from_millis(25 << tries.min(4)))
 }
 
 /// `fs::rename` that waits a moment, a few seconds at most, while another
 /// program holds the file or folder open (see [`is_busy`]).
 pub fn rename(from: &Path, to: &Path) -> io::Result<()> {
+    rename_within(from, to, BUSY_WAIT)
+}
+
+/// How long a whole folder's rename waits: antivirus software checks a tree of
+/// new files (a Java runtime's hundreds) one by one, and a folder moves only
+/// once nothing inside it is open.
+const FOLDER_BUSY_WAIT: Duration = Duration::from_secs(15);
+
+/// [`rename`] for a whole folder, such as a Java runtime, which waits longer ([`FOLDER_BUSY_WAIT`]).
+pub fn rename_folder(from: &Path, to: &Path) -> io::Result<()> {
+    rename_within(from, to, FOLDER_BUSY_WAIT)
+}
+
+fn rename_within(from: &Path, to: &Path, wait: Duration) -> io::Result<()> {
     let started = Instant::now();
     let mut tries = 0;
     loop {
         match fs::rename(from, to) {
-            Err(error) => match busy_pause(&error, started, tries) {
+            Err(error) => match pause_within(&error, started, tries, wait) {
                 Some(pause) => {
                     std::thread::sleep(pause);
                     tries += 1;

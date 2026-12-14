@@ -872,7 +872,8 @@
         "held": "账户最近才找回，14 天内无法更改玩家名。",
         "email_taken": "这个邮箱已绑定其他账户。",
         "password_needed": "如需更改邮箱，请输入账户密码。",
-        "second_factor": "账户已开启两步验证，请前往网站上的账户安全设置进行此项更改。"
+        "second_factor": "账户已开启两步验证，请前往网站上的账户安全设置进行此项更改。",
+        "email_no_mail": "邮件无法送达这个邮箱，请检查 @ 后面的内容是否正确。"
       },
       "skins": {
         "skin": "皮肤",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "当前邮箱：{email}",
       "launcherEmailNew": "新邮箱地址",
       "launcherEmailSave": "保存",
-      "launcherEmailFixed": "验证链接已发送至 {email}。请打开链接，完成邮箱验证。"
+      "launcherEmailFixed": "验证链接已发送至 {email}。请打开链接，完成邮箱验证。",
+      "launcherEmailBounced": "邮件未送达",
+      "launcherBouncedHint": "邮件被退回了：邮箱不存在。请检查并修改邮箱地址，我们会重新发送邮件。"
     },
     "confirmEmail": {
       "resent": "邮件已发送，也请检查垃圾邮件文件夹。",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "上次：{backend}",
       "graphicsNow": "当前：{backend}",
       "graphicsPhoneUnfit": "此手机不支持 Vulkan",
-      "graphicsShaders": "光影仅支持 OpenGL",
+      "graphicsShaders": "1.12 之前的 Iris、Oculus 和 OptiFine 仅支持 OpenGL",
       "zinkUsual": "普通",
       "zinkName": "Zink",
       "zinkAsk": "使用 Zink 会让游戏慢上好几倍，例如从每秒 60 帧降至 10 帧。仅在需要光影时开启。",
@@ -3191,7 +3194,8 @@
         "fix": "请重新启动游戏，通常再试一次就能打开。"
       },
       "fixedIn": "Fenek {version} 已修复此问题。请更新启动器，然后重新启动游戏。",
-      "updateLauncher": "更新启动器"
+      "updateLauncher": "更新启动器",
+      "compatAuto": "显卡未能打开游戏，启动器已自动开启兼容模式，正在重新启动游戏。你可以在实例设置中关闭兼容模式。"
     },
     "reports": {
       "offer": "向开发者发送报告",
@@ -3573,7 +3577,8 @@
       "step2": "在托管平台的控制面板中选择 Java {java} 和启动文件 {start}。在电脑上运行 start.bat（Windows）或 start.sh。",
       "step3": "开放端口 25565。好友需使用相同的实例和模组加入。",
       "unavailable": "此实例无法用作服务器：{reason}",
-      "readme": "{name}：Minecraft 服务器\n\nMinecraft {minecraft}{loader}\n\n如何启动\n\n在带控制面板的服务器托管平台上：上传此导出包中的所有文件，然后选择 Java {java} 和启动文件 {start}。\n\n在自己的电脑上：安装 Java {java}，然后运行 start.bat（Windows）或 start.sh（Linux、macOS）。服务器使用 {memory} GB 内存，此数值已在脚本中设置。\n\n端口\n\n服务器监听端口 25565（TCP）。请在路由器或托管平台的防火墙中开放此端口。\n\nMinecraft EULA\n\n只有在 eula.txt 中接受 Minecraft EULA 后，服务器才能运行：https://aka.ms/MinecraftEULA\n\n谁可以加入\n\nwhitelist.json 和 ops.json 按玩家的 Minecraft 正版账户记录玩家。服务器首次启动时，会自动查找 white-list.txt 和 ops.txt 中玩家名对应的账户。\n\n好友\n\n好友需使用启动器中相同的实例和模组加入。\n\n此导出包包含 Mojang 和模组作者的文件，仅供自己的服务器使用。请勿公开分享。"
+      "readme": "{name}：Minecraft 服务器\n\nMinecraft {minecraft}{loader}\n\n如何启动\n\n在带控制面板的服务器托管平台上：上传此导出包中的所有文件，然后选择 Java {java} 和启动文件 {start}。\n\n在自己的电脑上：安装 Java {java}，然后运行 start.bat（Windows）或 start.sh（Linux、macOS）。服务器使用 {memory} GB 内存，此数值已在脚本中设置。\n\n端口\n\n服务器监听端口 25565（TCP）。请在路由器或托管平台的防火墙中开放此端口。\n\nMinecraft EULA\n\n只有在 eula.txt 中接受 Minecraft EULA 后，服务器才能运行：https://aka.ms/MinecraftEULA\n\n谁可以加入\n\nwhitelist.json 和 ops.json 按玩家的 Minecraft 正版账户记录玩家。服务器首次启动时，会自动查找 white-list.txt 和 ops.txt 中玩家名对应的账户。\n\n好友\n\n好友需使用启动器中相同的实例和模组加入。\n\n此导出包包含 Mojang 和模组作者的文件，仅供自己的服务器使用。请勿公开分享。",
+      "sideNeeded": "其他模组需要它"
     },
     "toPhone": {
       "action": "传到手机",
@@ -9968,6 +9973,57 @@
         "controlsHint": "左键拖动旋转 · 右键拖动平移 · 滚轮缩放 · 双击重置"
       },
       "helpTip": "三个标签页分别记录启动器、Minecraft 和模组的成就。点击任意奖励或奖杯，即可在 3D 预览中试戴：最多可佩戴 3 个奖杯，并在玩家名旁展示 3 枚徽章。"
+    },
+    "space": {
+      "title": "空间不足",
+      "lead": "游戏需要 {need}，但{where, select, phone {手机} none {磁盘} other {磁盘 {disk}}}仅剩 {free} 可用空间。",
+      "leadNamed": "实例“{name}”需要 {need}，但{where, select, phone {手机} none {磁盘} other {磁盘 {disk}}}仅剩 {free} 可用空间。",
+      "leadFree": "{where, select, phone {手机} none {磁盘} other {磁盘 {disk}}}剩余可用空间为 {free}。",
+      "leadUnknown": "磁盘已满。可以清理以下内容来腾出空间。",
+      "cleared": "完成：已腾出 {size} 空间。",
+      "enough": "现在空间足够了。",
+      "freeLabel": "可用空间",
+      "waits": "空间足够后，安装会自动继续。",
+      "close": "关闭",
+      "button": "释放空间",
+      "noticeTitle": "磁盘空间不足。",
+      "noticeNumbers": "需要 {need}，但仅剩 {free} 可用空间。",
+      "noticeFree": "仅剩 {free} 可用空间。",
+      "spare": {
+        "title": "启动器闲置文件 · {size}",
+        "text": "所有实例都不再需要的游戏版本、库和 Java，以及未下载完成的文件。世界、模组和截图都会保留。",
+        "short": "不再使用的游戏版本、Java 和未下载完成的文件。世界和模组都会保留。",
+        "button": "清理",
+        "clearing": "正在清理…"
+      },
+      "copies": {
+        "title": "已删除实例的备份 · {size}",
+        "text": "{count, plural, other {# 份备份}}。只要备份还在，就能恢复其中的世界。",
+        "button": "查看"
+      },
+      "disk": {
+        "title": "磁盘 {name} · 可用 {free}",
+        "text": "将启动器的所有数据迁移到这里。启动器会自动重启，原位置的数据副本会被删除。",
+        "button": "迁移"
+      },
+      "bin": {
+        "title": "回收站 · {size}",
+        "text": "已删除的文件仍在占用空间。清空回收站前，Windows 会请您确认。",
+        "button": "清空"
+      },
+      "system": {
+        "title": "系统存储",
+        "text": "系统会列出大文件、临时文件和您不使用的应用。",
+        "phoneTitle": "手机存储",
+        "phoneText": "Android 会显示哪些内容正在占用存储空间。",
+        "button": "打开"
+      },
+      "takes": "约占用 {size}",
+      "freeNow": "磁盘剩余可用空间为 {free}",
+      "waitsOther": "空间足够后，启动器会自动完成之前的操作。",
+      "hintMove": "磁盘 {disk} 空间即将用尽。{other} 还有 {free} 可用空间。要将游戏迁移到那里吗？",
+      "hintMoveButton": "迁移到 {other}",
+      "hintLow": "{where, select, phone {手机} none {磁盘} other {磁盘 {disk}}}空间即将用尽：仅剩 {free} 可用空间。"
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "此世界已在游戏中打开。请关闭后重试。",
     "This world’s files can’t be read, so it can’t be shared.": "无法读取此世界的文件，因此无法分享。",
     "Couldn’t read the installation.": "无法读取实例。",
-    "Couldn’t read the installations.": "无法读取实例。"
+    "Couldn’t read the installations.": "无法读取实例。",
+    "A phone keeps the launcher’s data in its own storage.": "在手机上，启动器数据保存在手机自身的存储空间中。",
+    "Choose one of the disks shown.": "请选择列出的一个磁盘。",
+    "Couldn’t open the system’s storage settings.": "无法打开系统存储设置。",
+    "Only Windows lets the launcher empty its bin.": "启动器只能在 Windows 上清空回收站。",
+    "A backup can’t hold this many files.": "备份无法容纳这么多文件。",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "此实例中有文件的名称无法从备份中恢复，因此未删除该实例。",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "上次删除此实例的操作尚未完成，相关文件仍被占用。请重启启动器后重试。"
   }
 }

@@ -1,5 +1,5 @@
 import { mockIPC } from '@tauri-apps/api/mocks';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BACKEND_EVENT_NAMES } from './contracts';
 import {
   describeIpcError,
@@ -105,5 +105,45 @@ describe('subscribeBackendEvents', () => {
     second.unsubscribe();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(unlistens()).toBe(BACKEND_EVENT_NAMES.length);
+  });
+});
+
+describe('the first screen', () => {
+  it('holds the extras until the screen is drawn, the screen’s own calls never', async () => {
+    vi.resetModules();
+    const fresh = await import('./ipc');
+    const asked: string[] = [];
+    mockIPC((cmd) => {
+      asked.push(cmd);
+      return cmd === 'earn_view' ? {} : null;
+    });
+    const earn = fresh.ipc.earnView(false);
+    await fresh.ipc.getAppSnapshot();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(asked).toEqual(['get_app_snapshot']);
+    fresh.firstScreenDrawn();
+    await earn;
+    expect(asked).toEqual(['get_app_snapshot', 'earn_view']);
+  });
+
+  it('lets them go after a while when no screen is drawn', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.resetModules();
+      const fresh = await import('./ipc');
+      const asked: string[] = [];
+      mockIPC((cmd) => {
+        asked.push(cmd);
+        return null;
+      });
+      const voice = fresh.ipc.voiceState();
+      await vi.advanceTimersByTimeAsync(2900);
+      expect(asked).toEqual([]);
+      await vi.advanceTimersByTimeAsync(200);
+      await voice;
+      expect(asked).toEqual(['voice_state']);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

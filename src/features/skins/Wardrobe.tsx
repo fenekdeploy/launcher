@@ -861,6 +861,8 @@ export function Wardrobe({
     frameMs: readonly number[] | null = null,
   ) => {
     setProblem(null);
+    // A picture taken for signing in belongs to the editor session it came from.
+    setEdited(null);
     if (src === null) {
       setEditing({ start: null, basedOn: null });
       setToHeading((n) => n + 1);
@@ -903,12 +905,16 @@ export function Wardrobe({
     const basedOn = editing?.basedOn?.id ?? null;
     if (guest !== null) {
       // Before the account: the picture is kept by the core to go with signing in.
+      // Busy while the core takes it: the editor can't be left or changed meanwhile.
       if (busy) return;
+      setBusy(true);
+      setEdited(null);
       try {
         setEdited(pickedOf(await ipc.skinsTake('skin', 'editor.png', data, basedOn)));
       } catch {
-        setEdited(null);
         // Signing in then opens the wardrobe as it is.
+      } finally {
+        setBusy(false);
       }
       needsAccount();
       return;
@@ -931,6 +937,8 @@ export function Wardrobe({
       file.name.slice(0, 128),
       url.slice(url.indexOf(',') + 1),
     );
+    // The core's picked file is this one now, not a picture taken for signing in.
+    setEdited(null);
     const thinned = picked.notes.find((n) => n.kind === 'everyNth');
     return {
       png: picked.preview,
@@ -1137,6 +1145,7 @@ export function Wardrobe({
     const leaveEditor = () => {
       if (busy) return false;
       setEditing(null);
+      setEdited(null);
       setProblem(null);
       setToHeading((n) => n + 1);
     };

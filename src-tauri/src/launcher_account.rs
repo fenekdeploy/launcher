@@ -76,6 +76,9 @@ pub enum AccountProblem {
     CodeExpired,
     /// Not an email address (a grown-up's).
     EmailInvalid,
+    /// The address's domain takes no mail: it does not exist or says so
+    /// (a typo such as `gmaii.com`).
+    EmailNoMail,
     /// The grown-up's email given is the account's own.
     AdultOwnEmail,
     /// A confirmed grown-up's email is kept: it is removed first.
@@ -227,6 +230,24 @@ fn shown(text: Option<&serde_json::Value>, max: usize) -> Option<String> {
     text.and_then(|t| t.as_str())
         .filter(|t| t.len() <= max && !t.chars().any(char::is_control))
         .map(str::to_owned)
+}
+
+/// The account's address as the service has it (never kept here).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AccountEmail {
+    pub email: String,
+    /// A letter to it came back: no such mailbox.
+    pub bounced: bool,
+}
+
+/// The address and its bounce mark from the service's `/v1/me`; a missing mark is no
+/// bounce.
+fn account_email(me: &serde_json::Value) -> Option<AccountEmail> {
+    Some(AccountEmail {
+        email: shown(me.get("email"), EMAIL_MAX)?,
+        bounced: me.get("emailBounced").and_then(serde_json::Value::as_bool) == Some(true),
+    })
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -521,6 +542,7 @@ impl Answer {
             (409, "email_taken") => AccountProblem::EmailTaken,
             (409, _) => AccountProblem::NickTaken,
             (422, "email") => AccountProblem::EmailInvalid,
+            (422, "email_no_mail") => AccountProblem::EmailNoMail,
             (422, "adult_own_email") => AccountProblem::AdultOwnEmail,
             (422, "nick_reserved") => AccountProblem::NickReserved,
             (422, e) if e.starts_with("nick_") => AccountProblem::NickInvalid,
@@ -1590,8 +1612,9 @@ impl LauncherAccount {
     }
 
     /// The account's own address, to show it while it is being put right:
-    /// never kept here or written to the log.
-    pub async fn email(&self, state: &AppState) -> Result<String, AccountProblem> {
+    /// never kept here or written to the log. `bounced` when a letter to it came
+    /// back as undeliverable, so the card asks to fix it instead of resending.
+    pub async fn email(&self, state: &AppState) -> Result<AccountEmail, AccountProblem> {
         let token = self.access_token(state).await?;
         let answer = self
             .send(
@@ -1603,7 +1626,7 @@ impl LauncherAccount {
         if answer.status != 200 {
             return Err(answer.problem());
         }
-        shown(answer.body.get("email"), EMAIL_MAX).ok_or(AccountProblem::Server)
+        account_email(&answer.body).ok_or(AccountProblem::Server)
     }
 
     /// Puts a new address on the account; the service sends the letter to
@@ -2547,6 +2570,35 @@ mod tests {
             email_result(&answer(200, ""), false),
             Err(AccountProblem::Server)
         );
+    }
+
+    #[test]
+    fn the_address_comes_with_its_bounce_mark() {
+        let read = |v: serde_json::Value| account_email(&v);
+        assert_eq!(
+            read(serde_json::json!({"email": "a@b.c", "emailBounced": true})),
+            Some(AccountEmail {
+                email: "a@b.c".into(),
+                bounced: true
+            })
+        );
+        // An older service without the mark, or junk in it: no bounce.
+        assert_eq!(
+            read(serde_json::json!({"email": "a@b.c"})),
+            Some(AccountEmail {
+                email: "a@b.c".into(),
+                bounced: false
+            })
+        );
+        assert_eq!(
+            read(serde_json::json!({"email": "a@b.c", "emailBounced": "yes"})),
+            Some(AccountEmail {
+                email: "a@b.c".into(),
+                bounced: false
+            })
+        );
+        assert_eq!(read(serde_json::json!({"email": "a\nb"})), None);
+        assert_eq!(read(serde_json::json!({"emailBounced": true})), None);
     }
 
     /// Junk typed never reaches the network: no sign-in is needed to refuse it.

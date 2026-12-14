@@ -1318,3 +1318,19 @@ fn a_shared_map_leaves_its_single_player_out() {
     assert!(without_player(b"junk").is_none());
     assert!(without_player(&level(classic(vec![("Player", N::Int(1))]))).is_none());
 }
+
+#[test]
+fn a_shared_map_leaves_its_single_players_id_out() {
+    let with = level(modern(0, 0));
+    let cut = without_player(&with).unwrap();
+    assert!(!has(
+        &super::spots(&cut).unwrap(),
+        &["Data", "singleplayer_uuid"]
+    ));
+    let mut rest = modern(0, 0);
+    rest.retain(|(name, _)| *name != "singleplayer_uuid");
+    assert_eq!(cut, level(rest));
+    // An id of another type is not cut blindly.
+    let odd = level(vec![("singleplayer_uuid", N::Int(1))]);
+    assert!(without_player(&odd).is_none());
+}

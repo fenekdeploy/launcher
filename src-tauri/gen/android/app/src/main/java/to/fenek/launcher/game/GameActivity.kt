@@ -224,6 +224,8 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
 
   override fun onWindowFocusChanged(hasFocus: Boolean) {
     super.onWindowFocusChanged(hasFocus)
+    // A game that loses the focus pauses itself: the log says when, and whether it came back.
+    Log.i(TAG, "screen: focus ${if (hasFocus) "yes" else "no"}")
     GameHost.focus(hasFocus)
     // Android lets go of a captured mouse with the focus: back in the game, it takes it again.
     capture.follow(hasFocus && GameHost.grabbed())
@@ -451,6 +453,9 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
               // the last look, for the phone lab to hold against SurfaceFlinger.
               if (BuildConfig.DEBUG) {
                 Log.i(TAG, "fps counter: ${"%.1f".format(java.util.Locale.ROOT, meter.fiveSeconds())}")
+                // And what may slow it: the cores' clocks (a hot phone lowers them, also
+                // before Android 10, which has no thermal status), memory and heat.
+                Log.i(TAG, "phone state: ${meter.stateLine()}")
               }
               heat = maxOf(heat, meter.heat)
               low = low || meter.lowMemory

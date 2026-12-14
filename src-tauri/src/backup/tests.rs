@@ -833,3 +833,202 @@ fn a_copy_inside_the_installations_own_install_is_made() {
     assert!(create_in_own_install(&state, id, Scope::Installation, Reason::BeforeUpdate).is_err());
     drop(other);
 }
+
+/// The object file of a stored hash, for tests that damage the store.
+fn object_of(state: &AppState, sha256: &str) -> PathBuf {
+    state
+        .data_root()
+        .unwrap()
+        .path()
+        .join("backups/objects")
+        .join(&sha256[..2])
+        .join(sha256)
+}
+
+fn sha_of(text: &str) -> String {
+    use sha2::Digest;
+    hex::encode(sha2::Sha256::digest(text.as_bytes()))
+}
+
+#[test]
+fn a_cleanup_waits_for_a_backup_being_written() {
+    let (_dir, state, id) = setup();
+    world(&state, id, "W", "w1");
+    let root = state.data_root().unwrap();
+    let store = Store::new(root.path());
+    let (made, _) = store
+        .take_in(
+            &root.game_dir(id),
+            Origin {
+                instance_id: id,
+                instance_name: "Survival".into(),
+                version_label: "Minecraft 1.21.1".into(),
+                version_id: "1.21.1".into(),
+                loader: None,
+                scope: Scope::Installation,
+                reason: Reason::Manual,
+            },
+            None,
+            &|_| false,
+        )
+        .unwrap();
+    // Objects are in, their manifest not yet: a cleanup now must wait.
+    let writing = store.writing();
+    let cleaner = {
+        let root = root.clone();
+        std::thread::spawn(move || Store::new(root.path()).collect())
+    };
+    std::thread::sleep(std::time::Duration::from_millis(200));
+    assert!(!cleaner.is_finished(), "the cleanup waited");
+    store.publish(&made).unwrap();
+    drop(writing);
+    assert_eq!(cleaner.join().unwrap(), 0);
+    let back = store.load(&made.info.id).unwrap();
+    for file in &back.files {
+        assert!(object_of(&state, &file.sha256).is_file());
+    }
+}
+
+#[test]
+fn an_unreadable_manifest_stops_a_cleanup() {
+    let (_dir, state, id) = setup();
+    world(&state, id, "W", "shared");
+    let scope = Scope::World { name: "W".into() };
+    let first = create(&state, id, scope.clone(), Reason::Manual).unwrap();
+    let second = create(&state, id, scope, Reason::Manual).unwrap();
+    let root = state.data_root().unwrap();
+    // The first one written by a newer launcher: this one cannot read it.
+    let manifest = root
+        .path()
+        .join("backups/snapshots")
+        .join(format!("{}.json", first.id));
+    let text = std::fs::read_to_string(&manifest).unwrap();
+    std::fs::write(
+        &manifest,
+        text.replacen("\"schemaVersion\": 1", "\"schemaVersion\": 99", 1),
+    )
+    .unwrap();
+    delete(&state, &second.id).unwrap();
+    assert!(object_of(&state, &sha_of("shared")).is_file());
+}
+
+#[test]
+fn a_damaged_object_is_repaired_before_an_installation_is_deleted() {
+    let (_dir, state, id) = setup();
+    world(&state, id, "W", "level");
+    create(&state, id, Scope::Installation, Reason::Manual).unwrap();
+    // The same length, other bytes.
+    std::fs::write(object_of(&state, &sha_of("level")), "LEVEL").unwrap();
+    let saved = delete_instance(&state, id, true).unwrap().unwrap();
+    restore(&state, &saved.id, false).unwrap();
+    let root = state.data_root().unwrap();
+    assert_eq!(
+        std::fs::read_to_string(root.game_dir(id).join("saves/W/level.dat")).unwrap(),
+        "level"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn names_this_system_allows_come_back_from_a_backup() {
+    let (_dir, state, id) = setup();
+    let folder = world(&state, id, "W", "level");
+    std::fs::write(folder.join("notes 12:00.txt"), "n").unwrap();
+    std::fs::write(folder.join("back\\slash.txt"), "b").unwrap();
+    let saved = delete_instance(&state, id, true).unwrap().unwrap();
+    restore(&state, &saved.id, false).unwrap();
+    let back = state.data_root().unwrap().game_dir(id).join("saves/W");
+    assert_eq!(
+        std::fs::read_to_string(back.join("notes 12:00.txt")).unwrap(),
+        "n"
+    );
+    assert_eq!(
+        std::fs::read_to_string(back.join("back\\slash.txt")).unwrap(),
+        "b"
+    );
+}
+
+#[test]
+fn a_restored_installation_survives_a_delete_left_for_the_next_start() {
+    let (dir, state, id) = setup();
+    world(&state, id, "W", "level");
+    let saved = delete_instance(&state, id, true).unwrap().unwrap();
+    let root = state.data_root().unwrap();
+    // What a delete leaves when Windows held the folder open: the record renamed.
+    let folder = root.instance_dir(id);
+    std::fs::create_dir_all(root.game_dir(id).join("saves/W")).unwrap();
+    std::fs::write(folder.join(".deleted-instance.json"), "{}").unwrap();
+    restore(&state, &saved.id, false).unwrap();
+    std::fs::write(root.game_dir(id).join("saves/W/progress.txt"), "new").unwrap();
+    drop(state);
+    let state = state_at(dir.path());
+    assert!(
+        state.instance(id).is_some(),
+        "the restored installation stays"
+    );
+    assert_eq!(
+        std::fs::read_to_string(root.game_dir(id).join("saves/W/progress.txt")).unwrap(),
+        "new"
+    );
+}
+
+#[test]
+fn a_failed_recovery_leaves_no_empty_installation() {
+    let (_dir, state, id) = setup();
+    world(&state, id, "W", "level");
+    let saved = delete_instance(&state, id, true).unwrap().unwrap();
+    std::fs::write(object_of(&state, &sha_of("level")), "LEVEL").unwrap();
+    assert_eq!(
+        restore(&state, &saved.id, false).unwrap_err().code,
+        ErrorCode::HashMismatch
+    );
+    assert!(state.instance(id).is_none());
+    assert!(!state.data_root().unwrap().instance_dir(id).exists());
+    // A whole installation only goes back to its place: refused before anything.
+    assert!(restore(&state, &saved.id, true).is_err());
+    assert!(state.instance(id).is_none());
+}
+
+#[test]
+fn one_world_that_fails_does_not_stop_the_others_after_play() {
+    let (_dir, state, id) = setup();
+    state
+        .set_app_settings(request(SettingsPatch {
+            backup_after_play: Some(true),
+            ..SettingsPatch::default()
+        }))
+        .unwrap();
+    let (bad, good) = ("broken-a", "good-w");
+    let (bad_sha, good_sha, chunks_sha) = (sha_of(bad), sha_of(good), sha_of("chunks"));
+    assert_ne!(bad_sha[..2], good_sha[..2]);
+    assert_ne!(bad_sha[..2], chunks_sha[..2]);
+    world(&state, id, "A", bad);
+    world(&state, id, "W", good);
+    // The folder A's first file goes into cannot be made.
+    let objects = state.data_root().unwrap().path().join("backups/objects");
+    std::fs::create_dir_all(&objects).unwrap();
+    std::fs::write(objects.join(&bad_sha[..2]), "in the way").unwrap();
+    after_play(&state, id, false);
+    let made: Vec<_> = overview(&state)
+        .unwrap()
+        .backups
+        .into_iter()
+        .map(|b| b.scope)
+        .collect();
+    assert_eq!(made, [Scope::World { name: "W".into() }]);
+}
+
+#[test]
+fn space_a_pin_keeps_is_not_promised() {
+    let (_dir, state, id) = setup();
+    world(&state, id, "W", "level");
+    let manual = create(&state, id, Scope::Installation, Reason::Manual).unwrap();
+    let store = Store::new(state.data_root().unwrap().path());
+    let snapshot = store.load(&manual.id).unwrap();
+    store.pin("synced", &snapshot).unwrap();
+    delete_instance(&state, id, false).unwrap();
+    let found = overview(&state).unwrap();
+    assert_eq!(found.deleted_bytes.len(), 1);
+    assert_eq!(found.deleted_bytes[0].bytes, 0);
+    assert_eq!(found.deleted_total_bytes, 0);
+}

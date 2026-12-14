@@ -477,6 +477,36 @@ java.lang.RuntimeException: Could not preload blit shader
     }
 
     #[test]
+    fn no_opengl_context_while_the_game_makes_its_device_is_opengl_unsupported() {
+        let log = "\
+[Render thread/ERROR] net.minecraft.client.Minecraft: Failed to create backend Vulkan
+com.mojang.renderpearl.api.device.BackendCreationException: Vulkan is not supported: Installed Vulkan doesn't implement the VK_KHR_surface extension
+FATAL ERROR in native method: [LWJGL] Thread[#3,Render thread,5,main]: No context is current or a function that is not available in the current context was called. The JVM will abort execution.
+\tat org.lwjgl.opengl.GL30C.nglGenFramebuffers(Native Method)
+\tat com.mojang.renderpearl.backend.opengl.DirectStateAccess$Emulated.createFrameBufferObject(DirectStateAccess.java:228)
+\tat com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:160)
+\tat com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:73)
+\tat net.minecraft.client.Minecraft.<init>(Minecraft.java:525)
+";
+        let d = analyze_log(log)
+            .diagnosis
+            .expect("a graphics card without OpenGL");
+        assert_eq!(d.kind, "opengl_unsupported");
+        assert_eq!(d.details.get("api").map(String::as_str), Some("vulkan"));
+
+        // The same words from a mod's own thread, with the game's device made, are not it.
+        let modded = "\
+FATAL ERROR in native method: [LWJGL] Thread[#40,Worker,5,main]: No context is current or a function that is not available in the current context was called. The JVM will abort execution.
+\tat org.lwjgl.opengl.GL30C.nglGenFramebuffers(Native Method)
+\tat some.mod.Renderer.draw(Renderer.java:12)
+";
+        assert_ne!(
+            analyze_log(modded).diagnosis.map(|d| d.kind),
+            Some("opengl_unsupported".to_owned())
+        );
+    }
+
+    #[test]
     fn a_stopped_start_screen_is_signed_by_its_renderer() {
         let log = "\
 [Render thread/INFO] fuu: Created: 128x128x0 minecraft:textures/atlas/mob_effects.png-atlas

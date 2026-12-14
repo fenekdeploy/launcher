@@ -19,6 +19,9 @@ import { localizeError } from '../../lib/strings';
 import { AsideApproval } from '../network/AsideApproval';
 import { isCopyFailure } from '../undo/copyGuard';
 import { ErrorHelp } from '../diagnostics/ErrorHelp';
+import { tooBig, useInstallSize } from '../space/installSize';
+import { SpaceNotice } from '../space/SpaceNotice';
+import { isDiskFull } from '../space/spaceStore';
 import { isRosettaRequired, openRosettaGuide } from '../diagnostics/rosettaStore';
 
 interface InstallPanelProps {
@@ -68,10 +71,13 @@ function ProgressView({ progress }: { progress: OperationProgress }) {
 
 function ResultView({
   result,
+  name,
   onRetryWithoutCopy,
   retrying,
 }: {
   result: OperationResult;
+  /** The installation's name, for "Not enough space". */
+  name: string;
   onRetryWithoutCopy: (instanceId: string) => void;
   retrying: boolean;
 }) {
@@ -108,6 +114,14 @@ function ResultView({
     case 'interrupted':
       return <Notice tone="warning">{t.result.interrupted}</Notice>;
     case 'failed':
+      if (isDiskFull(result.error))
+        return (
+          <SpaceNotice
+            error={result.error}
+            instanceId={result.kind === 'install' ? result.instanceId : null}
+            name={name}
+          />
+        );
       return (
         <Notice tone="danger">
           <p>{result.error ? localizeError(result.error) : t.result.interrupted}</p>
@@ -174,6 +188,10 @@ export function InstallPanel({
   const ownProgress = mine !== null && progress?.operationId === mine.operationId ? progress : null;
   const last = recentOperations.find((r) => r.instanceId === instance.id) ?? null;
   const health = instance.health;
+  // Before an install: a disk too full for it says so at once.
+  const size = useInstallSize(instance.id, health === 'not_installed' && mine === null);
+  const fullBefore =
+    mine === null && tooBig(size) && !(last?.outcome === 'failed' && isDiskFull(last.error));
 
   return (
     <div className={styles.state}>
@@ -208,12 +226,14 @@ export function InstallPanel({
       {mine === null && last !== null && (
         <ResultView
           result={last}
+          name={instance.displayName}
           retrying={retryWithoutCopy.pending}
           onRetryWithoutCopy={(id) => {
             if (!retryWithoutCopy.pending) void retryWithoutCopy.run(id);
           }}
         />
       )}
+      {fullBefore && size !== null && <SpaceNotice size={size} name={instance.displayName} />}
       {offline && mine === null && <Notice tone="warning">{t.offline}</Notice>}
       {queued !== null ? (
         <Notice tone="info">

@@ -872,7 +872,8 @@
         "held": "Vous avez récupéré ce compte récemment. Son pseudo ne peut donc pas être modifié pendant 14 jours.",
         "email_taken": "Cette adresse e-mail est déjà associée à un autre compte.",
         "password_needed": "Pour changer d’adresse e-mail, saisissez le mot de passe de votre compte.",
-        "second_factor": "La vérification en deux étapes est activée sur votre compte. Pour effectuer cette modification, rendez-vous dans les paramètres de sécurité de votre compte sur le site."
+        "second_factor": "La vérification en deux étapes est activée sur votre compte. Pour effectuer cette modification, rendez-vous dans les paramètres de sécurité de votre compte sur le site.",
+        "email_no_mail": "Les e-mails ne parviennent pas à cette adresse. Vérifiez ce qui est écrit après le @."
       },
       "skins": {
         "skin": "Skin",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Adresse actuelle : {email}",
       "launcherEmailNew": "Nouvelle adresse e-mail",
       "launcherEmailSave": "Enregistrer",
-      "launcherEmailFixed": "Un lien a été envoyé à {email}. Ouvrez-le pour confirmer votre adresse e-mail."
+      "launcherEmailFixed": "Un lien a été envoyé à {email}. Ouvrez-le pour confirmer votre adresse e-mail.",
+      "launcherEmailBounced": "l’e-mail n’a pas pu être distribué",
+      "launcherBouncedHint": "L’e-mail nous est revenu : cette adresse n’existe pas. Vérifiez-la et corrigez-la pour que nous puissions envoyer un nouvel e-mail."
     },
     "confirmEmail": {
       "resent": "E-mail envoyé. Pensez aussi à vérifier vos spams.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Dernière fois : {backend}",
       "graphicsNow": "Actuellement : {backend}",
       "graphicsPhoneUnfit": "Ce téléphone ne prend pas en charge Vulkan",
-      "graphicsShaders": "Les shaders fonctionnent uniquement avec OpenGL",
+      "graphicsShaders": "Iris avant la version 1.12, Oculus et OptiFine fonctionnent uniquement avec OpenGL",
       "zinkUsual": "Standard",
       "zinkName": "Zink",
       "zinkAsk": "Avec Zink, le jeu est plusieurs fois plus lent : par exemple, 10 images par seconde au lieu de 60. Ne l’activez que si vous avez besoin de shaders.",
@@ -3191,7 +3194,8 @@
         "fix": "Relancez le jeu. En général, il s’ouvre à la deuxième tentative."
       },
       "fixedIn": "Ce problème est corrigé dans Fenek {version}. Mettez à jour le launcher et relancez le jeu.",
-      "updateLauncher": "Mettre à jour le launcher"
+      "updateLauncher": "Mettre à jour le launcher",
+      "compatAuto": "Ta carte graphique n’a pas pu ouvrir le jeu. Le launcher a donc activé le mode de compatibilité et relance le jeu. Tu peux désactiver ce mode dans les paramètres de l’installation."
     },
     "reports": {
       "offer": "Envoyer un rapport aux développeurs",
@@ -3573,7 +3577,8 @@
       "step3": "Ouvrez le port 25565. Vos amis doivent utiliser la même installation avec les mêmes mods pour se connecter.",
       "unavailable": "Cette installation ne peut pas servir de serveur : {reason}",
       "eulaNote": "Si vous n’acceptez pas le CLUF ici, le serveur vous demandera de l’accepter chez l’hébergeur et le Launcher ne pourra pas tester le serveur sur cet ordinateur.",
-      "readme": "{name} : un serveur Minecraft\n\nMinecraft {minecraft}{loader}\n\nComment démarrer\n\nChez un hébergeur avec un panneau de gestion : transférez tous les fichiers de ce pack, puis choisissez Java {java} et le fichier de lancement {start}.\n\nSur votre ordinateur : installez Java {java}, puis lancez start.bat (Windows) ou start.sh (Linux, macOS). Le serveur utilise {memory} Go de mémoire, comme défini dans les scripts.\n\nPort\n\nLe serveur écoute sur le port 25565 (TCP). Ouvrez ce port sur votre routeur ou dans le pare-feu de l’hébergeur.\n\nCLUF de Minecraft\n\nLe serveur ne peut fonctionner qu’une fois le CLUF de Minecraft accepté dans eula.txt : https://aka.ms/MinecraftEULA\n\nQui peut rejoindre\n\nLes fichiers whitelist.json et ops.json répertorient les joueurs par leur compte Minecraft avec licence. Le serveur retrouvera lui-même les pseudos de white-list.txt et ops.txt au premier démarrage.\n\nAmis\n\nVos amis se connectent avec la même installation dans le Launcher et les mêmes mods.\n\nCe pack contient des fichiers de Mojang et des auteurs de mods. Il est réservé à votre propre serveur. Ne le partagez pas publiquement."
+      "readme": "{name} : un serveur Minecraft\n\nMinecraft {minecraft}{loader}\n\nComment démarrer\n\nChez un hébergeur avec un panneau de gestion : transférez tous les fichiers de ce pack, puis choisissez Java {java} et le fichier de lancement {start}.\n\nSur votre ordinateur : installez Java {java}, puis lancez start.bat (Windows) ou start.sh (Linux, macOS). Le serveur utilise {memory} Go de mémoire, comme défini dans les scripts.\n\nPort\n\nLe serveur écoute sur le port 25565 (TCP). Ouvrez ce port sur votre routeur ou dans le pare-feu de l’hébergeur.\n\nCLUF de Minecraft\n\nLe serveur ne peut fonctionner qu’une fois le CLUF de Minecraft accepté dans eula.txt : https://aka.ms/MinecraftEULA\n\nQui peut rejoindre\n\nLes fichiers whitelist.json et ops.json répertorient les joueurs par leur compte Minecraft avec licence. Le serveur retrouvera lui-même les pseudos de white-list.txt et ops.txt au premier démarrage.\n\nAmis\n\nVos amis se connectent avec la même installation dans le Launcher et les mêmes mods.\n\nCe pack contient des fichiers de Mojang et des auteurs de mods. Il est réservé à votre propre serveur. Ne le partagez pas publiquement.",
+      "sideNeeded": "nécessaire à un autre mod"
     },
     "toPhone": {
       "action": "Vers le téléphone",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Glisser pour tourner · glisser avec le clic droit pour déplacer · molette pour zoomer · double-clic pour réinitialiser"
       },
       "helpTip": "Les trois onglets regroupent les progrès du Launcher, de Minecraft et des mods. Cliquez sur une récompense ou un trophée pour l’essayer en 3D : vous pouvez porter jusqu’à 3 trophées et afficher jusqu’à 3 badges à côté de votre pseudo."
+    },
+    "space": {
+      "title": "Pas assez d’espace",
+      "lead": "Le jeu nécessite {need}, mais il ne reste que {free} {where, select, phone {dans la mémoire du téléphone} none {sur le disque} other {sur le disque {disk}}}.",
+      "leadNamed": "L’installation « {name} » nécessite {need}, mais il ne reste que {free} {where, select, phone {dans la mémoire du téléphone} none {sur le disque} other {sur le disque {disk}}}.",
+      "leadFree": "Il reste {free} {where, select, phone {dans la mémoire du téléphone} none {sur le disque} other {sur le disque {disk}}}.",
+      "leadUnknown": "Le disque est plein. Voici ce qui peut être libéré.",
+      "cleared": "Terminé : {size} libérés.",
+      "enough": "Il y a maintenant assez d’espace.",
+      "freeLabel": "Espace libre",
+      "waits": "L’installation reprendra automatiquement dès qu’il y aura assez d’espace.",
+      "close": "Fermer",
+      "button": "Libérer de l’espace",
+      "noticeTitle": "Pas assez d’espace disque.",
+      "noticeNumbers": "Il faut {need}, mais il ne reste que {free}.",
+      "noticeFree": "Il ne reste que {free}.",
+      "spare": {
+        "title": "Fichiers inutilisés du Launcher · {size}",
+        "text": "Versions du jeu, bibliothèques et Java dont aucune installation n’a plus besoin, ainsi que les téléchargements inachevés. Les mondes, mods et captures d’écran sont conservés.",
+        "short": "Versions du jeu et Java inutilisés, ainsi que les téléchargements inachevés. Les mondes et mods sont conservés.",
+        "button": "Nettoyer",
+        "clearing": "Nettoyage…"
+      },
+      "copies": {
+        "title": "Sauvegardes d’installations supprimées · {size}",
+        "text": "{count, plural, one {# sauvegarde} many {# sauvegardes} other {# sauvegardes}}. Tant qu’une sauvegarde est conservée ici, vous pouvez encore récupérer ses mondes.",
+        "button": "Voir"
+      },
+      "disk": {
+        "title": "Disque {name} · {free} libres",
+        "text": "Toutes les données du Launcher seront déplacées vers ce disque. Le Launcher redémarrera automatiquement et l’ancienne copie sera supprimée.",
+        "button": "Déplacer"
+      },
+      "bin": {
+        "title": "Corbeille · {size}",
+        "text": "Les fichiers supprimés occupent encore de l’espace. Windows demandera confirmation avant de vider la corbeille.",
+        "button": "Vider"
+      },
+      "system": {
+        "title": "Stockage système",
+        "text": "Le système affichera les fichiers volumineux, les fichiers temporaires et les applications que vous n’utilisez pas.",
+        "phoneTitle": "Stockage du téléphone",
+        "phoneText": "Android affichera ce qui occupe de l’espace.",
+        "button": "Ouvrir"
+      },
+      "takes": "Nécessite environ {size}",
+      "freeNow": "{free} libres sur le disque",
+      "waitsOther": "Le Launcher terminera automatiquement ce qu’il a commencé dès qu’il y aura assez d’espace.",
+      "hintMove": "Le disque {disk} est presque plein. Il reste {free} sur {other}. Déplacer vos jeux vers ce disque ?",
+      "hintMoveButton": "Déplacer vers {other}",
+      "hintLow": "Il ne reste presque plus d’espace {where, select, phone {dans la mémoire du téléphone} none {sur le disque} other {sur le disque {disk}}} : {free} libres."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Ce monde est ouvert dans le jeu. Fermez-le et réessayez.",
     "This world’s files can’t be read, so it can’t be shared.": "Impossible de lire les fichiers de ce monde. Il ne peut donc pas être partagé.",
     "Couldn’t read the installation.": "Impossible de lire l’installation.",
-    "Couldn’t read the installations.": "Impossible de lire les installations."
+    "Couldn’t read the installations.": "Impossible de lire les installations.",
+    "A phone keeps the launcher’s data in its own storage.": "Sur un téléphone, les données du Launcher sont conservées dans la mémoire du téléphone.",
+    "Choose one of the disks shown.": "Choisissez l’un des disques affichés.",
+    "Couldn’t open the system’s storage settings.": "Impossible d’ouvrir les paramètres de stockage du système.",
+    "Only Windows lets the launcher empty its bin.": "Le Launcher ne peut vider sa corbeille que sous Windows.",
+    "A backup can’t hold this many files.": "Une sauvegarde ne peut pas contenir autant de fichiers.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Un fichier de cette installation porte un nom qui ne peut pas être restauré à partir d’une sauvegarde. L’installation n’a donc pas été supprimée.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "La suppression précédente de cette installation n’est pas terminée et ses fichiers sont encore utilisés. Redémarrez le launcher, puis réessayez."
   }
 }

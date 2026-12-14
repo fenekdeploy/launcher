@@ -26,6 +26,35 @@ import { CreateSessionStore } from './createKit';
 import { onOwnSkinChanged } from './ownSkin';
 import { SkinsView } from './SkinsView';
 
+// The editor draws on a canvas the test page lacks; here it is a stand-in that saves
+// one fixed picture, so the wardrobe's handling of what it saves is what is tested.
+vi.mock('./editor/SkinEditor', () => ({
+  SkinEditor: ({
+    texts,
+    busy,
+    message,
+    onSave,
+  }: {
+    texts: { keep: string };
+    busy: boolean;
+    message: { text: string } | null;
+    onSave: (png: string, name: string, slim: boolean, wear: boolean, frameMs: null) => void;
+  }) => (
+    <>
+      {message !== null && <p>{message.text}</p>}
+      <button
+        type="button"
+        aria-disabled={busy || undefined}
+        onClick={() => {
+          onSave('data:image/png;base64,iVBORw0KGgo=', 'Drawn', false, false, null);
+        }}
+      >
+        {texts.keep}
+      </button>
+    </>
+  ),
+}));
+
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 const id = (n: number) => n.toString(16).padStart(32, '0');
 const hash = (n: number) => n.toString(16).padStart(64, '0');
@@ -1402,6 +1431,30 @@ describe('the skins tab before the launcher account', () => {
     rerender(view());
     expect(await screen.findByRole('form', { name: 'New skin' })).toBeVisible();
     expect(screen.getByDisplayValue('mine')).toBeVisible();
+  });
+
+  it('takes along only the picture of the editor session open now', async () => {
+    const { calls, rerender } = tab(guest(), {
+      skins_take: (args: Record<string, unknown>) => picked({ name: String(args.name) }),
+      skins_wardrobe: closet(),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Editor' }));
+    await screen.findByRole('heading', { name: 'Skin editor' });
+    fireEvent.click(screen.getByRole('button', { name: 'Save to wardrobe' }));
+    await waitFor(() => {
+      expect(named(calls, 'skins_take')).toHaveLength(1);
+    });
+    expect(
+      await screen.findByText('Sign in to your Fenek account to save and wear skins.'),
+    ).toBeVisible();
+    // Left and opened again: the picture taken before is not this session's.
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Editor' }));
+    await screen.findByRole('heading', { name: 'Skin editor' });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    rerender(view());
+    expect(await screen.findByText(/^Launcher account:/)).toBeVisible();
+    expect(screen.queryByRole('form', { name: 'New skin' })).toBeNull();
   });
 
   it('offers no sending to the catalog and no submissions before the account', async () => {

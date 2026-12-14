@@ -872,7 +872,8 @@
         "held": "Vao haingana no tafaverina taminao ity kaonty ity, ka tsy azo ovaina mandritra ny 14 andro ny anaran'ny mpilalao.",
         "email_taken": "Efa ampiasain'ny kaonty hafa io adiresy mailaka io.",
         "password_needed": "Ampidiro ny tenimiafin'ny kaontinao raha hanova ny adiresy mailakao.",
-        "second_factor": "Mandeha ny fanamarinana dingana roa amin'ny kaontinao. Ataovy ao amin'ny fikirakirana fiarovana ny kaontinao ao amin'ny tranonkala io fanovana io."
+        "second_factor": "Mandeha ny fanamarinana dingana roa amin'ny kaontinao. Ataovy ao amin'ny fikirakirana fiarovana ny kaontinao ao amin'ny tranonkala io fanovana io.",
+        "email_no_mail": "Tsy tonga amin'io adiresy io ny mailaka. Hamarino izay voasoratra aorian'ny @."
       },
       "skins": {
         "skin": "Skin",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Adiresy ankehitriny: {email}",
       "launcherEmailNew": "Adiresy mailaka vaovao",
       "launcherEmailSave": "Hitahiry",
-      "launcherEmailFixed": "Nandefa rohy tany amin'ny {email} izahay. Sokafy ilay rohy hanamarinana ny mailakao."
+      "launcherEmailFixed": "Nandefa rohy tany amin'ny {email} izahay. Sokafy ilay rohy hanamarinana ny mailakao.",
+      "launcherEmailBounced": "tsy tonga ny mailaka",
+      "launcherBouncedHint": "Niverina ny mailaka nalefanay: tsy misy io adiresy mailaka io. Hamarino sy ahitsio ilay adiresy, dia handefa mailaka vaovao izahay."
     },
     "confirmEmail": {
       "resent": "Lasa ny mailaka. Jereo koa ny lahatahiry spam.",
@@ -2388,7 +2391,7 @@
       "graphicsLast": "Farany: {backend}",
       "graphicsNow": "Ankehitriny: {backend}",
       "graphicsPhoneUnfit": "Tsy mahazaka Vulkan ity finday ity",
-      "graphicsShaders": "Amin'ny OpenGL ihany no mandeha ny Shader",
+      "graphicsShaders": "Amin'ny OpenGL ihany no mandeha ny Iris talohan'ny dika 1.12, ny Oculus ary ny OptiFine.",
       "zinkUsual": "Mahazatra",
       "zinkName": "Zink",
       "zinkAsk": "Miadana lavitra ny lalao amin'ny Zink: ohatra, sary 10 isan-tsegondra fa tsy 60. Alefaso raha mila Shader ihany ianao.",
@@ -3028,7 +3031,8 @@
         "fix": "Alefaso indray ny lalao. Matetika dia misokatra izy rehefa andramana fanindroany."
       },
       "fixedIn": "Efa voavaha ao amin'ny Fenek {version} izany. Havaozy ny Launcher dia alefaso indray ny lalao.",
-      "updateLauncher": "Havaozy ny Launcher"
+      "updateLauncher": "Havaozy ny Launcher",
+      "compatAuto": "Tsy nahavita nanokatra ny lalao ny karatra grafikao, ka novelomin'ny Launcher ny fomba fampifanarahana ary alefany indray ny lalao. Azonao vonoina ao amin'ny fikirakiran'ny Dika lalao izany."
     },
     "reports": {
       "offer": "Handefa tatitra amin'ny mpamorona",
@@ -3388,7 +3392,8 @@
       "step2": "Ao amin'ny tontonana fitantanan'ny tolotra fampiantranoana, fidio ny Java {java} sy ny rakitra fanombohana {start}. Raha amin'ny solosaina, alefaso ny start.bat (Windows) na start.sh.",
       "step3": "Sokafy ny port 25565. Mila mampiasa Dika lalao sy Mod mitovy amin'ny anao ny namanao vao afaka miditra.",
       "unavailable": "Tsy azo atao Serveur ity Dika lalao ity: {reason}",
-      "readme": "{name}: Serveur Minecraft\n\nMinecraft {minecraft}{loader}\n\nFomba fanombohana\n\nAmin'ny tolotra fampiantranoana misy tontonana fitantanana: alefaso any ny rakitra rehetra ao amin'ity fonosana ity, dia fidio ny Java {java} sy ny rakitra fanombohana {start}.\n\nAmin'ny solosainao: apetraho ny Java {java}, dia alefaso ny start.bat (Windows) na start.sh (Linux, macOS). Mampiasa fitadidiana {memory} GB ny Serveur, araka ny voafaritra ao amin'ny script.\n\nPort\n\nMandray fifandraisana amin'ny port 25565 (TCP) ny Serveur. Sokafy io ao amin'ny router-nao na ao amin'ny firewall an'ny tolotra fampiantranoana.\n\nEULA Minecraft\n\nTsy mandeha ny Serveur raha tsy ekena ao amin'ny eula.txt ny EULA Minecraft: https://aka.ms/MinecraftEULA\n\nIza no afaka miditra\n\nAo amin'ny whitelist.json sy ops.json, dia voatanisa araka ny Kaonty Minecraft misy lisansa ny mpilalao. Ny Serveur ihany no hikaroka ny Anaran'ny mpilalao ao amin'ny white-list.txt sy ops.txt rehefa manomboka voalohany.\n\nNamana\n\nMila mampiasa Dika lalao mitovy ao amin'ny Launcher, miaraka amin'ny Mod mitovy, ny namanao vao afaka miditra.\n\nMisy rakitra avy amin'i Mojang sy ny mpamorona Mod ao amin'ity fonosana ity, ary natao ho an'ny Serveur-nao manokana ihany izy ity. Aza zaraina ampahibemaso."
+      "readme": "{name}: Serveur Minecraft\n\nMinecraft {minecraft}{loader}\n\nFomba fanombohana\n\nAmin'ny tolotra fampiantranoana misy tontonana fitantanana: alefaso any ny rakitra rehetra ao amin'ity fonosana ity, dia fidio ny Java {java} sy ny rakitra fanombohana {start}.\n\nAmin'ny solosainao: apetraho ny Java {java}, dia alefaso ny start.bat (Windows) na start.sh (Linux, macOS). Mampiasa fitadidiana {memory} GB ny Serveur, araka ny voafaritra ao amin'ny script.\n\nPort\n\nMandray fifandraisana amin'ny port 25565 (TCP) ny Serveur. Sokafy io ao amin'ny router-nao na ao amin'ny firewall an'ny tolotra fampiantranoana.\n\nEULA Minecraft\n\nTsy mandeha ny Serveur raha tsy ekena ao amin'ny eula.txt ny EULA Minecraft: https://aka.ms/MinecraftEULA\n\nIza no afaka miditra\n\nAo amin'ny whitelist.json sy ops.json, dia voatanisa araka ny Kaonty Minecraft misy lisansa ny mpilalao. Ny Serveur ihany no hikaroka ny Anaran'ny mpilalao ao amin'ny white-list.txt sy ops.txt rehefa manomboka voalohany.\n\nNamana\n\nMila mampiasa Dika lalao mitovy ao amin'ny Launcher, miaraka amin'ny Mod mitovy, ny namanao vao afaka miditra.\n\nMisy rakitra avy amin'i Mojang sy ny mpamorona Mod ao amin'ity fonosana ity, ary natao ho an'ny Serveur-nao manokana ihany izy ity. Aza zaraina ampahibemaso.",
+      "sideNeeded": "ilain'ny Mod hafa"
     },
     "toPhone": {
       "action": "Alefa amin'ny finday",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Tariho amin'ny bokotra havia hanodinana · tariho amin'ny bokotra havanana hamindrana · ahodino ny kodiarana hanalehibe na hanakely · tsindrio indroa hamerenana amin'ny voalohany"
       },
       "helpTip": "Misy kiheba telo ho an'ny zava-bitan'ny Launcher, Minecraft ary Mod. Tsindrio izay valisoa na amboara tianao hanandramana azy amin'ny 3D: afaka mitondra amboara hatramin'ny 3 ianao, ary mampiseho mari-boninahitra hatramin'ny 3 eo akaikin'ny Anaran'ny mpilalao."
+    },
+    "space": {
+      "title": "Tsy ampy toerana",
+      "lead": "Mila {need} ny lalao, nefa {free} sisa ny toerana malalaka {where, select, phone {ao amin’ny finday} none {ao amin’ny kapila} other {ao amin’ny kapila {disk}}}.",
+      "leadNamed": "Mila {need} ny dika lalao «{name}», nefa {free} sisa ny toerana malalaka {where, select, phone {ao amin’ny finday} none {ao amin’ny kapila} other {ao amin’ny kapila {disk}}}.",
+      "leadFree": "Misy toerana malalaka {free} {where, select, phone {ao amin’ny finday} none {ao amin’ny kapila} other {ao amin’ny kapila {disk}}}.",
+      "leadUnknown": "Feno ny kapila. Ireto no azo esorina mba hahazoana toerana.",
+      "cleared": "Vita: nahazo toerana malalaka {size}.",
+      "enough": "Ampy izao ny toerana.",
+      "freeLabel": "Toerana malalaka",
+      "waits": "Hitohy ho azy ny fametrahana raha vao ampy ny toerana.",
+      "close": "Hidio",
+      "button": "Hanafaka toerana",
+      "noticeTitle": "Tsy ampy toerana ny kapila.",
+      "noticeNumbers": "Mila {need}, nefa {free} sisa ny toerana malalaka.",
+      "noticeFree": "{free} sisa ny toerana malalaka.",
+      "spare": {
+        "title": "Rakitra tsy ampiasain’ny Launcher · {size}",
+        "text": "Dikan’ny lalao, tranomboky ary Java tsy ilain’ny dika lalao intsony, sy rakitra tsy vita fampidinana. Tsy hokitihina ny tontolo, mod ary sary efijery.",
+        "short": "Dikan’ny lalao sy Java tsy ampiasaina, ary rakitra tsy vita fampidinana. Tsy hokitihina ny tontolo sy mod.",
+        "button": "Esory",
+        "clearing": "Manala…"
+      },
+      "copies": {
+        "title": "Tahiry fiarovan’ny dika lalao voafafa · {size}",
+        "text": "{count, plural, one {Tahiry fiarovana #} other {Tahiry fiarovana #}}. Mbola azo averina ny tontolo ao aminy raha mbola eto ilay tahiry.",
+        "button": "Jereo"
+      },
+      "disk": {
+        "title": "Kapila {name} · {free} malalaka",
+        "text": "Hafindra ao avokoa ny angon’ny Launcher. Hanomboka indray ho azy ny Launcher, ary hofafana ny dika taloha.",
+        "button": "Afindrao"
+      },
+      "bin": {
+        "title": "Fako · {size}",
+        "text": "Mbola maka toerana ny rakitra voafafa. Hangataka fanamafisana ny Windows alohan’ny hanariana ny fako.",
+        "button": "Foano"
+      },
+      "system": {
+        "title": "Fitahirizan’ny rafitra",
+        "text": "Hasehon’ny rafitra ny rakitra lehibe, ny rakitra vonjimaika ary ny rindranasa tsy ampiasainao.",
+        "phoneTitle": "Fitahirizan’ny finday",
+        "phoneText": "Hasehon’ny Android izay maka toerana.",
+        "button": "Sokafy"
+      },
+      "takes": "Maka toerana eo amin’ny {size}",
+      "freeNow": "Misy toerana malalaka {free} ao amin’ny kapila",
+      "waitsOther": "Hovitan’ny Launcher ho azy izay efa natombony raha vao ampy ny toerana.",
+      "hintMove": "Efa ho feno ny kapila {disk}. Misy toerana malalaka {free} ao amin’ny {other}. Hafindra ao ve ny lalaonao?",
+      "hintMoveButton": "Afindrao ao amin’ny {other}",
+      "hintLow": "Efa ho feno ny {where, select, phone {finday} none {kapila} other {kapila {disk}}}: {free} sisa ny toerana malalaka."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Misokatra ao amin'ny lalao ity tontolo ity. Akatony dia andramo indray.",
     "This world’s files can’t be read, so it can’t be shared.": "Tsy voavaky ny rakitr'ity tontolo ity, ka tsy azo zaraina.",
     "Couldn’t read the installation.": "Tsy voavaky ny Dika lalao.",
-    "Couldn’t read the installations.": "Tsy voavaky ireo Dika lalao."
+    "Couldn’t read the installations.": "Tsy voavaky ireo Dika lalao.",
+    "A phone keeps the launcher’s data in its own storage.": "Ao amin'ny fitahirizana anatiny an'ny finday no misy ny angonan'ny Launcher.",
+    "Choose one of the disks shown.": "Misafidiana iray amin'ireo kapila aseho.",
+    "Couldn’t open the system’s storage settings.": "Tsy voasokatra ny fikirana fitahirizan'ny rafitra.",
+    "Only Windows lets the launcher empty its bin.": "Amin'ny Windows ihany ny Launcher no afaka manafoana ny dabam-pako.",
+    "A backup can’t hold this many files.": "Tsy antonona ao amin'ny Tahiry fiarovana ny rakitra maro be toy izao.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Misy rakitra ao amin'ity Dika lalao ity manana anarana tsy azo averina avy amin'ny Tahiry fiarovana, ka tsy nofafana ilay Dika lalao.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Tsy vita ny famafana ity Dika lalao ity teo aloha, ary mbola ampiasaina ny rakitra ao aminy. Avereno alefa ny Launcher, dia andramo indray."
   }
 }

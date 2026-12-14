@@ -213,8 +213,46 @@ export interface DataRisk {
 /** The data folder's place, and an old copy left after a move out of a cloud. */
 export interface DataPlace {
   risk: DataRisk | null;
-  /** The copy in the old folder, which "Free" deletes. */
-  leftover: { bytes: number; cloud: CloudName | null } | null;
+  /**
+   * The copy in the old folder, which "Free" deletes. `auto`: the move was to make room
+   * on a full disk, so it goes without asking.
+   */
+  leftover: { bytes: number; cloud: CloudName | null; auto: boolean } | null;
+}
+
+/** "Not enough space": the data folder's disk and what can make room. */
+/** About how much an install would add, and what is free now. */
+export interface InstallSize {
+  /** The bytes the installation adds; null when its plan couldn't be read. */
+  bytes: number | null;
+  /** What the download asks to be free: the files and the room kept besides them. */
+  need: number | null;
+  free: number | null;
+}
+
+/** The home screen's word on a nearly full disk. */
+export interface SpaceHint {
+  /** Free bytes on the data folder's disk. */
+  free: number;
+  /** The disk as a person names it (`C:`), on Windows. */
+  disk: string | null;
+  /** A disk with much more room to move the data to, when there is one. */
+  other: { mount: string; name: string; free: number } | null;
+}
+
+export interface SpaceView {
+  /** Free bytes on the data folder's disk; null when the system did not say. */
+  free: number | null;
+  /** The disk as a person names it (`C:`), on Windows. */
+  disk: string | null;
+  /** What "Clear" frees: files no installation uses. */
+  spare: { bytes: number; files: number };
+  /** Other disks with room, the freest first. */
+  disks: { mount: string; name: string; free: number }[];
+  /** The Recycle Bin's bytes, on Windows. */
+  bin: number | null;
+  /** Whether the system has its own cleaning screen. */
+  system: boolean;
 }
 
 /** How far a move to a safe folder is: files and bytes copied of all. */
@@ -1313,6 +1351,7 @@ export type LauncherAccountProblem =
   | 'declined'
   | 'code_expired'
   | 'email_invalid'
+  | 'email_no_mail'
   | 'adult_own_email'
   | 'adult_kept'
   | 'wrong_password'
@@ -1334,6 +1373,7 @@ export const LAUNCHER_ACCOUNT_PROBLEMS: readonly LauncherAccountProblem[] = [
   'declined',
   'code_expired',
   'email_invalid',
+  'email_no_mail',
   'adult_own_email',
   'adult_kept',
   'wrong_password',
@@ -1343,6 +1383,13 @@ export const LAUNCHER_ACCOUNT_PROBLEMS: readonly LauncherAccountProblem[] = [
   'second_factor',
   'server',
 ];
+
+/** The launcher account's address as the service has it; never kept by the launcher. */
+export interface LauncherAccountEmail {
+  email: string;
+  /** A letter to it came back: no such mailbox. */
+  bounced: boolean;
+}
 
 /** The launcher account at oauth.lapi.sh. Never contains tokens. */
 export interface LauncherAccountView {
@@ -7836,7 +7883,7 @@ export interface ServerPackItem {
   path: string;
   title: string | null;
   side: 'client' | 'server' | 'both';
-  sideFrom: 'jar' | 'catalog' | 'default';
+  sideFrom: 'jar' | 'catalog' | 'default' | 'needed';
   isMod: boolean;
 }
 

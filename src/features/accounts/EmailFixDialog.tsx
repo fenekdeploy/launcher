@@ -5,7 +5,7 @@ import dialog from '../../components/Dialog.module.css';
 import { Field } from '../../components/Field';
 import forms from '../../components/forms.module.css';
 import { Notice } from '../../components/Notice';
-import type { LauncherAccountProblem } from '../../lib/contracts';
+import type { LauncherAccountEmail, LauncherAccountProblem } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 
@@ -41,8 +41,8 @@ export function EmailFixDialog({
   useEffect(() => {
     let live = true;
     ipc.launcherAccountEmail().then(
-      (address) => {
-        if (live) setCurrent(address);
+      (address: LauncherAccountEmail | null) => {
+        if (live && address !== null) setCurrent(address.email);
       },
       () => undefined,
     );
@@ -111,7 +111,12 @@ export function EmailFixDialog({
               autoComplete="email"
               spellCheck={false}
               maxLength={EMAIL_MAX}
-              aria-invalid={problem === 'email_invalid' || problem === 'email_taken' || undefined}
+              aria-invalid={
+                problem === 'email_invalid' ||
+                problem === 'email_no_mail' ||
+                problem === 'email_taken' ||
+                undefined
+              }
               readOnly={pending}
               value={email}
               onChange={(event) => {

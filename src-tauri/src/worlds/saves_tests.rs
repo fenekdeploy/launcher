@@ -563,6 +563,7 @@ fn a_shared_map_leaves_its_players_and_what_the_catalog_refuses_out() {
         "stats/0f.json",
         "advancements/0f.json",
         "level.dat_old",
+        "level.dat_new",
         "datapacks/magic.zip",
         "datapacks/tools/pack.mcmeta",
         "data/scoreboard.dat",

@@ -10,7 +10,8 @@ import java.nio.file.Paths;
  */
 public class Maker {
     public static void run() {
-        for (String key : new String[] {"test.hidden", "test.hiddenfinder"}) {
+        for (String key : new String[] {"test.hidden", "test.hiddenfinder", "test.hiddenbean",
+                "test.hiddenhandler", "test.hiddenhandlernew", "test.hiddenmbean"}) {
             String file = System.getProperty(key);
             if (file == null) {
                 continue;

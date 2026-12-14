@@ -188,7 +188,10 @@ pub fn check_target(current: &Path, target: &Path) -> LauncherResult<(DataRoot, 
             "The new folder can’t be inside the current data folder or contain it.",
         ));
     }
-    if is_empty_or_missing(target)? {
+    // The launcher's own folder keeps the pointer, logs and the window's cache
+    // after its data moved out and was freed: the data is copied back into it.
+    let own_without_data = target.join(POINTER_FILE).is_file() && !holds_launcher_data(target);
+    if own_without_data || is_empty_or_missing(target)? {
         Ok((root, TargetState::Empty))
     } else if holds_launcher_data(target) {
         Ok((root, TargetState::LauncherData))

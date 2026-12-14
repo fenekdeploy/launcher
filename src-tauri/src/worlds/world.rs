@@ -261,6 +261,33 @@ fn found(root: &DataRoot) -> impl Iterator<Item = WorldFile> + '_ {
         .filter_map(|id| load(root, id).ok())
 }
 
+/// Every world, trial copies and handed-off ones too: the launcher's own sweep
+/// keeps the Java of each. `None` when a world's folder can't be read (or there are too
+/// many to read), so the sweep keeps every Java instead of guessing.
+pub fn all(root: &DataRoot) -> Option<Vec<WorldFile>> {
+    let entries = match std::fs::read_dir(root.worlds_dir()) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Some(Vec::new()),
+        Err(_) => return None,
+    };
+    let mut worlds = Vec::new();
+    for (index, entry) in entries.enumerate() {
+        if index >= MAX_WORLDS * 4 {
+            return None;
+        }
+        let entry = entry.ok()?;
+        let Some(id) = entry
+            .file_name()
+            .to_str()
+            .and_then(|n| n.parse::<WorldId>().ok())
+        else {
+            continue;
+        };
+        worlds.push(load(root, id).ok()?);
+    }
+    Some(worlds)
+}
+
 /// Copies an update was tried on and that an exit left behind.
 pub fn trials(root: &DataRoot) -> Vec<WorldFile> {
     found(root).filter(|w| w.trial_of.is_some()).collect()

@@ -8,11 +8,13 @@ import { ReportShown } from '../../components/Notice';
 import type { ErrorCode } from '../../lib/contracts';
 import { describeIpcError, ipc } from '../../lib/ipc';
 import { language, strings } from '../../lib/strings';
+import { SpaceButton } from '../space/SpaceNotice';
 import { hasErrorHelp, loadAddedHelp, withPage } from './errorHelpCodes';
 
 /**
  * "More on the site" for codes the site explains and, for an error from the core
- * (one with a diagnostic ID), "Report the error".
+ * (one with a diagnostic ID), "Report the error". A full disk is not the
+ * launcher's fault: it gets "Free up space" instead of the report.
  */
 export function ErrorHelp({
   code,
@@ -36,7 +38,8 @@ export function ErrorHelp({
       live = false;
     };
   }, [code]);
-  if (!help && diagnosticId === undefined) return null;
+  const full = code === 'DISK_FULL';
+  if (!help && !full && diagnosticId === undefined) return null;
   return (
     <>
       <p>
@@ -54,7 +57,8 @@ export function ErrorHelp({
             {strings.crash.moreOnSite}
           </Button>
         )}
-        {diagnosticId !== undefined && (
+        {full && <SpaceButton error={null} />}
+        {!full && diagnosticId !== undefined && (
           <ReportShown diagnosticId={diagnosticId} category={category} />
         )}
       </p>

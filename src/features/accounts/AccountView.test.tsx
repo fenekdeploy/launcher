@@ -629,6 +629,26 @@ describe('Accounts: the launcher account card', () => {
     });
   });
 
+  it('says a letter came back and offers to fix the address instead of sending again', async () => {
+    mockIPC((cmd) => {
+      if (cmd === 'launcher_account_email') return { email: 'stve@gmaii.test', bounced: true };
+      if (cmd === 'skins_microsoft_heads') return {};
+      return null;
+    });
+    render(
+      <AccountView
+        snapshot={snapshotWith({ ...players, launcherAccount: launcher({ emailVerified: false }) })}
+      />,
+    );
+    expect(await within(card()).findByText('email didn’t arrive')).toBeVisible();
+    expect(within(card()).getByText(/The email came back/)).toBeVisible();
+    expect(within(card()).getByRole('button', { name: 'Fix email' })).toHaveClass(/primary/);
+    expect(within(card()).getByRole('button', { name: 'I’ve confirmed it' })).toBeVisible();
+    expect(within(card()).queryByRole('button', { name: 'Resend email' })).toBeNull();
+    fireEvent.click(within(card()).getByRole('button', { name: 'Fix email' }));
+    expect(screen.getByRole('dialog', { name: 'Fix your email' })).toBeVisible();
+  });
+
   describe('fixing a wrong email', () => {
     /** The card of an account not confirmed yet; `answers` are what the service says to
      * each new address, in turn. */
@@ -636,7 +656,7 @@ describe('Accounts: the launcher account card', () => {
       const calls: Calls = [];
       mockIPC((cmd, args) => {
         calls.push({ cmd, args });
-        if (cmd === 'launcher_account_email') return 'stve@exmaple.test';
+        if (cmd === 'launcher_account_email') return { email: 'stve@exmaple.test', bounced: false };
         if (cmd === 'launcher_account_set_email') return answers.shift() ?? null;
         if (cmd === 'skins_microsoft_heads') return {};
         return null;
@@ -722,7 +742,9 @@ describe('Accounts: the launcher account card', () => {
       const agent = vi.spyOn(window.navigator, 'userAgent', 'get');
       agent.mockReturnValue('Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36');
       try {
-        mockIPC((cmd) => (cmd === 'launcher_account_email' ? 'stve@exmaple.test' : null));
+        mockIPC((cmd) =>
+          cmd === 'launcher_account_email' ? { email: 'stve@exmaple.test', bounced: false } : null,
+        );
         render(
           <AccountView
             snapshot={snapshotWith({

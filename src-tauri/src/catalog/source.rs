@@ -24,6 +24,8 @@ use crate::storage::atomic;
 use crate::storage::document::{self, Loaded, SCHEMA_VERSION};
 use crate::storage::paths::{DataRoot, SafeName, Sha1};
 
+/// How long the version list waits for our list of other versions.
+const EXTRA_WAIT: std::time::Duration = std::time::Duration::from_secs(15);
 /// The cache is refreshed automatically when older than this.
 pub const CATALOG_MAX_AGE_HOURS: i64 = 6;
 
@@ -397,9 +399,12 @@ impl<F: Fetch> MetadataService<F> {
         if !refresh && fresh {
             return kept.map(|k| k.list);
         }
-        match self.refresh_extra(extra, key, kept.as_ref()).await {
-            Ok(list) => Some(list),
-            Err(_) => kept.map(|k| k.list),
+        // Bounded: Mojang's list must not wait on our server when the way to it is
+        // down (the outage drill, saw 160 s); the kept list stands in.
+        match tokio::time::timeout(EXTRA_WAIT, self.refresh_extra(extra, key, kept.as_ref())).await
+        {
+            Ok(Ok(list)) => Some(list),
+            _ => kept.map(|k| k.list),
         }
     }
 

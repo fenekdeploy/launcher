@@ -42,7 +42,7 @@ use super::shell::{self, Taskbar};
 use super::uia;
 use super::unwork::{self, Counter, Remover};
 use super::work::{self, Stage, Worker};
-use crate::admin::Prepare;
+use crate::admin::{Access, Prepare};
 use crate::args::Args;
 use crate::compat;
 use crate::elevate;
@@ -51,10 +51,12 @@ use crate::found::Bases;
 use crate::log;
 use crate::outcome::{self, Admin, Ended, Kind, Outcome, Step, Webview};
 use crate::place;
-use crate::plan::{self, Env, Plan};
+use crate::plan::{self, Env, FolderState, Folders, Plan};
 use crate::remove;
 use crate::sys;
-use crate::ui::layout::{self, Folder, Model, Phase, Present, Progress, Removal, Screen};
+use crate::ui::layout::{
+    self, Folder, Model, Phase, Present, Progress, Removal, Screen, SpaceNote,
+};
 use crate::ui::picker::{self, Picker};
 use crate::ui::text::Lang;
 use crate::ui::theme;
@@ -208,6 +210,39 @@ fn plan_after(plan: &Plan) -> Plan {
     }
 }
 
+/// Where the games go when `default` is on a nearly full drive, and what the fast
+/// path says: a roomier inner drive's own folder, if one suits (no cloud or network
+/// place, made without an administrator, nothing else in it), else a warning.
+fn roomier_place(
+    default: &str,
+    places: Option<&data_place::Places>,
+) -> (Option<String>, Option<SpaceNote>) {
+    let Some(home) = shell::free_space(default).filter(|(_, free)| *free < plan::LOW_SPACE) else {
+        return (None, None);
+    };
+    let folder = |letter: char| winpath::join(&format!("{letter}:"), plan::SUBFOLDER);
+    let suits = |&(letter, _): &(char, u64)| {
+        let dir = folder(letter);
+        places.is_none_or(|p| place::risk(&dir, p).is_none())
+            && matches!(Disk.state(&dir), FolderState::Missing | FolderState::Empty)
+            && Disk.access(&dir) == Access::Own
+    };
+    let others: Vec<(char, u64)> = shell::inner_drives().into_iter().filter(suits).collect();
+    match plan::roomier_drive(home, &others) {
+        Some(to) => (
+            Some(folder(to.0)),
+            Some(SpaceNote::Roomier { from: home, to }),
+        ),
+        None => (
+            None,
+            Some(SpaceNote::Low {
+                drive: home.0,
+                free: home.1,
+            }),
+        ),
+    }
+}
+
 /// Whether the launcher in `dir` runs now.
 fn launcher_open(dir: &str) -> bool {
     sys::running(&std::path::Path::new(dir).join(plan::LAUNCHER_EXE))
@@ -249,12 +284,24 @@ impl App {
         // Portable: beside the program. An installed launcher's games are where it
         // keeps them now (portable, its pointer or the default folder).
         let portable = args.portable && !update;
-        let data_path = match &installed {
+        let mut data_path = match &installed {
             Some(dir) => uninstall::data_of(&env, dir),
             None if portable => winpath::join(&program_path, remove::PORTABLE_DATA),
             None => env.default_data_dir(),
         };
         let places = (!update).then(place::of_this_computer);
+        // A fresh install on a nearly full drive: the games go on a roomier one, or
+        // the fast path says how little room there is.
+        let mut data_chosen = args.data_dir.clone();
+        let mut space = None;
+        if installed.is_none() && !portable && data_chosen.is_none() {
+            let (roomier, note) = roomier_place(&data_path, places.as_ref());
+            if let Some(dir) = roomier {
+                data_path.clone_from(&dir);
+                data_chosen = Some(dir);
+            }
+            space = note;
+        }
         let data_risk = places.as_ref().and_then(|p| place::risk(&data_path, p));
         let model = Model {
             lang,
@@ -286,6 +333,7 @@ impl App {
             pressed: None,
             removal: None,
             picker: None,
+            space,
         };
         let mut model = model;
         let mut counter = None;
@@ -329,7 +377,7 @@ impl App {
             base: args.clone(),
             model,
             lang_chosen: args.language.is_some(),
-            data_chosen: args.data_dir.clone(),
+            data_chosen,
             program_chosen: args.dir.clone(),
             places,
             renderer,
@@ -1116,6 +1164,8 @@ impl App {
                 folder.path = path.clone();
                 folder.problem = None;
                 if data {
+                    // The fast path's word on space was about the folder it chose.
+                    self.model.space = None;
                     self.data_chosen = Some(path);
                 } else {
                     self.program_chosen = Some(path);

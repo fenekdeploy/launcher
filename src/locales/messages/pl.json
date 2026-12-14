@@ -833,7 +833,8 @@
         "held": "Konto zostało niedawno odzyskane, więc przez 14 dni nie można zmienić jego nicku.",
         "email_taken": "Ten adres e-mail jest już przypisany do innego konta.",
         "password_needed": "Aby zmienić adres e-mail, wpisz hasło do konta.",
-        "second_factor": "Na koncie jest włączona weryfikacja dwuetapowa. Tej zmiany możesz dokonać w ustawieniach bezpieczeństwa konta na stronie internetowej."
+        "second_factor": "Na koncie jest włączona weryfikacja dwuetapowa. Tej zmiany możesz dokonać w ustawieniach bezpieczeństwa konta na stronie internetowej.",
+        "email_no_mail": "Wiadomości nie docierają na ten adres. Sprawdź, co jest po znaku @."
       },
       "skins": {
         "newSkin": {
@@ -2079,7 +2080,9 @@
       "launcherEmailCurrent": "Obecny adres: {email}",
       "launcherEmailNew": "Nowy adres e-mail",
       "launcherEmailSave": "Zapisz",
-      "launcherEmailFixed": "Wysłaliśmy link na {email}. Otwórz go, aby potwierdzić adres e-mail."
+      "launcherEmailFixed": "Wysłaliśmy link na {email}. Otwórz go, aby potwierdzić adres e-mail.",
+      "launcherEmailBounced": "e-mail nie dotarł",
+      "launcherBouncedHint": "E-mail wrócił do nas: taka skrzynka nie istnieje. Sprawdź i popraw adres, a wyślemy nowy e-mail."
     },
     "confirmEmail": {
       "resent": "Wiadomość wysłana. Sprawdź też folder ze spamem.",
@@ -2261,7 +2264,7 @@
       "graphicsLast": "Ostatnio: {backend}",
       "graphicsNow": "Teraz: {backend}",
       "graphicsPhoneUnfit": "Ten telefon nie obsługuje Vulkan",
-      "graphicsShaders": "Shadery działają tylko z OpenGL",
+      "graphicsShaders": "Iris w wersjach przed 1.12, Oculus i OptiFine działają tylko z OpenGL",
       "zinkUsual": "Zwykła",
       "zinkName": "Zink",
       "zinkAsk": "Z Zink gra działa kilka razy wolniej: na przykład 10 klatek na sekundę zamiast 60. Włącz go tylko wtedy, gdy potrzebujesz shaderów.",
@@ -2888,7 +2891,8 @@
         "fix": "Uruchom grę jeszcze raz. Zwykle otwiera się przy kolejnej próbie."
       },
       "fixedIn": "Ten błąd został naprawiony w Fenek {version}. Zaktualizuj Launcher i uruchom grę ponownie.",
-      "updateLauncher": "Zaktualizuj Launcher"
+      "updateLauncher": "Zaktualizuj Launcher",
+      "compatAuto": "Karta graficzna nie poradziła sobie z uruchomieniem gry, więc Launcher włączył tryb zgodności i uruchamia ją ponownie. Możesz wyłączyć ten tryb w ustawieniach instalacji."
     },
     "reports": {
       "offer": "Wyślij raport twórcom",
@@ -3242,7 +3246,8 @@
       "step2": "W panelu hostingu wybierz Java {java} i plik startowy {start}. Na komputerze uruchom start.bat (Windows) lub start.sh.",
       "step3": "Otwórz port 25565. Znajomi dołączają z tą samą instalacją i tymi samymi modami.",
       "unavailable": "Z tej instalacji nie da się utworzyć serwera: {reason}",
-      "readme": "{name}: serwer Minecraft\n\nMinecraft {minecraft}{loader}\n\nJak uruchomić\n\nNa hostingu z panelem: prześlij wszystkie pliki z tej paczki, a następnie wybierz Java {java} i plik startowy {start}.\n\nNa własnym komputerze: zainstaluj Java {java}, a następnie uruchom start.bat (Windows) lub start.sh (Linux, macOS). Serwer używa {memory} GB pamięci, zgodnie z ustawieniami w skryptach.\n\nPort\n\nSerwer nasłuchuje na porcie 25565 (TCP). Otwórz go w routerze lub zaporze sieciowej hostingu.\n\nUmowa EULA Minecraft\n\nSerwer działa dopiero po zaakceptowaniu umowy EULA Minecraft w pliku eula.txt: https://aka.ms/MinecraftEULA\n\nKto może dołączyć\n\nPliki whitelist.json i ops.json zawierają graczy przypisanych do kont z licencją Minecraft. Serwer sam znajdzie graczy o nickach z plików white-list.txt i ops.txt przy pierwszym uruchomieniu.\n\nZnajomi\n\nZnajomi dołączają z tą samą instalacją w launcherze i tymi samymi modami.\n\nTa paczka zawiera pliki Mojang i autorów modów i jest przeznaczona tylko na własny serwer. Nie udostępniaj jej publicznie."
+      "readme": "{name}: serwer Minecraft\n\nMinecraft {minecraft}{loader}\n\nJak uruchomić\n\nNa hostingu z panelem: prześlij wszystkie pliki z tej paczki, a następnie wybierz Java {java} i plik startowy {start}.\n\nNa własnym komputerze: zainstaluj Java {java}, a następnie uruchom start.bat (Windows) lub start.sh (Linux, macOS). Serwer używa {memory} GB pamięci, zgodnie z ustawieniami w skryptach.\n\nPort\n\nSerwer nasłuchuje na porcie 25565 (TCP). Otwórz go w routerze lub zaporze sieciowej hostingu.\n\nUmowa EULA Minecraft\n\nSerwer działa dopiero po zaakceptowaniu umowy EULA Minecraft w pliku eula.txt: https://aka.ms/MinecraftEULA\n\nKto może dołączyć\n\nPliki whitelist.json i ops.json zawierają graczy przypisanych do kont z licencją Minecraft. Serwer sam znajdzie graczy o nickach z plików white-list.txt i ops.txt przy pierwszym uruchomieniu.\n\nZnajomi\n\nZnajomi dołączają z tą samą instalacją w launcherze i tymi samymi modami.\n\nTa paczka zawiera pliki Mojang i autorów modów i jest przeznaczona tylko na własny serwer. Nie udostępniaj jej publicznie.",
+      "sideNeeded": "wymagany przez inny mod"
     },
     "takeFromComputer": {
       "title": "Pobierz z komputera",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Przeciągnij LPM — obrót · przeciągnij PPM — przesuwanie · kółko myszy — przybliżanie · podwójne kliknięcie — reset"
       },
       "helpTip": "Trzy karty zbierają osiągnięcia Launchera, Minecraft i modów. Aby przymierzyć dowolną nagrodę lub trofeum w 3D, wystarczy je kliknąć. Można nosić do 3 trofeów i wyświetlać do 3 odznak obok nicku."
+    },
+    "space": {
+      "title": "Za mało miejsca",
+      "lead": "Gra potrzebuje {need}, a {where, select, phone {w pamięci telefonu} none {na dysku} other {na dysku {disk}}} jest tylko {free} wolnego miejsca.",
+      "leadNamed": "Instalacja „{name}” potrzebuje {need}, a {where, select, phone {w pamięci telefonu} none {na dysku} other {na dysku {disk}}} jest tylko {free} wolnego miejsca.",
+      "leadFree": "{where, select, phone {W pamięci telefonu} none {Na dysku} other {Na dysku {disk}}} jest {free} wolnego miejsca.",
+      "leadUnknown": "Dysk jest pełny. Oto co można usunąć, by zwolnić miejsce.",
+      "cleared": "Gotowe: zwolniono {size}.",
+      "enough": "Teraz miejsca wystarczy.",
+      "freeLabel": "Wolne miejsce",
+      "waits": "Gdy tylko będzie dość miejsca, instalacja wznowi się automatycznie.",
+      "close": "Zamknij",
+      "button": "Zwolnij miejsce",
+      "noticeTitle": "Za mało miejsca na dysku.",
+      "noticeNumbers": "Potrzeba {need}, a wolnego miejsca jest tylko {free}.",
+      "noticeFree": "Wolnego miejsca jest tylko {free}.",
+      "spare": {
+        "title": "Zbędne pliki Launchera · {size}",
+        "text": "Wersje gry, biblioteki i Java, których nie potrzebuje już żadna instalacja, oraz niedokończone pobrania. Światy, mody i zrzuty ekranu zostają.",
+        "short": "Nieużywane wersje gry i Java oraz niedokończone pobrania. Światy i mody zostają.",
+        "button": "Usuń",
+        "clearing": "Usuwanie…"
+      },
+      "copies": {
+        "title": "Kopie usuniętych instalacji · {size}",
+        "text": "{count, plural, one {# kopia zapasowa} few {# kopie zapasowe} many {# kopii zapasowych} other {# kopii zapasowej}}. Dopóki kopia tu jest, można przywrócić z niej światy.",
+        "button": "Zobacz"
+      },
+      "disk": {
+        "title": "Dysk {name} · wolne {free}",
+        "text": "Przeniesiemy tam wszystkie dane Launchera. Launcher sam uruchomi się ponownie, a stara kopia zostanie usunięta.",
+        "button": "Przenieś"
+      },
+      "bin": {
+        "title": "Kosz · {size}",
+        "text": "Usunięte pliki nadal zajmują miejsce. Windows poprosi o potwierdzenie opróżnienia kosza.",
+        "button": "Opróżnij"
+      },
+      "system": {
+        "title": "Pamięć systemu",
+        "text": "System pokaże duże pliki, pliki tymczasowe i nieużywane aplikacje.",
+        "phoneTitle": "Pamięć telefonu",
+        "phoneText": "Android pokaże, co zajmuje pamięć.",
+        "button": "Otwórz"
+      },
+      "takes": "Zajmie około {size}",
+      "freeNow": "Wolne miejsce na dysku: {free}",
+      "waitsOther": "Gdy tylko będzie dość miejsca, Launcher sam dokończy rozpoczęte zadanie.",
+      "hintMove": "Dysk {disk} jest prawie pełny. Na dysku {other} jest {free} wolnego miejsca. Przenieść tam gry?",
+      "hintMoveButton": "Przenieś na {other}",
+      "hintLow": "{where, select, phone {W pamięci telefonu} none {Na dysku} other {Na dysku {disk}}} prawie nie ma miejsca: wolne {free}."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Ten świat jest otwarty w grze. Zamknij go i spróbuj ponownie.",
     "This world’s files can’t be read, so it can’t be shared.": "Nie można odczytać plików tego świata, więc nie można go udostępnić.",
     "Couldn’t read the installation.": "Nie udało się odczytać instalacji.",
-    "Couldn’t read the installations.": "Nie udało się odczytać instalacji."
+    "Couldn’t read the installations.": "Nie udało się odczytać instalacji.",
+    "A phone keeps the launcher’s data in its own storage.": "Na telefonie dane launchera są przechowywane w pamięci telefonu.",
+    "Choose one of the disks shown.": "Wybierz jeden z wyświetlonych dysków.",
+    "Couldn’t open the system’s storage settings.": "Nie udało się otworzyć systemowych ustawień pamięci.",
+    "Only Windows lets the launcher empty its bin.": "Launcher może opróżnić kosz tylko w systemie Windows.",
+    "A backup can’t hold this many files.": "Kopia zapasowa nie pomieści tylu plików.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Plik w tej instalacji ma nazwę, której nie można odtworzyć z kopii zapasowej, więc instalacja nie została usunięta.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Poprzednie usuwanie tej instalacji nie zostało zakończone, a jej pliki są nadal używane. Uruchom ponownie launcher i spróbuj jeszcze raz."
   }
 }

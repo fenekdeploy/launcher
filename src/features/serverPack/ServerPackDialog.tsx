@@ -141,6 +141,7 @@ export function ServerPackDialog({
     if (item.side === 'client') return t.clientOnly;
     if (item.sideFrom === 'jar') return t.sideJar;
     if (item.sideFrom === 'catalog') return t.sideCatalog;
+    if (item.sideFrom === 'needed') return t.sideNeeded;
     return t.sideDefault;
   };
 

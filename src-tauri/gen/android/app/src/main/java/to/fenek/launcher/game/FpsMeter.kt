@@ -69,6 +69,31 @@ internal class FpsMeter(context: Context) {
     heat = if (Build.VERSION.SDK_INT >= 29) heatOf(power?.currentThermalStatus ?: 0) else 0
   }
 
+  /**
+   * For the debug build's log (the phone lab): the fastest core's clock now and its top, in
+   * MHz, the phone's free memory and the game's, in MB, the heat and Android's low flag.
+   */
+  fun stateLine(): String {
+    fun mhz(file: String): Int =
+      (0 until 16).maxOf { cpu ->
+        try {
+          File("/sys/devices/system/cpu/cpu$cpu/cpufreq/$file").readText().trim().toInt() / 1000
+        } catch (e: Exception) {
+          0
+        }
+      }
+    val free =
+      try {
+        activities?.getMemoryInfo(info)
+        info.availMem / 1_048_576
+      } catch (e: RuntimeException) {
+        -1L
+      }
+    val game = resident(statm()) / 1_048_576
+    return "cpu ${mhz("scaling_cur_freq")} of ${mhz("cpuinfo_max_freq")} MHz, free $free MB, " +
+      "game $game MB, heat $heat, low ${if (lowMemory) "yes" else "no"}"
+  }
+
   /** Why the game lags now, if it does: the heat first, then the memory, then the game. */
   fun cause(): Int = causeOf(heat, lowMemory, bars)
 

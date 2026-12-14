@@ -531,6 +531,7 @@ export function ModsView({
               ) : section === 'mine' ? (
                 <div role="region" aria-label={t.sections.mine} className={catalog.panel}>
                   <MineSection
+                    key={signedIn ? (launcherAccount.id ?? 'in') : 'out'}
                     onOpen={open}
                     onShare={(target) => {
                       const found = snapshot.instances.find((i) => i.id === target.instanceId);

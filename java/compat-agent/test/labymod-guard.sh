@@ -16,7 +16,9 @@ javac --release 8 -nowarn -d "$t/c" "$here/labymod/core/AssetLoader.java" "$here
 # The hidden class maker needs Java 17's API; the old class becomes a Java 1.4 class file
 # (major 48), which has no class constants.
 javac --release 17 -nowarn -d "$t/a" "$here/labymod/hidden/Maker.java"
-javac --release 17 -nowarn -d "$t/p" "$here/labymod/hidden/Payload.java" "$here/labymod/hidden/Finder.java"
+javac --release 17 -nowarn -d "$t/p" "$here/labymod/hidden/Payload.java" "$here/labymod/hidden/Finder.java" \
+  "$here/labymod/hidden/Bean.java" "$here/labymod/hidden/Handler.java" "$here/labymod/hidden/Mbean.java" \
+  "$here/labymod/hidden/HandlerNew.java"
 # The twin: a method reference to System.load, and a call through a second copy of it.
 javac --release 8 -nowarn -d "$t/a" "$here/labymod/twin/Twin.java"
 javac --release 8 -nowarn -d "$t/tool" -sourcepath "$here/../src" "$here/labymod/tool/Twins.java"
@@ -42,7 +44,8 @@ list() {
 run() {
   java "-javaagent:$agent=labymod=$1" "-Dtest.native=$t/root/lib.so" "-Dtest.oldnative=$t/root/old.so" \
     "-Dtest.folder=$t/root/vlc" "-Dtest.hidden=$t/p/hidden/Payload.class" \
-    "-Dtest.hiddenfinder=$t/p/hidden/Finder.class" ${jopt:-} \
+    "-Dtest.hiddenfinder=$t/p/hidden/Finder.class" "-Dtest.hiddenbean=$t/p/hidden/Bean.class" \
+    "-Dtest.hiddenhandler=$t/p/hidden/Handler.class" "-Dtest.hiddenhandlernew=$t/p/hidden/HandlerNew.class" "-Dtest.hiddenmbean=$t/p/hidden/Mbean.class" ${jopt:-} \
     -cp "$t/core.jar" net.labymod.core.main.AssetLoader "$t/root/addons/$2" > "$t/out" 2>&1 \
     && echo 0 >> "$t/out" || echo "$?" >> "$t/out"
 }
@@ -61,6 +64,7 @@ has '[launcher-labymod] refused: program'
 has 'program not started'
 has '[launcher-labymod] refused: native vlc'
 has 'search path refused'
+has 'relative search path refused'
 hasnt 'search path added'
 has 'library opened'
 has '[launcher-labymod] refused: native old.so'
@@ -69,6 +73,10 @@ has '[launcher-labymod] refused: hidden class'
 has 'hidden class refused'
 hasnt 'hidden program started'
 hasnt 'hidden reflection ran'
+hasnt 'hidden bean ran'
+hasnt 'hidden handler ran'
+hasnt 'hidden handler made ran'
+hasnt 'hidden mbean ran'
 hasnt 'hidden class made'
 has 'referenced native refused'
 has 'twin native refused'
@@ -101,16 +109,70 @@ hasnt 'library opened'
 has '[launcher-labymod] refused: native libvlc.so'
 hasnt 'library opened'
 rm "$t/root/vlc/libvlc.so"
+# The user's frameworks folder of macOS, under the home the game started with.
+mkdir -p "$t/home/Library/Frameworks"
+printf 'not a library' > "$t/home/Library/Frameworks/libvlc.so"
+jopt="-Duser.home=$t/home -Dtest.username=nobody" run "$t/list" pinned.jar
+has '[launcher-labymod] refused: native libvlc.so'
+hasnt 'library opened'
+rm "$t/home/Library/Frameworks/libvlc.so"
 # A system library of that name in a folder the game cannot write to is the system's
-# (root writes everywhere, so this holds for other users only).
+# (root writes everywhere, so this holds for other users only); one the game owns counts
+# even read-only, since the game could have written the file before taking its right.
 if [ "$(id -u)" != 0 ]; then
   mkdir -p "$t/system"
   printf 'not a library' > "$t/system/libvlc.so"
   chmod a-w "$t/system"
   jopt="-Djna.platform.library.path=$t/system" run "$t/list" pinned.jar
-  has 'library opened'
+  has '[launcher-labymod] refused: native libvlc.so'
+  hasnt 'library opened'
+  # Changing user.name later does not make the game's own folder another user's.
+  jopt="-Djna.platform.library.path=$t/system -Dtest.username=nobody" run "$t/list" pinned.jar
+  has '[launcher-labymod] refused: native libvlc.so'
+  hasnt 'library opened'
   chmod u+w "$t/system"
+  # A folder of the system's, owned by another user, is the system's.
+  for dir in /usr/lib/x86_64-linux-gnu /usr/lib/aarch64-linux-gnu /usr/lib; do
+    if [ -f "$dir/libc.so.6" ]; then
+      jopt="-Djna.platform.library.path=$dir -Dtest.jna=c" run "$t/list" pinned.jar
+      has 'library opened'
+      break
+    fi
+  done
 fi
+
+# A library by name: the JVM searches the path it started with, so changing the property
+# later does not hide an unpinned file there.
+mkdir -p "$t/libA" "$t/libB"
+printf 'unpinned' > "$t/libA/libdemo.so"
+printf 'pinned' > "$t/libB/libdemo.so"
+{ list; printf 'native\t%s\n' "$(sum "$t/libB/libdemo.so")"; } > "$t/listlib"
+jopt="-Djava.library.path=$t/libA -Dtest.libname=demo -Dtest.libpath=$t/libB" run "$t/listlib" pinned.jar
+has '[launcher-labymod] refused: native libdemo.so'
+has 'library by name not loaded'
+
+# An addon remapped while the game runs: the same classes as its pinned jar load; a class
+# the pinned jar lacks refuses the whole remapped jar.
+jopt="-Dtest.remapfrom=$t/root/addons/pinned.jar -Dtest.remapto=$t/root/addons/remapped/v1/pinned.jar" \
+  run "$t/list" remapped/v1/pinned.jar
+has 'addon ran'
+mkdir -p "$t/extra/addon"
+cp "$t/a/addon/Addon.class" "$t/extra/addon/Extra.class"
+cp "$t/root/addons/pinned.jar" "$t/grown.jar"
+jar --update --file "$t/grown.jar" -C "$t/extra" addon/Extra.class
+jopt="-Dtest.remapfrom=$t/grown.jar -Dtest.remapto=$t/root/addons/remapped/v1/pinned.jar" \
+  run "$t/list" remapped/v1/pinned.jar
+has '[launcher-labymod] refused: pinned.jar'
+hasnt 'addon ran'
+# A library the pinned jar lacks, added while remapping, refuses it too.
+mkdir -p "$t/extra2/natives"
+printf 'not a library' > "$t/extra2/natives/added.so"
+cp "$t/root/addons/pinned.jar" "$t/grown2.jar"
+jar --update --file "$t/grown2.jar" -C "$t/extra2" natives/added.so
+jopt="-Dtest.remapfrom=$t/grown2.jar -Dtest.remapto=$t/root/addons/remapped/v1/pinned.jar" \
+  run "$t/list" remapped/v1/pinned.jar
+has '[launcher-labymod] refused: pinned.jar'
+hasnt 'addon ran'
 
 run "$t/list" other.jar
 has '[launcher-labymod] refused: other.jar'

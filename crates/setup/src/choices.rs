@@ -75,10 +75,34 @@ pub fn pointer_json(path: &str) -> String {
 /// Writes `name` in `dir` whole or not at all: a temporary file beside it, then a
 /// rename over it.
 pub fn write_atomic(dir: &Path, name: &str, contents: &str) -> io::Result<()> {
+    use std::time::{SystemTime, UNIX_EPOCH};
     fs::create_dir_all(dir)?;
-    let temp = dir.join(format!(".{name}.{}.tmp", std::process::id()));
+    // A new file of a name no one could guess beforehand, never one already there (a
+    // link planted under the name would be followed).
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
+    let mut made = None;
+    for attempt in 0..16u32 {
+        let temp = dir.join(format!(
+            ".{name}.{}.{stamp:x}.{attempt}.tmp",
+            std::process::id()
+        ));
+        match fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&temp)
+        {
+            Ok(file) => {
+                made = Some((temp, file));
+                break;
+            }
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e),
+        }
+    }
+    let (temp, mut file) = made.ok_or_else(|| io::Error::from(io::ErrorKind::AlreadyExists))?;
     let result = (|| {
-        let mut file = fs::File::create(&temp)?;
         file.write_all(contents.as_bytes())?;
         file.sync_all()?;
         drop(file);
@@ -93,6 +117,26 @@ pub fn write_atomic(dir: &Path, name: &str, contents: &str) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_planted_beside_the_file_is_never_written_through() {
+        let dir = std::env::temp_dir().join(format!("choices-link-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let victim = dir.join("victim.txt");
+        fs::write(&victim, "keep").unwrap();
+        // The old temporary name, and every name of this second's attempts, as links.
+        std::os::unix::fs::symlink(
+            &victim,
+            dir.join(format!(".c.json.{}.tmp", std::process::id())),
+        )
+        .unwrap();
+        write_atomic(&dir, "c.json", "{}").unwrap();
+        assert_eq!(fs::read_to_string(&victim).unwrap(), "keep");
+        assert_eq!(fs::read_to_string(dir.join("c.json")).unwrap(), "{}");
+        let _ = fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn says_only_what_was_chosen() {

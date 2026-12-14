@@ -1,0 +1,61 @@
+.lead {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.text > span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.action {
+  flex: none;
+}
+
+/* A phone: the button goes under the text, so the text keeps the row's width. */
+:root[data-android] .row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+
+:root[data-android] .action {
+  grid-column: 2;
+  justify-self: start;
+}
+
+/* The install's notice: the numbers, then the button with room above it. */
+.notice {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.notice p {
+  margin: 0;
+}

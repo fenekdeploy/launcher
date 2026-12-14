@@ -58,6 +58,27 @@ fn experimental_jvm_option_without_unlock() {
 }
 
 #[test]
+fn a_module_the_loader_needs_is_missing() {
+    // Forge 1.20.1 on a phone's Java 17 before 1.2.1: LWJGL's jar named a module
+    // description only Java 25 reads, so its module was never there.
+    let d = run(
+        1,
+        "Exception in thread \"main\" java.lang.module.FindException: Module org.lwjgl not found, required by org.lwjgl.vulkan\n\
+         \tat java.base/java.lang.module.Resolver.findFail(Resolver.java:893)\n\
+         \tat cpw.mods.bootstraplauncher@1.1.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:129)",
+    );
+    assert_eq!(d.kind, CrashKind::BrokenInstallation);
+    assert_eq!(detail(&d, "module"), "org.lwjgl");
+    assert!(
+        d.signature.starts_with("broken_installation:"),
+        "{}",
+        d.signature
+    );
+    assert!(d.signature.contains("org.lwjgl"), "{}", d.signature);
+    assert_eq!(d.actions, vec![CrashAction::Repair]);
+}
+
+#[test]
 fn android_glibc_mod_native_library_failure() {
     let d = run(
         1,
@@ -1252,6 +1273,18 @@ fn modpack_memory_check_behind_a_console_question() {
     assert_eq!(detail(&d, "required"), "4096");
     assert_eq!(d.actions, vec![CrashAction::MemorySettings]);
     assert_eq!(d.notes[0].kind, CrashKind::ConsoleQuestion);
+}
+
+#[test]
+fn modpack_memory_check_without_explicit_threshold_suggests_more_heap() {
+    let d = run(
+        1,
+        "[main/INFO] ardasettings: RAM allocated is not sufficient to run Ardacraft.",
+    );
+    assert_eq!(d.kind, CrashKind::PackNeedsMemory);
+    assert_eq!(detail(&d, "memory"), "4096");
+    assert_eq!(detail(&d, "required"), "6144");
+    assert_eq!(d.actions, vec![CrashAction::MemorySettings]);
 }
 
 #[test]

@@ -1,6 +1,6 @@
 [package]
 name = "launcher"
-version = "1.2.0"
+version = "1.2.1"
 description = "Independent desktop launcher for Minecraft: Java Edition"
 # The first author is the Linux package's maintainer, which Debian wants with a mail address.
 authors = ["Fenek Launcher contributors <support@fenek.to>"]
@@ -153,6 +153,9 @@ close-button = { path = "../crates/close-button" }
 # Ends what a LabyMod game started when the game ends: a job object, the
 # Windows stand-in for a process group; the core forbids unsafe code.
 process-tree = { path = "../crates/process-tree" }
+# The Recycle Bin's size and emptying it with Windows' own question; the core
+# forbids unsafe code.
+recycle-bin = { path = "../crates/recycle-bin" }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # Asks the desktop's file manager over D-Bus to show a folder the game in the sandbox

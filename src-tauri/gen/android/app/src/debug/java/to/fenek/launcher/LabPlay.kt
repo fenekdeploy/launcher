@@ -31,5 +31,13 @@ object LabPlay {
     activity.filesDir.parentFile?.let { dir ->
       File(dir, "install-choices.json").writeText("{\"schemaVersion\":1,\"stats\":false}")
     }
+    // Nobody answers the touch controls' first questions on Test Lab: their window would stay
+    // over the world and take the focus for the whole run, so the lab would measure it
+    // (TouchControls' TOUR_PREFS and WIZARD).
+    activity
+      .getSharedPreferences("touch-controls", android.content.Context.MODE_PRIVATE)
+      .edit()
+      .putBoolean("wizard", true)
+      .commit()
   }
 }

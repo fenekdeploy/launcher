@@ -872,7 +872,8 @@
         "held": "Konto on hiljuti taastatud, seega ei saa selle kasutajanime 14 päeva jooksul muuta.",
         "email_taken": "See e-posti aadress on juba seotud teise kontoga.",
         "password_needed": "E-posti aadressi muutmiseks sisestage konto parool.",
-        "second_factor": "Kontol on sisse lülitatud kaheastmeline kinnitamine. Seda muudatust saab teha veebisaidil konto turbesätetes."
+        "second_factor": "Kontol on sisse lülitatud kaheastmeline kinnitamine. Seda muudatust saab teha veebisaidil konto turbesätetes.",
+        "email_no_mail": "Kirjad ei jõua sellele aadressile. Kontrollige, mis on kirjutatud märgi @ järele."
       },
       "skins": {
         "skin": "Välimus",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Praegune: {email}",
       "launcherEmailNew": "Uus e-posti aadress",
       "launcherEmailSave": "Salvesta",
-      "launcherEmailFixed": "Saatsime lingi aadressile {email}. Avage see oma e-posti kinnitamiseks."
+      "launcherEmailFixed": "Saatsime lingi aadressile {email}. Avage see oma e-posti kinnitamiseks.",
+      "launcherEmailBounced": "e-kiri ei jõudnud kohale",
+      "launcherBouncedHint": "E-kiri tuli tagasi: sellist postkasti pole olemas. Kontrollige aadressi ja parandage see, siis saadame uue kirja."
     },
     "confirmEmail": {
       "resent": "Kiri saadetud. Vaata ka rämpsposti kausta.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Eelmine kord: {backend}",
       "graphicsNow": "Praegu: {backend}",
       "graphicsPhoneUnfit": "See telefon ei toeta Vulkanit",
-      "graphicsShaders": "Shader'id töötavad ainult OpenGL-iga",
+      "graphicsShaders": "Irise versioonid enne 1.12, Oculus ja OptiFine töötavad ainult OpenGL-iga",
       "zinkUsual": "Tavaline",
       "zinkName": "Zink",
       "zinkAsk": "Zinkiga töötab mäng mitu korda aeglasemalt: näiteks 60 kaadri asemel 10 kaadrit sekundis. Lülita see sisse ainult siis, kui vajad shader'eid.",
@@ -3191,7 +3194,8 @@
         "fix": "Käivitage mäng uuesti. Tavaliselt avaneb see järgmisel katsel."
       },
       "fixedIn": "See on Feneki versioonis {version} juba parandatud. Uuendage käivitajat ja käivitage mäng uuesti.",
-      "updateLauncher": "Uuenda käivitajat"
+      "updateLauncher": "Uuenda käivitajat",
+      "compatAuto": "Videokaart ei suutnud mängu avada, seega lülitas käivitaja sisse ühilduvusrežiimi ja käivitab mängu uuesti. Saad selle režiimi paigalduse seadetes välja lülitada."
     },
     "reports": {
       "offer": "Saada aruanne arendajatele",
@@ -3573,7 +3577,8 @@
       "step2": "Vali majutusteenuse juhtpaneelil Java {java} ja käivitusfail {start}. Arvutis käivita start.bat (Windows) või start.sh.",
       "step3": "Ava port 25565. Sõbrad saavad liituda sama paigalduse ja samade modidega.",
       "unavailable": "Seda paigaldust ei saa serverina kasutada: {reason}",
-      "readme": "{name}: Minecrafti server\n\nMinecraft {minecraft}{loader}\n\nKäivitamine\n\nJuhtpaneeliga majutusteenuses: laadi üles kõik selle paki failid, seejärel vali Java {java} ja käivitusfail {start}.\n\nOma arvutis: paigalda Java {java}, seejärel käivita start.bat (Windows) või start.sh (Linux, macOS). Server kasutab {memory} GB mälu, nagu skriptides määratud.\n\nPort\n\nServer kuulab porti 25565 (TCP). Ava see oma ruuteris või majutusteenuse tulemüüris.\n\nMinecrafti EULA\n\nServer töötab ainult siis, kui Minecrafti EULA-ga on failis eula.txt nõustutud: https://aka.ms/MinecraftEULA\n\nKes saab liituda\n\nFailides whitelist.json ja ops.json on mängijad kirjas nende litsentsitud Minecrafti konto järgi. Failides white-list.txt ja ops.txt olevad kasutajanimed otsib server esimesel käivitamisel ise üles.\n\nSõbrad\n\nSõbrad saavad liituda, kasutades käivitajas sama paigaldust samade modidega.\n\nSee pakk sisaldab Mojangi ja modide autorite faile ning on mõeldud ainult sinu serveri jaoks. Ära jaga seda avalikult."
+      "readme": "{name}: Minecrafti server\n\nMinecraft {minecraft}{loader}\n\nKäivitamine\n\nJuhtpaneeliga majutusteenuses: laadi üles kõik selle paki failid, seejärel vali Java {java} ja käivitusfail {start}.\n\nOma arvutis: paigalda Java {java}, seejärel käivita start.bat (Windows) või start.sh (Linux, macOS). Server kasutab {memory} GB mälu, nagu skriptides määratud.\n\nPort\n\nServer kuulab porti 25565 (TCP). Ava see oma ruuteris või majutusteenuse tulemüüris.\n\nMinecrafti EULA\n\nServer töötab ainult siis, kui Minecrafti EULA-ga on failis eula.txt nõustutud: https://aka.ms/MinecraftEULA\n\nKes saab liituda\n\nFailides whitelist.json ja ops.json on mängijad kirjas nende litsentsitud Minecrafti konto järgi. Failides white-list.txt ja ops.txt olevad kasutajanimed otsib server esimesel käivitamisel ise üles.\n\nSõbrad\n\nSõbrad saavad liituda, kasutades käivitajas sama paigaldust samade modidega.\n\nSee pakk sisaldab Mojangi ja modide autorite faile ning on mõeldud ainult sinu serveri jaoks. Ära jaga seda avalikult.",
+      "sideNeeded": "vajalik teisele modile"
     },
     "toPhone": {
       "action": "Saada telefoni",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Lohistage pööramiseks · paremklahviga lohistage liigutamiseks · kerige suumimiseks · topeltklõpsake lähtestamiseks"
       },
       "helpTip": "Kolmel vahekaardil on käivitaja, Minecrafti ja modide saavutused. Klõpsake auhinnal või trofeel, et seda 3D-vaates proovida. Korraga saate kanda kuni 3 trofeed ja näidata kasutajanime kõrval kuni 3 märki."
+    },
+    "space": {
+      "title": "Ruumi ei jätku",
+      "lead": "Mäng vajab {need}, aga {where, select, phone {telefoni mälus} none {kettal} other {kettal {disk}}} on vaba vaid {free}.",
+      "leadNamed": "Paigaldus „{name}“ vajab {need}, aga {where, select, phone {telefoni mälus} none {kettal} other {kettal {disk}}} on vaba vaid {free}.",
+      "leadFree": "{where, select, phone {Telefoni mälus} none {Kettal} other {Kettal {disk}}} on vaba {free}.",
+      "leadUnknown": "Ketas on täis. Ruumi saab vabastada järgmiselt.",
+      "cleared": "Valmis: vabanes {size}.",
+      "enough": "Nüüd on ruumi piisavalt.",
+      "freeLabel": "Vaba ruum",
+      "waits": "Kui ruumi on piisavalt, jätkub paigaldamine automaatselt.",
+      "close": "Sulge",
+      "button": "Vabasta ruumi",
+      "noticeTitle": "Kettal ei jätku ruumi.",
+      "noticeNumbers": "Vaja on {need}, aga vaba on vaid {free}.",
+      "noticeFree": "Vaba on vaid {free}.",
+      "spare": {
+        "title": "Käivitaja tarbetud failid · {size}",
+        "text": "Mänguversioonid, teegid ja Java, mida ükski paigaldus enam ei vaja, ning pooleli jäänud allalaadimised. Maailmad, modid ja kuvatõmmised jäävad alles.",
+        "short": "Tarbetud mänguversioonid, Java ja pooleli jäänud allalaadimised. Maailmad ja modid jäävad alles.",
+        "button": "Eemalda",
+        "clearing": "Eemaldamine…"
+      },
+      "copies": {
+        "title": "Kustutatud paigalduste varukoopiad · {size}",
+        "text": "{count, plural, one {# varukoopia} other {# varukoopiat}}. Kuni varukoopia on alles, saab sellest maailmu taastada.",
+        "button": "Vaata"
+      },
+      "disk": {
+        "title": "Ketas {name} · vaba {free}",
+        "text": "Kõik käivitaja andmed teisaldatakse sinna. Käivitaja taaskäivitub automaatselt ja vana koopia kustutatakse.",
+        "button": "Teisalda"
+      },
+      "bin": {
+        "title": "Prügikast · {size}",
+        "text": "Kustutatud failid võtavad endiselt ruumi. Windows küsib enne prügikasti tühjendamist kinnitust.",
+        "button": "Tühjenda"
+      },
+      "system": {
+        "title": "Süsteemi salvestusruum",
+        "text": "Süsteem näitab suuri ja ajutisi faile ning rakendusi, mida te ei kasuta.",
+        "phoneTitle": "Telefoni mälu",
+        "phoneText": "Android näitab, mis mälus ruumi võtab.",
+        "button": "Ava"
+      },
+      "takes": "Vajab umbes {size}",
+      "freeNow": "Kettal on vaba {free}",
+      "waitsOther": "Kui ruumi on piisavalt, viib käivitaja alustatu automaatselt lõpule.",
+      "hintMove": "Kettal {disk} pole peaaegu enam ruumi. Kettal {other} on vaba {free}. Kas teisaldada mängud sinna?",
+      "hintMoveButton": "Teisalda kettale {other}",
+      "hintLow": "{where, select, phone {Telefoni mälus} none {Kettal} other {Kettal {disk}}} pole peaaegu enam ruumi: vaba on {free}."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "See maailm on praegu mängus avatud. Sulgege see ja proovige uuesti.",
     "This world’s files can’t be read, so it can’t be shared.": "Selle maailma faile ei saa lugeda, seega ei saa seda jagada.",
     "Couldn’t read the installation.": "Paigaldust ei õnnestunud lugeda.",
-    "Couldn’t read the installations.": "Paigaldusi ei õnnestunud lugeda."
+    "Couldn’t read the installations.": "Paigaldusi ei õnnestunud lugeda.",
+    "A phone keeps the launcher’s data in its own storage.": "Telefonis hoitakse käivitaja andmeid telefoni enda mälus.",
+    "Choose one of the disks shown.": "Valige üks kuvatud ketastest.",
+    "Couldn’t open the system’s storage settings.": "Süsteemi salvestusruumi sätteid ei õnnestunud avada.",
+    "Only Windows lets the launcher empty its bin.": "Käivitaja saab prügikasti tühjendada ainult Windowsis.",
+    "A backup can’t hold this many files.": "Varukoopiasse ei mahu nii palju faile.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Paigalduses on fail, mille nime ei saa varukoopiast taastada, seetõttu jäi paigaldus kustutamata.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Selle paigalduse eelmine kustutamine jäi pooleli ja selle failid on veel kasutuses. Taaskäivitage käivitaja ja proovige uuesti."
   }
 }

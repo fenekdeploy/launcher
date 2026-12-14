@@ -39,6 +39,8 @@ pub struct RiskView {
 pub struct Leftover {
     pub bytes: u64,
     pub cloud: Option<&'static str>,
+    /// The move was to make room on a full disk: the old copy is freed at once.
+    pub auto: bool,
 }
 
 /// The data folder's place.
@@ -144,6 +146,9 @@ struct Record {
     path: PathBuf,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     cloud: Option<String>,
+    /// A move to another disk for room: the old copy goes without asking.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    auto: bool,
 }
 
 fn read_record(file: &Path) -> Option<Record> {
@@ -174,24 +179,92 @@ pub fn keep(root: &Path) -> LauncherResult<()> {
         &Record {
             path: root.to_path_buf(),
             cloud: None,
+            auto: false,
         },
     )
 }
 
-/// Records, in the new folder, the folder a move to safety left.
-pub fn record_moved_from(new_root: &Path, old: &Path, cloud: Option<Cloud>) -> LauncherResult<()> {
+/// Records, in the new folder, the folder a move to safety (or, `auto`, to another disk
+/// for room) left.
+pub fn record_moved_from(
+    new_root: &Path,
+    old: &Path,
+    cloud: Option<Cloud>,
+    auto: bool,
+) -> LauncherResult<()> {
     write_record(
         &new_root.join(MOVED_FROM_FILE),
         &Record {
             path: old.to_path_buf(),
             cloud: cloud.map(|c| c.key().to_owned()),
+            auto,
         },
     )
 }
 
+/// What a move leaves in the launcher's own folder that a "Free" deletes: the
+/// data the move copied. The folder itself stays, with the pointer to the new place, the
+/// installer's choices, the logs and the window's cache.
+const OWN_DATA: &[&str] = &[
+    "instances",
+    "shared",
+    "runtimes",
+    "worlds",
+    "jobs",
+    "metadata",
+    "cache",
+    "downloads",
+    "settings.json",
+    "settings.json.bak",
+    "accounts.json",
+    "compatibility.json",
+    "traffic.json",
+    "download-speed.json",
+    "feed-channels.json",
+    "feed-watched.json",
+    "feed-reminders.json",
+    "parental.json",
+    "parental-today.json",
+    "phone-vulkan.json",
+    "play-history.json",
+];
+
+/// The old copy a move left: the folder, or in the launcher's own folder only its data.
+struct Old {
+    path: PathBuf,
+    cloud: Option<Cloud>,
+    auto: bool,
+    own: bool,
+}
+
+impl Old {
+    /// The entries that go: the whole folder, or the own folder's data that is there.
+    /// Links are never followed or removed.
+    fn parts(&self) -> Vec<PathBuf> {
+        if !self.own {
+            return vec![self.path.clone()];
+        }
+        OWN_DATA
+            .iter()
+            .map(|name| self.path.join(name))
+            .filter(|p| fs::symlink_metadata(p).is_ok_and(|m| !m.file_type().is_symlink()))
+            .collect()
+    }
+
+    fn bytes(&self) -> u64 {
+        self.parts().iter().fold(0u64, |total, part| {
+            let size = match fs::symlink_metadata(part) {
+                Ok(m) if m.is_file() => m.len(),
+                _ => tree_size(part),
+            };
+            total.saturating_add(size)
+        })
+    }
+}
+
 /// The old folder a move left, when it is still there and still safe to free: launcher
-/// data, apart from the folder in use, and not the launcher's own folder.
-fn leftover_folder(root: &Path) -> Option<(PathBuf, Option<Cloud>)> {
+/// data, apart from the folder in use. In the launcher's own folder only the data goes.
+fn leftover_folder(root: &Path) -> Option<Old> {
     let record = read_record(&root.join(MOVED_FROM_FILE))?;
     let old = record.path;
     let old_real = fs::canonicalize(&old).ok()?;
@@ -202,14 +275,16 @@ fn leftover_folder(root: &Path) -> Option<(PathBuf, Option<Cloud>)> {
         .as_deref()
         .map(Cloud::from_key)
         .filter(|c| record.cloud.as_deref() == Some(c.key()));
-    // The launcher's own folder also holds the pointer to the new one and the
-    // window's cache: it is never freed whole.
+    // The launcher's own folder also holds the pointer to the new one and the window's
+    // cache: it is never freed whole.
     let own = old_real.join(crate::location::POINTER_FILE).exists();
-    (apart
-        && !own
-        && old_real.parent().is_some()
-        && crate::location::holds_launcher_data(&old_real))
-    .then_some((old_real, cloud))
+    (apart && old_real.parent().is_some() && crate::location::holds_launcher_data(&old_real))
+        .then_some(Old {
+            path: old_real,
+            cloud,
+            auto: record.auto,
+            own,
+        })
 }
 
 /// The bytes of the files under `path`; links are not followed.
@@ -236,10 +311,11 @@ pub fn tree_size(path: &Path) -> u64 {
 
 /// The old copy a move left, for "Free N GB".
 pub fn leftover(root: &Path) -> Option<Leftover> {
-    let (old, cloud) = leftover_folder(root)?;
+    let old = leftover_folder(root)?;
     Some(Leftover {
-        bytes: tree_size(&old),
-        cloud: cloud.map(Cloud::key),
+        bytes: old.bytes(),
+        cloud: old.cloud.map(Cloud::key),
+        auto: old.auto,
     })
 }
 
@@ -247,12 +323,17 @@ pub fn leftover(root: &Path) -> Option<Leftover> {
 /// ("Not now") only forgets it. Nothing is lost: the move copied all of it.
 pub fn free(root: &Path, forget: bool) -> LauncherResult<u64> {
     let record = root.join(MOVED_FROM_FILE);
-    let found = leftover_folder(root);
-    let freed = match found {
-        Some((old, _)) if !forget => {
-            let bytes = tree_size(&old);
-            fs::remove_dir_all(&old)
-                .map_err(|e| LauncherError::from_io(&e, "Deleting the old data folder"))?;
+    let freed = match leftover_folder(root) {
+        Some(old) if !forget => {
+            let bytes = old.bytes();
+            for part in old.parts() {
+                let gone = if part.is_dir() {
+                    fs::remove_dir_all(&part)
+                } else {
+                    fs::remove_file(&part)
+                };
+                gone.map_err(|e| LauncherError::from_io(&e, "Deleting the old data folder"))?;
+            }
             bytes
         }
         _ => 0,

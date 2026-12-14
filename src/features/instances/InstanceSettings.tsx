@@ -21,6 +21,7 @@ import type {
   LoaderVersion,
   MemoryLimits,
 } from '../../lib/contracts';
+import { leaveGuarded, useUnsaved } from '../../lib/unsaved';
 import { describeIpcError, ipc } from '../../lib/ipc';
 import { hintSeen, markHint } from '../../lib/onboarding';
 import { isolate, localizeError, strings } from '../../lib/strings';
@@ -152,7 +153,11 @@ export function InstanceSettings({
   defaults,
 }: InstanceSettingsProps) {
   const titleId = useId();
-  usePhoneBack(true, onBack, 'subscreen');
+  // Back asks about changes not saved yet, like leaving any settings screen.
+  const back = () => {
+    leaveGuarded(onBack);
+  };
+  usePhoneBack(true, back, 'subscreen');
   const nameHintId = useId();
   const memoryId = useId();
   const memoryHintId = useId();
@@ -176,6 +181,7 @@ export function InstanceSettings({
     warnings,
     dismissWarnings,
   } = useSettingsDraft(instance, memory, queued);
+  useUnsaved(count > 0, { save: () => save(), discard: undo });
   const [tried, setTried] = useState<string | null>(null);
   const [askSandbox, setAskSandbox] = useState(false);
   const look = useDraftLook(instance, draft.icon, tried);
@@ -248,7 +254,7 @@ export function InstanceSettings({
           className={styles.back}
           aria-label={t.back}
           title={t.back}
-          onClick={onBack}
+          onClick={back}
         >
           <Icon name="back" size={18} mirror />
         </button>

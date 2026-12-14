@@ -1451,6 +1451,7 @@ fn the_words_are_the_services() {
         ("WORLD_RELAY_CITIES", &usage::WORLD_RELAY_CITIES[..]),
         ("FENEK", &usage::FENEK[..]),
         ("FENEK_ACTS", &usage::FENEK_ACTS[..]),
+        ("LOADERS", &usage::LOADERS[..]),
     ];
     let ours: Vec<String> = usage::EVENT_AREAS
         .iter()

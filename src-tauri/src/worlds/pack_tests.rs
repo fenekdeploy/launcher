@@ -752,11 +752,11 @@ fn sides_come_from_the_jar_then_the_catalog() {
     };
     assert_eq!(
         jar("a.jar", &fabric_jar("a", Some("client"))),
-        Some(Side::Client)
+        Some(JarSide::Stated(Side::Client))
     );
     assert_eq!(
         jar("b.jar", &fabric_jar("b", Some("server"))),
-        Some(Side::Server)
+        Some(JarSide::Stated(Side::Server))
     );
     assert_eq!(jar("c.jar", &fabric_jar("c", Some("*"))), None);
     assert_eq!(jar("d.jar", &fabric_jar("d", None)), None);
@@ -766,7 +766,7 @@ fn sides_come_from_the_jar_then_the_catalog() {
             "e.jar",
             &zip_of(&[("quilt.mod.json", quilt.to_string().as_bytes())])
         ),
-        Some(Side::Server)
+        Some(JarSide::Stated(Side::Server))
     );
     assert_eq!(jar("f.jar", b"not a zip"), None);
     assert_eq!(
@@ -1353,4 +1353,239 @@ async fn a_handed_over_generation_keeps_only_catalog_mods_and_bounded_settings()
     let mut twice = good.clone();
     twice.path = "mods/KNOWN.jar".into();
     assert!(!received(&pack(vec![good, twice]), &blobs));
+}
+
+/// A library the catalog calls client-only that a server mod needs goes to
+/// the server too (CobbleFurnies needs Athena; Modrinth lists Athena's server
+/// side as unsupported, its jar says both and holds only client code).
+#[tokio::test]
+async fn a_library_a_server_mod_needs_goes_to_the_server() {
+    let dir = tempfile::tempdir().unwrap();
+    let game = dir.path().join("game");
+    let library = client_code_jar("athena");
+    let needs = {
+        let meta = json!({"schemaVersion": 1, "id": "cobblefurnies", "version": "1.2.1",
+            "environment": "*", "depends": {"athena": ">=4.0.6"}});
+        zip_of(&[("fabric.mod.json", meta.to_string().as_bytes())])
+    };
+    let mut catalog = Fake::default();
+    catalog.add(1, &library, "required", "unsupported");
+    catalog.add(2, &needs, "required", "required");
+    put(&game.join("mods/athena.jar"), &library);
+    put(&game.join("mods/cobblefurnies.jar"), &needs);
+    let built = build(&catalog, &HashSet::new(), &game, &fabric(), Settings::Kept)
+        .await
+        .unwrap();
+    let athena = file(&built.pack, "mods/athena.jar");
+    assert_eq!(
+        (athena.side, athena.side_from),
+        (Side::Both, SideFrom::Needed)
+    );
+    assert!(file(&built.pack, "mods/cobblefurnies.jar").side.on_server());
+}
+
+/// A jar that says it is the client's own stays off the server, even when a server
+/// mod names it: the loader on the server would refuse it anyway.
+#[tokio::test]
+async fn a_jar_that_says_client_stays_off_the_server() {
+    let dir = tempfile::tempdir().unwrap();
+    let game = dir.path().join("game");
+    let client = fabric_jar("sodium", Some("client"));
+    let needs = {
+        let meta = json!({"schemaVersion": 1, "id": "addon", "version": "1.0",
+            "depends": {"sodium": "*"}});
+        zip_of(&[("fabric.mod.json", meta.to_string().as_bytes())])
+    };
+    let mut catalog = Fake::default();
+    catalog.add(1, &client, "required", "unsupported");
+    catalog.add(2, &needs, "required", "required");
+    put(&game.join("mods/sodium.jar"), &client);
+    put(&game.join("mods/addon.jar"), &needs);
+    let built = build(&catalog, &HashSet::new(), &game, &fabric(), Settings::Kept)
+        .await
+        .unwrap();
+    let sodium = file(&built.pack, "mods/sodium.jar");
+    assert_eq!(
+        (sodium.side, sodium.side_from),
+        (Side::Client, SideFrom::Jar)
+    );
+}
+
+/// A Fabric jar of `environment: "*"` whose only code is a client entrypoint and
+/// one client mixin, like Athena.
+fn client_code_jar(id: &str) -> Vec<u8> {
+    let meta = json!({"schemaVersion": 1, "id": id, "version": "1.0", "environment": "*",
+        "entrypoints": {"client": ["a.Client"]}, "mixins": [format!("{id}.mixins.json")]});
+    let mixins = json!({"package": "a.mixin", "client": ["ScreenMixin"]});
+    zip_of(&[
+        ("fabric.mod.json", meta.to_string().as_bytes()),
+        (&format!("{id}.mixins.json"), mixins.to_string().as_bytes()),
+    ])
+}
+
+#[test]
+fn a_jar_shows_its_side_by_what_it_holds() {
+    let dir = tempfile::tempdir().unwrap();
+    let side = |name: &str, bytes: &[u8]| {
+        let path = dir.path().join(name);
+        fs::write(&path, bytes).unwrap();
+        jar_side(fs::File::open(&path).unwrap())
+    };
+    let any = |extra: serde_json::Value| {
+        let mut meta = json!({"schemaVersion": 1, "id": "m", "version": "1.0", "environment": "*"});
+        meta.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        meta.to_string()
+    };
+
+    // Blocks or data of its own: the server needs it, whatever it says of itself.
+    let blocks = any(json!({"entrypoints": {"client": ["a.C"]}}));
+    for own in [
+        "assets/furni/blockstates/chair.json",
+        "data/furni/recipe/chair.json",
+        "data/furni/loot_tables/blocks/chair.json",
+        "data/furni/worldgen/structure/hut.json",
+    ] {
+        let jar = zip_of(&[("fabric.mod.json", blocks.as_bytes()), (own, b"{}")]);
+        assert_eq!(side("own.jar", &jar), Some(JarSide::OnServer), "{own}");
+    }
+    // Shared namespaces and models alone are not its own blocks.
+    for shared in [
+        "data/minecraft/tags/blocks/logs.json",
+        "data/c/tags/items/ingots.json",
+        "assets/furni/textures/gui/icon.png",
+        "assets/furni/lang/en_us.json",
+    ] {
+        let jar = zip_of(&[("fabric.mod.json", blocks.as_bytes()), (shared, b"{}")]);
+        assert_eq!(
+            side("shared.jar", &jar),
+            Some(JarSide::ClientCode),
+            "{shared}"
+        );
+    }
+    // Forge: no description of code, so blocks are the only sign.
+    let forge = b"modLoader=\"javafml\"\n[[mods]]\nmodId=\"m\"\n";
+    let jar = zip_of(&[
+        ("META-INF/mods.toml", forge),
+        ("data/m/recipes/a.json", b"{}"),
+    ]);
+    assert_eq!(side("forge.jar", &jar), Some(JarSide::OnServer));
+    assert_eq!(
+        side("forge-bare.jar", &zip_of(&[("META-INF/mods.toml", forge)])),
+        None
+    );
+    let only = b"clientSideOnly=true\nmodLoader=\"javafml\"\n[[mods]]\nmodId=\"m\"\n";
+    let jar = zip_of(&[
+        ("META-INF/mods.toml", only),
+        ("data/m/recipes/a.json", b"{}"),
+    ]);
+    assert_eq!(
+        side("forge-client.jar", &jar),
+        Some(JarSide::Stated(Side::Client))
+    );
+
+    // Mixins only keep a jar from being the client's: client mods list screen
+    // mixins as common ones too, so they never put a jar on the server.
+    let mixed = |config: serde_json::Value, entry: serde_json::Value| {
+        let meta = any(json!({"entrypoints": {"client": ["a.C"]}, "mixins": [entry]}));
+        zip_of(&[
+            ("fabric.mod.json", meta.as_bytes()),
+            ("m.mixins.json", config.to_string().as_bytes()),
+        ])
+    };
+    let common = json!({"mixins": ["InGameHudMixin"]});
+    let server = json!({"server": ["ServerMixin"]});
+    let client = json!({"client": ["ScreenMixin"], "mixins": []});
+    let entry = json!("m.mixins.json");
+    assert_eq!(side("c.jar", &mixed(common.clone(), entry.clone())), None);
+    assert_eq!(side("s.jar", &mixed(server, entry.clone())), None);
+    assert_eq!(
+        side("k.jar", &mixed(client, entry)),
+        Some(JarSide::ClientCode)
+    );
+    // A config marked for the client is not read; one marked otherwise counts.
+    let marked = |env: &str| json!({"config": "m.mixins.json", "environment": env});
+    assert_eq!(
+        side("mc.jar", &mixed(common.clone(), marked("client"))),
+        Some(JarSide::ClientCode)
+    );
+    assert_eq!(side("ms.jar", &mixed(json!({}), marked("*"))), None);
+    // An unreadable or missing config may hold anything.
+    let meta = any(json!({"entrypoints": {"client": ["a.C"]}, "mixins": ["gone.json"]}));
+    let jar = zip_of(&[("fabric.mod.json", meta.as_bytes())]);
+    assert_eq!(side("gone.jar", &jar), None);
+
+    // Entrypoints: a client one alone is the client's; any other says nothing
+    // (Sodium Dynamic Lights starts `main` and needs Sodium, a client mod).
+    assert_eq!(
+        side("athena.jar", &client_code_jar("athena")),
+        Some(JarSide::ClientCode)
+    );
+    for other in ["main", "server", "init"] {
+        let meta = any(json!({"entrypoints": {"client": ["a.C"], other: ["a.M"]}}));
+        let jar = zip_of(&[("fabric.mod.json", meta.as_bytes())]);
+        assert_eq!(side("main.jar", &jar), None, "{other}");
+    }
+    let quilt = |mixins: &serde_json::Value| {
+        let meta = json!({"schema_version": 1, "quilt_loader": {"id": "q",
+            "entrypoints": {"client_init": "a.C"}}, "mixin": "q.mixins.json"});
+        zip_of(&[
+            ("quilt.mod.json", meta.to_string().as_bytes()),
+            ("q.mixins.json", mixins.to_string().as_bytes()),
+        ])
+    };
+    assert_eq!(
+        side("quilt.jar", &quilt(&json!({"client": ["A"]}))),
+        Some(JarSide::ClientCode)
+    );
+    assert_eq!(side("quilt-common.jar", &quilt(&common)), None);
+}
+
+/// What the jar holds and what the catalog says, together.
+#[tokio::test]
+async fn the_jar_and_the_catalog_decide_together() {
+    let dir = tempfile::tempdir().unwrap();
+    let game = dir.path().join("game");
+    let blocks = |id: &str, own: &str| {
+        let meta = json!({"schemaVersion": 1, "id": id, "version": "1.0", "environment": "*"});
+        zip_of(&[
+            ("fabric.mod.json", meta.to_string().as_bytes()),
+            (own, b"{}"),
+        ])
+    };
+    let furniture = blocks("furni", "assets/furni/blockstates/chair.json");
+    let dungeons = blocks("dungeons", "data/dungeons/worldgen/structure/a.json");
+    let hud = client_code_jar("hud");
+    let config = client_code_jar("config");
+    let own = client_code_jar("own");
+    let mut catalog = Fake::default();
+    // Wrong tags: blocks called client-only, a client mod called both.
+    catalog.add(1, &furniture, "required", "unsupported");
+    catalog.add(2, &dungeons, "unsupported", "required");
+    catalog.add(3, &hud, "required", "unsupported");
+    catalog.add(4, &config, "required", "required");
+    catalog.add(5, &own, "unknown", "unknown");
+    for (name, bytes) in [
+        ("furni", &furniture),
+        ("dungeons", &dungeons),
+        ("hud", &hud),
+        ("config", &config),
+        ("own", &own),
+    ] {
+        put(&game.join(format!("mods/{name}.jar")), bytes);
+    }
+    let built = build(&catalog, &HashSet::new(), &game, &fabric(), Settings::Kept)
+        .await
+        .unwrap();
+    let side = |path: &str| {
+        let f = file(&built.pack, path);
+        (f.side, f.side_from)
+    };
+    assert_eq!(side("mods/furni.jar"), (Side::Both, SideFrom::Jar));
+    assert_eq!(side("mods/dungeons.jar"), (Side::Server, SideFrom::Catalog));
+    assert_eq!(side("mods/hud.jar"), (Side::Client, SideFrom::Catalog));
+    assert_eq!(side("mods/config.jar"), (Side::Both, SideFrom::Catalog));
+    // The catalog says nothing: its client-only code decides.
+    assert_eq!(side("mods/own.jar"), (Side::Client, SideFrom::Jar));
 }

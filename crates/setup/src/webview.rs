@@ -262,6 +262,24 @@ pub fn discard(dir: &Path, name: &str) {
     }
 }
 
+/// Whose servers an address is on: Microsoft's or our mirror's, at port 443.
+fn servers(url: &str) -> Option<&'static str> {
+    let url = Url::parse(url).filter(|u| u.port == 443)?;
+    let host = url.host.to_ascii_lowercase();
+    if host == "microsoft.com" || host.ends_with(".microsoft.com") {
+        Some("microsoft")
+    } else if host == "mirror.lapi.sh" {
+        Some("mirror")
+    } else {
+        None
+    }
+}
+
+/// Whether a part's address is on the same servers as the source now asked.
+fn same_servers(source: &str, part: &str) -> bool {
+    servers(source).is_some_and(|s| servers(part) == Some(s))
+}
+
 fn fetch_from<H: Http>(
     http: &mut H,
     source: &str,
@@ -272,8 +290,10 @@ fn fetch_from<H: Http>(
     let have = fs::metadata(&files.part).map_or(0, |m| m.len());
     // A resume asks the address the part came from, with its tag: the server sends
     // the rest (206) only if the file is still the same, otherwise all of it (200).
+    // The tag is a file anyone at the computer may write: it is taken only for this
+    // source's own servers, on the usual port.
     let resumed = match files.read_tag() {
-        Some((url, etag)) if have > 0 && have < MAX_BYTES => {
+        Some((url, etag)) if have > 0 && have < MAX_BYTES && same_servers(source, &url) => {
             match http.get(&url, Some((have, &etag))) {
                 Ok((head, body)) => match head.status {
                     206 if head.range.map(|r| r.0) == Some(have) => Some((head, body, have)),
@@ -569,6 +589,37 @@ mod tests {
         fake.honour_range = false;
         let (r, _) = run(&mut fake, &d);
         assert_eq!(fs::read(r.unwrap()).unwrap(), fake.file);
+    }
+
+    #[test]
+    fn a_part_resumes_only_from_its_sources_own_servers() {
+        assert!(same_servers(LINK, FILE));
+        assert!(same_servers(
+            MIRROR_X64,
+            "https://mirror.lapi.sh/webview2/x64?x=1"
+        ));
+        for planted in [
+            "https://evil.example:8443/steal?x=1",
+            "https://evil.example/x",
+            "https://microsoft.com.evil.example/x",
+            "https://msedge.sf.dl.delivery.mp.microsoft.com:8443/x",
+            "https://mirror.lapi.sh/webview2/x64",
+        ] {
+            assert!(!same_servers(LINK, planted), "{planted}");
+        }
+        assert!(!same_servers(MIRROR_X64, FILE));
+        // A planted part and tag: the address is not asked, the source is, from the start.
+        let d = dir("planted");
+        let mut fake = Fake::new(1000);
+        fs::write(d.join("w.exe.part"), [7u8; 10]).unwrap();
+        fs::write(
+            d.join("w.exe.tag"),
+            "https://evil.example:8443/steal?x=1\n\"t\"",
+        )
+        .unwrap();
+        let (r, _) = run(&mut fake, &d);
+        assert_eq!(fs::read(r.unwrap()).unwrap(), fake.file);
+        assert!(!fake.asked.iter().any(|(u, _)| u.contains("evil")));
     }
 
     #[test]

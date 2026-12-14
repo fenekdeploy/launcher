@@ -9,6 +9,8 @@ export type MainActionKind =
   | 'install'
   | 'retry'
   | 'repair'
+  /** The last install stopped on a full disk: "Free up space". */
+  | 'space'
   /** Install or repair while something else runs or the internet is away. */
   | 'queue'
   /** The installation's game is running. */
@@ -19,7 +21,7 @@ export type MainActionKind =
   | 'none';
 
 /** The command a main action runs; null when it is a status, not a button. */
-export type MainActionCommand = 'launch' | 'install' | 'repair' | null;
+export type MainActionCommand = 'launch' | 'install' | 'repair' | 'space' | null;
 
 export interface MainAction {
   kind: MainActionKind;
@@ -37,13 +39,18 @@ export interface PendingCommands {
   play: boolean;
   install: boolean;
   repair: boolean;
+  /** Before an install: its size is known not to fit the disk. */
+  full?: boolean;
+  /** Its size is known to fit now: after a full disk was cleared, "Try again" comes back. */
+  fits?: boolean;
 }
 
 const NOTHING_PENDING: PendingCommands = { play: false, install: false, repair: false };
 
 /**
  * The main action of `instance` now: Play when it is installed, Install (Retry
- * install after an unfinished one) when it is not, Repair otherwise; Add to queue
+ * install after an unfinished one, "Free up space" after one that found the disk full)
+ * when it is not, Repair otherwise; Add to queue
  * while another operation runs or the internet is away; the running game or its
  * own progress as a status.
  */
@@ -98,6 +105,21 @@ export function mainActionOf(
   if (health === 'not_installed') {
     const last = snapshot.recentOperations.find((r) => r.instanceId === instance.id) ?? null;
     const unfinished = last !== null && last.kind === 'install' && last.outcome !== 'succeeded';
+    const fullBefore = pending.full === true;
+    const fullAfter =
+      unfinished &&
+      last.outcome === 'failed' &&
+      last.error?.code === 'DISK_FULL' &&
+      pending.fits !== true;
+    if (!waits && (fullBefore || fullAfter)) {
+      return {
+        kind: 'space',
+        label: strings.space.button,
+        enabled: true,
+        command: 'space',
+        queued,
+      };
+    }
     return {
       kind: waits ? 'queue' : unfinished ? 'retry' : 'install',
       label: waits ? strings.downloads.addToQueue : unfinished ? t.retry : t.install,

@@ -20,13 +20,21 @@
       "scroll": "smooth",
       "rings": { "smooth": { "text": "smooth.title", "up": "row", "act": "on" } }
     },
+    "installs-gamepad": {
+      "about": "The installation's \"Gamepad\" card opened: gamepad controls for the game.",
+      "launcher": "installations",
+      "open": [{ "nav": "home" }, { "button": "gamepad.title", "starts": true }],
+      "scroll": "gamepad",
+      "rings": { "gamepad": { "text": "gamepad.title", "up": "row" } }
+    },
     "installs-menu": {
       "about": "The installation's \"⋯\": checking its files and its folders first, deleting it last.",
       "launcher": "installations",
       "open": [{ "nav": "home" }, { "button": "instances.actions" }],
       "rings": {
         "verify": { "text": "install.verify", "up": "menuItem" },
-        "folder": { "text": "details.folder.game", "up": "menuItem" }
+        "folder": { "text": "details.folder.game", "up": "menuItem" },
+        "phone": { "text": "toPhone.action", "up": "menuItem" }
       }
     },
     "installs-menu-lower": {
@@ -254,7 +262,8 @@
       "rings": {
         "add": { "button": "accounts.addPlayer" },
         "who": { "heading": "accounts.whoPlays", "up": "panel" },
-        "register": { "button": "accounts.launcherRegister" }
+        "register": { "button": "accounts.launcherRegister" },
+        "phone": { "button": "phoneSignIn.launcherButton" }
       }
     },
     "accounts-add": {
@@ -760,9 +769,7 @@
       "launcher": "settings-feed",
       "open": [{ "nav": "settings" }, { "tab": "settings.sections.feed" }],
       "scroll": "channels",
-      "rings": {
-        "channels": { "text": "feedSettings.channels", "up": "choices" }
-      }
+      "rings": { "channels": { "text": "feedSettings.channels", "up": "choices" } }
     },
     "settings-privacy": {
       "launcher": "settings-privacy",
@@ -839,6 +846,104 @@
         "link": { "heading": "earn.link.title", "up": "panel" },
         "channels": { "heading": "earn.channels.title" }
       }
+    },
+    "mods-favourites": {
+      "about": "Mods → Favourites: the folders and a Modrinth collection brought in.",
+      "launcher": "mods",
+      "open": [{ "nav": "mods" }, { "button": "mods.sections.favourites" }],
+      "rings": {
+        "favourites": { "button": "mods.sections.favourites" },
+        "fromModrinth": { "button": "mods.favs.fromModrinth" },
+        "newFolder": { "button": "mods.favs.newFolder" }
+      }
+    },
+    "mods-mine": {
+      "about": "Mods → Mine: what the player shared, what is ready to share and their requests.",
+      "launcher": "mods",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "nav": "mods" },
+        { "button": "mods.sections.mine" }
+      ],
+      "rings": {
+        "mine": { "button": "mods.sections.mine" },
+        "shared": { "heading": "mods.mine.shared", "up": "panel" },
+        "ready": { "heading": "mods.mine.ready", "up": "panel" }
+      }
+    },
+    "settings-parents": {
+      "about": "Settings → For parents before a PIN is set.",
+      "launcher": "settings",
+      "open": [{ "nav": "settings" }, { "tab": "settings.sections.parents" }],
+      "rings": { "setPin": { "button": "parental.setPin" } }
+    },
+    "settings-steam": {
+      "about": "Settings → General, lower down: \"Add the launcher to Steam\" (Steam Deck).",
+      "launcher": "settings",
+      "open": [{ "nav": "settings" }, { "tab": "settings.sections.general" }],
+      "scroll": "steam",
+      "rings": { "steam": { "button": "steam.settingsAdd" } }
+    },
+    "accounts-achievements": {
+      "about": "Accounts → Achievements: the new ones, the tabs and the rewards to try on.",
+      "launcher": "accounts",
+      "open": [{ "nav": "account" }, { "button": "achievements.open" }],
+      "rings": { "tabs": { "tab": "achievements.tabLauncher", "starts": true } }
+    },
+    "friends-chats": {
+      "about": "Friends and chats: the tabs, the status menu by the nick and Fenek's chat at the top.",
+      "launcher": "friends",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "friends.open", "starts": true },
+        { "tab": "friends.tabs.chats", "starts": true }
+      ],
+      "rings": {
+        "tabs": { "tab": "friends.tabs.chats", "starts": true },
+        "status": { "part": "me" },
+        "fenek": { "part": "roomRow", "index": 0 }
+      }
+    },
+    "friends-chat": {
+      "about": "A chat with a friend open: writing, emoji and stickers.",
+      "launcher": "friends",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "button": "friends.open", "starts": true },
+        { "tab": "friends.tabs.chats", "starts": true },
+        { "press": "roomRow", "within": "rooms", "index": 1 }
+      ],
+      "rings": {
+        "write": { "label": "friends.write" },
+        "emotes": { "button": "friends.emotes.open" }
+      }
+    },
+    "skins-create": {
+      "about": "Skins → Create: a skin described in words, its size and animation.",
+      "launcher": "skins",
+      "open": [
+        { "nav": "skins" },
+        { "button": "accounts.skins.newSkin.back", "optional": true },
+        { "tab": "accounts.skins.create.tab" }
+      ],
+      "rings": {
+        "create": { "tab": "accounts.skins.create.tab" },
+        "describe": { "label": "accounts.skins.create.describe" },
+        "size": { "label": "accounts.skins.create.size" }
+      }
+    },
+    "skins-microsoft": {
+      "about": "Skins → Microsoft: the official skin, capes and nick.",
+      "launcher": "skins",
+      "open": [
+        { "nav": "skins" },
+        { "button": "accounts.skins.newSkin.back", "optional": true },
+        { "tab": "accounts.skins.minecraft.tab" }
+      ],
+      "rings": { "microsoft": { "tab": "accounts.skins.minecraft.tab" } }
     },
     "installs-repair": {
       "about": "The screens with a scene come last: what a scene changes stays for the screens after.",
@@ -1331,6 +1436,90 @@
         { "button": "welcome.next" }
       ],
       "rings": { "start": { "button": "welcome.start" } }
+    },
+    "mods-installed-share": {
+      "about": "Mods → Installed of the installation with mods, its \"⋯\" open: save as a modpack, share.",
+      "launcher": "mods",
+      "open": [
+        { "scene": "mods" },
+        { "nav": "mods" },
+        { "choose": "mods.installation", "option": 2 },
+        { "tab": "mods.sections.installed" },
+        { "button": "mods.content.moreActions" }
+      ],
+      "rings": {
+        "export": { "text": "mods.content.export", "up": "menuItem" },
+        "share": { "text": "mods.sharePack.button", "up": "menuItem" }
+      }
+    },
+    "mods-installed-own": {
+      "about": "Mods → Installed: a mod file of the player's own, with its \"Share\".",
+      "launcher": "mods",
+      "open": [
+        { "scene": "mods" },
+        { "nav": "mods" },
+        { "choose": "mods.installation", "option": 2 },
+        { "tab": "mods.sections.installed" }
+      ],
+      "scroll": "share",
+      "rings": { "share": { "button": "mods.ownShare.button" } }
+    },
+    "mods-share-pack": {
+      "about": "\"Share a modpack\": what goes in, how friends will see it, who sees it.",
+      "launcher": "mods",
+      "open": [
+        { "nav": "worlds" },
+        { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },
+        { "scene": "mods" },
+        { "nav": "mods" },
+        { "choose": "mods.installation", "option": 2 },
+        { "tab": "mods.sections.installed" },
+        { "button": "mods.content.moreActions" },
+        { "menu": "mods.sharePack.button" }
+      ],
+      "rings": {
+        "goes": { "heading": "mods.sharePack.whatGoes", "up": "panel" },
+        "preview": { "text": "mods.sharePack.preview", "up": "card" },
+        "who": { "text": "mods.sharePack.who", "up": "choices" },
+        "share": { "button": "mods.sharePack.share" }
+      }
+    },
+    "installs-crash-sandbox": {
+      "about": "The installation with mods stopped by the sandbox.",
+      "launcher": "installations",
+      "open": [{ "nav": "home" }, { "scene": "crash-sandbox" }],
+      "rings": {
+        "why": { "heading": "crash.title", "up": "panel" },
+        "without": { "button": "crash.actions.without_sandbox" }
+      }
+    },
+    "settings-sync": {
+      "about": "Settings → Sync turned on: what syncs and the devices.",
+      "launcher": "settings",
+      "open": [
+        { "scene": "sync" },
+        { "nav": "settings" },
+        { "tab": "settings.sections.sync" },
+        { "button": "sync.signIn", "optional": true }
+      ],
+      "rings": {
+        "switch": { "text": "sync.switch", "up": "switch" },
+        "devices": { "heading": "sync.devices", "up": "panel" }
+      }
+    },
+    "settings-parents-rules": {
+      "about": "Settings → For parents with a PIN set and the rules open.",
+      "launcher": "settings",
+      "open": [
+        { "scene": "parental" },
+        { "nav": "settings" },
+        { "tab": "settings.sections.parents" }
+      ],
+      "rings": {
+        "limit": { "heading": "parental.limitTitle", "up": "panel" },
+        "bedtime": { "heading": "parental.bedtimeTitle", "up": "panel" },
+        "players": { "heading": "parental.playersTitle", "up": "panel" }
+      }
     }
   }
 }

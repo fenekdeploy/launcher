@@ -297,6 +297,10 @@ impl Store {
             if !entry.file_type().is_ok_and(|t| t.is_dir()) {
                 continue;
             }
+            if fs::symlink_metadata(entry.path().join(DELETED_MARKER)).is_ok_and(|m| m.is_file()) {
+                let _ = trash_folder(&self.root, &entry.path(), id);
+                continue;
+            }
             let path = self.root.instance_file(id);
             let document = self.relative(&path);
             let summary = match document::load::<InstanceFile>(&path, None) {
@@ -363,8 +367,23 @@ impl Store {
         (instances, issues)
     }
 
-    /// Creates the instance directories and writes its definition.
+    /// Creates the instance directories and writes its definition. A folder of the
+    /// same installation that a delete left for the next start goes first: that start
+    /// would otherwise take the new one with it.
     pub fn create_instance(&self, instance: &InstanceFile) -> LauncherResult<()> {
+        let folder = self.root.instance_dir(instance.id);
+        if fs::symlink_metadata(folder.join(DELETED_MARKER)).is_ok_and(|m| m.is_file()) {
+            trash_folder(&self.root, &folder, instance.id).map_err(|e| {
+                if atomic::is_busy(&e) {
+                    LauncherError::new(
+                        ErrorCode::InstanceBusy,
+                        "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.",
+                    )
+                } else {
+                    LauncherError::from_io(&e, "Creating the installation folder")
+                }
+            })?;
+        }
         fs::create_dir_all(self.root.game_dir(instance.id))
             .map_err(|e| LauncherError::from_io(&e, "Creating the installation folder"))?;
         self.save_instance(instance)
@@ -373,19 +392,26 @@ impl Store {
     /// Deletes an installation's folder: first moved aside in one rename, so
     /// an interrupted delete never leaves half an installation behind, then
     /// removed. What a failed removal leaves is cleared at the next start.
+    ///
+    /// On Windows a folder moves only once no program has anything inside it
+    /// open (a game or installer that outlived its run, a scan). This runs under
+    /// the state's lock, so it does not wait for that: its record alone is
+    /// renamed to [`DELETED_MARKER`], in one rename too, the installation is
+    /// gone at once and its files go at the next start.
     pub fn remove_instance(&self, id: InstanceId) -> LauncherResult<()> {
         let folder = self.root.instance_dir(id);
-        let trash = self
-            .root
-            .instances_dir()
-            .join(format!("{DELETED_PREFIX}{id}-{}", uuid::Uuid::new_v4()));
-        match atomic::rename(&folder, &trash) {
-            Ok(()) => {}
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
-            Err(e) => return Err(LauncherError::from_io(&e, "Deleting the installation")),
+        match trash_folder(&self.root, &folder, id) {
+            Ok(()) => Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(e) if atomic::is_busy(&e) => {
+                eprintln!(
+                    "storage: an installation's folder is held open; it goes at the next start"
+                );
+                atomic::rename(&self.root.instance_file(id), &folder.join(DELETED_MARKER))
+                    .map_err(|e| LauncherError::from_io(&e, "Deleting the installation"))
+            }
+            Err(e) => Err(LauncherError::from_io(&e, "Deleting the installation")),
         }
-        let _ = fs::remove_dir_all(&trash);
-        Ok(())
     }
 
     /// Puts a duplicate built in `staged` (beside the installations) in place as
@@ -417,6 +443,21 @@ impl Store {
 
 /// Folders of deleted installations waiting to be removed.
 const DELETED_PREFIX: &str = ".deleted-";
+
+/// An installation's record renamed so when its folder could not be moved
+/// ([`Store::remove_instance`]): the folder goes at the next start.
+const DELETED_MARKER: &str = ".deleted-instance.json";
+
+/// Moves an installation's folder aside, in one try (callers do not wait for a
+/// held folder), and removes it.
+fn trash_folder(root: &DataRoot, folder: &Path, id: InstanceId) -> std::io::Result<()> {
+    let trash = root
+        .instances_dir()
+        .join(format!("{DELETED_PREFIX}{id}-{}", uuid::Uuid::new_v4()));
+    fs::rename(folder, &trash)?;
+    let _ = fs::remove_dir_all(&trash);
+    Ok(())
+}
 
 fn unsupported_issue(document: String, found: u64) -> StorageIssue {
     StorageIssue::templated(
@@ -552,6 +593,31 @@ mod tests {
             Some(created.id)
         );
         assert!(store.root().game_dir(created.id).is_dir());
+    }
+
+    #[test]
+    fn a_folder_marked_deleted_goes_at_the_next_start() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let kept = instance("Kept");
+        let gone = instance("Gone");
+        {
+            let store = Store::open(root.clone()).unwrap();
+            store.create_instance(&kept).unwrap();
+            store.create_instance(&gone).unwrap();
+            // What a delete leaves when the folder itself could not be moved.
+            fs::rename(
+                root.instance_file(gone.id),
+                root.instance_dir(gone.id).join(DELETED_MARKER),
+            )
+            .unwrap();
+        }
+        let store = Store::open(root.clone()).unwrap();
+        let (instances, issues) = store.load_instances();
+        assert!(issues.is_empty());
+        assert_eq!(instances, vec![kept.clone()]);
+        assert!(!root.instance_dir(gone.id).exists());
+        assert!(root.instance_dir(kept.id).is_dir());
     }
 
     #[test]

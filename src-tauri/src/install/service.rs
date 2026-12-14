@@ -393,6 +393,9 @@ pub struct InstallService {
     config: ExecutorConfig,
     active: Arc<Mutex<Option<Active>>>,
     requests: Mutex<Requests>,
+    /// Held across every read-change-write of the queue and its request bookkeeping,
+    /// so two requests at once can't both read the old queue and drop each other.
+    queue_gate: Mutex<()>,
 }
 
 fn lock_or<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -425,6 +428,7 @@ impl InstallService {
             config,
             active: Arc::default(),
             requests: Mutex::default(),
+            queue_gate: Mutex::default(),
         }
     }
 
@@ -547,6 +551,7 @@ impl InstallService {
     ) -> LauncherResult<OperationStarted> {
         crate::state::ledger::validate_request_id(request_id)?;
         let state = self.host.app_state();
+        let _gate = lock_or(&self.queue_gate);
         if let Some((_, started)) = lock_or(&self.requests).seen.get(request_id) {
             return Ok(started.clone());
         }
@@ -614,6 +619,7 @@ impl InstallService {
     /// before its pending setup is saved.
     pub fn ensure_not_queued(&self, instance_id: InstanceId) -> LauncherResult<()> {
         let state = self.host.app_state();
+        let _gate = lock_or(&self.queue_gate);
         let queue = state.queue();
         busy_here(state, &queue, instance_id)
     }
@@ -622,6 +628,7 @@ impl InstallService {
     /// waiting for that install (a pack's) goes with it.
     pub fn dequeue(&self, queue_id: &str) -> bool {
         let state = self.host.app_state();
+        let _gate = lock_or(&self.queue_gate);
         let mut queue = state.queue();
         let gone: Vec<InstanceId> = queue
             .iter()
@@ -649,6 +656,7 @@ impl InstallService {
         if state.network() == crate::state::dto::NetworkStatus::Offline {
             return;
         }
+        let _gate = lock_or(&self.queue_gate);
         while state.activity().current().is_none() {
             let mut queue = state.queue();
             if queue.is_empty() {
@@ -1667,6 +1675,20 @@ impl Operation {
                     InstallState::CancelRequested | InstallState::AwaitingApproval => "other",
                 };
                 crate::stats::note(state, &Note::InstallFailed { step });
+                // Which loader's install failed there, so a loader's own outage shows.
+                if step == "loader"
+                    && let Some(kind) = state
+                        .instance(self.instance_id)
+                        .and_then(|i| i.loader.map(|l| l.kind.as_str()))
+                {
+                    crate::stats::note(
+                        state,
+                        &Note::Event {
+                            area: crate::stats::Area::InstallLoader,
+                            word: kind,
+                        },
+                    );
+                }
                 crate::stats::note(
                     state,
                     &Note::Error {
@@ -1702,3 +1724,106 @@ impl Operation {
 #[cfg(test)]
 #[cfg(unix)]
 pub(crate) mod tests;
+
+impl InstallService {
+    /// About how many bytes installing this installation would add to the disk now
+    /// the planned files not there yet, and its Java unpacked when it is
+    /// missing. Shared files other installations already brought count as nothing.
+    pub async fn size_estimate(&self, instance_id: InstanceId) -> LauncherResult<u64> {
+        let state = self.host.app_state();
+        let instance = state.require_instance(instance_id)?;
+        let root = state.require_data_root()?;
+        let java = instance
+            .java_provider
+            .unwrap_or_else(|| state.java_provider());
+        let (game, mut runtime) = self
+            .source
+            .resolve(&instance.version_id, instance.loader.as_ref(), java)
+            .await?;
+        let need = runtime_need(&game.runtime, instance.java_major);
+        if need.major != runtime.key.major {
+            runtime = self.source.runtime(&need, java).await?;
+        }
+        let runtime_dir = crate::runtime::package_dir(&root, &runtime);
+        tokio::task::spawn_blocking(move || size::missing(&root, game, &runtime, &runtime_dir))
+            .await
+            .map_err(|_| LauncherError::internal("Couldn’t count the installation’s size."))
+    }
+
+    /// The free room a download keeps on top of its files (refused below it).
+    pub fn disk_reserve(&self) -> u64 {
+        self.config.disk_reserve
+    }
+}
+
+mod size {
+    use std::path::Path;
+
+    use super::GamePlan;
+    use crate::install::plan::{self, PlannedArtifact};
+    use crate::runtime::adoptium::{ArchiveFormat, RuntimePackage};
+    use crate::storage::paths::DataRoot;
+
+    /// An unpacked Java takes about this many times its archive.
+    const UNPACKED: u64 = 2;
+    /// About what Mojang's Java takes unpacked; its listing names no total.
+    const MOJANG_JAVA: u64 = 200 * 1024 * 1024;
+    /// The largest asset index read from the disk.
+    const MAX_INDEX: u64 = 32 * 1024 * 1024;
+
+    fn absent(root: &DataRoot, artifact: &PlannedArtifact) -> u64 {
+        if root.path().join(&artifact.path).is_file() {
+            0
+        } else {
+            artifact.size
+        }
+    }
+
+    pub(super) fn missing(
+        root: &DataRoot,
+        mut game: GamePlan,
+        runtime: &RuntimePackage,
+        runtime_dir: &Path,
+    ) -> u64 {
+        let mut bytes: u64 = 0;
+        let mut add = |n: u64| bytes = bytes.saturating_add(n);
+        add(absent(root, &game.client));
+        for artifact in game
+            .libraries
+            .iter()
+            .chain(game.loader_files.iter())
+            .chain(game.mappings.iter())
+            .chain(game.logging.iter().map(|l| &l.artifact))
+        {
+            add(absent(root, artifact));
+        }
+        // The assets: counted one by one when the index is already here, else the
+        // total the version names.
+        let index_path = root.path().join(&game.asset_index.artifact.path);
+        let index = std::fs::metadata(&index_path)
+            .ok()
+            .filter(|m| m.is_file() && m.len() <= MAX_INDEX)
+            .and_then(|_| std::fs::read(&index_path).ok());
+        match index.map(|bytes| plan::plan_assets(&mut game, &bytes)) {
+            Some(Ok(())) => {
+                for asset in &game.assets {
+                    add(absent(root, asset));
+                }
+            }
+            _ => {
+                add(game.asset_index.artifact.size);
+                add(game.asset_index.declared_total_size);
+            }
+        }
+        if !runtime_dir.is_dir() {
+            add(match runtime.archive_format {
+                ArchiveFormat::App => 0,
+                ArchiveFormat::MojangManifest => MOJANG_JAVA,
+                ArchiveFormat::TarGz | ArchiveFormat::Zip => {
+                    runtime.archive_size.saturating_mul(UNPACKED)
+                }
+            });
+        }
+        bytes
+    }
+}

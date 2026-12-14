@@ -871,7 +871,8 @@
         "held": "Du hast dieses Konto vor Kurzem zurückbekommen. Deshalb kannst du den Spielernamen 14 Tage lang nicht ändern.",
         "email_taken": "Diese E-Mail-Adresse wird schon für ein anderes Konto verwendet.",
         "password_needed": "Gib dein Kontopasswort ein, um deine E-Mail-Adresse zu ändern.",
-        "second_factor": "Für dein Konto ist die zweistufige Überprüfung aktiviert. Nimm diese Änderung in den Sicherheitseinstellungen deines Kontos auf der Website vor."
+        "second_factor": "Für dein Konto ist die zweistufige Überprüfung aktiviert. Nimm diese Änderung in den Sicherheitseinstellungen deines Kontos auf der Website vor.",
+        "email_no_mail": "An diese Adresse können keine E-Mails zugestellt werden. Prüfe, was nach dem @ steht."
       },
       "skins": {
         "skin": "Skin",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Aktuell: {email}",
       "launcherEmailNew": "Neue E-Mail-Adresse",
       "launcherEmailSave": "Speichern",
-      "launcherEmailFixed": "Wir haben einen Link an {email} gesendet. Öffne ihn, um deine E-Mail-Adresse zu bestätigen."
+      "launcherEmailFixed": "Wir haben einen Link an {email} gesendet. Öffne ihn, um deine E-Mail-Adresse zu bestätigen.",
+      "launcherEmailBounced": "E-Mail nicht angekommen",
+      "launcherBouncedHint": "Die E-Mail kam zurück: Dieses Postfach gibt es nicht. Prüfe und korrigiere die Adresse, dann senden wir dir eine neue E-Mail."
     },
     "confirmEmail": {
       "resent": "E-Mail gesendet. Schau auch im Spamordner nach.",
@@ -2550,7 +2553,7 @@
       "graphicsLast": "Zuletzt: {backend}",
       "graphicsNow": "Jetzt: {backend}",
       "graphicsPhoneUnfit": "Dieses Smartphone unterstützt Vulkan nicht",
-      "graphicsShaders": "Shader funktionieren nur mit OpenGL",
+      "graphicsShaders": "Iris vor Version 1.12, Oculus und OptiFine funktionieren nur mit OpenGL",
       "zinkUsual": "Standard",
       "zinkName": "Zink",
       "zinkAsk": "Mit Zink läuft das Spiel um ein Vielfaches langsamer: zum Beispiel mit 10 statt 60 Bildern pro Sekunde. Schalte es nur ein, wenn du Shader brauchst.",
@@ -3191,7 +3194,8 @@
         "fix": "Starte das Spiel noch einmal. Meistens öffnet es sich beim nächsten Versuch."
       },
       "fixedIn": "Dieser Fehler ist in Fenek {version} behoben. Aktualisiere den Launcher und starte das Spiel erneut.",
-      "updateLauncher": "Launcher aktualisieren"
+      "updateLauncher": "Launcher aktualisieren",
+      "compatAuto": "Mit deiner Grafikkarte konnte das Spiel nicht gestartet werden. Der Launcher hat deshalb den Kompatibilitätsmodus aktiviert und startet das Spiel erneut. Du kannst den Modus in den Einstellungen der Installation ausschalten."
     },
     "reports": {
       "offer": "Bericht an Entwickler senden",
@@ -3573,7 +3577,8 @@
       "step2": "Wähle im Verwaltungsbereich deines Hosting-Anbieters Java {java} und die Startdatei {start}. Auf einem Computer startest du start.bat (Windows) oder start.sh.",
       "step3": "Gib Port 25565 frei. Deine Freunde treten mit derselben Installation und denselben Mods bei.",
       "unavailable": "Diese Installation kann nicht als Server verwendet werden: {reason}",
-      "readme": "{name}: ein Minecraft-Server\n\nMinecraft {minecraft}{loader}\n\nSo startest du den Server\n\nBei einem Hosting-Anbieter mit Verwaltungsbereich: Lade alle Dateien aus diesem Paket hoch und wähle dann Java {java} und die Startdatei {start}.\n\nAuf deinem eigenen Computer: Installiere Java {java} und starte dann start.bat (Windows) oder start.sh (Linux, macOS). Der Server nutzt {memory} GB Arbeitsspeicher, wie in den Skripten festgelegt.\n\nPort\n\nDer Server lauscht auf Port 25565 (TCP). Gib ihn in deinem Router oder in der Firewall deines Hosting-Anbieters frei.\n\nMinecraft-EULA\n\nDer Server läuft erst, wenn du der Minecraft-EULA in eula.txt zugestimmt hast: https://aka.ms/MinecraftEULA\n\nWer darf beitreten?\n\nIn whitelist.json und ops.json sind Spieler anhand ihres lizenzierten Minecraft-Kontos eingetragen. Die Spielernamen aus white-list.txt und ops.txt sucht der Server beim ersten Start selbst heraus.\n\nFreunde\n\nDeine Freunde treten mit derselben Installation im Launcher und denselben Mods bei.\n\nDieses Paket enthält Dateien von Mojang und Mod-Autoren und ist nur für deinen eigenen Server bestimmt. Teile es nicht öffentlich."
+      "readme": "{name}: ein Minecraft-Server\n\nMinecraft {minecraft}{loader}\n\nSo startest du den Server\n\nBei einem Hosting-Anbieter mit Verwaltungsbereich: Lade alle Dateien aus diesem Paket hoch und wähle dann Java {java} und die Startdatei {start}.\n\nAuf deinem eigenen Computer: Installiere Java {java} und starte dann start.bat (Windows) oder start.sh (Linux, macOS). Der Server nutzt {memory} GB Arbeitsspeicher, wie in den Skripten festgelegt.\n\nPort\n\nDer Server lauscht auf Port 25565 (TCP). Gib ihn in deinem Router oder in der Firewall deines Hosting-Anbieters frei.\n\nMinecraft-EULA\n\nDer Server läuft erst, wenn du der Minecraft-EULA in eula.txt zugestimmt hast: https://aka.ms/MinecraftEULA\n\nWer darf beitreten?\n\nIn whitelist.json und ops.json sind Spieler anhand ihres lizenzierten Minecraft-Kontos eingetragen. Die Spielernamen aus white-list.txt und ops.txt sucht der Server beim ersten Start selbst heraus.\n\nFreunde\n\nDeine Freunde treten mit derselben Installation im Launcher und denselben Mods bei.\n\nDieses Paket enthält Dateien von Mojang und Mod-Autoren und ist nur für deinen eigenen Server bestimmt. Teile es nicht öffentlich.",
+      "sideNeeded": "wird von einem anderen Mod benötigt"
     },
     "toPhone": {
       "action": "Aufs Handy",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Ziehen zum Drehen · mit rechter Maustaste ziehen zum Verschieben · scrollen zum Zoomen · Doppelklick zum Zurücksetzen"
       },
       "helpTip": "Drei Tabs zeigen deine Erfolge im Launcher, in Minecraft und in Mods. Klicke auf eine Belohnung oder Trophäe, um sie in 3D anzuprobieren. Du kannst bis zu 3 Trophäen tragen und bis zu 3 Abzeichen neben deinem Spielernamen anzeigen."
+    },
+    "space": {
+      "title": "Nicht genug Speicherplatz",
+      "lead": "Das Spiel braucht {need}, aber {where, select, phone {auf dem Handy} none {auf dem Laufwerk} other {auf Laufwerk {disk}}} sind nur {free} frei.",
+      "leadNamed": "Die Installation „{name}“ braucht {need}, aber {where, select, phone {auf dem Handy} none {auf dem Laufwerk} other {auf Laufwerk {disk}}} sind nur {free} frei.",
+      "leadFree": "{where, select, phone {Auf dem Handy} none {Auf dem Laufwerk} other {Auf Laufwerk {disk}}} sind {free} frei.",
+      "leadUnknown": "Das Laufwerk ist voll. Hier kannst du Platz schaffen.",
+      "cleared": "Fertig: {size} freigegeben.",
+      "enough": "Jetzt ist genug Platz frei.",
+      "freeLabel": "Freier Speicherplatz",
+      "waits": "Sobald genug Platz frei ist, geht die Installation automatisch weiter.",
+      "close": "Schließen",
+      "button": "Platz schaffen",
+      "noticeTitle": "Nicht genug Speicherplatz.",
+      "noticeNumbers": "Du brauchst {need}, aber nur {free} sind frei.",
+      "noticeFree": "Nur {free} sind frei.",
+      "spare": {
+        "title": "Unbenutzte Launcher-Dateien · {size}",
+        "text": "Spielversionen, Bibliotheken und Java, die keine Installation mehr braucht, sowie unvollständige Downloads. Welten, Mods und Screenshots bleiben erhalten.",
+        "short": "Unbenutzte Spielversionen, Java und unvollständige Downloads. Welten und Mods bleiben erhalten.",
+        "button": "Entfernen",
+        "clearing": "Wird entfernt…"
+      },
+      "copies": {
+        "title": "Sicherungen gelöschter Installationen · {size}",
+        "text": "{count, plural, one {# Sicherung} other {# Sicherungen}}. Solange eine Sicherung hier ist, kannst du die Welten daraus wiederherstellen.",
+        "button": "Ansehen"
+      },
+      "disk": {
+        "title": "Laufwerk {name} · {free} frei",
+        "text": "Verschiebe alle Daten des Launchers dorthin. Der Launcher startet automatisch neu und die alte Kopie wird gelöscht.",
+        "button": "Verschieben"
+      },
+      "bin": {
+        "title": "Papierkorb · {size}",
+        "text": "Gelöschte Dateien belegen noch Speicherplatz. Windows fragt vor dem Leeren nach.",
+        "button": "Leeren"
+      },
+      "system": {
+        "title": "Systemspeicher",
+        "text": "Das System zeigt dir große und temporäre Dateien sowie Apps, die du nicht nutzt.",
+        "phoneTitle": "Handyspeicher",
+        "phoneText": "Android zeigt dir, was Speicherplatz belegt.",
+        "button": "Öffnen"
+      },
+      "takes": "Braucht etwa {size}",
+      "freeNow": "{free} frei auf dem Laufwerk",
+      "waitsOther": "Sobald genug Platz frei ist, macht der Launcher automatisch weiter, bis alles fertig ist.",
+      "hintMove": "Laufwerk {disk} ist fast voll. Auf {other} sind {free} frei. Deine Spiele dorthin verschieben?",
+      "hintMoveButton": "Auf {other} verschieben",
+      "hintLow": "{where, select, phone {Dein Handy ist} none {Das Laufwerk ist} other {Laufwerk {disk} ist}} fast voll: {free} frei."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Diese Welt ist gerade im Spiel geöffnet. Schließe sie und versuche es erneut.",
     "This world’s files can’t be read, so it can’t be shared.": "Die Dateien dieser Welt können nicht gelesen werden. Deshalb kann sie nicht geteilt werden.",
     "Couldn’t read the installation.": "Die Installation konnte nicht gelesen werden.",
-    "Couldn’t read the installations.": "Die Installationen konnten nicht gelesen werden."
+    "Couldn’t read the installations.": "Die Installationen konnten nicht gelesen werden.",
+    "A phone keeps the launcher’s data in its own storage.": "Auf dem Handy werden die Launcher-Daten im internen Speicher abgelegt.",
+    "Choose one of the disks shown.": "Wähle eines der angezeigten Laufwerke.",
+    "Couldn’t open the system’s storage settings.": "Die Speichereinstellungen des Systems konnten nicht geöffnet werden.",
+    "Only Windows lets the launcher empty its bin.": "Der Launcher kann den Papierkorb nur unter Windows leeren.",
+    "A backup can’t hold this many files.": "Eine Sicherung kann nicht so viele Dateien enthalten.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Eine Datei in dieser Installation hat einen Namen, der sich aus einer Sicherung nicht wiederherstellen lässt. Deshalb wurde die Installation nicht gelöscht.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Ein früherer Löschvorgang für diese Installation ist noch nicht abgeschlossen. Ihre Dateien werden noch verwendet. Starte den Launcher neu und versuche es erneut."
   }
 }

@@ -15,6 +15,14 @@ public class AssetLoader {
         } catch (ClassNotFoundException e) {
             System.out.println("no account manager");
         }
+        // LabyMod writes an addon remapped for the game while it runs: a copy made now.
+        String from = System.getProperty("test.remapfrom");
+        String to = System.getProperty("test.remapto");
+        if (from != null && to != null) {
+            java.nio.file.Path target = java.nio.file.Paths.get(to);
+            java.nio.file.Files.createDirectories(target.getParent());
+            java.nio.file.Files.copy(java.nio.file.Paths.get(from), target);
+        }
         for (String jar : args) {
             java.net.URLClassLoader loader = new java.net.URLClassLoader(
                     new java.net.URL[] {new java.io.File(jar).toURI().toURL()},

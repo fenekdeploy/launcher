@@ -1,7 +1,7 @@
 // "Mine" in Mods (stage 4): what the player shared, with "Changed" and
 // "Update" when its installation changed since, what they could share next,
 // and their requests to the catalog.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { MoreMenu, type MenuItem } from '../../../app/MoreMenu';
 import { Button } from '../../../components/Button';
 import { Icon } from '../../../components/Icon';
@@ -36,14 +36,22 @@ export function MineSection({
   const t = strings.mods.mine;
   const [mine, setMine] = useState<Mine | null>(null);
   const [error, setError] = useState<unknown>(null);
+  // Why hiding or showing a pack failed, kept apart so a reload does not hide it.
+  const [failed, setFailed] = useState<unknown>(null);
+  // Only the latest load's answer lands: an older, slower one is dropped.
+  const loads = useRef(0);
   const load = useCallback(async () => {
+    const asked = ++loads.current;
     await ipc
       .modsMine()
       .then((found) => {
+        if (asked !== loads.current) return;
         setError(null);
         setMine(found);
       })
-      .catch(setError);
+      .catch((e: unknown) => {
+        if (asked === loads.current) setError(e);
+      });
   }, []);
   useEffect(() => {
     void load();
@@ -52,6 +60,7 @@ export function MineSection({
   return (
     <div className={s.mine}>
       {error !== null && <SignInNotice error={error} />}
+      {failed !== null && <SignInNotice error={failed} />}
       {mine === null ? (
         error === null && <Loading label={strings.mods.loading} />
       ) : (
@@ -67,7 +76,10 @@ export function MineSection({
                     row={row}
                     onShare={onShare}
                     onOpen={onOpen}
-                    onChanged={() => void load()}
+                    onChanged={(e) => {
+                      setFailed(e ?? null);
+                      void load();
+                    }}
                   />
                 ))}
               </ul>
@@ -118,10 +130,13 @@ function SharedRow({
   row: MineShared;
   onShare: (target: MineTarget) => void;
   onOpen: (projectId: string) => void;
-  onChanged: () => void;
+  /** After a change, with why it failed when it did. */
+  onChanged: (error?: unknown) => void;
 }) {
   const t = strings.mods.mine;
   const [copied, setCopied] = useState(false);
+  // Hiding or showing is on its way: a second press waits for it.
+  const [busy, setBusy] = useState(false);
   const phone = onPhone();
   const who = t[row.who];
   const facts = [
@@ -178,7 +193,21 @@ function SharedRow({
       key: 'hide',
       label: hide ? t.hide : t.show,
       onSelect: () => {
-        void ipc.modsPackHidden(row.project, hide).then(onChanged, onChanged);
+        if (busy) return;
+        setBusy(true);
+        void ipc
+          .modsPackHidden(row.project, hide)
+          .then(
+            () => {
+              onChanged();
+            },
+            (e: unknown) => {
+              onChanged(e);
+            },
+          )
+          .finally(() => {
+            setBusy(false);
+          });
       },
     });
   }

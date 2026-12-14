@@ -148,6 +148,8 @@ pub enum SideFrom {
     Catalog,
     /// Nothing said: both sides.
     Default,
+    /// Said to be the client's, but a mod on the server needs it to start.
+    Needed,
 }
 
 /// One file of a generation.
@@ -248,44 +250,170 @@ fn allowed(path: &str) -> bool {
     pack_path(path) && (mod_name(path).is_some() || setting(path))
 }
 
-/// The side a mod states in its jar: `client`, `server` (Fabric) or
-/// `dedicated_server` (Quilt), or top-level `clientSideOnly = true` in
-/// Forge/NeoForge `mods.toml`; `*` or nothing says nothing. `file` is the jar
-/// as opened once, never by its name again.
-pub fn jar_side(file: fs::File) -> Option<Side> {
+/// What a mod's jar says about its side.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum JarSide {
+    /// It states it: `client`, `server` (Fabric) or `dedicated_server` (Quilt), or
+    /// top-level `clientSideOnly = true` in Forge/NeoForge `mods.toml`.
+    Stated(Side),
+    /// It holds what a server needs, whatever its author or the catalog calls it:
+    /// blocks or data of its own (`assets/<mod>/blockstates`, recipes, loot tables
+    /// or world generation under `data/<mod>/`; Modrinth lists Qrafty's Jungle
+    /// Villages, all world generation, as client-only). A catalog that calls it the
+    /// server's alone still wins; one that calls it the client's does not. Mixins
+    /// are no such sign: client mods often list screen mixins as common ones.
+    OnServer,
+    /// A Fabric or Quilt mod whose only code is a `client` entrypoint and mixins
+    /// kept for the client: the client's, unless the catalog says otherwise or a server mod
+    /// needs it (Athena declares `*` and holds only client code, yet CobbleFurnies
+    /// does not start on a server without it).
+    ClientCode,
+}
+
+/// The side a mod's jar shows ([`JarSide`]); `None` when it says nothing. Only
+/// the archive's directory and its small descriptions are read, under a
+/// millisecond a jar. `file` is the jar as opened once, never by its name again.
+pub fn jar_side(file: fs::File) -> Option<JarSide> {
     let mut zip = zip::ZipArchive::new(file).ok()?;
-    let mut raw = |name: &str| -> Option<String> {
-        let entry = zip.by_name(name).ok()?;
-        if entry.size() > MAX_META {
-            return None;
-        }
-        let mut out = String::new();
-        entry.take(MAX_META).read_to_string(&mut out).ok()?;
-        Some(out)
+    let quilt = meta_json(&mut zip, "quilt.mod.json");
+    let fabric = if quilt.is_none() {
+        meta_json(&mut zip, "fabric.mod.json")
+    } else {
+        None
     };
-    let mut json = |name: &str| -> Option<Value> { serde_json::from_str(&raw(name)?).ok() };
-    let environment = match json("quilt.mod.json") {
-        Some(quilt) => quilt["minecraft"]["environment"]
-            .as_str()
-            .map(str::to_owned),
-        None => json("fabric.mod.json")
-            .and_then(|fabric| fabric["environment"].as_str().map(str::to_owned)),
+    let environment = match (&quilt, &fabric) {
+        (Some(quilt), _) => quilt["minecraft"]["environment"].as_str(),
+        (None, Some(fabric)) => fabric["environment"].as_str(),
+        (None, None) => None,
     };
-    if let Some(env) = environment {
-        return match env.as_str() {
-            "client" => Some(Side::Client),
-            "server" | "dedicated_server" => Some(Side::Server),
-            _ => None,
-        };
+    match environment {
+        Some("client") => return Some(JarSide::Stated(Side::Client)),
+        Some("server" | "dedicated_server") => return Some(JarSide::Stated(Side::Server)),
+        _ => {}
     }
-    for toml_path in ["META-INF/neoforge.mods.toml", "META-INF/mods.toml"] {
-        if let Some(text) = raw(toml_path)
-            && toml_client_side_only(&text)
-        {
-            return Some(Side::Client);
+    if quilt.is_none() && fabric.is_none() {
+        for toml_path in ["META-INF/neoforge.mods.toml", "META-INF/mods.toml"] {
+            if let Some(text) = meta_text(&mut zip, toml_path)
+                && toml_client_side_only(&text)
+            {
+                return Some(JarSide::Stated(Side::Client));
+            }
         }
     }
-    None
+    let names: Vec<String> = zip
+        .file_names()
+        .take(MAX_SIDE_ENTRIES)
+        .filter_map(|name| name.ok().map(std::borrow::Cow::into_owned))
+        .collect();
+    if names.iter().any(|name| own_content(name)) {
+        return Some(JarSide::OnServer);
+    }
+    // Fabric and Quilt name their code: entrypoints and mixin configs. A `main`
+    // entrypoint alone says little: client mods such as Sodium Dynamic Lights
+    // start one too, and would stop a server that lacks what they need.
+    let description = quilt
+        .as_ref()
+        .map(|q| &q["quilt_loader"])
+        .or(fabric.as_ref())?;
+    let mut common_mixins = false;
+    let configs = quilt
+        .as_ref()
+        .map(|q| &q["mixin"])
+        .or(fabric.as_ref().map(|f| &f["mixins"]));
+    for config in configs
+        .into_iter()
+        .flat_map(mixin_configs)
+        .take(MAX_MIXIN_CONFIGS)
+    {
+        match config {
+            (_, Some(env)) if env == "client" => {}
+            (_, Some(_)) => common_mixins = true,
+            (name, None) => {
+                let Some(config) = meta_json(&mut zip, &name) else {
+                    // Unread: it may hold anything.
+                    common_mixins = true;
+                    continue;
+                };
+                let listed = |key: &str| config[key].as_array().is_some_and(|a| !a.is_empty());
+                common_mixins |= listed("mixins") || listed("server");
+            }
+        }
+    }
+    if common_mixins {
+        // Maybe server code, maybe a screen mixin listed as common: says nothing.
+        return None;
+    }
+    let entrypoints = description["entrypoints"].as_object();
+    let has = |key: &str| entrypoints.is_some_and(|e| e.contains_key(key));
+    // Quilt names them `client_init`, `init` and `server_init`.
+    let client = has("client") || has("client_init");
+    let other = ["main", "server", "init", "server_init"]
+        .into_iter()
+        .any(has);
+    (client && !other).then_some(JarSide::ClientCode)
+}
+
+/// A small text file of a jar, at most [`MAX_META`] bytes.
+fn meta_text(zip: &mut zip::ZipArchive<fs::File>, name: &str) -> Option<String> {
+    let entry = zip.by_name(name).ok()?;
+    if entry.size() > MAX_META {
+        return None;
+    }
+    let mut out = String::new();
+    entry.take(MAX_META).read_to_string(&mut out).ok()?;
+    Some(out)
+}
+
+fn meta_json(zip: &mut zip::ZipArchive<fs::File>, name: &str) -> Option<Value> {
+    serde_json::from_str(&meta_text(zip, name)?).ok()
+}
+
+/// How many entries of a jar's directory the side check looks at.
+const MAX_SIDE_ENTRIES: usize = 100_000;
+/// How many mixin configs of a jar the side check reads.
+const MAX_MIXIN_CONFIGS: usize = 32;
+
+/// A mixin config a Fabric or Quilt description names, with the environment it
+/// gives it: a name alone, or `{"config": …, "environment": …}`; a list or one.
+fn mixin_configs(value: &Value) -> Vec<(String, Option<String>)> {
+    let one = |v: &Value| match v {
+        Value::String(name) => Some((name.clone(), None)),
+        Value::Object(o) => Some((
+            o.get("config")?.as_str()?.to_owned(),
+            o.get("environment")
+                .and_then(Value::as_str)
+                .map(str::to_owned),
+        )),
+        _ => None,
+    };
+    match value {
+        Value::Array(list) => list.iter().filter_map(one).collect(),
+        other => one(other).into_iter().collect(),
+    }
+}
+
+/// Whether a jar entry is a block or data of the mod's own: blockstates under
+/// `assets/<ns>/`, recipes, loot tables or world generation under `data/<ns>/`,
+/// for any namespace but Minecraft's own and the shared tags (`c`, `forge`,
+/// `neoforge`, `fabric`), which a mod may fill without registering anything.
+fn own_content(name: &str) -> bool {
+    let mut parts = name.split('/');
+    let (Some(top), Some(ns), Some(kind)) = (parts.next(), parts.next(), parts.next()) else {
+        return false;
+    };
+    if parts.next().is_none_or(str::is_empty)
+        || matches!(ns, "minecraft" | "c" | "forge" | "neoforge" | "fabric")
+    {
+        return false;
+    }
+    match top {
+        "assets" => kind == "blockstates",
+        "data" => matches!(
+            kind,
+            "recipe" | "recipes" | "loot_table" | "loot_tables" | "worldgen" | "dimension"
+        ),
+        _ => false,
+    }
 }
 
 /// Whether a Forge/NeoForge `mods.toml` declares top-level `clientSideOnly = true`.
@@ -332,7 +460,7 @@ struct Candidate {
     sha1: String,
     sha512: String,
     sha256: String,
-    jar_side: Option<Side>,
+    jar_side: Option<JarSide>,
 }
 
 fn disk(error: &std::io::Error) -> LauncherError {
@@ -737,7 +865,7 @@ pub async fn solo_check<C: Catalog>(
         .filter(|c| mod_name(&c.path).is_some())
         .filter(|c| !harmful.contains(&c.sha1))
         .filter(|c| !looked.known.contains_key(&c.sha256))
-        .filter(|c| !matches!(c.jar_side, Some(Side::Client | Side::Server)))
+        .filter(|c| !matches!(c.jar_side, Some(JarSide::Stated(_))))
         .filter_map(|c| mod_name(&c.path))
         .map(str::to_owned)
         .collect();
@@ -822,7 +950,7 @@ pub async fn build_solo<C: Catalog>(
     let missing: Vec<String> = found
         .iter()
         .filter(|c| !known.contains_key(&c.sha256))
-        .filter(|c| !matches!(c.jar_side, Some(Side::Client | Side::Server)))
+        .filter(|c| !matches!(c.jar_side, Some(JarSide::Stated(_))))
         .filter_map(|c| mod_name(&c.path))
         .map(str::to_owned)
         .collect();
@@ -891,27 +1019,33 @@ async fn assemble<C: Catalog>(
     let mut projects: HashMap<String, Option<Side>> = HashMap::new();
     let mut files = Vec::with_capacity(found.len());
     let mut sources = Vec::with_capacity(found.len());
+    let mut stated = Vec::with_capacity(found.len());
     for c in found {
         let found = known.get(&c.sha256).cloned();
-        let (side, side_from) = match (c.jar_side, found.as_ref().map(|f| &f.project_id)) {
-            (Some(side), _) => (side, SideFrom::Jar),
-            (None, Some(project)) => {
-                let side = match projects.get(project) {
-                    Some(side) => *side,
-                    None => {
-                        let side = catalog
-                            .project(project)
-                            .await
-                            .ok()
-                            .and_then(|p| catalog_side(&p));
-                        projects.insert(project.clone(), side);
-                        side
-                    }
-                };
-                side.map_or((Side::Both, SideFrom::Default), |s| (s, SideFrom::Catalog))
-            }
+        let catalog_said = match (c.jar_side, found.as_ref().map(|f| &f.project_id)) {
+            (Some(JarSide::Stated(_)), _) | (_, None) => None,
+            (_, Some(project)) => match projects.get(project) {
+                Some(side) => *side,
+                None => {
+                    let side = catalog
+                        .project(project)
+                        .await
+                        .ok()
+                        .and_then(|p| catalog_side(&p));
+                    projects.insert(project.clone(), side);
+                    side
+                }
+            },
+        };
+        let (side, side_from) = match (c.jar_side, catalog_said) {
+            (Some(JarSide::Stated(side)), _) => (side, SideFrom::Jar),
+            (Some(JarSide::OnServer), Some(Side::Server)) => (Side::Server, SideFrom::Catalog),
+            (Some(JarSide::OnServer), _) => (Side::Both, SideFrom::Jar),
+            (_, Some(side)) => (side, SideFrom::Catalog),
+            (Some(JarSide::ClientCode), None) => (Side::Client, SideFrom::Jar),
             (None, None) => (Side::Both, SideFrom::Default),
         };
+        stated.push(matches!(c.jar_side, Some(JarSide::Stated(_))));
         files.push(PackFile {
             path: c.path,
             sha1: Sha1::parse(&c.sha1)?,
@@ -927,6 +1061,29 @@ async fn assemble<C: Catalog>(
         });
         sources.push(c.full);
     }
+    let read: Vec<Option<(PathBuf, String)>> = files
+        .iter()
+        .zip(&sources)
+        .map(|(f, full)| f.is_mod().then(|| (full.clone(), f.path.clone())))
+        .collect();
+    // Opened again as they are now, never through a link or a pipe swapped in
+    // since the walk.
+    let manifests = tokio::task::spawn_blocking(move || {
+        read.iter()
+            .map(|found| {
+                found
+                    .as_ref()
+                    .and_then(|(full, path)| {
+                        crate::storage::plain::open_found(full, path).ok().flatten()
+                    })
+                    .map(|f| mod_meta::read(std::io::BufReader::new(f)))
+                    .unwrap_or_default()
+            })
+            .collect::<Vec<_>>()
+    })
+    .await
+    .map_err(|_| LauncherError::internal("A file check stopped unexpectedly."))?;
+    needed_on_server(&mut files, &manifests, &stated);
     Ok(Built {
         pack: WorldPack {
             generation: 1,
@@ -940,6 +1097,45 @@ async fn assemble<C: Catalog>(
         },
         sources,
     })
+}
+
+/// Puts on the server too every mod a server mod needs to start, when only the
+/// catalog, its client-only code or nothing called it the client's (Modrinth lists
+/// Athena as client-only, and CobbleFurnies does not start on a server without it).
+/// A jar that states it is the client's own (`stated`) stays so. Repeated until
+/// nothing changes, for a need of a need.
+fn needed_on_server(
+    files: &mut [PackFile],
+    manifests: &[Vec<mod_meta::Manifest>],
+    stated: &[bool],
+) {
+    loop {
+        let wanted: HashSet<&str> = files
+            .iter()
+            .zip(manifests)
+            .filter(|(f, _)| f.side.on_server())
+            .flat_map(|(_, jar)| jar.iter().flat_map(|m| m.needs.iter()))
+            .filter(|need| need.side != mod_meta::Side::Client)
+            .map(|need| need.id.as_str())
+            .collect();
+        let mut changed = false;
+        for ((file, jar), stated) in files.iter_mut().zip(manifests).zip(stated) {
+            if file.side == Side::Client
+                && !stated
+                && jar
+                    .iter()
+                    .flat_map(|m| m.mods.iter())
+                    .any(|provided| wanted.contains(provided.id.as_str()))
+            {
+                file.side = Side::Both;
+                file.side_from = SideFrom::Needed;
+                changed = true;
+            }
+        }
+        if !changed {
+            return;
+        }
+    }
 }
 
 /// Refuses a generation whose server mods say they do not start on the

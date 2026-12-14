@@ -11,7 +11,14 @@ import { CrashSheet } from '../features/instances/CrashSheet';
 import { onOpenCrashSheet } from '../features/instances/crashSheetOpen';
 import { progressPercent } from '../lib/format';
 import { useShownError } from '../lib/useShownError';
-import { ipc, onAchievementsChanged, onGameShot, onReviewsUnseen, onSiteLink } from '../lib/ipc';
+import {
+  firstScreenDrawn,
+  ipc,
+  onAchievementsChanged,
+  onGameShot,
+  onReviewsUnseen,
+  onSiteLink,
+} from '../lib/ipc';
 import {
   instanceLinkOf,
   isSiteLink,
@@ -99,6 +106,8 @@ import { PackUpdatePrompt } from '../features/mods/PackUpdatePrompt';
 import { SmoothAutoWindow } from '../features/instances/SmoothAutoWindow';
 import { MeteredApproval } from '../features/network/MeteredApproval';
 import { RosettaDialog } from '../features/diagnostics/RosettaDialog';
+import { SpaceHintBar } from '../features/space/SpaceHintBar';
+import { SpaceHost } from '../features/space/SpaceHost';
 import { AddToAppMenu } from '../features/updates/AddToAppMenu';
 import { SteamOffer } from '../features/steam/SteamOffer';
 import { BigScreen } from '../features/gamepad/bigscreen/BigScreen';
@@ -1026,7 +1035,12 @@ export function App() {
   // good; one that never gets here is left after a few starts.
   const shown = snapshot !== null;
   useEffect(() => {
-    if (shown) void ipc.interfaceReady().catch(() => undefined);
+    if (!shown) return;
+    void ipc.interfaceReady().catch(() => undefined);
+    // Once the screen is on the glass (the frame after the next), the calls that wait for it go.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(firstScreenDrawn);
+    });
   }, [shown]);
   // Ctrl+Shift+L (Cmd+Shift+L on macOS) opens the console.
   const consoleKey = useRef(openConsole);
@@ -1450,6 +1464,9 @@ export function App() {
                           update={state.snapshot.update}
                           inGame={state.snapshot.currentRun !== null}
                         />
+                        <SpaceHintBar
+                          changes={state.snapshot.recentOperations[0]?.operationId ?? null}
+                        />
                         {unseenAnswers > 0 &&
                           view !== 'reviews' &&
                           dismissedAnswersFor < unseenAnswers && (
@@ -1837,6 +1854,14 @@ export function App() {
 
                 {snapshot !== null && <MeteredApproval snapshot={snapshot} />}
                 {snapshot !== null && <RosettaDialog snapshot={snapshot} />}
+                {snapshot !== null && (
+                  <SpaceHost
+                    snapshot={snapshot}
+                    onOpenBackups={() => {
+                      navigate('backups');
+                    }}
+                  />
+                )}
                 {(() => {
                   const run = snapshot?.lastRun ?? null;
                   if (snapshot === null || run === null || run.runId !== crashSheet) return null;

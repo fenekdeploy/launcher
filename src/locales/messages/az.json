@@ -872,7 +872,8 @@
         "held": "Bu hesab bu yaxınlarda geri qaytarıldığı üçün 14 gün ərzində nikini dəyişmək olmaz.",
         "email_taken": "Bu e-poçt ünvanı artıq başqa hesaba bağlıdır.",
         "password_needed": "E-poçt ünvanınızı dəyişmək üçün hesabınızın parolunu daxil edin.",
-        "second_factor": "Hesabınızda iki mərhələli doğrulama aktivdir. Bu dəyişikliyi saytda hesabınızın təhlükəsizlik ayarlarında edin."
+        "second_factor": "Hesabınızda iki mərhələli doğrulama aktivdir. Bu dəyişikliyi saytda hesabınızın təhlükəsizlik ayarlarında edin.",
+        "email_no_mail": "Bu ünvana məktub çatmır. @ işarəsindən sonra yazılanları yoxlayın."
       },
       "skins": {
         "skin": "Görünüş",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Hazırkı ünvan: {email}",
       "launcherEmailNew": "Yeni e-poçt",
       "launcherEmailSave": "Saxla",
-      "launcherEmailFixed": "{email} ünvanına keçid göndərdik. E-poçtunuzu təsdiqləmək üçün həmin keçidi açın."
+      "launcherEmailFixed": "{email} ünvanına keçid göndərdik. E-poçtunuzu təsdiqləmək üçün həmin keçidi açın.",
+      "launcherEmailBounced": "məktub çatmadı",
+      "launcherBouncedHint": "Məktub geri qayıtdı: belə bir e-poçt ünvanı yoxdur. Ünvanı yoxlayıb düzəldin, sonra yeni məktub göndərək."
     },
     "confirmEmail": {
       "resent": "Məktub göndərildi. Spam qovluğuna da baxın.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Keçən dəfə: {backend}",
       "graphicsNow": "İndi: {backend}",
       "graphicsPhoneUnfit": "Bu telefon Vulkan-ı dəstəkləmir",
-      "graphicsShaders": "Şeyderlər yalnız OpenGL ilə işləyir",
+      "graphicsShaders": "1.12-dən əvvəlki Iris versiyaları, Oculus və OptiFine yalnız OpenGL ilə işləyir",
       "zinkUsual": "Adi",
       "zinkName": "Zink",
       "zinkAsk": "Zink ilə oyun bir neçə dəfə yavaş işləyir: məsələn, saniyədə 60 kadr əvəzinə 10 kadr. Yalnız şeyderlərə ehtiyacın varsa aktiv et.",
@@ -3178,7 +3181,8 @@
         "fix": "Oyunu yenidən başladın. Adətən növbəti cəhddə açılır."
       },
       "fixedIn": "Bu problem Fenek {version} versiyasında artıq həll edilib. Launcher-i yeniləyin və oyunu yenidən başladın.",
-      "updateLauncher": "Launcher-i yenilə"
+      "updateLauncher": "Launcher-i yenilə",
+      "compatAuto": "Videokart oyunu aça bilmədi. Buna görə Launcher uyğunluq rejimini avtomatik aktiv etdi və oyunu yenidən başladır. Bu rejimi oyun nüsxəsinin ayarlarında söndürə bilərsiniz."
     },
     "reports": {
       "offer": "Tərtibatçılara hesabat göndər",
@@ -3560,7 +3564,8 @@
       "step2": "Hostinqin idarəetmə panelində Java {java} və {start} başlatma faylını seç. Kompüterdə start.bat (Windows) və ya start.sh faylını işə sal.",
       "step3": "25565 portunu aç. Dostların eyni oyun nüsxəsi və eyni modlarla qoşulmalıdır.",
       "unavailable": "Bu oyun nüsxəsindən server hazırlamaq mümkün deyil: {reason}",
-      "readme": "{name}: Minecraft serveri\n\nMinecraft {minecraft}{loader}\n\nNecə başlatmalı\n\nİdarəetmə paneli olan hostinqdə: bu paketdəki bütün faylları yüklə, sonra Java {java} və {start} başlatma faylını seç.\n\nÖz kompüterində: Java {java} quraşdır, sonra start.bat (Windows) və ya start.sh (Linux, macOS) faylını işə sal. Skriptlərdə təyin edildiyi kimi, server {memory} GB yaddaş istifadə edir.\n\nPort\n\nServer 25565 (TCP) portunu dinləyir. Bu portu routerdə və ya hostinqin təhlükəsizlik divarında aç.\n\nMinecraft EULA-sı\n\nServer yalnız eula.txt faylında Minecraft EULA-sı qəbul edildikdən sonra işləyir: https://aka.ms/MinecraftEULA\n\nKim qoşula bilər\n\nwhitelist.json və ops.json fayllarında oyunçular lisenziyalı Minecraft hesabları ilə qeyd olunur. Server ilk dəfə işə düşəndə white-list.txt və ops.txt fayllarındakı nikləri özü tapacaq.\n\nDostlar\n\nDostların Launcher-də eyni oyun nüsxəsi və eyni modlarla qoşulmalıdır.\n\nBu paketdə Mojang və mod müəlliflərinin faylları var və o, yalnız öz serverin üçündür. Onu açıq şəkildə paylaşma."
+      "readme": "{name}: Minecraft serveri\n\nMinecraft {minecraft}{loader}\n\nNecə başlatmalı\n\nİdarəetmə paneli olan hostinqdə: bu paketdəki bütün faylları yüklə, sonra Java {java} və {start} başlatma faylını seç.\n\nÖz kompüterində: Java {java} quraşdır, sonra start.bat (Windows) və ya start.sh (Linux, macOS) faylını işə sal. Skriptlərdə təyin edildiyi kimi, server {memory} GB yaddaş istifadə edir.\n\nPort\n\nServer 25565 (TCP) portunu dinləyir. Bu portu routerdə və ya hostinqin təhlükəsizlik divarında aç.\n\nMinecraft EULA-sı\n\nServer yalnız eula.txt faylında Minecraft EULA-sı qəbul edildikdən sonra işləyir: https://aka.ms/MinecraftEULA\n\nKim qoşula bilər\n\nwhitelist.json və ops.json fayllarında oyunçular lisenziyalı Minecraft hesabları ilə qeyd olunur. Server ilk dəfə işə düşəndə white-list.txt və ops.txt fayllarındakı nikləri özü tapacaq.\n\nDostlar\n\nDostların Launcher-də eyni oyun nüsxəsi və eyni modlarla qoşulmalıdır.\n\nBu paketdə Mojang və mod müəlliflərinin faylları var və o, yalnız öz serverin üçündür. Onu açıq şəkildə paylaşma.",
+      "sideNeeded": "başqa moda lazımdır"
     },
     "toPhone": {
       "action": "Telefona göndər",
@@ -9967,6 +9972,57 @@
         "controlsHint": "Sol düymə ilə sürüklə — fırlat · sağ düymə ilə sürüklə — yerini dəyiş · çarx — miqyas · iki dəfə kliklə — sıfırla"
       },
       "helpTip": "Üç vərəqdə Launcher, Minecraft və mod nailiyyətləri toplanır. İstənilən mükafatın və ya kubokun üzərinə klikləyib onu 3D-də sınaqdan keçirin: 3-ə qədər kubok taxa və nikinizin yanında 3-ə qədər nişan göstərə bilərsiniz."
+    },
+    "space": {
+      "title": "Yer çatmır",
+      "lead": "Oyun üçün {need} yer lazımdır, amma {where, select, phone {telefonun yaddaşında} none {diskdə} other {{disk} diskində}} cəmi {free} boş yer var.",
+      "leadNamed": "“{name}” oyun nüsxəsi üçün {need} yer lazımdır, amma {where, select, phone {telefonun yaddaşında} none {diskdə} other {{disk} diskində}} cəmi {free} boş yer var.",
+      "leadFree": "{where, select, phone {Telefonun yaddaşında} none {Diskdə} other {{disk} diskində}} {free} boş yer var.",
+      "leadUnknown": "Disk doludur. Bunları silib yer boşaltmaq olar.",
+      "cleared": "Hazırdır: {size} yer boşaldıldı.",
+      "enough": "Artıq kifayət qədər yer var.",
+      "freeLabel": "Boş yer",
+      "waits": "Kifayət qədər yer olan kimi quraşdırma avtomatik davam edəcək.",
+      "close": "Bağla",
+      "button": "Yer boşalt",
+      "noticeTitle": "Diskdə yer çatmır.",
+      "noticeNumbers": "{need} yer lazımdır, amma cəmi {free} boş yer var.",
+      "noticeFree": "Cəmi {free} boş yer var.",
+      "spare": {
+        "title": "Launcher-də lazımsız fayllar · {size}",
+        "text": "Heç bir oyun nüsxəsinə artıq lazım olmayan oyun versiyaları, kitabxanalar və Java, eləcə də yarımçıq yüklənmiş fayllar. Dünyalar, modlar və ekran görünüşləri qalacaq.",
+        "short": "İstifadə olunmayan oyun versiyaları, Java və yarımçıq yüklənmiş fayllar. Dünyalar və modlar qalacaq.",
+        "button": "Sil",
+        "clearing": "Silinir…"
+      },
+      "copies": {
+        "title": "Silinmiş oyun nüsxələrinin ehtiyatları · {size}",
+        "text": "{count, plural, one {# ehtiyat nüsxə} other {# ehtiyat nüsxə}}. Ehtiyat nüsxə buradadırsa, ondakı dünyaları bərpa etmək olar.",
+        "button": "Bax"
+      },
+      "disk": {
+        "title": "{name} diski · {free} boş yer",
+        "text": "Launcher-in bütün məlumatlarını ora köçürəcəyik. Launcher avtomatik yenidən başladılacaq, köhnə nüsxə isə silinəcək.",
+        "button": "Köçür"
+      },
+      "bin": {
+        "title": "Zibil qutusu · {size}",
+        "text": "Silinmiş fayllar hələ də yer tutur. Windows zibil qutusunu boşaltmazdan əvvəl təsdiq istəyəcək.",
+        "button": "Boşalt"
+      },
+      "system": {
+        "title": "Sistem yaddaşı",
+        "text": "Sistem böyük və müvəqqəti faylları, eləcə də istifadə etmədiyiniz tətbiqləri göstərəcək.",
+        "phoneTitle": "Telefon yaddaşı",
+        "phoneText": "Android yaddaşda nəyin yer tutduğunu göstərəcək.",
+        "button": "Aç"
+      },
+      "takes": "Təxminən {size} yer tutacaq",
+      "freeNow": "Diskdə {free} boş yer var",
+      "waitsOther": "Kifayət qədər yer olan kimi Launcher başladığı işi avtomatik tamamlayacaq.",
+      "hintMove": "{disk} diski demək olar ki, doludur. {other} diskində {free} boş yer var. Oyunları ora köçürək?",
+      "hintMoveButton": "{other} diskinə köçür",
+      "hintLow": "{where, select, phone {Telefonun yaddaşında} none {Diskdə} other {{disk} diskində}} yer demək olar ki, qalmayıb: cəmi {free} boş yer var."
     }
   },
   "errors": {
@@ -11050,6 +11106,13 @@
     "This world is open in the game. Close it and try again.": "Bu dünya hazırda oyunda açıqdır. Onu bağlayıb yenidən cəhd edin.",
     "This world’s files can’t be read, so it can’t be shared.": "Bu dünyanın fayllarını oxumaq mümkün deyil, ona görə də onu paylaşmaq olmur.",
     "Couldn’t read the installation.": "Oyun nüsxəsini oxumaq mümkün olmadı.",
-    "Couldn’t read the installations.": "Oyun nüsxələrini oxumaq mümkün olmadı."
+    "Couldn’t read the installations.": "Oyun nüsxələrini oxumaq mümkün olmadı.",
+    "A phone keeps the launcher’s data in its own storage.": "Telefonda Launcher-in məlumatları telefonun öz yaddaşında saxlanılır.",
+    "Choose one of the disks shown.": "Göstərilən disklərdən birini seçin.",
+    "Couldn’t open the system’s storage settings.": "Sistemin yaddaş ayarlarını açmaq mümkün olmadı.",
+    "Only Windows lets the launcher empty its bin.": "Launcher zibil qutusunu yalnız Windows-da boşalda bilər.",
+    "A backup can’t hold this many files.": "Ehtiyat nüsxəyə bu qədər fayl sığmır.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Bu oyun nüsxəsində adı ehtiyat nüsxədən bərpa edilə bilməyən fayl var. Buna görə oyun nüsxəsi silinmədi.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Bu oyun nüsxəsinin əvvəlki silinmə əməliyyatı tamamlanmayıb, faylları hələ də istifadə olunur. Launcher-i yenidən başladın və bir daha cəhd edin."
   }
 }

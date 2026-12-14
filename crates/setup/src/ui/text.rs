@@ -616,6 +616,44 @@ pub fn free(lang: Lang, drive: char, bytes: u64) -> String {
     )
 }
 
+/// A drive's letter with its colon, kept left to right inside a right-to-left line.
+fn drive_name(drive: char) -> String {
+    format!("\u{2066}{drive}:\u{2069}")
+}
+
+/// The fast path's note when the games go on a roomier drive: the bold start and
+/// the rest.
+pub fn roomier(lang: Lang, from: (char, u64), to: (char, u64)) -> (String, String) {
+    let (from_name, to_name) = (drive_name(from.0), drive_name(to.0));
+    let (from_size, to_size) = (size(lang, from.1), size(lang, to.1));
+    (
+        lang.say("roomier_bold", &[("to", Arg::Text(&to_name))]),
+        lang.say(
+            "roomier_rest",
+            &[
+                ("from", Arg::Text(&from_name)),
+                ("from_size", Arg::Text(&from_size)),
+                ("to", Arg::Text(&to_name)),
+                ("to_size", Arg::Text(&to_size)),
+            ],
+        ),
+    )
+}
+
+/// The fast path's warning when the games' drive is nearly full and no other drive
+/// has room: the bold start and the rest.
+pub fn low(lang: Lang, drive: char, free: u64) -> (String, String) {
+    let name = drive_name(drive);
+    let size = size(lang, free);
+    (
+        lang.say(
+            "low_bold",
+            &[("drive", Arg::Text(&name)), ("size", Arg::Text(&size))],
+        ),
+        lang.say("low_rest", &[]),
+    )
+}
+
 /// "64% · 2 s left".
 pub fn percent(lang: Lang, value: f32, eta: Option<u32>) -> String {
     let p = (value * 100.0).clamp(0.0, 100.0).floor() as u64;
@@ -1076,6 +1114,10 @@ mod tests {
             ("version", Arg::Text("1.0")),
             ("windows", Arg::Text("W")),
             ("path", Arg::Text("X")),
+            ("from", Arg::Text("C:")),
+            ("from_size", Arg::Text("4")),
+            ("to", Arg::Text("D:")),
+            ("to_size", Arg::Text("380")),
         ];
         let en = &Lang::En.catalog().map;
         for l in langs() {

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-space-view"
+description = "Enables the space_view command without any pre-configured scope."
+commands.allow = ["space_view"]
+
+[[permission]]
+identifier = "deny-space-view"
+description = "Denies the space_view command without any pre-configured scope."
+commands.deny = ["space_view"]

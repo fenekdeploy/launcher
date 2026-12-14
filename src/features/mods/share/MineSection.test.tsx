@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it, vi } from 'vitest';
-import type { Mine } from '../../../lib/contracts';
+import type { Mine, MineShared } from '../../../lib/contracts';
 import { MineSection } from './MineSection';
 
 const INSTANCE = '22222222-2222-4222-8222-222222222222';
@@ -74,5 +74,36 @@ describe('MineSection', () => {
       path: 'resourcepacks/dark-grass.zip',
     });
     expect(screen.getByRole('heading', { name: 'My requests' })).toBeVisible();
+  });
+
+  it('hides a pack once however often it is pressed, and says when that fails', async () => {
+    const listed: Mine = {
+      shared: mine.shared.slice(0, 1).map((row): MineShared => ({
+        ...row,
+        status: 'ready',
+        who: 'all',
+        code: null,
+        changed: false,
+      })),
+      ready: [],
+    };
+    let hides = 0;
+    mockIPC((cmd) => {
+      if (cmd === 'mods_mine') return listed;
+      if (cmd === 'mods_imports') return [];
+      if (cmd === 'mods_pack_hidden') {
+        hides += 1;
+        return Promise.reject(new Error('the catalog is away'));
+      }
+      return null;
+    });
+    render(<MineSection onShare={vi.fn()} onOpen={vi.fn()} />);
+    const row = (await screen.findByText('Sky and Magic')).closest('li') as HTMLElement;
+    fireEvent.click(within(row).getByRole('button', { name: 'More' }));
+    const hide = within(row).getByRole('menuitem', { name: 'Hide from the catalog' });
+    fireEvent.click(hide);
+    fireEvent.click(hide);
+    expect(await screen.findByRole('alert')).toBeVisible();
+    expect(hides).toBe(1);
   });
 });

@@ -872,7 +872,8 @@
         "held": "Bu hesap kısa süre önce geri alındığı için kullanıcı adı 14 gün boyunca değiştirilemez.",
         "email_taken": "Bu e-posta adresi zaten başka bir hesaba bağlı.",
         "password_needed": "E-posta adresinizi değiştirmek için hesap parolanızı girin.",
-        "second_factor": "Hesapta iki adımlı doğrulama açık. Bu değişiklik, web sitesindeki hesap güvenliği ayarlarından yapılabilir."
+        "second_factor": "Hesapta iki adımlı doğrulama açık. Bu değişiklik, web sitesindeki hesap güvenliği ayarlarından yapılabilir.",
+        "email_no_mail": "Bu adrese e-posta ulaşmıyor. @ işaretinden sonra yazan kısmı kontrol edin."
       },
       "skins": {
         "skin": "Görünüm",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Mevcut adres: {email}",
       "launcherEmailNew": "Yeni e-posta",
       "launcherEmailSave": "Kaydet",
-      "launcherEmailFixed": "{email} adresine bir bağlantı gönderdik. E-posta adresinizi doğrulamak için bağlantıyı açın."
+      "launcherEmailFixed": "{email} adresine bir bağlantı gönderdik. E-posta adresinizi doğrulamak için bağlantıyı açın.",
+      "launcherEmailBounced": "e-posta ulaşmadı",
+      "launcherBouncedHint": "E-posta geri döndü: böyle bir e-posta adresi yok. Adresi kontrol edip düzeltin, yeni bir e-posta gönderelim."
     },
     "confirmEmail": {
       "resent": "E-posta gönderildi. Spam klasörüne de bak.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Son sefer: {backend}",
       "graphicsNow": "Şimdi: {backend}",
       "graphicsPhoneUnfit": "Bu telefon Vulkan desteklemiyor",
-      "graphicsShaders": "Shader'lar yalnızca OpenGL ile çalışır",
+      "graphicsShaders": "Iris'in 1.12 öncesi sürümleri, Oculus ve OptiFine yalnızca OpenGL ile çalışır",
       "zinkUsual": "Normal",
       "zinkName": "Zink",
       "zinkAsk": "Zink ile oyun birkaç kat yavaşlar: Örneğin saniyede 60 yerine 10 kare gösterir. Yalnızca shader kullanmak istiyorsan aç.",
@@ -3191,7 +3194,8 @@
         "fix": "Oyunu yeniden başlatın. Genellikle bir sonraki denemede açılır."
       },
       "fixedIn": "Bu sorun Fenek {version} sürümünde düzeltildi. Başlatıcıyı güncelleyin ve oyunu yeniden başlatın.",
-      "updateLauncher": "Başlatıcıyı güncelle"
+      "updateLauncher": "Başlatıcıyı güncelle",
+      "compatAuto": "Ekran kartın oyunu açamadığı için başlatıcı uyumluluk modunu açtı ve oyunu yeniden başlatıyor. Bu modu kurulum ayarlarından kapatabilirsin."
     },
     "reports": {
       "offer": "Geliştiricilere rapor gönder",
@@ -3573,7 +3577,8 @@
       "step2": "Barındırma hizmetinin kontrol panelinde Java sürümü olarak Java {java}, başlatma dosyası olarak {start} seç. Bilgisayarda start.bat (Windows) veya start.sh dosyasını çalıştır.",
       "step3": "25565 numaralı bağlantı noktasını aç. Arkadaşların aynı kurulum ve aynı modlarla katılmalı.",
       "unavailable": "Bu kurulum sunucu olarak kullanılamaz: {reason}",
-      "readme": "{name}: Minecraft sunucusu\n\nMinecraft {minecraft}{loader}\n\nNasıl başlatılır\n\nKontrol panelli bir barındırma hizmetinde: bu paketteki tüm dosyaları yükle, ardından Java sürümü olarak Java {java}, başlatma dosyası olarak {start} seç.\n\nKendi bilgisayarında: Java {java} yükle, ardından start.bat (Windows) veya start.sh (Linux, macOS) dosyasını çalıştır. Sunucu, betiklerde ayarlandığı gibi {memory} GB bellek kullanır.\n\nBağlantı noktası\n\nSunucu, 25565 numaralı bağlantı noktasını (TCP) dinler. Bu bağlantı noktasını yönlendiricinde veya barındırma hizmetinin güvenlik duvarında aç.\n\nMinecraft EULA'sı\n\nSunucu yalnızca eula.txt dosyasında Minecraft EULA'sı kabul edildiğinde çalışır: https://aka.ms/MinecraftEULA\n\nKimler katılabilir\n\nwhitelist.json ve ops.json dosyaları, oyuncuları lisanslı Minecraft hesaplarıyla listeler. Sunucu, white-list.txt ve ops.txt dosyalarındaki kullanıcı adlarını ilk açılışta kendisi bulur.\n\nArkadaşlar\n\nArkadaşların, başlatıcıdaki aynı kurulum ve aynı modlarla katılmalı.\n\nBu paket, Mojang ve mod geliştiricilerinin dosyalarını içerir ve yalnızca kendi sunucun içindir. Herkese açık olarak paylaşma."
+      "readme": "{name}: Minecraft sunucusu\n\nMinecraft {minecraft}{loader}\n\nNasıl başlatılır\n\nKontrol panelli bir barındırma hizmetinde: bu paketteki tüm dosyaları yükle, ardından Java sürümü olarak Java {java}, başlatma dosyası olarak {start} seç.\n\nKendi bilgisayarında: Java {java} yükle, ardından start.bat (Windows) veya start.sh (Linux, macOS) dosyasını çalıştır. Sunucu, betiklerde ayarlandığı gibi {memory} GB bellek kullanır.\n\nBağlantı noktası\n\nSunucu, 25565 numaralı bağlantı noktasını (TCP) dinler. Bu bağlantı noktasını yönlendiricinde veya barındırma hizmetinin güvenlik duvarında aç.\n\nMinecraft EULA'sı\n\nSunucu yalnızca eula.txt dosyasında Minecraft EULA'sı kabul edildiğinde çalışır: https://aka.ms/MinecraftEULA\n\nKimler katılabilir\n\nwhitelist.json ve ops.json dosyaları, oyuncuları lisanslı Minecraft hesaplarıyla listeler. Sunucu, white-list.txt ve ops.txt dosyalarındaki kullanıcı adlarını ilk açılışta kendisi bulur.\n\nArkadaşlar\n\nArkadaşların, başlatıcıdaki aynı kurulum ve aynı modlarla katılmalı.\n\nBu paket, Mojang ve mod geliştiricilerinin dosyalarını içerir ve yalnızca kendi sunucun içindir. Herkese açık olarak paylaşma.",
+      "sideNeeded": "başka bir mod için gerekli"
     },
     "toPhone": {
       "action": "Telefona aktar",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Döndürmek için sürükleyin · taşımak için sağ tuşla sürükleyin · yakınlaştırmak için tekerleği çevirin · sıfırlamak için çift tıklayın"
       },
       "helpTip": "Başlatıcı, Minecraft ve Modlar sekmelerinde başarımlarınızı takip edebilirsiniz. 3D olarak denemek için bir ödüle veya kupaya tıklayın. En fazla 3 kupa takabilir ve kullanıcı adınızın yanında en fazla 3 rozet gösterebilirsiniz."
+    },
+    "space": {
+      "title": "Yeterli alan yok",
+      "lead": "Oyun için {need} gerekiyor, ancak {where, select, phone {telefonun belleğinde} none {diskte} other {{disk} diskinde}} yalnızca {free} boş alan var.",
+      "leadNamed": "“{name}” kurulumu için {need} gerekiyor, ancak {where, select, phone {telefonun belleğinde} none {diskte} other {{disk} diskinde}} yalnızca {free} boş alan var.",
+      "leadFree": "{where, select, phone {Telefonun belleğinde} none {Diskte} other {{disk} diskinde}} {free} boş alan var.",
+      "leadUnknown": "Disk dolu. Yer açmak için şunlar temizlenebilir.",
+      "cleared": "Tamamlandı: {size} alan açıldı.",
+      "enough": "Artık yeterli alan var.",
+      "freeLabel": "Boş alan",
+      "waits": "Yeterli alan açılınca kurulum kendiliğinden devam eder.",
+      "close": "Kapat",
+      "button": "Yer aç",
+      "noticeTitle": "Diskte yeterli alan yok.",
+      "noticeNumbers": "{need} gerekiyor, ancak yalnızca {free} boş alan var.",
+      "noticeFree": "Yalnızca {free} boş alan var.",
+      "spare": {
+        "title": "Başlatıcıdaki gereksiz dosyalar · {size}",
+        "text": "Hiçbir kurulumun artık kullanmadığı oyun sürümleri, kütüphaneler ve Java ile yarım kalan indirmeler. Dünyalar, modlar ve ekran görüntüleri silinmez.",
+        "short": "Kullanılmayan oyun sürümleri, Java ve yarım kalan indirmeler. Dünyalar ve modlar silinmez.",
+        "button": "Temizle",
+        "clearing": "Temizleniyor…"
+      },
+      "copies": {
+        "title": "Silinen kurulumların yedekleri · {size}",
+        "text": "{count, plural, one {# yedek} other {# yedek}}. Yedek burada durduğu sürece içindeki dünyaları geri yükleyebilirsiniz.",
+        "button": "Görüntüle"
+      },
+      "disk": {
+        "title": "{name} diski · {free} boş",
+        "text": "Başlatıcının tüm verileri buraya taşınır. Başlatıcı kendiliğinden yeniden başlar ve eski kopya silinir.",
+        "button": "Taşı"
+      },
+      "bin": {
+        "title": "Geri Dönüşüm Kutusu · {size}",
+        "text": "Silinen dosyalar hâlâ yer kaplıyor. Windows, kutuyu boşaltmadan önce onayınızı ister.",
+        "button": "Boşalt"
+      },
+      "system": {
+        "title": "Sistem depolaması",
+        "text": "Sistem; büyük dosyaları, geçici dosyaları ve kullanmadığınız uygulamaları gösterir.",
+        "phoneTitle": "Telefon depolaması",
+        "phoneText": "Android, nelerin yer kapladığını gösterir.",
+        "button": "Aç"
+      },
+      "takes": "Yaklaşık {size} yer kaplar",
+      "freeNow": "Diskte {free} boş alan var",
+      "waitsOther": "Yeterli alan açılınca başlatıcı başladığı işi kendiliğinden tamamlar.",
+      "hintMove": "{disk} diski neredeyse dolu. {other} diskinde {free} boş alan var. Oyunlarınız buraya taşınsın mı?",
+      "hintMoveButton": "{other} diskine taşı",
+      "hintLow": "{where, select, phone {Telefonun belleği} none {Disk} other {{disk} diski}} neredeyse dolu: {free} boş alan var."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Bu dünya şu anda oyunda açık. Dünyayı kapatıp tekrar deneyin.",
     "This world’s files can’t be read, so it can’t be shared.": "Bu dünyanın dosyaları okunamadığı için dünya paylaşılamaz.",
     "Couldn’t read the installation.": "Kurulum okunamadı.",
-    "Couldn’t read the installations.": "Kurulumlar okunamadı."
+    "Couldn’t read the installations.": "Kurulumlar okunamadı.",
+    "A phone keeps the launcher’s data in its own storage.": "Telefonda başlatıcının verileri telefonun kendi depolama alanında saklanır.",
+    "Choose one of the disks shown.": "Gösterilen disklerden birini seçin.",
+    "Couldn’t open the system’s storage settings.": "Sistemin depolama ayarları açılamadı.",
+    "Only Windows lets the launcher empty its bin.": "Başlatıcı, geri dönüşüm kutusunu yalnızca Windows'ta boşaltabilir.",
+    "A backup can’t hold this many files.": "Bir yedeğe bu kadar çok dosya sığmaz.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Bu kurulumdaki bir dosyanın adı yedekten geri yüklenemiyor. Bu yüzden kurulum silinmedi.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Bu kurulumu önceki silme işlemi tamamlanmadı ve dosyaları hâlâ kullanımda. Başlatıcıyı yeniden başlatıp tekrar deneyin."
   }
 }

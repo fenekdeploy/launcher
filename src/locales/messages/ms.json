@@ -870,7 +870,8 @@
         "held": "Akaun ini baru dipulihkan, jadi nama panggilannya tidak boleh ditukar selama 14 hari.",
         "email_taken": "Alamat e-mel itu sudah digunakan oleh akaun lain.",
         "password_needed": "Masukkan kata laluan akaun anda untuk menukar e-mel.",
-        "second_factor": "Pengesahan dua langkah diaktifkan untuk akaun anda. Buat perubahan ini dalam tetapan keselamatan akaun di laman web."
+        "second_factor": "Pengesahan dua langkah diaktifkan untuk akaun anda. Buat perubahan ini dalam tetapan keselamatan akaun di laman web.",
+        "email_no_mail": "E-mel tidak dapat dihantar ke alamat ini. Semak bahagian selepas @."
       },
       "skins": {
         "cape": "Jubah",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Alamat semasa: {email}",
       "launcherEmailNew": "E-mel baharu",
       "launcherEmailSave": "Simpan",
-      "launcherEmailFixed": "Kami telah menghantar pautan ke {email}. Buka pautan itu untuk mengesahkan e-mel anda."
+      "launcherEmailFixed": "Kami telah menghantar pautan ke {email}. Buka pautan itu untuk mengesahkan e-mel anda.",
+      "launcherEmailBounced": "e-mel tidak sampai",
+      "launcherBouncedHint": "E-mel dikembalikan kerana alamat e-mel itu tidak wujud. Semak dan betulkan alamat itu, kemudian kami akan menghantar e-mel baharu."
     },
     "confirmEmail": {
       "resent": "E-mel dihantar. Semak juga folder spam anda.",
@@ -2549,7 +2552,7 @@
       "graphicsLast": "Kali lalu: {backend}",
       "graphicsNow": "Sekarang: {backend}",
       "graphicsPhoneUnfit": "Telefon ini tidak menyokong Vulkan",
-      "graphicsShaders": "Shader hanya berfungsi pada OpenGL",
+      "graphicsShaders": "Iris sebelum versi 1.12, Oculus dan OptiFine hanya berfungsi pada OpenGL",
       "zinkUsual": "Biasa",
       "zinkName": "Zink",
       "zinkAsk": "Dengan Zink, permainan berjalan beberapa kali lebih perlahan: contohnya, 10 bingkai sesaat dan bukannya 60. Hidupkan hanya jika anda perlukan shader.",
@@ -3191,7 +3194,8 @@
         "fix": "Mulakan permainan sekali lagi. Biasanya permainan akan terbuka pada cubaan seterusnya."
       },
       "fixedIn": "Masalah ini telah dibaiki dalam Fenek {version}. Kemas kini pelancar dan mulakan permainan semula.",
-      "updateLauncher": "Kemas kini pelancar"
+      "updateLauncher": "Kemas kini pelancar",
+      "compatAuto": "Kad grafik anda gagal membuka permainan, jadi pelancar telah menghidupkan mod keserasian dan sedang memulakan permainan semula. Anda boleh mematikan mod ini dalam tetapan pemasangan."
     },
     "reports": {
       "offer": "Hantar laporan kepada pembangun",
@@ -3573,7 +3577,8 @@
       "step2": "Dalam panel kawalan perkhidmatan pengehosan, pilih Java {java} dan fail permulaan {start}. Pada komputer, jalankan start.bat (Windows) atau start.sh.",
       "step3": "Buka port 25565. Rakan perlu menggunakan pemasangan yang sama dengan mod yang sama untuk menyertai pelayan.",
       "unavailable": "Pemasangan ini tidak boleh dijadikan pelayan: {reason}",
-      "readme": "{name}: pelayan Minecraft\n\nMinecraft {minecraft}{loader}\n\nCara memulakan\n\nPada perkhidmatan pengehosan dengan panel kawalan: muat naik semua fail dalam pek ini, kemudian pilih Java {java} dan fail permulaan {start}.\n\nPada komputer sendiri: pasang Java {java}, kemudian jalankan start.bat (Windows) atau start.sh (Linux, macOS). Pelayan menggunakan memori sebanyak {memory} GB, seperti yang ditetapkan dalam skrip.\n\nPort\n\nPelayan mendengar pada port 25565 (TCP). Buka port ini pada penghala anda atau dalam tembok api perkhidmatan pengehosan.\n\nEULA Minecraft\n\nPelayan hanya berjalan setelah EULA Minecraft diterima dalam eula.txt: https://aka.ms/MinecraftEULA\n\nSiapa boleh sertai\n\nwhitelist.json dan ops.json menyenaraikan pemain mengikut akaun Minecraft berlesen mereka. Pelayan akan mencari sendiri nama panggilan dalam white-list.txt dan ops.txt apabila dimulakan buat kali pertama.\n\nRakan\n\nRakan perlu menggunakan pemasangan yang sama dalam pelancar, dengan mod yang sama, untuk menyertai pelayan.\n\nPek ini mengandungi fail daripada Mojang dan pencipta mod dan hanya untuk pelayan anda sendiri. Jangan kongsikannya kepada umum."
+      "readme": "{name}: pelayan Minecraft\n\nMinecraft {minecraft}{loader}\n\nCara memulakan\n\nPada perkhidmatan pengehosan dengan panel kawalan: muat naik semua fail dalam pek ini, kemudian pilih Java {java} dan fail permulaan {start}.\n\nPada komputer sendiri: pasang Java {java}, kemudian jalankan start.bat (Windows) atau start.sh (Linux, macOS). Pelayan menggunakan memori sebanyak {memory} GB, seperti yang ditetapkan dalam skrip.\n\nPort\n\nPelayan mendengar pada port 25565 (TCP). Buka port ini pada penghala anda atau dalam tembok api perkhidmatan pengehosan.\n\nEULA Minecraft\n\nPelayan hanya berjalan setelah EULA Minecraft diterima dalam eula.txt: https://aka.ms/MinecraftEULA\n\nSiapa boleh sertai\n\nwhitelist.json dan ops.json menyenaraikan pemain mengikut akaun Minecraft berlesen mereka. Pelayan akan mencari sendiri nama panggilan dalam white-list.txt dan ops.txt apabila dimulakan buat kali pertama.\n\nRakan\n\nRakan perlu menggunakan pemasangan yang sama dalam pelancar, dengan mod yang sama, untuk menyertai pelayan.\n\nPek ini mengandungi fail daripada Mojang dan pencipta mod dan hanya untuk pelayan anda sendiri. Jangan kongsikannya kepada umum.",
+      "sideNeeded": "diperlukan oleh mod lain"
     },
     "toPhone": {
       "action": "Hantar ke telefon",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Seret untuk putar · seret dengan butang kanan untuk alih · tatal untuk zum · klik dua kali untuk set semula"
       },
       "helpTip": "Tiga tab menyenaraikan pencapaian Pelancar, Minecraft dan Mod. Klik mana-mana ganjaran atau trofi untuk mencubanya dalam 3D. Anda boleh memakai sehingga 3 trofi dan memaparkan sehingga 3 lencana di sebelah nama panggilan anda."
+    },
+    "space": {
+      "title": "Ruang tidak mencukupi",
+      "lead": "Permainan memerlukan {need}, tetapi ruang kosong {where, select, phone {pada telefon} none {pada cakera} other {pada cakera {disk}}} hanya {free}.",
+      "leadNamed": "Pemasangan “{name}” memerlukan {need}, tetapi ruang kosong {where, select, phone {pada telefon} none {pada cakera} other {pada cakera {disk}}} hanya {free}.",
+      "leadFree": "Ruang kosong {where, select, phone {pada telefon} none {pada cakera} other {pada cakera {disk}}} ialah {free}.",
+      "leadUnknown": "Cakera sudah penuh. Ini yang boleh dibersihkan.",
+      "cleared": "Selesai: {size} ruang telah dikosongkan.",
+      "enough": "Ruang kini mencukupi.",
+      "freeLabel": "Ruang kosong",
+      "waits": "Pemasangan akan bersambung secara automatik apabila ruang mencukupi.",
+      "close": "Tutup",
+      "button": "Kosongkan ruang",
+      "noticeTitle": "Ruang cakera tidak mencukupi.",
+      "noticeNumbers": "{need} diperlukan, tetapi ruang kosong hanya {free}.",
+      "noticeFree": "Ruang kosong hanya {free}.",
+      "spare": {
+        "title": "Fail Pelancar tidak digunakan · {size}",
+        "text": "Versi permainan, pustaka dan Java yang tidak lagi diperlukan oleh mana-mana pemasangan, serta muat turun yang belum selesai. Dunia, mod dan tangkap layar tidak akan dipadam.",
+        "short": "Versi permainan dan Java yang tidak digunakan, serta muat turun yang belum selesai. Dunia dan mod tidak akan dipadam.",
+        "button": "Bersihkan",
+        "clearing": "Membersihkan…"
+      },
+      "copies": {
+        "title": "Sandaran pemasangan yang dipadam · {size}",
+        "text": "{count, plural, other {# sandaran}}. Selagi sandaran masih ada, dunia di dalamnya boleh dipulihkan.",
+        "button": "Lihat"
+      },
+      "disk": {
+        "title": "Cakera {name} · {free} kosong",
+        "text": "Semua data pelancar akan dipindahkan ke sana. Pelancar akan dimulakan semula secara automatik dan salinan lama akan dipadam.",
+        "button": "Pindah"
+      },
+      "bin": {
+        "title": "Tong Kitar Semula · {size}",
+        "text": "Fail yang dipadam masih menggunakan ruang. Windows akan meminta pengesahan sebelum mengosongkan tong.",
+        "button": "Kosongkan"
+      },
+      "system": {
+        "title": "Storan sistem",
+        "text": "Sistem akan menunjukkan fail besar, fail sementara dan aplikasi yang anda tidak gunakan.",
+        "phoneTitle": "Storan telefon",
+        "phoneText": "Android akan menunjukkan perkara yang menggunakan ruang storan.",
+        "button": "Buka"
+      },
+      "takes": "Memerlukan kira-kira {size}",
+      "freeNow": "Ruang kosong pada cakera: {free}",
+      "waitsOther": "Pelancar akan menyelesaikan tugas yang telah dimulakan secara automatik apabila ruang mencukupi.",
+      "hintMove": "Cakera {disk} hampir penuh. Ruang kosong pada {other} ialah {free}. Pindahkan permainan ke sana?",
+      "hintMoveButton": "Pindah ke {other}",
+      "hintLow": "{where, select, phone {Storan telefon} none {Cakera} other {Cakera {disk}}} hampir penuh: ruang kosong hanya {free}."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Dunia ini sedang dibuka dalam permainan. Tutup dunia ini dan cuba lagi.",
     "This world’s files can’t be read, so it can’t be shared.": "Fail dunia ini tidak dapat dibaca, jadi dunia ini tidak boleh dikongsi.",
     "Couldn’t read the installation.": "Tidak dapat membaca pemasangan.",
-    "Couldn’t read the installations.": "Tidak dapat membaca pemasangan-pemasangan."
+    "Couldn’t read the installations.": "Tidak dapat membaca pemasangan-pemasangan.",
+    "A phone keeps the launcher’s data in its own storage.": "Pada telefon, data Pelancar disimpan dalam storan telefon itu sendiri.",
+    "Choose one of the disks shown.": "Pilih salah satu cakera yang ditunjukkan.",
+    "Couldn’t open the system’s storage settings.": "Tidak dapat membuka tetapan storan sistem.",
+    "Only Windows lets the launcher empty its bin.": "Pelancar hanya boleh mengosongkan Tong Kitar Semula dalam Windows.",
+    "A backup can’t hold this many files.": "Sandaran tidak dapat memuatkan fail sebanyak ini.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Ada fail dalam Pemasangan ini yang namanya tidak dapat dipulihkan daripada Sandaran, jadi Pemasangan tidak dipadamkan.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Proses memadam Pemasangan ini sebelum ini belum selesai, dan failnya masih digunakan. Mulakan semula Pelancar, kemudian cuba lagi."
   }
 }

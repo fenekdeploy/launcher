@@ -48,11 +48,20 @@ pub fn https_probe(mojang: crate::net::PublicClient, ours: crate::net::PublicCli
                 crate::routes::PATH
             );
             let first = answers(mojang, PROBE_URL.to_owned());
-            let second = answers(ours, ours_url);
+            // Our server is asked to the end even when Mojang answers first: no answer
+            // on the way in use while the internet works asks the ways to be measured
+            // so an idle launcher leaves a dead way within this check's period.
+            let second = tauri::async_runtime::spawn(async move {
+                let reached = answers(ours, ours_url).await;
+                if !reached {
+                    crate::routes::probe::ask();
+                }
+                reached
+            });
             tokio::pin!(first, second);
             tokio::select! {
-                reached = &mut first => reached || second.await,
-                reached = &mut second => reached || first.await,
+                reached = &mut first => reached || second.await.unwrap_or(false),
+                reached = &mut second => reached.unwrap_or(false) || first.await,
             }
         })
     })
@@ -107,6 +116,9 @@ impl Monitor {
             ),
             _ if before == NetworkStatus::Offline => {
                 console.info("The internet connection is back");
+                // The ways to our servers are measured at once, not at the next look
+                // of their loop (up to a minute later in the outage drill).
+                crate::routes::probe::ask();
             }
             _ => {}
         }

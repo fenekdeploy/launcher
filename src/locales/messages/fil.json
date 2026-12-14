@@ -872,7 +872,8 @@
         "held": "Kakabawi mo lang sa Account na ito, kaya hindi puwedeng palitan ang Username nito sa loob ng 14 na araw.",
         "email_taken": "Ginagamit na ng ibang Account ang email na iyan.",
         "password_needed": "Ilagay ang password ng Account mo para mapalitan ang email mo.",
-        "second_factor": "Naka-on ang two-step verification ng Account mo. Gawin ang pagbabagong ito sa mga setting ng seguridad ng Account sa website."
+        "second_factor": "Naka-on ang two-step verification ng Account mo. Gawin ang pagbabagong ito sa mga setting ng seguridad ng Account sa website.",
+        "email_no_mail": "Hindi makarating ang mga email sa address na ito. Tingnan kung tama ang nakasulat pagkatapos ng @."
       },
       "skins": {
         "skin": "Skin",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Kasalukuyan: {email}",
       "launcherEmailNew": "Bagong email",
       "launcherEmailSave": "I-save",
-      "launcherEmailFixed": "Nagpadala na kami ng link sa {email}. Buksan ito para kumpirmahin ang email mo."
+      "launcherEmailFixed": "Nagpadala na kami ng link sa {email}. Buksan ito para kumpirmahin ang email mo.",
+      "launcherEmailBounced": "hindi dumating ang email",
+      "launcherBouncedHint": "Bumalik ang email: walang ganitong email address. Tingnan at itama ang address para makapagpadala kami ng bago."
     },
     "confirmEmail": {
       "resent": "Naipadala na ang email. Tingnan din ang spam folder mo.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Noong huli: {backend}",
       "graphicsNow": "Ngayon: {backend}",
       "graphicsPhoneUnfit": "Hindi suportado ng phone na ito ang Vulkan",
-      "graphicsShaders": "Sa OpenGL lang gumagana ang mga Shader",
+      "graphicsShaders": "Sa OpenGL lang gumagana ang Iris bago ang 1.12, Oculus at OptiFine",
       "zinkUsual": "Karaniwan",
       "zinkName": "Zink",
       "zinkAsk": "Mas mabagal nang ilang beses ang laro kapag gamit ang Zink: halimbawa, 10 frame bawat segundo sa halip na 60. I-on lang ito kung kailangan mo ng mga Shader.",
@@ -3191,7 +3194,8 @@
         "fix": "Simulan ninyo ulit ang laro. Karaniwan itong bumubukas sa susunod na subok."
       },
       "fixedIn": "Naayos na ito sa Fenek {version}. I-update ang Launcher at buksan ulit ang laro.",
-      "updateLauncher": "I-update ang Launcher"
+      "updateLauncher": "I-update ang Launcher",
+      "compatAuto": "Hindi nabuksan ng graphics card mo ang laro, kaya awtomatikong in-on ng Launcher ang compatibility mode at binubuksan ulit ang laro. Puwede mo itong i-off sa mga setting ng Instance."
     },
     "reports": {
       "offer": "Magpadala ng ulat sa mga developer",
@@ -3573,7 +3577,8 @@
       "step2": "Sa control panel ng hosting service, piliin ang Java {java} at ang file sa pagsisimula na {start}. Sa computer, patakbuhin ang start.bat (Windows) o start.sh.",
       "step3": "Buksan ang port 25565. Gagamit ang mga kaibigan mo ng kaparehong Instance at mga Mod para sumali.",
       "unavailable": "Hindi puwedeng gawing Server ang Instance na ito: {reason}",
-      "readme": "{name}: isang Minecraft Server\n\nMinecraft {minecraft}{loader}\n\nPaano simulan\n\nSa hosting service na may control panel: i-upload ang lahat ng file sa paketeng ito, pagkatapos ay piliin ang Java {java} at ang file sa pagsisimula na {start}.\n\nSa sarili mong computer: i-install ang Java {java}, pagkatapos ay patakbuhin ang start.bat (Windows) o start.sh (Linux, macOS). Gumagamit ang Server ng {memory} GB na memory, ayon sa nakatakda sa mga script.\n\nPort\n\nGinagamit ng Server ang port 25565 (TCP). Buksan ito sa router mo o sa firewall ng hosting service.\n\nMinecraft EULA\n\nTatakbo lang ang Server kapag tinanggap ang Minecraft EULA sa eula.txt: https://aka.ms/MinecraftEULA\n\nSino ang makakasali\n\nNakalista sa whitelist.json at ops.json ang mga manlalaro gamit ang kanilang lisensyadong Minecraft Account. Awtomatikong hahanapin ng Server ang mga Username sa white-list.txt at ops.txt sa unang pagsisimula nito.\n\nMga kaibigan\n\nGagamit ang mga kaibigan mo ng kaparehong Instance sa Launcher at ng kaparehong mga Mod para sumali.\n\nMay mga file sa paketeng ito mula sa Mojang at mga gumawa ng Mod, at para lang ito sa sarili mong Server. Huwag itong ibahagi sa publiko."
+      "readme": "{name}: isang Minecraft Server\n\nMinecraft {minecraft}{loader}\n\nPaano simulan\n\nSa hosting service na may control panel: i-upload ang lahat ng file sa paketeng ito, pagkatapos ay piliin ang Java {java} at ang file sa pagsisimula na {start}.\n\nSa sarili mong computer: i-install ang Java {java}, pagkatapos ay patakbuhin ang start.bat (Windows) o start.sh (Linux, macOS). Gumagamit ang Server ng {memory} GB na memory, ayon sa nakatakda sa mga script.\n\nPort\n\nGinagamit ng Server ang port 25565 (TCP). Buksan ito sa router mo o sa firewall ng hosting service.\n\nMinecraft EULA\n\nTatakbo lang ang Server kapag tinanggap ang Minecraft EULA sa eula.txt: https://aka.ms/MinecraftEULA\n\nSino ang makakasali\n\nNakalista sa whitelist.json at ops.json ang mga manlalaro gamit ang kanilang lisensyadong Minecraft Account. Awtomatikong hahanapin ng Server ang mga Username sa white-list.txt at ops.txt sa unang pagsisimula nito.\n\nMga kaibigan\n\nGagamit ang mga kaibigan mo ng kaparehong Instance sa Launcher at ng kaparehong mga Mod para sumali.\n\nMay mga file sa paketeng ito mula sa Mojang at mga gumawa ng Mod, at para lang ito sa sarili mong Server. Huwag itong ibahagi sa publiko.",
+      "sideNeeded": "kailangan ng ibang Mod"
     },
     "toPhone": {
       "action": "Ipadala sa telepono",
@@ -9968,6 +9973,57 @@
         "controlsHint": "I-drag para paikutin · i-right-drag para ilipat · mag-scroll para mag-zoom · i-double-click para i-reset"
       },
       "helpTip": "Nasa tatlong tab ang mga tagumpay sa Launcher, Minecraft at mga Mod. I-click ang kahit anong gantimpala o tropeo para isukat ito sa 3D. Puwede kang magsuot ng hanggang 3 tropeo at magpakita ng hanggang 3 badge sa tabi ng Username mo."
+    },
+    "space": {
+      "title": "Kulang ang espasyo",
+      "lead": "Kailangan ng laro ng {need}, pero {free} lang ang bakante {where, select, phone {sa telepono} none {sa disk} other {sa disk {disk}}}.",
+      "leadNamed": "Kailangan ng Instance na “{name}” ng {need}, pero {free} lang ang bakante {where, select, phone {sa telepono} none {sa disk} other {sa disk {disk}}}.",
+      "leadFree": "May {free} na bakante {where, select, phone {sa telepono} none {sa disk} other {sa disk {disk}}}.",
+      "leadUnknown": "Puno na ang disk. Ito ang mga puwedeng alisin.",
+      "cleared": "Tapos na: nabakante ang {size}.",
+      "enough": "Sapat na ang espasyo ngayon.",
+      "freeLabel": "Bakanteng espasyo",
+      "waits": "Kusang magpapatuloy ang pag-install kapag sapat na ang espasyo.",
+      "close": "Isara",
+      "button": "Magbakante",
+      "noticeTitle": "Kulang ang espasyo sa disk.",
+      "noticeNumbers": "Kailangan ng {need}, pero {free} lang ang bakante.",
+      "noticeFree": "{free} lang ang bakante.",
+      "spare": {
+        "title": "Di-gamit na file ng Launcher · {size}",
+        "text": "Mga bersiyon ng laro, library at Java na hindi na kailangan ng anumang Instance, pati mga hindi natapos na download. Hindi gagalawin ang mga Mundo, Mod at Screenshot.",
+        "short": "Mga di-gamit na bersiyon ng laro at Java, pati mga hindi natapos na download. Hindi gagalawin ang mga Mundo at Mod.",
+        "button": "Alisin",
+        "clearing": "Inaalis…"
+      },
+      "copies": {
+        "title": "Mga Backup ng tinanggal na Instance · {size}",
+        "text": "{count, plural, one {# Backup} other {# Backup}}. Hangga't nandito ang isang Backup, puwede pang ibalik ang mga Mundo nito.",
+        "button": "Tingnan"
+      },
+      "disk": {
+        "title": "Disk {name} · {free} na bakante",
+        "text": "Ililipat doon ang lahat ng data ng Launcher. Kusang magre-restart ang Launcher at matatanggal ang lumang kopya.",
+        "button": "Ilipat"
+      },
+      "bin": {
+        "title": "Recycle Bin · {size}",
+        "text": "Kumakain pa rin ng espasyo ang mga tinanggal na file. Magtatanong muna ang Windows bago alisin ang lahat ng laman ng Recycle Bin.",
+        "button": "Alisan ng laman"
+      },
+      "system": {
+        "title": "Storage ng system",
+        "text": "Ipapakita ng system ang malalaking file, pansamantalang file at mga app na hindi ninyo ginagamit.",
+        "phoneTitle": "Storage ng telepono",
+        "phoneText": "Ipapakita ng Android kung ano ang kumakain ng espasyo.",
+        "button": "Buksan"
+      },
+      "takes": "Gagamit ng mga {size}",
+      "freeNow": "May {free} na bakante sa disk",
+      "waitsOther": "Kusang tatapusin ng Launcher ang nasimulan kapag sapat na ang espasyo.",
+      "hintMove": "Halos puno na ang disk {disk}. May {free} na bakante sa {other}. Ilipat doon ang mga laro?",
+      "hintMoveButton": "Ilipat sa {other}",
+      "hintLow": "Halos puno na {where, select, phone {ang telepono} none {ang disk} other {ang disk {disk}}}: {free} na lang ang bakante."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Bukas sa laro ang Mundong ito. Isara ito at subukan ulit.",
     "This world’s files can’t be read, so it can’t be shared.": "Hindi mabasa ang mga file ng Mundong ito, kaya hindi ito maibahagi.",
     "Couldn’t read the installation.": "Hindi mabasa ang Instance.",
-    "Couldn’t read the installations.": "Hindi mabasa ang mga Instance."
+    "Couldn’t read the installations.": "Hindi mabasa ang mga Instance.",
+    "A phone keeps the launcher’s data in its own storage.": "Sa telepono, nasa sariling storage nito ang data ng Launcher.",
+    "Choose one of the disks shown.": "Pumili ng isa sa mga disk na ipinapakita.",
+    "Couldn’t open the system’s storage settings.": "Hindi mabuksan ang mga setting ng storage ng system.",
+    "Only Windows lets the launcher empty its bin.": "Sa Windows lang kayang alisin ng Launcher ang lahat ng laman ng Recycle Bin.",
+    "A backup can’t hold this many files.": "Hindi kasya sa Backup ang ganito karaming file.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "May file sa Instance na ito na hindi maibabalik ang pangalan mula sa Backup, kaya hindi tinanggal ang Instance.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Hindi pa tapos ang naunang pagtanggal sa Instance na ito, at ginagamit pa ang mga file nito. I-restart ang Launcher, saka subukan ulit."
   }
 }

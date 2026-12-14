@@ -872,7 +872,8 @@
         "held": "Nemrég kaptad vissza ezt a fiókot, ezért 14 napig nem módosíthatod a játékosnevedet.",
         "email_taken": "Ez az e-mail-cím már egy másik fiókhoz tartozik.",
         "password_needed": "Az e-mail-cím módosításához adja meg a fiók jelszavát.",
-        "second_factor": "A fiókodban be van kapcsolva a kétlépcsős azonosítás, ezért ezt a módosítást a weboldalon, a fiókod biztonsági beállításaiban végezheted el."
+        "second_factor": "A fiókodban be van kapcsolva a kétlépcsős azonosítás, ezért ezt a módosítást a weboldalon, a fiókod biztonsági beállításaiban végezheted el.",
+        "email_no_mail": "Erre a címre nem érkeznek meg a levelek. Ellenőrizd a @ utáni részt."
       },
       "skins": {
         "skin": "Kinézet",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Jelenlegi: {email}",
       "launcherEmailNew": "Új e-mail-cím",
       "launcherEmailSave": "Mentés",
-      "launcherEmailFixed": "Elküldtük a hivatkozást erre a címre: {email}. Nyisd meg az e-mail-címed megerősítéséhez."
+      "launcherEmailFixed": "Elküldtük a hivatkozást erre a címre: {email}. Nyisd meg az e-mail-címed megerősítéséhez.",
+      "launcherEmailBounced": "az e-mail nem érkezett meg",
+      "launcherBouncedHint": "Az e-mail visszaérkezett: nincs ilyen postafiók. Ellenőrizze és javítsa ki a címet, és küldünk egy új e-mailt."
     },
     "confirmEmail": {
       "resent": "E-mail elküldve. Nézd meg a spam mappát is.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Legutóbb: {backend}",
       "graphicsNow": "Most: {backend}",
       "graphicsPhoneUnfit": "Ez a telefon nem támogatja a Vulkant",
-      "graphicsShaders": "A shaderek csak OpenGL-lel működnek",
+      "graphicsShaders": "Az 1.12 előtti Iris, az Oculus és az OptiFine csak OpenGL-lel működik",
       "zinkUsual": "Szokásos",
       "zinkName": "Zink",
       "zinkAsk": "A Zink használatával a játék többször lassabb: például 60 helyett csak 10 képkockát jelenít meg másodpercenként. Csak akkor kapcsold be, ha shadereket szeretnél használni.",
@@ -3191,7 +3194,8 @@
         "fix": "Indítsa el újra a játékot. A következő próbálkozásra általában megnyílik."
       },
       "fixedIn": "Ezt a Fenek {version} már javítja. Frissítsd a Launchert, és indítsd újra a játékot.",
-      "updateLauncher": "Launcher frissítése"
+      "updateLauncher": "Launcher frissítése",
+      "compatAuto": "A videókártyáddal nem indult el a játék, ezért a Launcher bekapcsolta a kompatibilitási módot, és újraindítja a játékot. Ezt a módot a telepítés beállításaiban kapcsolhatod ki."
     },
     "reports": {
       "offer": "Jelentés küldése a fejlesztőknek",
@@ -3573,7 +3577,8 @@
       "step2": "A tárhelyszolgáltató kezelőpaneljén válaszd a Java {java} verziót, indítófájlnak pedig ezt: {start}. Számítógépen futtasd a start.bat (Windows) vagy a start.sh fájlt.",
       "step3": "Nyisd meg a 25565-ös portot. A barátaid ugyanazzal a telepítéssel és ugyanazokkal a modokkal csatlakozhatnak.",
       "unavailable": "Ebből a telepítésből nem készíthető szerver: {reason}",
-      "readme": "{name}: Minecraft-szerver\n\nMinecraft {minecraft}{loader}\n\nIndítás\n\nKezelőpaneles tárhelyszolgáltatónál: töltsd fel a csomag összes fájlját, majd válaszd a Java {java} verziót, indítófájlnak pedig ezt: {start}.\n\nSaját számítógépen: telepítsd a Java {java} verziót, majd futtasd a start.bat (Windows) vagy a start.sh (Linux, macOS) fájlt. A szerver {memory} GB memóriát használ, az indítóparancsfájlok beállítása szerint.\n\nPort\n\nA szerver a 25565-ös porton (TCP) figyel. Nyisd meg ezt a routereden vagy a tárhelyszolgáltató tűzfalában.\n\nMinecraft EULA\n\nA szerver csak akkor fut, ha elfogadod a Minecraft EULA-t az eula.txt fájlban: https://aka.ms/MinecraftEULA\n\nKi csatlakozhat?\n\nA whitelist.json és az ops.json a játékosokat a licenccel rendelkező Minecraft-fiókjuk alapján tartja nyilván. A white-list.txt és az ops.txt fájlban megadott játékosneveket a szerver az első indításkor maga keresi meg.\n\nBarátok\n\nA barátaid a Launcherben ugyanazzal a telepítéssel és ugyanazokkal a modokkal csatlakozhatnak.\n\nEz a csomag a Mojang és a modkészítők fájljait tartalmazza, és csak saját szerverhez használható. Ne oszd meg nyilvánosan."
+      "readme": "{name}: Minecraft-szerver\n\nMinecraft {minecraft}{loader}\n\nIndítás\n\nKezelőpaneles tárhelyszolgáltatónál: töltsd fel a csomag összes fájlját, majd válaszd a Java {java} verziót, indítófájlnak pedig ezt: {start}.\n\nSaját számítógépen: telepítsd a Java {java} verziót, majd futtasd a start.bat (Windows) vagy a start.sh (Linux, macOS) fájlt. A szerver {memory} GB memóriát használ, az indítóparancsfájlok beállítása szerint.\n\nPort\n\nA szerver a 25565-ös porton (TCP) figyel. Nyisd meg ezt a routereden vagy a tárhelyszolgáltató tűzfalában.\n\nMinecraft EULA\n\nA szerver csak akkor fut, ha elfogadod a Minecraft EULA-t az eula.txt fájlban: https://aka.ms/MinecraftEULA\n\nKi csatlakozhat?\n\nA whitelist.json és az ops.json a játékosokat a licenccel rendelkező Minecraft-fiókjuk alapján tartja nyilván. A white-list.txt és az ops.txt fájlban megadott játékosneveket a szerver az első indításkor maga keresi meg.\n\nBarátok\n\nA barátaid a Launcherben ugyanazzal a telepítéssel és ugyanazokkal a modokkal csatlakozhatnak.\n\nEz a csomag a Mojang és a modkészítők fájljait tartalmazza, és csak saját szerverhez használható. Ne oszd meg nyilvánosan.",
+      "sideNeeded": "egy másik modnak kell"
     },
     "toPhone": {
       "action": "Telefonra",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Húzás bal gombbal: forgatás · jobb gombbal: mozgatás · görgetés: nagyítás · dupla kattintás: alaphelyzet"
       },
       "helpTip": "A három fülön a Launcher, a Minecraft és a modok teljesítményei láthatók. Kattintson bármelyik jutalomra vagy trófeára a 3D-s felpróbáláshoz. Egyszerre legfeljebb 3 trófeát viselhet, és 3 jelvényt jeleníthet meg a játékosneve mellett."
+    },
+    "space": {
+      "title": "Nincs elég hely",
+      "lead": "A játékhoz {need} hely kell, de {where, select, phone {a telefonon} none {a lemezen} other {a(z) {disk} lemezen}} csak {free} szabad hely van.",
+      "leadNamed": "A(z) „{name}” telepítéshez {need} hely kell, de {where, select, phone {a telefonon} none {a lemezen} other {a(z) {disk} lemezen}} csak {free} szabad hely van.",
+      "leadFree": "{where, select, phone {A telefonon} none {A lemezen} other {A(z) {disk} lemezen}} {free} szabad hely van.",
+      "leadUnknown": "A lemez megtelt. Ezek törlésével szabadíthat fel helyet.",
+      "cleared": "Kész: {size} hely felszabadult.",
+      "enough": "Most már van elég hely.",
+      "freeLabel": "Szabad hely",
+      "waits": "Amint lesz elég hely, a telepítés magától folytatódik.",
+      "close": "Bezárás",
+      "button": "Hely felszabadítása",
+      "noticeTitle": "Nincs elég hely a lemezen.",
+      "noticeNumbers": "{need} hely kell, de csak {free} szabad.",
+      "noticeFree": "Csak {free} szabad hely van.",
+      "spare": {
+        "title": "Felesleges Launcher-fájlok · {size}",
+        "text": "Olyan játékverziók, programkönyvtárak és Java-verziók, amelyekre már egyetlen telepítésnek sincs szüksége, valamint félbemaradt letöltések. A világok, modok és képernyőképek megmaradnak.",
+        "short": "Nem használt játékverziók, Java-verziók és félbemaradt letöltések. A világok és modok megmaradnak.",
+        "button": "Törlés",
+        "clearing": "Törlés…"
+      },
+      "copies": {
+        "title": "Törölt telepítések mentései · {size}",
+        "text": "{count, plural, one {# biztonsági mentés} other {# biztonsági mentés}}. Amíg a mentés megvan, a benne lévő világok visszaállíthatók.",
+        "button": "Megtekintés"
+      },
+      "disk": {
+        "title": "{name} lemez · {free} szabad",
+        "text": "A Launcher összes adata átkerül ide. A Launcher magától újraindul, a régi másolat pedig törlődik.",
+        "button": "Áthelyezés"
+      },
+      "bin": {
+        "title": "Lomtár · {size}",
+        "text": "A törölt fájlok még mindig foglalják a helyet. A Windows megerősítést kér a Lomtár ürítése előtt.",
+        "button": "Ürítés"
+      },
+      "system": {
+        "title": "Rendszertárhely",
+        "text": "A rendszer megmutatja a nagy méretű és ideiglenes fájlokat, valamint a nem használt alkalmazásokat.",
+        "phoneTitle": "Telefon tárhelye",
+        "phoneText": "Az Android megmutatja, mi foglalja a tárhelyet.",
+        "button": "Megnyitás"
+      },
+      "takes": "Körülbelül {size} helyet foglal",
+      "freeNow": "{free} szabad hely a lemezen",
+      "waitsOther": "Amint lesz elég hely, a Launcher magától befejezi, amit elkezdett.",
+      "hintMove": "A(z) {disk} lemez majdnem megtelt. A(z) {other} lemezen {free} szabad hely van. Áthelyezed oda a játékokat?",
+      "hintMoveButton": "Áthelyezés: {other}",
+      "hintLow": "{where, select, phone {A telefonon} none {A lemezen} other {A(z) {disk} lemezen}} már alig van hely: {free} szabad."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Ez a világ meg van nyitva a játékban. Zárja be, és próbálja újra.",
     "This world’s files can’t be read, so it can’t be shared.": "A világ fájljai nem olvashatók, ezért nem osztható meg.",
     "Couldn’t read the installation.": "Nem sikerült beolvasni a telepítést.",
-    "Couldn’t read the installations.": "Nem sikerült beolvasni a telepítéseket."
+    "Couldn’t read the installations.": "Nem sikerült beolvasni a telepítéseket.",
+    "A phone keeps the launcher’s data in its own storage.": "Telefonon a Launcher adatai a telefon saját tárhelyén vannak.",
+    "Choose one of the disks shown.": "Válassz egyet a megjelenített lemezek közül.",
+    "Couldn’t open the system’s storage settings.": "Nem sikerült megnyitni a rendszer tárterület-beállításait.",
+    "Only Windows lets the launcher empty its bin.": "A Launcher csak Windowson tudja kiüríteni a Lomtárat.",
+    "A backup can’t hold this many files.": "Egy biztonsági mentésbe nem fér ennyi fájl.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "A telepítés egyik fájljának neve nem állítható vissza a biztonsági mentésből, ezért a telepítés nem lett törölve.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "A telepítés korábbi törlése nem fejeződött be, és a fájljai még használatban vannak. Indítsd újra a Launchert, majd próbáld újra."
   }
 }

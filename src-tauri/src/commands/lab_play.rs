@@ -88,16 +88,19 @@ pub fn lab_play_world(state: State<'_, AppState>, instance_id: InstanceId) -> La
 
 /// The game's own rule (1.21.2+, "Reduce FPS when: AFK", the default) holds a world with no
 /// input for a minute at 30 frames a second, then 10: the lab never touches the screen, so
-/// every phone measured 30. Only a minimized game is held instead.
+/// every phone measured 30. Only a minimized game is held instead. Nor does the lab's game
+/// pause when the phone takes the focus away (a system dialog): it would measure the menu.
 fn keep_frames(game: &Path) -> std::io::Result<()> {
     let options = game.join("options.txt");
     let old = std::fs::read_to_string(&options).unwrap_or_default();
     let mut text: String = old
         .lines()
-        .filter(|line| !line.starts_with("inactivityFpsLimit:"))
+        .filter(|line| {
+            !line.starts_with("inactivityFpsLimit:") && !line.starts_with("pauseOnLostFocus:")
+        })
         .flat_map(|line| [line, "\n"])
         .collect();
-    text.push_str("inactivityFpsLimit:minimized\n");
+    text.push_str("inactivityFpsLimit:minimized\npauseOnLostFocus:false\n");
     crate::storage::atomic::write(&options, text.as_bytes())
 }
 
@@ -273,13 +276,17 @@ mod tests {
         let options = dir.path().join("options.txt");
         assert_eq!(
             std::fs::read_to_string(&options).unwrap(),
-            "inactivityFpsLimit:minimized\n"
+            "inactivityFpsLimit:minimized\npauseOnLostFocus:false\n"
         );
-        std::fs::write(&options, "lang:en_us\ninactivityFpsLimit:afk\nmaxFps:120\n").unwrap();
+        std::fs::write(
+            &options,
+            "lang:en_us\ninactivityFpsLimit:afk\npauseOnLostFocus:true\nmaxFps:120\n",
+        )
+        .unwrap();
         keep_frames(dir.path()).unwrap();
         assert_eq!(
             std::fs::read_to_string(&options).unwrap(),
-            "lang:en_us\nmaxFps:120\ninactivityFpsLimit:minimized\n"
+            "lang:en_us\nmaxFps:120\ninactivityFpsLimit:minimized\npauseOnLostFocus:false\n"
         );
     }
 

@@ -872,7 +872,8 @@
         "held": "Esta conta foi recuperada há pouco tempo, por isso não é possível alterar o nick durante 14 dias.",
         "email_taken": "Este endereço de e-mail já está associado a outra conta.",
         "password_needed": "Introduz a palavra-passe da tua conta para alterares o e-mail.",
-        "second_factor": "A tua conta tem a verificação em dois passos ativada. Faz esta alteração nas definições de segurança da conta no site."
+        "second_factor": "A tua conta tem a verificação em dois passos ativada. Faz esta alteração nas definições de segurança da conta no site.",
+        "email_no_mail": "Não é possível entregar e-mails neste endereço. Verifica o que está escrito depois do @."
       },
       "skins": {
         "skin": "Skin",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Atual: {email}",
       "launcherEmailNew": "Novo email",
       "launcherEmailSave": "Guardar",
-      "launcherEmailFixed": "Enviámos uma ligação para {email}. Abre-a para confirmares o teu email."
+      "launcherEmailFixed": "Enviámos uma ligação para {email}. Abre-a para confirmares o teu email.",
+      "launcherEmailBounced": "o email não chegou",
+      "launcherBouncedHint": "O email foi devolvido: esse endereço não existe. Verifica e corrige o endereço para te enviarmos um novo email."
     },
     "confirmEmail": {
       "resent": "E-mail enviado. Vê também a pasta de spam.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Da última vez: {backend}",
       "graphicsNow": "Agora: {backend}",
       "graphicsPhoneUnfit": "Este telemóvel não suporta Vulkan",
-      "graphicsShaders": "Os shaders só funcionam com OpenGL",
+      "graphicsShaders": "O Iris anterior à versão 1.12, o Oculus e o OptiFine só funcionam com OpenGL",
       "zinkUsual": "Normal",
       "zinkName": "Zink",
       "zinkAsk": "Com Zink, o jogo fica várias vezes mais lento: por exemplo, 10 fotogramas por segundo em vez de 60. Ativa-o apenas se precisares de shaders.",
@@ -3191,7 +3194,8 @@
         "fix": "Volta a iniciar o jogo. Normalmente, abre à segunda tentativa."
       },
       "fixedIn": "Este problema já foi corrigido no Fenek {version}. Atualiza o Launcher e inicia o jogo novamente.",
-      "updateLauncher": "Atualizar Launcher"
+      "updateLauncher": "Atualizar Launcher",
+      "compatAuto": "A tua placa gráfica não conseguiu abrir o jogo, por isso o Launcher ativou o modo de compatibilidade e vai iniciar o jogo novamente. Podes desativar este modo nas definições da Instalação."
     },
     "reports": {
       "offer": "Enviar relatório aos programadores",
@@ -3573,7 +3577,8 @@
       "step2": "No painel de controlo do serviço de alojamento, escolhe Java {java} e o ficheiro de arranque {start}. Num computador, executa start.bat (Windows) ou start.sh.",
       "step3": "Abre a porta 25565. Os teus amigos entram com a mesma instalação e os mesmos mods.",
       "unavailable": "Não é possível criar um servidor a partir desta instalação: {reason}",
-      "readme": "{name}: um servidor de Minecraft\n\nMinecraft {minecraft}{loader}\n\nComo iniciar\n\nNum serviço de alojamento com painel de controlo: envia todos os ficheiros deste pacote e escolhe Java {java} e o ficheiro de arranque {start}.\n\nNo teu computador: instala Java {java} e executa start.bat (Windows) ou start.sh (Linux, macOS). O servidor usa {memory} GB de memória, conforme definido nos scripts.\n\nPorta\n\nO servidor usa a porta 25565 (TCP). Abre-a no router ou na firewall do serviço de alojamento.\n\nEULA do Minecraft\n\nO servidor só funciona depois de aceitares o EULA do Minecraft em eula.txt: https://aka.ms/MinecraftEULA\n\nQuem pode entrar\n\nOs ficheiros whitelist.json e ops.json identificam os jogadores pela sua conta com licença do Minecraft. No primeiro arranque, o servidor vai procurar automaticamente os nicks de white-list.txt e ops.txt.\n\nAmigos\n\nOs teus amigos entram com a mesma instalação no Launcher e os mesmos mods.\n\nEste pacote contém ficheiros da Mojang e dos autores dos mods e destina-se apenas ao teu próprio servidor. Não o partilhes publicamente."
+      "readme": "{name}: um servidor de Minecraft\n\nMinecraft {minecraft}{loader}\n\nComo iniciar\n\nNum serviço de alojamento com painel de controlo: envia todos os ficheiros deste pacote e escolhe Java {java} e o ficheiro de arranque {start}.\n\nNo teu computador: instala Java {java} e executa start.bat (Windows) ou start.sh (Linux, macOS). O servidor usa {memory} GB de memória, conforme definido nos scripts.\n\nPorta\n\nO servidor usa a porta 25565 (TCP). Abre-a no router ou na firewall do serviço de alojamento.\n\nEULA do Minecraft\n\nO servidor só funciona depois de aceitares o EULA do Minecraft em eula.txt: https://aka.ms/MinecraftEULA\n\nQuem pode entrar\n\nOs ficheiros whitelist.json e ops.json identificam os jogadores pela sua conta com licença do Minecraft. No primeiro arranque, o servidor vai procurar automaticamente os nicks de white-list.txt e ops.txt.\n\nAmigos\n\nOs teus amigos entram com a mesma instalação no Launcher e os mesmos mods.\n\nEste pacote contém ficheiros da Mojang e dos autores dos mods e destina-se apenas ao teu próprio servidor. Não o partilhes publicamente.",
+      "sideNeeded": "necessário para outro mod"
     },
     "toPhone": {
       "action": "Para o telemóvel",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Arrasta para rodar · arrasta com o botão direito para mover · usa a roda para ampliar · faz duplo clique para repor"
       },
       "helpTip": "As três abas reúnem as proezas do Launcher, do Minecraft e dos Mods. Clica numa recompensa ou num troféu para o experimentares em 3D. Podes usar até 3 troféus e mostrar até 3 emblemas junto ao teu nick."
+    },
+    "space": {
+      "title": "Espaço insuficiente",
+      "lead": "O jogo precisa de {need}, mas {where, select, phone {o telemóvel só tem} none {o disco só tem} other {o disco {disk} só tem}} {free} de espaço livre.",
+      "leadNamed": "A instalação «{name}» precisa de {need}, mas {where, select, phone {o telemóvel só tem} none {o disco só tem} other {o disco {disk} só tem}} {free} de espaço livre.",
+      "leadFree": "{where, select, phone {O telemóvel tem} none {O disco tem} other {O disco {disk} tem}} {free} de espaço livre.",
+      "leadUnknown": "O disco está cheio. Vê o que podes limpar.",
+      "cleared": "Feito: {size} de espaço libertado.",
+      "enough": "Já há espaço suficiente.",
+      "freeLabel": "Espaço livre",
+      "waits": "Assim que houver espaço suficiente, a instalação continua automaticamente.",
+      "close": "Fechar",
+      "button": "Libertar espaço",
+      "noticeTitle": "Espaço insuficiente no disco.",
+      "noticeNumbers": "Precisas de {need}, mas só há {free} de espaço livre.",
+      "noticeFree": "Só há {free} de espaço livre.",
+      "spare": {
+        "title": "Ficheiros não utilizados do Launcher · {size}",
+        "text": "Versões do jogo, bibliotecas e Java de que nenhuma instalação já precisa, além de transferências incompletas. Os mundos, mods e capturas de ecrã são mantidos.",
+        "short": "Versões do jogo e Java não utilizados, além de transferências incompletas. Os mundos e mods são mantidos.",
+        "button": "Limpar",
+        "clearing": "A limpar…"
+      },
+      "copies": {
+        "title": "Cópias de instalações eliminadas · {size}",
+        "text": "{count, plural, one {# cópia} many {# cópias} other {# cópias}}. Enquanto uma cópia estiver aqui, podes recuperar os mundos que contém.",
+        "button": "Ver"
+      },
+      "disk": {
+        "title": "Disco {name} · {free} livres",
+        "text": "Move todos os dados do Launcher para esse disco. O Launcher reinicia automaticamente e a cópia antiga é eliminada.",
+        "button": "Mover"
+      },
+      "bin": {
+        "title": "Reciclagem · {size}",
+        "text": "Os ficheiros eliminados ainda ocupam espaço. O Windows pede confirmação antes de esvaziar a Reciclagem.",
+        "button": "Esvaziar"
+      },
+      "system": {
+        "title": "Armazenamento do sistema",
+        "text": "O sistema mostra ficheiros grandes, ficheiros temporários e aplicações que não usas.",
+        "phoneTitle": "Armazenamento do telemóvel",
+        "phoneText": "O Android mostra o que está a ocupar espaço.",
+        "button": "Abrir"
+      },
+      "takes": "Ocupa cerca de {size}",
+      "freeNow": "{free} de espaço livre no disco",
+      "waitsOther": "Assim que houver espaço suficiente, o Launcher termina automaticamente o que começou.",
+      "hintMove": "O disco {disk} está quase cheio. O disco {other} tem {free} de espaço livre. Queres mover os teus jogos para lá?",
+      "hintMoveButton": "Mover para {other}",
+      "hintLow": "{where, select, phone {O teu telemóvel está quase cheio} none {O disco está quase cheio} other {O disco {disk} está quase cheio}}: {free} de espaço livre."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Este mundo está aberto no jogo. Fecha-o e tenta novamente.",
     "This world’s files can’t be read, so it can’t be shared.": "Não é possível ler os ficheiros deste mundo, por isso não pode ser partilhado.",
     "Couldn’t read the installation.": "Não foi possível ler a instalação.",
-    "Couldn’t read the installations.": "Não foi possível ler as instalações."
+    "Couldn’t read the installations.": "Não foi possível ler as instalações.",
+    "A phone keeps the launcher’s data in its own storage.": "Num telemóvel, os dados do Launcher ficam na memória do próprio telemóvel.",
+    "Choose one of the disks shown.": "Escolhe um dos discos apresentados.",
+    "Couldn’t open the system’s storage settings.": "Não foi possível abrir as definições de armazenamento do sistema.",
+    "Only Windows lets the launcher empty its bin.": "O Launcher só pode esvaziar a Reciclagem no Windows.",
+    "A backup can’t hold this many files.": "Uma Cópia não pode conter tantos ficheiros.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Esta Instalação contém um ficheiro cujo nome não pode ser restaurado a partir de uma Cópia, por isso a Instalação não foi eliminada.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Uma tentativa anterior de eliminar esta Instalação não foi concluída e os ficheiros ainda estão a ser usados. Reinicia o Launcher e tenta novamente."
   }
 }

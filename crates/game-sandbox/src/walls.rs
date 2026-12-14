@@ -7,6 +7,11 @@
 //! needs put back in them: the display's and the sound's sockets, the system's resolver
 //! and, where they live there, the X11 cookie and NixOS' graphics drivers.
 //!
+//! Without the network ([`Walls::offline`]) the child also takes a network namespace of
+//! its own, where nothing is up, and the resolver is not kept: Landlock closes TCP only,
+//! so UDP and names would still leave. X11's abstract socket belongs to the outer
+//! namespace then, and the display is reached through its socket in `/tmp/.X11-unix`.
+//!
 //! Everything is prepared in the launcher's process: the paths as C strings, the maps
 //! written as bytes. The child, between `fork` and `exec`, only makes system calls on
 //! them and allocates nothing: it clones each kept place (`open_tree`, kernel 5.2) in its
@@ -61,6 +66,9 @@ pub struct Walls {
     /// The folder to stand in again inside the walls: the one taken before them is
     /// out of the new root's reach (Java's `user.dir` would be unreachable).
     cwd: Option<CString>,
+    /// A network namespace of its own too, with no way out: not even its loopback is up,
+    /// so no TCP, UDP or DNS leaves (Landlock closes only TCP).
+    offline: bool,
 }
 
 const SETGROUPS: &[u8] = b"/proc/self/setgroups\0";
@@ -80,11 +88,15 @@ fn c_path(path: &Path) -> io::Result<CString> {
     CString::new(path.as_os_str().as_bytes()).map_err(|_| io::ErrorKind::InvalidInput.into())
 }
 
+/// The system's resolver: its socket would carry names out past an empty network, so
+/// a child without one does not keep it.
+pub const RESOLVER: &str = "/run/systemd/resolve";
+
 /// The places a game needs under `/run` and `/tmp`, for the user `uid` with the
 /// session's variables as they are now.
 pub fn places(uid: u32) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = [
-        "/run/systemd/resolve",
+        RESOLVER,
         "/run/udev",
         "/run/opengl-driver",
         "/run/opengl-driver-32",
@@ -185,6 +197,7 @@ pub fn prepare(uid: u32, gid: u32, places: &[PathBuf], tmp: Option<&Path>) -> io
         kept,
         tmp,
         cwd: None,
+        offline: false,
     })
 }
 
@@ -472,8 +485,9 @@ impl Walls {
         // across the calls, or the array on this stack; nothing is allocated.
         unsafe {
             let mut clones: [libc::c_int; MAX_KEPT] = [-1; MAX_KEPT];
+            let net = if self.offline { libc::CLONE_NEWNET } else { 0 };
             check(libc::unshare(
-                libc::CLONE_NEWUSER | libc::CLONE_NEWNS | libc::CLONE_NEWPID,
+                libc::CLONE_NEWUSER | libc::CLONE_NEWNS | libc::CLONE_NEWPID | net,
             ))?;
             write_file(SETGROUPS, DENY)?;
             write_file(UID_MAP, &self.uid_map)?;
@@ -551,6 +565,12 @@ impl Walls {
         Ok(self)
     }
 
+    /// The child gets a network of its own with nothing in it (see `offline`).
+    pub fn offline(mut self) -> Self {
+        self.offline = true;
+        self
+    }
+
     /// The places kept, for the console's words and tests.
     pub fn kept(&self) -> impl Iterator<Item = &OsStr> {
         self.kept
@@ -570,6 +590,27 @@ pub fn work() -> bool {
             return false;
         };
         let walls = std::sync::Arc::new(walls);
+        let mut command = std::process::Command::new("/bin/sh");
+        command
+            .args(["-c", "true"])
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null());
+        install(&mut command, walls);
+        command.status().is_ok_and(|s| s.success())
+    })
+}
+
+/// Whether the walls can also take the network away (a system may refuse a network
+/// namespace where it allows the rest): asked once, as [`work`].
+pub fn work_offline() -> bool {
+    static WORK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *WORK.get_or_init(|| {
+        let (uid, gid) = ids();
+        let Ok(walls) = prepare(uid, gid, &places(uid), None) else {
+            return false;
+        };
+        let walls = std::sync::Arc::new(walls.offline());
         let mut command = std::process::Command::new("/bin/sh");
         command
             .args(["-c", "true"])
@@ -688,6 +729,33 @@ mod tests {
         )) else {
             return;
         };
+        assert!(command.status().expect("sh").success());
+    }
+
+    #[test]
+    fn an_offline_child_has_no_network_and_no_resolver() {
+        if !work_offline() {
+            eprintln!("no network namespaces here: skipped");
+            return;
+        }
+        let (uid, gid) = ids();
+        let mut places = places(uid);
+        places.retain(|p| !p.starts_with(RESOLVER));
+        let walls = std::sync::Arc::new(prepare(uid, gid, &places, None).expect("walls").offline());
+        // Only the loopback and the tunnels some kernels put in every new namespace (all
+        // down) are listed, and no route leads anywhere.
+        let mut command = std::process::Command::new("/bin/sh");
+        command.env(
+            "QUIET",
+            "lo|sit0|tunl0|ip6tnl0|gre0|gretap0|erspan0|ip_vti0|ip6_vti0|ip6gre0",
+        );
+        command.args([
+            "-c",
+            "grep -q '^ *lo:' /proc/net/dev \
+             && test \"$(grep : /proc/net/dev | grep -Evc \"^ *($QUIET):\")\" = 0 \
+             && test \"$(grep -vc Iface /proc/net/route)\" = 0 && ! test -e /run/systemd/resolve",
+        ]);
+        install(&mut command, walls);
         assert!(command.status().expect("sh").success());
     }
 

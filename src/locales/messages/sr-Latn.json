@@ -872,7 +872,8 @@
         "held": "Nalog je nedavno vraćen, pa nadimak ne može da se promeni 14 dana.",
         "email_taken": "Ova imejl adresa je već povezana sa drugim nalogom.",
         "password_needed": "Unesi lozinku naloga da promeniš imejl adresu.",
-        "second_factor": "Na tvom nalogu je uključena verifikacija u dva koraka. Ovu promenu napravi u bezbednosnim podešavanjima naloga na sajtu."
+        "second_factor": "Na tvom nalogu je uključena verifikacija u dva koraka. Ovu promenu napravi u bezbednosnim podešavanjima naloga na sajtu.",
+        "email_no_mail": "Poruke ne stižu na ovu adresu. Proveri šta piše posle @."
       },
       "skins": {
         "skin": "Izgled",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Trenutna adresa: {email}",
       "launcherEmailNew": "Nova imejl adresa",
       "launcherEmailSave": "Sačuvaj",
-      "launcherEmailFixed": "Poslali smo vezu na {email}. Otvori je da potvrdiš imejl adresu."
+      "launcherEmailFixed": "Poslali smo vezu na {email}. Otvori je da potvrdiš imejl adresu.",
+      "launcherEmailBounced": "imejl nije stigao",
+      "launcherBouncedHint": "Imejl poruka je vraćena: to poštansko sanduče ne postoji. Proveri i ispravi adresu, pa ćemo poslati novu poruku."
     },
     "confirmEmail": {
       "resent": "Imejl je poslat. Proveri i fasciklu za neželjenu poštu.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Prošli put: {backend}",
       "graphicsNow": "Sada: {backend}",
       "graphicsPhoneUnfit": "Ovaj telefon ne podržava Vulkan",
-      "graphicsShaders": "Šejderi rade samo uz OpenGL",
+      "graphicsShaders": "Iris pre verzije 1.12, Oculus i OptiFine rade samo uz OpenGL",
       "zinkUsual": "Obična",
       "zinkName": "Zink",
       "zinkAsk": "Uz Zink igra radi nekoliko puta sporije: na primer, 10 kadrova u sekundi umesto 60. Uključi ga samo ako ti trebaju šejderi.",
@@ -3191,7 +3194,8 @@
         "fix": "Pokreni igru ponovo. Obično se otvori iz sledećeg pokušaja."
       },
       "fixedIn": "Ovaj problem je rešen u verziji Fenek {version}. Ažuriraj Launcher i ponovo pokreni igru.",
-      "updateLauncher": "Ažuriraj Launcher"
+      "updateLauncher": "Ažuriraj Launcher",
+      "compatAuto": "Grafička kartica nije mogla da pokrene igru, pa je Launcher automatski uključio režim kompatibilnosti i ponovo je pokreće. Možeš da isključiš ovaj režim u podešavanjima instalacije."
     },
     "reports": {
       "offer": "Pošalji izveštaj programerima",
@@ -3573,7 +3577,8 @@
       "step2": "Na kontrolnoj tabli hostinga izaberi Java {java} i datoteku za pokretanje {start}. Na računaru pokreni start.bat (Windows) ili start.sh.",
       "step3": "Otvori port 25565. Prijatelji se pridružuju koristeći istu instalaciju sa istim modovima.",
       "unavailable": "Od ove instalacije ne može da se napravi server: {reason}",
-      "readme": "{name}: Minecraft server\n\nMinecraft {minecraft}{loader}\n\nPokretanje\n\nNa hostingu sa kontrolnom tablom: otpremi sve datoteke iz ovog paketa, pa izaberi Java {java} i datoteku za pokretanje {start}.\n\nNa svom računaru: instaliraj Java {java}, pa pokreni start.bat (Windows) ili start.sh (Linux, macOS). Server koristi {memory} GB memorije, kako je podešeno u skriptama.\n\nPort\n\nServer sluša na portu 25565 (TCP). Otvori ga na ruteru ili u zaštitnom zidu hostinga.\n\nMinecraft EULA\n\nServer radi samo kada je Minecraft EULA ugovor prihvaćen u datoteci eula.txt: https://aka.ms/MinecraftEULA\n\nKo može da se pridruži\n\nU datotekama whitelist.json i ops.json igrači su navedeni prema svom licenciranom Minecraft nalogu. Server će sam pronaći nadimke iz datoteka white-list.txt i ops.txt pri prvom pokretanju.\n\nPrijatelji\n\nPrijatelji se pridružuju koristeći istu instalaciju u Launcheru, sa istim modovima.\n\nOvaj paket sadrži datoteke kompanije Mojang i autora modova i namenjen je samo tvom serveru. Nemoj ga javno deliti."
+      "readme": "{name}: Minecraft server\n\nMinecraft {minecraft}{loader}\n\nPokretanje\n\nNa hostingu sa kontrolnom tablom: otpremi sve datoteke iz ovog paketa, pa izaberi Java {java} i datoteku za pokretanje {start}.\n\nNa svom računaru: instaliraj Java {java}, pa pokreni start.bat (Windows) ili start.sh (Linux, macOS). Server koristi {memory} GB memorije, kako je podešeno u skriptama.\n\nPort\n\nServer sluša na portu 25565 (TCP). Otvori ga na ruteru ili u zaštitnom zidu hostinga.\n\nMinecraft EULA\n\nServer radi samo kada je Minecraft EULA ugovor prihvaćen u datoteci eula.txt: https://aka.ms/MinecraftEULA\n\nKo može da se pridruži\n\nU datotekama whitelist.json i ops.json igrači su navedeni prema svom licenciranom Minecraft nalogu. Server će sam pronaći nadimke iz datoteka white-list.txt i ops.txt pri prvom pokretanju.\n\nPrijatelji\n\nPrijatelji se pridružuju koristeći istu instalaciju u Launcheru, sa istim modovima.\n\nOvaj paket sadrži datoteke kompanije Mojang i autora modova i namenjen je samo tvom serveru. Nemoj ga javno deliti.",
+      "sideNeeded": "potreban drugom modu"
     },
     "toPhone": {
       "action": "Na telefon",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Prevuci da okreneš · prevuci desnim tasterom da pomeriš · okreći točkić za zumiranje · dvoklik za početni prikaz"
       },
       "helpTip": "Na tri kartice pratiš dostignuća za Launcher, Minecraft i modove. Klikni na bilo koju nagradu ili trofej da ih isprobaš u 3D prikazu. Možeš da nosiš do 3 trofeja i prikažeš do 3 značke pored svog nadimka."
+    },
+    "space": {
+      "title": "Nema dovoljno prostora",
+      "lead": "Za igru je potrebno {need}, a {where, select, phone {u memoriji telefona} none {na disku} other {na disku {disk}}} ima samo {free} slobodnog prostora.",
+      "leadNamed": "Za instalaciju „{name}“ potrebno je {need}, a {where, select, phone {u memoriji telefona} none {na disku} other {na disku {disk}}} ima samo {free} slobodnog prostora.",
+      "leadFree": "{where, select, phone {U memoriji telefona} none {Na disku} other {Na disku {disk}}} ima {free} slobodnog prostora.",
+      "leadUnknown": "Disk je pun. Evo šta možeš da očistiš.",
+      "cleared": "Gotovo: oslobođeno je {size}.",
+      "enough": "Sada ima dovoljno prostora.",
+      "freeLabel": "Slobodan prostor",
+      "waits": "Čim bude dovoljno prostora, instalacija će se automatski nastaviti.",
+      "close": "Zatvori",
+      "button": "Oslobodi prostor",
+      "noticeTitle": "Nema dovoljno prostora na disku.",
+      "noticeNumbers": "Potrebno je {need}, a slobodno je samo {free}.",
+      "noticeFree": "Slobodno je samo {free}.",
+      "spare": {
+        "title": "Nepotrebne datoteke Launchera · {size}",
+        "text": "Verzije igre, biblioteke i Java koje više ne koristi nijedna instalacija, kao i nedovršena preuzimanja. Svetovi, modovi i snimci ekrana ostaju.",
+        "short": "Nepotrebne verzije igre, Java i nedovršena preuzimanja. Svetovi i modovi ostaju.",
+        "button": "Očisti",
+        "clearing": "Čišćenje…"
+      },
+      "copies": {
+        "title": "Rezerve obrisanih instalacija · {size}",
+        "text": "{count, plural, one {# rezerva} few {# rezerve} other {# rezervi}}. Dok je rezerva ovde, možeš da vratiš svetove iz nje.",
+        "button": "Pogledaj"
+      },
+      "disk": {
+        "title": "Disk {name} · slobodno {free}",
+        "text": "Premesti sve podatke Launchera na taj disk. Launcher će se sam ponovo pokrenuti, a stara kopija će biti obrisana.",
+        "button": "Premesti"
+      },
+      "bin": {
+        "title": "Korpa za otpatke · {size}",
+        "text": "Obrisane datoteke i dalje zauzimaju prostor. Windows će tražiti potvrdu pre nego što isprazni korpu.",
+        "button": "Isprazni"
+      },
+      "system": {
+        "title": "Sistemsko skladište",
+        "text": "Sistem će prikazati velike i privremene datoteke i aplikacije koje ne koristiš.",
+        "phoneTitle": "Memorija telefona",
+        "phoneText": "Android će prikazati šta zauzima memoriju.",
+        "button": "Otvori"
+      },
+      "takes": "Zauzima oko {size}",
+      "freeNow": "Na disku je slobodno {free}",
+      "waitsOther": "Čim bude dovoljno prostora, Launcher će sam završiti započeto.",
+      "hintMove": "Disk {disk} je skoro pun. Na disku {other} ima {free} slobodnog prostora. Želiš li da premestiš igre tamo?",
+      "hintMoveButton": "Premesti na {other}",
+      "hintLow": "{where, select, phone {U memoriji telefona} none {Na disku} other {Na disku {disk}}} skoro da nema mesta: slobodno je {free}."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Ovaj svet je otvoren u igri. Zatvori ga i pokušaj ponovo.",
     "This world’s files can’t be read, so it can’t be shared.": "Datoteke ovog sveta ne mogu da se pročitaju, pa svet ne može da se deli.",
     "Couldn’t read the installation.": "Nije moguće pročitati instalaciju.",
-    "Couldn’t read the installations.": "Nije moguće pročitati instalacije."
+    "Couldn’t read the installations.": "Nije moguće pročitati instalacije.",
+    "A phone keeps the launcher’s data in its own storage.": "Na telefonu se podaci Launchera čuvaju u memoriji telefona.",
+    "Choose one of the disks shown.": "Izaberi jedan od prikazanih diskova.",
+    "Couldn’t open the system’s storage settings.": "Nije moguće otvoriti sistemska podešavanja skladišta.",
+    "Only Windows lets the launcher empty its bin.": "Launcher može da isprazni korpu za otpatke samo u sistemu Windows.",
+    "A backup can’t hold this many files.": "Rezerva ne može da sadrži ovoliko datoteka.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Datoteka u ovoj instalaciji ima ime koje ne može da se vrati iz rezerve, pa instalacija nije obrisana.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Prethodno brisanje ove instalacije nije završeno i njene datoteke se još koriste. Ponovo pokreni Launcher i pokušaj ponovo."
   }
 }

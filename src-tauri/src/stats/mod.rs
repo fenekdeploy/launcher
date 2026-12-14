@@ -1529,6 +1529,8 @@ pub enum CompatStep {
     Off,
     /// The check before the first game turned it on.
     OnCheck,
+    /// The launcher turned it on after a game crashed for want of OpenGL.
+    OnCrash,
     /// A game started with the fast driver: Direct3D 12, or Zink on Linux.
     Fast,
     Software,
@@ -1544,10 +1546,11 @@ pub enum CompatStep {
 }
 
 impl CompatStep {
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 11] = [
         Self::On,
         Self::Off,
         Self::OnCheck,
+        Self::OnCrash,
         Self::Fast,
         Self::Software,
         Self::Missing,
@@ -1562,6 +1565,7 @@ impl CompatStep {
             Self::On => "on",
             Self::Off => "off",
             Self::OnCheck => "on_check",
+            Self::OnCrash => "on_crash",
             Self::Fast => "fast",
             Self::Software => "software",
             Self::Missing => "missing",

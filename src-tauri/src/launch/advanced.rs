@@ -1105,6 +1105,8 @@ pub fn apply(
             console.info("Discrete graphics card: on");
         }
     }
+    #[cfg(target_os = "linux")]
+    ensure_utf8_locale(&mut command);
     tell_priority(options.priority, smooth, console);
     #[cfg(unix)]
     if wrapped {
@@ -1112,6 +1114,51 @@ pub fn apply(
         command.process_group(0);
     }
     Ok((command, wrapped))
+}
+
+/// Whether the inherited POSIX locale variables resolve to a 7-bit ASCII locale
+/// (`C`, `POSIX`, or unset), which causes Java's `UnixPath.encode` to fail with
+/// `InvalidPathException` on non-ASCII mod or resourcepack filenames.
+#[cfg(any(target_os = "linux", test))]
+pub(crate) fn needs_utf8_locale_fallback(
+    lc_all: Option<&str>,
+    lc_ctype: Option<&str>,
+    lang: Option<&str>,
+) -> bool {
+    let effective = lc_all
+        .filter(|v| !v.is_empty())
+        .or_else(|| lc_ctype.filter(|v| !v.is_empty()))
+        .or_else(|| lang.filter(|v| !v.is_empty()));
+    match effective {
+        None => true,
+        Some(v) => v.eq_ignore_ascii_case("C") || v.eq_ignore_ascii_case("POSIX"),
+    }
+}
+
+/// On Linux, when neither the game command nor the inherited environment
+/// specifies a UTF-8 locale (for example minimal containers or systemd units
+/// running under `C`/`POSIX`), fall back to `C.UTF-8` so Java's filesystem
+/// encoding accepts non-ASCII filenames.
+#[cfg(target_os = "linux")]
+fn ensure_utf8_locale(command: &mut Command) {
+    let explicit: std::collections::HashSet<String> = command
+        .get_envs()
+        .filter(|(_, v)| v.is_some())
+        .map(|(k, _)| k.to_string_lossy().to_ascii_uppercase())
+        .collect();
+    if explicit.contains("LC_ALL") || explicit.contains("LC_CTYPE") || explicit.contains("LANG") {
+        return;
+    }
+    let lc_all = std::env::var("LC_ALL").ok();
+    let lc_ctype = std::env::var("LC_CTYPE").ok();
+    let lang = std::env::var("LANG").ok();
+    if needs_utf8_locale_fallback(lc_all.as_deref(), lc_ctype.as_deref(), lang.as_deref()) {
+        command.env("LANG", "C.UTF-8");
+        command.env("LC_CTYPE", "C.UTF-8");
+        if lc_all.as_deref().is_some_and(|v| !v.is_empty()) {
+            command.env("LC_ALL", "C.UTF-8");
+        }
+    }
 }
 
 /// Windows: the priority class with the usual no-window flag. Smooth play

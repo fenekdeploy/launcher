@@ -62,7 +62,10 @@ describe('DataPlaceNotice', () => {
   });
 
   it('frees the old copy after a move', async () => {
-    const calls = answer({ risk: null, leftover: { bytes: 3 * 1024 ** 3, cloud: 'oneDrive' } });
+    const calls = answer({
+      risk: null,
+      leftover: { bytes: 3 * 1024 ** 3, cloud: 'oneDrive', auto: false },
+    });
     render(<DataPlaceNotice where="home" />);
     fireEvent.click(await screen.findByRole('button', { name: 'Free up 3.0 GiB in OneDrive' }));
     expect(await screen.findByText('Done. 3.0 GiB freed up.')).toBeVisible();

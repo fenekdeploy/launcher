@@ -389,6 +389,23 @@ impl State {
         url.clone()
     }
 
+    fn rerouted(&self, url: &url::Url) -> Option<url::Url> {
+        let rest = url.host_str()?.strip_suffix(DOMAIN)?.strip_suffix('.')?;
+        let (name, edge) = match rest.split_once('.') {
+            Some((name, id)) => (name, Some(id)),
+            None => (rest, None),
+        };
+        let service = Service::from_name(name)?;
+        if edge.is_some_and(|id| !id_ok(id)) {
+            return None;
+        }
+        let mut cloudflare = url.clone();
+        cloudflare
+            .set_host(Some(&format!("{}.{DOMAIN}", service.name())))
+            .ok()?;
+        Some(self.on_way(service, &cloudflare))
+    }
+
     fn cache_url(&self, copy: &url::Url) -> Option<url::Url> {
         let id = self.current.as_ref()?;
         let host = copy.host_str()?;
@@ -664,6 +681,14 @@ pub fn base(service: Service) -> String {
 /// the edge in use when that edge passes `service`; anything else stays.
 pub fn on_way(service: Service, url: &url::Url) -> url::Url {
     with(|state| state.on_way(service, url))
+}
+
+/// `url` on the way in use when it names one of our services on Cloudflare's name or
+/// an edge's (`<service>.lapi.sh`, `<service>.<id>.lapi.sh`); `None` for any other
+/// address. A request that timed out on one way is asked again this way, after the
+/// measurement it set off.
+pub fn rerouted(url: &url::Url) -> Option<url::Url> {
+    with(|state| state.rerouted(url))
 }
 
 /// The copy in the cache of the edge in use of a file of ours at

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-space-continued"
+description = "Enables the space_continued command without any pre-configured scope."
+commands.allow = ["space_continued"]
+
+[[permission]]
+identifier = "deny-space-continued"
+description = "Denies the space_continued command without any pre-configured scope."
+commands.deny = ["space_continued"]

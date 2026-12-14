@@ -43,6 +43,7 @@ pub mod nick;
 pub mod opened;
 pub mod rtx;
 pub mod saves;
+pub mod space;
 pub mod transfer;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -2373,7 +2374,7 @@ pub async fn list_loader_versions(
 pub struct Installer(pub Option<Arc<crate::install::service::InstallService>>);
 
 impl Installer {
-    fn get(&self) -> LauncherResult<&crate::install::service::InstallService> {
+    pub(crate) fn get(&self) -> LauncherResult<&crate::install::service::InstallService> {
         self.0
             .as_deref()
             .ok_or_else(LauncherError::storage_unavailable)
@@ -3465,7 +3466,7 @@ pub async fn move_data_to_safety<R: Runtime>(
                 _ => None,
             };
             // Only "Free" needs it; a failure leaves the old copy where it is.
-            let _ = crate::data_place::record_moved_from(&target, &old, cloud);
+            let _ = crate::data_place::record_moved_from(&target, &old, cloud, false);
             crate::stats::event(&state, crate::stats::Area::DataPlace, "moved");
             state
                 .console()
@@ -4461,7 +4462,7 @@ pub async fn launcher_account_set_nick<R: Runtime>(
 #[tauri::command]
 pub async fn launcher_account_email<R: Runtime>(
     app: AppHandle<R>,
-) -> Result<String, crate::launcher_account::AccountProblem> {
+) -> Result<crate::launcher_account::AccountEmail, crate::launcher_account::AccountProblem> {
     let account = Arc::clone(&app.state::<Arc<crate::launcher_account::LauncherAccount>>());
     account.email(&app.state::<AppState>()).await
 }

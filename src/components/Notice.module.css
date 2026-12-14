@@ -34,19 +34,26 @@
   color: var(--color-danger-text);
 }
 
-/* With small buttons: the icon and the first line of text sit at the buttons' middle
-   (a small button is 2rem high), and the buttons wrap under the text when narrow. */
+/* With small buttons: a grid of icon, text, buttons and close. The icon and the first
+   line of text sit at the buttons' middle (a small button is 2rem high). On a phone the
+   buttons go under the text at its start, and the icon, the text and the close button
+   stay on the first row. */
 .withActions {
-  flex-wrap: wrap;
-  row-gap: var(--space-2);
+  display: grid;
+  grid-template-areas: 'icon text actions dismiss';
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: 0;
 }
 
 .withActions .icon {
+  grid-area: icon;
   margin-block-start: calc((2rem - 18px) / 2);
+  margin-inline-end: 0.625rem;
 }
 
 .withActions .text {
-  flex: 1 1 20rem;
+  grid-area: text;
   padding-block: calc((2rem - var(--font-size-sm) * var(--line-height)) / 2);
 }
 
@@ -58,7 +65,29 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-inline-start: auto;
+}
+
+.withActions .actions {
+  grid-area: actions;
+  margin-inline-start: var(--space-3);
+}
+
+.withActions .dismiss {
+  grid-area: dismiss;
+}
+
+@media (max-width: 40rem) {
+  .withActions {
+    grid-template-areas:
+      'icon text dismiss'
+      '. actions .';
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .withActions .actions {
+    margin-inline-start: 0;
+    margin-block-start: var(--space-2);
+  }
 }
 
 /* Close button for permanently dismissible info notices. */
@@ -93,6 +122,7 @@
 
 .withActions .dismiss {
   margin-block-start: 0.125rem;
+  margin-inline-start: 0.5rem;
 }
 
 :root[data-android] .dismiss {

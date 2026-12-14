@@ -33,12 +33,75 @@ function keepMapsApart(to: string): Plugin {
   };
 }
 
+/** Starts loading the main window's own code, its styles and the Latin font's weights
+ *  as soon as the page is read, instead of after the language's catalog (main.tsx): the
+ *  browser fetches and compiles them alongside, without running them before the language
+ *  is set. The console window reads the same page and only keeps them in its cache. */
+function preloadFirstScreen(): Plugin {
+  return {
+    name: 'preload-first-screen',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, { bundle }) {
+        if (bundle === undefined) return;
+        const chunks = Object.values(bundle).filter((file) => file.type === 'chunk');
+        const firsts = [
+          '/src/app/App.tsx',
+          '/src/features/reports/ErrorBoundary.tsx',
+          '/src/lib/alive.ts',
+        ];
+        const scripts = new Set<string>();
+        const styles = new Set<string>();
+        const visit = (name: string) => {
+          const chunk = chunks.find((c) => c.fileName === name);
+          if (chunk === undefined || chunk.isEntry || scripts.has(name)) return;
+          scripts.add(name);
+          for (const css of chunk.viteMetadata?.importedCss ?? []) styles.add(css);
+          for (const next of chunk.imports) visit(next);
+        };
+        for (const first of firsts) {
+          const chunk = chunks.find((c) => c.facadeModuleId?.endsWith(first) === true);
+          if (chunk === undefined) throw new Error(`preload-first-screen: no chunk for ${first}`);
+          visit(chunk.fileName);
+        }
+        const fonts = Object.keys(bundle).filter((name) =>
+          /public-sans-latin-(400|500|600|700)-[^/]*\.woff2$/.test(name),
+        );
+        return [
+          ...[...scripts].map((name) => ({
+            tag: 'link',
+            attrs: { rel: 'modulepreload', crossorigin: true, href: `/${name}` },
+            injectTo: 'head' as const,
+          })),
+          ...[...styles].map((name) => ({
+            tag: 'link',
+            attrs: { rel: 'preload', as: 'style', crossorigin: true, href: `/${name}` },
+            injectTo: 'head' as const,
+          })),
+          ...fonts.map((name) => ({
+            tag: 'link',
+            attrs: {
+              rel: 'preload',
+              as: 'font',
+              type: 'font/woff2',
+              crossorigin: true,
+              href: `/${name}`,
+            },
+            injectTo: 'head' as const,
+          })),
+        ];
+      },
+    },
+  };
+}
+
 // Tauri expects a fixed dev-server port and must fail instead of picking another one.
 const devPort = 1420;
 const host = process.env.TAURI_DEV_HOST;
 
 export default defineConfig({
-  plugins: [react(), ...(symbols && !debug ? [keepMapsApart(symbols)] : [])],
+  plugins: [react(), preloadFirstScreen(), ...(symbols && !debug ? [keepMapsApart(symbols)] : [])],
   clearScreen: false,
   server: {
     port: devPort,

@@ -49,7 +49,8 @@ export function DataPlaceNotice({ where }: { where: 'home' | 'settings' }) {
   if (place === null) return null;
 
   const { leftover, risk } = place;
-  if (leftover !== null && where === 'home') {
+  // A copy left by a move for room goes by itself (SpaceHost).
+  if (leftover !== null && !leftover.auto && where === 'home') {
     return (
       <Notice
         tone="info"

@@ -157,8 +157,16 @@ async function openNav(key: string): Promise<boolean> {
     [...document.querySelectorAll<HTMLElement>('#root button')].find(
       (b) => more !== undefined && shown(b) && nameOf(b).startsWith(more),
     ) ?? null;
-  // The rail shows the item, or "More" holds it: whichever is there first.
-  const item = await until(() => buttonNamed(name) ?? moreButton());
+  // A phone's tab bar holds only a few screens; its rail stays in the page, hidden.
+  const railItem = () =>
+    document.documentElement.dataset.android === undefined
+      ? null
+      : ([...document.querySelectorAll<HTMLElement>('#root nav button')].find(
+          (b) => nameOf(b) === name,
+        ) ?? null);
+  // The rail shows the item, or "More" holds it: whichever is there first. A phone's rail
+  // item goes first: a button of the screen can start with the same words ("Worlds folder").
+  const item = await until(() => railItem() ?? buttonNamed(name) ?? moreButton());
   if (item === null) return false;
   if (item !== moreButton()) {
     item.click();
@@ -320,14 +328,8 @@ function drawRing(target: HTMLElement): void {
   window.addEventListener('keydown', away, true);
 }
 
-/** Walks the steps and rings the part; quietly stops at a step or part it cannot find.
- * `hints`: put away the first visit's hints on the way, as the demo's visitor who read
- * them (the launcher leaves a player's hints as they are). True when the ring is drawn. */
-export async function runGuide(
-  open: readonly GuideStep[],
-  ring: GuideRing,
-  hints = false,
-): Promise<boolean> {
+/** Walks the steps to a screen; false at a step it cannot find. `hints` as `runGuide`'s. */
+export async function openSteps(open: readonly GuideStep[], hints = false): Promise<boolean> {
   if ((await until(() => document.querySelector('#root nav'))) === null) return false;
   await pause(STEP_MS);
   if (hints) noHints();
@@ -336,6 +338,25 @@ export async function runGuide(
     await pause(STEP_MS);
     if (hints) noHints();
   }
+  return true;
+}
+
+/** Brings a part into sight without a ring; false when it is not there. */
+export async function showPart(ring: GuideRing): Promise<boolean> {
+  const target = await until(() => ringed(ring));
+  target?.scrollIntoView({ block: 'start', inline: 'nearest' });
+  return target !== null;
+}
+
+/** Walks the steps and rings the part; quietly stops at a step or part it cannot find.
+ * `hints`: put away the first visit's hints on the way, as the demo's visitor who read
+ * them (the launcher leaves a player's hints as they are). True when the ring is drawn. */
+export async function runGuide(
+  open: readonly GuideStep[],
+  ring: GuideRing,
+  hints = false,
+): Promise<boolean> {
+  if (!(await openSteps(open, hints))) return false;
   const target = await until(() => ringed(ring));
   if (target === null) return false;
   target.scrollIntoView({ block: 'center', inline: 'nearest' });

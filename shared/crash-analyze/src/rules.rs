@@ -192,6 +192,12 @@ fn jvm_setup(cx: &Context) -> Option<CoreDiagnosis> {
     });
     static MAIN: LazyLock<Regex> =
         LazyLock::new(|| re(r"Error: Could not find or load main class (\S+)"));
+    // A module the loader's module layer needs is not among the game's jars: a jar the
+    // launcher gave is unreadable for that Java (the phone's LWJGL with a module
+    // description for Java 25 under Forge 1.20.1's Java 17, fixed in 1.2.1).
+    static MODULE: LazyLock<Regex> = LazyLock::new(|| {
+        re(r"java\.lang\.module\.FindException: Module ([A-Za-z][\w.]{0,80}) not found")
+    });
     if let Some((line, c)) = cx.find(&OPTION).or_else(|| cx.find(&EXPERIMENTAL)) {
         return Some(diagnosis(
             CrashKind::JvmOption,
@@ -206,12 +212,23 @@ fn jvm_setup(cx: &Context) -> Option<CoreDiagnosis> {
             vec![line],
         ));
     }
+    if let Some((line, c)) = cx.find(&MODULE) {
+        let mut d = diagnosis(
+            CrashKind::BrokenInstallation,
+            &[("module", c[1].to_owned())],
+            vec![line],
+        );
+        d.actions = vec![CrashAction::Repair];
+        return Some(d);
+    }
     if let Some((line, c)) = cx.find(&MAIN) {
-        return Some(diagnosis(
+        let mut d = diagnosis(
             CrashKind::BrokenInstallation,
             &[("file", c[1].to_owned())],
             vec![line],
-        ));
+        );
+        d.actions = vec![CrashAction::Repair];
+        return Some(d);
     }
     None
 }
@@ -892,6 +909,10 @@ fn memory(cx: &Context) -> Option<CoreDiagnosis> {
             r"(?i)allocated (?:less|not enough) memory\s*\(\s*(\d+)\s*MB\s*\)\s*than the (?:recommended )?minimum[^:]*:\s*(\d+)\s*MB",
         )
     });
+    // Pre-launch modpack RAM checks that report insufficient heap without
+    // printing a numeric MB threshold (e.g. ArdaCraft's `ardasettings` mod).
+    static PACK_UNSPECIFIED: LazyLock<Regex> =
+        LazyLock::new(|| re(r"(?i)RAM allocated is not sufficient to run\b"));
     static HEAP: LazyLock<Regex> = LazyLock::new(|| {
         re(
             r"OutOfMemoryError: (Java heap space|GC overhead limit exceeded|Metaspace|Compressed class space|Requested array size exceeds VM limit)",
@@ -906,6 +927,19 @@ fn memory(cx: &Context) -> Option<CoreDiagnosis> {
         let mut d = diagnosis(
             CrashKind::PackNeedsMemory,
             &[("memory", c[1].to_owned()), ("required", c[2].to_owned())],
+            vec![line],
+        );
+        d.actions = vec![CrashAction::MemorySettings];
+        return Some(d);
+    }
+    if let Some((line, _)) = cx.find(&PACK_UNSPECIFIED) {
+        let required = suggested_heap(cx);
+        let mut d = diagnosis(
+            CrashKind::PackNeedsMemory,
+            &[
+                ("memory", cx.max_heap_mib.to_string()),
+                ("required", required.to_string()),
+            ],
             vec![line],
         );
         d.actions = vec![CrashAction::MemorySettings];
@@ -1057,6 +1091,14 @@ fn graphics(cx: &Context) -> Option<CoreDiagnosis> {
     });
     static NO_GL_CAPS: LazyLock<Regex> =
         LazyLock::new(|| re(r"No GLCapabilities instance set for the current thread"));
+    // 26.x on a card whose OpenGL makes no usable context: LWJGL ends the game while
+    // the game's own OpenGL device is being made (a player's report, 2026-12-12).
+    static NO_CONTEXT: LazyLock<Regex> = LazyLock::new(|| {
+        re(r"No context is current or a function that is not available in the current context")
+    });
+    static MAKING_GL_DEVICE: LazyLock<Regex> = LazyLock::new(|| {
+        re(r"renderpearl\.backend\.opengl\.(?:GlDevice\.<init>|GlBackend\.createDevice)")
+    });
     static NATIVES: LazyLock<[Regex; 5]> = LazyLock::new(|| {
         [
             re(r"Failed to locate library: (\S+)"),
@@ -1074,6 +1116,11 @@ fn graphics(cx: &Context) -> Option<CoreDiagnosis> {
     if let Some((line, c)) = cx.find(&OPENGL) {
         let error = c.get(1).map_or_else(String::new, |m| m.as_str().to_owned());
         return Some(no_window(cx, line, error));
+    }
+    if let Some((line, _)) = cx.find(&NO_CONTEXT)
+        && cx.find(&MAKING_GL_DEVICE).is_some()
+    {
+        return Some(no_window(cx, line, "No context is current".to_owned()));
     }
     if let Some((line, _)) = cx.find(&NO_GL_CAPS)
         && ran_on(cx) == Some(GraphicsBackend::Vulkan)

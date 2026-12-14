@@ -872,7 +872,8 @@
         "held": "Účet byl nedávno vrácen, takže přezdívku nelze 14 dní změnit.",
         "email_taken": "Tahle e-mailová adresa už je přiřazená k jinému účtu.",
         "password_needed": "Pro změnu e-mailu zadejte heslo k účtu.",
-        "second_factor": "Účet má zapnuté dvoufázové ověření. Tuhle změnu lze provést v nastavení zabezpečení účtu na webu."
+        "second_factor": "Účet má zapnuté dvoufázové ověření. Tuhle změnu lze provést v nastavení zabezpečení účtu na webu.",
+        "email_no_mail": "Na tuhle adresu nelze doručit e-mail. Zkontrolujte, co je za @."
       },
       "skins": {
         "skin": "Vzhled postavy",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Aktuální: {email}",
       "launcherEmailNew": "Nový e-mail",
       "launcherEmailSave": "Uložit",
-      "launcherEmailFixed": "Poslali jsme odkaz na {email}. Otevřete ho a potvrďte svou e-mailovou adresu."
+      "launcherEmailFixed": "Poslali jsme odkaz na {email}. Otevřete ho a potvrďte svou e-mailovou adresu.",
+      "launcherEmailBounced": "e-mail nedorazil",
+      "launcherBouncedHint": "E-mail se vrátil: taková schránka neexistuje. Zkontrolujte adresu a opravte ji, pak pošleme nový e-mail."
     },
     "confirmEmail": {
       "resent": "E-mail odeslán. Podívej se i do spamu.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Minule: {backend}",
       "graphicsNow": "Nyní: {backend}",
       "graphicsPhoneUnfit": "Tento telefon nepodporuje Vulkan",
-      "graphicsShaders": "Shadery fungují jen s OpenGL",
+      "graphicsShaders": "Iris před verzí 1.12, Oculus a OptiFine fungují jen s OpenGL",
       "zinkUsual": "Běžná",
       "zinkName": "Zink",
       "zinkAsk": "Se Zinkem hra běží několikrát pomaleji: například 10 snímků za sekundu místo 60. Zapni ho jen tehdy, pokud potřebuješ shadery.",
@@ -3191,7 +3194,8 @@
         "fix": "Spusťte hru znovu. Na další pokus se obvykle otevře."
       },
       "fixedIn": "Ve verzi Fenek {version} už je tato chyba opravená. Aktualizujte launcher a spusťte hru znovu.",
-      "updateLauncher": "Aktualizovat launcher"
+      "updateLauncher": "Aktualizovat launcher",
+      "compatAuto": "S tvojí grafickou kartou se hra nespustila, proto launcher automaticky zapnul režim kompatibility a spouští ji znovu. Režim můžeš vypnout v nastavení instalace."
     },
     "reports": {
       "offer": "Odeslat hlášení vývojářům",
@@ -3573,7 +3577,8 @@
       "step2": "V ovládacím panelu hostingu vyber Java {java} a spouštěcí soubor {start}. Na počítači spusť start.bat (Windows) nebo start.sh.",
       "step3": "Otevři port 25565. Kamarádi se připojí se stejnou instalací a stejnými mody.",
       "unavailable": "Z této instalace nelze vytvořit server: {reason}",
-      "readme": "{name}: server Minecraftu\n\nMinecraft {minecraft}{loader}\n\nJak server spustit\n\nNa hostingu s ovládacím panelem: nahraj všechny soubory z tohoto balíčku a vyber Java {java} a spouštěcí soubor {start}.\n\nNa vlastním počítači: nainstaluj Java {java} a pak spusť start.bat (Windows) nebo start.sh (Linux, macOS). Server používá {memory} GB paměti podle nastavení ve skriptech.\n\nPort\n\nServer naslouchá na portu 25565 (TCP). Otevři ho v routeru nebo ve firewallu hostingu.\n\nEULA Minecraftu\n\nServer poběží až po přijetí smlouvy EULA Minecraftu v souboru eula.txt: https://aka.ms/MinecraftEULA\n\nKdo se může připojit\n\nV souborech whitelist.json a ops.json jsou hráči uvedeni podle svého licencovaného účtu Minecraftu. Přezdívky ze souborů white-list.txt a ops.txt server sám vyhledá při prvním spuštění.\n\nKamarádi\n\nKamarádi se připojí pomocí stejné instalace v launcheru se stejnými mody.\n\nTento balíček obsahuje soubory od Mojangu a autorů modů a je určen jen pro tvůj vlastní server. Veřejně ho nesdílej."
+      "readme": "{name}: server Minecraftu\n\nMinecraft {minecraft}{loader}\n\nJak server spustit\n\nNa hostingu s ovládacím panelem: nahraj všechny soubory z tohoto balíčku a vyber Java {java} a spouštěcí soubor {start}.\n\nNa vlastním počítači: nainstaluj Java {java} a pak spusť start.bat (Windows) nebo start.sh (Linux, macOS). Server používá {memory} GB paměti podle nastavení ve skriptech.\n\nPort\n\nServer naslouchá na portu 25565 (TCP). Otevři ho v routeru nebo ve firewallu hostingu.\n\nEULA Minecraftu\n\nServer poběží až po přijetí smlouvy EULA Minecraftu v souboru eula.txt: https://aka.ms/MinecraftEULA\n\nKdo se může připojit\n\nV souborech whitelist.json a ops.json jsou hráči uvedeni podle svého licencovaného účtu Minecraftu. Přezdívky ze souborů white-list.txt a ops.txt server sám vyhledá při prvním spuštění.\n\nKamarádi\n\nKamarádi se připojí pomocí stejné instalace v launcheru se stejnými mody.\n\nTento balíček obsahuje soubory od Mojangu a autorů modů a je určen jen pro tvůj vlastní server. Veřejně ho nesdílej.",
+      "sideNeeded": "potřebuje ho jiný mod"
     },
     "toPhone": {
       "action": "Do telefonu",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Tažení levým tlačítkem — otáčení · pravým — posun · kolečko — přiblížení · dvojklik — obnovit"
       },
       "helpTip": "Na třech kartách najdete pokroky Launcheru, Minecraftu a modů. Kliknutím na odměnu nebo trofej si ji vyzkoušíte ve 3D. Nosit můžete až 3 trofeje a vedle přezdívky zobrazit až 3 odznaky."
+    },
+    "space": {
+      "title": "Nedostatek místa",
+      "lead": "Hra potřebuje {need}, ale {where, select, phone {v paměti telefonu} none {na disku} other {na disku {disk}}} je volných jen {free}.",
+      "leadNamed": "Instalace „{name}“ potřebuje {need}, ale {where, select, phone {v paměti telefonu} none {na disku} other {na disku {disk}}} je volných jen {free}.",
+      "leadFree": "{where, select, phone {V paměti telefonu} none {Na disku} other {Na disku {disk}}} je volných {free}.",
+      "leadUnknown": "Disk je plný. Tady můžete uvolnit místo.",
+      "cleared": "Hotovo: uvolněno {size}.",
+      "enough": "Teď už je místa dost.",
+      "freeLabel": "Volné místo",
+      "waits": "Jakmile bude dost místa, instalace bude sama pokračovat.",
+      "close": "Zavřít",
+      "button": "Uvolnit místo",
+      "noticeTitle": "Nedostatek místa na disku.",
+      "noticeNumbers": "Je potřeba {need}, ale volných je jen {free}.",
+      "noticeFree": "Volných je jen {free}.",
+      "spare": {
+        "title": "Nepoužívané soubory Launcheru · {size}",
+        "text": "Verze hry, knihovny a Java, které už žádná instalace nepotřebuje, a nedokončená stahování. Světy, mody a snímky obrazovky zůstanou.",
+        "short": "Nepoužívané verze hry a Javy a nedokončená stahování. Světy a mody zůstanou.",
+        "button": "Smazat",
+        "clearing": "Mazání…"
+      },
+      "copies": {
+        "title": "Zálohy smazaných instalací · {size}",
+        "text": "{count, plural, one {# záloha} few {# zálohy} many {# zálohy} other {# záloh}}. Dokud tu záloha je, můžete z ní obnovit světy.",
+        "button": "Zobrazit"
+      },
+      "disk": {
+        "title": "Disk {name} · volných {free}",
+        "text": "Přesuneme tam všechna data Launcheru. Launcher se sám restartuje a původní kopie se smaže.",
+        "button": "Přesunout"
+      },
+      "bin": {
+        "title": "Koš · {size}",
+        "text": "Smazané soubory stále zabírají místo. Windows před vysypáním koše požádá o potvrzení.",
+        "button": "Vysypat"
+      },
+      "system": {
+        "title": "Systémové úložiště",
+        "text": "Systém zobrazí velké a dočasné soubory i aplikace, které nepoužíváte.",
+        "phoneTitle": "Úložiště telefonu",
+        "phoneText": "Android ukáže, co zabírá místo.",
+        "button": "Otevřít"
+      },
+      "takes": "Zabere asi {size}",
+      "freeNow": "Na disku je volných {free}",
+      "waitsOther": "Jakmile bude dost místa, Launcher sám dokončí, co začal.",
+      "hintMove": "Disk {disk} je téměř plný. Na disku {other} je volných {free}. Přesunout tam hry?",
+      "hintMoveButton": "Přesunout na {other}",
+      "hintLow": "{where, select, phone {V paměti telefonu} none {Na disku} other {Na disku {disk}}} už téměř není místo: zbývá {free}."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Tento svět je právě otevřený ve hře. Zavřete ho a zkuste to znovu.",
     "This world’s files can’t be read, so it can’t be shared.": "Soubory tohoto světa nelze přečíst, proto ho nelze sdílet.",
     "Couldn’t read the installation.": "Nepodařilo se přečíst instalaci.",
-    "Couldn’t read the installations.": "Nepodařilo se přečíst instalace."
+    "Couldn’t read the installations.": "Nepodařilo se přečíst instalace.",
+    "A phone keeps the launcher’s data in its own storage.": "Na telefonu se data launcheru ukládají do jeho vlastního úložiště.",
+    "Choose one of the disks shown.": "Vyberte jeden ze zobrazených disků.",
+    "Couldn’t open the system’s storage settings.": "Nepodařilo se otevřít systémové nastavení úložiště.",
+    "Only Windows lets the launcher empty its bin.": "Launcher může vysypat koš jen ve Windows.",
+    "A backup can’t hold this many files.": "Do zálohy se tolik souborů nevejde.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Instalace obsahuje soubor, jehož název nelze ze zálohy obnovit, proto nebyla smazána.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Předchozí mazání této instalace se nedokončilo a její soubory se stále používají. Restartujte launcher a zkuste to znovu."
   }
 }

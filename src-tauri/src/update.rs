@@ -190,11 +190,32 @@ pub async fn refresh_skins_mod(state: &AppState, manual: bool) {
     }
 }
 
-/// Asks the update server for the signed list of the ways to our servers
-/// switches, Windows-only RTX Remix list, and signed data, and when
-/// `probe` is true measures Cloudflare and every edge on the same HTTP client.
-/// Kept files are loaded once via [`load_routes`].
-pub async fn refresh_routes(state: &AppState, probe: bool, reconnected: bool) {
+/// Measures Cloudflare and every edge and uses the best. The background
+/// loop in `lib.rs` runs it before the signed lists ([`refresh_lists`], a task of its
+/// own), so a dead or throttled Cloudflare costs no list's timeout and a list that
+/// hangs never holds back the next measurement (the outage drill)
+/// measured two minutes and more before this). Kept files are loaded once via
+/// [`load_routes`].
+pub async fn measure_ways(state: &AppState) {
+    let Some(root) = state.data_root() else {
+        return;
+    };
+    load_routes(state);
+    if state.network() == crate::state::dto::NetworkStatus::Offline {
+        return;
+    }
+    let Ok(client) =
+        crate::net::PublicClient::new(crate::net::SourcePolicy::Routes, state.app_version())
+    else {
+        return;
+    };
+    measure_routes(state, &root, &client).await;
+}
+
+/// Asks the update server, on the way in use, for the signed list of the ways to our
+/// servers, switches, Windows-only RTX Remix list, and signed data. A newer list
+/// of the ways asks for a measurement when `measured` (a way it did not know yet).
+pub async fn refresh_lists(state: &AppState, measured: bool, reconnected: bool) {
     let Some(root) = state.data_root() else {
         return;
     };
@@ -208,11 +229,12 @@ pub async fn refresh_routes(state: &AppState, probe: bool, reconnected: bool) {
         return;
     };
     if let Some(key) = public_key() {
-        if crate::routes::refresh(&root, &client, key).await == Some(crate::routes::Taken::Refused)
-        {
-            state
+        match crate::routes::refresh(&root, &client, key).await {
+            Some(crate::routes::Taken::Refused) => state
                 .console()
-                .warn("The list of the ways to our servers from the update server was refused");
+                .warn("The list of the ways to our servers from the update server was refused"),
+            Some(crate::routes::Taken::New) if measured => crate::routes::probe::ask(),
+            _ => {}
         }
         // Where the player's address is, for the public mirror.
         if state.settings().public_mirrors
@@ -250,10 +272,16 @@ pub async fn refresh_routes(state: &AppState, probe: bool, reconnected: bool) {
             }
         }
     }
-    if !probe {
-        return;
-    }
-    let changed = crate::routes::probe::measure_and_choose(&root, &client).await;
+}
+
+/// Measures the ways and uses the best, counting what it found for the
+/// anonymous statistics and saying a change in the console.
+async fn measure_routes(
+    state: &AppState,
+    root: &crate::storage::paths::DataRoot,
+    client: &crate::net::PublicClient,
+) {
+    let changed = crate::routes::probe::measure_and_choose(root, client).await;
     // What the measurement found and the way in use, for the anonymous
     // statistics: never which edge or how fast.
     use crate::stats::RouteStep;

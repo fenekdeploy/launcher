@@ -646,6 +646,8 @@ fn phone_rules(tier: Tier) -> &'static [(&'static str, Rule, bool)] {
             ("particles", Rule::AtLeast(2), true),
             ("biomeBlendRadius", Rule::AtMost(0), true),
             ("mipmapLevels", Rule::AtMost(0), true),
+            // The blur behind menus over a world (1.20.5+) redraws the screen several times.
+            ("menuBackgroundBlurriness", Rule::AtMost(0), true),
             ("maxFps", Rule::AtMost(60), true),
         ],
         Tier::Middle => &[
@@ -658,6 +660,8 @@ fn phone_rules(tier: Tier) -> &'static [(&'static str, Rule, bool)] {
             ("particles", Rule::AtLeast(1), true),
             ("biomeBlendRadius", Rule::AtMost(1), true),
             ("mipmapLevels", Rule::AtMost(2), true),
+            // The blur behind menus over a world (1.20.5+) redraws the screen several times.
+            ("menuBackgroundBlurriness", Rule::AtMost(0), true),
             ("maxFps", Rule::AtMost(60), true),
         ],
         Tier::Strong => &[

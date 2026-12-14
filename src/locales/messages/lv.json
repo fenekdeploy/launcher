@@ -872,7 +872,8 @@
         "held": "Konts nesen tika atgūts, tāpēc 14 dienas tā segvārdu nevar mainīt.",
         "email_taken": "Šī e-pasta adrese jau ir piesaistīta citam kontam.",
         "password_needed": "Lai mainītu e-pasta adresi, ievadiet konta paroli.",
-        "second_factor": "Kontam ir ieslēgta divpakāpju verifikācija. Šīs izmaiņas var veikt konta drošības iestatījumos tīmekļvietnē."
+        "second_factor": "Kontam ir ieslēgta divpakāpju verifikācija. Šīs izmaiņas var veikt konta drošības iestatījumos tīmekļvietnē.",
+        "email_no_mail": "Uz šo adresi nevar piegādāt e-pastu. Pārbaudiet, kas rakstīts pēc @."
       },
       "skins": {
         "skin": "Izskats",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Pašreizējā adrese: {email}",
       "launcherEmailNew": "Jaunā e-pasta adrese",
       "launcherEmailSave": "Saglabāt",
-      "launcherEmailFixed": "Nosūtījām saiti uz {email}. Atveriet to, lai apstiprinātu savu e-pasta adresi."
+      "launcherEmailFixed": "Nosūtījām saiti uz {email}. Atveriet to, lai apstiprinātu savu e-pasta adresi.",
+      "launcherEmailBounced": "vēstule netika piegādāta",
+      "launcherBouncedHint": "Vēstule atnāca atpakaļ: šādas pastkastītes nav. Pārbaudiet un izlabojiet adresi, un mēs nosūtīsim jaunu vēstuli."
     },
     "confirmEmail": {
       "resent": "Vēstule nosūtīta. Pārbaudi arī mēstuļu mapi.",
@@ -2388,7 +2391,7 @@
       "graphicsLast": "Iepriekš: {backend}",
       "graphicsNow": "Tagad: {backend}",
       "graphicsPhoneUnfit": "Šis tālrunis neatbalsta Vulkan",
-      "graphicsShaders": "Šeideri darbojas tikai ar OpenGL",
+      "graphicsShaders": "Iris versijās pirms 1.12, Oculus un OptiFine darbojas tikai ar OpenGL",
       "zinkUsual": "Parastā",
       "zinkName": "Zink",
       "zinkAsk": "Ar Zink spēle darbojas vairākas reizes lēnāk: piemēram, 10 kadri sekundē, nevis 60. Ieslēdz to tikai tad, ja vajadzīgi šeideri.",
@@ -3028,7 +3031,8 @@
         "fix": "Palaidiet spēli vēlreiz. Parasti ar nākamo mēģinājumu tā atveras."
       },
       "fixedIn": "Šī kļūda jau ir novērsta Fenek {version}. Atjauniniet palaidēju un palaidiet spēli vēlreiz.",
-      "updateLauncher": "Atjaunināt palaidēju"
+      "updateLauncher": "Atjaunināt palaidēju",
+      "compatAuto": "Videokarte nevarēja atvērt spēli, tāpēc palaidējs ieslēdza saderības režīmu un palaiž to vēlreiz. Šo režīmu vari izslēgt instalācijas iestatījumos."
     },
     "reports": {
       "offer": "Nosūtīt ziņojumu izstrādātājiem",
@@ -3410,7 +3414,8 @@
       "step2": "Mitināšanas pakalpojuma vadības panelī izvēlies Java {java} un palaišanas failu {start}. Datorā palaid start.bat (Windows) vai start.sh.",
       "step3": "Atver portu 25565. Draugi pievienojas ar to pašu instalāciju un tiem pašiem modiem.",
       "unavailable": "No šīs instalācijas nevar izveidot serveri: {reason}",
-      "readme": "{name}: Minecraft serveris\n\nMinecraft {minecraft}{loader}\n\nKā palaist\n\nMitināšanas pakalpojumā ar vadības paneli: augšupielādē visus šīs pakas failus, tad izvēlies Java {java} un palaišanas failu {start}.\n\nSavā datorā: instalē Java {java}, tad palaid start.bat (Windows) vai start.sh (Linux, macOS). Serveris izmanto {memory} GB atmiņas, kā norādīts skriptos.\n\nPorts\n\nServeris klausās portā 25565 (TCP). Atver to maršrutētājā vai mitināšanas pakalpojuma ugunsmūrī.\n\nMinecraft EULA\n\nServeris darbojas tikai pēc Minecraft EULA pieņemšanas failā eula.txt: https://aka.ms/MinecraftEULA\n\nKas var pievienoties\n\nFailos whitelist.json un ops.json spēlētāji ir norādīti pēc viņu licencētā Minecraft konta. Segvārdus no white-list.txt un ops.txt serveris atradīs pats pirmajā palaišanas reizē.\n\nDraugi\n\nDraugi pievienojas ar to pašu instalāciju palaidējā un tiem pašiem modiem.\n\nŠajā pakā ir Mojang un modu autoru faili, un tā paredzēta tikai tavam serverim. Neizplati to publiski."
+      "readme": "{name}: Minecraft serveris\n\nMinecraft {minecraft}{loader}\n\nKā palaist\n\nMitināšanas pakalpojumā ar vadības paneli: augšupielādē visus šīs pakas failus, tad izvēlies Java {java} un palaišanas failu {start}.\n\nSavā datorā: instalē Java {java}, tad palaid start.bat (Windows) vai start.sh (Linux, macOS). Serveris izmanto {memory} GB atmiņas, kā norādīts skriptos.\n\nPorts\n\nServeris klausās portā 25565 (TCP). Atver to maršrutētājā vai mitināšanas pakalpojuma ugunsmūrī.\n\nMinecraft EULA\n\nServeris darbojas tikai pēc Minecraft EULA pieņemšanas failā eula.txt: https://aka.ms/MinecraftEULA\n\nKas var pievienoties\n\nFailos whitelist.json un ops.json spēlētāji ir norādīti pēc viņu licencētā Minecraft konta. Segvārdus no white-list.txt un ops.txt serveris atradīs pats pirmajā palaišanas reizē.\n\nDraugi\n\nDraugi pievienojas ar to pašu instalāciju palaidējā un tiem pašiem modiem.\n\nŠajā pakā ir Mojang un modu autoru faili, un tā paredzēta tikai tavam serverim. Neizplati to publiski.",
+      "sideNeeded": "vajadzīgs citam modam"
     },
     "toPhone": {
       "action": "Uz tālruni",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Velciet, lai pagrieztu · velciet ar labo pogu, lai pārvietotu · ritiniet, lai tuvinātu · dubultklikšķis — atiestatīt"
       },
       "helpTip": "Trīs cilnēs apkopoti palaidēja, Minecraft un modu sasniegumi. Noklikšķiniet uz jebkuras balvas vai trofejas, lai to pielaikotu 3D skatā. Varat uzlikt līdz 3 trofejām un pie segvārda parādīt līdz 3 nozīmītēm."
+    },
+    "space": {
+      "title": "Nepietiek vietas",
+      "lead": "Spēlei vajag {need}, bet {where, select, phone {tālruņa atmiņā} none {diskā} other {diskā {disk}}} brīvi ir tikai {free}.",
+      "leadNamed": "Instalācijai “{name}” vajag {need}, bet {where, select, phone {tālruņa atmiņā} none {diskā} other {diskā {disk}}} brīvi ir tikai {free}.",
+      "leadFree": "{where, select, phone {Tālruņa atmiņā} none {Diskā} other {Diskā {disk}}} brīvi ir {free}.",
+      "leadUnknown": "Disks ir pilns. Lūk, kā var atbrīvot vietu.",
+      "cleared": "Gatavs: atbrīvoti {size}.",
+      "enough": "Tagad vietas pietiek.",
+      "freeLabel": "Brīvā vieta",
+      "waits": "Tiklīdz vietas pietiks, instalēšana turpināsies automātiski.",
+      "close": "Aizvērt",
+      "button": "Atbrīvot vietu",
+      "noticeTitle": "Diskā nepietiek vietas.",
+      "noticeNumbers": "Vajag {need}, bet brīvi ir tikai {free}.",
+      "noticeFree": "Brīvi ir tikai {free}.",
+      "spare": {
+        "title": "Nevajadzīgi palaidēja faili · {size}",
+        "text": "Spēles versijas, bibliotēkas un Java, kas vairs nav vajadzīgas nevienai instalācijai, kā arī nepabeigtas lejupielādes. Pasaules, modi un ekrānuzņēmumi paliks neskarti.",
+        "short": "Nevajadzīgas spēles versijas, Java un nepabeigtas lejupielādes. Pasaules un modi paliks neskarti.",
+        "button": "Dzēst",
+        "clearing": "Dzēš…"
+      },
+      "copies": {
+        "title": "Dzēsto instalāciju rezerves kopijas · {size}",
+        "text": "{count, plural, zero {# rezerves kopiju} one {# rezerves kopija} other {# rezerves kopijas}}. Kamēr rezerves kopija ir šeit, no tās vēl var atjaunot pasaules.",
+        "button": "Skatīt"
+      },
+      "disk": {
+        "title": "Disks {name} · brīvi {free}",
+        "text": "Uz šo disku tiks pārvietoti visi palaidēja dati. Palaidējs automātiski pārstartēsies, un vecā kopija tiks dzēsta.",
+        "button": "Pārvietot"
+      },
+      "bin": {
+        "title": "Atkritne · {size}",
+        "text": "Izdzēstie faili joprojām aizņem vietu. Pirms atkritnes iztukšošanas Windows lūgs apstiprinājumu.",
+        "button": "Iztukšot"
+      },
+      "system": {
+        "title": "Sistēmas krātuve",
+        "text": "Sistēma parādīs lielus failus, pagaidu failus un programmas, kuras neizmantojat.",
+        "phoneTitle": "Tālruņa krātuve",
+        "phoneText": "Android parādīs, kas aizņem vietu.",
+        "button": "Atvērt"
+      },
+      "takes": "Aizņems aptuveni {size}",
+      "freeNow": "Diskā brīvi ir {free}",
+      "waitsOther": "Tiklīdz vietas pietiks, palaidējs automātiski pabeigs iesākto.",
+      "hintMove": "Diskā {disk} gandrīz nav vietas. Diskā {other} brīvi ir {free}. Pārvietot spēles uz to?",
+      "hintMoveButton": "Pārvietot uz {other}",
+      "hintLow": "{where, select, phone {Tālruņa atmiņā} none {Diskā} other {Diskā {disk}}} gandrīz nav vietas: brīvi ir {free}."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Šī pasaule pašlaik ir atvērta spēlē. Aizveriet to un mēģiniet vēlreiz.",
     "This world’s files can’t be read, so it can’t be shared.": "Neizdodas nolasīt šīs pasaules failus, tāpēc ar to nevar dalīties.",
     "Couldn’t read the installation.": "Neizdevās nolasīt instalāciju.",
-    "Couldn’t read the installations.": "Neizdevās nolasīt instalācijas."
+    "Couldn’t read the installations.": "Neizdevās nolasīt instalācijas.",
+    "A phone keeps the launcher’s data in its own storage.": "Tālrunī palaidēja dati glabājas tā iekšējā atmiņā.",
+    "Choose one of the disks shown.": "Izvēlieties vienu no parādītajiem diskiem.",
+    "Couldn’t open the system’s storage settings.": "Neizdevās atvērt sistēmas krātuves iestatījumus.",
+    "Only Windows lets the launcher empty its bin.": "Palaidējs var iztukšot atkritni tikai sistēmā Windows.",
+    "A backup can’t hold this many files.": "Rezerves kopijā nevar ietilpināt tik daudz failu.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Šajā instalācijā ir fails, kura nosaukumu nevar atjaunot no rezerves kopijas, tāpēc instalācija netika izdzēsta.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Šīs instalācijas iepriekšējā dzēšana nav pabeigta, un tās faili vēl tiek izmantoti. Pārstartējiet palaidēju un mēģiniet vēlreiz."
   }
 }

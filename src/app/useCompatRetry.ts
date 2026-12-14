@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { AppSnapshot } from '../lib/contracts';
 
 /**
- * Compatibility mode: when Direct3D 12 (or Zink) did not open the game, the
- * core has already moved the installation to LLVMpipe and marks the crash
- * `fix.compatRetry`; the game then starts again by itself, once for that run, so a
+ * Compatibility mode: when the game found no OpenGL it can run on, the core has
+ * already turned the mode on, and when Direct3D 12 (or Zink) did not open the game, moved
+ * the installation to LLVMpipe; it marks the crash `fix.compatRetry`; the game then starts again by itself, once for that run, so a
  * player with an old card sees the game rather than an error. The same for a phone's
  * game on Vulkan that crashed or stayed black (`graphicsRetry`): the core has
  * kept OpenGL for that driver. And a Mac's game on LWJGL 2 that crashed in macOS's window

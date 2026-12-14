@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { InstanceSummary } from '../../lib/contracts';
 import { instanceFixture, snapshotFixture } from '../../test/fixtures';
 import { noteOnboarding } from '../../lib/onboarding';
+import { LeaveDialog } from '../../app/LeaveDialog';
 import { InstanceSettings } from './InstanceSettings';
 
 const memory = snapshotFixture().memory;
@@ -314,7 +315,8 @@ describe('InstanceSettings', () => {
           c.cmd !== 'recommend_memory' &&
           c.cmd !== 'list_screenshots' &&
           c.cmd !== 'instance_jar_mods' &&
-          c.cmd !== 'advanced_launch',
+          c.cmd !== 'advanced_launch' &&
+          c.cmd !== 'set_unsaved_settings',
       ),
     ).toEqual([]);
   });
@@ -646,5 +648,56 @@ describe('InstanceSettings shared values', () => {
     } finally {
       vi.restoreAllMocks();
     }
+  });
+
+  it('asks before Back drops changes not saved, and saves them on Save', async () => {
+    const calls = backend((cmd) => (cmd === 'rename_instance' ? fabric : null));
+    const onBack = vi.fn();
+    render(
+      <>
+        <InstanceSettings
+          instance={fabric}
+          memory={memory}
+          queued={false}
+          headingRef={createRef<HTMLHeadingElement>()}
+          onBack={onBack}
+        />
+        <LeaveDialog />
+      </>,
+    );
+    fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), {
+      target: { value: 'Renamed' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the installation' }));
+    expect(await screen.findByRole('dialog', { name: 'Save changes?' })).toBeVisible();
+    expect(onBack).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Stay' }));
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Renamed');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the installation' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Save changes?' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(onBack).toHaveBeenCalledOnce();
+    });
+    expect(sent(calls, 'rename_instance')).toEqual([
+      { instanceId: fabric.id, displayName: 'Renamed' },
+    ]);
+  });
+
+  it('goes back at once when nothing changed', () => {
+    backend();
+    const onBack = vi.fn();
+    render(
+      <InstanceSettings
+        instance={fabric}
+        memory={memory}
+        queued={false}
+        headingRef={createRef<HTMLHeadingElement>()}
+        onBack={onBack}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the installation' }));
+    expect(onBack).toHaveBeenCalledOnce();
   });
 });

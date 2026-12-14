@@ -118,8 +118,7 @@ final class ClassFile {
             int attributes = in.readUnsignedShort();
             for (int a = 0; a < attributes; a++) {
                 int name = in.readUnsignedShort();
-                byte[] data = new byte[in.readInt()];
-                in.readFully(data);
+                byte[] data = attribute(in);
                 m.attributeNames.add(new int[] {name});
                 m.attributes.add(data);
             }
@@ -133,15 +132,24 @@ final class ClassFile {
         }
     }
 
+    /** An attribute's bytes; a length past the class's end is refused, not allocated. */
+    private static byte[] attribute(DataInputStream in) throws IOException {
+        int length = in.readInt();
+        if (length < 0 || length > in.available()) {
+            throw new IOException("an attribute longer than the class");
+        }
+        byte[] data = new byte[length];
+        in.readFully(data);
+        return data;
+    }
+
     private static void copyAttributes(DataInputStream in, DataOutputStream out) throws IOException {
         int attributes = in.readUnsignedShort();
         out.writeShort(attributes);
         for (int a = 0; a < attributes; a++) {
             out.writeShort(in.readUnsignedShort());
-            int length = in.readInt();
-            out.writeInt(length);
-            byte[] data = new byte[length];
-            in.readFully(data);
+            byte[] data = attribute(in);
+            out.writeInt(data.length);
             out.write(data);
         }
     }
@@ -234,11 +242,24 @@ final class ClassFile {
         return changed;
     }
 
-    /** Every method reference with this owner and name: {@code [index, descriptor index]}. */
+    /** Whether the class refers to any method of this class or interface. */
+    boolean refersTo(String owner) {
+        for (int i = 1; i < pool.size(); i++) {
+            if ((tag(i) == 10 || tag(i) == 11) && owner.equals(className(refs(i)[0]))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Every method reference, of a class or an interface, with this owner and name:
+     * {@code [index, descriptor index]}.
+     */
     List<int[]> methodRefs(String owner, String name) {
         List<int[]> found = new ArrayList<>();
         for (int i = 1; i < pool.size(); i++) {
-            if (tag(i) != 10) {
+            if (tag(i) != 10 && tag(i) != 11) {
                 continue;
             }
             int[] r = refs(i);

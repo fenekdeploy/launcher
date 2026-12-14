@@ -913,6 +913,32 @@ describe('CrashHelp', () => {
     expect(screen.queryByText(/Install the latest driver from your graphics/)).toBeNull();
   });
 
+  it('says the launcher turned the mode on and starts again, without a button', () => {
+    mockIPC(() => null);
+    const failed: CrashDiagnosis = {
+      ...diagnosis,
+      kind: 'opengl_unsupported',
+      details: {},
+      notes: [],
+      suspects: [],
+      report: null,
+      actions: ['compat_mode', 'open_game_folder'],
+      fix: { compat: 'fast', compatRetry: true },
+    };
+    render(
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1' })}
+        run={{ ...run, diagnosis: failed }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    expect(screen.getByText(/the launcher turned on compatibility mode/)).toBeVisible();
+    expect(screen.queryByText(/Fast rendering couldn’t open the game,/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Launch in compatibility mode' })).toBeNull();
+  });
+
   it('names Vulkan too when the game tried it (26.x)', async () => {
     for (const [tag, vulkan] of [
       ['en', 'Vulkan'],

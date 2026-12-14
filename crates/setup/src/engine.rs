@@ -80,8 +80,22 @@ impl Folders for Disk {
 
     fn real(&self, path: &str) -> Option<String> {
         // GetFinalPathNameByHandle: `\\?\C:\…` for a lettered drive; a share
-        // (`\\?\UNC\…`) or a device path is not a folder the rules take.
-        let real = fs::canonicalize(path).ok()?;
+        // (`\\?\UNC\…`) or a device path is not a folder the rules take. A folder not
+        // made yet is where its nearest existing parent really is, and the rest of its
+        // names after that: a junction above it leads it there. Only a name that is not
+        // there is passed over: one that is there but does not resolve (a broken
+        // junction, a folder closed to us) has no real path, and the caller refuses.
+        let path = std::path::Path::new(path);
+        let near = path.ancestors().find(|a| {
+            !matches!(fs::symlink_metadata(a), Err(e) if e.kind() == std::io::ErrorKind::NotFound)
+        })?;
+        let real = fs::canonicalize(near).ok()?;
+        let rest = path.strip_prefix(near).ok()?.to_path_buf();
+        let real = if rest.as_os_str().is_empty() {
+            real
+        } else {
+            real.join(rest)
+        };
         let text = real.to_str()?;
         let text = text.strip_prefix(r"\\?\").unwrap_or(text);
         winpath::normalize_up_to(text, crate::remove::MAX_PATH_LEN).ok()

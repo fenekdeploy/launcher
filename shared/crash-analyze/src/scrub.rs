@@ -123,15 +123,17 @@ static IPV6: LazyLock<Regex> = LazyLock::new(|| {
 /// Keys whose value is a credential, in `key=value`, `key: value` and JSON, in any
 /// letter case and with `_` or not: `refresh_token`, `refreshToken`, `RpsTicket`.
 const SECRET_KEYS: &str = concat!(
-    r"(?:access_?token|refresh_?token|id_?token|x_?token|session_?token|auth_?token",
-    r"|client_?secret|rps_?ticket|xbl_?ticket|ticket|invite_?code|rcon_?password|rcon\.password",
-    r"|secret_?key|endpoint_?key|api_?key|private_?key|session|password|passwd|secret|auth)",
+    r"(?:access[_-]?token|refresh[_-]?token|id[_-]?token|x[_-]?token|session[_-]?token|auth[_-]?token",
+    r"|client[_-]?token|client[_-]?secret|rps[_-]?ticket|xbl[_-]?ticket|ticket|invite[_-]?code",
+    r"|rcon[_-]?password|rcon\.password|secret[_-]?key|endpoint[_-]?key|api[_-]?key|private[_-]?key",
+    r"|token|session|password|passwd|secret|auth)",
 );
 /// A quote, or one escaped as JSON inside a string (`\"`).
 const QUOTE: &str = r#"(?:\\?["'])"#;
 /// The value of a key that is not quoted: up to a space, quote, separator or an escaped
-/// quote, and never into a mark this scrubber wrote.
-const BARE_VALUE: &str = r#"((?:[^\s"',;&\\<]|\\[^"'])+)"#;
+/// quote. A `<` belongs to it (`token=abc<def` is all secret); a value that already is one
+/// of this scrubber's marks is left alone by `redact`.
+const BARE_VALUE: &str = r#"((?:[^\s"',;&\\]|\\[^"'])+)"#;
 
 static SECRET_ARG: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
@@ -142,7 +144,7 @@ static SECRET_ARG: LazyLock<Regex> = LazyLock::new(|| {
 /// itself escaped inside a string.
 static JSON_SECRET: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
-        r#"(?i)(\\?"{SECRET_KEYS}\\?"\s*:\s*\\?")((?:[^"\\<]|\\[^"])+)"#
+        r#"(?i)(\\?"{SECRET_KEYS}\\?"\s*:\s*\\?")((?:[^"\\]|\\[^"])+)"#
     ))
 });
 /// An `Authorization` header, whatever its scheme (`Bearer`, `Basic`, `Bot`, `Token`,
@@ -150,11 +152,28 @@ static JSON_SECRET: LazyLock<Regex> = LazyLock::new(|| {
 /// the closing quote; as a plain header, to the end of the line.
 static AUTH_HEADER: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
-        r#"(?i)(\b(?:proxy-)?authorization{QUOTE}\s*[=:]\s*{QUOTE})((?:[^"'\r\n\\<]|\\[^"'])+)"#
+        r#"(?i)(\b(?:proxy-)?authorization{QUOTE}\s*[=:]\s*{QUOTE})((?:[^"'\r\n\\]|\\[^"'])+)"#
     ))
 });
 static AUTH_HEADER_PLAIN: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)(\b(?:proxy-)?authorization\s*[=:]\s*)([^\r\n<]+)"));
+    LazyLock::new(|| re(r"(?i)(\b(?:proxy-)?authorization\s*[=:]\s*)([^\r\n]+)"));
+/// A cookie header, whatever the cookies are called. Quoted (JSON, also escaped), to the
+/// closing quote, like [`AUTH_HEADER`]; as a plain header, to the end of the line.
+static COOKIE_HEADER_QUOTED: LazyLock<Regex> = LazyLock::new(|| {
+    re(&format!(
+        r#"(?i)(\b(?:set-)?cookie2?{QUOTE}\s*[=:]\s*{QUOTE})((?:[^"'\r\n\\]|\\[^"'])+)"#
+    ))
+});
+/// The same in plain JSON, whose value may hold escaped quotes (`a=\"secret\"`): to the
+/// first quote that is not escaped.
+static COOKIE_HEADER_JSON: LazyLock<Regex> =
+    LazyLock::new(|| re(r#"(?i)(\b(?:set-)?cookie2?"\s*:\s*")((?:[^"\\\r\n]|\\.)+)"#));
+/// A cookie header whose value is a JSON list of cookies (`"Set-Cookie":["a=1","b=2"]`,
+/// also escaped): the whole list.
+static COOKIE_HEADER_LIST: LazyLock<Regex> =
+    LazyLock::new(|| re(r#"(?i)(\b(?:set-)?cookie2?\\?"\s*:\s*\[)([^\]\r\n]+)"#));
+static COOKIE_HEADER: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?i)(\b(?:set-)?cookie2?\s*[=:]\s*)([^\r\n]+)"));
 /// A bearer token anywhere, also URL-encoded (`Bearer%20…`).
 static BEARER: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\b(bearer(?:\s+|%20))[A-Za-z0-9._~+/=-]{8,}"));
@@ -334,12 +353,38 @@ fn is_allowed_host(raw_url: &str) -> bool {
 }
 
 /// Replaces every match of `pattern` with `with`, counting them in `count`.
+///
+/// A keyed value (capture 2) that already is one of this scrubber's marks stays as it is
+/// and is not counted again.
 fn redact(out: &mut String, pattern: &Regex, with: &str, count: &mut u32) {
-    let found = pattern.find_iter(out).count();
+    let mut found = 0usize;
+    let replaced = pattern
+        .replace_all(out, |c: &regex::Captures<'_>| {
+            if c.get(2).is_some_and(|v| is_mark(v.as_str())) {
+                return c[0].to_owned();
+            }
+            found += 1;
+            let mut made = String::new();
+            c.expand(with, &mut made);
+            made
+        })
+        .into_owned();
     if found > 0 {
         *count = count.saturating_add(u32::try_from(found).unwrap_or(u32::MAX));
-        *out = pattern.replace_all(out, with).into_owned();
+        *out = replaced;
     }
+}
+
+/// A mark this scrubber writes in place of what it hid (`<hidden>`, `<url>`, `<id>`).
+fn is_mark(value: &str) -> bool {
+    value.strip_prefix('<').is_some_and(|rest| {
+        rest.strip_suffix('>').is_some_and(|name| {
+            matches!(
+                name,
+                "hidden" | "token" | "url" | "ip" | "id" | "user" | "player" | "server" | "email"
+            )
+        })
+    })
 }
 
 /// One line, scrubbed and cut to its bound, updating `summary`.
@@ -379,6 +424,30 @@ fn scrub_line(text: &str, summary: &mut ScrubSummary) -> String {
     redact(
         &mut out,
         &AUTH_HEADER_PLAIN,
+        "${1}<hidden>",
+        &mut summary.tokens,
+    );
+    redact(
+        &mut out,
+        &COOKIE_HEADER_LIST,
+        "${1}<hidden>",
+        &mut summary.tokens,
+    );
+    redact(
+        &mut out,
+        &COOKIE_HEADER_JSON,
+        "${1}<hidden>",
+        &mut summary.tokens,
+    );
+    redact(
+        &mut out,
+        &COOKIE_HEADER_QUOTED,
+        "${1}<hidden>",
+        &mut summary.tokens,
+    );
+    redact(
+        &mut out,
+        &COOKIE_HEADER,
         "${1}<hidden>",
         &mut summary.tokens,
     );
@@ -608,6 +677,38 @@ mod tests {
         ] {
             assert_eq!(leaks(line, secret), None, "{line}");
         }
+    }
+
+    #[test]
+    fn cookies_client_tokens_and_values_with_a_angle_bracket_are_hidden() {
+        for (line, secret) in [
+            (
+                "Set-Cookie: JSESSIONID=FakeCookieValue1; Path=/; HttpOnly",
+                "FakeCookieValue1",
+            ),
+            ("Cookie: a=fakeC7; b=fakeC8", "fakeC8"),
+            (r#"{"Set-Cookie":"JSESSIONID=fakeC10"}"#, "fakeC10"),
+            (r#"headers={\"cookie\":\"sid=fakeC11\"}"#, "fakeC11"),
+            (
+                r#"{"Set-Cookie":["JSESSIONID=fakeC12","b=fakeC13"]}"#,
+                "fakeC13",
+            ),
+            (r#"{"Set-Cookie":["JSESSIONID=fakeC14"]}"#, "fakeC14"),
+            (r#"headers={\"Set-Cookie\":[\"sid=fakeC15\"]}"#, "fakeC15"),
+            (r#"{"Cookie":"a=\"x\"; sid=fakeC16"}"#, "fakeC16"),
+            (r#"{"clientToken":"fake-client-2"}"#, "fake-client-2"),
+            ("refresh_token=<fakeRefresh3", "fakeRefresh3"),
+            ("token=fakeAbc4<fakeDef5", "fakeDef5"),
+            ("session=fakeAbc6<fakeDef7 ok", "fakeDef7"),
+            ("x-api-key: fakeKey8", "fakeKey8"),
+            ("--access-token fakeArg9", "fakeArg9"),
+        ] {
+            assert_eq!(leaks(line, secret), None, "{line}");
+        }
+        // A mark written earlier is not hidden again, nor counted again.
+        let (out, _, summary) = scrub_text("password=<hidden> and token=<url>");
+        assert_eq!(out, "password=<hidden> and token=<url>\n");
+        assert_eq!(summary.tokens, 0);
     }
 
     #[test]

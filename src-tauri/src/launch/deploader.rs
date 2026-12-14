@@ -192,8 +192,11 @@ const MAX_CODECHICKEN_JAR: usize = 32 * 1024 * 1024;
 const MAX_SHA1_BYTES: usize = 256;
 /// Maximum transitive `dependencies.info` resolution passes.
 const MAX_CODECHICKEN_PASSES: usize = 3;
-/// Official ChickenBones Maven base URL hosting legacy `codechicken/` and `mrtjp/` jars.
+/// Official ChickenBones Maven base URL hosting legacy `codechicken/` jars.
 const CHICKENBONES_MAVEN_BASE: &str = "https://chickenbones.net/maven/";
+/// Official ProjectRed Maven base URL hosting legacy `mrtjp/` jars (`MrTJPCore`,
+/// `ForgeRelocation`, `ForgeRelocationFMP`).
+const PROJECTRED_MAVEN_BASE: &str = "https://files.projectredwiki.com/maven/";
 /// Declarative list of pinned legacy Forge dependencies whose original upstream
 /// domains are permanently dead (fetched from our content-addressed mods CDN).
 const LEGACY_DEPS_JSON: &str = include_str!("../../../shared/legacy-deps.json");
@@ -529,26 +532,32 @@ fn place_legacy_jar(
         return false;
     }
 
-    // Remove superseded or corrupt jars of the same artifact in `mods/<game_version>/`
-    // so Forge does not see a stale file alongside the newly placed jar.
-    if let Ok(entries) = fs::read_dir(&version_dir) {
-        for entry in entries.flatten().take(MAX_JARS) {
-            let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
-                continue;
-            };
-            if name == dep_file || !entry.file_type().is_ok_and(|t| t.is_file()) {
-                continue;
-            }
-            let Some((artifact, version)) = parse_versioned_jar(&name) else {
-                continue;
-            };
-            if !artifact.eq_ignore_ascii_case(dep_artifact) {
-                continue;
-            }
-            let path = entry.path();
-            if compare_version(&version, dep_version) == Ordering::Less || !is_valid_zip_file(&path)
-            {
-                let _ = fs::remove_file(&path);
+    // Remove superseded or corrupt jars of the same artifact in both `mods/<game_version>/`
+    // and `mods/` so Forge does not see a stale copy alongside the newly placed jar.
+    for folder in [&version_dir, &mods_dir] {
+        if let Ok(entries) = fs::read_dir(folder) {
+            for entry in entries.flatten().take(MAX_JARS) {
+                let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
+                    continue;
+                };
+                if !entry.file_type().is_ok_and(|t| t.is_file()) {
+                    continue;
+                }
+                let path = entry.path();
+                if path == dest {
+                    continue;
+                }
+                let Some((artifact, version)) = parse_versioned_jar(&name) else {
+                    continue;
+                };
+                if !artifact.eq_ignore_ascii_case(dep_artifact) {
+                    continue;
+                }
+                if compare_version(&version, dep_version) == Ordering::Less
+                    || !is_valid_zip_file(&path)
+                {
+                    let _ = fs::remove_file(&path);
+                }
             }
         }
     }
@@ -830,18 +839,24 @@ fn rewrite_codechicken_repo(repo: &str) -> Option<String> {
         "https://files.minecraftforge.net/maven/",
         "http://chickenbones.net/maven/",
         "https://chickenbones.net/maven/",
+        "http://files.projectredwiki.com/maven/",
+        "https://files.projectredwiki.com/maven/",
     ]
     .iter()
     .find_map(|prefix| trimmed.strip_prefix(prefix))?;
 
-    if !rest.starts_with("codechicken/") && !rest.starts_with("mrtjp/") {
+    let base = if rest.starts_with("codechicken/") {
+        CHICKENBONES_MAVEN_BASE
+    } else if rest.starts_with("mrtjp/") {
+        PROJECTRED_MAVEN_BASE
+    } else {
         return None;
-    }
+    };
     let segments: Vec<&str> = rest.split('/').collect();
     if !(2..=4).contains(&segments.len()) || !segments.iter().all(|s| is_safe_segment(s)) {
         return None;
     }
-    Some(format!("{CHICKENBONES_MAVEN_BASE}{rest}"))
+    Some(format!("{base}{rest}"))
 }
 
 fn is_safe_segment(segment: &str) -> bool {
@@ -1100,7 +1115,21 @@ mod tests {
                 "https://files.minecraftforge.net/maven/mrtjp/MrTJPCore/1.7.10-1.1.0.33"
             )
             .as_deref(),
-            Some("https://chickenbones.net/maven/mrtjp/MrTJPCore/1.7.10-1.1.0.33")
+            Some("https://files.projectredwiki.com/maven/mrtjp/MrTJPCore/1.7.10-1.1.0.33")
+        );
+        assert_eq!(
+            rewrite_codechicken_repo(
+                "http://files.projectredwiki.com/maven/mrtjp/MrTJPCore/1.7.10-1.1.0.33/"
+            )
+            .as_deref(),
+            Some("https://files.projectredwiki.com/maven/mrtjp/MrTJPCore/1.7.10-1.1.0.33")
+        );
+        assert_eq!(
+            rewrite_codechicken_repo(
+                "http://files.projectredwiki.com/maven/mrtjp/ForgeRelocation/1.7.10-0.0.1.4/"
+            )
+            .as_deref(),
+            Some("https://files.projectredwiki.com/maven/mrtjp/ForgeRelocation/1.7.10-0.0.1.4")
         );
         assert_eq!(
             rewrite_codechicken_repo(
@@ -1383,5 +1412,73 @@ mod tests {
             PendingLegacyDep::Pinned(p)
                 if p.artifact == "Baubles" && p.file == "Baubles-1.8.9-1.1.3.0.jar"
         ));
+    }
+
+    #[test]
+    fn projectred_dep_resolves_to_projectredwiki_and_cleans_stale_mods_jar() {
+        let dir = tempfile::tempdir().unwrap();
+        let mods = dir.path().join("mods");
+        fs::create_dir_all(&mods).unwrap();
+
+        jar(
+            &mods.join("ProjectRed-1.7.10-4.7.0pre12.95-Base.jar"),
+            &[(
+                "dependancies.info",
+                json!([{
+                    "repo": "http://files.projectredwiki.com/maven/mrtjp/MrTJPCore/1.7.10-1.1.0.33/",
+                    "file": "MrTJPCore-1.7.10-1.1.0.33-universal.jar",
+                    "class": "mrtjp.core.handler.MrTJPCoreMod"
+                }])
+                .to_string()
+                .into_bytes(),
+            )],
+        );
+        jar(
+            &mods.join("MrTJPCore-1.7.10-1.1.0.32-universal.jar"),
+            &[("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\n".to_vec())],
+        );
+
+        let missing = find_missing_legacy_deps(dir.path(), "1.7.10");
+        assert_eq!(missing.len(), 1);
+        let PendingLegacyDep::CodeChicken(dep) = &missing[0] else {
+            panic!("expected CodeChickenDep, got {:?}", missing[0]);
+        };
+        assert_eq!(dep.artifact, "MrTJPCore");
+        assert_eq!(dep.version, "1.1.0.33");
+        assert_eq!(
+            dep.jar_url,
+            "https://files.projectredwiki.com/maven/mrtjp/MrTJPCore/1.7.10-1.1.0.33/MrTJPCore-1.7.10-1.1.0.33-universal.jar"
+        );
+        assert_eq!(
+            dep.sha1_url,
+            "https://files.projectredwiki.com/maven/mrtjp/MrTJPCore/1.7.10-1.1.0.33/MrTJPCore-1.7.10-1.1.0.33-universal.jar.sha1"
+        );
+
+        let tmp_valid = dir.path().join("valid.jar");
+        jar(
+            &tmp_valid,
+            &[("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\n".to_vec())],
+        );
+        let valid_bytes = fs::read(&tmp_valid).unwrap();
+        assert!(place_legacy_jar(
+            dir.path(),
+            "1.7.10",
+            &dep.artifact,
+            &dep.version,
+            &dep.file,
+            &valid_bytes
+        ));
+        assert!(
+            !mods
+                .join("MrTJPCore-1.7.10-1.1.0.32-universal.jar")
+                .exists(),
+            "older jar in top-level mods/ should be removed"
+        );
+        assert!(
+            mods.join("1.7.10")
+                .join("MrTJPCore-1.7.10-1.1.0.33-universal.jar")
+                .is_file()
+        );
+        assert!(find_missing_legacy_deps(dir.path(), "1.7.10").is_empty());
     }
 }

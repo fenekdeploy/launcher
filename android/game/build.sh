@@ -83,6 +83,16 @@ java "$here/check/ClassMajors.java" 52 "$assets"/lwjgl-mr/*.jar || {
   echo "::error::the engine's LWJGL has classes Java 8 cannot load" >&2
   exit 1
 }
+# Their module descriptions only up to Java 21, the newest Java that reads lwjgl-mr: Forge's
+# and NeoForge's jar reader on Java 17 or 21 cannot read lwjgl.jar's Java 25 one and names
+# the jar by its file, so no module org.lwjgl is left for the other LWJGL modules.
+java "$here/check/OlderModules.java" 21 "$assets"/lwjgl-mr/*.jar
+mr_core="$(jar --list --file "$assets/lwjgl-mr/lwjgl.jar")"
+if [ "$(grep -cE '^META-INF/versions/(2[2-9]|[3-9][0-9])/module-info\.class$' <<<"$mr_core")" != 0 ] ||
+  [ "$(grep -cx 'META-INF/versions/11/module-info.class' <<<"$mr_core")" != 1 ]; then
+  echo "::error::lwjgl-mr/lwjgl.jar must describe module org.lwjgl for Java 11 to 21 only" >&2
+  exit 1
+fi
 # LWJGL's jars as plain jars for Java 25 (stage 13): a mod loader's module layer
 # (NeoForge, Forge) takes them as modules, and its jar reader neither sees the packages
 # that live only in META-INF/versions/<n> (LWJGL's FFM classes) nor reads a Java 25

@@ -872,7 +872,8 @@
         "held": "Þú fékkst þennan aðgang nýlega aftur og því er ekki hægt að breyta notandanafninu í 14 daga.",
         "email_taken": "Þetta netfang er þegar tengt öðrum aðgangi.",
         "password_needed": "Sláðu inn lykilorð aðgangsins til að breyta netfanginu.",
-        "second_factor": "Kveikt er á tveggja þrepa auðkenningu fyrir aðganginn þinn. Gerðu þessa breytingu í öryggisstillingum aðgangsins á vefnum."
+        "second_factor": "Kveikt er á tveggja þrepa auðkenningu fyrir aðganginn þinn. Gerðu þessa breytingu í öryggisstillingum aðgangsins á vefnum.",
+        "email_no_mail": "Tölvupóstur kemst ekki á þetta netfang. Athugaðu hvað stendur á eftir @."
       },
       "skins": {
         "skin": "Ásýnd",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Núverandi: {email}",
       "launcherEmailNew": "Nýtt netfang",
       "launcherEmailSave": "Vista",
-      "launcherEmailFixed": "Við höfum sent tengil á {email}. Opnaðu hann til að staðfesta netfangið þitt."
+      "launcherEmailFixed": "Við höfum sent tengil á {email}. Opnaðu hann til að staðfesta netfangið þitt.",
+      "launcherEmailBounced": "tölvupósturinn komst ekki til skila",
+      "launcherBouncedHint": "Tölvupósturinn kom til baka: þetta pósthólf er ekki til. Athugaðu netfangið og leiðréttu það, þá sendum við nýjan tölvupóst."
     },
     "confirmEmail": {
       "resent": "Tölvupóstur sendur. Athugaðu líka ruslpóstinn.",
@@ -2551,7 +2554,7 @@
       "graphicsLast": "Síðast: {backend}",
       "graphicsNow": "Núna: {backend}",
       "graphicsPhoneUnfit": "Þessi sími styður ekki Vulkan",
-      "graphicsShaders": "Shaderar virka aðeins með OpenGL",
+      "graphicsShaders": "Iris fyrir útgáfu 1.12, Oculus og OptiFine virka aðeins með OpenGL",
       "zinkUsual": "Venjuleg",
       "zinkName": "Zink",
       "zinkAsk": "Með Zink keyrir leikurinn margfalt hægar: til dæmis á 10 römmum á sekúndu í stað 60. Kveiktu aðeins á því ef þú þarft shadera.",
@@ -3191,7 +3194,8 @@
         "fix": "Ræsið leikinn aftur. Hann opnast yfirleitt í næstu tilraun."
       },
       "fixedIn": "Þetta hefur verið lagað í Fenek {version}. Uppfærðu ræsiforritið og ræstu leikinn aftur.",
-      "updateLauncher": "Uppfæra ræsiforrit"
+      "updateLauncher": "Uppfæra ræsiforrit",
+      "compatAuto": "Skjákortið þitt gat ekki opnað leikinn. Ræsiforritið kveikti því á samhæfingarham og ræsir leikinn aftur. Þú getur slökkt á honum í stillingum uppsetningarinnar."
     },
     "reports": {
       "offer": "Senda skýrslu til þróunarteymis",
@@ -3573,7 +3577,8 @@
       "step2": "Veldu Java {java} og ræsiskrána {start} á stjórnborði hýsingarþjónustunnar. Á tölvu skaltu keyra start.bat (Windows) eða start.sh.",
       "step3": "Opnaðu tengi 25565. Vinir tengjast með sömu uppsetningu og sömu moddum.",
       "unavailable": "Ekki er hægt að nota þessa uppsetningu sem netþjón: {reason}",
-      "readme": "{name}: Minecraft-netþjónn\n\nMinecraft {minecraft}{loader}\n\nRæsing\n\nHjá hýsingarþjónustu með stjórnborði: hladdu upp öllum skrám í þessum pakka og veldu síðan Java {java} og ræsiskrána {start}.\n\nÁ eigin tölvu: settu upp Java {java} og keyrðu síðan start.bat (Windows) eða start.sh (Linux, macOS). Netþjónninn notar {memory} GB af minni, eins og stillt er í skriftunum.\n\nTengi\n\nNetþjónninn hlustar á tengi 25565 (TCP). Opnaðu það í beininum þínum eða eldvegg hýsingarþjónustunnar.\n\nEULA Minecraft\n\nNetþjónninn keyrir ekki fyrr en EULA Minecraft hefur verið samþykkt í eula.txt: https://aka.ms/MinecraftEULA\n\nHver má tengjast\n\nÍ whitelist.json og ops.json eru spilarar skráðir með Minecraft-aðgangi með leikjaleyfi. Netþjónninn flettir sjálfur upp notandanöfnunum í white-list.txt og ops.txt við fyrstu ræsingu.\n\nVinir\n\nVinir tengjast með sömu uppsetningu í ræsiforritinu og sömu moddum.\n\nÞessi pakki inniheldur skrár frá Mojang og höfundum modda og er aðeins fyrir þinn eigin netþjón. Ekki deila honum opinberlega."
+      "readme": "{name}: Minecraft-netþjónn\n\nMinecraft {minecraft}{loader}\n\nRæsing\n\nHjá hýsingarþjónustu með stjórnborði: hladdu upp öllum skrám í þessum pakka og veldu síðan Java {java} og ræsiskrána {start}.\n\nÁ eigin tölvu: settu upp Java {java} og keyrðu síðan start.bat (Windows) eða start.sh (Linux, macOS). Netþjónninn notar {memory} GB af minni, eins og stillt er í skriftunum.\n\nTengi\n\nNetþjónninn hlustar á tengi 25565 (TCP). Opnaðu það í beininum þínum eða eldvegg hýsingarþjónustunnar.\n\nEULA Minecraft\n\nNetþjónninn keyrir ekki fyrr en EULA Minecraft hefur verið samþykkt í eula.txt: https://aka.ms/MinecraftEULA\n\nHver má tengjast\n\nÍ whitelist.json og ops.json eru spilarar skráðir með Minecraft-aðgangi með leikjaleyfi. Netþjónninn flettir sjálfur upp notandanöfnunum í white-list.txt og ops.txt við fyrstu ræsingu.\n\nVinir\n\nVinir tengjast með sömu uppsetningu í ræsiforritinu og sömu moddum.\n\nÞessi pakki inniheldur skrár frá Mojang og höfundum modda og er aðeins fyrir þinn eigin netþjón. Ekki deila honum opinberlega.",
+      "sideNeeded": "annað mod þarf á því að halda"
     },
     "toPhone": {
       "action": "Í símann",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Dragðu til að snúa · dragðu með hægri músarhnappi til að færa · skrunaðu til að þysja · tvísmelltu til að endurstilla"
       },
       "helpTip": "Þrír flipar sýna afrek úr ræsiforritinu, Minecraft og modum. Smelltu á verðlaun eða verðlaunagrip til að máta í þrívídd. Þú getur borið allt að 3 verðlaunagripi og sýnt allt að 3 merki við notandanafnið þitt."
+    },
+    "space": {
+      "title": "Ekki nóg pláss",
+      "lead": "Leikurinn þarf {need}, en aðeins {free} eru laus {where, select, phone {í símanum} none {á disknum} other {á diski {disk}}}.",
+      "leadNamed": "Uppsetningin „{name}“ þarf {need}, en aðeins {free} eru laus {where, select, phone {í símanum} none {á disknum} other {á diski {disk}}}.",
+      "leadFree": "{where, select, phone {Í símanum} none {Á disknum} other {Á diski {disk}}} eru {free} laus.",
+      "leadUnknown": "Diskurinn er fullur. Hér er það sem má fjarlægja til að losa pláss.",
+      "cleared": "Búið: {size} losuð.",
+      "enough": "Nú er nóg pláss.",
+      "freeLabel": "Laust pláss",
+      "waits": "Uppsetningin heldur sjálfkrafa áfram þegar nóg pláss er laust.",
+      "close": "Loka",
+      "button": "Losa pláss",
+      "noticeTitle": "Ekki nóg pláss á diski.",
+      "noticeNumbers": "Það þarf {need}, en aðeins {free} eru laus.",
+      "noticeFree": "Aðeins {free} eru laus.",
+      "spare": {
+        "title": "Ónotaðar skrár ræsiforrits · {size}",
+        "text": "Leikjaútgáfur, söfn og Java sem engin uppsetning þarf lengur, ásamt skrám sem hafa ekki verið sóttar að fullu. Heimum, modum og skjáskotum verður ekki eytt.",
+        "short": "Ónotaðar leikjaútgáfur, Java og skrár sem hafa ekki verið sóttar að fullu. Heimum og modum verður ekki eytt.",
+        "button": "Hreinsa",
+        "clearing": "Hreinsa…"
+      },
+      "copies": {
+        "title": "Afrit af eyddum uppsetningum · {size}",
+        "text": "{count, plural, one {# afrit} other {# afrit}}. Á meðan afrit er hér er enn hægt að endurheimta heimana úr því.",
+        "button": "Skoða"
+      },
+      "disk": {
+        "title": "Diskur {name} · {free} laus",
+        "text": "Öll gögn ræsiforritsins verða færð þangað. Ræsiforritið endurræsist sjálfkrafa og gamla afritinu verður eytt.",
+        "button": "Færa"
+      },
+      "bin": {
+        "title": "Ruslafata · {size}",
+        "text": "Eyddar skrár taka enn pláss. Windows biður um staðfestingu áður en ruslafatan er tæmd.",
+        "button": "Tæma"
+      },
+      "system": {
+        "title": "Geymsla kerfis",
+        "text": "Kerfið sýnir stórar skrár, tímabundnar skrár og ónotuð forrit.",
+        "phoneTitle": "Geymsla síma",
+        "phoneText": "Android sýnir hvað tekur pláss.",
+        "button": "Opna"
+      },
+      "takes": "Tekur um {size}",
+      "freeNow": "{free} laus á disknum",
+      "waitsOther": "Ræsiforritið klárar sjálfkrafa það sem það byrjaði á þegar nóg pláss er laust.",
+      "hintMove": "Diskur {disk} er næstum fullur. Á {other} eru {free} laus. Viltu færa leikina þangað?",
+      "hintMoveButton": "Færa á {other}",
+      "hintLow": "{where, select, phone {Í símanum} none {Á disknum} other {Á diski {disk}}} er næstum ekkert pláss eftir: {free} laus."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Þessi heimur er opinn í leiknum. Lokaðu honum og reyndu aftur.",
     "This world’s files can’t be read, so it can’t be shared.": "Ekki er hægt að lesa skrár þessa heims og því er ekki hægt að deila honum.",
     "Couldn’t read the installation.": "Ekki tókst að lesa uppsetninguna.",
-    "Couldn’t read the installations.": "Ekki tókst að lesa uppsetningarnar."
+    "Couldn’t read the installations.": "Ekki tókst að lesa uppsetningarnar.",
+    "A phone keeps the launcher’s data in its own storage.": "Í síma eru gögn ræsiforritsins geymd í innra minni símans.",
+    "Choose one of the disks shown.": "Veldu einn af diskunum sem eru sýndir.",
+    "Couldn’t open the system’s storage settings.": "Ekki tókst að opna geymslustillingar kerfisins.",
+    "Only Windows lets the launcher empty its bin.": "Ræsiforritið getur aðeins tæmt ruslafötuna í Windows.",
+    "A backup can’t hold this many files.": "Afrit rúmar ekki svona margar skrár.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Skrá í þessari uppsetningu hefur nafn sem ekki er hægt að endurheimta úr afriti. Uppsetningunni var því ekki eytt.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Ekki tókst að ljúka við að eyða þessari uppsetningu áður og skrár hennar eru enn í notkun. Endurræstu ræsiforritið og reyndu aftur."
   }
 }

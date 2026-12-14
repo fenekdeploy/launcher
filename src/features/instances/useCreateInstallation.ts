@@ -53,14 +53,19 @@ export function useCreateInstallation() {
         .catch(() => undefined);
     }
     if (choice.launcherSkins !== instance.launcherSkins) {
-      await ipc
+      const updated = await ipc
         .updateInstanceSettings({
           instanceId: id,
           maxHeapMib: instance.maxHeapMib,
           resolution: instance.resolution,
           launcherSkins: choice.launcherSkins,
         })
-        .catch(() => undefined);
+        .catch(() => null);
+      // A retry compares with what the installation holds now, not as it was made.
+      if (updated !== null) {
+        instance = updated;
+        made.current = { key, instance };
+      }
     }
     await ipc.setAppSettings({ selectedInstanceId: id });
     // The page gives way to the list, where its install shows.

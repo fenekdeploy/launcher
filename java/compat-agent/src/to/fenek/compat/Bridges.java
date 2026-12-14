@@ -235,9 +235,12 @@ final class Bridges {
                 int original = c.addMethodRef(c.addClass(call[0]), call[1], descriptor, false);
                 ByteArrayOutputStream code = new ByteArrayOutputStream();
                 java.util.List<int[]> args = ClassFile.arguments(descriptor);
+                // A folder added to JNA's search is refused whatever it is called: a plain
+                // name is a folder under the working one.
+                String check = call[1].equals("addSearchPath") ? "checkJnaFolder" : "checkJna";
                 for (int[] arg : args) {
                     if (arg[1] == 'S') {
-                        ask(c, code, "checkJna", arg[0], "java/lang/String");
+                        ask(c, code, check, arg[0], "java/lang/String");
                     }
                 }
                 int slots = 0;
@@ -286,10 +289,47 @@ final class Bridges {
         {LOOKUP, "findConstructor"},
         {LOOKUP, "unreflect"},
         {LOOKUP, "unreflectSpecial"},
+        {LOOKUP, "bind"},
+        {LOOKUP, "unreflectConstructor"},
+        {"java/lang/reflect/Constructor", "newInstance"},
+        {"java/beans/Statement", "<init>"},
+        {"java/beans/Expression", "<init>"},
+        {"java/beans/Beans", "instantiate"},
+        // A platform MBean's operation by name: DiagnosticCommand loads a native agent.
+        {"javax/management/MBeanServer", "invoke"},
+        {"javax/management/MBeanServer", "setAttribute"},
+        {"javax/management/MBeanServer", "setAttributes"},
+        {"javax/management/MBeanServerConnection", "invoke"},
+        {"javax/management/MBeanServerConnection", "setAttribute"},
+        {"javax/management/MBeanServerConnection", "setAttributes"},
+        {"javax/management/MBeanServer", "createMBean"},
+        {"javax/management/MBeanServer", "instantiate"},
+        {"javax/management/MBeanServerConnection", "createMBean"},
+        {"javax/management/JMX", "newMBeanProxy"},
+        {"javax/management/JMX", "newMXBeanProxy"},
+        {"java/lang/management/ManagementFactory", "newPlatformMXBeanProxy"},
+        // A native library by path past the bridges of System.load (Java 22 and later).
+        {"java/lang/foreign/SymbolLookup", "libraryLookup"},
+        {"java/lang/foreign/Linker", "nativeLinker"},
+    };
+
+    /**
+     * Classes every use of which calls methods by name: a handler that calls the method a
+     * text names, XML that calls any method or constructor.
+     */
+    private static final String[] BY_NAME = {
+        "java/beans/EventHandler",
+        "java/beans/XMLDecoder",
+        "javax/management/MBeanServerInvocationHandler",
     };
 
     /** Whether the class reaches a method by name at run time. */
     static boolean reflective(ClassFile c) {
+        for (String owner : BY_NAME) {
+            if (c.refersTo(owner)) {
+                return true;
+            }
+        }
         for (String[] call : REFLECTIVE) {
             if (!c.methodRefs(call[0], call[1]).isEmpty()) {
                 return true;

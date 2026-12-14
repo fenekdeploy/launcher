@@ -7,7 +7,7 @@ import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/global.css';
-import { loadLanguage, setLanguage, storedLanguage } from './lib/strings';
+import { loadLanguage, setLanguage, storedLanguage, strings } from './lib/strings';
 import { reportFrontendError } from './lib/ipc';
 import { applyTheme, storedTheme } from './lib/theme';
 import { onPhone } from './features/instances/onPhone';
@@ -85,11 +85,31 @@ if (onPhone()) document.documentElement.dataset.android = '';
 // console window, which never gets settings, keeps following them (ConsoleApp).
 applyTheme(storedTheme());
 showAppearance(storedAppearance());
+/** Asks for the fonts of the language's own letters (another alphabet's part of the
+ *  interface's fonts) now, while the window's code loads, so the first screen is drawn in
+ *  them instead of being drawn again when they come. The Latin ones are asked for by the
+ *  page itself (vite.config.ts). */
+function loadLetters(): void {
+  // An old Android WebView may lack the font loading API.
+  if (!('fonts' in document)) return;
+  const family = getComputedStyle(document.documentElement).getPropertyValue('--font-sans');
+  const sample = Object.values(strings.nav)
+    .filter((text): text is string => typeof text === 'string')
+    .join(' ');
+  if (family.trim() === '' || sample === '') return;
+  for (const weight of ['400', '500', '600', '700']) {
+    document.fonts.load(`${weight} 16px ${family}`, sample).catch(() => undefined);
+  }
+}
+
 void loadLanguage(storedLanguage())
   .then(setLanguage, () => {
     setLanguage('en');
   })
-  .then(windowContent)
+  .then(() => {
+    loadLetters();
+    return windowContent();
+  })
   .then((content) => {
     createRoot(container).render(<StrictMode>{content}</StrictMode>);
   });

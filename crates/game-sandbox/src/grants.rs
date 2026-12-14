@@ -147,16 +147,18 @@ pub fn render(grants: &[Grant]) -> String {
 
 /// What a start does with the ledger `old`, given which holds are still kept open
 /// (`live`), the player's sandbox accounts' SIDs (`accounts`) and its own grants
-/// (`ours`): the ledger it writes (the live starts' grants and its own) and the grants
-/// it takes back (the ended starts', once each, except a place a kept grant also has:
-/// taking one back takes the account's allowed entries there). A grant of any other SID
-/// is dropped untouched: an edited or broken line never takes anyone else's rights.
+/// (`ours`): the ledger it writes (the live starts' grants and its own), the grants it
+/// takes back (the ended starts', once each) and the kept grants it gives again after
+/// that. A read or write taken back takes all the account's allowed entries at its
+/// place, so a kept grant there is given again; an ended grant whose place keeps the
+/// same or a write grant stays, since nothing more is open there. A grant of any other
+/// SID is dropped untouched: an edited or broken line never takes anyone else's rights.
 pub fn plan(
     old: Vec<Grant>,
     live: impl Fn(&str) -> bool,
     accounts: &[&str],
     ours: Vec<Grant>,
-) -> (Vec<Grant>, Vec<Grant>) {
+) -> (Vec<Grant>, Vec<Grant>, Vec<Grant>) {
     let (mut kept, ended): (Vec<Grant>, Vec<Grant>) = old
         .into_iter()
         .filter(|g| accounts.contains(&g.sid.as_str()))
@@ -164,7 +166,10 @@ pub fn plan(
     kept.extend(ours);
     let mut back: Vec<Grant> = Vec::new();
     for grant in ended {
-        if kept.iter().any(|k| k.same_place(&grant))
+        let covered = kept
+            .iter()
+            .any(|k| k.same_place(&grant) && (k.kind == grant.kind || k.kind == Kind::Write));
+        if covered
             || back
                 .iter()
                 .any(|b| b.same_place(&grant) && b.kind == grant.kind)
@@ -173,7 +178,14 @@ pub fn plan(
         }
         back.push(grant);
     }
-    (kept, back)
+    // Only a read or write is taken back by all the account's entries at its place; a
+    // list goes by itself.
+    let again: Vec<Grant> = kept
+        .iter()
+        .filter(|k| back.iter().any(|b| b.kind != Kind::List && b.same_place(k)))
+        .cloned()
+        .collect();
+    (kept, back, again)
 }
 
 /// Whether a start of `installation` as `sid` would run beside a live start of another
@@ -289,19 +301,50 @@ mod tests {
             ended_game.clone(),
         ];
         let ours = vec![grant(3, SID, Kind::Read, r"c:\DATA\libraries")];
-        let (kept, back) = plan(old, |h| h == hold(2), &[SID, OTHER_SID], ours.clone());
+        let (kept, back, again) = plan(old, |h| h == hold(2), &[SID, OTHER_SID], ours.clone());
         assert_eq!(kept, [vec![live_game], ours].concat());
         // The shared folder stays (ours, in another letter case), the running game's
         // place stays (live), the same grant goes back once.
         assert_eq!(back, vec![ended_game, ended_list, other_account]);
+        assert!(again.is_empty());
+    }
+
+    #[test]
+    fn an_ended_write_goes_back_where_a_kept_grant_only_reads_or_lists() {
+        let place = r"C:\data\versions\26.4";
+        let ended_write = grant(1, SID, Kind::Write, place);
+        let ended_read = grant(1, SID, Kind::Read, r"C:\data\assets");
+        for kind in [Kind::Read, Kind::List] {
+            let ours = vec![grant(3, SID, kind, place)];
+            let (kept, back, again) =
+                plan(vec![ended_write.clone()], |_| false, &[SID], ours.clone());
+            assert_eq!(kept, ours);
+            // Taking the write back takes every entry there: the kept one is given again.
+            assert_eq!(back, vec![ended_write.clone()]);
+            assert_eq!(again, ours);
+        }
+        // A kept write covers an ended read or list; a kept list does not cover a read.
+        let ours = vec![grant(3, SID, Kind::Write, place)];
+        let (_, back, again) = plan(vec![ended_write.clone()], |_| false, &[SID], ours);
+        assert!(back.is_empty() && again.is_empty());
+        let ours = vec![grant(3, SID, Kind::List, r"c:\DATA\assets")];
+        let (_, back, again) = plan(vec![ended_read.clone()], |_| false, &[SID], ours.clone());
+        assert_eq!(back, vec![ended_read]);
+        assert_eq!(again, ours);
+        // An ended list goes by itself: nothing to give again.
+        let ended_list = grant(1, SID, Kind::List, place);
+        let ours = vec![grant(3, SID, Kind::Read, place)];
+        let (_, back, again) = plan(vec![ended_list.clone()], |_| false, &[SID], ours);
+        assert_eq!(back, vec![ended_list]);
+        assert!(again.is_empty());
     }
 
     #[test]
     fn nothing_ended_takes_nothing_back() {
         let old = vec![grant(1, SID, Kind::Write, r"C:\data\instances\a\game")];
-        let (kept, back) = plan(old.clone(), |_| true, &[SID], Vec::new());
+        let (kept, back, again) = plan(old.clone(), |_| true, &[SID], Vec::new());
         assert_eq!(kept, old);
-        assert!(back.is_empty());
+        assert!(back.is_empty() && again.is_empty());
     }
 
     #[test]
@@ -315,7 +358,7 @@ mod tests {
             grant(1, SID, Kind::Write, r"C:\data\instances\a\game"),
         ];
         for live in [true, false] {
-            let (kept, back) = plan(old.clone(), |_| live, &[SID, OTHER_SID], Vec::new());
+            let (kept, back, _) = plan(old.clone(), |_| live, &[SID, OTHER_SID], Vec::new());
             assert!(kept.iter().chain(&back).all(|g| g.sid == SID));
             assert_eq!(kept.len() + back.len(), 1);
         }

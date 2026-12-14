@@ -8,6 +8,7 @@ import { ipc } from '../../lib/ipc';
 import { numberLocale, strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
 import { galleryUrl } from '../gallery/galleryUrl';
+import { useInstallSize } from '../space/installSize';
 import { javaLabel } from '../settings/javaLabel';
 import styles from './Instances.module.css';
 
@@ -56,17 +57,31 @@ export function InstanceFacts({
   /** More facts after the settings, such as the last game. */
   children?: ReactNode;
 }) {
+  // Not installed yet: what installing it would add, and what is free.
+  const size = useInstallSize(instance.id, instance.health === 'not_installed');
+  const ts = strings.space;
+  // Worlds or pictures already there (brought in from elsewhere) keep their own line.
+  const hasOwn = data !== null && (data.worlds.length > 0 || data.screenshots > 0);
   return (
     <ul className={styles.factGrid} aria-labelledby={labelledBy}>
-      <Fact
-        icon="folder"
-        title={data === null ? t.counting : t.taken({ size: formatBytes(data.bytes) })}
-        term={
-          data === null
-            ? t.folder.game
-            : t.holds({ worlds: data.worlds.length, shots: data.screenshots })
-        }
-      />
+      {(size?.bytes == null || hasOwn) && (
+        <Fact
+          icon="folder"
+          title={data === null ? t.counting : t.taken({ size: formatBytes(data.bytes) })}
+          term={
+            data === null
+              ? t.folder.game
+              : t.holds({ worlds: data.worlds.length, shots: data.screenshots })
+          }
+        />
+      )}
+      {size?.bytes != null && (
+        <Fact
+          icon="downloads"
+          title={ts.takes({ size: formatBytes(size.bytes) })}
+          term={size.free === null ? t.folder.game : ts.freeNow({ free: formatBytes(size.free) })}
+        />
+      )}
       {!onPhone() && <Fact icon="java" term={t.java} title={javaLabel(instance)} />}
       <Fact
         icon="memory"

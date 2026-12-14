@@ -870,7 +870,8 @@
         "adult_own_email": "Itu emailmu sendiri. Gunakan email orang tua atau orang dewasa lain.",
         "email_taken": "Email itu sudah dipakai Akun lain.",
         "password_needed": "Masukkan kata sandi Akunmu untuk mengganti email.",
-        "second_factor": "Verifikasi dua langkah aktif di Akunmu. Lakukan perubahan ini lewat pengaturan keamanan Akun di situs web."
+        "second_factor": "Verifikasi dua langkah aktif di Akunmu. Lakukan perubahan ini lewat pengaturan keamanan Akun di situs web.",
+        "email_no_mail": "Email tidak bisa terkirim ke alamat ini. Periksa bagian setelah @."
       },
       "skins": {
         "cape": "Jubah",
@@ -2118,7 +2119,9 @@
       "launcherEmailCurrent": "Saat ini: {email}",
       "launcherEmailNew": "Email baru",
       "launcherEmailSave": "Simpan",
-      "launcherEmailFixed": "Tautan sudah dikirim ke {email}. Buka tautannya untuk mengonfirmasi email kamu."
+      "launcherEmailFixed": "Tautan sudah dikirim ke {email}. Buka tautannya untuk mengonfirmasi email kamu.",
+      "launcherEmailBounced": "email tidak sampai",
+      "launcherBouncedHint": "Email gagal terkirim karena alamat emailnya tidak ada. Periksa dan perbaiki alamatnya, lalu kami akan mengirim email baru."
     },
     "confirmEmail": {
       "resent": "Email terkirim. Periksa juga folder spam.",
@@ -2549,7 +2552,7 @@
       "graphicsLast": "Sebelumnya: {backend}",
       "graphicsNow": "Sekarang: {backend}",
       "graphicsPhoneUnfit": "Ponsel ini tidak mendukung Vulkan",
-      "graphicsShaders": "Shader hanya berfungsi di OpenGL",
+      "graphicsShaders": "Iris sebelum versi 1.12, Oculus, dan OptiFine hanya berfungsi di OpenGL",
       "zinkUsual": "Standar",
       "zinkName": "Zink",
       "zinkAsk": "Dengan Zink, game berjalan beberapa kali lebih lambat: misalnya, 10 bingkai per detik, bukan 60. Aktifkan hanya jika kamu perlu Shader.",
@@ -3191,7 +3194,8 @@
         "fix": "Jalankan game sekali lagi. Biasanya game bisa terbuka pada percobaan berikutnya."
       },
       "fixedIn": "Masalah ini sudah diperbaiki di Fenek {version}. Perbarui Launcher dan jalankan game lagi.",
-      "updateLauncher": "Perbarui Launcher"
+      "updateLauncher": "Perbarui Launcher",
+      "compatAuto": "Kartu grafismu tidak bisa membuka game, jadi Launcher otomatis mengaktifkan mode kompatibilitas dan menjalankan game lagi. Kamu bisa mematikan mode ini di pengaturan Instalasi."
     },
     "reports": {
       "offer": "Kirim laporan ke pengembang",
@@ -3573,7 +3577,8 @@
       "step2": "Di panel kontrol layanan hosting, pilih Java {java} dan file untuk menjalankan Server: {start}. Di komputer, jalankan start.bat (Windows) atau start.sh.",
       "step3": "Buka port 25565. Teman-teman harus bergabung memakai Instalasi dan Mod yang sama.",
       "unavailable": "Instalasi ini tidak bisa dijadikan Server: {reason}",
-      "readme": "{name}: Server Minecraft\n\nMinecraft {minecraft}{loader}\n\nCara Menjalankan\n\nDi layanan hosting dengan panel kontrol: unggah semua file dalam paket ini, lalu pilih Java {java} dan file untuk menjalankan Server: {start}.\n\nDi komputer sendiri: instal Java {java}, lalu jalankan start.bat (Windows) atau start.sh (Linux, macOS). Server memakai memori sebesar {memory} GB, sesuai pengaturan dalam skrip.\n\nPort\n\nServer menerima koneksi melalui port 25565 (TCP). Buka port ini di router atau firewall layanan hosting.\n\nEULA Minecraft\n\nServer hanya bisa berjalan setelah EULA Minecraft disetujui di eula.txt: https://aka.ms/MinecraftEULA\n\nSiapa yang Bisa Bergabung\n\nwhitelist.json dan ops.json mencatat pemain berdasarkan Akun Minecraft berlisensi mereka. Server akan mencari sendiri Nama Pemain dari white-list.txt dan ops.txt saat pertama kali dijalankan.\n\nTeman\n\nTeman-teman harus bergabung memakai Instalasi yang sama di Launcher, dengan Mod yang sama.\n\nPaket ini berisi file dari Mojang dan pembuat Mod, dan hanya untuk Server sendiri. Jangan bagikan ke publik."
+      "readme": "{name}: Server Minecraft\n\nMinecraft {minecraft}{loader}\n\nCara Menjalankan\n\nDi layanan hosting dengan panel kontrol: unggah semua file dalam paket ini, lalu pilih Java {java} dan file untuk menjalankan Server: {start}.\n\nDi komputer sendiri: instal Java {java}, lalu jalankan start.bat (Windows) atau start.sh (Linux, macOS). Server memakai memori sebesar {memory} GB, sesuai pengaturan dalam skrip.\n\nPort\n\nServer menerima koneksi melalui port 25565 (TCP). Buka port ini di router atau firewall layanan hosting.\n\nEULA Minecraft\n\nServer hanya bisa berjalan setelah EULA Minecraft disetujui di eula.txt: https://aka.ms/MinecraftEULA\n\nSiapa yang Bisa Bergabung\n\nwhitelist.json dan ops.json mencatat pemain berdasarkan Akun Minecraft berlisensi mereka. Server akan mencari sendiri Nama Pemain dari white-list.txt dan ops.txt saat pertama kali dijalankan.\n\nTeman\n\nTeman-teman harus bergabung memakai Instalasi yang sama di Launcher, dengan Mod yang sama.\n\nPaket ini berisi file dari Mojang dan pembuat Mod, dan hanya untuk Server sendiri. Jangan bagikan ke publik.",
+      "sideNeeded": "dibutuhkan Mod lain"
     },
     "toPhone": {
       "action": "Ke HP",
@@ -9968,6 +9973,57 @@
         "controlsHint": "Seret untuk memutar · seret dengan klik kanan untuk menggeser · gulir untuk memperbesar atau memperkecil · klik dua kali untuk mengatur ulang"
       },
       "helpTip": "Tiga tab menampilkan pencapaian Launcher, Minecraft, dan Mod. Klik hadiah atau trofi mana saja untuk mencobanya dalam 3D. Kamu bisa memakai hingga 3 trofi dan menampilkan hingga 3 lencana di samping Nama Pemain kamu."
+    },
+    "space": {
+      "title": "Ruang tidak cukup",
+      "lead": "Game ini perlu {need}, tapi ruang kosong {where, select, phone {di ponsel} none {di disk} other {di disk {disk}}} hanya {free}.",
+      "leadNamed": "“{name}” perlu {need}, tapi ruang kosong {where, select, phone {di ponsel} none {di disk} other {di disk {disk}}} hanya {free}.",
+      "leadFree": "Ruang kosong {where, select, phone {di ponsel} none {di disk} other {di disk {disk}}} tersisa {free}.",
+      "leadUnknown": "Disk penuh. Ini yang bisa kamu bersihkan.",
+      "cleared": "Selesai: ruang sebesar {size} sudah dikosongkan.",
+      "enough": "Sekarang ruangnya sudah cukup.",
+      "freeLabel": "Ruang kosong",
+      "waits": "Pemasangan akan lanjut otomatis begitu ruangnya cukup.",
+      "close": "Tutup",
+      "button": "Kosongkan ruang",
+      "noticeTitle": "Ruang disk tidak cukup.",
+      "noticeNumbers": "Perlu {need}, tapi ruang kosong hanya {free}.",
+      "noticeFree": "Ruang kosong hanya {free}.",
+      "spare": {
+        "title": "File Launcher tak terpakai · {size}",
+        "text": "Versi game, pustaka, dan Java yang sudah tidak diperlukan Instalasi mana pun, serta unduhan yang belum selesai. Dunia, Mod, dan Tangkapan Layar tetap disimpan.",
+        "short": "Versi game dan Java yang tidak terpakai, serta unduhan yang belum selesai. Dunia dan Mod tetap disimpan.",
+        "button": "Bersihkan",
+        "clearing": "Membersihkan…"
+      },
+      "copies": {
+        "title": "Cadangan Instalasi terhapus · {size}",
+        "text": "{count, plural, other {# Cadangan}}. Selama Cadangan masih ada, Dunia di dalamnya masih bisa kamu pulihkan.",
+        "button": "Lihat"
+      },
+      "disk": {
+        "title": "Disk {name} · {free} kosong",
+        "text": "Pindahkan semua data Launcher ke sana. Launcher akan dimulai ulang otomatis, lalu salinan lama dihapus.",
+        "button": "Pindahkan"
+      },
+      "bin": {
+        "title": "Keranjang Sampah · {size}",
+        "text": "File yang dihapus masih memakai ruang. Windows akan meminta konfirmasi sebelum mengosongkan Keranjang Sampah.",
+        "button": "Kosongkan"
+      },
+      "system": {
+        "title": "Penyimpanan sistem",
+        "text": "Sistem akan menampilkan file besar, file sementara, dan aplikasi yang tidak kamu pakai.",
+        "phoneTitle": "Penyimpanan ponsel",
+        "phoneText": "Android akan menampilkan apa saja yang memakai ruang penyimpanan.",
+        "button": "Buka"
+      },
+      "takes": "Perlu ruang sekitar {size}",
+      "freeNow": "Ruang kosong di disk: {free}",
+      "waitsOther": "Launcher akan menyelesaikan prosesnya otomatis begitu ruangnya cukup.",
+      "hintMove": "Disk {disk} hampir penuh. Ruang kosong di {other} masih {free}. Pindahkan game kamu ke sana?",
+      "hintMoveButton": "Pindahkan ke {other}",
+      "hintLow": "{where, select, phone {Ponsel kamu} none {Disk} other {Disk {disk}}} hampir penuh: ruang kosong tersisa {free}."
     }
   },
   "errors": {
@@ -11051,6 +11107,13 @@
     "This world is open in the game. Close it and try again.": "Dunia ini sedang terbuka di game. Tutup Dunia ini lalu coba lagi.",
     "This world’s files can’t be read, so it can’t be shared.": "File Dunia ini tidak bisa dibaca, jadi Dunia ini tidak bisa dibagikan.",
     "Couldn’t read the installation.": "Instalasi tidak dapat dibaca.",
-    "Couldn’t read the installations.": "Daftar Instalasi tidak dapat dibaca."
+    "Couldn’t read the installations.": "Daftar Instalasi tidak dapat dibaca.",
+    "A phone keeps the launcher’s data in its own storage.": "Di ponsel, data Launcher disimpan di penyimpanan ponsel itu sendiri.",
+    "Choose one of the disks shown.": "Pilih salah satu disk yang ditampilkan.",
+    "Couldn’t open the system’s storage settings.": "Tidak dapat membuka pengaturan penyimpanan sistem.",
+    "Only Windows lets the launcher empty its bin.": "Launcher hanya bisa mengosongkan Keranjang Sampah di Windows.",
+    "A backup can’t hold this many files.": "Cadangan tidak dapat menampung file sebanyak ini.",
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Ada file di Instalasi ini yang namanya tidak dapat dipulihkan dari Cadangan, jadi Instalasi tidak dihapus.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Penghapusan Instalasi ini sebelumnya belum selesai dan file-filenya masih digunakan. Mulai ulang Launcher, lalu coba lagi."
   }
 }

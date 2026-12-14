@@ -776,13 +776,19 @@ mod imp {
                         .filter(|p| p.starts_with("/run") || p.starts_with("/tmp"))
                         .cloned(),
                 );
+                // Without the network, nothing reaches out through the resolver either.
+                if offline {
+                    places.retain(|p| !p.starts_with(walls::RESOLVER));
+                }
                 let walled = walls::work()
+                    && (!offline || walls::work_offline())
                     && own_tmp.is_some()
                     && walls::prepare(uid, gid, &places, own_tmp)
                         .and_then(|w| match command.get_current_dir() {
                             Some(dir) => w.stand_in(dir),
                             None => Ok(w),
                         })
+                        .map(|w| if offline { w.offline() } else { w })
                         .map(|w| walls::install(&mut command, std::sync::Arc::new(w)))
                         .is_ok();
                 prepared.apply_to(&mut command);
@@ -1465,7 +1471,12 @@ mod imp {
         // Refused: nothing of this start is recorded, and this installation's grants
         // from an ended start go back like any others.
         let ours = if beside_another { Vec::new() } else { ours };
-        let (mut kept, back) = grants::plan(old, live, &accounts, ours);
+        let (mut kept, back, again) = grants::plan(old, live, &accounts, ours);
+        // A ledger that would lose its oldest grants never takes them back: no start
+        // until the live ones end.
+        if kept.len() + back.len() > grants::MAX_GRANTS {
+            return None;
+        }
         for grant in back {
             let path = Path::new(&grant.path);
             let done = match grant.kind {
@@ -1477,6 +1488,15 @@ mod imp {
             if done.is_err() && path.exists() {
                 kept.push(grant);
             }
+        }
+        // What a live start still needs where an ended write went back.
+        for grant in again {
+            let entry = match grant.kind {
+                Kind::List => win::Entry::List,
+                Kind::Read => win::Entry::Read,
+                Kind::Write => win::Entry::Write,
+            };
+            let _ = win::grant(Path::new(&grant.path), &grant.sid, entry);
         }
         ledger.set_len(0).ok()?;
         ledger.rewind().ok()?;
@@ -1540,7 +1560,7 @@ mod imp {
         };
         let accounts = account_sids();
         let accounts: Vec<&str> = accounts.iter().map(String::as_str).collect();
-        let (all, _) = grants::plan(
+        let (all, _, _) = grants::plan(
             grants::parse(&String::from_utf8_lossy(&text)),
             |_| true,
             &accounts,

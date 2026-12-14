@@ -591,6 +591,7 @@ export function SearchSection({
             type="submit"
             disabled={pending === 'first' && page === null}
             aria-busy={pending === 'first' || undefined}
+            aria-label={phone ? t.find : undefined}
           >
             {pending === 'first' ? <LoadingGrid /> : <Icon name="search" size={18} />}
             {!phone && t.find}

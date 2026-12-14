@@ -68,6 +68,12 @@ class GalleryArgs {
 }
 
 @InvokeArg
+class AllocateArgs {
+  // The bytes an install needs on the launcher's storage.
+  var bytes: Long = 0
+}
+
+@InvokeArg
 class OpenFolderArgs {
   // A game or world folder in the app's own storage (the core resolved and checked it).
   var path: String = ""
@@ -206,6 +212,61 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
     val args = invoke.parseArgs(ForgetArgs::class.java)
     forgetDocument(activity.applicationContext, args.document)
     invoke.resolve(JSObject())
+  }
+
+  // ---------------------------------------------------------------- room
+
+  /**
+   * Asks Android to make `bytes` free on the launcher's own storage: it clears other
+   * apps' caches that it may clear, and nothing else. Answers whether that much is free
+   * now and how much is.
+   */
+  @Command
+  fun allocate(invoke: Invoke) {
+    val args = invoke.parseArgs(AllocateArgs::class.java)
+    val context = activity.applicationContext
+    Thread {
+      val files = context.filesDir
+      val answer = JSObject()
+      try {
+        val storage = context.getSystemService(android.os.storage.StorageManager::class.java)
+        val uuid = storage.getUuidForPath(files)
+        val wanted = args.bytes.coerceIn(0L, MAX_ALLOCATE)
+        if (wanted > 0 && storage.getAllocatableBytes(uuid) >= wanted) {
+          storage.allocateBytes(uuid, wanted)
+          answer.put("made", true)
+        } else {
+          answer.put("made", false)
+        }
+      } catch (_: Exception) {
+        answer.put("made", false)
+      }
+      answer.put("free", files.usableSpace)
+      invoke.resolve(answer)
+    }.start()
+  }
+
+  /** Android's own screen for freeing storage ("Free up space"), else its storage settings. */
+  @Command
+  fun storage(invoke: Invoke) {
+    val screens =
+      listOf(
+        Intent(android.os.storage.StorageManager.ACTION_MANAGE_STORAGE),
+        Intent(android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS),
+      )
+    activity.runOnUiThread {
+      val opened =
+        screens.any { screen ->
+          try {
+            screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            activity.startActivity(screen)
+            true
+          } catch (_: Exception) {
+            false
+          }
+        }
+      invoke.resolve(JSObject().put("opened", opened))
+    }
   }
 
   // ---------------------------------------------------------------- share and Gallery
@@ -406,6 +467,8 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
     // How long a shared copy stays for the app it went to (the design's hour).
     private const val SHARED_FOR_MS = 60L * 60 * 1000
     private const val BUFFER = 64 * 1024
+    // At most this much is asked of Android at once: more than any install.
+    private const val MAX_ALLOCATE = 64L * 1024 * 1024 * 1024
     // Room the phone keeps beyond a copy, so that a pick never fills it.
     private const val SPARE = 64L * 1024 * 1024
     private val TYPE = Regex("^[a-z*]{1,20}/[a-z0-9.+*-]{1,60}$")
@@ -477,8 +540,9 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
       val dir = File(File(cache, folder), UUID.randomUUID().toString())
       if (!dir.mkdirs()) return JSObject().put("problem", "no_space")
       val target = File(dir, cleanName(displayName(context, uri) ?: "file"))
-      onProgress?.invoke(0L, size)
       try {
+        // Inside the try: a progress callback that stops the copy also removes the folder.
+        onProgress?.invoke(0L, size)
         val input = context.contentResolver.openInputStream(uri) ?: throw IOException()
         input.use {
           copyBounded(

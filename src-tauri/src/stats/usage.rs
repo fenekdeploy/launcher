@@ -24,7 +24,7 @@ use serde::{Deserialize, Serialize};
 use crate::error::ErrorCode;
 
 /// The service's words (`services/stats/src/model.rs`).
-pub const LOADERS: [&str; 10] = [
+pub const LOADERS: [&str; 15] = [
     "vanilla",
     "fabric",
     "quilt",
@@ -35,6 +35,11 @@ pub const LOADERS: [&str; 10] = [
     "liteloader",
     "cleanroom",
     "lwjgl3ify",
+    "ornithe",
+    "ornithequilt",
+    "babric",
+    "modloader",
+    "labymod",
 ];
 pub const LENGTHS: [&str; 6] = ["0-1", "1-10", "10-30", "30-60", "60-180", "180+"];
 pub const INSTALL_STEPS: [&str; 6] = ["resolve", "files", "java", "loader", "finish", "other"];
@@ -389,13 +394,14 @@ pub const ROUTES: [&str; 8] = [
 /// The way a launcher used on a day, once each: Cloudflare or an edge.
 pub const ROUTE_DAYS: [&str; 2] = ["cloudflare", "edge"];
 /// Compatibility mode: turned on or off by the player, turned on by the check
-/// before the first game, a game started with the fast driver (Direct3D 12 or Zink) or
+/// before the first game or after a crash for want of OpenGL, a game started with the fast driver (Direct3D 12 or Zink) or
 /// with LLVMpipe, Mesa that could not be had, the game's window opened with either, the
 /// fast driver given up for LLVMpipe, and LLVMpipe failing too.
-pub const COMPATS: [&str; 10] = [
+pub const COMPATS: [&str; 11] = [
     "on",
     "off",
     "on_check",
+    "on_crash",
     "fast",
     "software",
     "missing",
@@ -453,8 +459,10 @@ pub const SANDBOXES: [&str; 11] = [
 
 /// The launcher's data folder: found in a cloud (which one), on a network drive
 /// or read-only, once a run; "Keep", a move to a safe folder, a move that failed, and the
-/// old copy freed. Never the folder's path or name.
-pub const DATA_PLACE: [&str; 13] = [
+/// old copy freed. Never the folder's path or name. "Not enough space": the
+/// window opened, what the player did there (clear, move to another disk, empty the
+/// Recycle Bin, the system's own cleaning) and the install that went on by itself.
+pub const DATA_PLACE: [&str; 19] = [
     "cloud_onedrive",
     "cloud_dropbox",
     "cloud_icloud",
@@ -468,6 +476,12 @@ pub const DATA_PLACE: [&str; 13] = [
     "moved",
     "move_failed",
     "freed",
+    "space_opened",
+    "space_cleared",
+    "space_moved",
+    "space_bin",
+    "space_system",
+    "space_continued",
 ];
 
 /// The nick in Minecraft: the window opened, a nick made or changed, one of the
@@ -661,7 +675,7 @@ pub const FENEK_ACTS: [&str; 39] = [
 ];
 /// The areas whose keys are words, with what one launcher counts of each
 /// word in a day at most: a tab opened or a check's finding counts once.
-pub const EVENT_AREAS: [(&str, &[&str], u32); 68] = [
+pub const EVENT_AREAS: [(&str, &[&str], u32); 69] = [
     ("update", &UPDATES, 10),
     ("tab", &TABS, 1),
     ("pack", &PACKS, 20),
@@ -698,6 +712,8 @@ pub const EVENT_AREAS: [(&str, &[&str], u32); 68] = [
     ("mood_blocks", &MOOD_BLOCKS, 20),
     ("mood_step", &MOOD_STEPS, 20),
     ("crash_search", &CRASH_SEARCHES, 20),
+    // An install that failed at the loader's step, by its loader.
+    ("install_loader", &LOADERS, 100),
     ("touch", &TOUCH, 1),
     ("resume", &RESUMES, 50),
     ("quiet", &QUIET, 20),
@@ -928,6 +944,8 @@ pub enum Area {
     MoodBlocks,
     MoodStep,
     CrashSearch,
+    /// An install that failed at the loader's step, by its loader (`LOADERS`).
+    InstallLoader,
     Touch,
     Resume,
     Quiet,
@@ -1006,6 +1024,7 @@ impl Area {
             Self::MoodBlocks => "mood_blocks",
             Self::MoodStep => "mood_step",
             Self::CrashSearch => "crash_search",
+            Self::InstallLoader => "install_loader",
             Self::Touch => "touch",
             Self::Resume => "resume",
             Self::Quiet => "quiet",

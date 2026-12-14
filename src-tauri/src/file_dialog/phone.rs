@@ -298,3 +298,31 @@ pub fn open_folder(path: &Path) -> Result<FolderOpenStatus, FileProblem> {
         _ => Err(FileProblem::Failed),
     }
 }
+
+/// Asks Android to make `bytes` free on the launcher's storage by clearing other apps'
+/// caches it may clear. The free bytes after, or `None` when Android said nothing.
+pub fn make_room(bytes: u64) -> Option<u64> {
+    #[derive(Deserialize)]
+    struct Room {
+        #[serde(default)]
+        free: Option<u64>,
+    }
+    let answer: Room = files()
+        .ok()?
+        .ask("allocate", serde_json::json!({ "bytes": bytes }))
+        .ok()?;
+    answer.free
+}
+
+/// Android's own "Free up space" screen. True when a screen opened.
+pub fn open_storage() -> bool {
+    #[derive(Deserialize)]
+    struct Opened {
+        #[serde(default)]
+        opened: bool,
+    }
+    files()
+        .ok()
+        .and_then(|f| f.ask::<Opened>("storage", serde_json::json!({})).ok())
+        .is_some_and(|a| a.opened)
+}

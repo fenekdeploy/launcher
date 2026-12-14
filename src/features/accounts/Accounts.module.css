@@ -162,6 +162,11 @@
   white-space: nowrap;
 }
 
+/* A letter to the address came back. */
+.emailBounced {
+  color: var(--color-danger-text);
+}
+
 /* A phone: the address on its line, the state under it. */
 :root[data-android] .emailState {
   flex-basis: 100%;
