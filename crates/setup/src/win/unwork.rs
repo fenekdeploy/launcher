@@ -16,6 +16,21 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// Answers still on their way: the window may close right after "Send", and the
+/// program waits a little for them before it ends (`wait_for_answers`).
+static SENDING: Mutex<Vec<std::thread::JoinHandle<()>>> = Mutex::new(Vec::new());
+
+/// Waits until the answers sent are through, at most `limit`.
+pub fn wait_for_answers(limit: std::time::Duration) {
+    let until = std::time::Instant::now() + limit;
+    let pending = std::mem::take(&mut *lock(&SENDING));
+    for sending in pending {
+        while !sending.is_finished() && std::time::Instant::now() < until {
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+    }
+}
+
 /// Counts the data folder once, in the background.
 pub struct Counter {
     result: Arc<Mutex<Option<Scan>>>,
@@ -36,6 +51,12 @@ impl Counter {
 
     pub fn result(&self) -> Option<Scan> {
         *lock(&self.result)
+    }
+
+    /// Stops counting: the removal is about to start, and the count's open folders
+    /// would keep them from going.
+    pub fn stop(&self) {
+        self.stop.store(true, Ordering::Relaxed);
     }
 }
 
@@ -90,7 +111,7 @@ impl Remover {
             // Listed before the program goes: the pointer file is among them.
             let list = target.erase_list();
             // The launcher takes its own things away while it is still there.
-            let outside = uninstall::leave_computer(&target.program);
+            let outside = uninstall::leave_computer(&target.program, false);
             if let Err(f) = uninstall::remove_program(&target.program) {
                 set(Stage::Failed(f));
                 return;
@@ -99,6 +120,13 @@ impl Remover {
             if everything {
                 set(Stage::Working(RemovePhase::Data));
                 left = !uninstall::erase(&list);
+                // The portable marker is the last file the program's folder holds:
+                // with the data gone it goes too, and the folder can follow.
+                if target.portable {
+                    let program = std::path::Path::new(&target.program);
+                    let _ = std::fs::remove_file(program.join(crate::remove::PORTABLE_MARKER));
+                    let _ = std::fs::remove_file(program.join(crate::choices::CHOICES_FILE));
+                }
                 set(Stage::Working(RemovePhase::Accounts));
                 uninstall::forget_accounts();
             } else {
@@ -133,7 +161,7 @@ impl Sender {
     pub fn start(batch: String, reason: usize, erased: bool, version: String) -> Self {
         let state = Arc::new(Mutex::new(Feedback::Sending));
         let st = Arc::clone(&state);
-        std::thread::spawn(move || {
+        let sending = std::thread::spawn(move || {
             let done = send(&batch, reason, erased, &version);
             *lock(&st) = if done {
                 Feedback::Sent
@@ -141,6 +169,7 @@ impl Sender {
                 Feedback::Failed
             };
         });
+        lock(&SENDING).push(sending);
         Self { state }
     }
 
@@ -156,23 +185,31 @@ fn send(batch: &str, reason: usize, erased: bool, version: &str) -> bool {
 }
 
 /// Posts one anonymous record to stats.lapi.sh with the work it asks for: the body
-/// is made from the day and the nonce.
+/// is made from the day and the nonce. A way in that cannot be reached hands the
+/// record to the next (`reason::HOSTS`).
 pub fn post(path: &str, batch: &str, body: &dyn Fn(&str, &str) -> String) -> bool {
-    let Some(http) = WinHttp::new() else {
+    let Some(http) = WinHttp::for_records() else {
         return false;
     };
     let day = reason::today();
     let mut bits = reason::DEFAULT_BITS;
-    // The service may ask for more work once.
-    for _ in 0..2 {
-        let nonce = reason::solve(batch, &day, bits);
-        let Some((status, answer)) = http.post_json(reason::HOST, path, &body(&day, &nonce)) else {
-            return false;
-        };
-        match reason::reply(status, &answer) {
-            Reply::Taken => return true,
-            Reply::Work(asked) if asked > bits => bits = asked,
-            _ => return false,
+    let mut nonce = reason::solve(batch, &day, bits);
+    for host in reason::HOSTS {
+        // The service may ask for more work once.
+        for _ in 0..2 {
+            let Some((status, answer)) = http.post_json(host, path, &body(&day, &nonce)) else {
+                break;
+            };
+            match reason::reply(status, &answer) {
+                Reply::Taken => return true,
+                Reply::Work(asked) if asked > bits => {
+                    bits = asked;
+                    nonce = reason::solve(batch, &day, bits);
+                }
+                // A door that is down (Cloudflare's 5xx): the next one.
+                Reply::Failed if status >= 500 => break,
+                _ => return false,
+            }
         }
     }
     false

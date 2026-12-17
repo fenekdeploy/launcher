@@ -368,7 +368,9 @@ fn put_in_webview(shared: &Mutex<Shared>, cancel: &AtomicBool) -> Result<(), Sta
         .current_dir(&dir)
         .spawn();
     drop(locked);
-    let code = child.and_then(|mut c| c.wait()).ok().and_then(|s| s.code());
+    let code = child
+        .ok()
+        .and_then(|c| wait_bounded(c, WEBVIEW_INSTALL_LIMIT));
     // Microsoft's exit codes vary; what counts is WebView2 being there now.
     if sys::webview2_version().is_none() {
         lock(shared).code = code.map(i64::from);
@@ -412,4 +414,27 @@ pub fn is_fresh(plan: &Plan) -> bool {
         Disk.state(&plan.program_dir),
         FolderState::Missing | FolderState::Empty
     )
+}
+
+/// The longest Microsoft's WebView2 installer is waited for. It takes a minute or two
+/// on a slow computer; one that hangs past this is ended, and the window says that the
+/// step failed instead of waiting with no way out.
+const WEBVIEW_INSTALL_LIMIT: Duration = Duration::from_secs(15 * 60);
+
+/// Waits for `child` at most `limit`; past it, ends it. Its exit code, if it ended.
+fn wait_bounded(mut child: std::process::Child, limit: Duration) -> Option<i32> {
+    let until = Instant::now() + limit;
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => return status.code(),
+            Ok(None) if Instant::now() < until => std::thread::sleep(Duration::from_millis(250)),
+            Ok(None) => {
+                crate::log::line("webview_install timeout");
+                let _ = child.kill();
+                let _ = child.wait();
+                return None;
+            }
+            Err(_) => return None,
+        }
+    }
 }

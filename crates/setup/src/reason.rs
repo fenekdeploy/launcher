@@ -19,7 +19,11 @@ pub const REASONS: [&str; 6] = [
     "other",
 ];
 
+/// The name the work is done for (the same on every way in).
 pub const HOST: &str = "stats.lapi.sh";
+/// Where a record is sent, in turn: the service itself, then its doors in Europe and
+/// Asia, for a network that cannot reach the first.
+pub const HOSTS: &[&str] = &["stats.lapi.sh", "stats.eu.lapi.sh", "stats.cn.lapi.sh"];
 pub const PATH: &str = "/v1/uninstall";
 /// Zero bits asked unless the service says more; at most this many are done.
 pub const DEFAULT_BITS: u32 = 20;
@@ -261,7 +265,9 @@ pub enum Reply {
 
 pub fn reply(status: u16, body: &str) -> Reply {
     match status {
-        200..=299 => Reply::Taken,
+        // The service answers 204 alone: a 200 page is a network's own (a hotel's
+        // sign-in page), and the record did not arrive.
+        204 => Reply::Taken,
         422 => serde_json::from_str::<serde_json::Value>(body)
             .ok()
             .filter(|v| v.get("error").and_then(|e| e.as_str()) == Some("work"))
@@ -372,6 +378,12 @@ mod tests {
             serde_json::from_str(&body("b", "d", "1", 99, false, "")).unwrap();
         assert_eq!(v["reason"], "other");
         assert_eq!(reply(204, ""), Reply::Taken);
+        assert_eq!(reply(200, "<html>"), Reply::Failed);
+        assert!(
+            HOSTS
+                .iter()
+                .all(|h| h.starts_with("stats.") && h.ends_with(".lapi.sh"))
+        );
         assert_eq!(reply(422, r#"{"error":"work","bits":22}"#), Reply::Work(22));
         assert_eq!(reply(422, r#"{"error":"work","bits":40}"#), Reply::Failed);
         assert_eq!(reply(422, r#"{"error":"json"}"#), Reply::Failed);

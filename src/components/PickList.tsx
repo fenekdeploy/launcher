@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { usePhoneBack } from '../app/useBackCloses';
+import { onPhone } from '../lib/phone';
 import { Icon } from './Icon';
 import forms from './forms.module.css';
 import styles from './PickList.module.css';
@@ -22,6 +23,8 @@ export interface PickOption {
   label: ReactNode;
   /** The choice in words: its name for assistive technology and the button's tooltip. */
   text: string;
+  /** What the closed button shows in place of `label`, where it has less room. */
+  face?: ReactNode;
 }
 
 interface PickListProps {
@@ -43,6 +46,9 @@ interface Place {
 
 /** The most the list is tall before it scrolls, in pixels (16rem). */
 const LIST_MAX = 256;
+
+/** The least the list is wide, in pixels (10rem). */
+const LIST_MIN = 160;
 
 /**
  * A list to choose one of, like a select, whose choices can show icons (the WAI-ARIA
@@ -95,12 +101,19 @@ export function PickList({
     const rect = button.current.getBoundingClientRect();
     const height = Math.min(list.current?.offsetHeight ?? LIST_MAX, LIST_MAX);
     const below = window.innerHeight - rect.bottom;
-    const top = below >= height + 8 || below >= rect.top ? rect.bottom + 4 : rect.top - height - 4;
+    // A phone keeps its tab bar at the foot: a list low on the screen opens upward.
+    const down = onPhone() ? below >= height + 8 && below >= rect.top : below >= height + 8;
+    const top = down || below >= rect.top ? rect.bottom + 4 : rect.top - height - 4;
     const rtl = getComputedStyle(button.current).direction === 'rtl';
+    // As wide as its button, and never narrower than a name needs (a head-only button on
+    // a phone); kept inside the window.
+    const minWidth = Math.max(rect.width, LIST_MIN);
+    const width = Math.max(minWidth, list.current?.offsetWidth ?? 0);
+    const start = rtl ? window.innerWidth - rect.right : rect.left;
     setPlace({
       top: Math.max(4, top),
-      start: rtl ? window.innerWidth - rect.right : rect.left,
-      minWidth: rect.width,
+      start: Math.max(4, Math.min(start, window.innerWidth - width - 4)),
+      minWidth,
     });
   }, [open]);
 
@@ -203,7 +216,7 @@ export function PickList({
         }}
         onKeyDown={onKeyDown}
       >
-        <span className={styles.value}>{current?.label}</span>
+        <span className={styles.value}>{current?.face ?? current?.label}</span>
         <Icon name="down" size={16} turns className={styles.arrow} />
       </button>
       {open &&

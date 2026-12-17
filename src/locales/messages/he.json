@@ -48,7 +48,8 @@
       "discord": "Discord",
       "discordLine": "צ'אט ועזרה",
       "skins": "סקינים",
-      "update": "עדכון"
+      "update": "עדכון",
+      "starting": "מפעיל…"
     },
     "earn": {
       "title": "להרוויח",
@@ -3649,7 +3650,6 @@
       "colours": "צבעים: {name}.",
       "openThemes": "פתיחת ערכות נושא",
       "duringGame": "בזמן שמשחק פועל",
-      "inBackground": "כשהלאנצ'ר ברקע",
       "closeWindow": "בסגירת החלון",
       "askWhenHosting": "לשאול קודם אם העולם שלי פתוח לחברים",
       "startWithSystem": "להפעיל עם המערכת, במגש המערכת",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "לסגור את חלון הלאנצ'ר ולפתוח אותו שוב ביציאה מהמשחק",
         "keep_open": "להשאיר את חלון הלאנצ'ר פתוח",
         "close_launcher": "לסגור את הלאנצ'ר כשחלון המשחק נפתח (המשחק ימשיך לפעול)"
-      },
-      "inBackgrounds": {
-        "tray": "להישאר מחוברים: הודעות ועולמות של חברים ימשיכו להגיע, וסמל יופיע באזור ההודעות",
-        "quit": "להתנתק כשהלאנצ'ר ממוזער"
       },
       "closeWindows": {
         "tray": "להשאיר את הלאנצ'ר במגש המערכת כדי להמשיך לקבל הודעות והזמנות לעולמות של חברים",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "שירות הכניסה דחה את הבקשה.",
       "AUTH_PROTOCOL_ERROR": "שירות הכניסה החזיר תשובה שהלאנצ'ר לא מבין.",
       "AUTH_NOT_CONFIGURED": "הכניסה לא זמינה בגרסה הזו של הלאנצ'ר.",
-      "NO_GAME_ACCESS": "לחשבון הזה אין גישה ל־Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "לחשבון הזה אין Minecraft: Java Edition. המשחק Minecraft בטלפון או בקונסולה (Bedrock Edition) הוא משחק נפרד.",
       "NOTOKEN_UNAVAILABLE": "בגרסה הזו אין מצב הדגמה.",
       "PROFILE_SETUP_REQUIRED": "לחשבון הזה עדיין אין פרופיל של Minecraft: Java Edition.",
       "SERVICE_UNAVAILABLE": "השירות לא זמין כרגע. נסו שוב מאוחר יותר.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "קוד ה־QR של השרת",
           "qrSave": "שמירת התמונה",
           "qrSaved": "נשמר: {name}",
-          "qrFailed": "לא ניתן לשמור את התמונה."
+          "qrFailed": "לא ניתן לשמור את התמונה.",
+          "link": {
+            "source": "מהשרת",
+            "row": "מהשרת · Fenek Link",
+            "connect": "חיבור Fenek Link",
+            "help": "Fenek Link הוא מוד לשרת Fabric או NeoForge. הוא שולח לנו אוטומטית את רשימת המודים של השרת, וחבילת המודים של השחקנים שלך מתעדכנת ברגע שמשהו משתנה בשרת. לחבילה נכנסים רק מודים מהקטלוג שלנו.",
+            "connected": "מחובר",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {מוד אחד} two {# מודים} other {# מודים}} · הרשימה התקבלה {when}",
+            "waitingList": "ממתין לרשימה מהשרת…",
+            "notInCatalog": "לא בקטלוג: {mods}",
+            "serverOnly": "{count, plural, one {השחקנים לא צריכים מוד אחד שמיועד לשרת בלבד} two {השחקנים לא צריכים # מודים שמיועדים לשרת בלבד} other {השחקנים לא צריכים # מודים שמיועדים לשרת בלבד}}",
+            "problemLimit": "חבילת המודים לא עודכנה: היו יותר מדי שינויים היום. ננסה שוב כשהשרת יופעל מחדש.",
+            "problemOther": "חבילת המודים לא עודכנה. ננסה שוב כשהשרת יופעל מחדש.",
+            "noPack": "אף אחד מהמודים בשרת עדיין לא נמצא בקטלוג שלנו.",
+            "again": "חיבור מחדש",
+            "title": "חיבור Fenek Link",
+            "stepMod": "יש לשים את המוד בתיקיית mods בשרת",
+            "download": "הורדת Fenek Link",
+            "downloaded": "נשמר: {name}",
+            "downloadFailed": "לא הצלחנו להוריד את המוד. יש לבדוק את החיבור לאינטרנט ולנסות שוב.",
+            "saveTitle": "שמירת Fenek Link",
+            "stepKey": "יש להוסיף את השורות האלה לקובץ config/fenek-link.properties",
+            "keyHint": "הקובץ יופיע אחרי ההפעלה הראשונה של השרת עם המוד. חשוב לשמור את המפתח בסוד: כל מי שיש לו את המפתח יכול לשנות את חבילת המודים של השרת שלך.",
+            "keyMade": "המפתח נוצר {when}. יצירת מפתח חדש תבטל את הישן.",
+            "newKey": "יצירת מפתח חדש",
+            "makingKey": "יוצר מפתח…",
+            "stepRestart": "יש להפעיל את השרת מחדש",
+            "listCame": "הרשימה התקבלה: {count, plural, one {מוד אחד} two {# מודים} other {# מודים}}",
+            "done": "סיום",
+            "upload": "העלאת קובץ",
+            "uploadAnother": "קובץ אחר",
+            "uploadDrop": "הסרה",
+            "uploadHelp": "אפשר להעלות קובץ .mrpack, קובץ zip מ־CurseForge או קובץ zip של תיקיית השרת. מודים מהקטלוג יתווספו כקישורים, מודים משלך יעברו קודם בדיקה, וקובצי ההגדרות ייכללו בחבילת המודים. החבילה לא מתעדכנת אוטומטית: כשהשרת משתנה, העלה קובץ חדש או חבר את Fenek Link.",
+            "pickFile": "בחר קובץ חבילת מודים",
+            "uploadName": "חבילת המודים של השרת",
+            "uploadNone": "לא נמצאה חבילת מודים בקובץ הזה. נסה קובץ .mrpack, קובץ zip מ־CurseForge או קובץ zip של תיקיית השרת.",
+            "uploadMissing": "אי אפשר לכלול את המודים האלה בחבילת המודים: {mods}",
+            "uploadRefused": "הקטלוג לא קיבל את חבילת המודים. פתח אותה ב״התקנות״ ושתף אותה משם כדי לראות למה.",
+            "uploadSlow": "העתקת חבילת המודים נמשכה יותר מדי זמן. נסה שוב.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {מוד אחד מהקטלוג} two {# מודים מהקטלוג} other {# מודים מהקטלוג}}",
+            "uploadOwn": "{count, plural, one {מוד אחד משלך יעבור קודם בדיקה} two {# מודים משלך יעברו קודם בדיקה} other {# מודים משלך יעברו קודם בדיקה}}",
+            "uploadBundled": "{count, plural, one {קובץ הגדרות אחד} two {# קובצי הגדרות} other {# קובצי הגדרות}}",
+            "uploadSteps": {
+              "reading": "קורא את הקובץ…",
+              "copying": "מעתיק את חבילת המודים…",
+              "checking": "בודק את המודים…",
+              "sending": "שולח את חבילת המודים…"
+            },
+            "uploadMods": "{count, plural, one {העלאת מוד אחד} two {העלאת שני מודים} other {העלאת # מודים}}",
+            "uploadModsHelp": "בחר את העותק של כל מוד שחסר בקטלוג ישירות מהשרת, קובץ אחד בכל פעם. כל קובץ יעבור קודם בדיקה, ואז יתווסף לחבילת המודים תוך כעשר דקות.",
+            "uploadModTitle": "בחר מוד מהשרת",
+            "modChecking": "המוד בבדיקה. הוא יתווסף לחבילת המודים אחרי שיעבור את הבדיקה.",
+            "modTaken": "המוד הועלה. הוא יתווסף לחבילת המודים תוך כעשר דקות.",
+            "modInCatalog": "הקובץ הזה כבר מופיע בקטלוג בשם {title}. הוא עדיין בבדיקה, ולכן יתווסף לחבילת המודים בהמשך.",
+            "modRefused": "הקובץ לא התקבל לקטלוג. ודא שזה מוד ל־Fabric או ל־NeoForge מתוך תיקיית mods של השרת."
+          }
         },
         "month": "שחקנים ב־30 יום",
         "monthRange": "ב־30 יום: מ־{min, number} עד {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "לא ניתן להוריד את העדכון. הלאנצ'ר ינסה שוב מאוחר יותר.",
         "signature": "חתימת העדכון לא עברה את הבדיקה, ולכן הוא לא הותקן.",
-        "install": "לא ניתן להתקין את העדכון. יש להוריד אותו דרך הקישור."
+        "install": "לא ניתן להתקין את העדכון. יש להוריד אותו דרך הקישור.",
+        "storage": "אין מספיק מקום פנוי בטלפון לעדכון. יש לפנות קצת מקום וללחוץ שוב על ״עדכון״.",
+        "blocked": "הטלפון חסם את התקנת העדכון של הלאנצ'ר. זה יכול לקרות בגלל פרופיל עבודה, בקרת הורים או Google Play Protect. אפשר להוריד את הגרסה החדשה מ־fenek.to.",
+        "conflict": "הלאנצ'ר בטלפון הותקן ממקור אחר, ולכן העדכון הזה לא יכול להחליף אותו. אפשר לעדכן אותו דרך המקור שממנו הורד, או להסיר אותו ולהתקין את הלאנצ'ר מ־fenek.to."
       },
       "rolledBack": "גרסה {failed} לא נפתחה כראוי, ולכן הלאנצ'ר חזר לגרסה {version}. ההגדרות נשארו כפי שהיו לפני העדכון. גרסה {failed} לא תותקן שוב, אבל גרסה מתוקנת תותקן.",
       "notesLead": "מה חדש:",
@@ -7464,7 +7519,8 @@
       "copy": "העתקה",
       "copied": "הועתק",
       "downloadManually": "הורדת חבילה ידנית",
-      "noticeStore": "העותק הזה הותקן מחנות אפליקציות. כדי לעדכן לגרסה {version}, יש לעדכן את הלאנצ'ר דרך החנות."
+      "noticeStore": "העותק הזה הותקן מחנות אפליקציות. כדי לעדכן לגרסה {version}, יש לעדכן את הלאנצ'ר דרך החנות.",
+      "noticeZypper": "העותק הזה הותקן מחבילת ‎.rpm עם המאגר שלנו ל־zypper. כדי לעדכן אותו, יש להריץ במסוף:"
     },
     "downloads": {
       "title": "הורדות",
@@ -8693,7 +8749,8 @@
       "busy": "מרענן…",
       "done": "רוענן",
       "checking": "בודק…",
-      "checked": "נבדק"
+      "checked": "נבדק",
+      "retry": "נסה שוב"
     },
     "welcome": {
       "label": "ברוכים הבאים",
@@ -8724,7 +8781,7 @@
       "addLauncherTitle": "חשבון לאנצ׳ר (לא חובה)",
       "add": "הוספה",
       "noGameTitle": "התחברת, אבל המשחק לא נרכש",
-      "noGameText": "המשחק נקנה עם כתובת דוא״ל אחרת? אפשר להתחבר עם החשבון ההוא, או לשחק בהדגמה עם הכינוי שלך.",
+      "noGameText": "המשחק נקנה עם כתובת דוא״ל אחרת? אפשר להתחבר עם החשבון ההוא. Minecraft בטלפון או בקונסולה (Bedrock Edition) הוא משחק נפרד, שלא כולל את Java Edition. אפשר גם לשחק בהדגמה עם הכינוי שלך.",
       "noGameOther": "כניסה עם חשבון אחר",
       "noGameName": "משחק עם כינוי",
       "playMode": "איך להפעיל את המשחק",
@@ -9510,7 +9567,10 @@
         "inviteServer": "הזמנה לשרת",
         "askWorld": "מבקש הזמנה לעולם",
         "askOpenWorld": "מבקש שתפתחו עולם",
-        "catalogProject": "מקטלוג המודים"
+        "catalogProject": "מקטלוג המודים",
+        "pushMessage": "חבר שלח לך הודעה",
+        "pushCall": "חבר מתקשר אליך",
+        "pushChannel": "הודעות מחברים"
       },
       "worlds": {
         "open": "העולם פתוח",
@@ -9593,12 +9653,25 @@
         "stop": "עצירה",
         "filesDamaged": "קובצי המשחק באפליקציה פגומים או חסרים. התקינו מחדש את האפליקציה.",
         "javaStartFailed": "לא ניתן להפעיל את Java בתהליך המשחק.",
-        "toolJavaStartFailed": "לא ניתן להפעיל את Java בתהליך ההתקנה."
+        "toolJavaStartFailed": "לא ניתן להפעיל את Java בתהליך ההתקנה.",
+        "keysMouse": "עכבר",
+        "keysKeys": "מקשים",
+        "mouseLeft": "לחיצה שמאלית",
+        "mouseRight": "לחיצה ימנית",
+        "mouseMiddle": "לחיצה אמצעית",
+        "wheelUp": "גלילה למעלה",
+        "wheelDown": "גלילה למטה",
+        "keySpace": "רווח",
+        "keyMode": "אופן הפעולה",
+        "modeHold": "החזקה",
+        "modeToggle": "הפעלה וכיבוי",
+        "modeOnce": "פעם אחת",
+        "keyLabel": "תווית"
       },
       "phoneControls": {
         "pause": "השהיה",
         "chat": "צ'אט",
-        "view": "מצלמה",
+        "view": "תצוגה",
         "more": "עוד",
         "pad": "תנועה",
         "sneak": "התגנבות",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "הלאנצ'ר משתמש במיקרופון רק בשיחות קוליות עם חברים ובבדיקת המיקרופון.",
         "macosLocalNetwork": "הלאנצ'ר מחפש עולמות Minecraft ברשת הביתית שלך ומתחבר אליהם ישירות כדי לשחק ולדבר עם חברים בשיחות קוליות. האינטרנט עובד גם בלי ההרשאה הזאת.",
-        "desktopComment": "לאנצ'ר עצמאי ל־Minecraft: Java Edition"
+        "desktopComment": "לאנצ'ר עצמאי ל־Minecraft: Java Edition",
+        "storePlay": "Fenek Launcher מכין את Minecraft: Java Edition למשחק. בחרו גרסה, הוסיפו Forge, NeoForge, Fabric או Quilt אם תרצו, ולחצו על ״לשחק״. הלאנצ'ר יוריד בעצמו את גרסת Java המתאימה.",
+        "storeCatalog": "מודים, חבילות מודים, שיידרים וחבילות משאבים — הכול בקטלוג אחד. הקבצים נבדקים לפני שהם מגיעים אליכם, ולמודים פופולריים יש גם סקירות שכתבנו.",
+        "storeFriends": "שחקו בעולמות שלכם עם חברים בלי להגדיר פורטים, דברו איתם בצ'אט והשתמשו בסקין HD. העולמות מגובים, ו״משחק חלק״ עוזר גם במחשבים חלשים.",
+        "storeNotOfficial": "זה לא מוצר רשמי של Minecraft. הוא אינו מאושר על ידי Mojang או Microsoft ואינו קשור אליהן."
       },
       "files": {
         "portableMarker": "הלאנצ'ר הזה שומר את הנתונים שלו בתיקייה launcher-data שנמצאת לצידו.\nמחקו את הקובץ הזה כדי לחזור להשתמש בתיקיית הנתונים של המשתמש.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "דיסק {disk} כמעט מלא. בדיסק {other} פנויים {free}. להעביר לשם את המשחקים?",
       "hintMoveButton": "העברה אל {other}",
       "hintLow": "{where, select, phone {בזיכרון הטלפון} none {בדיסק} other {בדיסק {disk}}} כמעט אין מקום: פנויים {free}."
+    },
+    "startup": {
+      "title": "הפעלה",
+      "steps": "התקדמות ההפעלה",
+      "check": "בודקים את ההתקנה",
+      "checkDone": "ההתקנה נבדקה",
+      "java": "מפעילים את Java",
+      "javaDone": "Java הופעלה",
+      "loader": "טוענים את {loader}",
+      "loaderDone": "הטעינה של {loader} הושלמה",
+      "game": "טוענים את המשחק",
+      "mods": "טוענים מודים",
+      "modsCount": "{count, plural, one {מוד אחד} two {שני מודים} other {# מודים}}",
+      "window": "פותחים את חלון המשחק",
+      "thinking": "המשחק חושב…",
+      "usually": "בדרך כלל {time}",
+      "first": "ההפעלה הראשונה לוקחת יותר זמן",
+      "firstFiles": "{loader} מכין את המודים להפעלה הראשונה",
+      "lastTime": "בפעם הקודמת: {time}",
+      "quiet": "המשחק לא כתב שום דבר כבר זמן מה. בחבילות מודים גדולות זה קורה לפעמים, המתינו עוד קצת.",
+      "seconds": "{seconds, number, ::.#} שנ׳",
+      "stop": "עצירה",
+      "stopping": "עוצרים…"
+    },
+    "oldSafari": {
+      "title": "עדכון Safari",
+      "lead": "הלאנצ'ר משתמש ב-Safari כדי להציג את החלונות שלו. גרסת Safari ב-Mac הזה ישנה מדי, ולכן חלק מהמסכים לא יוצגו. העדכון בחינם.",
+      "password": "ייתכן שה-Mac יבקש סיסמה. אם אינכם יודעים אותה, בקשו עזרה ממבוגר.",
+      "now": "כרגע Safari {version} · נדרשת גרסה 16.4 ומעלה",
+      "needs": "נדרש Safari 16.4 ומעלה",
+      "open": "פתיחת עדכוני תוכנה",
+      "anyway": "לפתוח בכל זאת",
+      "notOpened": "עדכוני התוכנה לא נפתחו. פתחו את ״העדפות המערכת״ ומשם את ״עדכוני תוכנה״.",
+      "helpTitle": "איך מעדכנים",
+      "help1": "לחצו על ״פתיחת עדכוני תוכנה״.",
+      "help2": "התקינו את העדכון ל-macOS או ל-Safari שמוצע שם.",
+      "help3": "פתחו שוב את הלאנצ'ר.",
+      "helpKeep": "הקבצים, העולמות וההגדרות שלכם לא יימחקו."
     }
   },
   "errors": {
@@ -10528,7 +10643,7 @@
     "The installation identifier is invalid.": "מזהה ההתקנה אינו תקין.",
     "The installation name can’t contain control characters.": "שם ההתקנה לא יכול להכיל תווי בקרה.",
     "The installation name can’t contain invisible text direction marks.": "שם ההתקנה לא יכול להכיל סימנים בלתי נראים לכיוון הטקסט.",
-    "The installation name must be 1–{max} characters.": "שם ההתקנה חייב להכיל בין תו אחד ל-{max} תווים.",
+    "The installation name must be 1–{max} characters.": "שם ההתקנה חייב להכיל בין תו אחד ל־{max, plural, one {# תו} two {# תווים} other {# תווים}}.",
     "The installation no longer exists.": "ההתקנה הזו כבר לא קיימת.",
     "The installation or world has changed since you were shown the changes. Please review them again.": "ההתקנה או העולם השתנו מאז הצגת השינויים. עיינו בהם שוב.",
     "The installation record does not match its version metadata. Create a new installation for this version.": "רשומת ההתקנה אינה תואמת לפרטי הגרסה שלה. צרו התקנה חדשה לגרסה הזו.",
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "חבילת השרת תכיל יותר מדי קבצים.",
     "The server started but isn’t responding.": "השרת הופעל אבל לא מגיב.",
     "The server stopped while it was starting.": "השרת נעצר במהלך ההפעלה.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "חבילת השרת השתנתה או שעדיין אינה מוכנה. נסו שוב בעוד רגע.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "חבילת השרת השתנתה או שעדיין אינה מוכנה. נסו שוב בעוד רגע.",
     "Couldn’t save the server’s files.": "לא ניתן לשמור את קובצי השרת.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "ההגדרות נשמרו בגרסה חדשה יותר של הלאנצ'ר, ולכן הושארו ללא שינוי.",
     "The shared server list for the game is turned off.": "רשימת השרתים המשותפת של המשחק כבויה.",
@@ -11044,7 +11159,7 @@
     "The answer could not be sent. Try again when you are online.": "לא ניתן לשלוח את התשובה. נסו שוב כשהחיבור לאינטרנט יחזור.",
     "The installation record names a runtime package the launcher cannot use.": "ברשומת ההתקנה מצוינת גרסת Java שהלאנצ'ר לא יכול להשתמש בה.",
     "The log link service": "שירות הקישורים ליומנים",
-    "The public mirror is resting.": "שרת המראה הציבורי מושבת זמנית.",
+    "The public mirror is paused for now.": "שרת המראה הציבורי מושבת זמנית.",
     "The review service could not be reached. Try again later.": "לא ניתן להתחבר לשירות הביקורות. נסו שוב מאוחר יותר.",
     "The room's installation no longer exists.": "ההתקנה של החדר הזה כבר לא קיימת.",
     "This computer has no graphics driver to install.": "אין מנהל התקן גרפי מתאים להתקנה במחשב הזה.",
@@ -11077,7 +11192,7 @@
     "Invalid host handoff endpoint.": "כתובת לא תקינה להעברת האירוח.",
     "Only worlds hosted by the launcher can be handed off.": "אפשר להעביר את האירוח רק של עולמות שהופעלו דרך הלאנצ'ר.",
     "Reading the world folder": "קריאת תיקיית העולם",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "החיבור למארח נותק במהלך העברת העולם. לחצו שוב על „אישור והורדה” כדי להמשיך.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "החיבור למארח נותק במהלך העברת העולם. נסו לאשר שוב את קבלת העולם כדי להמשיך.",
     "The current host didn’t recognize this transfer.": "המארח הנוכחי לא זיהה את ההעברה הזו.",
     "The current host refused the world handoff.": "המארח הנוכחי דחה את העברת העולם.",
     "The transferred world files failed verification.": "קובצי העולם שהועברו לא עברו את בדיקת התקינות.",
@@ -11096,7 +11211,7 @@
     "Nothing is waiting to be tried again.": "אין כאן מה לנסות שוב.",
     "Saving the pending setup": "שמירת ההתקנה שנדחתה",
     "The data folder isn’t ready yet.": "תיקיית הנתונים עדיין לא מוכנה.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "הלאנצ'ר הופעל מחדש לפני שהסתיימה העתקת הקבצים של חבילת המודים הזו. ייבאו אותה שוב.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "הלאנצ'ר הופעל מחדש לפני שהסתיימה העתקת הקבצים של חבילת המודים הזו. ייבאו אותה שוב.",
     "The update was cancelled.": "העדכון בוטל.",
     "There is no pending modpack update to retry.": "אין עדכון ממתין לחבילת מודים שאפשר לנסות שוב.",
     "There is nothing to update.": "אין מה לעדכן.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "הלאנצ'ר יכול לרוקן את סל המיחזור רק ב־Windows.",
     "A backup can’t hold this many files.": "גיבוי לא יכול להכיל כל כך הרבה קבצים.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "בהתקנה הזו יש קובץ שאי אפשר לשחזר את שמו מהגיבוי, ולכן ההתקנה לא נמחקה.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "המחיקה הקודמת של ההתקנה הזו לא הסתיימה, והקבצים שלה עדיין בשימוש. הפעילו מחדש את הלאנצ'ר ונסו שוב."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "המחיקה הקודמת של ההתקנה הזו לא הסתיימה, והקבצים שלה עדיין בשימוש. הפעילו מחדש את הלאנצ'ר ונסו שוב.",
+    "This file is too large to share.": "הקובץ הזה גדול מדי לשיתוף.",
+    "This server's game version isn't known yet.": "גרסת המשחק בשרת הזה עדיין לא ידועה.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "גרסת Java הזו מיועדת למחשבי Mac עם Apple silicon ולא יכולה לפעול במחשב הזה. בחרו גרסת Java אחרת בהגדרות המשחק, או תנו ללאנצ'ר לבחור."
   }
 }

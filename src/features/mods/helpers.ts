@@ -51,10 +51,24 @@ export function loadersFor(kind: ModsKind): readonly string[] {
   }
 }
 
-/** The loader a search for this kind starts with, for an installation. */
+/** The mod loaders the catalog filters by; the core refuses a search for any other
+ * (`LOADERS` in src-tauri/src/mods/mod.rs). */
+const CATALOG_MOD_LOADERS: ReadonlySet<string> = new Set([
+  'fabric',
+  'quilt',
+  'legacy-fabric',
+  'forge',
+  'neoforge',
+  'liteloader',
+  'modloader',
+]);
+
+/** The loader a search for this kind starts with, for an installation: the catalog's
+ * name for the mods it runs (Cleanroom runs Forge's), or none when the catalog has no
+ * such filter (LabyMod, Ornithe, Babric). */
 export function loaderOf(kind: ModsKind, instance: InstanceSummary | null): string {
   if (instance?.loader == null || kind !== 'mod') return '';
-  return instance.loader.kind;
+  return MOD_LOADERS[instance.loader.kind].find((l) => CATALOG_MOD_LOADERS.has(l)) ?? '';
 }
 
 /**

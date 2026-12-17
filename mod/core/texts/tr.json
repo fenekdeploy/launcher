@@ -1,4 +1,8 @@
 {
+  "link.missing": "Bazı modların eksik: {mods}. Fenek üzerinden tek tıkla katıl, her şey otomatik kurulsun: {link}",
+  "link.missingOne": "Bir modun eksik: {mods}. Fenek üzerinden tek tıkla katıl, her şey otomatik kurulsun: {link}",
+  "link.more": "{first} ve {count} tane daha",
+  "link.two": "{first} ve {last}",
   "parental.fiveMinutesLeft": "5 dakika kaldı",
   "parental.linkHidden": "[bağlantı gizlendi]",
   "parental.oneMinuteLeft": "1 dakika kaldı",

@@ -1,4 +1,8 @@
 {
+  "link.missing": "Kulang ka ng mga Mod: {mods}. Sumali sa isang click gamit ang Fenek, at kusa nitong ii-install ang lahat: {link}",
+  "link.missingOne": "Kulang ka ng isang Mod: {mods}. Sumali sa isang click gamit ang Fenek, at kusa nitong ii-install ang lahat: {link}",
+  "link.more": "{first} at {count} pa",
+  "link.two": "{first} at {last}",
   "parental.fiveMinutesLeft": "5 minuto na lang",
   "parental.linkHidden": "[nakatagong link]",
   "parental.oneMinuteLeft": "1 minuto na lang",

@@ -194,6 +194,10 @@ pub fn on_phone(
     if let Some(exit) = exit {
         d.details.insert("android".to_owned(), exit.reason.clone());
     }
+    // Named for the phone's cause, as the statistics server and the crash fixes read it:
+    // the computer's signature (or none, for a cause from Android's reason alone) was
+    // counted with nothing.
+    d.signature = d.compute_signature();
     Some(d)
 }
 

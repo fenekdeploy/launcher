@@ -626,6 +626,39 @@ fn missing_lwjgl_native() {
 }
 
 #[test]
+fn a_missing_vulkan_loader_is_the_driver_and_the_game_goes_to_opengl() {
+    // The game said nothing of its backend yet, or named OpenGL: Vulkan is what is missing.
+    for text in [
+        "java.lang.UnsatisfiedLinkError: Failed to locate library: vulkan-1.dll",
+        "[Render thread/INFO]: Using graphics backend OpenGL, using drivers: x\n\
+         java.lang.UnsatisfiedLinkError: Failed to locate library: libvulkan.so.1",
+    ] {
+        let d = run(1, text);
+        assert_eq!(d.kind, CrashKind::GraphicsDriver, "{text}");
+        assert_eq!(detail(&d, "backend"), "vulkan", "{text}");
+        assert!(!d.actions.contains(&CrashAction::Repair), "{text}");
+    }
+    for library in [
+        "MoltenVK",
+        "libMoltenVK.dylib",
+        "libvulkan.1.dylib",
+        "vulkan-1",
+    ] {
+        let d = run(
+            1,
+            &format!("java.lang.UnsatisfiedLinkError: Failed to locate library: {library}"),
+        );
+        assert_eq!(d.kind, CrashKind::GraphicsDriver, "{library}");
+    }
+    // A mod's own library named like the loader stays a missing library.
+    let d = run(
+        1,
+        "java.lang.UnsatisfiedLinkError: Failed to locate library: libvulkanmod.so",
+    );
+    assert_eq!(d.kind, CrashKind::MissingNativeLibrary);
+}
+
+#[test]
 fn android_startup_lwjgl_probes_do_not_hide_real_vulkan_opengl_crash() {
     let out = output(
         "java.lang.UnsatisfiedLinkError: no pojavexec in java.library.path: /data/app/~~abc==/to.fenek.launcher-xyz==/lib/arm64\n\
@@ -1464,6 +1497,12 @@ fn androids_reason_names_a_phones_crash_by_memory_driver_or_signal() {
     let frames = ["?", "libGLESv2_adreno.so", "libjvm.so"];
     let driver = on_phone(None, Some(&exit("crash_native", 11, &frames)), 2048).expect("driver");
     assert_eq!(driver.kind, CrashKind::PhoneGraphics);
+    // The statistics server takes a signature only under its own cause's name.
+    assert!(
+        driver.signature.starts_with("phone_graphics:"),
+        "{}",
+        driver.signature
+    );
     assert_eq!(
         driver.details.get("vendor").map(String::as_str),
         Some("adreno")
@@ -1498,9 +1537,17 @@ fn androids_reason_names_a_phones_crash_by_memory_driver_or_signal() {
     let kept = on_phone(mixin, Some(&exit("crash", 0, &[])), 2048).expect("kept");
     assert_eq!(kept.kind, CrashKind::MixinFailed);
     let system = Some(diagnosis(CrashKind::SystemMemory, &[], Vec::new()));
-    assert_eq!(
-        on_phone(system, None, 2048).expect("system").kind,
-        CrashKind::PhoneMemory
+    let system = on_phone(system, None, 2048).expect("system");
+    assert_eq!(system.kind, CrashKind::PhoneMemory);
+    assert!(
+        system.signature.starts_with("phone_memory:"),
+        "{}",
+        system.signature
+    );
+    assert!(
+        jvm.signature.starts_with("phone_crash:"),
+        "{}",
+        jvm.signature
     );
     // A reason that says nothing more keeps the exit's own cause, and nothing stays nothing.
     let user = on_phone(killed(), Some(&exit("user", 0, &[])), 2048).expect("user");
@@ -1872,4 +1919,108 @@ fn external_sigkill_ignores_earlier_nonfatal_stdout_warnings() {
     ));
     let d = diagnose(&input(sigkill, &oom_lines)).expect("oom before sigkill");
     assert_eq!(d.kind, CrashKind::OutOfMemory);
+}
+
+#[test]
+fn macos_sandbox_refusals_and_paths_with_spaces() {
+    let own = std::path::Path::new(
+        "/Users/someone/Library/Application Support/FenekData/instances/1/game",
+    );
+    // A locked file inside the game's own folder, whose path holds a space: not the
+    // sandbox.
+    let inside = output(
+        "java.nio.file.AccessDeniedException: /Users/someone/Library/Application Support/FenekData/instances/1/game/options.txt",
+    );
+    let d = diagnose(&CrashInput {
+        sandbox: Some(own),
+        ..input(failed(1), &inside)
+    })
+    .expect("diagnosis");
+    assert_eq!(d.kind, CrashKind::FileAccess);
+    assert_eq!(detail(&d, "file"), "options.txt");
+    // macOS's sandbox refuses with EPERM.
+    for line in [
+        "java.io.FileNotFoundException: /Users/someone/Documents/pack.zip (Operation not permitted)",
+        "java.nio.file.FileSystemException: /Users/someone/Documents/pack.zip: Operation not permitted",
+    ] {
+        let lines = output(line);
+        let d = diagnose(&CrashInput {
+            sandbox: Some(own),
+            ..input(failed(1), &lines)
+        })
+        .expect("diagnosis");
+        assert_eq!(d.kind, CrashKind::SandboxDenied, "{line}");
+        assert_eq!(detail(&d, "file"), "pack.zip");
+    }
+}
+
+#[test]
+fn macos_graphics_drivers() {
+    for (frame, module, vendor) in [
+        ("C  [AGXMetalG13X+0x1a2b3c]", "AGXMetalG13X", "apple"),
+        (
+            "C  [AppleMetalOpenGLRenderer+0x4f00]",
+            "AppleMetalOpenGLRenderer",
+            "apple",
+        ),
+        ("C  [GLEngine+0x2e1c]", "GLEngine", "apple"),
+        ("C  [libGL.dylib+0x3100]", "libGL.dylib", "apple"),
+        (
+            "C  [libMoltenVK.dylib+0x9a00]",
+            "libMoltenVK.dylib",
+            "apple",
+        ),
+        (
+            "C  [AMDRadeonX6000GLDriver+0x5c00]",
+            "AMDRadeonX6000GLDriver",
+            "amd",
+        ),
+        (
+            "C  [AppleIntelKBLGraphicsGLDriver+0x7d00]",
+            "AppleIntelKBLGraphicsGLDriver",
+            "intel",
+        ),
+    ] {
+        let d = native(frame);
+        assert_eq!(d.kind, CrashKind::GraphicsDriver, "{frame}");
+        assert_eq!(detail(&d, "module"), module);
+        assert_eq!(detail(&d, "vendor"), vendor);
+    }
+    // Not a driver: a library whose name only starts alike.
+    assert_eq!(driver_vendor("libGLFW.dylib"), None);
+}
+
+#[test]
+fn dyld4_architecture_refusals_name_the_library() {
+    let fail = failed(1);
+    // dyld4 (macOS 13+ on Apple silicon) names two architectures it would take.
+    let mod_log = output(
+        "java.lang.UnsatisfiedLinkError: /Users/player/game/.physx/libphysx_osx.dylib: dlopen(/Users/player/game/.physx/libphysx_osx.dylib, 0x0001): tried: '/Users/player/game/.physx/libphysx_osx.dylib' (mach-o file, but is an incompatible architecture (have 'x86_64', need 'arm64e' or 'arm64'))\n",
+    );
+    let d = diagnose(&input(fail, &mod_log)).expect("macos_arch");
+    assert_eq!(d.kind, CrashKind::ModFailedToLoad);
+    assert_eq!(detail(&d, "module"), "libphysx_osx.dylib");
+    assert_eq!(detail(&d, "need"), "arm64e");
+    // A runtime library is named, never the architecture.
+    let runtime_log = output(
+        "java.lang.UnsatisfiedLinkError: /tmp/jna-1/libjnidispatch.jnilib: dlopen(/tmp/jna-1/libjnidispatch.jnilib, 0x0001): tried: '/tmp/jna-1/libjnidispatch.jnilib' (mach-o file, but is an incompatible architecture (have 'x86_64', need 'arm64e' or 'arm64'))\n",
+    );
+    let d = diagnose(&input(fail, &runtime_log)).expect("native");
+    assert_ne!(detail(&d, "library"), "x86_64");
+    assert!(!d.signature.contains("x86_64"), "{}", d.signature);
+}
+
+#[test]
+fn bus_error_is_a_native_crash() {
+    let bus = if cfg!(target_os = "macos") { 10 } else { 7 };
+    for exit in [
+        ExitInfo {
+            code: None,
+            signal: Some(bus),
+        },
+        failed(128 + bus),
+    ] {
+        let d = diagnose(&input(exit, &[])).expect("diagnosis");
+        assert_eq!(d.kind, CrashKind::NativeCrash);
+    }
 }

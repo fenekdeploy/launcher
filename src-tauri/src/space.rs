@@ -400,7 +400,9 @@ pub fn other_disks(root: &DataRoot) -> Vec<OtherDisk> {
         .list()
         .iter()
         .filter(|d| Some(d.mount_point()) != own.as_deref())
-        .filter(|d| !d.is_removable() && !d.is_read_only())
+        // macOS calls every disk that is not built in removable, so an external SSD
+        // would never be offered there.
+        .filter(|d| (cfg!(target_os = "macos") || !d.is_removable()) && !d.is_read_only())
         .filter(|d| d.total_space() >= MIN_DISK)
         .filter(|d| plain_disk(&d.file_system().to_string_lossy()))
         .filter(|d| offered_mount(d.mount_point()))

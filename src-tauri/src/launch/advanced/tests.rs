@@ -556,6 +556,26 @@ fn the_discrete_card_is_found_from_sysfs() {
 }
 
 #[test]
+fn chips_without_a_pci_vendor_are_named_by_their_driver() {
+    let dir = tempfile::tempdir().unwrap();
+    let card = |name: &str, uevent: &str, vendor: Option<&str>| {
+        let device = dir.path().join(name).join("device");
+        std::fs::create_dir_all(&device).unwrap();
+        std::fs::write(device.join("uevent"), uevent).unwrap();
+        if let Some(vendor) = vendor {
+            std::fs::write(device.join("vendor"), vendor).unwrap();
+        }
+    };
+    card("card0", "OF_NAME=gpu\nDRIVER=v3d\n", None);
+    card("card1", "DRIVER=vc4-drm\n", None);
+    card("card2", "DRIVER=i915\n", Some("0x8086"));
+    card("card3", "DRIVER=../../etc\n", None);
+    card("card0-HDMI-A-1", "DRIVER=vc4\n", None);
+    assert_eq!(gpu::soc_drivers_in(dir.path()), ["v3d", "vc4-drm"]);
+    assert!(gpu::soc_drivers_in(&dir.path().join("missing")).is_empty());
+}
+
+#[test]
 fn the_launchers_own_variables_win_and_the_wrapper_goes_first() {
     let console = crate::console::Console::default();
     let mut command = Command::new("/opt/java/bin/java");

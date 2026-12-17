@@ -16,7 +16,7 @@
 //! (every 10 minutes and at exit), only while the statistics are on; they go
 //! as batches of their own, never with the ad counts.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use chrono::{Datelike, NaiveDate, Weekday};
 use serde::{Deserialize, Serialize};
@@ -42,7 +42,9 @@ pub const LOADERS: [&str; 15] = [
     "labymod",
 ];
 pub const LENGTHS: [&str; 6] = ["0-1", "1-10", "10-30", "30-60", "60-180", "180+"];
-pub const INSTALL_STEPS: [&str; 6] = ["resolve", "files", "java", "loader", "finish", "other"];
+pub const INSTALL_STEPS: [&str; 8] = [
+    "resolve", "pack", "backup", "files", "java", "loader", "finish", "other",
+];
 pub const STEPS: [&str; 5] = ["welcome", "account", "install", "launch", "played"];
 const ENDINGS: [&str; 4] = ["exit", "crash", "stopped", "failed"];
 const INSTALLS: [&str; 2] = ["install", "repair"];
@@ -333,6 +335,23 @@ pub const MOOD_STEPS: [&str; 5] = [
     "addon_declined",
     "updated",
 ];
+/// Why an install refused its version's metadata (`UNSUPPORTED_VERSION_METADATA`): a rule
+/// it can't read, a format it doesn't know, a download host it doesn't trust, a broken
+/// download address, a file over its limit, a version Mojang no longer lists, a catalog
+/// it couldn't read, or something else.
+pub const METADATA_REASONS: [&str; 8] = [
+    "rule",
+    "format",
+    "untrusted_host",
+    "bad_url",
+    "too_large",
+    "unlisted",
+    "catalog",
+    "other",
+];
+/// What kind of game version such an install was: a release, a test build (a
+/// snapshot, a pre-release or a release candidate) or an old beta or alpha.
+pub const VERSION_KINDS: [&str; 3] = ["release", "snapshot", "old"];
 /// The end of "Find the culprit": a culprit found, none (the crash
 /// is not the mods' or did not come again), or stopped early.
 pub const CRASH_SEARCHES: [&str; 3] = ["found", "none", "stopped"];
@@ -675,7 +694,7 @@ pub const FENEK_ACTS: [&str; 39] = [
 ];
 /// The areas whose keys are words, with what one launcher counts of each
 /// word in a day at most: a tab opened or a check's finding counts once.
-pub const EVENT_AREAS: [(&str, &[&str], u32); 69] = [
+pub const EVENT_AREAS: [(&str, &[&str], u32); 72] = [
     ("update", &UPDATES, 10),
     ("tab", &TABS, 1),
     ("pack", &PACKS, 20),
@@ -714,6 +733,10 @@ pub const EVENT_AREAS: [(&str, &[&str], u32); 69] = [
     ("crash_search", &CRASH_SEARCHES, 20),
     // An install that failed at the loader's step, by its loader.
     ("install_loader", &LOADERS, 100),
+    // An install that refused its version's metadata: why, the version's kind, its loader.
+    ("metadata_reason", &METADATA_REASONS, 100),
+    ("metadata_version", &VERSION_KINDS, 100),
+    ("metadata_loader", &LOADERS, 100),
     ("touch", &TOUCH, 1),
     ("resume", &RESUMES, 50),
     ("quiet", &QUIET, 20),
@@ -826,6 +849,10 @@ pub struct Usage {
     /// page on the site. Never the installation or anything of the player's.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub projects: BTreeMap<String, u32>,
+    /// Keys of `crashes` already counted in an earlier batch of the same day, so a mod
+    /// the crash names counts once a day, not once a batch.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub crashed_before: BTreeSet<String>,
 }
 
 /// Where a downloaded file came from, as [`SOURCES`] names it.
@@ -946,6 +973,12 @@ pub enum Area {
     CrashSearch,
     /// An install that failed at the loader's step, by its loader (`LOADERS`).
     InstallLoader,
+    /// Why an install refused its version's metadata (`METADATA_REASONS`).
+    MetadataReason,
+    /// That version's kind (`VERSION_KINDS`).
+    MetadataVersion,
+    /// That installation's loader (`LOADERS`).
+    MetadataLoader,
     Touch,
     Resume,
     Quiet,
@@ -1025,6 +1058,9 @@ impl Area {
             Self::MoodStep => "mood_step",
             Self::CrashSearch => "crash_search",
             Self::InstallLoader => "install_loader",
+            Self::MetadataReason => "metadata_reason",
+            Self::MetadataVersion => "metadata_version",
+            Self::MetadataLoader => "metadata_loader",
             Self::Touch => "touch",
             Self::Resume => "resume",
             Self::Quiet => "quiet",
@@ -1527,6 +1563,7 @@ impl Usage {
     /// what was added.
     pub fn take(&mut self, more: &Self) -> Self {
         let mut added = Self::default();
+        let crashed_today: BTreeSet<String> = self.crashes.keys().cloned().collect();
         for (key, run) in &more.runs {
             if !self.runs.contains_key(key) && self.runs.len() >= MAX_RUN_KEYS {
                 continue;
@@ -1616,11 +1653,23 @@ impl Usage {
             }
         }
         self.drop_zeros();
+        added.crashed_before = added
+            .crashes
+            .keys()
+            .filter(|key| crashed_today.contains(*key))
+            .cloned()
+            .collect();
         added
     }
 
     /// Adds `more` as it is (already within the limits).
     pub fn add(&mut self, more: &Self) {
+        // A crash already waiting in this batch is its first of the day.
+        for key in &more.crashed_before {
+            if !self.crashes.contains_key(key) {
+                self.crashed_before.insert(key.clone());
+            }
+        }
         for (key, run) in &more.runs {
             let total = self.runs.entry(key.clone()).or_default();
             total.started = total.started.saturating_add(run.started);
@@ -1660,6 +1709,8 @@ impl Usage {
         ] {
             map.retain(|_, n| *n > 0);
         }
+        let crashes = &self.crashes;
+        self.crashed_before.retain(|key| crashes.contains_key(key));
     }
 
     /// Whatever the file says, within the words and the limits.

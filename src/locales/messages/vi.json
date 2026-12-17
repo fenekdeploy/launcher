@@ -48,7 +48,8 @@
       "back": "Quay lại",
       "discord": "Discord",
       "discordLine": "Trò chuyện và trợ giúp",
-      "update": "Cập nhật"
+      "update": "Cập nhật",
+      "starting": "Đang khởi chạy…"
     },
     "earn": {
       "title": "Kiếm tiền",
@@ -3649,7 +3650,6 @@
       "colours": "Màu sắc: {name}.",
       "openThemes": "Mở Giao diện",
       "duringGame": "Khi đang chơi",
-      "inBackground": "Khi trình khởi chạy chạy nền",
       "closeWindow": "Khi đóng cửa sổ",
       "askWhenHosting": "Hỏi trước nếu thế giới của tôi đang mở cho bạn bè",
       "startWithSystem": "Khởi động cùng hệ thống trong khay hệ thống",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Đóng cửa sổ trình khởi chạy và mở lại khi thoát game",
         "keep_open": "Giữ cửa sổ trình khởi chạy mở",
         "close_launcher": "Đóng trình khởi chạy khi cửa sổ game mở (game vẫn chạy)"
-      },
-      "inBackgrounds": {
-        "tray": "Giữ kết nối: vẫn nhận tin nhắn và thế giới của bạn bè, có biểu tượng trong vùng thông báo",
-        "quit": "Ngắt kết nối khi thu nhỏ trình khởi chạy"
       },
       "closeWindows": {
         "tray": "Giữ trình khởi chạy ở khay hệ thống để vẫn nhận tin nhắn và lời mời vào thế giới của bạn bè",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "Dịch vụ đăng nhập đã từ chối yêu cầu này.",
       "AUTH_PROTOCOL_ERROR": "Dịch vụ đăng nhập trả về phản hồi mà trình khởi chạy không hiểu được.",
       "AUTH_NOT_CONFIGURED": "Không thể đăng nhập trong phiên bản trình khởi chạy này.",
-      "NO_GAME_ACCESS": "Tài khoản này không có quyền truy cập Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "Tài khoản này chưa sở hữu Minecraft: Java Edition. Minecraft trên điện thoại hoặc máy chơi game (Bedrock Edition) là một trò chơi riêng.",
       "NOTOKEN_UNAVAILABLE": "Phiên bản này không có chế độ chơi thử.",
       "PROFILE_SETUP_REQUIRED": "Tài khoản này chưa có hồ sơ Minecraft: Java Edition.",
       "SERVICE_UNAVAILABLE": "Dịch vụ tạm thời không khả dụng. Hãy thử lại sau.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "Mã QR của máy chủ",
           "qrSave": "Lưu ảnh",
           "qrSaved": "Đã lưu: {name}",
-          "qrFailed": "Không thể lưu ảnh."
+          "qrFailed": "Không thể lưu ảnh.",
+          "link": {
+            "source": "Từ máy chủ",
+            "row": "Từ máy chủ · Fenek Link",
+            "connect": "Kết nối Fenek Link",
+            "help": "Fenek Link là mod dành cho máy chủ Fabric hoặc NeoForge. Mod này tự gửi danh sách mod của máy chủ cho chúng tôi, giúp modpack của người chơi cập nhật ngay khi máy chủ thay đổi. Chỉ các mod có trong danh mục của chúng tôi mới được thêm vào modpack.",
+            "connected": "Đã kết nối",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, other {# mod}} · nhận danh sách {when}",
+            "waitingList": "Đang chờ danh sách từ máy chủ…",
+            "notInCatalog": "Không có trong danh mục: {mods}",
+            "serverOnly": "{count, plural, other {# mod phía máy chủ mà người chơi không cần}}",
+            "problemLimit": "Modpack chưa được cập nhật vì hôm nay có quá nhiều thay đổi. Sẽ thử lại khi máy chủ khởi động lại.",
+            "problemOther": "Modpack chưa được cập nhật. Sẽ thử lại khi máy chủ khởi động lại.",
+            "noPack": "Chưa có mod nào của máy chủ trong danh mục của chúng tôi.",
+            "again": "Kết nối lại",
+            "title": "Kết nối Fenek Link",
+            "stepMod": "Đặt mod vào thư mục mods của máy chủ",
+            "download": "Tải Fenek Link",
+            "downloaded": "Đã lưu: {name}",
+            "downloadFailed": "Không tải được mod. Hãy kiểm tra kết nối mạng và thử lại.",
+            "saveTitle": "Lưu Fenek Link",
+            "stepKey": "Thêm các dòng này vào config/fenek-link.properties",
+            "keyHint": "Tệp sẽ xuất hiện sau lần đầu khởi động máy chủ có cài mod này. Đừng chia sẻ khóa với ai: bất kỳ ai có khóa đều có thể thay đổi modpack của máy chủ bạn.",
+            "keyMade": "Khóa được tạo {when}. Tạo khóa mới sẽ vô hiệu hóa khóa cũ.",
+            "newKey": "Tạo khóa mới",
+            "makingKey": "Đang tạo khóa…",
+            "stepRestart": "Khởi động lại máy chủ",
+            "listCame": "Đã nhận danh sách: {count, plural, other {# mod}}",
+            "done": "Xong",
+            "upload": "Tải tệp lên",
+            "uploadAnother": "Tệp khác",
+            "uploadDrop": "Gỡ bỏ",
+            "uploadHelp": "Bạn có thể dùng tệp .mrpack, tệp zip từ CurseForge hoặc tệp zip của thư mục máy chủ. Mod có trong danh mục sẽ được thêm dưới dạng liên kết, mod riêng của bạn sẽ được kiểm tra trước, còn các tệp cấu hình sẽ đi kèm modpack. Modpack này không tự cập nhật: khi máy chủ thay đổi, hãy tải tệp mới lên hoặc kết nối Fenek Link.",
+            "pickFile": "Chọn tệp modpack",
+            "uploadName": "Modpack máy chủ",
+            "uploadNone": "Không tìm thấy modpack trong tệp này. Hãy thử tệp .mrpack, tệp zip từ CurseForge hoặc tệp zip của thư mục máy chủ.",
+            "uploadMissing": "Không thể thêm các mod này vào modpack: {mods}",
+            "uploadRefused": "Danh mục không chấp nhận modpack này. Hãy mở modpack trong mục Bản cài đặt rồi chia sẻ từ đó để xem lý do.",
+            "uploadSlow": "Sao chép modpack mất quá nhiều thời gian. Bạn hãy thử lại.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, other {# mod từ danh mục}}",
+            "uploadOwn": "{count, plural, other {# mod riêng của bạn sẽ được kiểm tra trước}}",
+            "uploadBundled": "{count, plural, other {# tệp cấu hình}}",
+            "uploadSteps": {
+              "reading": "Đang đọc tệp…",
+              "copying": "Đang sao chép modpack…",
+              "checking": "Đang kiểm tra mod…",
+              "sending": "Đang gửi modpack…"
+            },
+            "uploadMods": "{count, plural, other {Tải lên # mod}}",
+            "uploadModsHelp": "Với mỗi mod chưa có trong danh mục, hãy chọn đúng tệp mod đang dùng trên máy chủ, mỗi lần một tệp. Từng tệp sẽ được kiểm tra trước, rồi modpack sẽ nhận mod đó trong khoảng mười phút.",
+            "uploadModTitle": "Chọn một mod của máy chủ",
+            "modChecking": "Mod đang được kiểm tra. Modpack sẽ nhận mod này sau khi kiểm tra đạt yêu cầu.",
+            "modTaken": "Đã tải mod lên. Modpack sẽ nhận mod này trong khoảng mười phút.",
+            "modInCatalog": "Danh mục đã có tệp này với tên {title}. Tệp vẫn đang được kiểm tra nên modpack sẽ nhận sau.",
+            "modRefused": "Danh mục không chấp nhận tệp này. Hãy kiểm tra xem đây có phải là mod Fabric hoặc NeoForge trong thư mục mods của máy chủ không."
+          }
         },
         "month": "Người chơi trong 30 ngày",
         "monthRange": "Trong 30 ngày: từ {min, number} đến {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Không tải được bản cập nhật. Trình khởi chạy sẽ thử lại sau.",
         "signature": "Chữ ký của bản cập nhật không khớp nên bản cập nhật không được cài.",
-        "install": "Không cài được bản cập nhật. Hãy tải bản cập nhật qua liên kết."
+        "install": "Không cài được bản cập nhật. Hãy tải bản cập nhật qua liên kết.",
+        "storage": "Điện thoại không đủ dung lượng trống để cập nhật. Hãy giải phóng dung lượng rồi nhấn “Cập nhật” lần nữa.",
+        "blocked": "Điện thoại đã chặn trình khởi chạy cài bản cập nhật. Nguyên nhân có thể là hồ sơ công việc, tính năng kiểm soát của phụ huynh hoặc Play Protect. Hãy tải phiên bản mới từ fenek.to.",
+        "conflict": "Trình khởi chạy trên điện thoại được cài từ nguồn khác nên bản cập nhật này không thể thay thế nó. Hãy cập nhật từ nguồn bạn đã tải, hoặc gỡ cài đặt rồi cài lại trình khởi chạy từ fenek.to."
       },
       "rolledBack": "Phiên bản {failed} không khởi động bình thường nên trình khởi chạy đã quay về phiên bản {version}. Các cài đặt của bạn vẫn như trước khi cập nhật. Phiên bản {failed} sẽ không được cài lại, nhưng bản đã sửa lỗi sẽ được cài.",
       "notesLead": "Có gì mới:",
@@ -7464,7 +7519,8 @@
       "copy": "Sao chép",
       "copied": "Đã sao chép",
       "downloadManually": "Tải gói thủ công",
-      "noticeStore": "Bản trình khởi chạy này được cài từ cửa hàng ứng dụng. Hãy cập nhật tại đó lên phiên bản {version}."
+      "noticeStore": "Bản trình khởi chạy này được cài từ cửa hàng ứng dụng. Hãy cập nhật tại đó lên phiên bản {version}.",
+      "noticeZypper": "Bản trình khởi chạy này được cài từ gói .rpm kèm kho phần mềm của chúng tôi dành cho zypper. Hãy cập nhật trong terminal:"
     },
     "downloads": {
       "title": "Tải xuống",
@@ -8693,7 +8749,8 @@
       "busy": "Đang làm mới…",
       "done": "Đã làm mới",
       "checking": "Đang kiểm tra…",
-      "checked": "Đã kiểm tra"
+      "checked": "Đã kiểm tra",
+      "retry": "Thử lại"
     },
     "welcome": {
       "label": "Chào mừng",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "Bạn bè, trò chuyện, thế giới chơi cùng bạn không cần mở cổng và ngoại hình HD với tên người chơi này. Bạn cũng có thể thêm sau trong mục Tài khoản.",
       "add": "Thêm",
       "noGameTitle": "Đã đăng nhập nhưng chưa mua game",
-      "noGameText": "Bạn đã mua game bằng email khác? Hãy đăng nhập bằng tài khoản đó. Hoặc chơi thử với tên người chơi của bạn.",
+      "noGameText": "Bạn đã mua game bằng email khác? Hãy đăng nhập bằng tài khoản đó. Minecraft trên điện thoại hoặc máy chơi game (Bedrock Edition) là game riêng, không bao gồm Java. Hoặc chơi thử với tên người chơi của bạn.",
       "noGameOther": "Đăng nhập tài khoản khác",
       "noGameName": "Chơi bằng tên người chơi",
       "laDoneLead": "Đây là tên người chơi của tài khoản trình khởi chạy. Ngoại hình HD và bạn bè đã được liên kết với tên này.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Lời mời vào máy chủ",
         "askWorld": "Xin lời mời vào thế giới",
         "askOpenWorld": "Nhờ bạn mở thế giới",
-        "catalogProject": "Từ danh mục mod"
+        "catalogProject": "Từ danh mục mod",
+        "pushMessage": "Một người bạn đã gửi tin nhắn cho bạn",
+        "pushCall": "Một người bạn đang gọi cho bạn",
+        "pushChannel": "Tin nhắn từ bạn bè"
       },
       "worlds": {
         "open": "Thế giới đã mở",
@@ -9593,7 +9653,20 @@
         "stop": "Dừng",
         "filesDamaged": "Tệp trò chơi trong ứng dụng bị hỏng hoặc bị thiếu. Vui lòng cài đặt lại ứng dụng.",
         "javaStartFailed": "Không thể khởi chạy Java trong tiến trình trò chơi.",
-        "toolJavaStartFailed": "Không thể khởi chạy Java trong tiến trình trình cài đặt."
+        "toolJavaStartFailed": "Không thể khởi chạy Java trong tiến trình trình cài đặt.",
+        "keysMouse": "Chuột",
+        "keysKeys": "Phím",
+        "mouseLeft": "Nhấp trái",
+        "mouseRight": "Nhấp phải",
+        "mouseMiddle": "Nhấp giữa",
+        "wheelUp": "Cuộn lên",
+        "wheelDown": "Cuộn xuống",
+        "keySpace": "Dấu cách",
+        "keyMode": "Cách hoạt động",
+        "modeHold": "Nhấn giữ",
+        "modeToggle": "Bật/tắt",
+        "modeOnce": "Một lần",
+        "keyLabel": "Nhãn"
       },
       "phoneControls": {
         "pause": "Tạm dừng",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Trình khởi chạy chỉ dùng micrô khi bạn gọi thoại với bạn bè hoặc kiểm tra micrô.",
         "macosLocalNetwork": "Trình khởi chạy tìm các thế giới Minecraft trong mạng gia đình của bạn và kết nối trực tiếp để chơi và gọi thoại với bạn bè. Kết nối Internet vẫn hoạt động khi không có quyền này.",
-        "desktopComment": "Trình khởi chạy độc lập cho Minecraft: Java Edition"
+        "desktopComment": "Trình khởi chạy độc lập cho Minecraft: Java Edition",
+        "storePlay": "Fenek Launcher giúp bạn sẵn sàng chơi Minecraft: Java Edition. Chọn phiên bản, thêm Forge, NeoForge, Fabric hoặc Quilt nếu muốn, rồi nhấn «Chơi». Trình khởi chạy sẽ tự tải phiên bản Java phù hợp.",
+        "storeCatalog": "Mod, modpack, shader và gói tài nguyên đều có trong cùng một danh mục. Các tệp được kiểm tra trước khi đến tay bạn, còn các mod phổ biến có bài đánh giá do chúng tôi viết.",
+        "storeFriends": "Chơi trong thế giới của bạn cùng bạn bè mà không cần thiết lập cổng, trò chuyện và dùng ngoại hình HD. Các thế giới được sao lưu, còn «Chơi mượt» giúp chơi tốt hơn trên máy tính yếu.",
+        "storeNotOfficial": "Đây không phải sản phẩm Minecraft chính thức. Sản phẩm này không được Mojang hay Microsoft phê duyệt và không có liên kết với hai công ty này."
       },
       "files": {
         "portableMarker": "Trình khởi chạy này lưu dữ liệu trong thư mục launcher-data nằm cùng thư mục với nó.\nXóa tệp này để dùng lại thư mục dữ liệu riêng của người dùng.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "Ổ đĩa {disk} gần đầy. Ổ đĩa {other} còn trống {free}. Chuyển trò chơi sang đó nhé?",
       "hintMoveButton": "Chuyển sang {other}",
       "hintLow": "{where, select, phone {Bộ nhớ điện thoại} none {Ổ đĩa} other {Ổ đĩa {disk}}} gần đầy: còn trống {free}."
+    },
+    "startup": {
+      "title": "Đang khởi chạy",
+      "steps": "Tiến trình khởi chạy",
+      "check": "Đang kiểm tra bản cài đặt",
+      "checkDone": "Đã kiểm tra bản cài đặt",
+      "java": "Đang khởi chạy Java",
+      "javaDone": "Đã khởi chạy Java",
+      "loader": "Đang tải {loader}",
+      "loaderDone": "Đã tải {loader}",
+      "game": "Đang tải trò chơi",
+      "mods": "Đang tải mod",
+      "modsCount": "{count, plural, other {# mod}}",
+      "window": "Đang mở cửa sổ trò chơi",
+      "thinking": "Trò chơi đang suy nghĩ…",
+      "usually": "thường mất {time}",
+      "first": "lần khởi chạy đầu tiên luôn lâu hơn",
+      "firstFiles": "{loader} đang chuẩn bị các mod cho lần khởi chạy đầu tiên",
+      "lastTime": "Lần trước: {time}",
+      "quiet": "Đã một lúc trò chơi không ghi thêm thông báo nào. Các modpack lớn đôi khi mất nhiều thời gian như vậy, bạn hãy đợi thêm một chút nhé.",
+      "seconds": "{seconds, number, ::.#} giây",
+      "stop": "Dừng",
+      "stopping": "Đang dừng…"
+    },
+    "oldSafari": {
+      "title": "Cập nhật Safari",
+      "lead": "Trình khởi chạy dùng Safari để hiển thị các cửa sổ. Safari trên máy Mac này quá cũ nên một số màn hình sẽ không hiển thị. Bản cập nhật hoàn toàn miễn phí.",
+      "password": "Máy Mac có thể yêu cầu mật khẩu. Nếu bạn không biết mật khẩu, hãy nhờ người lớn giúp.",
+      "now": "Hiện dùng Safari {version} · cần 16.4 trở lên",
+      "needs": "Cần Safari 16.4 trở lên",
+      "open": "Mở Cập nhật phần mềm",
+      "anyway": "Vẫn mở",
+      "notOpened": "Không mở được Cập nhật phần mềm. Hãy mở Tùy chọn hệ thống, rồi chọn Cập nhật phần mềm.",
+      "helpTitle": "Cách cập nhật",
+      "help1": "Nhấn “Mở Cập nhật phần mềm”.",
+      "help2": "Cài đặt bản cập nhật macOS hoặc Safari được đề xuất.",
+      "help3": "Mở lại trình khởi chạy.",
+      "helpKeep": "Các tệp, thế giới và cài đặt của bạn sẽ không bị mất."
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "Gói máy chủ sẽ có quá nhiều tệp.",
     "The server started but isn’t responding.": "Máy chủ đã khởi động nhưng không phản hồi.",
     "The server stopped while it was starting.": "Máy chủ đã dừng trong lúc khởi động.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Bản dựng của máy chủ đã thay đổi hoặc chưa sẵn sàng. Hãy thử lại sau giây lát.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Bản dựng của máy chủ đã thay đổi hoặc chưa sẵn sàng. Hãy thử lại sau giây lát.",
     "Couldn’t save the server’s files.": "Không thể lưu các tệp của máy chủ.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Các cài đặt được lưu bởi phiên bản trình khởi chạy mới hơn nên được giữ nguyên.",
     "The shared server list for the game is turned off.": "Danh sách máy chủ dùng chung cho trò chơi đang tắt.",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "Không gửi được câu trả lời. Hãy thử lại khi có kết nối Internet.",
     "The installation record names a runtime package the launcher cannot use.": "Thông tin bản cài đặt chỉ định một phiên bản Java mà trình khởi chạy không thể sử dụng.",
     "The log link service": "Dịch vụ liên kết nhật ký",
-    "The public mirror is resting.": "Máy chủ tải dự phòng công cộng đang tạm nghỉ.",
+    "The public mirror is paused for now.": "Máy chủ tải dự phòng công cộng đang tạm nghỉ.",
     "The review service could not be reached. Try again later.": "Không kết nối được với dịch vụ đánh giá. Hãy thử lại sau.",
     "The room's installation no longer exists.": "Bản cài đặt của phòng này không còn tồn tại.",
     "This computer has no graphics driver to install.": "Không có trình điều khiển đồ họa phù hợp cho máy tính này.",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "Địa chỉ chuyển giao máy chủ không hợp lệ.",
     "Only worlds hosted by the launcher can be handed off.": "Chỉ có thể chuyển quyền làm chủ thế giới được mở qua trình khởi chạy.",
     "Reading the world folder": "Đang đọc thư mục thế giới",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Mất kết nối với chủ phòng khi đang chuyển giao thế giới. Hãy nhấn lại «Chấp nhận và tải xuống» để tiếp tục.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Mất kết nối với chủ phòng khi đang chuyển giao thế giới. Hãy thử chấp nhận lại để tiếp tục.",
     "The current host didn’t recognize this transfer.": "Chủ phòng hiện tại không nhận ra lượt chuyển giao này.",
     "The current host refused the world handoff.": "Chủ phòng hiện tại đã từ chối chuyển giao thế giới.",
     "The transferred world files failed verification.": "Các tệp thế giới đã chuyển không vượt qua được bước kiểm tra tính toàn vẹn.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "Không có gì để thử lại.",
     "Saving the pending setup": "Đang lưu thiết lập đang chờ",
     "The data folder isn’t ready yet.": "Thư mục dữ liệu chưa sẵn sàng.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Trình khởi chạy đã khởi động lại trước khi sao chép xong các tệp của modpack này. Hãy nhập lại modpack.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Trình khởi chạy đã khởi động lại trước khi sao chép xong các tệp của modpack này. Hãy nhập lại modpack.",
     "The update was cancelled.": "Đã hủy cập nhật.",
     "There is no pending modpack update to retry.": "Không có bản cập nhật modpack nào đang chờ để thử lại.",
     "There is nothing to update.": "Không có gì để cập nhật.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "Trình khởi chạy chỉ có thể dọn sạch Thùng rác trên Windows.",
     "A backup can’t hold this many files.": "Bản sao lưu không thể chứa nhiều tệp đến vậy.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Bản cài đặt này có tệp với tên không thể khôi phục từ bản sao lưu, nên bản cài đặt chưa bị xóa.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Lần xóa bản cài đặt này trước đó chưa hoàn tất, các tệp vẫn đang được sử dụng. Hãy khởi động lại trình khởi chạy rồi thử lại."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Lần xóa bản cài đặt này trước đó chưa hoàn tất, các tệp vẫn đang được sử dụng. Hãy khởi động lại trình khởi chạy rồi thử lại.",
+    "This file is too large to share.": "Tệp này quá lớn nên không thể chia sẻ.",
+    "This server's game version isn't known yet.": "Chưa rõ phiên bản trò chơi trên máy chủ này.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Bản Java này dành cho máy Mac dùng chip Apple silicon nên không chạy được trên máy Mac này. Hãy chọn bản Java khác trong phần cài đặt trò chơi hoặc để trình khởi chạy tự chọn."
   }
 }

@@ -1,4 +1,8 @@
 {
+  "link.missing": "ചില മോഡുകൾ ഇല്ല: {mods}. Fenek വഴി ഒറ്റ ക്ലിക്കിൽ ചേരൂ, വേണ്ടതെല്ലാം തനിയെ ഇൻസ്റ്റാൾ ആകും: {link}",
+  "link.missingOne": "ഒരു മോഡ് ഇല്ല: {mods}. Fenek വഴി ഒറ്റ ക്ലിക്കിൽ ചേരൂ, വേണ്ടതെല്ലാം തനിയെ ഇൻസ്റ്റാൾ ആകും: {link}",
+  "link.more": "{first} കൂടാതെ {count} എണ്ണം കൂടി",
+  "link.two": "{first} കൂടാതെ {last}",
   "parental.fiveMinutesLeft": "ഇനി 5 മിനിറ്റ്",
   "parental.linkHidden": "[ലിങ്ക് മറച്ചിരിക്കുന്നു]",
   "parental.oneMinuteLeft": "ഇനി 1 മിനിറ്റ്",

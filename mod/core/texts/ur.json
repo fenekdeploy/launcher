@@ -1,4 +1,8 @@
 {
+  "link.missing": "کچھ موڈز موجود نہیں ہیں: {mods}۔ Fenek کے ذریعے ایک کلک سے شامل ہو جاؤ، سب کچھ خود ہی انسٹال ہو جائے گا: {link}",
+  "link.missingOne": "ایک موڈ موجود نہیں ہے: {mods}۔ Fenek کے ذریعے ایک کلک سے شامل ہو جاؤ، سب کچھ خود ہی انسٹال ہو جائے گا: {link}",
+  "link.more": "{first} اور مزید {count}",
+  "link.two": "{first} اور {last}",
   "parental.fiveMinutesLeft": "5 منٹ باقی ہیں",
   "parental.linkHidden": "[لنک چھپا دیا گیا]",
   "parental.oneMinuteLeft": "1 منٹ باقی ہے",

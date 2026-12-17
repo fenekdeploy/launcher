@@ -13,6 +13,7 @@ const DIR: &str = "updates";
 const PREFIX: &str = "staged-";
 const SUFFIX: &str = ".pkg";
 const TRAY_MARKER: &str = "start-in-tray";
+const SHOWN_MARKER: &str = "start-shown";
 
 /// A version as it may safely name a staged update file: a digit first, then
 /// ASCII alphanumerics and `.`, `+`, `-`, with no `..`.
@@ -123,6 +124,26 @@ pub fn mark_start_in_tray(root: &Path, version: &str) {
     let _ = std::fs::write(dir.join(TRAY_MARKER), version.as_bytes());
 }
 
+/// Marks that the next start, a restart the player asked for, shows its window: the
+/// restart passes this start's arguments on, `--background` of a start with the system too.
+pub fn mark_start_shown(root: &Path) {
+    let dir = root.join(DIR);
+    let _ = std::fs::create_dir_all(&dir);
+    let _ = std::fs::write(dir.join(SHOWN_MARKER), b"");
+}
+
+/// Consumes the one-shot `start-shown` marker: true when it is recent.
+pub fn take_start_shown(root: &Path) -> bool {
+    let marker = root.join(DIR).join(SHOWN_MARKER);
+    let fresh = std::fs::metadata(&marker)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|at| at.elapsed().ok())
+        .is_some_and(|age| age <= TRAY_MARK_FOR);
+    let _ = std::fs::remove_file(&marker);
+    fresh
+}
+
 /// Consumes the one-shot `start-in-tray` marker: true only when the running version is
 /// the one the marker was made for and it is recent. After an install that failed, the
 /// next start is the old version or comes much later, and opens its window as usual.
@@ -146,8 +167,9 @@ pub fn drop_start_in_tray(root: &Path) {
     let _ = std::fs::remove_file(root.join(DIR).join(TRAY_MARKER));
 }
 
-/// Best-effort cleanup of `%TEMP%\fenek-updating-*.exe` copies left behind by
-/// the Windows updating splash after a previous update.
+/// Best-effort cleanup of what a previous Windows update left in `%TEMP%`: the
+/// updating splash's copies (`fenek-updating-*.exe`) and the packages it ran
+/// (`fenek-update-*.exe`).
 #[cfg(windows)]
 fn clean_updating_splashes() {
     let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) else {
@@ -156,40 +178,73 @@ fn clean_updating_splashes() {
     for entry in entries.flatten() {
         let name = entry.file_name();
         let name = name.to_string_lossy();
-        if name.starts_with("fenek-updating-") && name.ends_with(".exe") {
+        if (name.starts_with("fenek-updating-") || name.starts_with("fenek-update-"))
+            && name.ends_with(".exe")
+        {
             let _ = std::fs::remove_file(entry.path());
         }
     }
 }
 
-/// Best-effort launch of our branded native Win32 updating splash (`crates/setup`)
-/// copied to `%TEMP%` so `launcher-uninstall.exe` in `$INSTDIR` is never locked while
-/// NSIS silently replaces files (`/S /UPDATE /R`). Failure never blocks the update.
+/// "Restart now" on Windows: hands the verified package to our updating splash
+/// (`crates/setup`, copied to `%TEMP%` so `launcher-uninstall.exe` in `$INSTDIR` is
+/// never locked), which shows the Workbench card and runs the package itself, silently
+/// (`/S /UPDATE /R`), once this launcher has closed. The player sees one installer
+/// process, not the splash beside a second installer started by the updater.
+///
+/// `false` when the splash cannot take it: a build without `launcher-uninstall.exe`, a
+/// package that is no Windows program, a temporary folder the splash would refuse, or a
+/// splash that ended at once (it refused its arguments). The caller then installs
+/// through the updater as before. On `true` the caller exits.
 #[cfg(windows)]
-pub fn spawn_windows_updating_splash(version: &str, language: &str, dark: Option<bool>) {
-    if !plain_version(version) {
-        return;
+pub fn hand_to_updating_splash(
+    package: &[u8],
+    version: &str,
+    language: &str,
+    dark: Option<bool>,
+) -> bool {
+    if !plain_version(version) || !package.starts_with(b"MZ") {
+        return false;
     }
     let Ok(exe) = std::env::current_exe() else {
-        return;
+        return false;
     };
     let Some(dir) = exe.parent() else {
-        return;
+        return false;
     };
     let source = dir.join("launcher-uninstall.exe");
     if !source.is_file() {
-        return;
+        return false;
     }
     let pid = std::process::id();
-    let dest = std::env::temp_dir().join(format!("fenek-updating-{pid}.exe"));
-    if std::fs::copy(&source, &dest).is_err() {
-        return;
+    let temp = std::env::temp_dir();
+    let splash = temp.join(format!("fenek-updating-{pid}.exe"));
+    let package_file = temp.join(format!("fenek-update-{pid}.exe"));
+    // What the splash accepts (`crates/setup/src/args.rs`): checked here, so a refusal
+    // there never leaves the player with no launcher and no update.
+    let (Some(package_arg), Some(launcher_arg)) = (
+        splash_path(&package_file),
+        splash_path(&exe).filter(|_| exe.file_name().is_some_and(|n| n == "launcher.exe")),
+    ) else {
+        return false;
+    };
+    let written = std::fs::read(&source).is_ok_and(|bytes| write_new(&splash, &bytes).is_ok())
+        && write_new(&package_file, package).is_ok();
+    let gone = || {
+        let _ = std::fs::remove_file(&splash);
+        let _ = std::fs::remove_file(&package_file);
+    };
+    if !written {
+        gone();
+        return false;
     }
-    let mut cmd = std::process::Command::new(&dest);
+    let mut cmd = std::process::Command::new(&splash);
     crate::lifecycle::child::no_window(&mut cmd);
     cmd.arg("--updating")
         .arg(format!("--pid={pid}"))
-        .arg(format!("--version={version}"));
+        .arg(format!("--version={version}"))
+        .arg(format!("--package={package_arg}"))
+        .arg(format!("--launcher={launcher_arg}"));
     if !language.is_empty() {
         cmd.arg(format!("--lang={language}"));
     }
@@ -203,11 +258,62 @@ pub fn spawn_windows_updating_splash(version: &str, language: &str, dark: Option
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
-    let _ = cmd.spawn();
+    let Ok(mut child) = cmd.spawn() else {
+        gone();
+        return false;
+    };
+    // A splash that took its arguments waits for this process; one that refused them
+    // ends at once.
+    for _ in 0..15 {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        if !matches!(child.try_wait(), Ok(None)) {
+            gone();
+            return false;
+        }
+    }
+    true
+}
+
+/// A path as the splash takes it: plain absolute (`C:\...`), no `/`, no `.` or `..`,
+/// at most 1024 bytes.
+#[cfg(windows)]
+fn splash_path(path: &Path) -> Option<String> {
+    let text = path.to_str()?;
+    let bytes = text.as_bytes();
+    (bytes.len() > 3
+        && bytes.len() <= 1024
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && bytes[2] == b'\\'
+        && !text.contains('/')
+        && !text.chars().any(char::is_control)
+        && !text.split('\\').any(|part| part == ".." || part == "."))
+    .then(|| text.to_owned())
+}
+
+/// Writes a file that must not exist yet, so a file someone placed under the same
+/// name is never run in place of the verified package.
+#[cfg(windows)]
+fn write_new(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    use std::io::Write as _;
+    let _ = std::fs::remove_file(path);
+    let mut file = std::fs::File::options()
+        .write(true)
+        .create_new(true)
+        .open(path)?;
+    file.write_all(bytes)?;
+    file.sync_all()
 }
 
 #[cfg(not(windows))]
-pub fn spawn_windows_updating_splash(_version: &str, _language: &str, _dark: Option<bool>) {}
+pub fn hand_to_updating_splash(
+    _package: &[u8],
+    _version: &str,
+    _language: &str,
+    _dark: Option<bool>,
+) -> bool {
+    false
+}
 
 #[cfg(test)]
 mod tests {
@@ -230,6 +336,15 @@ mod tests {
         tidy(root.path(), "1.6.0");
         assert!(!path.exists());
         assert_eq!(kept(root.path()), None);
+    }
+
+    #[test]
+    fn start_shown_marker_is_one_shot() {
+        let root = tempfile::tempdir().unwrap();
+        assert!(!take_start_shown(root.path()));
+        mark_start_shown(root.path());
+        assert!(take_start_shown(root.path()));
+        assert!(!take_start_shown(root.path()));
     }
 
     #[test]

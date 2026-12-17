@@ -1,4 +1,8 @@
 {
+  "link.missing": "केही मोडहरू छैनन्: {mods}। Fenek बाट एक क्लिकमै जोडिऊ, सबै आफैँ इन्स्टल हुन्छ: {link}",
+  "link.missingOne": "एउटा मोड छैन: {mods}। Fenek बाट एक क्लिकमै जोडिऊ, सबै आफैँ इन्स्टल हुन्छ: {link}",
+  "link.more": "{first} र थप {count}",
+  "link.two": "{first} र {last}",
   "parental.fiveMinutesLeft": "५ मिनेट बाँकी",
   "parental.linkHidden": "[लिङ्क लुकाइएको छ]",
   "parental.oneMinuteLeft": "१ मिनेट बाँकी",

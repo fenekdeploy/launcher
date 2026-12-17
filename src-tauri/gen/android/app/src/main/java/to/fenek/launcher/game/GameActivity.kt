@@ -448,6 +448,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
             var low = false
             var said = ""
             while (!isFinishing && !isDestroyed) {
+              val lookedAt = android.os.SystemClock.uptimeMillis()
               meter.strain()
               // The debug build says what the counter counts, over the five seconds since
               // the last look, for the phone lab to hold against SurfaceFlinger.
@@ -456,6 +457,17 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
                 // And what may slow it: the cores' clocks (a hot phone lowers them, also
                 // before Android 10, which has no thermal status), memory and heat.
                 Log.i(TAG, "phone state: ${meter.stateLine()}")
+                // And which of the game's threads take the cores: drawing, the world's own
+                // server, Java's compiler or its garbage collector.
+                Log.i(TAG, "busy threads: ${meter.busyThreads(5)}")
+                // And where the render thread spends its time: its own code or which call
+                // into the system (the graphics driver's ioctls), forty looks a second apart.
+                Log.i(TAG, "render thread calls: ${meter.renderCalls(40, 25)}")
+                // And which memory comes and goes: the graphics driver's or the C heap's.
+                Log.i(TAG, "memory maps: ${meter.memoryMaps()}")
+                // And the Java frames the drawing threads stand at: the host prints them
+                // (`"Render thread" RUNNABLE`, `\tat …`) when this file appears.
+                written(File(it.run, "game.render"), "\n")
               }
               heat = maxOf(heat, meter.heat)
               low = low || meter.lowMemory
@@ -464,8 +476,10 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
                 said = word
                 written(strain, "$word\n")
               }
+              // Five seconds a look, the debug build's second of looks at the render thread
+              // included: the labs count the lines as five seconds each.
               try {
-                Thread.sleep(5_000)
+                Thread.sleep((5_000 - (android.os.SystemClock.uptimeMillis() - lookedAt)).coerceIn(1_000L, 5_000L))
               } catch (e: InterruptedException) {
                 break
               }
@@ -570,7 +584,19 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
       "-Duser.home=${home.path}",
       "-XX:-UsePerfData",
       "-XX:+DisableAttachMechanism",
-    ) + awtOptions
+    ) + awtOptions + (
+      // The debug APK's game says each garbage collection, its pause and the heap after it
+      // (one line each): the labs read them beside the frames (.github/test-lab/run.mjs).
+      // Java 8 knows no -Xlog and would not start.
+      if (BuildConfig.DEBUG && game != null && game.java > 8) listOf("-Xlog:gc:stdout") else listOf()
+    ) + (
+      // A Test Lab try (LabPlay, debug only): Java's quick compiler alone, to see whether a
+      // slow phone's game waits on code its slow compiler has not reached yet.
+      if (BuildConfig.DEBUG && game != null && File(filesDir, "lab-quick-jit").isFile) {
+        Log.i(TAG, "lab play: quick compiler alone")
+        listOf("-XX:TieredStopAtLevel=1")
+      } else listOf()
+    )
     val options =
       if (game == null) {
         hostOptions + listOf(

@@ -306,6 +306,50 @@ fn user_jvm_options_come_last_and_are_not_substituted() {
 }
 
 #[test]
+fn a_world_probe_alone_keeps_the_skins_off() {
+    // The mod is in the game only to find the world's culprit: it draws no skin.
+    let p = plan(V1_21_1, "1.21.1", MetaOs::Linux, "x86_64");
+    let root = root();
+    let dir = PathBuf::from("/tmp/g");
+    let probe = PathBuf::from("/tmp/g/probe");
+    let id = identity();
+    let c = compile(&LaunchInputs {
+        plan: &p,
+        root: &root,
+        game_dir: &dir,
+        game_assets: &dir,
+        natives_dir: &dir,
+        max_heap_mib: 2048,
+        resolution: Resolution::default(),
+        identity: &id,
+        launcher_version: "0.1.0",
+        extra_jvm_args: &[],
+        java_major: 8,
+        extra_game_args: &[],
+        fullscreen: false,
+        compat_jvm: &[],
+        closed_servers: None,
+        low_writes: None,
+        labymod_guard: None,
+        skins_agent: None,
+        retina_off: false,
+        frames_agent: None,
+        skins_api: None,
+        legacy_tweaker: None,
+        probe: Some(&probe),
+        probe_world: Some(60),
+        touch: None,
+        guard: None,
+        parental: None,
+        chat_guard: None,
+        skins_off: true,
+        skins_share: None,
+        trust_store: None,
+    })
+    .unwrap();
+    assert!(c.jvm_args.iter().any(|a| a == crate::skins_mod::SKINS_OFF));
+}
+#[test]
 fn the_base64_switch_comes_after_the_players_options_on_java_17_and_later() {
     // CVE-2026-114938: x86-64 only, from Java 17; Java 8 and 11 have no intrinsic.
     for major in [17, 21, 25, 26] {
@@ -1507,4 +1551,41 @@ fn labymod_never_starts_without_its_guard_and_the_guard_comes_first() {
     p.loader = None;
     let c = compile(&labymod_inputs(&p, &root, &game_dir, &id, Some(guard), &[])).unwrap();
     assert!(!c.jvm_args.iter().any(|a| a.contains("=labymod=")));
+}
+
+#[test]
+fn an_agent_under_a_folder_with_an_equals_sign_is_reached_from_the_game_folder() {
+    // `-javaagent:` ends the jar's path at its first `=`.
+    let (game, agent) = if cfg!(windows) {
+        (r"C:\a=b\instances\x\game", r"C:\a=b\shared\agent.jar")
+    } else {
+        ("/home/a=b/instances/x/game", "/home/a=b/shared/agent.jar")
+    };
+    let path = agent_path(Path::new(agent), Path::new(game)).unwrap();
+    assert!(!path.contains('='), "{path}");
+    assert_eq!(
+        PathBuf::from(game)
+            .join(&path)
+            .components()
+            .filter(|c| *c == std::path::Component::ParentDir)
+            .count(),
+        3
+    );
+    // Without one, the path stays as it is.
+    let plain = if cfg!(windows) {
+        r"C:\d\agent.jar"
+    } else {
+        "/d/agent.jar"
+    };
+    assert_eq!(
+        agent_path(Path::new(plain), Path::new(game)).unwrap(),
+        plain
+    );
+    // An `=` below the shared part has no way around it.
+    let below = if cfg!(windows) {
+        r"C:\a=b\x=y\agent.jar"
+    } else {
+        "/home/a=b/x=y/agent.jar"
+    };
+    assert!(agent_path(Path::new(below), Path::new(game)).is_err());
 }

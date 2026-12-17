@@ -42,6 +42,7 @@ export type Messages = {
     readonly playsByDefault: string;
     readonly setPlayer: string;
     readonly launchBar: string;
+    readonly starting: string;
     readonly noInstallation: string;
     readonly chooseInstallation: string;
     readonly openInstallations: string;
@@ -2446,6 +2447,29 @@ export type Messages = {
     readonly offline: string;
     readonly graphicsRestarted: string;
   };
+  readonly startup: {
+    readonly title: string;
+    readonly steps: string;
+    readonly check: string;
+    readonly checkDone: string;
+    readonly java: string;
+    readonly javaDone: string;
+    readonly loader: (values: { loader: string | number }) => string;
+    readonly loaderDone: (values: { loader: string | number }) => string;
+    readonly game: string;
+    readonly mods: string;
+    readonly modsCount: (values: { count: number }) => string;
+    readonly window: string;
+    readonly thinking: string;
+    readonly usually: (values: { time: string | number }) => string;
+    readonly first: string;
+    readonly firstFiles: (values: { loader: string | number }) => string;
+    readonly lastTime: (values: { time: string | number }) => string;
+    readonly quiet: string;
+    readonly seconds: (values: { seconds: number }) => string;
+    readonly stop: string;
+    readonly stopping: string;
+  };
   readonly createForm: {
     readonly title: string;
     readonly back: string;
@@ -3956,11 +3980,6 @@ export type Messages = {
       readonly unload_and_return: string;
       readonly keep_open: string;
       readonly close_launcher: string;
-    };
-    readonly inBackground: string;
-    readonly inBackgrounds: {
-      readonly tray: string;
-      readonly quit: string;
     };
     readonly closeWindow: string;
     readonly closeWindows: {
@@ -7755,6 +7774,71 @@ export type Messages = {
         readonly qrFailed: string;
         readonly copy: (values: { what: string | number }) => string;
         readonly copied: string;
+        readonly link: {
+          readonly source: string;
+          readonly row: string;
+          readonly connect: string;
+          readonly help: string;
+          readonly connected: string;
+          readonly facts: (values: {
+            game: string | number;
+            loader: string | number;
+            version: string | number;
+            count: number;
+            when: string | number;
+          }) => string;
+          readonly waitingList: string;
+          readonly notInCatalog: (values: { mods: string | number }) => string;
+          readonly serverOnly: (values: { count: number }) => string;
+          readonly problemLimit: string;
+          readonly problemOther: string;
+          readonly noPack: string;
+          readonly again: string;
+          readonly title: string;
+          readonly stepMod: string;
+          readonly download: string;
+          readonly downloaded: (values: { name: string | number }) => string;
+          readonly downloadFailed: string;
+          readonly saveTitle: string;
+          readonly stepKey: string;
+          readonly keyHint: string;
+          readonly keyMade: (values: { when: string | number }) => string;
+          readonly newKey: string;
+          readonly makingKey: string;
+          readonly stepRestart: string;
+          readonly listCame: (values: { count: number }) => string;
+          readonly done: string;
+          readonly upload: string;
+          readonly uploadAnother: string;
+          readonly uploadDrop: string;
+          readonly uploadHelp: string;
+          readonly pickFile: string;
+          readonly uploadName: string;
+          readonly uploadNone: string;
+          readonly uploadMissing: (values: { mods: string | number }) => string;
+          readonly uploadRefused: string;
+          readonly uploadSlow: string;
+          readonly uploadGame: (values: {
+            game: string | number;
+            loader: string | number;
+          }) => string;
+          readonly uploadLinked: (values: { count: number }) => string;
+          readonly uploadOwn: (values: { count: number }) => string;
+          readonly uploadBundled: (values: { count: number }) => string;
+          readonly uploadSteps: {
+            readonly reading: string;
+            readonly copying: string;
+            readonly checking: string;
+            readonly sending: string;
+          };
+          readonly uploadMods: (values: { count: number }) => string;
+          readonly uploadModsHelp: string;
+          readonly uploadModTitle: string;
+          readonly modChecking: string;
+          readonly modTaken: string;
+          readonly modInCatalog: (values: { title: string | number }) => string;
+          readonly modRefused: string;
+        };
       };
     };
     readonly build: {
@@ -7796,6 +7880,21 @@ export type Messages = {
     readonly tryAgain: string;
     readonly help: (values: { command: string | number }) => string;
     readonly howToInstall: string;
+  };
+  readonly oldSafari: {
+    readonly title: string;
+    readonly lead: string;
+    readonly password: string;
+    readonly now: (values: { version: string | number }) => string;
+    readonly needs: string;
+    readonly open: string;
+    readonly anyway: string;
+    readonly notOpened: string;
+    readonly helpTitle: string;
+    readonly help1: string;
+    readonly help2: string;
+    readonly help3: string;
+    readonly helpKeep: string;
   };
   readonly metered: {
     readonly toggle: string;
@@ -7933,6 +8032,7 @@ export type Messages = {
     readonly noticeBody: string;
     readonly noticeApt: string;
     readonly noticeDnf: string;
+    readonly noticeZypper: string;
     readonly noticeFlatpak: string;
     readonly noticeExternal: (values: { version: string | number }) => string;
     readonly noticeStore: (values: { version: string | number }) => string;
@@ -7978,6 +8078,9 @@ export type Messages = {
       readonly network: string;
       readonly signature: string;
       readonly install: string;
+      readonly storage: string;
+      readonly blocked: string;
+      readonly conflict: string;
     };
     readonly rolledBack: (values: { failed: string | number; version: string | number }) => string;
     readonly notesLead: string;
@@ -9263,6 +9366,7 @@ export type Messages = {
     readonly done: string;
     readonly checking: string;
     readonly checked: string;
+    readonly retry: string;
   };
   readonly welcome: {
     readonly label: string;
@@ -10099,6 +10203,9 @@ export type Messages = {
       readonly askWorld: string;
       readonly askOpenWorld: string;
       readonly catalogProject: string;
+      readonly pushMessage: string;
+      readonly pushCall: string;
+      readonly pushChannel: string;
     };
     readonly worlds: {
       readonly open: string;
@@ -10154,6 +10261,19 @@ export type Messages = {
       readonly blocked: string;
       readonly libraryHint: string;
       readonly addKey: string;
+      readonly keysMouse: string;
+      readonly keysKeys: string;
+      readonly mouseLeft: string;
+      readonly mouseRight: string;
+      readonly mouseMiddle: string;
+      readonly wheelUp: string;
+      readonly wheelDown: string;
+      readonly keySpace: string;
+      readonly keyMode: string;
+      readonly modeHold: string;
+      readonly modeToggle: string;
+      readonly modeOnce: string;
+      readonly keyLabel: string;
       readonly layouts: string;
       readonly reset: string;
       readonly hint: string;
@@ -10319,6 +10439,10 @@ export type Messages = {
       readonly macosMicrophone: string;
       readonly macosLocalNetwork: string;
       readonly desktopComment: string;
+      readonly storePlay: string;
+      readonly storeCatalog: string;
+      readonly storeFriends: string;
+      readonly storeNotOfficial: string;
     };
     readonly files: {
       readonly portableMarker: string;

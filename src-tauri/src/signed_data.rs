@@ -98,6 +98,9 @@ pub const KINDS: &[(&str, u64)] = &[
     ("achievements", 1024 * 1024),
     // The help's guides' screens Fenek shows: `shared/help-guide.json`.
     ("help-guide", 96 * 1024),
+    // The natives games on desktop Linux on ARM run with:
+    // `shared/linux-arm-natives.json`.
+    ("linux-arm-natives", 64 * 1024),
 ];
 /// The phone's Javas.
 pub const PHONE_RUNTIMES: &str = "phone-runtimes";
@@ -155,6 +158,8 @@ pub const UPSTREAM_ENDPOINTS: &str = "upstream-endpoints";
 pub const DISCORD_CONFIG: &str = "discord-config";
 /// The help's guides' screens.
 pub const HELP_GUIDE: &str = "help-guide";
+/// The natives games on desktop Linux on ARM run with.
+pub const LINUX_ARM_NATIVES: &str = "linux-arm-natives";
 /// Where they are on the update server: `<PATH_PREFIX><kind>.json`.
 pub const PATH_PREFIX: &str = "/v1/signed/";
 /// The serial index on the update server (`{"serials": {"<kind>": <serial>}}`).
@@ -177,6 +182,9 @@ pub fn active_on_this_platform(kind: &str) -> bool {
             crate::smooth::PHONE
         }
         COMPAT_MESA => cfg!(windows),
+        LINUX_ARM_NATIVES => {
+            !crate::smooth::PHONE && cfg!(all(target_os = "linux", target_arch = "aarch64"))
+        }
         LABYMOD | RISKY_FOLDERS => !crate::smooth::PHONE,
         _ => true,
     }
@@ -782,7 +790,9 @@ pub mod phone_auto {
     }
 
     pub fn percent_in(data: &serde_json::Value, chip: &str) -> Option<u8> {
-        if chip == "other" || !crate::launch::phone::GPU_FAMILIES.contains(&chip) {
+        if matches!(chip, "other" | "unknown")
+            || !crate::launch::phone::GPU_FAMILIES.contains(&chip)
+        {
             return None;
         }
         let percent = data.get("chips")?.get(chip)?.as_u64()?;

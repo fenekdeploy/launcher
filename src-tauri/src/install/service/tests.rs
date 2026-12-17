@@ -1291,3 +1291,52 @@ async fn pack_install_retry_replays_operation_without_error_or_removal() {
     );
     assert!(f.state.instance(created.id).is_some());
 }
+
+#[test]
+fn a_versions_kind_is_told_by_its_id() {
+    for id in ["1.21.11", "26.4", "1.8.9", "1.0"] {
+        assert_eq!(version_kind(id), "release", "{id}");
+    }
+    for id in [
+        "26.4.1-rc-2",
+        "1.21.11-pre-1",
+        "25w45a",
+        "26.4-snapshot-10",
+        "3D Shareware v1.34",
+        "",
+        "1.2.3.4",
+    ] {
+        assert_eq!(version_kind(id), "snapshot", "{id}");
+    }
+    for id in ["b1.7.3", "a1.0.4", "c0.30_01c", "inf-20100618", "rd-132211"] {
+        assert_eq!(version_kind(id), "old", "{id}");
+    }
+}
+
+#[test]
+fn refused_metadata_names_a_listed_reason() {
+    let plain = || LauncherError::new(ErrorCode::UnsupportedVersionMetadata, "x");
+    assert_eq!(metadata_reason(&plain()), "other");
+    assert_eq!(
+        metadata_reason(&plain().with_detail("rule", "os.arch")),
+        "rule"
+    );
+    assert_eq!(
+        metadata_reason(&crate::install::descriptor::unsupported("version type")),
+        "format"
+    );
+    assert_eq!(
+        metadata_reason(&crate::net::untrusted_url()),
+        "untrusted_host"
+    );
+    assert_eq!(
+        metadata_reason(&plain().with_detail("metadata", "not a word")),
+        "other"
+    );
+    for word in crate::stats::usage::METADATA_REASONS {
+        assert_eq!(
+            metadata_reason(&plain().with_detail("metadata", word)),
+            word
+        );
+    }
+}

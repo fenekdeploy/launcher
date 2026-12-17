@@ -156,6 +156,20 @@ mod kotlin {
         })
     }
 
+    /// How Android's installer ended an update it refused since the last ask, once:
+    /// `storage`, `blocked`, `conflict` or `install`; None while there is none.
+    pub fn refused() -> Option<String> {
+        #[derive(serde::Deserialize)]
+        struct Answer {
+            reason: Option<String>,
+        }
+        let update = UPDATE.get()?;
+        update
+            .ask::<Answer>("refused", serde_json::json!({}))
+            .ok()
+            .and_then(|answer| answer.reason)
+    }
+
     /// The phone's connection is metered (mobile data, a hotspot): an update then
     /// downloads only on a press. False when Android does not answer.
     pub fn metered() -> bool {
@@ -193,7 +207,7 @@ mod kotlin {
 }
 
 #[cfg(target_os = "android")]
-pub use kotlin::{Install, from_store, install, metered, plugin};
+pub use kotlin::{Install, from_store, install, metered, plugin, refused};
 
 #[cfg(test)]
 mod tests {

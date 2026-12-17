@@ -1,4 +1,8 @@
 {
+  "link.missing": "缺少模组：{mods}。通过 Fenek 一键加入，所需模组会自动安装：{link}",
+  "link.missingOne": "缺少模组：{mods}。通过 Fenek 一键加入，所需模组会自动安装：{link}",
+  "link.more": "{first} 及另外 {count} 个",
+  "link.two": "{first} 和 {last}",
   "parental.fiveMinutesLeft": "还剩 5 分钟",
   "parental.linkHidden": "[链接已隐藏]",
   "parental.oneMinuteLeft": "还剩 1 分钟",

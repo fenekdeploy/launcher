@@ -45,8 +45,14 @@ pub fn shows_game_window(text: &str) -> bool {
 }
 
 /// Whether a run's log shows that the game window has opened (either an early
-/// graphical window marker or any [`READY_MARKERS`] line).
+/// graphical window marker or any [`READY_MARKERS`] line). An indented line is a
+/// crash report's system details, which name the LWJGL backend of a game that never
+/// opened its window, so it never counts; an indented log4j XML element is the game's
+/// own message and does.
 pub fn opens_game_window(text: &str) -> bool {
+    if text.starts_with(char::is_whitespace) && !text.trim_start().starts_with("<log4j:") {
+        return false;
+    }
     shows_game_window(text) || WINDOW_OPEN_MARKERS.iter().any(|m| text.contains(m))
 }
 
@@ -228,6 +234,15 @@ mod tests {
         ));
         assert!(opens_game_window(
             "[Render thread/INFO]: Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas"
+        ));
+        // A crash report's system details name the backend of a game that never opened.
+        assert!(!opens_game_window(
+            "\tBackend library: LWJGL version 3.3.3-snapshot"
+        ));
+        assert!(!opens_game_window("    LWJGL Version: 2.9.4"));
+        // The same marker as the game's own XML log event does count.
+        assert!(opens_game_window(
+            "  <log4j:Message><![CDATA[Backend library: LWJGL version 3.3.3+5]]></log4j:Message>"
         ));
         // Stricter `shows_game_window` stays unchanged for early LWJGL lines.
         assert!(!shows_game_window(

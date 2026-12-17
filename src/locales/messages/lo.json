@@ -48,7 +48,8 @@
       "back": "ກັບຄືນ",
       "discord": "Discord",
       "discordLine": "ສົນທະນາ ແລະຊ່ວຍເຫຼືອ",
-      "update": "ອັບເດດ"
+      "update": "ອັບເດດ",
+      "starting": "ກຳລັງເປີດ…"
     },
     "earn": {
       "title": "ຫາເງິນ",
@@ -3410,7 +3411,6 @@
       "colours": "ສີ: {name}.",
       "openThemes": "ເປີດຮູບແບບ",
       "duringGame": "ຂະນະທີ່ເກມກຳລັງເຮັດວຽກ",
-      "inBackground": "ເມື່ອລັນເຊີຢູ່ເບື້ອງຫຼັງ",
       "closeWindow": "ເມື່ອປິດໜ້າຕ່າງ",
       "askWhenHosting": "ຖາມກ່ອນ ຖ້າໂລກຂອງຂ້ອຍເປີດໃຫ້ໝູ່ເຂົ້າຫຼິ້ນຢູ່",
       "startWithSystem": "ເລີ່ມພ້ອມລະບົບໃນຖາດລະບົບ",
@@ -3560,10 +3560,6 @@
         "unload_and_return": "ປິດໜ້າຕ່າງລັນເຊີ ແລະເປີດຄືນເມື່ອອອກຈາກເກມ",
         "keep_open": "ເປີດໜ້າຕ່າງລັນເຊີໄວ້",
         "close_launcher": "ປິດລັນເຊີເມື່ອໜ້າຕ່າງເກມເປີດ (ເກມຍັງເຮັດວຽກຕໍ່)"
-      },
-      "inBackgrounds": {
-        "tray": "ເຊື່ອມຕໍ່ໄວ້: ຍັງໄດ້ຮັບຂໍ້ຄວາມ ແລະ ໂລກຂອງໝູ່, ພ້ອມມີໄອຄອນຢູ່ໃນພື້ນທີ່ແຈ້ງເຕືອນ",
-        "quit": "ຕັດການເຊື່ອມຕໍ່ຂະນະທີ່ຫຍໍ້ໜ້າຕ່າງລັນເຊີໄວ້"
       },
       "closeWindows": {
         "tray": "ໃຫ້ລັນເຊີຢູ່ໃນຖາດລະບົບຕໍ່ ເພື່ອຍັງຮັບຂໍ້ຄວາມ ແລະ ຄຳເຊີນເຂົ້າໂລກຂອງໝູ່ໄດ້",
@@ -4103,7 +4099,7 @@
       "AUTH_FORBIDDEN": "ບໍລິການເຂົ້າລະບົບປະຕິເສດຄຳຂໍນີ້.",
       "AUTH_PROTOCOL_ERROR": "ບໍລິການເຂົ້າລະບົບສົ່ງຄຳຕອບທີ່ລັນເຊີບໍ່ເຂົ້າໃຈກັບມາ.",
       "AUTH_NOT_CONFIGURED": "ລັນເຊີລຸ້ນນີ້ບໍ່ສາມາດເຂົ້າລະບົບໄດ້.",
-      "NO_GAME_ACCESS": "ບັນຊີນີ້ບໍ່ມີສິດເຂົ້າໃຊ້ Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "ບັນຊີນີ້ບໍ່ມີສິດເຂົ້າໃຊ້ Minecraft: Java Edition. Minecraft ໃນໂທລະສັບ ຫຼື ເຄື່ອງເກມຄອນໂຊນ (Bedrock Edition) ເປັນຄົນລະເກມກັນ.",
       "NOTOKEN_UNAVAILABLE": "ລຸ້ນນີ້ບໍ່ມີໂໝດທົດລອງຫຼິ້ນ.",
       "PROFILE_SETUP_REQUIRED": "ບັນຊີນີ້ຍັງບໍ່ມີໂປຣໄຟລ໌ Minecraft: Java Edition.",
       "SERVICE_UNAVAILABLE": "ບໍລິການບໍ່ພ້ອມໃຊ້ງານຊົ່ວຄາວ. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ.",
@@ -7007,7 +7003,63 @@
           "qrTitle": "ລະຫັດ QR ຂອງເຊີບເວີ",
           "qrSave": "ບັນທຶກຮູບ",
           "qrSaved": "ບັນທຶກແລ້ວ: {name}",
-          "qrFailed": "ບັນທຶກຮູບບໍ່ສຳເລັດ."
+          "qrFailed": "ບັນທຶກຮູບບໍ່ສຳເລັດ.",
+          "link": {
+            "source": "ຈາກເຊີບເວີ",
+            "row": "ຈາກເຊີບເວີ · Fenek Link",
+            "connect": "ເຊື່ອມຕໍ່ Fenek Link",
+            "help": "Fenek Link ແມ່ນມອດສຳລັບເຊີບເວີ Fabric ຫຼື NeoForge. ມັນຈະສົ່ງລາຍຊື່ມອດຂອງເຊີບເວີມາໃຫ້ພວກເຮົາອັດຕະໂນມັດ ແລະມອດແພັກຂອງຜູ້ຫຼິ້ນຈະອັບເດດທັນທີທີ່ເຊີບເວີມີການປ່ຽນແປງ. ມີພຽງມອດທີ່ຢູ່ໃນລາຍການຂອງພວກເຮົາເທົ່ານັ້ນທີ່ຈະຖືກເພີ່ມໃສ່ມອດແພັກ.",
+            "connected": "ເຊື່ອມຕໍ່ແລ້ວ",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, other {# ມອດ}} · ໄດ້ຮັບລາຍຊື່ {when}",
+            "waitingList": "ກຳລັງລໍຖ້າລາຍຊື່ຈາກເຊີບເວີ…",
+            "notInCatalog": "ບໍ່ມີໃນລາຍການ: {mods}",
+            "serverOnly": "ມອດຝັ່ງເຊີບເວີທີ່ຜູ້ຫຼິ້ນບໍ່ຕ້ອງໃຊ້: {count, plural, other {# ມອດ}}",
+            "problemLimit": "ມອດແພັກບໍ່ໄດ້ອັບເດດ: ມື້ນີ້ມີການປ່ຽນແປງຫຼາຍເກີນໄປ. ຈະລອງອີກຄັ້ງເມື່ອເຊີບເວີເລີ່ມໃໝ່.",
+            "problemOther": "ມອດແພັກບໍ່ໄດ້ອັບເດດ. ຈະລອງອີກຄັ້ງເມື່ອເຊີບເວີເລີ່ມໃໝ່.",
+            "noPack": "ຍັງບໍ່ມີມອດໃດຈາກເຊີບເວີຢູ່ໃນລາຍການຂອງພວກເຮົາ.",
+            "again": "ເຊື່ອມຕໍ່ໃໝ່",
+            "title": "ເຊື່ອມຕໍ່ Fenek Link",
+            "stepMod": "ເອົາມອດໃສ່ໂຟນເດີ mods ຂອງເຊີບເວີ",
+            "download": "ດາວໂຫຼດ Fenek Link",
+            "downloaded": "ບັນທຶກແລ້ວ: {name}",
+            "downloadFailed": "ດາວໂຫຼດມອດບໍ່ໄດ້. ກວດສອບອິນເຕີເນັດແລ້ວລອງອີກຄັ້ງ.",
+            "saveTitle": "ບັນທຶກ Fenek Link",
+            "stepKey": "ໃສ່ຂໍ້ຄວາມເຫຼົ່ານີ້ໃນ config/fenek-link.properties",
+            "keyHint": "ໄຟລ໌ນີ້ຈະປາກົດຫຼັງຈາກເປີດເຊີບເວີພ້ອມມອດຄັ້ງທຳອິດ. ເກັບລະຫັດນີ້ເປັນຄວາມລັບ: ໃຜທີ່ມີລະຫັດນີ້ກໍປ່ຽນມອດແພັກຂອງເຊີບເວີເຈົ້າໄດ້.",
+            "keyMade": "ສ້າງລະຫັດແລ້ວ {when}. ຖ້າສ້າງລະຫັດໃໝ່ ລະຫັດເກົ່າຈະໃຊ້ບໍ່ໄດ້.",
+            "newKey": "ສ້າງລະຫັດໃໝ່",
+            "makingKey": "ກຳລັງສ້າງລະຫັດ…",
+            "stepRestart": "ເລີ່ມເຊີບເວີໃໝ່",
+            "listCame": "ໄດ້ຮັບລາຍຊື່ແລ້ວ: {count, plural, other {# ມອດ}}",
+            "done": "ສຳເລັດ",
+            "upload": "ອັບໂຫຼດໄຟລ໌",
+            "uploadAnother": "ໄຟລ໌ອື່ນ",
+            "uploadDrop": "ເອົາອອກ",
+            "uploadHelp": "ໃຊ້ໄຟລ໌ .mrpack, zip ຈາກ CurseForge ຫຼື zip ຂອງໂຟນເດີເຊີບເວີໄດ້. ມອດຈາກລາຍການຈະຖືກເພີ່ມເປັນລິ້ງ, ມອດຂອງເຈົ້າເອງຈະຖືກກວດສອບກ່ອນ ແລະໄຟລ໌ຕັ້ງຄ່າຈະລວມມາກັບມອດແພັກ. ມອດແພັກນີ້ບໍ່ອັບເດດອັດຕະໂນມັດ: ເມື່ອເຊີບເວີປ່ຽນແປງ ໃຫ້ອັບໂຫຼດໄຟລ໌ໃໝ່ ຫຼືເຊື່ອມຕໍ່ Fenek Link.",
+            "pickFile": "ເລືອກໄຟລ໌ມອດແພັກ",
+            "uploadName": "ມອດແພັກເຊີບເວີ",
+            "uploadNone": "ບໍ່ພົບມອດແພັກໃນໄຟລ໌ນີ້. ລອງໃຊ້ໄຟລ໌ .mrpack, zip ຈາກ CurseForge ຫຼື zip ຂອງໂຟນເດີເຊີບເວີ.",
+            "uploadMissing": "ບໍ່ສາມາດລວມມອດເຫຼົ່ານີ້ໃນມອດແພັກໄດ້: {mods}",
+            "uploadRefused": "ລາຍການບໍ່ຮັບມອດແພັກນີ້. ເປີດມັນໃນ «ຊຸດເກມ» ແລ້ວແບ່ງປັນຈາກບ່ອນນັ້ນເພື່ອເບິ່ງເຫດຜົນ.",
+            "uploadSlow": "ການສຳເນົາມອດແພັກໃຊ້ເວລາດົນເກີນໄປ. ລອງອີກຄັ້ງ.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, other {ມອດ # ອັນຈາກລາຍການ}}",
+            "uploadOwn": "{count, plural, other {ມອດຂອງເຈົ້າເອງ # ອັນຈະຖືກກວດສອບກ່ອນ}}",
+            "uploadBundled": "{count, plural, other {ໄຟລ໌ຕັ້ງຄ່າ # ໄຟລ໌}}",
+            "uploadSteps": {
+              "reading": "ກຳລັງອ່ານໄຟລ໌…",
+              "copying": "ກຳລັງສຳເນົາມອດແພັກ…",
+              "checking": "ກຳລັງກວດສອບມອດ…",
+              "sending": "ກຳລັງສົ່ງມອດແພັກ…"
+            },
+            "uploadMods": "{count, plural, other {ອັບໂຫຼດ # ມອດ}}",
+            "uploadModsHelp": "ເລືອກໄຟລ໌ມອດທີ່ຍັງບໍ່ມີໃນລາຍການຈາກເຊີບເວີໂດຍກົງ ເທື່ອລະໄຟລ໌. ແຕ່ລະໄຟລ໌ຈະຖືກກວດສອບກ່ອນ ແລ້ວມອດແພັກຈະດຶງມອດນັ້ນໄປໃຊ້ພາຍໃນປະມານສິບນາທີ.",
+            "uploadModTitle": "ເລືອກມອດໜຶ່ງຈາກເຊີບເວີ",
+            "modChecking": "ມອດກຳລັງຖືກກວດສອບ. ມອດແພັກຈະດຶງໄປໃຊ້ເມື່ອຜ່ານການກວດສອບ.",
+            "modTaken": "ອັບໂຫຼດມອດແລ້ວ. ມອດແພັກຈະດຶງໄປໃຊ້ພາຍໃນປະມານສິບນາທີ.",
+            "modInCatalog": "ໄຟລ໌ນີ້ມີໃນລາຍການແລ້ວໃນຊື່ {title}. ໄຟລ໌ຍັງກຳລັງຖືກກວດສອບ ມອດແພັກຈຶ່ງຈະດຶງໄປໃຊ້ພາຍຫຼັງ.",
+            "modRefused": "ລາຍການບໍ່ຮັບໄຟລ໌ນີ້. ກວດເບິ່ງວ່າເປັນມອດສຳລັບ Fabric ຫຼື NeoForge ຈາກໂຟນເດີ mods ຂອງເຊີບເວີ."
+          }
         },
         "month": "ຜູ້ຫຼິ້ນໃນ 30 ມື້",
         "monthRange": "ໃນ 30 ມື້: {min, number} ຫາ {max, number}",
@@ -7190,7 +7242,10 @@
       "errors": {
         "network": "ດາວໂຫຼດອັບເດດບໍ່ໄດ້. ລັນເຊີຈະລອງອີກພາຍຫຼັງ.",
         "signature": "ລາຍເຊັນຂອງອັບເດດບໍ່ກົງກັນ ຈຶ່ງບໍ່ໄດ້ຕິດຕັ້ງ.",
-        "install": "ຕິດຕັ້ງອັບເດດບໍ່ໄດ້. ກະລຸນາດາວໂຫຼດຈາກລິ້ງ."
+        "install": "ຕິດຕັ້ງອັບເດດບໍ່ໄດ້. ກະລຸນາດາວໂຫຼດຈາກລິ້ງ.",
+        "storage": "ໂທລະສັບມີພື້ນທີ່ວ່າງບໍ່ພໍສຳລັບອັບເດດ. ໃຫ້ເພີ່ມພື້ນທີ່ວ່າງແລ້ວກົດ “ອັບເດດ” ອີກຄັ້ງ.",
+        "blocked": "ໂທລະສັບບໍ່ອະນຸຍາດໃຫ້ລັນເຊີຕິດຕັ້ງອັບເດດ. ອາດເປັນຍ້ອນໂປຣໄຟລ໌ວຽກ, ການຄວບຄຸມໂດຍຜູ້ປົກຄອງ ຫຼື Play Protect. ໃຫ້ດາວໂຫຼດລຸ້ນໃໝ່ຈາກ fenek.to.",
+        "conflict": "ລັນເຊີໃນໂທລະສັບຕິດຕັ້ງມາຈາກແຫຼ່ງອື່ນ ຈຶ່ງໃຊ້ອັບເດດນີ້ແທນທີ່ບໍ່ໄດ້. ໃຫ້ອັບເດດຈາກແຫຼ່ງທີ່ເຄີຍດາວໂຫຼດ ຫຼື ຖອນການຕິດຕັ້ງແລ້ວຕິດຕັ້ງລັນເຊີຈາກ fenek.to."
       },
       "rolledBack": "ລຸ້ນ {failed} ເປີດບໍ່ໄດ້ຕາມປົກກະຕິ ລັນເຊີຈຶ່ງກັບໄປໃຊ້ລຸ້ນ {version}. ການຕັ້ງຄ່າຂອງເຈົ້າຍັງຄືເກົ່າກ່ອນອັບເດດ. ຈະບໍ່ຕິດຕັ້ງລຸ້ນ {failed} ອີກ ແຕ່ຈະຕິດຕັ້ງລຸ້ນທີ່ແກ້ໄຂແລ້ວ.",
       "notesLead": "ມີຫຍັງໃໝ່:",
@@ -7225,7 +7280,8 @@
       "copy": "ຄັດລອກ",
       "copied": "ຄັດລອກແລ້ວ",
       "downloadManually": "ດາວໂຫຼດແພັກເກດເອງ",
-      "noticeStore": "ລັນເຊີນີ້ຕິດຕັ້ງຈາກຮ້ານແອັບ. ໃຫ້ອັບເດດເປັນລຸ້ນ {version} ຢູ່ຮ້ານນັ້ນ."
+      "noticeStore": "ລັນເຊີນີ້ຕິດຕັ້ງຈາກຮ້ານແອັບ. ໃຫ້ອັບເດດເປັນລຸ້ນ {version} ຢູ່ຮ້ານນັ້ນ.",
+      "noticeZypper": "ລັນເຊີນີ້ຕິດຕັ້ງຈາກແພັກເກດ .rpm ທີ່ມີແຫຼ່ງແພັກເກດຂອງພວກເຮົາສຳລັບ zypper. ໃຫ້ອັບເດດຜ່ານເທີມິນອນ:"
     },
     "downloads": {
       "title": "ການດາວໂຫຼດ",
@@ -8454,7 +8510,8 @@
       "busy": "ກຳລັງໂຫຼດຄືນ…",
       "done": "ໂຫຼດຄືນແລ້ວ",
       "checking": "ກຳລັງກວດສອບ…",
-      "checked": "ກວດສອບແລ້ວ"
+      "checked": "ກວດສອບແລ້ວ",
+      "retry": "ລອງອີກຄັ້ງ"
     },
     "welcome": {
       "label": "ຍິນດີຕ້ອນຮັບ",
@@ -8488,7 +8545,7 @@
       "addLauncherText": "ໝູ່, ແຊັດ, ຫຼິ້ນໂລກກັບໝູ່ໂດຍບໍ່ຕ້ອງເປີດພອດ ແລະ ສະກິນ HD ສຳລັບຊື່ຫຼິ້ນນີ້. ເພີ່ມພາຍຫຼັງໃນ «ບັນຊີ» ກໍໄດ້.",
       "add": "ເພີ່ມ",
       "noGameTitle": "ເຂົ້າໄດ້ແລ້ວ ແຕ່ຍັງບໍ່ໄດ້ຊື້ເກມ",
-      "noGameText": "ຊື້ເກມດ້ວຍອີເມວອື່ນບໍ? ໃຫ້ເຂົ້າດ້ວຍບັນຊີນັ້ນ. ຫຼື ຫຼິ້ນໂໝດທົດລອງດ້ວຍຊື່ຫຼິ້ນຂອງເຈົ້າ.",
+      "noGameText": "ຊື້ເກມດ້ວຍອີເມວອື່ນບໍ? ໃຫ້ເຂົ້າດ້ວຍບັນຊີນັ້ນ. Minecraft ໃນໂທລະສັບ ຫຼື ເຄື່ອງເກມຄອນໂຊນ (Bedrock Edition) ເປັນຄົນລະເກມ ແລະ ບໍ່ລວມ Java. ຫຼື ຫຼິ້ນໂໝດທົດລອງດ້ວຍຊື່ຫຼິ້ນຂອງທ່ານ.",
       "noGameOther": "ເຂົ້າດ້ວຍບັນຊີອື່ນ",
       "noGameName": "ຫຼິ້ນດ້ວຍຊື່ຫຼິ້ນ",
       "laDoneLead": "ນີ້ແມ່ນຊື່ຫຼິ້ນຂອງບັນຊີລັນເຊີ. ສະກິນ HD ແລະ ໝູ່ຂອງເຈົ້າເຊື່ອມກັບຊື່ນີ້ແລ້ວ.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "ຄຳເຊີນເຂົ້າເຊີບເວີ",
         "askWorld": "ຂໍໃຫ້ເຊີນເຂົ້າໂລກ",
         "askOpenWorld": "ຂໍໃຫ້ທ່ານເປີດໂລກ",
-        "catalogProject": "ຈາກລາຍການມອດ"
+        "catalogProject": "ຈາກລາຍການມອດ",
+        "pushMessage": "ໝູ່ສົ່ງຂໍ້ຄວາມມາໃຫ້ທ່ານ",
+        "pushCall": "ໝູ່ກຳລັງໂທຫາທ່ານ",
+        "pushChannel": "ຂໍ້ຄວາມຈາກໝູ່"
       },
       "worlds": {
         "open": "ເປີດໂລກແລ້ວ",
@@ -9593,12 +9653,25 @@
         "stop": "ຢຸດ",
         "filesDamaged": "ໄຟລ໌ເກມໃນແອັບເສຍຫາຍ ຫຼື ຂາດຫາຍ. ກະລຸນາຕິດຕັ້ງແອັບໃໝ່.",
         "javaStartFailed": "ບໍ່ສາມາດເປີດ Java ໃນໂປຣເຊສຂອງເກມໄດ້.",
-        "toolJavaStartFailed": "ບໍ່ສາມາດເປີດ Java ໃນໂປຣເຊສຂອງຕົວຕິດຕັ້ງໄດ້."
+        "toolJavaStartFailed": "ບໍ່ສາມາດເປີດ Java ໃນໂປຣເຊສຂອງຕົວຕິດຕັ້ງໄດ້.",
+        "keysMouse": "ເມົາສ໌",
+        "keysKeys": "ປຸ່ມຄີບອດ",
+        "mouseLeft": "ຄລິກຊ້າຍ",
+        "mouseRight": "ຄລິກຂວາ",
+        "mouseMiddle": "ຄລິກກາງ",
+        "wheelUp": "ເລື່ອນລໍ້ຂຶ້ນ",
+        "wheelDown": "ເລື່ອນລໍ້ລົງ",
+        "keySpace": "ຍະຫວ່າງ",
+        "keyMode": "ວິທີເຮັດວຽກ",
+        "modeHold": "ກົດຄ້າງ",
+        "modeToggle": "ສະຫຼັບເປີດ–ປິດ",
+        "modeOnce": "ຄັ້ງດຽວ",
+        "keyLabel": "ຂໍ້ຄວາມເທິງປຸ່ມ"
       },
       "phoneControls": {
         "pause": "ຢຸດຊົ່ວຄາວ",
         "chat": "ແຊັດ",
-        "view": "ກ້ອງ",
+        "view": "ມຸມມອງ",
         "more": "ເພີ່ມເຕີມ",
         "pad": "ເຄື່ອນທີ່",
         "sneak": "ຍ່ອງ",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "ລັນເຊີໃຊ້ໄມໂຄຣໂຟນສະເພາະເວລາໂທສຽງກັບໝູ່ ແລະ ທົດສອບໄມໂຄຣໂຟນເທົ່ານັ້ນ.",
         "macosLocalNetwork": "ລັນເຊີຄົ້ນຫາໂລກ Minecraft ໃນເຄືອຂ່າຍພາຍໃນບ້ານຂອງທ່ານ ແລະ ເຊື່ອມຕໍ່ໂດຍກົງເພື່ອຫຼິ້ນເກມ ແລະ ໂທສຽງກັບໝູ່. ອິນເຕີເນັດຍັງໃຊ້ໄດ້ເຖິງຈະບໍ່ໃຫ້ສິດນີ້.",
-        "desktopComment": "ລັນເຊີອິດສະຫຼະສຳລັບ Minecraft: Java Edition"
+        "desktopComment": "ລັນເຊີອິດສະຫຼະສຳລັບ Minecraft: Java Edition",
+        "storePlay": "Fenek Launcher ກຽມ Minecraft: Java Edition ໃຫ້ພ້ອມຫຼິ້ນ. ເລືອກລຸ້ນ, ເພີ່ມ Forge, NeoForge, Fabric ຫຼື Quilt ຖ້າຕ້ອງການ ແລ້ວກົດ «ຫຼິ້ນ». ລັນເຊີຈະດາວໂຫຼດ Java ທີ່ເໝາະສົມໃຫ້ເອງ.",
+        "storeCatalog": "ມອດ, ມອດແພັກ, ເຊດເດີ ແລະ ຣີຊອຣ໌ດແພັກ ລວມຢູ່ໃນລາຍການດຽວ. ໄຟລ໌ຕ່າງໆຜ່ານການກວດສອບກ່ອນຈະມາເຖິງທ່ານ ແລະ ມອດຍອດນິຍົມກໍມີບົດຣີວິວຈາກພວກເຮົາໃຫ້ອ່ານ.",
+        "storeFriends": "ຫຼິ້ນໃນໂລກຂອງທ່ານກັບໝູ່ໄດ້ໂດຍບໍ່ຕ້ອງຕັ້ງຄ່າພອດ, ລົມກັນໃນແຊັດ ແລະ ໃຊ້ສະກິນ HD. ມີການສຳຮອງຂໍ້ມູນໂລກໃຫ້ ແລະ «ຫຼິ້ນລື່ນໄຫຼ» ຊ່ວຍໃຫ້ຄອມທີ່ສະເປັກຕ່ຳຫຼິ້ນໄດ້ດີຂຶ້ນ.",
+        "storeNotOfficial": "ນີ້ບໍ່ແມ່ນຜະລິດຕະພັນ Minecraft ຢ່າງເປັນທາງການ. ບໍ່ໄດ້ຮັບການຮັບຮອງຈາກ Mojang ຫຼື Microsoft ແລະ ບໍ່ມີຄວາມກ່ຽວຂ້ອງກັບທັງສອງບໍລິສັດ."
       },
       "files": {
         "portableMarker": "ລັນເຊີນີ້ເກັບຂໍ້ມູນໄວ້ໃນໂຟນເດີ launcher-data ທີ່ຢູ່ຂ້າງກັນ.\nກະລຸນາລຶບໄຟລ໌ນີ້ເພື່ອກັບໄປໃຊ້ໂຟນເດີຂໍ້ມູນຂອງຜູ້ໃຊ້ອີກຄັ້ງ.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "ດິສກ໌ {disk} ໃກ້ເຕັມແລ້ວ. ໃນດິສກ໌ {other} ມີພື້ນທີ່ຫວ່າງ {free}. ຍ້າຍເກມໄປໄວ້ທີ່ນັ້ນບໍ?",
       "hintMoveButton": "ຍ້າຍໄປ {other}",
       "hintLow": "{where, select, phone {ໃນໂທລະສັບ} none {ໃນດິສກ໌} other {ໃນດິສກ໌ {disk}}} ເຫຼືອພື້ນທີ່ໜ້ອຍແລ້ວ: ຫວ່າງ {free}."
+    },
+    "startup": {
+      "title": "ກຳລັງເປີດ",
+      "steps": "ຄວາມຄືບໜ້າການເປີດ",
+      "check": "ກຳລັງກວດສອບຊຸດເກມ",
+      "checkDone": "ກວດສອບຊຸດເກມແລ້ວ",
+      "java": "ກຳລັງເປີດ Java",
+      "javaDone": "ເປີດ Java ແລ້ວ",
+      "loader": "ກຳລັງໂຫຼດ {loader}",
+      "loaderDone": "ໂຫຼດ {loader} ແລ້ວ",
+      "game": "ກຳລັງໂຫຼດເກມ",
+      "mods": "ກຳລັງໂຫຼດມອດ",
+      "modsCount": "{count, plural, other {# ມອດ}}",
+      "window": "ກຳລັງເປີດໜ້າຕ່າງເກມ",
+      "thinking": "ເກມກຳລັງຄິດ…",
+      "usually": "ປົກກະຕິໃຊ້ເວລາ {time}",
+      "first": "ການເປີດຄັ້ງທຳອິດໃຊ້ເວລາດົນກວ່າສະເໝີ",
+      "firstFiles": "{loader} ກຳລັງກຽມມອດສຳລັບການເປີດຄັ້ງທຳອິດ",
+      "lastTime": "ຄັ້ງກ່ອນ: {time}",
+      "quiet": "ເກມບໍ່ໄດ້ສົ່ງຂໍ້ຄວາມມາໄລຍະໜຶ່ງແລ້ວ. ມອດແພັກໃຫຍ່ໆ ບາງຄັ້ງກໍໃຊ້ເວລາດົນແບບນີ້ ກະລຸນາລໍຖ້າອີກໜ້ອຍ.",
+      "seconds": "{seconds, number, ::.#} ວິ",
+      "stop": "ຢຸດ",
+      "stopping": "ກຳລັງຢຸດ…"
+    },
+    "oldSafari": {
+      "title": "ອັບເດດ Safari",
+      "lead": "ລັນເຊີໃຊ້ Safari ເພື່ອສະແດງໜ້າຕ່າງ. Safari ໃນ Mac ເຄື່ອງນີ້ເກົ່າເກີນໄປ ຈຶ່ງສະແດງບາງໜ້າບໍ່ໄດ້. ອັບເດດໄດ້ຟຣີ.",
+      "password": "Mac ອາດຈະຂໍລະຫັດຜ່ານຂອງເຄື່ອງ. ຖ້າທ່ານບໍ່ຮູ້ລະຫັດ ໃຫ້ຂໍໃຫ້ຜູ້ໃຫຍ່ຊ່ວຍ.",
+      "now": "ຕອນນີ້ໃຊ້ Safari {version} · ຕ້ອງໃຊ້ 16.4 ຂຶ້ນໄປ",
+      "needs": "ຕ້ອງໃຊ້ Safari 16.4 ຂຶ້ນໄປ",
+      "open": "ເປີດການອັບເດດຊອບແວ",
+      "anyway": "ເປີດຕໍ່ໄປ",
+      "notOpened": "ເປີດການອັບເດດຊອບແວບໍ່ໄດ້. ກະລຸນາເປີດ «ການຕັ້ງຄ່າລະບົບ» ແລ້ວເລືອກ «ການອັບເດດຊອບແວ».",
+      "helpTitle": "ວິທີອັບເດດ",
+      "help1": "ກົດ «ເປີດການອັບເດດຊອບແວ».",
+      "help2": "ຕິດຕັ້ງອັບເດດ macOS ຫຼື Safari ທີ່ສະແດງຂຶ້ນມາ.",
+      "help3": "ເປີດລັນເຊີອີກຄັ້ງ.",
+      "helpKeep": "ໄຟລ໌, ໂລກ ແລະ ການຕັ້ງຄ່າຂອງທ່ານຈະບໍ່ຫາຍໄປ."
     }
   },
   "errors": {
@@ -10726,7 +10841,7 @@
     "The server pack would have too many files.": "ມອດແພັກເຊີບເວີຈະມີໄຟລ໌ຫຼາຍເກີນໄປ.",
     "The server started but isn’t responding.": "ເຊີບເວີເປີດແລ້ວ ແຕ່ບໍ່ຕອບສະໜອງ.",
     "The server stopped while it was starting.": "ເຊີບເວີຢຸດໃນຂະນະທີ່ກຳລັງເປີດ.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "ຊຸດໄຟລ໌ເຊີບເວີປ່ຽນໄປ ຫຼື ຍັງບໍ່ພ້ອມ. ລໍຖ້າຈັກໜ້ອຍແລ້ວລອງໃໝ່.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "ຊຸດໄຟລ໌ເຊີບເວີປ່ຽນໄປ ຫຼື ຍັງບໍ່ພ້ອມ. ລໍຖ້າຈັກໜ້ອຍແລ້ວລອງໃໝ່.",
     "Couldn’t save the server’s files.": "ບັນທຶກໄຟລ໌ເຊີບເວີບໍ່ໄດ້.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "ການຕັ້ງຄ່າຖືກບັນທຶກໂດຍລັນເຊີລຸ້ນໃໝ່ກວ່າ ຈຶ່ງປ່ອຍໄວ້ໂດຍບໍ່ປ່ຽນແປງ.",
     "The shared server list for the game is turned off.": "ລາຍການເຊີບເວີຮ່ວມຂອງເກມຖືກປິດຢູ່.",
@@ -11039,7 +11154,7 @@
     "The answer could not be sent. Try again when you are online.": "ສົ່ງຄຳຕອບບໍ່ໄດ້. ລອງໃໝ່ເມື່ອມີອິນເຕີເນັດ.",
     "The installation record names a runtime package the launcher cannot use.": "ຂໍ້ມູນຊຸດເກມລະບຸລຸ້ນ Java ທີ່ລັນເຊີໃຊ້ບໍ່ໄດ້.",
     "The log link service": "ບໍລິການລິ້ງບັນທຶກ",
-    "The public mirror is resting.": "ເຊີບເວີສຳເນົາສາທາລະນະຢຸດໃຫ້ບໍລິການຊົ່ວຄາວ.",
+    "The public mirror is paused for now.": "ເຊີບເວີສຳເນົາສາທາລະນະຢຸດໃຫ້ບໍລິການຊົ່ວຄາວ.",
     "The review service could not be reached. Try again later.": "ຕິດຕໍ່ບໍລິການຣີວິວບໍ່ໄດ້. ລອງໃໝ່ພາຍຫຼັງ.",
     "The room's installation no longer exists.": "ຊຸດເກມຂອງຫ້ອງນີ້ບໍ່ມີຢູ່ແລ້ວ.",
     "This computer has no graphics driver to install.": "ບໍ່ມີໄດຣເວີກຣາຟິກທີ່ເໝາະກັບຄອມພິວເຕີເຄື່ອງນີ້ໃຫ້ຕິດຕັ້ງ.",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "ທີ່ຢູ່ສຳລັບໂອນການເປັນໂຮສບໍ່ຖືກຕ້ອງ.",
     "Only worlds hosted by the launcher can be handed off.": "ສາມາດໂອນການໂຮສໄດ້ສະເພາະໂລກທີ່ເປີດຜ່ານລັນເຊີເທົ່ານັ້ນ.",
     "Reading the world folder": "ກຳລັງອ່ານໂຟນເດີຂອງໂລກ",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "ການເຊື່ອມຕໍ່ກັບເຈົ້າຂອງຫ້ອງຂາດໄປລະຫວ່າງສົ່ງຕໍ່ໂລກ. ກົດ «ຍອມຮັບແລະດາວໂຫຼດ» ອີກຄັ້ງເພື່ອສືບຕໍ່.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "ການເຊື່ອມຕໍ່ກັບເຈົ້າຂອງຫ້ອງຂາດໄປລະຫວ່າງສົ່ງຕໍ່ໂລກ. ລອງຮັບໂລກອີກຄັ້ງເພື່ອສືບຕໍ່.",
     "The current host didn’t recognize this transfer.": "ເຈົ້າຂອງຫ້ອງປັດຈຸບັນບໍ່ຮູ້ຈັກການສົ່ງຕໍ່ນີ້.",
     "The current host refused the world handoff.": "ເຈົ້າຂອງຫ້ອງປັດຈຸບັນປະຕິເສດການສົ່ງຕໍ່ໂລກ.",
     "The transferred world files failed verification.": "ໄຟລ໌ໂລກທີ່ສົ່ງມາບໍ່ຜ່ານການກວດສອບຄວາມຄົບຖ້ວນ.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "ບໍ່ມີຫຍັງໃຫ້ລອງໃໝ່ຢູ່ນີ້.",
     "Saving the pending setup": "ກຳລັງບັນທຶກການຕິດຕັ້ງທີ່ລໍຖ້າຢູ່",
     "The data folder isn’t ready yet.": "ໂຟນເດີຂໍ້ມູນຍັງບໍ່ພ້ອມ.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "ລັນເຊີເລີ່ມໃໝ່ກ່ອນທີ່ຈະສຳເນົາໄຟລ໌ຂອງມອດແພັກນີ້ສຳເລັດ. ໃຫ້ນຳເຂົ້າອີກຄັ້ງ.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "ລັນເຊີເລີ່ມໃໝ່ກ່ອນທີ່ຈະສຳເນົາໄຟລ໌ຂອງມອດແພັກນີ້ສຳເລັດ. ໃຫ້ນຳເຂົ້າອີກຄັ້ງ.",
     "The update was cancelled.": "ຍົກເລີກການອັບເດດແລ້ວ.",
     "There is no pending modpack update to retry.": "ບໍ່ມີການອັບເດດມອດແພັກທີ່ຄ້າງຢູ່ໃຫ້ລອງໃໝ່.",
     "There is nothing to update.": "ບໍ່ມີຫຍັງຕ້ອງອັບເດດ.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "ລັນເຊີສາມາດລ້າງຖັງຂີ້ເຫຍື້ອໄດ້ໃນ Windows ເທົ່ານັ້ນ.",
     "A backup can’t hold this many files.": "ສຳຮອງຂໍ້ມູນເກັບໄຟລ໌ຈຳນວນຫຼາຍປານນີ້ບໍ່ໄດ້.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "ຊຸດເກມນີ້ມີໄຟລ໌ທີ່ຊື່ຂອງມັນບໍ່ສາມາດກູ້ຄືນຈາກສຳຮອງຂໍ້ມູນໄດ້ ຈຶ່ງບໍ່ໄດ້ລຶບຊຸດເກມ.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "ການລຶບຊຸດເກມນີ້ຄັ້ງກ່ອນຍັງບໍ່ສຳເລັດ ແລະ ໄຟລ໌ຂອງມັນຍັງຖືກໃຊ້ງານຢູ່. ປິດແລ້ວເປີດລັນເຊີໃໝ່ ແລ້ວລອງອີກຄັ້ງ."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "ການລຶບຊຸດເກມນີ້ຄັ້ງກ່ອນຍັງບໍ່ສຳເລັດ ແລະ ໄຟລ໌ຂອງມັນຍັງຖືກໃຊ້ງານຢູ່. ປິດແລ້ວເປີດລັນເຊີໃໝ່ ແລ້ວລອງອີກຄັ້ງ.",
+    "This file is too large to share.": "ໄຟລ໌ນີ້ໃຫຍ່ເກີນໄປ ຈຶ່ງແບ່ງປັນບໍ່ໄດ້.",
+    "This server's game version isn't known yet.": "ຍັງບໍ່ຮູ້ວ່າເຊີບເວີນີ້ໃຊ້ເກມລຸ້ນໃດ.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Java ນີ້ສ້າງມາສຳລັບ Mac ທີ່ໃຊ້ Apple silicon ແລະ ໃຊ້ກັບ Mac ເຄື່ອງນີ້ບໍ່ໄດ້. ໃຫ້ເລືອກ Java ອື່ນໃນການຕັ້ງຄ່າເກມ ຫຼື ໃຫ້ລັນເຊີເລືອກໃຫ້."
   }
 }

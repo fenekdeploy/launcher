@@ -7,6 +7,23 @@ none for them: a profile without textures whose UUID is not a Mojang one (versio
 
 ## Layout
 
+- `link/`: Fenek Link, a separate server-side mod, not part of the skins mod. One
+  plain Java 8 jar (`fenekskins-link-<version>.jar`) for every Fabric and NeoForge server:
+  each loader finds its entry point (`FabricEntry`, `NeoForgeEntry`) by its own metadata,
+  and the code reaches the loader only by reflection, compiled against small stand-ins of
+  the two entry types (`src/stubs`). At a dedicated server's start it reads
+  `config/fenek-link.properties` (the server's catalog number and its key, from the
+  launcher) and sends each top-level jar of `mods/`, by the id and version its
+  `fabric.mod.json` or `mods.toml` gives and its SHA-512 and SHA-1, with the game's and
+  the loader's versions, to
+  `monitor.lapi.sh/v1/listings/<number>/link`. The answer names, once the pack is made,
+  the mods a player needs and the play link's name: `Joins` turns away at the door a
+  vanilla game, or a game from Fenek whose `minecraft:mod_list` (26.4 on) lacks one,
+  with the names and the link in the player's language (`Gate`, `Hint`, `Words` with the
+  `link.*` words of `core/texts`). On the player's side the skins mod fills that list
+  on Fabric 26.4 on (`mc-kept/26.4/screen` `ModListMixin`, from `core` `LoadedMods`,
+  which `FabricEntry` fills from the loader); 26.1 to 26.3 have no such list and an empty
+  `ModListMixin` for the shared mixin config.
 - `core/`: plain Java 8 with no game classes: the API client, the disk cache by
   SHA-256, the texture rules, frame timing, the glow mask in a texture's PNG (`Glow`)
   and the whose-skin rule. Its tests run in `build`.
@@ -462,8 +479,10 @@ slot's own code (`mc-snapshot/screen`, `mc-snapshot/common`) there, and lists th
 builds in `builds.json` after the slot's. The slot then reads that code through `layer`
 (`layer=mc-kept/26.4`) until the next test build needs a copy of its own: then put it back
 in `mc-snapshot/` and drop `layer`. `settings.gradle` and the Game test find every folder
-of `mc-kept` by themselves; each is built by mc-26.3's scripts, with Fabric and the agent
-only. NeoForge and Forge for such a release, once they come out, need a band of their own.
+of `mc-kept` by themselves; each is built by mc-26.3's scripts, with Fabric and the agent,
+and with NeoForge once the release has a `neoforge` folder (its `gradle.properties` names
+the NeoForge version, `band` and `neoforge_range`; 26.4 on), and its bot in
+`gametest/mc-kept/<release>/neoforge`. Forge for such a release needs a band of its own.
 
 ## Releasing
 

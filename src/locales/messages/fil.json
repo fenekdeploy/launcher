@@ -48,7 +48,8 @@
       "back": "Bumalik",
       "discord": "Discord",
       "discordLine": "Chat at tulong",
-      "update": "I-update"
+      "update": "I-update",
+      "starting": "Inilulunsad…"
     },
     "earn": {
       "title": "Kumita",
@@ -3649,7 +3650,6 @@
       "colours": "Mga kulay: {name}.",
       "openThemes": "Buksan ang Mga Tema",
       "duringGame": "Habang may larong tumatakbo",
-      "inBackground": "Kapag nasa background ang Launcher",
       "closeWindow": "Kapag isinara mo ang window",
       "askWhenHosting": "Magtanong muna kung bukas sa mga kaibigan ang Mundo ko",
       "startWithSystem": "Simulan kasabay ng system, sa tray",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Isara ang window ng Launcher at buksan muli paglabas sa laro",
         "keep_open": "Panatilihing bukas ang window ng Launcher",
         "close_launcher": "Isara ang Launcher pagkabukas ng window ng laro (tuloy pa rin ang laro)"
-      },
-      "inBackgrounds": {
-        "tray": "Manatiling konektado: patuloy na matatanggap ang mga mensahe at Mundo ng mga kaibigan, at may lalabas na icon sa lugar ng notification",
-        "quit": "Madiskonekta habang naka-minimize ang Launcher"
       },
       "closeWindows": {
         "tray": "Iwan sa tray ang Launcher para makatanggap pa rin ng mga mensahe at imbitasyon sa mga Mundo ng mga kaibigan",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "Tinanggihan ng serbisyo ng pag-sign in ang kahilingan.",
       "AUTH_PROTOCOL_ERROR": "Nagpadala ang serbisyo ng pag-sign in ng tugong hindi maintindihan ng Launcher.",
       "AUTH_NOT_CONFIGURED": "Hindi available ang pag-sign in sa bersiyong ito ng Launcher.",
-      "NO_GAME_ACCESS": "Walang access ang Account na ito sa Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "Walang Minecraft: Java Edition ang Account na ito. Hiwalay na laro ang Minecraft sa telepono o console (Bedrock Edition).",
       "NOTOKEN_UNAVAILABLE": "Walang demo mode ang bersiyong ito.",
       "PROFILE_SETUP_REQUIRED": "Wala pang profile sa Minecraft: Java Edition ang Account na ito.",
       "SERVICE_UNAVAILABLE": "Pansamantalang hindi available ang serbisyo. Subukan ulit mamaya.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "QR code ng Server",
           "qrSave": "I-save ang larawan",
           "qrSaved": "Na-save na: {name}",
-          "qrFailed": "Hindi na-save ang larawan."
+          "qrFailed": "Hindi na-save ang larawan.",
+          "link": {
+            "source": "Mula sa Server",
+            "row": "Mula sa Server · Fenek Link",
+            "connect": "Ikonekta ang Fenek Link",
+            "help": "Ang Fenek Link ay Mod para sa Server na gumagamit ng Fabric o NeoForge. Awtomatiko nitong ipinapadala sa amin ang listahan ng mga Mod ng Server, at agad na nag-a-update ang Modpack ng mga manlalaro mo kapag may pagbabago sa Server. Mga Mod lang mula sa katalogo namin ang isinasama sa Modpack.",
+            "connected": "Nakakonekta",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# Mod} other {# Mod}} · natanggap ang listahan {when}",
+            "waitingList": "Hinihintay ang listahan mula sa Server…",
+            "notInCatalog": "Wala sa katalogo: {mods}",
+            "serverOnly": "Hindi kailangan ng mga manlalaro ang {count, plural, one {# Mod na para lang sa Server} other {# Mod na para lang sa Server}}",
+            "problemLimit": "Hindi na-update ang Modpack: masyadong maraming pagbabago ngayong araw. Susubukan ulit kapag nag-restart ang Server.",
+            "problemOther": "Hindi na-update ang Modpack. Susubukan ulit kapag nag-restart ang Server.",
+            "noPack": "Wala pa sa katalogo namin ang alinman sa mga Mod ng Server.",
+            "again": "Ikonekta ulit",
+            "title": "Ikonekta ang Fenek Link",
+            "stepMod": "Ilagay ang Mod sa mods folder ng Server",
+            "download": "I-download ang Fenek Link",
+            "downloaded": "Na-save na: {name}",
+            "downloadFailed": "Hindi ma-download ang Mod. Tingnan ang koneksiyon mo sa internet at subukan ulit.",
+            "saveTitle": "I-save ang Fenek Link",
+            "stepKey": "Ilagay ang mga linyang ito sa config/fenek-link.properties",
+            "keyHint": "Lalabas ang file matapos unang patakbuhin ang Server na may Mod. Ilihim ang key: sinumang may hawak nito ay puwedeng magbago ng Modpack ng Server mo.",
+            "keyMade": "Ginawa ang key {when}. Hindi na gagana ang luma kapag gumawa ng bago.",
+            "newKey": "Gumawa ng bagong key",
+            "makingKey": "Gumagawa ng key…",
+            "stepRestart": "I-restart ang Server",
+            "listCame": "Natanggap ang listahan: {count, plural, one {# Mod} other {# Mod}}",
+            "done": "Tapos na",
+            "upload": "Mag-upload ng file",
+            "uploadAnother": "Ibang file",
+            "uploadDrop": "Alisin",
+            "uploadHelp": "Puwede ang .mrpack, zip mula sa CurseForge, o zip ng folder ng Server. Mga link ang idaragdag para sa mga Mod mula sa katalogo, susuriin muna ang sarili mong mga Mod, at isasama ang mga file ng setting sa Modpack. Hindi ito kusang nag-a-update: mag-upload ng bagong file kapag may nagbago sa Server, o ikonekta ang Fenek Link.",
+            "pickFile": "Pumili ng file ng Modpack",
+            "uploadName": "Modpack ng Server",
+            "uploadNone": "Walang nahanap na Modpack sa file na ito. Subukan ang .mrpack, zip mula sa CurseForge, o zip ng folder ng Server.",
+            "uploadMissing": "Hindi maisasama sa Modpack ang mga Mod na ito: {mods}",
+            "uploadRefused": "Hindi tinanggap ng katalogo ang Modpack. Buksan ito sa Mga Instance at ibahagi mula roon para makita kung bakit.",
+            "uploadSlow": "Masyadong matagal ang pagkopya ng Modpack. Subukan ulit.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {# Mod} other {# na Mod}} mula sa katalogo",
+            "uploadOwn": "{count, plural, one {# sarili mong Mod ang susuriin muna} other {# sa sarili mong mga Mod ang susuriin muna}}",
+            "uploadBundled": "{count, plural, one {# file ng setting} other {# na file ng setting}}",
+            "uploadSteps": {
+              "reading": "Binabasa ang file…",
+              "copying": "Kinokopya ang Modpack…",
+              "checking": "Sinusuri ang mga Mod…",
+              "sending": "Ipinapadala ang Modpack…"
+            },
+            "uploadMods": "{count, plural, one {I-upload ang # Mod} other {I-upload ang # Mod}}",
+            "uploadModsHelp": "Para sa bawat Mod na wala sa katalogo, piliin ang kopya nito mula mismo sa Server, paisa-isang file. Susuriin muna ang bawat isa, saka ito awtomatikong idaragdag sa Modpack sa loob ng mga sampung minuto.",
+            "uploadModTitle": "Pumili ng Mod ng Server",
+            "modChecking": "Sinusuri ang Mod. Awtomatiko itong idaragdag sa Modpack kapag pumasa sa pagsusuri.",
+            "modTaken": "Na-upload na ang Mod. Awtomatiko itong idaragdag sa Modpack sa loob ng mga sampung minuto.",
+            "modInCatalog": "Nasa katalogo na ang file na ito bilang {title}. Sinusuri pa ito, kaya mamaya pa ito awtomatikong idaragdag sa Modpack.",
+            "modRefused": "Hindi tinanggap ng katalogo ang file na ito. Tiyaking Mod ito para sa Fabric o NeoForge mula sa folder na mods ng Server."
+          }
         },
         "month": "Mga manlalaro sa 30 araw",
         "monthRange": "Sa 30 araw: {min, number} hanggang {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Hindi ma-download ang update. Susubukan muli ng Launcher mamaya.",
         "signature": "Hindi tumugma ang lagda ng update, kaya hindi ito na-install.",
-        "install": "Hindi ma-install ang update. I-download ito gamit ang link."
+        "install": "Hindi ma-install ang update. I-download ito gamit ang link.",
+        "storage": "Kulang ang bakanteng espasyo sa phone ninyo para sa update. Magbakante ng espasyo at pindutin muli ang “I-update”.",
+        "blocked": "Hindi pinayagan ng phone ninyo ang Launcher na i-install ang update. Maaaring dahil ito sa work profile, kontrol ng magulang o Play Protect. I-download ang bagong bersiyon mula sa fenek.to.",
+        "conflict": "Sa ibang lugar galing ang Launcher sa phone ninyo, kaya hindi ito mapapalitan ng update na ito. I-update ito kung saan ninyo ito na-download, o alisin ito at i-install ang Launcher mula sa fenek.to."
       },
       "rolledBack": "Hindi nagbukas nang maayos ang bersiyong {failed}, kaya bumalik ang Launcher sa bersiyong {version}. Hindi nagbago ang mga setting mo mula bago ang update. Hindi na muling ii-install ang bersiyong {failed}, pero ii-install ang bersiyong naayos na.",
       "notesLead": "Ano'ng bago:",
@@ -7464,7 +7519,8 @@
       "copy": "Kopyahin",
       "copied": "Nakopya na",
       "downloadManually": "Manwal na i-download ang package",
-      "noticeStore": "Mula sa app store ang kopyang ito. I-update ang Launcher doon para makuha ang bersiyong {version}."
+      "noticeStore": "Mula sa app store ang kopyang ito. I-update ang Launcher doon para makuha ang bersiyong {version}.",
+      "noticeZypper": "Na-install ang kopyang ito mula sa isang .rpm package na kasama ang aming repository para sa zypper. I-update ito sa terminal:"
     },
     "downloads": {
       "title": "Mga Download",
@@ -8693,7 +8749,8 @@
       "busy": "Nire-refresh…",
       "done": "Na-refresh na",
       "checking": "Sinusuri…",
-      "checked": "Nasuri na"
+      "checked": "Nasuri na",
+      "retry": "Subukan ulit"
     },
     "welcome": {
       "label": "Maligayang pagdating",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "Mga kaibigan, chat, mga Mundo kasama ang mga kaibigan nang walang port setup, at HD Skin gamit ang Username na ito. Puwede rin itong idagdag mamaya sa Mga Account.",
       "add": "Idagdag",
       "noGameTitle": "Naka-sign in, pero hindi pa binili ang laro",
-      "noGameText": "Ibang email ba ang ginamit mo sa pagbili ng laro? Mag-sign in gamit ang Account na iyon. O maglaro ng demo gamit ang sarili mong Username.",
+      "noGameText": "Ibang email ba ang ginamit ninyo sa pagbili ng laro? Mag-sign in gamit ang Account na iyon. Ang Minecraft sa telepono o console (Bedrock Edition) ay hiwalay na laro at hindi kasama rito ang Java. O maglaro ng demo gamit ang sarili ninyong username.",
       "noGameOther": "Gumamit ng ibang Account",
       "noGameName": "Maglaro gamit ang Username",
       "laDoneLead": "Ito ang Username ng Launcher Account mo. Naka-link na rito ang HD Skin at mga kaibigan mo.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Imbitasyon sa Server",
         "askWorld": "Humihingi ng imbitasyon sa Mundo",
         "askOpenWorld": "Hinihiling na magbukas kayo ng Mundo",
-        "catalogProject": "Mula sa katalogo ng mga Mod"
+        "catalogProject": "Mula sa katalogo ng mga Mod",
+        "pushChannel": "Mga mensahe mula sa mga kaibigan",
+        "pushMessage": "Nagpadala ng mensahe sa inyo ang isang kaibigan",
+        "pushCall": "May tumatawag sa inyo na kaibigan"
       },
       "worlds": {
         "open": "Bukas na ang Mundo",
@@ -9593,7 +9653,20 @@
         "stop": "Ihinto",
         "filesDamaged": "Sira o nawawala ang mga file ng laro sa app. I-install muli ang app.",
         "javaStartFailed": "Hindi nagsimula ang Java sa proseso ng laro.",
-        "toolJavaStartFailed": "Hindi nagsimula ang Java sa proseso ng installer."
+        "toolJavaStartFailed": "Hindi nagsimula ang Java sa proseso ng installer.",
+        "keysMouse": "Mouse",
+        "keysKeys": "Mga key",
+        "mouseLeft": "Kaliwang click",
+        "mouseRight": "Kanang click",
+        "mouseMiddle": "Gitnang click",
+        "wheelUp": "Scroll pataas",
+        "wheelDown": "Scroll pababa",
+        "keySpace": "Space",
+        "keyMode": "Paano gumagana",
+        "modeHold": "Idiin nang matagal",
+        "modeToggle": "I-on at i-off",
+        "modeOnce": "Isang beses",
+        "keyLabel": "Label"
       },
       "phoneControls": {
         "pause": "I-pause",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Ginagamit lang ng Launcher ang mikropono sa mga voice call kasama ang inyong mga kaibigan at sa pagsubok ng mikropono.",
         "macosLocalNetwork": "Hinahanap ng Launcher ang mga Mundo ng Minecraft sa inyong home network at direktang kumokonekta sa mga ito para makapaglaro at makapag-voice call kasama ang inyong mga kaibigan. Gumagana pa rin ang internet kahit wala ang pahintulot na ito.",
-        "desktopComment": "Independiyenteng Launcher para sa Minecraft: Java Edition"
+        "desktopComment": "Independiyenteng Launcher para sa Minecraft: Java Edition",
+        "storePlay": "Inihahanda ng Fenek Launcher ang Minecraft: Java Edition para makapaglaro kayo. Pumili ng bersiyon, magdagdag ng Forge, NeoForge, Fabric o Quilt kung gusto ninyo, at pindutin ang Maglaro. Awtomatikong ida-download ng Launcher ang tamang Java.",
+        "storeCatalog": "Nasa iisang katalogo ang mga Mod, Modpack, Shader at Resource Pack. Sinusuri ang mga file bago ninyo makuha, at may sarili kaming mga review ng mga sikat na Mod.",
+        "storeFriends": "Maglaro sa inyong mga Mundo kasama ang mga kaibigan nang hindi na kailangang mag-set up ng mga port, makipag-chat sa kanila, at gumamit ng HD Skin. Ginagawan ng Backup ang mga Mundo, at nakakatulong ang Maayos na Paglalaro sa mga computer na mahina ang specs.",
+        "storeNotOfficial": "Hindi ito opisyal na produkto ng Minecraft. Hindi ito aprubado ng Mojang o Microsoft at wala itong kaugnayan sa kanila."
       },
       "files": {
         "portableMarker": "Iniimbak ng Launcher na ito ang data nito sa folder na launcher-data na katabi nito.\nBurahin ang file na ito para magamit ulit ang folder ng data ng user.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "Halos puno na ang disk {disk}. May {free} na bakante sa {other}. Ilipat doon ang mga laro?",
       "hintMoveButton": "Ilipat sa {other}",
       "hintLow": "Halos puno na {where, select, phone {ang telepono} none {ang disk} other {ang disk {disk}}}: {free} na lang ang bakante."
+    },
+    "startup": {
+      "title": "Nagsisimula",
+      "steps": "Progreso ng pagsisimula",
+      "check": "Sinusuri ang Instance",
+      "checkDone": "Nasuri na ang Instance",
+      "java": "Sinisimulan ang Java",
+      "javaDone": "Nagsimula na ang Java",
+      "loader": "Nilo-load ang {loader}",
+      "loaderDone": "Na-load na ang {loader}",
+      "game": "Nilo-load ang laro",
+      "mods": "Nilo-load ang mga Mod",
+      "modsCount": "{count, plural, one {# na Mod} other {# na Mod}}",
+      "window": "Binubuksan ang window ng laro",
+      "thinking": "Nag-iisip pa ang laro…",
+      "usually": "karaniwang {time}",
+      "first": "mas matagal ang unang pagsisimula",
+      "firstFiles": "Inihahanda ng {loader} ang mga Mod para sa unang pagsisimula",
+      "lastTime": "Noong nakaraan: {time}",
+      "quiet": "Matagal nang walang bagong mensahe ang laro. Nangyayari ito sa malalaking Modpack, kaya maghintay pa po nang kaunti.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Ihinto",
+      "stopping": "Inihihinto…"
+    },
+    "oldSafari": {
+      "title": "I-update ang Safari",
+      "lead": "Gumagamit ang Launcher ng Safari para ipakita ang mga window nito. Masyado nang luma ang Safari sa Mac na ito, kaya may ilang screen na hindi lalabas. Libre ang update.",
+      "password": "Maaaring hingin ng Mac ang password nito. Kung hindi ninyo alam, humingi ng tulong sa nakatatanda.",
+      "now": "Safari {version} ngayon · kailangan ng 16.4 o mas bago",
+      "needs": "Kailangan ng Safari 16.4 o mas bago",
+      "open": "Buksan ang Software Update",
+      "anyway": "Buksan pa rin",
+      "notOpened": "Hindi bumukas ang Software Update. Buksan ang System Preferences, pagkatapos ay ang Software Update.",
+      "helpTitle": "Paano mag-update",
+      "help1": "I-click ang “Buksan ang Software Update”.",
+      "help2": "I-install ang inaalok na update para sa macOS o Safari.",
+      "help3": "Buksan ulit ang Launcher.",
+      "helpKeep": "Hindi mawawala ang inyong mga file, Mundo, at setting."
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "Magiging masyadong marami ang mga file sa Modpack ng Server.",
     "The server started but isn’t responding.": "Nagsimula ang Server pero hindi ito tumutugon.",
     "The server stopped while it was starting.": "Huminto ang Server habang nagsisimula.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Nagbago o hindi pa handa ang build ng Server. Subukan ulit maya-maya.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Nagbago o hindi pa handa ang build ng Server. Subukan ulit maya-maya.",
     "Couldn’t save the server’s files.": "Hindi ma-save ang mga file ng Server.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Na-save ang mga setting gamit ang mas bagong bersiyon ng Launcher, kaya hindi sila binago.",
     "The shared server list for the game is turned off.": "Naka-off ang pinagsasaluhang listahan ng mga Server ng laro.",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "Hindi maipadala ang sagot. Subukan ulit kapag may internet na.",
     "The installation record names a runtime package the launcher cannot use.": "May nakasaad sa tala ng Instance na Java runtime package na hindi magamit ng Launcher.",
     "The log link service": "Ang serbisyo ng mga link sa log",
-    "The public mirror is resting.": "Pansamantalang nakahinto ang pampublikong mirror.",
+    "The public mirror is paused for now.": "Pansamantalang nakahinto ang pampublikong mirror.",
     "The review service could not be reached. Try again later.": "Hindi makakonekta sa serbisyo ng mga review. Subukan ulit mamaya.",
     "The room's installation no longer exists.": "Wala na ang Instance ng Room na ito.",
     "This computer has no graphics driver to install.": "Walang angkop na graphics driver na mai-install sa computer na ito.",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "Hindi wasto ang address para sa paglilipat ng pagho-host.",
     "Only worlds hosted by the launcher can be handed off.": "Maililipat lang ang pagho-host ng mga Mundong pinapatakbo sa Launcher.",
     "Reading the world folder": "Binabasa ang folder ng Mundo",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Naputol ang koneksyon sa host habang inililipat ang Mundo. Pindutin ulit ang “Tanggapin at i-download” para magpatuloy.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Naputol ang koneksyon sa host habang inililipat ang Mundo. Subukang tanggapin ito ulit para magpatuloy.",
     "The current host didn’t recognize this transfer.": "Hindi nakilala ng kasalukuyang host ang paglilipat na ito.",
     "The current host refused the world handoff.": "Tinanggihan ng kasalukuyang host ang paglilipat ng Mundo.",
     "The transferred world files failed verification.": "Hindi pumasa sa pagsusuri ng integridad ang mga inilipat na file ng Mundo.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "Walang susubukan ulit dito.",
     "Saving the pending setup": "Pag-save ng nakabinbing pag-install",
     "The data folder isn’t ready yet.": "Hindi pa handa ang folder ng data.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Nag-restart ang Launcher bago matapos makopya ang mga file ng Modpack na ito. I-import ito ulit.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Nag-restart ang Launcher bago matapos makopya ang mga file ng Modpack na ito. I-import ito ulit.",
     "The update was cancelled.": "Kinansela ang update.",
     "There is no pending modpack update to retry.": "Walang nakabinbing update ng Modpack na puwedeng subukan ulit.",
     "There is nothing to update.": "Walang kailangang i-update.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "Sa Windows lang kayang alisin ng Launcher ang lahat ng laman ng Recycle Bin.",
     "A backup can’t hold this many files.": "Hindi kasya sa Backup ang ganito karaming file.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "May file sa Instance na ito na hindi maibabalik ang pangalan mula sa Backup, kaya hindi tinanggal ang Instance.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Hindi pa tapos ang naunang pagtanggal sa Instance na ito, at ginagamit pa ang mga file nito. I-restart ang Launcher, saka subukan ulit."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Hindi pa tapos ang naunang pagtanggal sa Instance na ito, at ginagamit pa ang mga file nito. I-restart ang Launcher, saka subukan ulit.",
+    "This file is too large to share.": "Masyadong malaki ang file na ito para ibahagi.",
+    "This server's game version isn't known yet.": "Hindi pa alam ang bersiyon ng laro sa Server na ito.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Para sa Apple silicon ang Java na ito at hindi ito gagana sa Mac na ito. Pumili ng ibang Java sa mga setting ng laro, o hayaang pumili ang Launcher."
   }
 }

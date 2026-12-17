@@ -8,7 +8,9 @@
 //! they hold; a link that would open another window opens in the browser
 //! when the launcher may open it there, and nothing otherwise.
 
-use tauri::{AppHandle, Manager, Runtime, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, Runtime};
+#[cfg(not(target_os = "android"))]
+use tauri::{WebviewUrl, WebviewWindowBuilder};
 use url::Url;
 
 use super::model::{Lang, twitch_login, video_id};
@@ -19,10 +21,13 @@ const PLAY_HOST: &str = "feed.lapi.sh";
 /// Runs in every frame of the player window and reports loads and errors
 /// through the play page's title (the owner asked for the player's details in the
 /// console).
+#[cfg(not(target_os = "android"))]
 const DEBUG_SCRIPT: &str = include_str!("player_debug.js");
 /// A spinner over the play page until the player's frame has loaded.
+#[cfg(not(target_os = "android"))]
 const LOADING_SCRIPT: &str = include_str!("player_loading.js");
 /// Titles that carry a debug line start with this; `DEBUG_SCRIPT` sets it.
+#[cfg(not(target_os = "android"))]
 const DEBUG_MARK: &str = "\u{2063}player\u{2063}";
 /// Longest line the console takes from the player window.
 const DEBUG_LINE: usize = 300;
@@ -147,10 +152,12 @@ fn debug<R: Runtime>(app: &AppHandle<R>, line: &str) {
 }
 
 /// The player window's first size, in logical pixels.
+#[cfg(not(target_os = "android"))]
 const PLAYER_SIZE: (f64, f64) = (960.0, 600.0);
 
 /// The launcher window's place and size in logical pixels: x, y, width,
 /// height.
+#[cfg(not(target_os = "android"))]
 fn launcher_frame<R: Runtime>(app: &AppHandle<R>) -> Option<(f64, f64, f64, f64)> {
     let main = app.get_webview_window(crate::lifecycle::MAIN_WINDOW)?;
     if main.is_minimized().unwrap_or(false) {
@@ -165,6 +172,7 @@ fn launcher_frame<R: Runtime>(app: &AppHandle<R>) -> Option<(f64, f64, f64, f64)
 /// Where a window of `size` stands over the middle of `frame` (x, y, width,
 /// height); never above or before the frame's corner, so its title bar stays
 /// in reach over a launcher smaller than it.
+#[cfg(not(target_os = "android"))]
 pub(crate) fn centred_over(frame: (f64, f64, f64, f64), size: (f64, f64)) -> (f64, f64) {
     let (x, y, width, height) = frame;
     (
@@ -180,6 +188,31 @@ pub fn show_player_window<R: Runtime>(app: &AppHandle<R>, url: Url, title: Strin
     if !navigation_allowed(&url) || url.host_str() != Some(PLAY_HOST) {
         return;
     }
+    // A phone plays in a screen of the app's own (`super::phone`), never a second window.
+    #[cfg(target_os = "android")]
+    {
+        let handle = app.clone();
+        let language = app
+            .try_state::<crate::state::AppState>()
+            .map(|state| state.settings().language.as_str().to_owned())
+            .unwrap_or_default();
+        let back = crate::i18n::t(&language, "phoneEditor.back");
+        // Off the async threads: the Kotlin side's answer is waited for.
+        let _ = std::thread::Builder::new()
+            .name("feed-player".to_owned())
+            .spawn(move || {
+                let opened = super::phone::play(&url, &title, back);
+                let outcome = if opened { "opened" } else { "did not open" };
+                debug(&handle, &format!("{outcome} {} on the phone", short(&url)));
+            });
+    }
+    #[cfg(not(target_os = "android"))]
+    show_window(app, url, title);
+}
+
+/// The player window of a computer (and of any phone but Android's).
+#[cfg(not(target_os = "android"))]
+fn show_window<R: Runtime>(app: &AppHandle<R>, url: Url, title: String) {
     let handle = app.clone();
     crate::lifecycle::queue_on_main_thread(app, move || {
         let engine = tauri::webview_version().unwrap_or_else(|_| "unknown".into());

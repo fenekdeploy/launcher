@@ -34,7 +34,11 @@ public final class DiskCache {
                 Files.deleteIfExists(file);
                 return null;
             }
-            Files.setLastModifiedTime(file, java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis()));
+            try {
+                Files.setLastModifiedTime(file, java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis()));
+            } catch (IOException e) {
+                // Only its age for tidy() stays old; the checked PNG is still good.
+            }
             return png;
         } catch (IOException e) {
             return null;
@@ -48,8 +52,12 @@ public final class DiskCache {
             Path temp = Files.createTempFile(dir, "download", ".tmp");
             try {
                 Files.write(temp, png);
-                Files.move(temp, dir.resolve(texture.hash + ".png"), StandardCopyOption.REPLACE_EXISTING,
-                        StandardCopyOption.ATOMIC_MOVE);
+                Path target = dir.resolve(texture.hash + ".png");
+                try {
+                    Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                    Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+                }
             } finally {
                 Files.deleteIfExists(temp);
             }

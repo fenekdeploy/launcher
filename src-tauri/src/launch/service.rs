@@ -651,6 +651,7 @@ impl LaunchService {
             window_restarted: false,
             mac_lwjgl2: false,
             window_opened: true,
+            startup: None,
         });
         let host = Arc::clone(&self.host);
         let run_id = record.run_id.clone();
@@ -970,6 +971,7 @@ impl LaunchService {
             window_restarted,
             mac_lwjgl2: false,
             window_opened: false,
+            startup: None,
         });
         state.console().info(match &mode {
             LaunchMode::NoToken(profile) if profile.is_full_game() => format!(
@@ -2268,7 +2270,11 @@ impl LaunchService {
             );
             // Zink (stage 8): our Mesa, checked file by file before every game and
             // downloaded the first time; without it the game draws as it would.
-            if phone_renderer == super::phone::PhoneRendererChoice::Zink {
+            if phone_renderer.for_game(
+                Some(plan.runtime.major),
+                plan.loader.as_ref().map(|loader| loader.kind),
+            ) == super::phone::PhoneRendererChoice::Zink
+            {
                 let list = crate::phone_mesa::list();
                 match crate::phone_mesa::offered(&list, launch.java, this_phone) {
                     Ok(build) => {
@@ -2753,6 +2759,30 @@ impl LaunchService {
         let untrusted_run = run_id.to_owned();
         let mut window_notified = false;
         let window_run = run_id.to_owned();
+        // How the start goes until the window opens, compared with the
+        // installation's last start; a crash search's run is not the player's start.
+        let mut startup = (!probe).then(|| {
+            let since_play = state
+                .current_run()
+                .filter(|run| run.run_id == run_id)
+                .and_then(|run| {
+                    Utc::now()
+                        .signed_duration_since(run.started_at)
+                        .to_std()
+                        .ok()
+                })
+                .unwrap_or_default();
+            super::startup::Watch::new(
+                since_play,
+                super::startup::before(root, instance_id),
+                state.enabled_mod_count(instance_id),
+            )
+        });
+        if let Some(watch) = &startup {
+            let now = watch.now().clone();
+            state.update_run(run_id, |run| run.startup = Some(now));
+        }
+        let (startup_root, startup_instance) = (root.clone(), instance_id);
         let sink = Box::new(move |line: OutputLine| {
             if !untrusted_seen && super::trust::is_pkix(&line.text) {
                 untrusted_seen = true;
@@ -2771,6 +2801,13 @@ impl LaunchService {
             }
             if !window_notified && super::logs::opens_game_window(&line.text) {
                 window_notified = true;
+                if let Some(watch) = startup.take() {
+                    super::startup::keep(
+                        &startup_root,
+                        startup_instance,
+                        watch.opened(Instant::now()),
+                    );
+                }
                 console_host
                     .app_state()
                     .update_run(&window_run, |run| run.window_opened = true);
@@ -2879,6 +2916,14 @@ impl LaunchService {
                 }
             }
             let text = redactor.redact(&line.text);
+            if let Some(now) = startup
+                .as_mut()
+                .and_then(|watch| watch.line(&text, Instant::now()))
+            {
+                console_host
+                    .app_state()
+                    .update_run(&window_run, |run| run.startup = Some(now));
+            }
             let console = console_host.app_state().console();
             if line.stream == Stream::Stderr {
                 console.game(true, &text);
@@ -3013,38 +3058,6 @@ impl LaunchService {
                     phone_run.as_deref(),
                 )
             });
-            // Anonymous statistics, unless the player turned them off
-            //
-            // A probe's crash is the crash searched for, already counted.
-            if let Some(d) = diagnosis.as_ref().filter(|_| !probe) {
-                if cfg!(target_os = "android") {
-                    let gpu = super::phone::gpu_word();
-                    crate::stats::event(state, crate::stats::Area::PhoneCrash, gpu);
-                    if let Some(word) = super::crash::phone_mod_crash_word(d, gpu) {
-                        crate::stats::event(state, crate::stats::Area::PhoneModCrash, &word);
-                    }
-                }
-                let instance = state.instance(instance_id);
-                let loader = instance.as_ref().and_then(|i| i.loader.clone());
-                crate::reports::count(
-                    state,
-                    crate::reports::Event {
-                        source: "game".to_owned(),
-                        kind: crate::console::name(&d.kind),
-                        signature: d.signature.clone(),
-                        launcher_version: state.app_version().to_owned(),
-                        os: std::env::consts::OS.to_owned(),
-                        game_version: instance.map(|i| i.version_id).unwrap_or_default(),
-                        loader: loader
-                            .as_ref()
-                            .map(|l| crate::console::name(&l.kind))
-                            .unwrap_or_default(),
-                        loader_version: loader.map(|l| l.version).unwrap_or_default(),
-                        analyzer_version: super::crash::ANALYZER_VERSION,
-                        exit_code: exit.and_then(|e| e.code).map(i64::from),
-                    },
-                );
-            }
             // A game before 1.6 exits with code 1 when its window is closed.
             let window_closed = exit.is_some_and(|e| super::crash::closed_by_its_window(e, &lines));
             let (run_state, exit_code, error) = match &outcome.status {
@@ -3122,6 +3135,39 @@ impl LaunchService {
             } else {
                 (run_state, error, diagnosis)
             };
+            // Anonymous statistics, unless the player turned them off
+            //
+            // A probe's crash is the crash searched for, already counted; a crash the
+            // launcher answers by starting the game once more by itself is not the player's.
+            if let Some(d) = diagnosis.as_ref().filter(|_| !probe) {
+                if cfg!(target_os = "android") {
+                    let gpu = super::phone::gpu_word();
+                    crate::stats::event(state, crate::stats::Area::PhoneCrash, gpu);
+                    if let Some(word) = super::crash::phone_mod_crash_word(d, gpu) {
+                        crate::stats::event(state, crate::stats::Area::PhoneModCrash, &word);
+                    }
+                }
+                let instance = state.instance(instance_id);
+                let loader = instance.as_ref().and_then(|i| i.loader.clone());
+                crate::reports::count(
+                    state,
+                    crate::reports::Event {
+                        source: "game".to_owned(),
+                        kind: crate::console::name(&d.kind),
+                        signature: d.signature.clone(),
+                        launcher_version: state.app_version().to_owned(),
+                        os: std::env::consts::OS.to_owned(),
+                        game_version: instance.map(|i| i.version_id).unwrap_or_default(),
+                        loader: loader
+                            .as_ref()
+                            .map(|l| crate::console::name(&l.kind))
+                            .unwrap_or_default(),
+                        loader_version: loader.map(|l| l.version).unwrap_or_default(),
+                        analyzer_version: super::crash::ANALYZER_VERSION,
+                        exit_code: exit.and_then(|e| e.code).map(i64::from),
+                    },
+                );
+            }
             // How the run ended and how long it lasted, for the anonymous
             // statistics.
             if let Some(instance) = state.instance(instance_id).filter(|_| !probe) {
@@ -3188,6 +3234,10 @@ impl LaunchService {
                     );
                 }
             }
+            // The percent this game ran at, for its frames: the one below is for the next.
+            let ran_percent = state.instance(instance_id).map(|i| {
+                crate::phone_resolution::for_launch(i.phone_resolution, state.physical_mib())
+            });
             // A percent the player set in the game's "Controls" window (stage 6).
             if let Some(chosen) = phone_run
                 .as_deref()
@@ -3218,10 +3268,12 @@ impl LaunchService {
                 {
                     let game = crate::phone_fps::Game {
                         chip: super::phone::gpu_word(),
-                        percent: crate::phone_resolution::for_launch(
-                            instance.phone_resolution,
-                            physical_mib,
-                        ),
+                        percent: ran_percent.unwrap_or_else(|| {
+                            crate::phone_resolution::for_launch(
+                                instance.phone_resolution,
+                                physical_mib,
+                            )
+                        }),
                         version: &instance.version_id,
                         // The backend the game said it ran on.
                         vulkan: instance.graphics.last == Some(crate::graphics::Backend::Vulkan),
@@ -3259,7 +3311,9 @@ impl LaunchService {
                         crate::smooth::counted(record, &sample);
                     }
                     i.frames_resolution = crate::smooth::PHONE.then(|| {
-                        crate::phone_resolution::for_launch(i.phone_resolution, physical_mib)
+                        ran_percent.unwrap_or_else(|| {
+                            crate::phone_resolution::for_launch(i.phone_resolution, physical_mib)
+                        })
                     });
                     // Under the backend this game ran on, to compare the two.
                     if (i.graphics.offered || i.graphics.phone)
@@ -3282,8 +3336,12 @@ impl LaunchService {
             if let Some(watch) = finish_watch.as_ref()
                 && let (Some(check), Some(backend)) = (&watch.check, watch.backend)
             {
-                let outcome =
-                    vulkan_fallback.or(slower.then_some(crate::phone_vulkan::Fallback::Slower));
+                // A Vulkan the player chose is not switched back, but a game that refused
+                // it or showed black still says so.
+                let seen = (!watch.auto).then(|| watch.outcome(false)).flatten();
+                let outcome = vulkan_fallback
+                    .or(seen)
+                    .or(slower.then_some(crate::phone_vulkan::Fallback::Slower));
                 if let Some(word) = crate::phone_vulkan::count::key(
                     check,
                     backend,
@@ -3704,7 +3762,9 @@ fn offer_fixes(
     // passed, so the game's own choice and fallback work again.
     let graphics_crash = matches!(
         diagnosis.kind,
-        super::crash::CrashKind::OpenglUnsupported | super::crash::CrashKind::GraphicsDriver
+        super::crash::CrashKind::OpenglUnsupported
+            | super::crash::CrashKind::GraphicsDriver
+            | super::crash::CrashKind::PhoneGraphics
     );
     if graphics_crash {
         // A crash on Vulkan is kept; a modpack's Vulkan gives way.

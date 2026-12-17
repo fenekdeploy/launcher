@@ -5,7 +5,8 @@
  * the same as the game's.
  */
 export const TOUCH_RUNS = {
-  screenshot: 'fcgfdgfegbfobgobhcghfnhcbicgibkibnicbjcgjbkjbnjcbkcgkbkkbnkcblcglfnlcbmobno',
+  screenshot:
+    'gbefcgcdmbeobfcnfcbgcggengcbhcfhgnhcbicficjicnicbjcfjcjjcnjcbkcfkgnkcblcglenlcbmcnmcbnocom',
   'hide-hud':
     'bacbbdbcobdbdddodbbebeedoebbfbdffofbbgbggdogbbhbhhdohbbibiidoibbjbjjdojbbkbdkekkdokb' +
     'blbllebmbmmdbnpooc',

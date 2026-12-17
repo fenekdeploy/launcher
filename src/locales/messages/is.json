@@ -48,7 +48,8 @@
       "back": "Til baka",
       "discord": "Discord",
       "discordLine": "Spjall og aðstoð",
-      "update": "Uppfæra"
+      "update": "Uppfæra",
+      "starting": "Ræsi…"
     },
     "earn": {
       "title": "Þéna",
@@ -3649,7 +3650,6 @@
       "colours": "Litir: {name}.",
       "openThemes": "Opna þemu",
       "duringGame": "Meðan leikur er í gangi",
-      "inBackground": "Þegar ræsiforritið er í bakgrunni",
       "closeWindow": "Þegar þú lokar glugganum",
       "askWhenHosting": "Spyrja fyrst ef heimurinn minn er opinn vinum",
       "startWithSystem": "Ræsa með kerfinu á tilkynningasvæðinu",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Loka glugga ræsiforritsins og opna hann aftur þegar leiknum er lokað",
         "keep_open": "Halda glugga ræsiforritsins opnum",
         "close_launcher": "Loka ræsiforritinu þegar leikglugginn opnast (leikurinn heldur áfram að keyra)"
-      },
-      "inBackgrounds": {
-        "tray": "Halda tengingu: skilaboð og heimar vina berast áfram og tákn birtist á tilkynningasvæðinu",
-        "quit": "Rjúfa tengingu á meðan ræsiforritið er fellt niður"
       },
       "closeWindows": {
         "tray": "Halda ræsiforritinu á tilkynningasvæðinu til að fá áfram skilaboð og boð í heima vina",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "Innskráningarþjónustan hafnaði beiðninni.",
       "AUTH_PROTOCOL_ERROR": "Innskráningarþjónustan sendi svar sem ræsiforritið skilur ekki.",
       "AUTH_NOT_CONFIGURED": "Innskráning er ekki í boði í þessari útgáfu ræsiforritsins.",
-      "NO_GAME_ACCESS": "Ekki er hægt að spila Minecraft: Java Edition með þessum aðgangi.",
+      "NO_GAME_ACCESS": "Þessi aðgangur á ekki Minecraft: Java Edition. Minecraft í síma eða á leikjatölvu (Bedrock Edition) er annar leikur.",
       "NOTOKEN_UNAVAILABLE": "Þessi útgáfa býður ekki upp á prufuham.",
       "PROFILE_SETUP_REQUIRED": "Þessi aðgangur er ekki enn með Minecraft: Java Edition prófíl.",
       "SERVICE_UNAVAILABLE": "Þjónustan er ekki tiltæk í augnablikinu. Reyndu aftur síðar.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "QR-kóði netþjónsins",
           "qrSave": "Vista mynd",
           "qrSaved": "Vistað: {name}",
-          "qrFailed": "Ekki tókst að vista myndina."
+          "qrFailed": "Ekki tókst að vista myndina.",
+          "link": {
+            "source": "Frá netþjóninum",
+            "row": "Frá netþjóninum · Fenek Link",
+            "connect": "Tengja Fenek Link",
+            "help": "Fenek Link er mod fyrir Fabric- eða NeoForge-netþjón. Það sendir okkur sjálfkrafa lista yfir mod netþjónsins og modpakki spilaranna þinna uppfærist um leið og netþjónninn breytist. Aðeins mod úr skránni okkar fara í modpakkann.",
+            "connected": "Tengt",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# mod} other {# mod}} · listi barst {when}",
+            "waitingList": "Bíð eftir lista frá netþjóninum…",
+            "notInCatalog": "Ekki í skránni: {mods}",
+            "serverOnly": "Spilarar þurfa ekki {count, plural, one {# netþjónsmod} other {# netþjónsmod}}",
+            "problemLimit": "Modpakkinn uppfærðist ekki: of margar breytingar í dag. Reynt verður aftur þegar netþjónninn er endurræstur.",
+            "problemOther": "Modpakkinn uppfærðist ekki. Reynt verður aftur þegar netþjónninn er endurræstur.",
+            "noPack": "Ekkert mod af netþjóninum er enn í skránni okkar.",
+            "again": "Tengja aftur",
+            "title": "Tengja Fenek Link",
+            "stepMod": "Settu modið í mods-möppu netþjónsins",
+            "download": "Sækja Fenek Link",
+            "downloaded": "Vistað: {name}",
+            "downloadFailed": "Ekki tókst að sækja modið. Athugaðu nettenginguna og reyndu aftur.",
+            "saveTitle": "Vista Fenek Link",
+            "stepKey": "Settu þessar línur í config/fenek-link.properties",
+            "keyHint": "Skráin verður til þegar netþjónninn er ræstur í fyrsta sinn með modinu. Haltu lyklinum leyndum: hver sem hefur hann getur breytt modpakka netþjónsins þíns.",
+            "keyMade": "Lykillinn var búinn til {when}. Ef þú býrð til nýjan lykil hættir sá gamli að virka.",
+            "newKey": "Búa til nýjan lykil",
+            "makingKey": "Bý til lykil…",
+            "stepRestart": "Endurræstu netþjóninn",
+            "listCame": "Listi barst: {count, plural, one {# mod} other {# mod}}",
+            "done": "Lokið",
+            "upload": "Hlaða upp skrá",
+            "uploadAnother": "Önnur skrá",
+            "uploadDrop": "Fjarlægja",
+            "uploadHelp": "Þú getur hlaðið upp .mrpack, zip-skrá úr CurseForge eða zip-skrá af möppu netþjónsins. Modum úr modskránni er bætt við sem tenglum, þín eigin mod fara fyrst í yfirferð og stillingaskrár fylgja með. Modpakkinn uppfærist ekki sjálfkrafa: hladdu upp nýrri skrá þegar netþjónninn breytist eða tengdu Fenek Link.",
+            "pickFile": "Veldu modpakkaskrá",
+            "uploadName": "Modpakki netþjóns",
+            "uploadNone": "Enginn modpakki fannst í þessari skrá. Prófaðu .mrpack, zip-skrá úr CurseForge eða zip-skrá af möppu netþjónsins.",
+            "uploadMissing": "Ekki er hægt að hafa þessi mod í modpakkanum: {mods}",
+            "uploadRefused": "Modpakkinn var ekki samþykktur í modpakkaskrána. Opnaðu hann í „Uppsetningum“ og deildu honum þaðan til að sjá ástæðuna.",
+            "uploadSlow": "Það tók of langan tíma að afrita modpakkann. Reyndu aftur.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {# mod} other {# mod}} úr modskránni",
+            "uploadOwn": "{count, plural, one {# af þínum eigin modum fer fyrst í yfirferð} other {# af þínum eigin modum fara fyrst í yfirferð}}",
+            "uploadBundled": "{count, plural, one {# stillingaskrá} other {# stillingaskrár}}",
+            "uploadSteps": {
+              "reading": "Les skrána…",
+              "copying": "Afrita modpakkann…",
+              "checking": "Yfirfer modin…",
+              "sending": "Sendi modpakkann…"
+            },
+            "uploadMods": "{count, plural, one {Hlaða upp # modi} other {Hlaða upp # modum}}",
+            "uploadModsHelp": "Veldu afrit af hverju modi sem vantar í safnið beint af netþjóninum, eina skrá í einu. Hver skrá er fyrst yfirfarin og síðan bætist hún í modpakkann innan um tíu mínútna.",
+            "uploadModTitle": "Veldu eitt mod af netþjóninum",
+            "modChecking": "Verið er að yfirfara modið. Það bætist í modpakkann þegar það hefur staðist yfirferðina.",
+            "modTaken": "Modinu hefur verið hlaðið upp. Það bætist í modpakkann innan um tíu mínútna.",
+            "modInCatalog": "Þessi skrá er þegar í safninu sem {title}. Hún er enn í yfirferð og bætist því í modpakkann síðar.",
+            "modRefused": "Skránni var hafnað. Athugaðu hvort þetta sé mod fyrir Fabric eða NeoForge úr mods-möppu netþjónsins."
+          }
         },
         "month": "Spilarar á 30 dögum",
         "monthRange": "Á 30 dögum: {min, number} til {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Ekki tókst að sækja uppfærsluna. Ræsiforritið reynir aftur síðar.",
         "signature": "Undirskrift uppfærslunnar stóðst ekki prófun, svo hún var ekki sett upp.",
-        "install": "Ekki tókst að setja upp uppfærsluna. Sæktu hana með hlekknum."
+        "install": "Ekki tókst að setja upp uppfærsluna. Sæktu hana með hlekknum.",
+        "storage": "Það er ekki nóg laust pláss á símanum þínum fyrir uppfærsluna. Losaðu um pláss og ýttu aftur á „Uppfæra“.",
+        "blocked": "Síminn leyfði ræsiforritinu ekki að setja upp uppfærsluna. Vinnusnið, foreldraeftirlit eða Play Protect getur komið í veg fyrir það. Sæktu nýju útgáfuna á fenek.to.",
+        "conflict": "Ræsiforritið á símanum var sótt annars staðar, svo þessi uppfærsla getur ekki komið í staðinn fyrir það. Uppfærðu það þar sem þú sóttir það eða fjarlægðu það og settu upp ræsiforritið frá fenek.to."
       },
       "rolledBack": "Útgáfa {failed} ræstist ekki rétt, svo ræsiforritið fór aftur í útgáfu {version}. Stillingarnar þínar eru eins og fyrir uppfærsluna. Útgáfa {failed} verður ekki sett upp aftur, en leiðrétt útgáfa verður sett upp.",
       "notesLead": "Nýtt:",
@@ -7464,7 +7519,8 @@
       "copy": "Afrita",
       "copied": "Afritað",
       "downloadManually": "Sækja pakka handvirkt",
-      "noticeStore": "Þetta eintak var sett upp úr forritaverslun. Uppfærðu ræsiforritið þar í útgáfu {version}."
+      "noticeStore": "Þetta eintak var sett upp úr forritaverslun. Uppfærðu ræsiforritið þar í útgáfu {version}.",
+      "noticeZypper": "Þetta eintak var sett upp úr .rpm-pakka með hugbúnaðarsafninu okkar fyrir zypper. Uppfærðu það í skipanalínu:"
     },
     "downloads": {
       "title": "Niðurhal",
@@ -8693,7 +8749,8 @@
       "busy": "Endurhleð…",
       "done": "Endurhlaðið",
       "checking": "Athuga…",
-      "checked": "Athugað"
+      "checked": "Athugað",
+      "retry": "Reyna aftur"
     },
     "welcome": {
       "label": "Velkomin",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "Vinir, spjall, heimar með vinum án þess að opna gáttir og HD-ásýnd með þessu notandanafni. Þú getur líka bætt aðganginum við síðar undir Aðgangar.",
       "add": "Bæta við",
       "noGameTitle": "Innskráð, en átt ekki leikinn",
-      "noGameText": "Keyptirðu leikinn með öðru netfangi? Skráðu þig inn með þeim aðgangi. Eða spilaðu prufuútgáfuna með eigin notandanafni.",
+      "noGameText": "Keyptirðu leikinn með öðru netfangi? Skráðu þig inn með þeim aðgangi. Minecraft í síma eða leikjatölvu (Bedrock Edition) er annar leikur og Java fylgir ekki með. Eða spilaðu prufuútgáfuna með eigin notandanafni.",
       "noGameOther": "Innskrá með öðrum aðgangi",
       "noGameName": "Spila með notandanafni",
       "laDoneLead": "Þetta er notandanafnið þitt í ræsiforritinu. HD-ásýndin þín og vinir eru þegar tengd því.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Boð á netþjón",
         "askWorld": "Biður um boð í heim",
         "askOpenWorld": "Biður þig um að opna heim",
-        "catalogProject": "Úr modasafninu"
+        "catalogProject": "Úr modasafninu",
+        "pushMessage": "Vinur sendi þér skilaboð",
+        "pushCall": "Vinur hringir í þig",
+        "pushChannel": "Skilaboð frá vinum"
       },
       "worlds": {
         "open": "Heimurinn er opinn",
@@ -9593,7 +9653,20 @@
         "stop": "Stöðva",
         "filesDamaged": "Leikjaskrár í forritinu eru skemmdar eða vantar. Setjið forritið upp aftur.",
         "javaStartFailed": "Ekki tókst að ræsa Java í keyrsluferli leiksins.",
-        "toolJavaStartFailed": "Ekki tókst að ræsa Java í keyrsluferli uppsetningarforritsins."
+        "toolJavaStartFailed": "Ekki tókst að ræsa Java í keyrsluferli uppsetningarforritsins.",
+        "keysMouse": "Mús",
+        "keysKeys": "Takkar",
+        "mouseLeft": "Vinstrismellur",
+        "mouseRight": "Hægrismellur",
+        "mouseMiddle": "Miðjusmellur",
+        "wheelUp": "Skruna upp",
+        "wheelDown": "Skruna niður",
+        "keySpace": "Bil",
+        "keyMode": "Virkni",
+        "modeHold": "Halda inni",
+        "modeToggle": "Kveikja og slökkva",
+        "modeOnce": "Einu sinni",
+        "keyLabel": "Texti"
       },
       "phoneControls": {
         "pause": "Hlé",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Ræsiforritið notar hljóðnemann aðeins í raddspjalli við vini og þegar hljóðneminn er prófaður.",
         "macosLocalNetwork": "Ræsiforritið leitar að Minecraft-heimum á heimanetinu og tengist þeim beint til að spila og raddspjalla við vini. Nettengingin virkar líka án þessarar heimildar.",
-        "desktopComment": "Óháð ræsiforrit fyrir Minecraft: Java Edition"
+        "desktopComment": "Óháð ræsiforrit fyrir Minecraft: Java Edition",
+        "storeNotOfficial": "Þetta er ekki opinber Minecraft-vara. Hún er hvorki samþykkt af Mojang eða Microsoft né tengd þeim.",
+        "storePlay": "Fenek Launcher gerir Minecraft: Java Edition tilbúið til spilunar. Veldu útgáfu, bættu við Forge, NeoForge, Fabric eða Quilt ef þú vilt og ýttu á „Spila“. Ræsiforritið sækir sjálft rétta Java-útgáfu.",
+        "storeCatalog": "Mod, modpakkar, shaderar og efnispakkar eru á einum stað. Skrárnar eru yfirfarnar áður en þú færð þær og við skrifum eigin umsagnir um vinsæl mod.",
+        "storeFriends": "Spilaðu í heimunum þínum með vinum án þess að opna port, spjallaðu við þá og notaðu HD-ásýnd. Tekin eru afrit af heimum og Höktlaus spilun hjálpar á aflminni tölvum."
       },
       "files": {
         "portableMarker": "Þetta ræsiforrit geymir gögnin sín í möppunni launcher-data við hliðina á sér.\nEyddu þessari skrá til að nota aftur gagnamöppu notandans.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "Diskur {disk} er næstum fullur. Á {other} eru {free} laus. Viltu færa leikina þangað?",
       "hintMoveButton": "Færa á {other}",
       "hintLow": "{where, select, phone {Í símanum} none {Á disknum} other {Á diski {disk}}} er næstum ekkert pláss eftir: {free} laus."
+    },
+    "startup": {
+      "title": "Ræsing",
+      "steps": "Framvinda ræsingar",
+      "check": "Athuga uppsetningu",
+      "checkDone": "Uppsetning athuguð",
+      "java": "Ræsi Java",
+      "javaDone": "Java ræst",
+      "loader": "Hleð {loader}",
+      "loaderDone": "Búið að hlaða {loader}",
+      "game": "Hleð leiknum",
+      "mods": "Hleð modum",
+      "modsCount": "{count, plural, one {# mod} other {# mod}}",
+      "window": "Opna leikgluggann",
+      "thinking": "Leikurinn er að hugsa…",
+      "usually": "yfirleitt {time}",
+      "first": "fyrsta ræsing tekur lengri tíma",
+      "firstFiles": "{loader} undirbýr modin fyrir fyrstu ræsingu",
+      "lastTime": "Síðast: {time}",
+      "quiet": "Leikurinn hefur ekki sent nein skilaboð í nokkurn tíma. Stórir modpakkar geta tekið svona langan tíma, svo bíðið aðeins lengur.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Stöðva",
+      "stopping": "Stöðva…"
+    },
+    "oldSafari": {
+      "title": "Uppfæra Safari",
+      "lead": "Ræsiforritið notar Safari til að birta gluggana sína. Safari á þessari Mac-tölvu er of gamalt og því birtast sumar síður ekki. Uppfærslan er ókeypis.",
+      "password": "Mac-tölvan þín gæti beðið um lykilorð. Ef þú þekkir ekki lykilorðið skaltu biðja fullorðinn um hjálp.",
+      "now": "Nú er Safari {version} · þarf 16.4 eða nýrra",
+      "needs": "Þarf Safari 16.4 eða nýrra",
+      "open": "Opna hugbúnaðaruppfærslu",
+      "anyway": "Opna samt",
+      "notOpened": "Hugbúnaðaruppfærsla opnaðist ekki. Opnið Kerfisstillingar og síðan Hugbúnaðaruppfærslu.",
+      "helpTitle": "Svona er uppfært",
+      "help1": "Smellið á „Opna hugbúnaðaruppfærslu“.",
+      "help2": "Setjið upp þá uppfærslu fyrir macOS eða Safari sem er í boði.",
+      "help3": "Opnið ræsiforritið aftur.",
+      "helpKeep": "Skrár, heimar og stillingar glatast ekki."
     }
   },
   "errors": {
@@ -10527,7 +10642,7 @@
     "The installation identifier is invalid.": "Auðkenni uppsetningarinnar er ógilt.",
     "The installation name can’t contain control characters.": "Heiti uppsetningar má ekki innihalda stýristafi.",
     "The installation name can’t contain invisible text direction marks.": "Heiti uppsetningar má ekki innihalda ósýnileg merki sem stýra textastefnu.",
-    "The installation name must be 1–{max} characters.": "Heiti uppsetningar verður að vera 1–{max} stafir.",
+    "The installation name must be 1–{max} characters.": "Heiti uppsetningar verður að vera 1–{max} stafir að lengd.",
     "The installation no longer exists.": "Þessi uppsetning er ekki lengur til.",
     "The installation or world has changed since you were shown the changes. Please review them again.": "Uppsetningin eða heimurinn hefur breyst síðan breytingarnar voru sýndar. Skoðaðu þær aftur.",
     "The installation record does not match its version metadata. Create a new installation for this version.": "Skráning uppsetningarinnar passar ekki við útgáfuupplýsingarnar. Búðu til nýja uppsetningu fyrir þessa útgáfu.",
@@ -10646,7 +10761,7 @@
     "The server pack would have too many files.": "Of margar skrár yrðu í netþjónspakkanum.",
     "The server started but isn’t responding.": "Netþjónninn ræstist en svarar ekki.",
     "The server stopped while it was starting.": "Netþjónninn stöðvaðist við ræsingu.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Netþjónspakkinn hefur breyst eða er ekki tilbúinn enn. Reyndu aftur eftir smástund.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Netþjónspakkinn hefur breyst eða er ekki tilbúinn enn. Reyndu aftur eftir smástund.",
     "Couldn’t save the server’s files.": "Ekki tókst að vista skrár netþjónsins.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Stillingarnar voru vistaðar með nýrri útgáfu ræsiforritsins og voru því látnar óbreyttar.",
     "The shared server list for the game is turned off.": "Slökkt er á sameiginlegum netþjónalista leiksins.",
@@ -10774,7 +10889,7 @@
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Þessi tölva er með {physicalMib} MiB af vinnsluminni. Leikurinn ({gameMib} MiB), netþjónn heimsins ({serverMib} MiB) og kerfið ({reserveMib} MiB) þurfa meira. Úthlutaðu netþjóninum eða leiknum minna minni.",
     "This computer is already in a room. Leave it first.": "Þessi tölva er þegar í herbergi. Farðu fyrst úr því.",
     "This computer isn’t connected to a home network.": "Þessi tölva er ekki tengd heimaneti.",
-    "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Tölvan tilkynnir um {physicalMib} MiB af vinnsluminni. Eftir að minni hefur verið tekið frá fyrir kerfið eru minna en {minHeapMib} MiB eftir fyrir leikinn.",
+    "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Tölvan segist vera með {physicalMib} MiB af vinnsluminni. Eftir að minni hefur verið tekið frá fyrir kerfið er minna en {minHeapMib} MiB eftir fyrir leikinn.",
     "This crash doesn’t exist.": "Þetta hrun er ekki til.",
     "This crash is no longer from the last run.": "Þetta hrun er ekki lengur úr síðustu keyrslu.",
     "This file can’t be added to an installation.": "Ekki er hægt að bæta þessari skrá við uppsetningu.",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "Ekki tókst að senda svarið. Reyndu aftur þegar nettenging er komin á.",
     "The installation record names a runtime package the launcher cannot use.": "Í skráningu uppsetningarinnar er tilgreind Java-útgáfa sem ræsiforritið getur ekki notað.",
     "The log link service": "Þjónustan fyrir tengla á annála",
-    "The public mirror is resting.": "Opinberi spegilþjónninn er tímabundið í hléi.",
+    "The public mirror is paused for now.": "Opinberi spegilþjónninn er tímabundið í hléi.",
     "The review service could not be reached. Try again later.": "Ekki náðist samband við umsagnaþjónustuna. Reyndu aftur síðar.",
     "The room's installation no longer exists.": "Uppsetning þessa herbergis er ekki lengur til.",
     "This computer has no graphics driver to install.": "Enginn hentugur skjákortsrekill er í boði fyrir þessa tölvu.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "Hér er ekkert til að reyna aftur.",
     "Saving the pending setup": "Vista uppsetninguna sem bíður",
     "The data folder isn’t ready yet.": "Gagnamappan er ekki tilbúin enn.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Ræsiforritið endurræstist áður en búið var að afrita skrár modpakkans. Flyttu hann inn aftur.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Ræsiforritið endurræstist áður en búið var að afrita skrár modpakkans. Flyttu hann inn aftur.",
     "The update was cancelled.": "Hætt var við uppfærsluna.",
     "There is no pending modpack update to retry.": "Engin uppfærsla á modpakka bíður þess að vera reynd aftur.",
     "There is nothing to update.": "Ekkert þarf að uppfæra.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "Ræsiforritið getur aðeins tæmt ruslafötuna í Windows.",
     "A backup can’t hold this many files.": "Afrit rúmar ekki svona margar skrár.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Skrá í þessari uppsetningu hefur nafn sem ekki er hægt að endurheimta úr afriti. Uppsetningunni var því ekki eytt.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Ekki tókst að ljúka við að eyða þessari uppsetningu áður og skrár hennar eru enn í notkun. Endurræstu ræsiforritið og reyndu aftur."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Ekki tókst að ljúka við að eyða þessari uppsetningu áður og skrár hennar eru enn í notkun. Endurræstu ræsiforritið og reyndu aftur.",
+    "This file is too large to share.": "Þessi skrá er of stór til að deila henni.",
+    "This server's game version isn't known yet.": "Ekki er enn vitað hvaða leikjaútgáfu þessi netþjónn notar.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Þetta Java er gert fyrir Apple silicon og getur ekki keyrt á þessari Mac-tölvu. Veldu annað Java í stillingum leiksins eða láttu ræsiforritið um valið."
   }
 }

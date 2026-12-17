@@ -78,6 +78,47 @@ fn vault_error_kind(error: &keyring::Error) -> &'static str {
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub struct KeyringStore;
 
+/// How long a Linux Secret Service call may take. A locked keyring asks the person to
+/// unlock it, and the library waits for that answer up to a year: on a desktop that
+/// signs in by itself and shows no unlock window, the launcher would never start (it
+/// reads the parental lock before its window). Past this time the call counts as a vault
+/// that is not there; the waiting call ends on its own thread.
+#[cfg(target_os = "linux")]
+const SECRET_SERVICE_WAIT: std::time::Duration = std::time::Duration::from_secs(30);
+
+/// Runs a vault call, on Linux on its own thread for at most [`SECRET_SERVICE_WAIT`].
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+fn bounded<T: Send + 'static>(
+    call: impl FnOnce() -> Result<T, keyring::Error> + Send + 'static,
+) -> Result<T, keyring::Error> {
+    #[cfg(target_os = "linux")]
+    {
+        let (send, answer) = std::sync::mpsc::sync_channel(1);
+        let started = std::thread::Builder::new()
+            .name("vault".into())
+            .spawn(move || {
+                let _ = send.send(call());
+            });
+        if let Err(error) = started {
+            return Err(keyring::Error::PlatformFailure(Box::new(error)));
+        }
+        answer
+            .recv_timeout(SECRET_SERVICE_WAIT)
+            .unwrap_or_else(|_| {
+                Err(keyring::Error::NoStorageAccess(Box::new(
+                    std::io::Error::new(
+                        std::io::ErrorKind::TimedOut,
+                        "the Secret Service did not answer",
+                    ),
+                )))
+            })
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        call()
+    }
+}
+
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 impl KeyringStore {
     fn entry(key: &str) -> LauncherResult<keyring::Entry> {
@@ -86,7 +127,8 @@ impl KeyringStore {
 
     /// Checks that the vault answers at all, without storing anything.
     pub fn probe() -> LauncherResult<()> {
-        match Self::entry("availability-probe")?.get_password() {
+        let entry = Self::entry("availability-probe")?;
+        match bounded(move || entry.get_password()) {
             Ok(_) | Err(keyring::Error::NoEntry) => Ok(()),
             Err(error) => Err(unavailable(&error)),
         }
@@ -96,21 +138,23 @@ impl KeyringStore {
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 impl SecretStore for KeyringStore {
     fn put(&self, key: &str, secret: &SecretString) -> LauncherResult<()> {
-        Self::entry(key)?
-            .set_password(secret.expose())
-            .map_err(|e| unavailable(&e))
+        let entry = Self::entry(key)?;
+        let secret = SecretString::new(secret.expose().to_owned());
+        bounded(move || entry.set_password(secret.expose())).map_err(|e| unavailable(&e))
     }
 
     fn get(&self, key: &str) -> LauncherResult<Option<SecretString>> {
-        match Self::entry(key)?.get_password() {
-            Ok(value) => Ok(Some(SecretString::new(value))),
+        let entry = Self::entry(key)?;
+        match bounded(move || entry.get_password().map(SecretString::new)) {
+            Ok(value) => Ok(Some(value)),
             Err(keyring::Error::NoEntry) => Ok(None),
             Err(error) => Err(unavailable(&error)),
         }
     }
 
     fn delete(&self, key: &str) -> LauncherResult<()> {
-        match Self::entry(key)?.delete_credential() {
+        let entry = Self::entry(key)?;
+        match bounded(move || entry.delete_credential()) {
             Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
             Err(error) => Err(LauncherError::new(
                 ErrorCode::SecretStoreDeleteFailed,

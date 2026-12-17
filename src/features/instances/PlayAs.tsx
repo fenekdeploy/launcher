@@ -6,7 +6,10 @@ import type { AccountSummary, InstanceSummary, ProfileRef } from '../../lib/cont
 import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
-import { PlayerTag } from '../accounts/PlayerTag';
+import { onPhone } from '../../lib/phone';
+import { PlayerFace, PlayerTag } from '../accounts/PlayerTag';
+import { useMicrosoftHeads } from '../accounts/useMicrosoftHeads';
+import { useOwnSkin } from '../skins/useOwnSkin';
 import { type Player, defaultPlayer, lookup, playerText, sameProfile } from '../accounts/players';
 import styles from './Instances.module.css';
 
@@ -51,12 +54,26 @@ export function PlayAs({
     (instance.profile !== null && isDefault(instance.profile))
       ? null
       : instance.profile;
+  const launcher = account.launcherAccount;
+  // The launch bar shows the chosen player's head: their own skin, a Microsoft head, or
+  // the fennec for a name without a skin.
+  const ownSkin = useOwnSkin(compact ? launcher.nick : null);
+  const heads = useMicrosoftHeads(compact ? account.accounts : []);
+  const face = (player: Player, first: boolean) => (
+    <PlayerFace
+      player={player}
+      isDefault={first}
+      texture={player.kind === 'launcher' ? ownSkin : null}
+      head={player.kind === 'microsoft' ? (heads.get(player.account.profileId) ?? null) : null}
+      headOnly={onPhone()}
+    />
+  );
   const option = (value: string, player: Player, first = false): PickOption => ({
     value,
     label: <PlayerTag player={player} isDefault={first} />,
     text: playerText(player, first),
+    ...(compact && player.kind !== 'none' ? { face: face(player, first) } : {}),
   });
-  const launcher = account.launcherAccount;
   const options: PickOption[] = [
     option('', defaultPlayer(account), true),
     ...(launcher.id !== null &&
@@ -78,6 +95,7 @@ export function PlayAs({
       </span>
       <PickList
         labelledBy={labelId}
+        className={compact ? styles.playAsButton : undefined}
         value={encode(current)}
         options={options}
         disabled={choose.pending}

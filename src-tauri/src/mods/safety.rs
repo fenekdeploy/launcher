@@ -133,6 +133,15 @@ pub struct SafetyPrompt {
 }
 
 impl SafetyPrompt {
+    /// The names of the files the catalog blocks as harmful.
+    pub fn blocked_names(&self) -> Vec<String> {
+        self.files
+            .iter()
+            .filter(|f| f.level == SafetyLevel::Blocked)
+            .map(|f| f.name.clone())
+            .collect()
+    }
+
     pub fn new(token: String, instance_id: InstanceId, files: Vec<SafetyFileReport>) -> Self {
         let level = files
             .iter()
@@ -233,7 +242,16 @@ struct FileStamp {
 struct CachedScan {
     stamp: FileStamp,
     sha1: String,
+    sha256: String,
     findings: Vec<SafetyFinding>,
+}
+
+/// What the pre-launch scan learned of one file.
+pub struct Scanned {
+    pub bytes: u64,
+    pub sha1: String,
+    pub sha256: String,
+    pub findings: Vec<SafetyFinding>,
 }
 
 /// In-memory staging store and fast pre-launch scan cache owned by `mods::Mods`.
@@ -310,8 +328,8 @@ impl SafetyGate {
         guard.contains(&(instance_id, sha1.to_owned()))
     }
 
-    /// Reads `(sha1, findings)` for a file using the `(size, mtime)` cache when valid.
-    pub fn cached_scan(&self, path: &Path) -> Option<(u64, String, Vec<SafetyFinding>)> {
+    /// Reads a file's hashes and findings, using the `(size, mtime)` cache when valid.
+    pub fn cached_scan(&self, path: &Path) -> Option<Scanned> {
         let meta = std::fs::metadata(path).ok()?;
         if !meta.is_file() || meta.len() > MAX_PRELAUNCH_FILE_BYTES {
             return None;
@@ -325,10 +343,15 @@ impl SafetyGate {
             if let Some(cached) = guard.get(path)
                 && cached.stamp == stamp
             {
-                return Some((meta.len(), cached.sha1.clone(), cached.findings.clone()));
+                return Some(Scanned {
+                    bytes: meta.len(),
+                    sha1: cached.sha1.clone(),
+                    sha256: cached.sha256.clone(),
+                    findings: cached.findings.clone(),
+                });
             }
         }
-        let (sha1, _, _) = super::pack::hashes_of(path).ok()?;
+        let (sha1, _, sha256) = super::pack::hashes_of(path).ok()?;
         let findings = inspect_archive(path);
         {
             let mut guard = self
@@ -343,11 +366,17 @@ impl SafetyGate {
                 CachedScan {
                     stamp,
                     sha1: sha1.clone(),
+                    sha256: sha256.clone(),
                     findings: findings.clone(),
                 },
             );
         }
-        Some((meta.len(), sha1, findings))
+        Some(Scanned {
+            bytes: meta.len(),
+            sha1,
+            sha256,
+            findings,
+        })
     }
 }
 
@@ -437,12 +466,13 @@ pub fn inspect_installation_before_launch(
     harmful: &HashSet<String>,
 ) -> Option<SafetyPrompt> {
     let lock = super::content::load_lock(root, instance_id);
-    // Map active locked paths (`mods/foo.jar`) to their recorded file size when not held.
-    let locked_mods: HashMap<&str, u64> = lock
+    // Map active locked paths (`mods/foo.jar`) to the SHA-256 the catalog gave them when
+    // not held: a file of the same name but other bytes is scanned like any other.
+    let locked_mods: HashMap<&str, &str> = lock
         .items
         .iter()
         .filter(|item| item.held_code.is_none() && item.path.starts_with("mods/"))
-        .map(|item| (item.path.as_str(), item.size))
+        .map(|item| (item.path.as_str(), item.sha256.as_str()))
         .collect();
 
     let mut flagged: Vec<SafetyFileReport> = Vec::new();
@@ -464,20 +494,18 @@ pub fn inspect_installation_before_launch(
                 continue;
             };
             let rel = format!("mods/{file_name}");
-            let meta = match std::fs::metadata(&path) {
-                Ok(m) if m.is_file() => m,
-                _ => continue,
+            let Some(Scanned {
+                bytes,
+                sha1,
+                sha256,
+                findings,
+            }) = gate.cached_scan(&path)
+            else {
+                continue;
             };
-            let locked_same_size = locked_mods
+            let locked_same = locked_mods
                 .get(rel.as_str())
-                .is_some_and(|&expected| expected == meta.len());
-            // Fast path: catalog-locked file with matching size when harmful list is empty.
-            if locked_same_size && harmful.is_empty() {
-                continue;
-            }
-            let Some((bytes, sha1, findings)) = gate.cached_scan(&path) else {
-                continue;
-            };
+                .is_some_and(|&expected| expected.eq_ignore_ascii_case(&sha256));
             if harmful.contains(&sha1) {
                 flagged.push(SafetyFileReport {
                     name: crate::file_dialog::clean_name(file_name),
@@ -485,12 +513,12 @@ pub fn inspect_installation_before_launch(
                     sha1,
                     level: SafetyLevel::Blocked,
                     findings: Vec::new(),
-                    in_catalog: locked_same_size,
+                    in_catalog: locked_same,
                     has_program: false,
                 });
                 continue;
             }
-            if locked_same_size || findings.is_empty() {
+            if locked_same || findings.is_empty() {
                 continue;
             }
             // Only flag strong structural risks before launch (embedded/disguised executables,
@@ -527,7 +555,12 @@ pub fn inspect_installation_before_launch(
             continue;
         }
         let path = crate::jar_mods::file_path(root, instance_id, &own.sha1);
-        if let Some((bytes, sha1, findings)) = gate.cached_scan(&path)
+        if let Some(Scanned {
+            bytes,
+            sha1,
+            findings,
+            ..
+        }) = gate.cached_scan(&path)
             && !findings.is_empty()
             && !gate.is_prelaunch_allowed(instance_id, &sha1)
         {
@@ -561,11 +594,20 @@ pub fn remove_flagged_files(
     sha1s: &HashSet<String>,
 ) -> Vec<String> {
     let mut removed = Vec::new();
-    let mods_dir = root.game_dir(instance_id).join("mods");
+    let game_dir = root.game_dir(instance_id);
+    // A `mods` folder that is a link leads outside the installation: nothing there is
+    // deleted. A link inside `mods/` to a flagged file loses the link alone.
+    if !crate::sandbox::plain_way(&game_dir, Path::new("mods/x")) {
+        return removed;
+    }
+    let mods_dir = game_dir.join("mods");
     if let Ok(entries) = std::fs::read_dir(&mods_dir) {
         for entry in entries.filter_map(Result::ok) {
             let path = entry.path();
-            if !path.is_file() {
+            let Ok(meta) = std::fs::symlink_metadata(&path) else {
+                continue;
+            };
+            if meta.is_dir() || !path.is_file() {
                 continue;
             }
             let Ok((sha1, _, _)) = super::pack::hashes_of(&path) else {
@@ -930,5 +972,59 @@ mod tests {
         let removed = remove_flagged_files(&root, instance_id, &harmful);
         assert_eq!(removed, vec![risky_sha1]);
         assert!(!risky.exists());
+    }
+
+    /// A catalog file of the same name and size but other bytes is scanned like any
+    /// other (find-bugs 2026-12-16 H-2), and a `mods` folder that is a link loses
+    /// nothing outside the installation (H-1).
+    #[test]
+    fn a_swapped_catalog_file_is_scanned_and_a_linked_mods_folder_keeps_its_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let instance_id = InstanceId::generate();
+        let mods_dir = root.game_dir(instance_id).join("mods");
+        std::fs::create_dir_all(&mods_dir).unwrap();
+        std::fs::create_dir_all(root.instance_dir(instance_id)).unwrap();
+        let risky = write_zip(
+            &mods_dir,
+            "catalog.jar",
+            &[("fabric.mod.json", b"{}"), ("bin/tool.exe", &minimal_pe())],
+        );
+        let size = std::fs::metadata(&risky).unwrap().len();
+        let item: super::super::content::LockedItem = serde_json::from_value(serde_json::json!({
+            "path": "mods/catalog.jar",
+            "sha256": "0".repeat(64),
+            "size": size,
+            "projectId": "p",
+            "versionId": "v",
+            "kind": "mod",
+            "title": "t",
+            "versionNumber": "1",
+            "published": 0,
+            "installedAt": 0,
+        }))
+        .unwrap();
+        let mut lock = super::super::content::load_lock(&root, instance_id);
+        lock.items.push(item);
+        super::super::content::save_lock(&root, instance_id, &lock).unwrap();
+        let gate = SafetyGate::default();
+        let prompt =
+            inspect_installation_before_launch(&gate, &root, instance_id, &[], &HashSet::new())
+                .unwrap();
+        assert_eq!(prompt.files[0].name, "catalog.jar");
+        assert!(!prompt.files[0].in_catalog);
+
+        #[cfg(unix)]
+        {
+            let (sha1, _, _) = super::super::pack::hashes_of(&risky).unwrap();
+            let outside = dir.path().join("outside");
+            std::fs::create_dir_all(&outside).unwrap();
+            std::fs::rename(&risky, outside.join("catalog.jar")).unwrap();
+            std::fs::remove_dir(&mods_dir).unwrap();
+            std::os::unix::fs::symlink(&outside, &mods_dir).unwrap();
+            let harmful: HashSet<String> = [sha1].into_iter().collect();
+            assert!(remove_flagged_files(&root, instance_id, &harmful).is_empty());
+            assert!(outside.join("catalog.jar").is_file());
+        }
     }
 }

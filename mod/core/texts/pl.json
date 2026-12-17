@@ -1,4 +1,8 @@
 {
+  "link.missing": "Brakuje ci modów: {mods}. Dołącz jednym kliknięciem przez Fenek, a wszystko zainstaluje się samo: {link}",
+  "link.missingOne": "Brakuje ci moda: {mods}. Dołącz jednym kliknięciem przez Fenek, a wszystko zainstaluje się samo: {link}",
+  "link.more": "{first} i jeszcze {count}",
+  "link.two": "{first} i {last}",
   "parental.fiveMinutesLeft": "Zostało 5 minut",
   "parental.linkHidden": "[ukryty link]",
   "parental.oneMinuteLeft": "Została 1 minuta",

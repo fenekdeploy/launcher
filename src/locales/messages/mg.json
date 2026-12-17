@@ -48,7 +48,8 @@
       "back": "Hiverina",
       "discord": "Discord",
       "discordLine": "Resaka sy fanampiana",
-      "update": "Hanavao"
+      "update": "Hanavao",
+      "starting": "Manomboka…"
     },
     "earn": {
       "title": "Mahazoa vola",
@@ -3464,7 +3465,6 @@
       "colours": "Loko: {name}.",
       "openThemes": "Sokafy ny Endrika",
       "duringGame": "Rehefa mandeha ny lalao",
-      "inBackground": "Rehefa any ambadika ny Launcher",
       "closeWindow": "Rehefa manidy ny varavarankely",
       "askWhenHosting": "Anontanio aloha raha misokatra ho an'ny namako ny Tontoloko",
       "startWithSystem": "Alefaso miaraka amin'ny rafitra, ao amin'ny faritra fampandrenesana",
@@ -3614,10 +3614,6 @@
         "unload_and_return": "Akatona ny varavarankelin'ny Launcher ary sokafana indray rehefa mivoaka ny lalao",
         "keep_open": "Avela hisokatra ny varavarankelin'ny Launcher",
         "close_launcher": "Akatona ny Launcher rehefa misokatra ny varavarankelin'ny lalao (mitohy mandeha ny lalao)"
-      },
-      "inBackgrounds": {
-        "tray": "Mifandraisa hatrany: mbola ho voaray ny hafatra sy ny tontolon'ny namana, ary hisy kisary ao amin'ny faritra fampandrenesana",
-        "quit": "Tapaho ny fifandraisana rehefa ahena ny varavarankelin'ny Launcher"
       },
       "closeWindows": {
         "tray": "Avela ao amin'ny faritra fampandrenesana ny Launcher mba mbola handraisana hafatra sy fanasana hiditra amin'ny tontolon'ny namana",
@@ -4157,7 +4153,7 @@
       "AUTH_FORBIDDEN": "Nolavin'ny tolotra fidirana ity fangatahana ity.",
       "AUTH_PROTOCOL_ERROR": "Nandefa valiny tsy azon'ny Launcher ny tolotra fidirana.",
       "AUTH_NOT_CONFIGURED": "Tsy azo atao ny miditra amin'ity dikan'ny Launcher ity.",
-      "NO_GAME_ACCESS": "Tsy afaka miditra amin'ny Minecraft: Java Edition ity kaonty ity.",
+      "NO_GAME_ACCESS": "Tsy manana Minecraft: Java Edition ity kaonty ity. Lalao hafa ny Minecraft amin'ny finday na konsoly (Bedrock Edition).",
       "NOTOKEN_UNAVAILABLE": "Tsy misy fomba fanandramana ity dika ity.",
       "PROFILE_SETUP_REQUIRED": "Mbola tsy manana mombamomba Minecraft: Java Edition ity kaonty ity.",
       "SERVICE_UNAVAILABLE": "Tsy misy vonjimaika ny tolotra. Andramo indray afaka kelikely.",
@@ -6958,7 +6954,63 @@
           "qrTitle": "Kaody QR an'ny serveur",
           "qrSave": "Hitahiry sary",
           "qrSaved": "Voatahiry: {name}",
-          "qrFailed": "Tsy voatahiry ilay sary."
+          "qrFailed": "Tsy voatahiry ilay sary.",
+          "link": {
+            "source": "Avy amin'ny serveur",
+            "row": "Avy amin'ny serveur · Fenek Link",
+            "connect": "Hampifandray Fenek Link",
+            "help": "Fenek Link dia mod ho an'ny serveur mampiasa Fabric na NeoForge. Alefany ho azy aty aminay ny lisitry ny mod ao amin'ilay serveur, ary havaozina avy hatrany ny modpack an'ny mpilalaonareo raha vao misy fiovana ao amin'ilay serveur. Ny mod ao amin'ny lisitray ihany no ampidirina ao amin'ny modpack.",
+            "connected": "Mifandray",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {Mod #} other {Mod #}} · voaray {when} ny lisitra",
+            "waitingList": "Miandry ny lisitra avy amin'ny serveur…",
+            "notInCatalog": "Tsy ao anaty lisitra: {mods}",
+            "serverOnly": "{count, plural, one {Mod # ho an'ny serveur tsy ilain'ny mpilalao} other {Mod # ho an'ny serveur tsy ilain'ny mpilalao}}",
+            "problemLimit": "Tsy nohavaozina ny modpack: be loatra ny fiovana androany. Hanandrana indray izahay rehefa averina alefa ny serveur.",
+            "problemOther": "Tsy nohavaozina ny modpack. Hanandrana indray izahay rehefa averina alefa ny serveur.",
+            "noPack": "Mbola tsy misy ao amin'ny lisitray ny mod avy amin'ilay serveur.",
+            "again": "Hampifandray indray",
+            "title": "Hampifandray Fenek Link",
+            "stepMod": "Apetraho ao amin'ny lahatahiry mods ao amin'ny serveur ilay mod",
+            "download": "Hampidina Fenek Link",
+            "downloaded": "Voatahiry: {name}",
+            "downloadFailed": "Tsy voasintona ilay mod. Hamarino ny fifandraisanareo amin'ny Internet dia andramo indray.",
+            "saveTitle": "Hitahiry Fenek Link",
+            "stepKey": "Ampidiro ao amin'ny config/fenek-link.properties ireto andalana ireto",
+            "keyHint": "Hiseho ilay rakitra rehefa alefa voalohany miaraka amin'ilay mod ny serveur. Aza aseho olona ny lakile: afaka manova ny modpack an'ny serveur-nareo izay manana azy.",
+            "keyMade": "Noforonina {when} ny lakile. Raha mamorona vaovao ianareo dia tsy hiasa intsony ilay taloha.",
+            "newKey": "Hamorona lakile vaovao",
+            "makingKey": "Mamorona lakile…",
+            "stepRestart": "Avereno alefa ny serveur",
+            "listCame": "Voaray ny lisitra: {count, plural, one {mod #} other {mod #}}",
+            "done": "Vita",
+            "upload": "Hampakatra rakitra",
+            "uploadAnother": "Rakitra hafa",
+            "uploadDrop": "Hanala",
+            "uploadHelp": "Azo ampiasaina ny .mrpack, zip avy amin'ny CurseForge na zip misy ny lahatahirin'ny serveur. Rohy no ampidirina ho an'ny mod avy ao anaty lisitra, ny mod anao kosa hamarinina aloha, ary ampidirina miaraka amin'ny modpack ny rakitra fikirakirana. Tsy mihavao ho azy io modpack io: rehefa misy fiovana ao amin'ny serveur dia mampidira rakitra vaovao na ampifandraiso ny Fenek Link.",
+            "pickFile": "Hifidy rakitra modpack",
+            "uploadName": "Modpack an'ny serveur",
+            "uploadNone": "Tsy nahitana modpack tao amin'ity rakitra ity. Andramo ny .mrpack, zip avy amin'ny CurseForge na zip misy ny lahatahirin'ny serveur.",
+            "uploadMissing": "Tsy azo ampidirina ao amin'ny modpack ireto mod ireto: {mods}",
+            "uploadRefused": "Tsy neken'ny lisitra ilay modpack. Sokafy ao amin'ny «Dika lalao» izy ary zarao avy ao mba hahitana ny antony.",
+            "uploadSlow": "Ela loatra ny nandikana ilay modpack. Andramo indray.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {Mod # avy amin'ny lisitra} other {Mod # avy amin'ny lisitra}}",
+            "uploadOwn": "{count, plural, one {Mod # anao manokana no hohamarinina aloha} other {Mod # anao manokana no hohamarinina aloha}}",
+            "uploadBundled": "{count, plural, one {Rakitra fikirakirana #} other {Rakitra fikirakirana #}}",
+            "uploadSteps": {
+              "reading": "Mamaky ny rakitra…",
+              "copying": "Mandika ny modpack…",
+              "checking": "Manamarina ny mod…",
+              "sending": "Mandefa ny modpack…"
+            },
+            "uploadMods": "{count, plural, one {Hampakatra mod #} other {Hampakatra mod #}}",
+            "uploadModsHelp": "Fidio tsirairay avy ao amin'ny serveur mihitsy ny rakitry ny mod tsirairay izay tsy ao anaty lisitra. Hohamarinina aloha ny tsirairay, dia horaisin'ny modpack ao anatin'ny folo minitra eo ho eo.",
+            "uploadModTitle": "Hifidy mod iray ao amin'ny serveur",
+            "modChecking": "Eo am-panamarinana ilay mod. Horaisin'ny modpack izy rehefa afaka amin'ny fanamarinana.",
+            "modTaken": "Tafakatra ilay mod. Horaisin'ny modpack ao anatin'ny folo minitra eo ho eo izy.",
+            "modInCatalog": "Efa ao anaty lisitra amin'ny anarana hoe {title} ity rakitra ity. Mbola eo am-panamarinana izy, ka any aoriana vao horaisin'ny modpack.",
+            "modRefused": "Tsy neken'ny lisitra ity rakitra ity. Hamarino fa mod ho an'ny Fabric na NeoForge avy ao amin'ny lahatahiry mods an'ilay serveur izy io."
+          }
         },
         "month": "Mpilalao tao anatin'ny 30 andro",
         "monthRange": "Tao anatin'ny 30 andro: {min, number} hatramin'ny {max, number}",
@@ -7244,7 +7296,10 @@
       "errors": {
         "network": "Tsy voasintona ny fanavaozana. Hanandrana indray ny Launcher any aoriana.",
         "signature": "Tsy nifanaraka ny sonia nomerikan'ny fanavaozana, ka tsy napetraka izy io.",
-        "install": "Tsy voapetraka ny fanavaozana. Sintomy amin'ny alalan'ilay rohy izy io."
+        "install": "Tsy voapetraka ny fanavaozana. Sintomy amin'ny alalan'ilay rohy izy io.",
+        "conflict": "Avy amin'ny loharano hafa ny Launcher ao amin'ny findainao, ka tsy afaka manolo azy ity fanavaozana ity. Havaozy any amin'ny toerana nisintonanao azy, na esory dia apetraho ny Launcher avy ao amin'ny fenek.to.",
+        "storage": "Tsy ampy ny toerana malalaka ao amin'ny finday hametrahana ny fanavaozana. Manalà zavatra hanomezana toerana kely, dia tsindrio indray ny “Hanavao”.",
+        "blocked": "Tsy navelan'ny finday hametraka ny fanavaozana ny Launcher. Mety ho ny profil-n'asa, ny fanaraha-maso ataon'ny ray aman-dreny na ny Play Protect no nanakana azy. Sintomy ao amin'ny fenek.to ny dika vaovao."
       },
       "rolledBack": "Tsy nandeha tsara ny dika {failed}, ka niverina tamin'ny dika {version} ny Launcher. Toy ny talohan'ny fanavaozana ihany ny kiranao. Tsy hapetraka intsony ny dika {failed}, fa ny dika voahitsy no hapetraka.",
       "notesLead": "Ny vaovao:",
@@ -7279,7 +7334,8 @@
       "copy": "Handika",
       "copied": "Voadika",
       "downloadManually": "Hampidina samirery ny fonosana",
-      "noticeStore": "Avy amin'ny fivarotana rindranasa ity Launcher ity. Havaozy ao mba hahazoana ny dika {version}."
+      "noticeStore": "Avy amin'ny fivarotana rindranasa ity Launcher ity. Havaozy ao mba hahazoana ny dika {version}.",
+      "noticeZypper": "Napetraka avy amin'ny fonosana .rpm ity Launcher ity, miaraka amin'ny tahirinay ho an'ny zypper. Havaozy ao amin'ny terminal:"
     },
     "downloads": {
       "title": "Fampidinana",
@@ -8508,7 +8564,8 @@
       "busy": "Manavao…",
       "done": "Nohavaozina",
       "checking": "Manamarina…",
-      "checked": "Voamarina"
+      "checked": "Voamarina",
+      "retry": "Andramo indray"
     },
     "welcome": {
       "label": "Tongasoa",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Fanasana hiditra serveur",
         "askWorld": "Mangataka fanasana hiditra tontolo",
         "askOpenWorld": "Mangataka anao hanokatra tontolo",
-        "catalogProject": "Avy amin'ny katalaogin'ny Mod"
+        "catalogProject": "Avy amin'ny katalaogin'ny Mod",
+        "pushChannel": "Hafatra avy amin'ny namana",
+        "pushMessage": "Nandefa hafatra ho anao ny namanao iray",
+        "pushCall": "Miantso anao ny namanao iray"
       },
       "worlds": {
         "open": "Misokatra ny tontolo",
@@ -9593,12 +9653,25 @@
         "filesDamaged": "Simba na tsy hita ny rakitry ny lalao ao amin'ny rindranasa. Apetraho indray ny rindranasa.",
         "javaStartFailed": "Tsy nety nanomboka tao amin'ny fizotry ny lalao ny Java.",
         "toolJavaStartFailed": "Tsy nety nanomboka tao amin'ny fizotry ny fametrahana ny Java.",
-        "undo": "Avereno"
+        "undo": "Avereno",
+        "keysMouse": "Totozy",
+        "keysKeys": "Kitendry",
+        "mouseLeft": "Tsindry havia",
+        "mouseRight": "Tsindry havanana",
+        "mouseMiddle": "Tsindry afovoany",
+        "wheelUp": "Kodiarana miakatra",
+        "wheelDown": "Kodiarana midina",
+        "keySpace": "Elanelana",
+        "keyMode": "Fomba fiasany",
+        "modeHold": "Tazonina",
+        "modeToggle": "Alefa sy ajanona",
+        "modeOnce": "Indray mandeha",
+        "keyLabel": "Soratra"
       },
       "phoneControls": {
         "pause": "Fiatoana",
         "chat": "Resaka",
-        "view": "Fakan-tsary",
+        "view": "Fijery",
         "more": "Hafa",
         "pad": "Fihetsehana",
         "sneak": "Mitsokosoko",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Rehefa miantso ny namanao na mizaha toetra ny mikrô ihany ny Launcher no mampiasa azy.",
         "macosLocalNetwork": "Mitady tontolo Minecraft ao amin'ny tambajotra ao an-tranonao ny Launcher ary mifandray mivantana amin'izy ireo mba hilalaovanao sy hiantsoanao ny namanao. Mbola mandeha ny Internet na tsy omenao aza io alalana io.",
-        "desktopComment": "Launcher mahaleo tena ho an'ny Minecraft: Java Edition"
+        "desktopComment": "Launcher mahaleo tena ho an'ny Minecraft: Java Edition",
+        "storePlay": "Manomana ny Minecraft: Java Edition mba ho azo lalaovina ny Fenek Launcher. Misafidiana dika, ampio Forge, NeoForge, Fabric na Quilt raha tianareo, ary tsindrio ny «Hilalao». Ny Launcher ihany no misintona ny Java ilaina.",
+        "storeCatalog": "Katalaogy iray no ahitana ny mod, modpack, shader ary resource pack. Hamarininay ny rakitra alohan'ny hahatongavany aminareo, ary misy fanadihadiana nataonay momba ireo mod be mpampiasa.",
+        "storeFriends": "Milalaova ao amin'ny tontolonareo miaraka amin'ny namana nefa tsy mila manamboatra port, mifampiresaha amin'ny chat ary mitafia skin HD. Anaovana tahiry fiarovana ny tontolo, ary manampy amin'ny solosaina tsy dia matanjaka ny «Filalaovana milamina».",
+        "storeNotOfficial": "Tsy vokatra ofisialin'ny Minecraft ity. Tsy nankatoavin'i Mojang na Microsoft izy ity ary tsy misy ifandraisany amin'izy ireo."
       },
       "files": {
         "portableMarker": "Ity Launcher ity dia mitahiry ny angony ao amin'ny lahatahiry launcher-data eo anilany.\nFafao ity rakitra ity raha hampiasa indray ny lahatahiry fitehirizana angon'ny mpampiasa.\n",
@@ -10067,6 +10144,43 @@
       "hintMove": "Efa ho feno ny kapila {disk}. Misy toerana malalaka {free} ao amin’ny {other}. Hafindra ao ve ny lalaonao?",
       "hintMoveButton": "Afindrao ao amin’ny {other}",
       "hintLow": "Efa ho feno ny {where, select, phone {finday} none {kapila} other {kapila {disk}}}: {free} sisa ny toerana malalaka."
+    },
+    "startup": {
+      "title": "Manomboka",
+      "steps": "Fizotry ny fanombohana",
+      "check": "Manamarina ny dika lalao",
+      "checkDone": "Voamarina ny dika lalao",
+      "java": "Manomboka ny Java",
+      "javaDone": "Nanomboka ny Java",
+      "loader": "Mampiditra ny {loader}",
+      "loaderDone": "Tafiditra ny {loader}",
+      "game": "Mampiditra ny lalao",
+      "mods": "Mampiditra ny mod",
+      "modsCount": "{count, plural, one {Mod #} other {Mod #}}",
+      "window": "Manokatra ny varavarankelin'ny lalao",
+      "thinking": "Mieritreritra ny lalao…",
+      "usually": "{time} mazàna",
+      "first": "maharitra kokoa foana ny fanombohana voalohany",
+      "firstFiles": "Manomana ny mod ho an'ny fanombohana voalohany ny {loader}",
+      "lastTime": "Tamin'ny farany: {time}",
+      "quiet": "Efa elaela ny lalao no tsy namoaka hafatra. Mety hitranga izany amin'ny Modpack lehibe, ka mba andraso kely aloha.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Ajanony",
+      "stopping": "Mampiato…"
+    },
+    "oldSafari": {
+      "title": "Havaozy ny Safari",
+      "lead": "Mampiasa Safari ny Launcher hanehoana ny varavarankeliny. Efa tranainy loatra ny Safari amin’ity Mac ity, ka tsy hiseho ny efijery sasany. Maimaimpoana ny fanavaozana.",
+      "now": "Safari {version} izao · mila 16.4 na vao kokoa",
+      "needs": "Mila Safari 16.4 na vao kokoa",
+      "open": "Sokafy ny fanavaozana rindrankajy",
+      "anyway": "Sokafy ihany",
+      "notOpened": "Tsy nisokatra ny fanavaozana rindrankajy. Sokafy ny «Fikirakirana rafitra», dia ny «Fanavaozana rindrankajy».",
+      "helpTitle": "Fomba fanavaozana",
+      "help1": "Tsindrio ny «Sokafy ny fanavaozana rindrankajy».",
+      "help2": "Apetraho ny fanavaozana macOS na Safari atolotra ao.",
+      "help3": "Sokafy indray ny Launcher.",
+      "helpKeep": "Tsy ho very ny rakitra, ny tontolo ary ny fikirakirana."
     }
   },
   "errors": {
@@ -10647,7 +10761,7 @@
     "The server pack would have too many files.": "Ho be loatra ny rakitra ao amin'ny Modpack an'ny serveur.",
     "The server started but isn’t responding.": "Nandeha ny Serveur saingy tsy mamaly.",
     "The server stopped while it was starting.": "Nijanona teo am-piaingana ny Serveur.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Niova na tsy mbola vonona ny Modpack an'ny Serveur. Andramo indray afaka kelikely.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Niova na tsy mbola vonona ny Modpack an'ny Serveur. Andramo indray afaka kelikely.",
     "Couldn’t save the server’s files.": "Tsy afaka nitahiry ny rakitry ny Serveur.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Dikan'ny Launcher vaovao kokoa no nitahiry ireo fikirana, ka navela tsy niova izy ireo.",
     "The shared server list for the game is turned off.": "Maty ny lisitry ny Serveur iombonan'ny lalao.",
@@ -10840,7 +10954,7 @@
     "This is not a room.": "Tsy Efitrano ity.",
     "This is not a server address.": "Tsy adiresin'ny Serveur ity.",
     "This is not a server from the catalog.": "Tsy ao amin'ny lisitry ny serveur ity serveur ity.",
-    "This is not a server pack from the catalog.": "Tsy Modpack an'ny Serveur avy amin'ny katalaogin'ny serveur ity.",
+    "This is not a server pack from the catalog.": "Tsy Modpack an'ny serveur avy amin'ny katalaogin'ny serveur ity.",
     "This is not a sound device.": "Tsy fitaovana fanamafisam-peo ity.",
     "This isn’t a step in joining a server.": "Tsy dingana fidirana amin'ny Serveur ity.",
     "This is not a valid Minecraft version.": "Tsy dikan'ny Minecraft manankery ity.",
@@ -11045,7 +11159,7 @@
     "The answer could not be sent. Try again when you are online.": "Tsy voalefa ny valiny. Andramo indray rehefa misy fifandraisana Internet.",
     "The installation record names a runtime package the launcher cannot use.": "Misy dika Java tsy azon'ny Launcher ampiasaina voatondro ao amin'ny firaketan'ny dika lalao.",
     "The log link service": "Ny tolotra rohin'ny diary",
-    "The public mirror is resting.": "Miato vetivety ny loharano solony ho an'ny daholobe.",
+    "The public mirror is paused for now.": "Miato vetivety ny loharano solony ho an'ny daholobe.",
     "The review service could not be reached. Try again later.": "Tsy afaka nifandray tamin'ny tolotra fanehoan-kevitra. Andramo indray afaka kelikely.",
     "The room's installation no longer exists.": "Tsy misy intsony ny dika lalaon'ity efitrano ity.",
     "This computer has no graphics driver to install.": "Tsy misy mpamily sary mety hapetraka amin'ity solosaina ity.",
@@ -11078,7 +11192,7 @@
     "Invalid host handoff endpoint.": "Diso ny adiresy famindrana ny fampiantranoana.",
     "Only worlds hosted by the launcher can be handed off.": "Ny fampiantranoana Tontolo natomboka tamin'ny Launcher ihany no azo afindra amin'ny hafa.",
     "Reading the world folder": "Famakiana lahatahirin'ny tontolo",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Tapaka ny fifandraisana tamin'ny mpampiantrano teo am-pamindrana ny tontolo. Tsindrio indray ny «Ekeo sy sintomy» hanohizana.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Tapaka ny fifandraisana tamin'ny mpampiantrano teo am-pamindrana ny tontolo. Andramo ekena indray ilay tontolo hanohizana.",
     "The current host didn’t recognize this transfer.": "Tsy fantatry ny mpampiantrano ankehitriny ity famindrana ity.",
     "The current host refused the world handoff.": "Nolavin'ny mpampiantrano ankehitriny ny famindrana ny tontolo.",
     "The transferred world files failed verification.": "Tsy nandalo ny fanamarinana ny fahafenoana ireo rakitry ny tontolo nafindra.",
@@ -11097,7 +11211,7 @@
     "Nothing is waiting to be tried again.": "Tsy misy azo andramana indray eto.",
     "Saving the pending setup": "Fitahirizana ny fametrahana nahemotra",
     "The data folder isn’t ready yet.": "Mbola tsy vonona ny lahatahiry misy angona.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Niverina natomboka ny Launcher talohan'ny nahavitan'ny fandikana ny rakitr'ity Modpack ity. Ampidiro indray izy ity.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Niverina natomboka ny Launcher talohan'ny nahavitan'ny fandikana ny rakitr'ity Modpack ity. Ampidiro indray izy ity.",
     "The update was cancelled.": "Nofoanana ny fanavaozana.",
     "There is no pending modpack update to retry.": "Tsy misy fanavaozana Modpack naato azo andramana indray.",
     "There is nothing to update.": "Tsy misy havaozina.",
@@ -11157,6 +11271,9 @@
     "Only Windows lets the launcher empty its bin.": "Amin'ny Windows ihany ny Launcher no afaka manafoana ny dabam-pako.",
     "A backup can’t hold this many files.": "Tsy antonona ao amin'ny Tahiry fiarovana ny rakitra maro be toy izao.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Misy rakitra ao amin'ity Dika lalao ity manana anarana tsy azo averina avy amin'ny Tahiry fiarovana, ka tsy nofafana ilay Dika lalao.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Tsy vita ny famafana ity Dika lalao ity teo aloha, ary mbola ampiasaina ny rakitra ao aminy. Avereno alefa ny Launcher, dia andramo indray."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Tsy vita ny famafana ity Dika lalao ity teo aloha, ary mbola ampiasaina ny rakitra ao aminy. Avereno alefa ny Launcher, dia andramo indray.",
+    "This file is too large to share.": "Lehibe loatra ity rakitra ity ka tsy azo zaraina.",
+    "This server's game version isn't known yet.": "Mbola tsy fantatra ny dikan'ny lalao amin'ity serveur ity.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Natao ho an'ny Mac mampiasa Apple silicon ity Java ity, ka tsy afaka mandeha amin'ity Mac ity. Misafidiana Java hafa ao amin'ny fikirakiran'ny lalao, na avelao ny Launcher hifidy."
   }
 }

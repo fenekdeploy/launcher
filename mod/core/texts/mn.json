@@ -1,4 +1,8 @@
 {
+  "link.missing": "Дараах модууд дутуу байна: {mods}. Fenek-ээр ганц товч дараад нэгдээрэй, бүх зүйл өөрөө сууна: {link}",
+  "link.missingOne": "Дараах мод дутуу байна: {mods}. Fenek-ээр ганц товч дараад нэгдээрэй, бүх зүйл өөрөө сууна: {link}",
+  "link.more": "{first} болон өөр {count}",
+  "link.two": "{first} болон {last}",
   "parental.fiveMinutesLeft": "5 минут үлдлээ",
   "parental.linkHidden": "[холбоосыг нуусан]",
   "parental.oneMinuteLeft": "1 минут үлдлээ",

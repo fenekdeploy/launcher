@@ -96,6 +96,27 @@ div.chosen {
   stroke: none;
 }
 
+/* Play: a 3 px edge inside its foot, in a darker accent; pressed, the edge goes and the
+   button sits 1 px lower, its neighbours stay. */
+.launch {
+  --launch-edge: color-mix(in srgb, var(--color-accent) 68%, var(--color-on-mint) 32%);
+  box-shadow: inset 0 -3px 0 var(--launch-edge);
+}
+
+.launch:active:not(:disabled, [aria-disabled='true']) {
+  box-shadow: none;
+}
+
+.launch > svg:first-child {
+  margin-inline-start: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launch:active:not(:disabled, [aria-disabled='true']) {
+    transform: none;
+  }
+}
+
 /* An install or repair in progress, in place of the chosen installation. */
 .operation {
   display: grid;

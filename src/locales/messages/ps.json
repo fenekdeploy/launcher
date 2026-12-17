@@ -48,7 +48,8 @@
       "back": "شاته",
       "discord": "Discord",
       "discordLine": "خبرې او مرسته",
-      "update": "تازه کړئ"
+      "update": "تازه کړئ",
+      "starting": "پیلېږي…"
     },
     "earn": {
       "title": "پیسې وګټئ",
@@ -3649,7 +3650,6 @@
       "colours": "رنګونه: {name}.",
       "openThemes": "بڼې پرانیزئ",
       "duringGame": "د لوبې پر مهال",
-      "inBackground": "کله چې لانچر په شالید کې وي",
       "closeWindow": "کله چې کړکۍ تړئ",
       "askWhenHosting": "که زما نړۍ ملګرو ته پرانیستې وي، لومړی پوښتنه کول",
       "startWithSystem": "له سیسټم سره په ټرې کې چالانول",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "د لانچر کړکۍ وتړه او له لوبې وتلو وروسته یې بیا پرانیزه",
         "keep_open": "د لانچر کړکۍ پرانیستې وساته",
         "close_launcher": "د لوبې کړکۍ چې پرانیستل شي، لانچر وتړه (لوبه به روانه وي)"
-      },
-      "inBackgrounds": {
-        "tray": "په اړیکه کې پاتې کېدل: پیغامونه او د ملګرو نړۍ به لا هم درځي، او د خبرتیاوو په سیمه کې به نښه ښکاري",
-        "quit": "د لانچر د کوچني کېدو پر مهال له شبکې پرې کېدل"
       },
       "closeWindows": {
         "tray": "لانچر په سیسټم ټرې کې وساتئ، څو پیغامونه او د ملګرو نړۍ ته بلنې درته راشي",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "د ننوتلو خدمت دا غوښتنه رد کړه.",
       "AUTH_PROTOCOL_ERROR": "د ننوتلو خدمت داسې ځواب ورکړ چې لانچر پرې نه پوهېږي.",
       "AUTH_NOT_CONFIGURED": "د لانچر په دې نسخه کې ننوتل شوني نه دي.",
-      "NO_GAME_ACCESS": "دا حساب Minecraft: Java Edition ته لاسرسی نه لري.",
+      "NO_GAME_ACCESS": "دا حساب Minecraft: Java Edition نه لري. د ټیلیفون یا کنسول Minecraft (Bedrock Edition) جلا لوبه ده.",
       "NOTOKEN_UNAVAILABLE": "دا نسخه ازمایښتي حالت نه لري.",
       "PROFILE_SETUP_REQUIRED": "دا حساب لا د Minecraft: Java Edition پروفایل نه لري.",
       "SERVICE_UNAVAILABLE": "خدمت د لنډ وخت لپاره نشته. وروسته بیا هڅه وکړئ.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "د سرور QR کوډ",
           "qrSave": "انځور خوندي کول",
           "qrSaved": "خوندي شو: {name}",
-          "qrFailed": "انځور خوندي نه شو."
+          "qrFailed": "انځور خوندي نه شو.",
+          "link": {
+            "source": "له سرور څخه",
+            "row": "له سرور څخه · Fenek Link",
+            "connect": "Fenek Link نښلول",
+            "help": "Fenek Link د Fabric یا NeoForge سرور لپاره یو موډ دی. دا موږ ته په خپله د سرور د موډونو لېست رالېږي. کله چې سرور بدل شي، ستاسو د لوبغاړو موډپک هم سمدستي تازه کېږي. موډپک ته یوازې زموږ د نوملړ موډونه ورزیاتېږي.",
+            "connected": "نښلول شوی",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# موډ} other {# موډونه}} · لېست {when} راورسېد",
+            "waitingList": "د سرور لېست ته منتظر یو…",
+            "notInCatalog": "په نوملړ کې نشته: {mods}",
+            "serverOnly": "{count, plural, one {لوبغاړي د سرور # موډ ته اړتیا نه لري} other {لوبغاړي د سرور # موډونو ته اړتیا نه لري}}",
+            "problemLimit": "موډپک تازه نه شو: نن ډېر بدلونونه شوي دي. کله چې سرور بیا چالان شي، بیا به هڅه وکړو.",
+            "problemOther": "موډپک تازه نه شو. کله چې سرور بیا چالان شي، بیا به هڅه وکړو.",
+            "noPack": "د سرور هېڅ موډ لا زموږ په نوملړ کې نشته.",
+            "again": "بیا نښلول",
+            "title": "Fenek Link نښلول",
+            "stepMod": "موډ د سرور په mods پوښۍ کې واچوئ",
+            "download": "Fenek Link ډاونلوډول",
+            "downloaded": "خوندي شو: {name}",
+            "downloadFailed": "موډ ډاونلوډ نه شو. خپل انټرنېټ وګورئ او بیا هڅه وکړئ.",
+            "saveTitle": "Fenek Link خوندي کول",
+            "stepKey": "دا کرښې په config/fenek-link.properties کې ولیکئ",
+            "keyHint": "دا فایل هغه وخت جوړېږي چې سرور له موډ سره د لومړي ځل لپاره چالان کړئ. کیلي چا ته مه ښیئ: هر څوک چې کیلي ولري، ستاسو د سرور موډپک بدلولی شي.",
+            "keyMade": "کیلي {when} جوړه شوې ده. د نوې کیلي په جوړولو سره پخوانۍ کیلي نور کار نه کوي.",
+            "newKey": "نوې کیلي جوړول",
+            "makingKey": "کیلي جوړېږي…",
+            "stepRestart": "سرور بیا چالان کړئ",
+            "listCame": "لېست راورسېد: {count, plural, one {# موډ} other {# موډونه}}",
+            "done": "بشپړ شو",
+            "upload": "فایل پورته کول",
+            "uploadAnother": "بل فایل",
+            "uploadDrop": "لرې کول",
+            "uploadHelp": "د .mrpack فایل، د CurseForge zip یا د سرور د پوښۍ zip کارولی شې. د نوملړ موډونه د لینکونو په توګه ورزیاتېږي، ستا خپل موډونه لومړی کتل کېږي او د امستنو فایلونه له موډپک سره شاملېږي. دا موډپک پخپله نه اوسمهالېږي: کله چې سرور بدل شي، نوی فایل پورته کړه یا Fenek Link ونښلوه.",
+            "pickFile": "د موډپک فایل غوره کړه",
+            "uploadName": "د سرور موډپک",
+            "uploadNone": "په دې فایل کې موډپک ونه موندل شو. د .mrpack فایل، د CurseForge zip یا د سرور د پوښۍ zip وکاروه.",
+            "uploadMissing": "دا موډونه په موډپک کې نه شي شاملېدای: {mods}",
+            "uploadRefused": "نوملړ دا موډپک ونه مانه. په «د لوبې کاپۍ» کې یې پرانیزه او له هماغه ځایه یې شریک کړه، چې لامل یې ووینې.",
+            "uploadSlow": "د موډپک کاپي کولو ډېر وخت واخیست. بیا هڅه وکړه.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {د نوملړ # موډ} other {د نوملړ # موډونه}}",
+            "uploadOwn": "{count, plural, one {ستا خپل # موډ به لومړی وکتل شي} other {ستا خپل # موډونه به لومړی وکتل شي}}",
+            "uploadBundled": "{count, plural, one {د امستنو # فایل} other {د امستنو # فایلونه}}",
+            "uploadSteps": {
+              "reading": "فایل لوستل کېږي…",
+              "copying": "موډپک کاپي کېږي…",
+              "checking": "موډونه کتل کېږي…",
+              "sending": "موډپک لېږل کېږي…"
+            },
+            "uploadMods": "{count, plural, one {# موډ اپلوډ کول} other {# موډونه اپلوډ کول}}",
+            "uploadModsHelp": "کوم موډونه چې په نوملړ کې نشته، د هر یوه کاپي نېغ د سرور له فایلونو غوره کړه، په یو ځل یو فایل. لومړی هر موډ کتل کېږي، بیا په شاوخوا لسو دقیقو کې موډپک ته ورزیاتېږي.",
+            "uploadModTitle": "د سرور یو موډ غوره کړه",
+            "modChecking": "موډ تر کتنې لاندې دی. که له کتنې تېر شو، موډپک ته به ورزیات شي.",
+            "modTaken": "موډ اپلوډ شو. په شاوخوا لسو دقیقو کې به موډپک ته ورزیات شي.",
+            "modInCatalog": "دا فایل لا له مخکې د {title} په نوم په نوملړ کې شته. لا تر کتنې لاندې دی، نو وروسته به موډپک ته ورزیات شي.",
+            "modRefused": "نوملړ دا فایل ونه مانه. وګوره چې دا د سرور له mods پوښۍ څخه د Fabric یا NeoForge موډ وي."
+          }
         },
         "month": "په 30 ورځو کې لوبغاړي",
         "monthRange": "په 30 ورځو کې: له {min, number} تر {max, number} پورې",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "اوسمهالنه ډاونلوډ نه شوه. لانچر به وروسته بیا هڅه وکړي.",
         "signature": "د اوسمهالنې لاسلیک سمون نه درلود، نو نصب نه شوه.",
-        "install": "اوسمهالنه نصب نه شوه. مهرباني وکړئ له لینک څخه یې ډاونلوډ کړئ."
+        "install": "اوسمهالنه نصب نه شوه. مهرباني وکړئ له لینک څخه یې ډاونلوډ کړئ.",
+        "storage": "ستاسو په ټیلیفون کې د اوسمهالولو لپاره کافي خالي ځای نشته. لږ ځای خالي کړئ او بیا «اوسمهالول» کېکاږئ.",
+        "blocked": "ستاسو ټیلیفون لانچر ته د اوسمهالنې د نصبولو اجازه ورنه کړه. کاري پروفایل، د والدینو کنټرول یا Play Protect یې مخه نیولی شي. نوې نسخه له fenek.to څخه ډاونلوډ کړئ.",
+        "conflict": "ستاسو په ټیلیفون کې لانچر له بلې سرچینې نصب شوی، نو دا اوسمهالنه یې ځای نه شي نیولی. له هماغه ځایه یې اوسمهال کړئ چې ډاونلوډ کړی مو و، یا یې ړنګ کړئ او لانچر له fenek.to څخه نصب کړئ."
       },
       "rolledBack": "نسخه {failed} سمه چالانه نه شوه، نو لانچر بېرته نسخې {version} ته وګرځېد. ستاسو امستنې هماغسې دي لکه تر اوسمهالولو مخکې چې وې. نسخه {failed} به بیا نصب نه شي، خو سمه شوې نسخه به نصب شي.",
       "notesLead": "څه نوي دي:",
@@ -7464,7 +7519,8 @@
       "copy": "کاپي کول",
       "copied": "کاپي شو",
       "downloadManually": "په لاسي ډول د کڅوړې ډاونلوډ",
-      "noticeStore": "دا کاپي د اپونو له پلورنځي نصب شوې ده. لانچر هلته {version} نسخې ته اوسمهال کړئ."
+      "noticeStore": "دا کاپي د اپونو له پلورنځي نصب شوې ده. لانچر هلته {version} نسخې ته اوسمهال کړئ.",
+      "noticeZypper": "دا کاپي د zypper لپاره زموږ له رېپوزېټري سره له .rpm کڅوړې نصب شوې ده. په ټرمینل کې یې اوسمهاله کړئ:"
     },
     "downloads": {
       "title": "ډاونلوډونه",
@@ -8693,7 +8749,8 @@
       "busy": "تازه کېږي…",
       "done": "تازه شو",
       "checking": "کتل کېږي…",
-      "checked": "وکتل شو"
+      "checked": "وکتل شو",
+      "retry": "بیا هڅه وکړه"
     },
     "welcome": {
       "label": "ښه راغلاست",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "ملګري، چټ، له ملګرو سره نړۍ بې له پورټونو او په دې مستعار نوم HD سکین. وروسته یې هم په «حسابونو» کې زیاتولی شئ.",
       "add": "زیاتول",
       "noGameTitle": "ننوتلي یاست، خو لوبه مو نه ده اخیستې",
-      "noGameText": "لوبه مو په بل برېښنالیک اخیستې؟ په هماغه حساب ننوځئ. یا په خپل مستعار نوم ازمایښتي لوبه وکړئ.",
+      "noGameText": "لوبه مو په بل برېښنالیک اخیستې؟ په هماغه حساب ننوځئ. په موبایل یا کنسول کې Minecraft (Bedrock Edition) جلا لوبه ده او Java پکې نشته. یا په خپل مستعار نوم ازمایښتي لوبه وکړئ.",
       "noGameOther": "په بل حساب ننوتل",
       "noGameName": "په مستعار نوم لوبېدل",
       "laDoneLead": "دا ستاسو د لانچر حساب مستعار نوم دی. ستاسو HD سکین او ملګري له مخکې له دې نوم سره تړلي دي.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "سرور ته بلنه",
         "askWorld": "نړۍ ته بلنه غواړي",
         "askOpenWorld": "غواړي چې نړۍ پرانیزئ",
-        "catalogProject": "د موډونو له کتلاګ څخه"
+        "catalogProject": "د موډونو له کتلاګ څخه",
+        "pushMessage": "یوه ملګري تاسو ته پیغام راولېږه",
+        "pushCall": "یو ملګری تاسو ته زنګ وهي",
+        "pushChannel": "د ملګرو پیغامونه"
       },
       "worlds": {
         "open": "نړۍ پرانیستې ده",
@@ -9593,12 +9653,25 @@
         "stop": "درول",
         "filesDamaged": "په اپ کې د لوبې فایلونه خراب دي یا نشته. اپ له سره نصب کړئ.",
         "javaStartFailed": "د لوبې په پروسه کې Java پیل نه شو.",
-        "toolJavaStartFailed": "د نصبوونکي په پروسه کې Java پیل نه شو."
+        "toolJavaStartFailed": "د نصبوونکي په پروسه کې Java پیل نه شو.",
+        "keysMouse": "ماوس",
+        "keysKeys": "کیليانې",
+        "mouseLeft": "کیڼ کلیک",
+        "mouseRight": "ښی کلیک",
+        "mouseMiddle": "منځنی کلیک",
+        "wheelUp": "څرخ پورته",
+        "wheelDown": "څرخ ښکته",
+        "keySpace": "سپېس",
+        "keyMode": "څنګه کار کوي",
+        "modeHold": "نیول",
+        "modeToggle": "چالانول او بندول",
+        "modeOnce": "یو ځل",
+        "keyLabel": "نوم"
       },
       "phoneControls": {
         "pause": "تمول",
         "chat": "چټ",
-        "view": "کمره",
+        "view": "لید",
         "more": "نور",
         "pad": "حرکت",
         "sneak": "غلی تګ",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "لانچر مایکروفون یوازې له ملګرو سره په غږیزو زنګونو کې او د مایکروفون د ازموینې پر مهال کاروي.",
         "macosLocalNetwork": "لانچر ستاسو په کورنۍ شبکه کې د Minecraft نړۍ لټوي او له ملګرو سره د لوبې او غږیزو زنګونو لپاره ورسره نېغ نښلي. انټرنېټ له دې اجازې پرته هم کار کوي.",
-        "desktopComment": "د Minecraft: Java Edition لپاره خپلواک لانچر"
+        "desktopComment": "د Minecraft: Java Edition لپاره خپلواک لانچر",
+        "storePlay": "Fenek Launcher ستاسو لپاره Minecraft: Java Edition لوبې ته چمتو کوي. نسخه وټاکئ، که غواړئ Forge، NeoForge، Fabric یا Quilt ورزیات کړئ او «لوبه وکړئ» کېکاږئ. لانچر اړینه Java پخپله ډاونلوډ کوي.",
+        "storeCatalog": "موډونه، موډپکونه، شېډرونه او ریسورس پکونه ټول په یوه کتلاګ کې دي. فایلونه تر دې مخکې کتل کېږي چې تاسو ته ورسېږي، او د مشهورو موډونو په اړه زموږ بیاکتنې هم شته.",
+        "storeFriends": "د پورټونو له تنظیمولو پرته په خپلو نړیو کې له ملګرو سره لوبه وکړئ، په چټ کې ورسره خبرې وکړئ او HD سکین وکاروئ. د نړیو بیک اپونه جوړېږي او «روانه لوبه» په کمزورو کمپیوټرونو کې مرسته کوي.",
+        "storeNotOfficial": "دا د Minecraft رسمي محصول نه دی. نه Mojang یا Microsoft تایید کړی او نه ورسره تړاو لري."
       },
       "files": {
         "portableMarker": "دا لانچر خپل معلومات د ځان ترڅنګ په launcher-data پوښۍ کې ساتي.\nد کارن د معلوماتو پوښۍ د بیا کارولو لپاره دا فایل ړنګ کړئ.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "په {disk} ډیسک کې نږدې هېڅ ځای نشته. په {other} کې {free} ځای خالي دی. لوبې هلته ولېږدوو؟",
       "hintMoveButton": "{other} ته لېږدول",
       "hintLow": "{where, select, phone {د تلیفون په حافظه کې} none {په ډیسک کې} other {په {disk} ډیسک کې}} نږدې هېڅ ځای نشته: {free} ځای خالي دی."
+    },
+    "startup": {
+      "title": "پیلېدل",
+      "steps": "د پیلېدو بهیر",
+      "check": "د لوبې کاپي کتل کېږي",
+      "checkDone": "د لوبې کاپي وکتل شوه",
+      "java": "Java پیلېږي",
+      "javaDone": "Java پیل شو",
+      "loader": "{loader} بارېږي",
+      "loaderDone": "{loader} بار شو",
+      "game": "لوبه بارېږي",
+      "mods": "موډونه بارېږي",
+      "modsCount": "{count, plural, one {# موډ} other {# موډونه}}",
+      "window": "د لوبې کړکۍ پرانیستل کېږي",
+      "thinking": "لوبه فکر کوي…",
+      "usually": "معمولاً {time}",
+      "first": "لومړی ځل پیلېدل ډېر وخت نیسي",
+      "firstFiles": "{loader} موډونه د لومړي ځل پیلېدو لپاره چمتو کوي",
+      "lastTime": "تېر ځل: {time}",
+      "quiet": "لوبې له څه مودې راهیسې څه نه دي لیکلي. لوی موډپکونه کله ناکله دومره وخت نیسي، نو لږ نور هم صبر وکړئ.",
+      "seconds": "{seconds, number, ::.#} ثانیې",
+      "stop": "درول",
+      "stopping": "درول کېږي…"
+    },
+    "oldSafari": {
+      "title": "Safari تازه کړئ",
+      "lead": "لانچر خپلې کړکۍ د Safari په مرسته ښيي. په دې Mac کې Safari ډېر زوړ دی، نو ځینې پردې به نه ښکاري. تازه کول وړیا دي.",
+      "password": "ستاسو Mac ښايي خپل پټنوم وغواړي. که تاسو ته معلوم نه وي، له کوم مشر نه مرسته وغواړئ.",
+      "now": "اوس Safari {version} دی · 16.4 یا نوې نسخه پکار ده",
+      "needs": "Safari 16.4 یا نوې نسخه پکار ده",
+      "open": "د سافټویر تازه کول پرانیستل",
+      "anyway": "بیا هم پرانیستل",
+      "notOpened": "د سافټویر تازه کول خلاص نه شو. د سیسټم امستنې خلاصې کړئ، بیا پکې «د سافټویر تازه کول» وټاکئ.",
+      "helpTitle": "څنګه یې تازه کړئ",
+      "help1": "پر «د سافټویر تازه کول پرانیستل» کلیک وکړئ.",
+      "help2": "هلته چې د macOS یا Safari کومه نوې نسخه درته وړاندې کېږي، هغه نصب کړئ.",
+      "help3": "لانچر بیا پرانیزئ.",
+      "helpKeep": "ستاسې فایلونه، نړۍ او امستنې به له منځه نه ځي."
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "د سرور په موډپک کې به تر اندازې ډېر فایلونه شي.",
     "The server started but isn’t responding.": "سرور پیل شو، خو ځواب نه ورکوي.",
     "The server stopped while it was starting.": "سرور د پیلېدو پر مهال ودرېد.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "د سرور موډپک بدل شوی یا لا چمتو نه دی. لږ وروسته بیا هڅه وکړئ.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "د سرور موډپک بدل شوی یا لا چمتو نه دی. لږ وروسته بیا هڅه وکړئ.",
     "Couldn’t save the server’s files.": "د سرور فایلونه خوندي نه شول.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "امستنې د لانچر په نوې نسخه خوندي شوې وې، نو هماغسې پرېښودل شوې.",
     "The shared server list for the game is turned off.": "د لوبې د سرورونو ګډ لېست بند دی.",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "ځواب ونه لېږل شو. چې انټرنېټ مو وصل شي، بیا هڅه وکړئ.",
     "The installation record names a runtime package the launcher cannot use.": "د لوبې د کاپي په ثبت کې د Java داسې نسخه ټاکل شوې چې لانچر یې کارولی نه شي.",
     "The log link service": "د لاګونو د لینکونو خدمت",
-    "The public mirror is resting.": "عامه بدیله سرچینه لنډمهاله درول شوې ده.",
+    "The public mirror is paused for now.": "عامه بدیله سرچینه لنډمهاله درول شوې ده.",
     "The review service could not be reached. Try again later.": "د نظرونو له خدمت سره اړیکه ټینګه نه شوه. وروسته بیا هڅه وکړئ.",
     "The room's installation no longer exists.": "د دې خونې د لوبې کاپي نور نشته.",
     "This computer has no graphics driver to install.": "د دې کمپیوټر لپاره مناسب ګرافیک ډرایور نشته.",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "د کوربه‌توب د لېږد پته ناسمه ده.",
     "Only worlds hosted by the launcher can be handed off.": "یوازې د هغو نړۍ‌ګانو کوربه‌توب بل چا ته سپارلی شئ چې د لانچر له لارې چلېږي.",
     "Reading the world folder": "د نړۍ د پوښۍ لوستل",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "د نړۍ د لېږد پر مهال له کوربه سره اړیکه پرې شوه. د دوام لپاره بیا «منل او ډاونلوډ» کېکاږئ.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "د نړۍ د لېږد پر مهال له کوربه سره اړیکه پرې شوه. د دوام لپاره یې بیا د منلو هڅه وکړئ.",
     "The current host didn’t recognize this transfer.": "اوسني کوربه دا لېږد ونه پېژانده.",
     "The current host refused the world handoff.": "اوسني کوربه د نړۍ لېږد ونه مانه.",
     "The transferred world files failed verification.": "د نړۍ د رالېږل شویو فایلونو د بشپړتیا پلټنه بریالۍ نه شوه.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "دلته د بیا هڅې لپاره څه نشته.",
     "Saving the pending setup": "د ځنډول شوي نصب خوندي کول",
     "The data folder isn’t ready yet.": "د معلوماتو پوښۍ لا چمتو نه ده.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "د دې موډپک د فایلونو تر کاپي کېدو مخکې لانچر بیا چالان شو. بیا یې راولېږدوئ.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "د دې موډپک د فایلونو تر کاپي کېدو مخکې لانچر بیا چالان شو. بیا یې راولېږدوئ.",
     "The update was cancelled.": "اوسمهالول لغوه شول.",
     "There is no pending modpack update to retry.": "د موډپک هېڅ ځنډول شوی اوسمهالول نشته چې بیا هڅه یې وشي.",
     "There is nothing to update.": "د اوسمهالولو لپاره څه نشته.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "لانچر یوازې په Windows کې کثافت‌دانۍ تشولی شي.",
     "A backup can’t hold this many files.": "په یوه بیک اپ کې دومره ډېر فایلونه نه ځایېږي.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "د دې لوبې کاپي یو فایل داسې نوم لري چې له بیک اپ څخه بېرته نه شي راګرځېدای، نو د لوبې کاپي ړنګه نه شوه.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "د دې لوبې کاپي د ړنګولو پخوانۍ هڅه لا نه ده بشپړه شوې او فایلونه یې لا هم په کار دي. لانچر بیا پیل کړئ، بیا هڅه وکړئ."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "د دې لوبې کاپي د ړنګولو پخوانۍ هڅه لا نه ده بشپړه شوې او فایلونه یې لا هم په کار دي. لانچر بیا پیل کړئ، بیا هڅه وکړئ.",
+    "This file is too large to share.": "دا فایل دومره لوی دی چې شریکېدای نه شي.",
+    "This server's game version isn't known yet.": "په دې سرور کې د لوبې نسخه لا معلومه نه ده.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "دا Java د Apple silicon لپاره جوړه شوې او په دې Mac کې نه چلېږي. د لوبې په امستنو کې بله Java وټاکئ، یا یې ټاکل لانچر ته پرېږدئ."
   }
 }

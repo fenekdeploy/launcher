@@ -237,12 +237,16 @@ impl Folders {
             }
         };
         // Java's home, the folder above `bin`: the launcher's runtime or the player's own
-        // Java, unless it holds the game's or the player's own folders.
-        if let Some(home) = java.parent().and_then(Path::parent).map(real)
-            && !holds_own(&home, &[&data, &game, &run])
-            && home.parent().is_some_and(|p| p.parent().is_some())
-        {
-            add(home);
+        // Java, unless it holds the game's or the player's own folders. A `java` that is
+        // a link (`~/.local/bin/java`, an alternatives entry) also opens the home of the
+        // Java it leads to.
+        for java in [java.to_path_buf(), real(java)] {
+            if let Some(home) = java.parent().and_then(Path::parent).map(real)
+                && !holds_own(&home, &[&data, &game, &run])
+                && home.parent().is_some_and(|p| p.parent().is_some())
+            {
+                add(home);
+            }
         }
         for arg in args {
             for path in arg_paths(arg).into_iter().map(|p| real(&p)) {
@@ -616,8 +620,16 @@ mod imp {
         "/var/cache/fontconfig",
         "/proc",
         "/sys",
-        // systemd-resolved's resolv.conf, which /etc/resolv.conf often links to.
+        // systemd-resolved's resolv.conf, which /etc/resolv.conf often links to (other
+        // resolvers' files: `walls::resolv_conf`).
         "/run/systemd/resolve",
+        // The device database: graphics cards for Mesa and Vulkan, gamepads.
+        "/run/udev",
+        // A Flatpak's view of the system's and the player's fonts.
+        "/run/host/fonts",
+        "/run/host/user-fonts",
+        // D-Bus' machine id where /etc has none (OpenRC, runit).
+        "/var/lib/dbus/machine-id",
     ];
 
     /// Under the home folder, read only: sound's cookie and settings, the player's fonts.
@@ -635,12 +647,23 @@ mod imp {
     /// folder it was opened at, and the walk up from a file under a mount ends at the
     /// mount's own root: neither the real `/tmp` nor the run's folder that holds `tmp`
     /// reaches a file in the game's `/tmp`, so `tmp` takes a rule of its own.
-    pub(super) fn rules(offline: bool, folders: &Folders, tmp: Option<&Path>) -> Rules {
+    /// `shm`, the same for the game's `/dev/shm`.
+    pub(super) fn rules(
+        offline: bool,
+        folders: &Folders,
+        tmp: Option<&Path>,
+        shm: Option<&Path>,
+    ) -> Rules {
         let mut paths: Vec<(PathBuf, Access)> = SYSTEM_READ
             .iter()
             .map(|p| (PathBuf::from(p), Access::ReadExec))
             .collect();
+        paths.extend(game_sandbox::walls::resolv_conf().map(|p| (p, Access::Read)));
         paths.push(("/dev".into(), Access::Device));
+        // Shared memory (`shm_open` makes and removes files there): the game's own folder
+        // inside the walls, the system's where they cannot be made.
+        paths.push(("/dev/shm".into(), Access::ReadWrite));
+        paths.extend(shm.map(|s| (s.to_path_buf(), Access::ReadWrite)));
         // The Java attach socket, hsperfdata and X11's socket folder: the game's own
         // /tmp, and the real one where the walls cannot be made.
         paths.push(("/tmp".into(), Access::ReadWrite));
@@ -750,7 +773,11 @@ mod imp {
         // each start, so nothing a game left there (a link) is followed. Made before the
         // rules, which open it.
         let tmp = folders.run_dir.join("tmp");
-        let fresh = clear_tmp(&tmp) && std::fs::create_dir(&tmp).is_ok();
+        let shm = folders.run_dir.join("shm");
+        let fresh = clear_tmp(&tmp)
+            && std::fs::create_dir(&tmp).is_ok()
+            && clear_tmp(&shm)
+            && std::fs::create_dir(&shm).is_ok();
         // A game that can break the next start's /tmp (a hosted world's server keeps its
         // folder) gets no start rather than one with fewer walls.
         if !fresh && game_sandbox::walls::work() {
@@ -758,7 +785,8 @@ mod imp {
             return (command, Applied::Refused);
         }
         let own_tmp = fresh.then_some(tmp.as_path());
-        match game_sandbox::landlock::prepare(&rules(offline, folders, own_tmp)) {
+        let own_shm = fresh.then_some(shm.as_path());
+        match game_sandbox::landlock::prepare(&rules(offline, folders, own_tmp, own_shm)) {
             Ok(Some(prepared)) => {
                 let offline = prepared.network_closed();
                 // First its own /run and /tmp (Landlock keeps a closed process from
@@ -786,6 +814,10 @@ mod imp {
                     && walls::prepare(uid, gid, &places, own_tmp)
                         .and_then(|w| match command.get_current_dir() {
                             Some(dir) => w.stand_in(dir),
+                            None => Ok(w),
+                        })
+                        .and_then(|w| match own_shm {
+                            Some(shm) => w.own_shm(shm),
                             None => Ok(w),
                         })
                         .map(|w| if offline { w.offline() } else { w })
@@ -854,7 +886,7 @@ mod imp {
             for p in HOME_READ {
                 out.push_str(&format!(
                     "(allow file-read* (subpath {}))\n",
-                    quoted(&home.join(p))
+                    quoted(&real(&home.join(p)))
                 ));
             }
         }
@@ -902,7 +934,7 @@ mod imp {
             .map(|p| real(p))
             .chain(
                 home.into_iter()
-                    .flat_map(|h| HOME_READ.iter().map(move |p| h.join(p))),
+                    .flat_map(|h| HOME_READ.iter().map(move |p| real(&h.join(p)))),
             )
             .chain([real(program), real(&folders.java)]);
         for place in readable {
@@ -2172,6 +2204,35 @@ mod tests {
         }
     }
 
+    /// A `java` that is a link (`~/.local/bin/java`) opens the Java it leads to.
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_java_opens_the_home_it_leads_to() {
+        let root = tempfile::tempdir().unwrap();
+        let jdk = root.path().join("opt/jdk-21");
+        std::fs::create_dir_all(jdk.join("bin")).unwrap();
+        std::fs::write(jdk.join("bin/java"), "").unwrap();
+        let bin = root.path().join("home/.local/bin");
+        std::fs::create_dir_all(&bin).unwrap();
+        std::os::unix::fs::symlink(jdk.join("bin/java"), bin.join("java")).unwrap();
+        let data = root.path().join("home/.local/share/launcher");
+        let game = data.join("instances/a");
+        let run = data.join("runs/1");
+        for d in [&game, &run] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        let roots = Roots {
+            data,
+            shared: Vec::new(),
+        };
+        let folders = Folders::for_game(&game, &run, &bin.join("java"), &[], &roots);
+        let jdk = std::fs::canonicalize(&jdk).unwrap();
+        assert!(folders.shared.contains(&jdk), "{:?}", folders.shared);
+        // The link's own folder above holds the data folder: never opened.
+        let local = std::fs::canonicalize(root.path().join("home/.local")).unwrap();
+        assert!(!folders.shared.contains(&local));
+    }
+
     /// Only a real Java home opens for starting programs (macOS): never a system folder a
     /// wrapper or a linked Java lies in, never a folder above the game's own.
     #[cfg(unix)]
@@ -2538,6 +2599,13 @@ mod tests {
             "d=/tmp/launcher-sandbox-test.$$ && mkdir \"$d\" && echo y > \"$d/file\" && rm -r \"$d\""
                 .into()
         ));
+        // Shared memory is made and removed (`shm_open`): sound, Wayland, drivers.
+        #[cfg(target_os = "linux")]
+        if Path::new("/dev/shm").is_dir() {
+            assert!(run_sh(
+                "f=/dev/shm/launcher-sandbox-test.$$ && : > \"$f\" && rm \"$f\"".into()
+            ));
+        }
         // A file the launcher linked into the game's folder becomes the game's own copy
         // at the start; the game cannot link a library in itself.
         let linked = game.join("mods/linked.jar");

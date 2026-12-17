@@ -95,6 +95,11 @@ public final class AgentHooks {
      * {@code owner} is the {@code Minecraft} or {@code Gui} that sets it.
      */
     public static Screen restart(Screen next, Object owner) {
+        // The first screen starts the mod too: the play clock and the phone's buttons work in
+        // the menus, before any skin is asked for.
+        if (!started) {
+            start();
+        }
         return RestartScreen.instead(Minecraft.getInstance(), next);
     }
 

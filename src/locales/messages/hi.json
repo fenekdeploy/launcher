@@ -48,7 +48,8 @@
       "discordLine": "चैट और मदद",
       "skins": "स्किन",
       "backups": "बैकअप",
-      "update": "अपडेट करें"
+      "update": "अपडेट करें",
+      "starting": "शुरू हो रहा है…"
     },
     "earn": {
       "title": "कमाएँ",
@@ -3649,7 +3650,6 @@
       "colours": "रंग: {name}।",
       "openThemes": "थीम खोलें",
       "duringGame": "गेम चलते समय",
-      "inBackground": "लॉन्चर बैकग्राउंड में होने पर",
       "closeWindow": "विंडो बंद करने पर",
       "askWhenHosting": "मेरी दुनिया दोस्तों के लिए खुली हो, तो पहले पूछें",
       "startWithSystem": "सिस्टम के साथ ट्रे में शुरू करें",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "लॉन्चर की विंडो बंद करें और गेम से बाहर निकलने पर फिर खोलें",
         "keep_open": "लॉन्चर की विंडो खुली रखें",
         "close_launcher": "गेम की विंडो खुलने पर लॉन्चर बंद करें (गेम चलता रहेगा)"
-      },
-      "inBackgrounds": {
-        "tray": "जुड़े रहें: संदेश और दोस्तों की दुनियाएँ मिलती रहेंगी, और सूचना क्षेत्र में आइकन दिखेगा",
-        "quit": "लॉन्चर छोटा किए जाने पर कनेक्शन बंद रखें"
       },
       "closeWindows": {
         "tray": "लॉन्चर को ट्रे में रखें ताकि संदेश और दोस्तों की दुनिया में आने के न्योते मिलते रहें",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "साइन इन सेवा ने यह अनुरोध अस्वीकार कर दिया।",
       "AUTH_PROTOCOL_ERROR": "साइन इन सेवा से ऐसा जवाब मिला जिसे लॉन्चर समझ नहीं पाया।",
       "AUTH_NOT_CONFIGURED": "लॉन्चर के इस संस्करण में साइन इन उपलब्ध नहीं है।",
-      "NO_GAME_ACCESS": "इस खाते को Minecraft: Java Edition का ऐक्सेस नहीं है।",
+      "NO_GAME_ACCESS": "इस खाते में Minecraft: Java Edition नहीं है। फ़ोन या कंसोल वाला Minecraft (Bedrock Edition) एक अलग गेम है।",
       "NOTOKEN_UNAVAILABLE": "इस संस्करण में डेमो मोड नहीं है।",
       "PROFILE_SETUP_REQUIRED": "इस खाते में अभी Minecraft: Java Edition की प्रोफ़ाइल नहीं है।",
       "SERVICE_UNAVAILABLE": "सेवा कुछ समय के लिए उपलब्ध नहीं है। बाद में फिर कोशिश करें।",
@@ -7222,7 +7218,63 @@
           "qrTitle": "सर्वर का QR कोड",
           "qrSave": "तस्वीर सहेजें",
           "qrSaved": "सहेज दिया गया: {name}",
-          "qrFailed": "तस्वीर सहेजी नहीं जा सकी।"
+          "qrFailed": "तस्वीर सहेजी नहीं जा सकी।",
+          "link": {
+            "source": "सर्वर से",
+            "row": "सर्वर से · Fenek Link",
+            "connect": "Fenek Link जोड़ें",
+            "help": "Fenek Link, Fabric या NeoForge पर चलने वाले सर्वर के लिए एक मॉड है। यह हमें सर्वर के मॉड की सूची अपने-आप भेजता है। सर्वर में बदलाव होते ही आपके खिलाड़ियों का मॉडपैक अपडेट हो जाता है। मॉडपैक में सिर्फ़ हमारे कैटलॉग के मॉड शामिल होते हैं।",
+            "connected": "जुड़ा हुआ",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# मॉड} other {# मॉड}} · सूची मिली: {when}",
+            "waitingList": "सर्वर से सूची का इंतज़ार है…",
+            "notInCatalog": "कैटलॉग में नहीं हैं: {mods}",
+            "serverOnly": "{count, plural, one {सर्वर के # मॉड की खिलाड़ियों को ज़रूरत नहीं है} other {सर्वर के # मॉड की खिलाड़ियों को ज़रूरत नहीं है}}",
+            "problemLimit": "मॉडपैक अपडेट नहीं हुआ: आज बहुत ज़्यादा बदलाव हुए हैं। सर्वर रीस्टार्ट होने पर फिर कोशिश करेंगे।",
+            "problemOther": "मॉडपैक अपडेट नहीं हुआ। सर्वर रीस्टार्ट होने पर फिर कोशिश करेंगे।",
+            "noPack": "सर्वर का एक भी मॉड अभी हमारे कैटलॉग में नहीं है।",
+            "again": "फिर से जोड़ें",
+            "title": "Fenek Link जोड़ें",
+            "stepMod": "मॉड को सर्वर के mods फ़ोल्डर में रखें",
+            "download": "Fenek Link डाउनलोड करें",
+            "downloaded": "सहेज दिया गया: {name}",
+            "downloadFailed": "मॉड डाउनलोड नहीं हो सका। अपना इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।",
+            "saveTitle": "Fenek Link सहेजें",
+            "stepKey": "ये पंक्तियाँ config/fenek-link.properties में लिखें",
+            "keyHint": "मॉड के साथ सर्वर पहली बार चालू करने के बाद यह फ़ाइल बनेगी। कुंजी किसी को न दिखाएँ: जिसके पास यह होगी, वह आपके सर्वर का मॉडपैक बदल सकेगा।",
+            "keyMade": "कुंजी बनी: {when}। नई कुंजी बनाने पर पुरानी काम करना बंद कर देगी।",
+            "newKey": "नई कुंजी बनाएँ",
+            "makingKey": "कुंजी बन रही है…",
+            "stepRestart": "सर्वर रीस्टार्ट करें",
+            "listCame": "सूची मिली: {count, plural, one {# मॉड} other {# मॉड}}",
+            "done": "हो गया",
+            "upload": "फ़ाइल अपलोड करो",
+            "uploadAnother": "दूसरी फ़ाइल",
+            "uploadDrop": "हटाओ",
+            "uploadHelp": ".mrpack, CurseForge की zip या सर्वर के फ़ोल्डर की zip अपलोड कर सकते हो। कैटलॉग के मॉड लिंक के रूप में जुड़ेंगे, तुम्हारे अपने मॉड पहले जाँच के लिए जाएँगे और सेटिंग्स की फ़ाइलें मॉडपैक में शामिल होंगी। यह मॉडपैक अपने-आप अपडेट नहीं होता: सर्वर में बदलाव होने पर नई फ़ाइल अपलोड करो या Fenek Link जोड़ो।",
+            "pickFile": "मॉडपैक की फ़ाइल चुनो",
+            "uploadName": "सर्वर का मॉडपैक",
+            "uploadNone": "इस फ़ाइल में कोई मॉडपैक नहीं मिला। .mrpack, CurseForge की zip या सर्वर के फ़ोल्डर की zip आज़माओ।",
+            "uploadMissing": "ये मॉड मॉडपैक में शामिल नहीं किए जा सकते: {mods}",
+            "uploadRefused": "कैटलॉग ने यह मॉडपैक स्वीकार नहीं किया। वजह जानने के लिए इसे «इंस्टॉलेशन» में खोलो और वहाँ से शेयर करो।",
+            "uploadSlow": "मॉडपैक कॉपी करने में बहुत समय लग गया। फिर कोशिश करो।",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "कैटलॉग से {count, plural, one {# मॉड} other {# मॉड}}",
+            "uploadOwn": "{count, plural, one {तुम्हारे अपने # मॉड की पहले जाँच होगी} other {तुम्हारे अपने # मॉड की पहले जाँच होगी}}",
+            "uploadBundled": "{count, plural, one {सेटिंग्स की # फ़ाइल} other {सेटिंग्स की # फ़ाइलें}}",
+            "uploadSteps": {
+              "reading": "फ़ाइल पढ़ी जा रही है…",
+              "copying": "मॉडपैक कॉपी हो रहा है…",
+              "checking": "मॉड की जाँच हो रही है…",
+              "sending": "मॉडपैक भेजा जा रहा है…"
+            },
+            "uploadMods": "{count, plural, one {# मॉड अपलोड करो} other {# मॉड अपलोड करो}}",
+            "uploadModsHelp": "जो मॉड कैटलॉग में नहीं हैं, उनकी फ़ाइलें सीधे सर्वर से चुनो, एक बार में एक फ़ाइल। पहले हर फ़ाइल की जाँच होगी, फिर वह करीब दस मिनट में मॉडपैक में जुड़ जाएगी।",
+            "uploadModTitle": "सर्वर का कोई मॉड चुनो",
+            "modChecking": "मॉड की जाँच हो रही है। जाँच में सही पाए जाने पर यह मॉडपैक में जुड़ जाएगा।",
+            "modTaken": "मॉड अपलोड हो गया है। यह करीब दस मिनट में मॉडपैक में जुड़ जाएगा।",
+            "modInCatalog": "यह फ़ाइल कैटलॉग में पहले से {title} के नाम से मौजूद है। अभी इसकी जाँच हो रही है, इसलिए यह बाद में मॉडपैक में जुड़ेगी।",
+            "modRefused": "कैटलॉग ने यह फ़ाइल स्वीकार नहीं की। देखो कि यह सर्वर के mods फ़ोल्डर से लिया गया Fabric या NeoForge का मॉड ही है।"
+          }
         },
         "month": "30 दिनों में खिलाड़ी",
         "monthRange": "30 दिनों में: {min, number} से {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "अपडेट डाउनलोड नहीं हो पाया। लॉन्चर बाद में फिर कोशिश करेगा।",
         "signature": "अपडेट का डिजिटल हस्ताक्षर मेल नहीं खाया, इसलिए इसे इंस्टॉल नहीं किया गया।",
-        "install": "अपडेट इंस्टॉल नहीं हो पाया। कृपया इसे लिंक से डाउनलोड करें।"
+        "install": "अपडेट इंस्टॉल नहीं हो पाया। कृपया इसे लिंक से डाउनलोड करें।",
+        "storage": "आपके फ़ोन में अपडेट के लिए पर्याप्त खाली जगह नहीं है। थोड़ी जगह खाली करें और फिर से “अपडेट करें” दबाएँ।",
+        "blocked": "आपके फ़ोन ने लॉन्चर को अपडेट इंस्टॉल नहीं करने दिया। ऐसा वर्क प्रोफ़ाइल, माता-पिता के नियंत्रण या Play Protect की वजह से हो सकता है। fenek.to से नया वर्शन डाउनलोड करें।",
+        "conflict": "आपके फ़ोन में लॉन्चर किसी और जगह से इंस्टॉल किया गया है, इसलिए यह अपडेट उसकी जगह इंस्टॉल नहीं हो सकता। जहाँ से लॉन्चर डाउनलोड किया था, वहीं से उसे अपडेट करें। या उसे हटाकर fenek.to से लॉन्चर इंस्टॉल करें।"
       },
       "rolledBack": "वर्शन {failed} ठीक से शुरू नहीं हुआ, इसलिए लॉन्चर वर्शन {version} पर लौट गया। आपकी सेटिंग्स वैसी ही हैं जैसी अपडेट से पहले थीं। वर्शन {failed} दोबारा इंस्टॉल नहीं होगा, लेकिन गड़बड़ी ठीक किया हुआ वर्शन इंस्टॉल होगा।",
       "notesLead": "नया क्या है:",
@@ -7464,7 +7519,8 @@
       "copy": "कॉपी करें",
       "copied": "कॉपी हो गया",
       "downloadManually": "पैकेज खुद डाउनलोड करें",
-      "noticeStore": "यह कॉपी ऐप स्टोर से इंस्टॉल की गई है। वर्शन {version} पाने के लिए वहीं से लॉन्चर अपडेट करें।"
+      "noticeStore": "यह कॉपी ऐप स्टोर से इंस्टॉल की गई है। वर्शन {version} पाने के लिए वहीं से लॉन्चर अपडेट करें।",
+      "noticeZypper": "यह कॉपी zypper के लिए हमारी रिपॉज़िटरी वाले .rpm पैकेज से इंस्टॉल की गई है। इसे टर्मिनल में अपडेट करें:"
     },
     "downloads": {
       "title": "डाउनलोड",
@@ -8693,7 +8749,8 @@
       "busy": "रिफ़्रेश हो रहा है…",
       "done": "रिफ़्रेश हो गया",
       "checking": "जाँच हो रही है…",
-      "checked": "जाँच पूरी हुई"
+      "checked": "जाँच पूरी हुई",
+      "retry": "फिर कोशिश करें"
     },
     "welcome": {
       "label": "स्वागत है",
@@ -8724,7 +8781,7 @@
       "addLauncherTitle": "लॉन्चर खाता (वैकल्पिक)",
       "add": "जोड़ें",
       "noGameTitle": "साइन इन हैं, पर गेम खरीदा नहीं है",
-      "noGameText": "किसी दूसरे ईमेल से गेम खरीदा था? उस खाते से साइन इन करें। या अपने निकनेम से डेमो खेलें।",
+      "noGameText": "किसी दूसरे ईमेल से गेम खरीदा था? उस खाते से साइन इन करें। फ़ोन या कंसोल वाला Minecraft (Bedrock Edition) अलग गेम है, उसमें Java शामिल नहीं है। या अपने निकनेम से डेमो खेलें।",
       "noGameOther": "दूसरे खाते से साइन इन करें",
       "noGameName": "निकनेम से खेलें",
       "playMode": "गेम कैसे चलाएँ",
@@ -9510,7 +9567,10 @@
         "inviteServer": "सर्वर पर आने का न्योता",
         "askWorld": "दुनिया में आने का न्योता माँग रहे हैं",
         "askOpenWorld": "आपसे दुनिया खोलने को कह रहे हैं",
-        "catalogProject": "मॉड कैटलॉग से"
+        "catalogProject": "मॉड कैटलॉग से",
+        "pushMessage": "एक दोस्त ने आपको मैसेज भेजा है",
+        "pushCall": "एक दोस्त आपको कॉल कर रहा है",
+        "pushChannel": "दोस्तों के मैसेज"
       },
       "worlds": {
         "open": "दुनिया खुली है",
@@ -9593,12 +9653,25 @@
         "stop": "रोकें",
         "filesDamaged": "ऐप में गेम की फ़ाइलें खराब हैं या मौजूद नहीं हैं। ऐप दोबारा इंस्टॉल करें।",
         "javaStartFailed": "गेम की प्रक्रिया में Java शुरू नहीं हो सका।",
-        "toolJavaStartFailed": "इंस्टॉलर की प्रक्रिया में Java शुरू नहीं हो सका।"
+        "toolJavaStartFailed": "इंस्टॉलर की प्रक्रिया में Java शुरू नहीं हो सका।",
+        "keysMouse": "माउस",
+        "keysKeys": "कुंजियाँ",
+        "mouseLeft": "बायाँ क्लिक",
+        "mouseRight": "दायाँ क्लिक",
+        "mouseMiddle": "बीच का क्लिक",
+        "wheelUp": "व्हील ऊपर",
+        "wheelDown": "व्हील नीचे",
+        "keySpace": "स्पेस",
+        "keyMode": "कैसे काम करे",
+        "modeHold": "दबाए रखें",
+        "modeToggle": "टॉगल",
+        "modeOnce": "एक बार",
+        "keyLabel": "लेबल"
       },
       "phoneControls": {
         "pause": "विराम",
         "chat": "चैट",
-        "view": "कैमरा",
+        "view": "दृश्य",
         "more": "और",
         "pad": "चलें",
         "sneak": "दबे पाँव चलें",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "लॉन्चर माइक्रोफ़ोन का इस्तेमाल सिर्फ़ दोस्तों के साथ वॉइस कॉल और माइक्रोफ़ोन की जाँच के लिए करता है।",
         "macosLocalNetwork": "लॉन्चर आपके घरेलू नेटवर्क पर Minecraft की दुनियाएँ ढूँढता है और दोस्तों के साथ खेलने और वॉइस कॉल करने के लिए उनसे सीधे जुड़ता है। इस अनुमति के बिना भी इंटरनेट काम करता है।",
-        "desktopComment": "Minecraft: Java Edition के लिए स्वतंत्र लॉन्चर"
+        "desktopComment": "Minecraft: Java Edition के लिए स्वतंत्र लॉन्चर",
+        "storePlay": "Fenek Launcher, Minecraft: Java Edition को खेलने के लिए तैयार करता है। कोई वर्शन चुनें, चाहें तो Forge, NeoForge, Fabric या Quilt जोड़ें और «खेलें» दबाएँ। लॉन्चर ज़रूरी Java अपने आप डाउनलोड कर लेगा।",
+        "storeCatalog": "मॉड, मॉडपैक, शेडर और संसाधन पैक एक ही कैटलॉग में मिलते हैं। आप तक पहुँचने से पहले फ़ाइलों की जाँच की जाती है और लोकप्रिय मॉड के लिए हमारी लिखी समीक्षाएँ भी मिलती हैं।",
+        "storeFriends": "बिना पोर्ट सेट किए दोस्तों के साथ अपनी दुनिया में खेलें, चैट करें और HD स्किन पहनें। दुनिया का बैकअप बनता रहता है और स्मूथ गेमप्ले कमज़ोर कंप्यूटरों पर खेलने में मदद करता है।",
+        "storeNotOfficial": "यह Minecraft का आधिकारिक उत्पाद नहीं है। इसे Mojang या Microsoft की मंज़ूरी नहीं मिली है और न ही यह उनसे जुड़ा है।"
       },
       "files": {
         "portableMarker": "यह लॉन्चर अपना डेटा अपने पास मौजूद launcher-data फ़ोल्डर में रखता है।\nफिर से उपयोगकर्ता के डेटा फ़ोल्डर का इस्तेमाल करने के लिए यह फ़ाइल मिटाएँ।\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "डिस्क {disk} लगभग भर गई है। {other} पर {free} जगह खाली है। गेम वहाँ ले जाएँ?",
       "hintMoveButton": "{other} पर ले जाएँ",
       "hintLow": "{where, select, phone {फ़ोन में} none {डिस्क पर} other {डिस्क {disk} पर}} लगभग जगह नहीं बची है: सिर्फ़ {free} खाली है।"
+    },
+    "startup": {
+      "title": "शुरू हो रहा है",
+      "steps": "शुरू होने की प्रगति",
+      "check": "इंस्टॉलेशन की जाँच हो रही है",
+      "checkDone": "इंस्टॉलेशन की जाँच पूरी",
+      "java": "Java शुरू हो रहा है",
+      "javaDone": "Java शुरू हो गया",
+      "loader": "{loader} लोड हो रहा है",
+      "loaderDone": "{loader} लोड हो गया",
+      "game": "गेम लोड हो रहा है",
+      "mods": "मॉड लोड हो रहे हैं",
+      "modsCount": "{count, plural, one {# मॉड} other {# मॉड}}",
+      "window": "गेम की विंडो खुल रही है",
+      "thinking": "गेम सोच रहा है…",
+      "usually": "आम तौर पर {time}",
+      "first": "पहली बार शुरू होने में ज़्यादा समय लगता है",
+      "firstFiles": "{loader} मॉड को पहली बार शुरू करने के लिए तैयार कर रहा है",
+      "lastTime": "पिछली बार: {time}",
+      "quiet": "गेम ने कुछ देर से कोई संदेश नहीं दिया है। बड़े मॉडपैक में ऐसा होता है, थोड़ा और इंतज़ार करें।",
+      "seconds": "{seconds, number, ::.#} सेकंड",
+      "stop": "रोकें",
+      "stopping": "रोक रहे हैं…"
+    },
+    "oldSafari": {
+      "title": "Safari अपडेट करें",
+      "lead": "लॉन्चर अपनी विंडो दिखाने के लिए Safari का इस्तेमाल करता है। इस Mac पर Safari बहुत पुराना है, इसलिए कुछ स्क्रीन नहीं दिखेंगी। अपडेट मुफ़्त है।",
+      "password": "आपका Mac पासवर्ड माँग सकता है। अगर आपको पासवर्ड नहीं पता, तो किसी बड़े से मदद माँगें।",
+      "now": "अभी Safari {version} · 16.4 या नया चाहिए",
+      "needs": "Safari 16.4 या नया चाहिए",
+      "open": "सॉफ़्टवेयर अपडेट खोलें",
+      "anyway": "फिर भी खोलें",
+      "notOpened": "सॉफ़्टवेयर अपडेट नहीं खुला। सिस्टम प्राथमिकताएँ खोलें, फिर उसमें सॉफ़्टवेयर अपडेट खोलें।",
+      "helpTitle": "अपडेट कैसे करें",
+      "help1": "“सॉफ़्टवेयर अपडेट खोलें” पर क्लिक करें।",
+      "help2": "वहाँ macOS या Safari का जो अपडेट मिले, उसे इंस्टॉल करें।",
+      "help3": "लॉन्चर फिर से खोलें।",
+      "helpKeep": "आपकी फ़ाइलें, दुनिया और सेटिंग्स सुरक्षित रहेंगी।"
     }
   },
   "errors": {
@@ -10641,7 +10756,7 @@
     "The server pack would have too many files.": "सर्वर के मॉडपैक में बहुत ज़्यादा फ़ाइलें हो जाएँगी।",
     "The server started but isn’t responding.": "सर्वर शुरू हो गया, लेकिन जवाब नहीं दे रहा है।",
     "The server stopped while it was starting.": "सर्वर शुरू होते समय बंद हो गया।",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "सर्वर का बिल्ड बदल गया है या अभी तैयार नहीं है। थोड़ी देर बाद फिर कोशिश करें।",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "सर्वर का बिल्ड बदल गया है या अभी तैयार नहीं है। थोड़ी देर बाद फिर कोशिश करें।",
     "Couldn’t save the server’s files.": "सर्वर की फ़ाइलें सहेजी नहीं जा सकीं।",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "सेटिंग लॉन्चर के नए संस्करण से सहेजी गई थीं, इसलिए उन्हें बदला नहीं गया।",
     "The shared server list for the game is turned off.": "गेम की साझा सर्वर सूची बंद है।",
@@ -10825,7 +10940,7 @@
     "This is not a room.": "यह रूम नहीं है।",
     "This is not a server address.": "यह सर्वर का पता नहीं है।",
     "This is not a server from the catalog.": "यह सर्वर कैटलॉग में नहीं है।",
-    "This is not a server pack from the catalog.": "यह कैटलॉग का सर्वर मॉडपैक नहीं है।",
+    "This is not a server pack from the catalog.": "यह सर्वर सूची का सर्वर मॉडपैक नहीं है।",
     "This is not a sound device.": "यह ऑडियो डिवाइस नहीं है।",
     "This isn’t a step in joining a server.": "यह सर्वर से जुड़ने का चरण नहीं है।",
     "This is not a valid Minecraft version.": "यह मान्य Minecraft संस्करण नहीं है।",
@@ -11024,7 +11139,7 @@
     "The answer could not be sent. Try again when you are online.": "जवाब नहीं भेजा जा सका। इंटरनेट से जुड़ने पर फिर कोशिश करें।",
     "The installation record names a runtime package the launcher cannot use.": "इंस्टॉलेशन के रिकॉर्ड में Java का ऐसा संस्करण दिया गया है जिसका इस्तेमाल लॉन्चर नहीं कर सकता।",
     "The log link service": "लॉग के लिंक देने वाली सेवा",
-    "The public mirror is resting.": "सार्वजनिक मिरर अभी कुछ समय के लिए बंद है।",
+    "The public mirror is paused for now.": "सार्वजनिक मिरर अभी कुछ समय के लिए बंद है।",
     "The review service could not be reached. Try again later.": "समीक्षा सेवा से संपर्क नहीं हो सका। बाद में फिर कोशिश करें।",
     "The room's installation no longer exists.": "इस रूम का इंस्टॉलेशन अब मौजूद नहीं है।",
     "This computer has no graphics driver to install.": "इस कंप्यूटर के लिए कोई सही ग्राफ़िक्स ड्राइवर उपलब्ध नहीं है।",
@@ -11056,7 +11171,7 @@
     "Invalid host handoff endpoint.": "होस्टिंग सौंपने का पता गलत है।",
     "Only worlds hosted by the launcher can be handed off.": "सिर्फ़ लॉन्चर से चलाई गई दुनिया की होस्टिंग किसी और को सौंपी जा सकती है।",
     "Reading the world folder": "दुनिया का फ़ोल्डर पढ़ना",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "दुनिया ट्रांसफ़र करते समय होस्ट से कनेक्शन टूट गया। जारी रखने के लिए फिर से «स्वीकार करें और डाउनलोड करें» दबाएँ।",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "दुनिया ट्रांसफ़र करते समय होस्ट से कनेक्शन टूट गया। जारी रखने के लिए फिर से स्वीकार करने की कोशिश करें।",
     "The current host didn’t recognize this transfer.": "मौजूदा होस्ट इस ट्रांसफ़र को पहचान नहीं सका।",
     "The current host refused the world handoff.": "मौजूदा होस्ट ने दुनिया का ट्रांसफ़र अस्वीकार कर दिया।",
     "The transferred world files failed verification.": "ट्रांसफ़र हुई दुनिया की फ़ाइलें जाँच में सही नहीं पाई गईं।",
@@ -11075,7 +11190,7 @@
     "Nothing is waiting to be tried again.": "यहाँ दोबारा आज़माने के लिए कुछ नहीं है।",
     "Saving the pending setup": "बाद के लिए रोका गया सेटअप सहेजना",
     "The data folder isn’t ready yet.": "डेटा फ़ोल्डर अभी तैयार नहीं है।",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "इस मॉडपैक की फ़ाइलें कॉपी होने से पहले ही लॉन्चर फिर से शुरू हो गया। इसे फिर से इंपोर्ट करें।",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "इस मॉडपैक की फ़ाइलें कॉपी होने से पहले ही लॉन्चर फिर से शुरू हो गया। इसे फिर से इंपोर्ट करें।",
     "The update was cancelled.": "अपडेट रद्द कर दिया गया।",
     "There is no pending modpack update to retry.": "दोबारा कोशिश करने के लिए मॉडपैक का कोई अपडेट बाकी नहीं है।",
     "There is nothing to update.": "अपडेट करने के लिए कुछ नहीं है।",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "लॉन्चर सिर्फ़ Windows में रीसायकल बिन खाली कर सकता है।",
     "A backup can’t hold this many files.": "एक बैकअप में इतनी फ़ाइलें नहीं समा सकतीं।",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "इस इंस्टॉलेशन में एक फ़ाइल का नाम ऐसा है जिसे बैकअप से बहाल नहीं किया जा सकता, इसलिए इंस्टॉलेशन नहीं हटाया गया।",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "इस इंस्टॉलेशन को हटाने की पिछली कार्रवाई पूरी नहीं हुई है और इसकी फ़ाइलें अभी भी इस्तेमाल में हैं। लॉन्चर फिर से शुरू करें और फिर कोशिश करें।"
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "इस इंस्टॉलेशन को हटाने की पिछली कार्रवाई पूरी नहीं हुई है और इसकी फ़ाइलें अभी भी इस्तेमाल में हैं। लॉन्चर फिर से शुरू करें और फिर कोशिश करें।",
+    "This file is too large to share.": "यह फ़ाइल शेयर करने के लिए बहुत बड़ी है।",
+    "This server's game version isn't known yet.": "इस सर्वर पर गेम का कौन-सा वर्शन है, यह अभी पता नहीं है।",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "यह Java Apple silicon वाले Mac के लिए बना है और इस Mac पर नहीं चल सकता। गेम की सेटिंग्स में कोई दूसरा Java चुनें या लॉन्चर को चुनने दें।"
   }
 }

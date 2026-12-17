@@ -1,0 +1,12 @@
+# Lets the launcher make the user namespaces its game sandbox needs where
+# AppArmor restricts them (Ubuntu 24.04 and later: kernel.apparmor_restrict_unprivileged_userns).
+# It confines nothing else, as Ubuntu's own profiles for Chrome and Steam. Loaded by the
+# package's postinst only where AppArmor runs.
+abi <abi/4.0>,
+include <tunables/global>
+
+profile fenek-launcher /usr/bin/fenek-launcher flags=(unconfined) {
+  userns,
+
+  include if exists <local/fenek-launcher>
+}

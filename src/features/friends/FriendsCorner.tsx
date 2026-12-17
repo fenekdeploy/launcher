@@ -992,7 +992,7 @@ function FriendsSheet({
                   data-unavailable={fewFriends || undefined}
                   onClick={newGroup}
                 >
-                  <Icon name="plus" size={18} />
+                  <Icon name="users" size={18} />
                 </Button>
               </>
             )

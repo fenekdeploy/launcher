@@ -1607,6 +1607,7 @@ fn game_run(run_id: &str, started_at: chrono::DateTime<Utc>) -> RunSummary {
         window_restarted: false,
         mac_lwjgl2: false,
         window_opened: false,
+        startup: None,
     }
 }
 

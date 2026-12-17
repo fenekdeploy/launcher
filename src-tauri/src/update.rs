@@ -48,6 +48,11 @@ const ENDPOINT: &str = "/v1/{channel}/android-aarch64-apk.json";
 const VERSION_ENDPOINT: &str = "/releases/{version}/{{target}}-{{arch}}-{{bundle_type}}.json";
 pub const EVERY: Duration = Duration::from_secs(6 * 3600);
 const WHATS_NEW_DIR: &str = "updates";
+/// How long, and how often, a phone waits for Android's installer to refuse an update.
+#[cfg(target_os = "android")]
+const REFUSAL_WATCH: Duration = Duration::from_secs(600);
+#[cfg(target_os = "android")]
+const REFUSAL_LOOK: Duration = Duration::from_secs(2);
 
 /// The update public key built in by the Package workflow; none means this
 /// build does not look for updates.
@@ -66,8 +71,10 @@ pub enum InstallKind {
     SelfUpdate,
     /// Debian/Ubuntu `.deb` with our APT repository.
     Deb,
-    /// Fedora/openSUSE/RHEL `.rpm` with our DNF repository.
+    /// Fedora/RHEL `.rpm` with our DNF repository.
     Rpm,
+    /// openSUSE `.rpm` with the same repository read by zypper.
+    Zypper,
     /// Sandboxed Flatpak install (`flatpak update to.fenek.launcher`).
     Flatpak,
     /// Unbundled Linux install managed externally (e.g. AUR / system package).
@@ -83,7 +90,9 @@ fn detect_install_kind(
     linux: bool,
     bundle: Option<tauri::utils::config::BundleType>,
     appimage: bool,
+    tools: crate::app_menu::PackageTools,
 ) -> InstallKind {
+    use crate::app_menu::PackageTools;
     if store {
         return InstallKind::Store;
     }
@@ -94,7 +103,14 @@ fn detect_install_kind(
         return InstallKind::SelfUpdate;
     }
     match bundle {
+        // The AUR package carries the .deb's program, marker included: pacman updates it.
+        Some(tauri::utils::config::BundleType::Deb) if tools == PackageTools::Pacman => {
+            InstallKind::External
+        }
         Some(tauri::utils::config::BundleType::Deb) => InstallKind::Deb,
+        Some(tauri::utils::config::BundleType::Rpm) if tools == PackageTools::Zypper => {
+            InstallKind::Zypper
+        }
         Some(tauri::utils::config::BundleType::Rpm) => InstallKind::Rpm,
         Some(tauri::utils::config::BundleType::AppImage) => InstallKind::SelfUpdate,
         None if appimage => InstallKind::SelfUpdate,
@@ -110,6 +126,7 @@ pub fn current_install_kind() -> InstallKind {
         cfg!(target_os = "linux"),
         tauri::utils::platform::bundle_type(),
         std::env::var_os("APPIMAGE").is_some(),
+        crate::app_menu::host_package_tools(),
     )
 }
 
@@ -134,9 +151,10 @@ fn externally_managed(
     linux: bool,
     bundle: Option<tauri::utils::config::BundleType>,
     appimage: bool,
+    tools: crate::app_menu::PackageTools,
 ) -> bool {
     matches!(
-        detect_install_kind(store, flatpak, linux, bundle, appimage),
+        detect_install_kind(store, flatpak, linux, bundle, appimage, tools),
         InstallKind::Flatpak | InstallKind::External | InstallKind::Store
     )
 }
@@ -151,6 +169,7 @@ pub fn self_update_configured() -> bool {
             cfg!(target_os = "linux"),
             tauri::utils::platform::bundle_type(),
             std::env::var_os("APPIMAGE").is_some(),
+            crate::app_menu::host_package_tools(),
         )
 }
 
@@ -414,6 +433,14 @@ pub enum UpdateError {
     Signature,
     /// Installing failed; the download link is the way.
     Install,
+    /// A phone's installer had no room for the new version.
+    Storage,
+    /// A phone's installer was not allowed to install it (a work profile, parental rules,
+    /// Play Protect).
+    Blocked,
+    /// A phone's installer found a launcher signed by someone else (a store's copy): the
+    /// download link is the way, after removing that copy.
+    Conflict,
 }
 
 /// The notes of the version now running, shown once after an update.
@@ -768,7 +795,10 @@ pub fn at_start<R: Runtime>(app: &AppHandle<R>, root: &Path) -> Option<StartNote
                 tauri::async_runtime::block_on(go_back(&handle, &root, &to, &failed))
             })
             .join()
-            .unwrap_or_else(|_| Err("going back stopped".to_owned()));
+            .unwrap_or_else(|_| Err("going back stopped".to_owned()))
+            // Installed here, on the main thread: a Mac asks for the administrator's
+            // password through it, which a thread waited on here would never get.
+            .and_then(|(update, bytes)| update.install(&bytes).map_err(|e| e.to_string()));
             match back {
                 // Windows does not get here: the installer starts the version.
                 Ok(()) => app.restart(),
@@ -780,14 +810,14 @@ pub fn at_start<R: Runtime>(app: &AppHandle<R>, root: &Path) -> Option<StartNote
     }
 }
 
-/// Downloads the version `to` (signed, its own manifest on upd.lapi.sh),
-/// puts the records back as they were before `failed` and installs it.
+/// Downloads the version `to` (signed, its own manifest on upd.lapi.sh) and puts the
+/// records back as they were before `failed`: the update and its file, to install.
 async fn go_back<R: Runtime>(
     app: &AppHandle<R>,
     root: &Path,
     to: &str,
     failed: &str,
-) -> Result<(), String> {
+) -> Result<(Update, Vec<u8>), String> {
     let key = public_key().ok_or("this build has no update key")?;
     let url = url::Url::parse(&format!(
         "{}{}",
@@ -822,7 +852,7 @@ async fn go_back<R: Runtime>(
     restore_before(root, failed).map_err(|e| format!("restoring the settings: {e}"))?;
     rollback::record_going_back(&root.join(WHATS_NEW_DIR), failed, to)
         .map_err(|e| e.to_string())?;
-    update.install(&bytes).map_err(|e| e.to_string())
+    Ok((update, bytes))
 }
 
 /// A verified update ready to install; on desktop the payload normally lives on
@@ -948,22 +978,27 @@ impl Updates {
             base(),
             ENDPOINT.replace("{channel}", settings.update_channel.path())
         );
+        // Flatpak and the AUR read the .deb's manifest of this processor (x86_64 or
+        // aarch64): its versions are the same.
         #[cfg(not(target_os = "android"))]
         let endpoint = format!(
-            "{}/v1/{}/linux-x86_64-deb.json",
+            "{}/v1/{}/linux-{}-deb.json",
             base(),
-            settings.update_channel.path()
+            settings.update_channel.path(),
+            std::env::consts::ARCH
         );
         let Ok(url) = url::Url::parse(&endpoint) else {
             return;
         };
-        let Ok((status, _, body)) = client.fetch_document(&url, |r| r, 256 * 1024).await else {
-            return;
+        let manifest = match client.fetch_document(&url, |r| r, 256 * 1024).await {
+            Ok((status, _, body)) if status.is_success() => {
+                serde_json::from_slice::<Value>(&body).ok()
+            }
+            _ => None,
         };
-        if !status.is_success() {
-            return;
-        }
-        let Ok(manifest) = serde_json::from_slice::<Value>(&body) else {
+        let Some(manifest) = manifest else {
+            // Counted like a failed check of a self-updating build.
+            crate::stats::event(state, crate::stats::Area::Update, "failed_check");
             return;
         };
         let current = state.app_version().to_owned();
@@ -1573,22 +1608,33 @@ impl Updates {
                     "Couldn’t install the update. Download it from the link instead.",
                 ));
             }
-            // On Windows, NSIS runs completely silently (`/S /UPDATE /R`). Show our
-            // branded native Workbench updating card until the updated launcher opens.
+            // On Windows the updating splash takes the package and runs it itself,
+            // silently (`/S /UPDATE /R`), under its Workbench card: one installer
+            // process until the updated launcher opens.
             let settings = state.settings();
             let dark = match settings.theme {
                 crate::storage::models::Theme::Dark => Some(true),
                 crate::storage::models::Theme::Light => Some(false),
                 crate::storage::models::Theme::System => None,
             };
-            staged::spawn_windows_updating_splash(
+            if staged::hand_to_updating_splash(
+                &bytes,
                 &update.version,
                 settings.language.as_str(),
                 dark,
-            );
+            ) {
+                // As the updater does after starting its installer: the splash waits
+                // for this process to end before the package replaces its files.
+                std::process::exit(0);
+            }
             match update.install(&bytes) {
                 // Windows does not get here: its installer restarts the launcher.
-                Ok(()) => app.restart(),
+                Ok(()) => {
+                    if let Some(root) = state.data_root() {
+                        staged::mark_start_shown(root.path());
+                    }
+                    app.restart()
+                }
                 Err(e) => {
                     let message = failure(&state, "installing", &e);
                     let download = Self::view(&state).download_url;
@@ -1651,6 +1697,7 @@ impl Updates {
                 Ok(phone::Install::Asked) => {
                     crate::stats::event(&state, crate::stats::Area::Update, "asked_install");
                     Self::set(&state, |v| v.needs_permission = false);
+                    Self::follow_android(&state);
                 }
                 Ok(phone::Install::NeedsPermission) => {
                     state.console().info(if ask {
@@ -1676,9 +1723,40 @@ impl Updates {
         Ok(())
     }
 
+    /// Android's installer answers on its own after the player's word: a refusal (no
+    /// room, blocked, another signature) is shown in place of the sheet's button, with the
+    /// download link. A successful install ends this process, so the watch ends with it;
+    /// otherwise it ends after REFUSAL_WATCH.
+    #[cfg(target_os = "android")]
+    fn follow_android(state: &AppState) {
+        let until = std::time::Instant::now() + REFUSAL_WATCH;
+        while std::time::Instant::now() < until {
+            std::thread::sleep(REFUSAL_LOOK);
+            let Some(word) = phone::refused() else {
+                continue;
+            };
+            let error = match word.as_str() {
+                "storage" => UpdateError::Storage,
+                "blocked" => UpdateError::Blocked,
+                "conflict" => UpdateError::Conflict,
+                _ => UpdateError::Install,
+            };
+            state.console().warn(format!(
+                "Update: Android's installer refused the update ({error:?})"
+            ));
+            crate::stats::event(state, crate::stats::Area::Update, "failed_install");
+            Self::set(state, |v| {
+                v.phase = Phase::Failed;
+                v.error = Some(error);
+            });
+            return;
+        }
+    }
+
     /// The new version's starts are counted until one goes well.
     #[cfg(not(target_os = "android"))]
     fn watch(state: &AppState, to: &str) {
+        crate::journal::updating_to(to);
         if let Some(root) = state.data_root()
             && let Err(e) =
                 rollback::before_install(&root.path().join(WHATS_NEW_DIR), state.app_version(), to)
@@ -2161,92 +2239,124 @@ mod tests {
     #[test]
     fn flatpak_and_unbundled_linux_installs_are_externally_managed() {
         use tauri::utils::config::BundleType;
-        assert!(externally_managed(false, true, true, None, false));
+        const U: crate::app_menu::PackageTools = crate::app_menu::PackageTools::Unknown;
+        assert!(externally_managed(false, true, true, None, false, U));
         assert!(externally_managed(
             false,
             true,
             true,
             Some(BundleType::Deb),
-            false
+            false,
+            U
         ));
         // AUR / manual Linux binary without a Tauri bundle or AppImage.
-        assert!(externally_managed(false, false, true, None, false));
+        assert!(externally_managed(false, false, true, None, false, U));
         // AppImage, .deb, .rpm, and non-Linux installs keep update checks on.
-        assert!(!externally_managed(false, false, true, None, true));
+        assert!(!externally_managed(false, false, true, None, true, U));
         assert!(!externally_managed(
             false,
             false,
             true,
             Some(BundleType::AppImage),
-            true
+            true,
+            U
         ));
         assert!(!externally_managed(
             false,
             false,
             true,
             Some(BundleType::Deb),
-            false
+            false,
+            U
         ));
         assert!(!externally_managed(
             false,
             false,
             true,
             Some(BundleType::Rpm),
-            false
+            false,
+            U
         ));
         assert!(!externally_managed(
             false,
             false,
             false,
             Some(BundleType::Nsis),
-            false
+            false,
+            U
         ));
-        assert!(!externally_managed(false, false, false, None, false));
+        assert!(!externally_managed(false, false, false, None, false, U));
         // A phone's store brings its updates.
-        assert!(externally_managed(true, false, false, None, false));
+        assert!(externally_managed(true, false, false, None, false, U));
     }
 
     #[test]
     fn install_kind_distinguishes_packages() {
+        use crate::app_menu::PackageTools;
         use tauri::utils::config::BundleType;
+        const U: PackageTools = PackageTools::Unknown;
         assert_eq!(
-            detect_install_kind(true, false, false, None, false),
+            detect_install_kind(true, false, false, None, false, U),
             InstallKind::Store
         );
         assert_eq!(
-            detect_install_kind(false, true, true, None, false),
+            detect_install_kind(false, true, true, None, false, U),
             InstallKind::Flatpak
         );
         assert_eq!(
-            detect_install_kind(false, true, true, Some(BundleType::Deb), false),
+            detect_install_kind(false, true, true, Some(BundleType::Deb), false, U),
             InstallKind::Flatpak
         );
         assert_eq!(
-            detect_install_kind(false, false, true, Some(BundleType::Deb), false),
+            detect_install_kind(false, false, true, Some(BundleType::Deb), false, U),
             InstallKind::Deb
         );
         assert_eq!(
-            detect_install_kind(false, false, true, Some(BundleType::Rpm), false),
+            detect_install_kind(false, false, true, Some(BundleType::Rpm), false, U),
             InstallKind::Rpm
         );
+        // openSUSE updates the .rpm with zypper; the AUR's copy of the .deb's program
+        // with pacman.
         assert_eq!(
-            detect_install_kind(false, false, true, None, false),
+            detect_install_kind(
+                false,
+                false,
+                true,
+                Some(BundleType::Rpm),
+                false,
+                PackageTools::Zypper
+            ),
+            InstallKind::Zypper
+        );
+        assert_eq!(
+            detect_install_kind(
+                false,
+                false,
+                true,
+                Some(BundleType::Deb),
+                false,
+                PackageTools::Pacman
+            ),
             InstallKind::External
         );
         assert_eq!(
-            detect_install_kind(false, false, true, None, true),
+            detect_install_kind(false, false, true, None, false, U),
+            InstallKind::External
+        );
+        assert_eq!(
+            detect_install_kind(false, false, true, None, true, U),
             InstallKind::SelfUpdate
         );
         assert_eq!(
-            detect_install_kind(false, false, true, Some(BundleType::AppImage), true),
+            detect_install_kind(false, false, true, Some(BundleType::AppImage), true, U),
             InstallKind::SelfUpdate
         );
         assert_eq!(
-            detect_install_kind(false, false, false, Some(BundleType::Nsis), false),
+            detect_install_kind(false, false, false, Some(BundleType::Nsis), false, U),
             InstallKind::SelfUpdate
         );
         assert_eq!(
-            detect_install_kind(false, false, false, Some(BundleType::App), false),
+            detect_install_kind(false, false, false, Some(BundleType::App), false, U),
             InstallKind::SelfUpdate
         );
     }

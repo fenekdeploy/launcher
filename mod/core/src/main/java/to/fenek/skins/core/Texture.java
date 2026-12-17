@@ -31,6 +31,14 @@ public final class Texture {
         this.slim = slim;
     }
 
+    /**
+     * What the game layers register this texture under: its kind and hash. One PNG can be
+     * worn as a skin and as a cape, cut into a different number of frames for each.
+     */
+    public String key() {
+        return kind.name() + ":" + hash;
+    }
+
     public int[] frameMs() {
         return frameMs.clone();
     }

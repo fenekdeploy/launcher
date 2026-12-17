@@ -48,7 +48,8 @@
       "back": "Geri",
       "discord": "Discord",
       "discordLine": "Sohbet ve yardım",
-      "update": "Güncelle"
+      "update": "Güncelle",
+      "starting": "Başlatılıyor…"
     },
     "earn": {
       "title": "Kazan",
@@ -3649,7 +3650,6 @@
       "colours": "Renkler: {name}.",
       "openThemes": "Temaları aç",
       "duringGame": "Oyun çalışırken",
-      "inBackground": "Başlatıcı arka plandayken",
       "closeWindow": "Pencereyi kapatınca",
       "askWhenHosting": "Dünyam arkadaşlarıma açıksa önce sor",
       "startWithSystem": "Sistemle birlikte tepside başlat",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Başlatıcı penceresini kapat ve oyundan çıkınca yeniden aç",
         "keep_open": "Başlatıcı penceresini açık tut",
         "close_launcher": "Oyun penceresi açılınca başlatıcıyı kapat (oyun çalışmaya devam eder)"
-      },
-      "inBackgrounds": {
-        "tray": "Bağlantıyı açık tut: mesajlar ve arkadaşlarının dünyaları gelmeye devam eder, bildirim alanında bir simge görünür",
-        "quit": "Başlatıcı simge durumuna küçültüldüğünde bağlantıyı kes"
       },
       "closeWindows": {
         "tray": "Mesajları ve arkadaşlarının dünyalarına davetleri almaya devam etmek için başlatıcıyı sistem tepsisinde tut",
@@ -4065,7 +4061,7 @@
         "versions": "Başlatıcı, oyun ve sistem sürümleri",
         "runs": "Başlatmalar, çökmeler, hata kodları ve açtığın veya gönderdiğin çökme raporları",
         "installs": "Kurulumlar, katalogdaki modlar, güncellemeler ve başlatıcının hızı",
-        "sections": "Açtığın bölümler",
+        "sections": "Açtığınız bölümler",
         "ads": "Sunucu reklamlarının gösterim sayısı",
         "creator": "Video içerik üreticilerinin kodları: başlatıcının kurulumu ve hesapla ilk kez oynanması",
         "phone": "Telefonda: grafik çipi, telefonun üreticisi ve modeli, Minecraft 26.2+ sürümünün grafikleri oluşturmak için kullandığı teknoloji"
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "Oturum açma hizmeti bu isteği reddetti.",
       "AUTH_PROTOCOL_ERROR": "Oturum açma hizmeti, başlatıcının anlayamadığı bir yanıt gönderdi.",
       "AUTH_NOT_CONFIGURED": "Başlatıcının bu sürümünde oturum açılamıyor.",
-      "NO_GAME_ACCESS": "Bu hesabın Minecraft: Java Edition'a erişimi yok.",
+      "NO_GAME_ACCESS": "Bu hesap Minecraft: Java Edition'a sahip değil. Telefon veya konsoldaki Minecraft (Bedrock Edition) ayrı bir oyun.",
       "NOTOKEN_UNAVAILABLE": "Bu sürümde demo modu yok.",
       "PROFILE_SETUP_REQUIRED": "Bu hesabın henüz Minecraft: Java Edition profili yok.",
       "SERVICE_UNAVAILABLE": "Hizmete geçici olarak ulaşılamıyor. Daha sonra tekrar dene.",
@@ -4960,7 +4956,7 @@
         },
         "mods": "{count, plural, one {# mod} other {# mod}}",
         "files": "{count, plural, one {# dosya} other {# dosya}}",
-        "guessed": "Minecraft sürümü ve mod yükleyici, modlara bakılarak belirlendi. Devam etmeden önce kontrol et.",
+        "guessed": "Minecraft sürümü ve mod yükleyici, modlara bakılarak belirlendi. Devam etmeden önce kontrol edin.",
         "noGame": "Minecraft sürümü belirlenemedi. Lütfen bir sürüm seç.",
         "leftOut": "{count, plural, one {# dosya kopyalanmayacak} other {# dosya kopyalanmayacak}}: günlükler, programlar ve oyuna ait olmayan diğer dosyalar.",
         "name": "Kurulum adı",
@@ -7222,7 +7218,63 @@
           "qrTitle": "Sunucunun QR kodu",
           "qrSave": "Resmi kaydet",
           "qrSaved": "Kaydedildi: {name}",
-          "qrFailed": "Resim kaydedilemedi."
+          "qrFailed": "Resim kaydedilemedi.",
+          "link": {
+            "source": "Sunucudan",
+            "row": "Sunucudan · Fenek Link",
+            "connect": "Fenek Link'i bağla",
+            "help": "Fenek Link, Fabric veya NeoForge sunucuları için bir moddur. Sunucunun mod listesini bize otomatik olarak gönderir. Sunucuda değişiklik olduğunda oyuncularınızın mod paketi de hemen güncellenir. Mod paketine yalnızca kataloğumuzdaki modlar eklenir.",
+            "connected": "Bağlı",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# mod} other {# mod}} · listenin alındığı zaman: {when}",
+            "waitingList": "Sunucunun listesi bekleniyor…",
+            "notInCatalog": "Katalogda yok: {mods}",
+            "serverOnly": "Oyuncuların ihtiyaç duymadığı sunucu modları: {count, plural, one {# mod} other {# mod}}",
+            "problemLimit": "Mod paketi güncellenemedi: bugün çok fazla değişiklik yapıldı. Sunucu yeniden başlatıldığında tekrar denenecek.",
+            "problemOther": "Mod paketi güncellenemedi. Sunucu yeniden başlatıldığında tekrar denenecek.",
+            "noPack": "Sunucudaki modların hiçbiri henüz kataloğumuzda yok.",
+            "again": "Yeniden bağla",
+            "title": "Fenek Link'i bağla",
+            "stepMod": "Modu sunucunun mods klasörüne koyun",
+            "download": "Fenek Link'i indir",
+            "downloaded": "Kaydedildi: {name}",
+            "downloadFailed": "Mod indirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+            "saveTitle": "Fenek Link'i kaydet",
+            "stepKey": "Bu satırları config/fenek-link.properties dosyasına ekleyin",
+            "keyHint": "Dosya, sunucu modla ilk kez başlatıldıktan sonra oluşur. Anahtarı kimseyle paylaşmayın: bu anahtara sahip olan herkes sunucunuzun mod paketini değiştirebilir.",
+            "keyMade": "Anahtarın oluşturulduğu zaman: {when}. Yeni bir anahtar oluşturmak eskisini devre dışı bırakır.",
+            "newKey": "Yeni anahtar oluştur",
+            "makingKey": "Anahtar oluşturuluyor…",
+            "stepRestart": "Sunucuyu yeniden başlatın",
+            "listCame": "Liste alındı: {count, plural, one {# mod} other {# mod}}",
+            "done": "Tamam",
+            "upload": "Dosya yükle",
+            "uploadAnother": "Başka dosya",
+            "uploadDrop": "Kaldır",
+            "uploadHelp": ".mrpack, CurseForge zip dosyası veya sunucu klasörünün zip dosyasını yükleyebilirsin. Katalogdaki modlar bağlantı olarak eklenir, kendi modların önce incelemeden geçer ve ayar dosyaları mod paketine dahil edilir. Bu mod paketi otomatik güncellenmez: sunucu değiştiğinde yeni bir dosya yükle veya Fenek Link'i bağla.",
+            "pickFile": "Mod paketi dosyası seç",
+            "uploadName": "Sunucu mod paketi",
+            "uploadNone": "Bu dosyada mod paketi bulunamadı. .mrpack, CurseForge zip dosyası veya sunucu klasörünün zip dosyasını dene.",
+            "uploadMissing": "Bu modlar mod paketine eklenemiyor: {mods}",
+            "uploadRefused": "Katalog bu mod paketini kabul etmedi. Nedenini görmek için Kurulumlar bölümünde açıp oradan paylaş.",
+            "uploadSlow": "Mod paketini kopyalamak çok uzun sürdü. Tekrar dene.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {Katalogdan # mod} other {Katalogdan # mod}}",
+            "uploadOwn": "{count, plural, one {Kendi modlarından # tanesi önce incelenecek} other {Kendi modlarından # tanesi önce incelenecek}}",
+            "uploadBundled": "{count, plural, one {# ayar dosyası} other {# ayar dosyası}}",
+            "uploadSteps": {
+              "reading": "Dosya okunuyor…",
+              "copying": "Mod paketi kopyalanıyor…",
+              "checking": "Modlar kontrol ediliyor…",
+              "sending": "Mod paketi gönderiliyor…"
+            },
+            "uploadMods": "{count, plural, one {# mod yükle} other {# mod yükle}}",
+            "uploadModsHelp": "Katalogda bulunmayan her modun sunucudaki kopyasını tek tek seç. Her dosya önce kontrolden geçer, ardından yaklaşık on dakika içinde mod paketine eklenir.",
+            "uploadModTitle": "Sunucunun modlarından birini seç",
+            "modChecking": "Mod kontrol ediliyor. Kontrolden geçince mod paketine eklenecek.",
+            "modTaken": "Mod yüklendi. Yaklaşık on dakika içinde mod paketine eklenecek.",
+            "modInCatalog": "Bu dosya katalogda zaten {title} adıyla var. Hâlâ kontrol edildiği için mod paketine daha sonra eklenecek.",
+            "modRefused": "Katalog bu dosyayı kabul etmedi. Sunucunun mods klasöründeki bir Fabric veya NeoForge modu olduğundan emin ol."
+          }
         },
         "month": "Son 30 günde oyuncular",
         "monthRange": "Son 30 gün: {min, number} ile {max, number} arası",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Güncelleme indirilemedi. Başlatıcı daha sonra tekrar deneyecek.",
         "signature": "Güncellemenin imzası doğrulanamadığı için güncelleme yüklenmedi.",
-        "install": "Güncelleme yüklenemedi. Lütfen bağlantıdan indir."
+        "install": "Güncelleme yüklenemedi. Lütfen bağlantıdan indir.",
+        "storage": "Telefonunuzda güncelleme için yeterli boş alan yok. Biraz yer açıp tekrar “Güncelle”ye basın.",
+        "blocked": "Telefonunuz, başlatıcının güncellemeyi yüklemesine izin vermedi. İş profili, ebeveyn denetimi veya Play Protect buna engel olabilir. Yeni sürümü fenek.to adresinden indirin.",
+        "conflict": "Telefonunuzdaki başlatıcı başka bir kaynaktan yüklendiği için bu güncelleme onun yerine yüklenemiyor. Başlatıcıyı indirdiğiniz kaynaktan güncelleyin ya da kaldırıp fenek.to adresinden yeniden yükleyin."
       },
       "rolledBack": "{failed} sürümü düzgün açılmadığı için başlatıcı {version} sürümüne döndü. Ayarların güncelleme öncesiyle aynı. {failed} sürümü tekrar yüklenmeyecek, ancak düzeltilmiş sürüm yüklenecek.",
       "notesLead": "Yenilikler:",
@@ -7464,7 +7519,8 @@
       "copy": "Kopyala",
       "copied": "Kopyalandı",
       "downloadManually": "Paketi elle indir",
-      "noticeStore": "Bu kopya uygulama mağazasından yüklendi. Başlatıcıyı oradan {version} sürümüne güncelleyin."
+      "noticeStore": "Bu kopya uygulama mağazasından yüklendi. Başlatıcıyı oradan {version} sürümüne güncelleyin.",
+      "noticeZypper": "Bu kopya, zypper için depomuzu içeren bir .rpm paketinden yüklendi. Terminalde güncelleyin:"
     },
     "downloads": {
       "title": "İndirmeler",
@@ -7819,7 +7875,7 @@
           "unknownPlayer": "Minecraft'ta bu kullanıcı adına sahip bir oyuncu yok.",
           "cannotAddSelf": "Bu, hesabın kendi kullanıcı adı.",
           "refused": "Minecraft arkadaş hizmeti isteği reddetti. Daha sonra tekrar dene.",
-          "signIn": "Bu Microsoft hesabında yeniden oturum aç.",
+          "signIn": "Bu Microsoft hesabında yeniden oturum açın.",
           "notAllowed": "Bu hesabın Minecraft'ta arkadaş ekleme izni yok.",
           "unreachable": "Minecraft arkadaş hizmetine şu anda ulaşılamıyor."
         },
@@ -8693,7 +8749,8 @@
       "busy": "Yenileniyor…",
       "done": "Yenilendi",
       "checking": "Denetleniyor…",
-      "checked": "Denetlendi"
+      "checked": "Denetlendi",
+      "retry": "Tekrar dene"
     },
     "welcome": {
       "label": "Hoş geldin",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "Bu kullanıcı adıyla HD görünüm kullanabilir, arkadaş ekleyebilir, sohbet edebilir ve port açmadan arkadaşlarınla aynı dünyada oynayabilirsin. Hesabını daha sonra Hesaplar bölümünden de ekleyebilirsin.",
       "add": "Ekle",
       "noGameTitle": "Giriş yaptın ama oyun satın alınmamış",
-      "noGameText": "Oyunu başka bir e-postayla mı satın aldın? O hesapla giriş yap. Ya da kendi kullanıcı adınla demoyu oyna.",
+      "noGameText": "Oyunu başka bir e-postayla mı satın aldınız? O hesapla giriş yapın. Telefon veya konsoldaki Minecraft (Bedrock Edition) ayrı bir oyundur ve Java'yı içermez. Ya da kendi kullanıcı adınızla demoyu oynayın.",
       "noGameOther": "Başka hesapla giriş yap",
       "noGameName": "Kullanıcı adıyla oyna",
       "laDoneLead": "Bu, Başlatıcı hesabındaki kullanıcı adın. HD görünümün ve arkadaşların zaten bu hesaba bağlı.",
@@ -8926,7 +8983,7 @@
       "how": "Nasıl çalışır?",
       "steps": {
         "pick": "Bu bilgisayara uygun olanı seçeriz",
-        "play": "{minutes, plural, one {# dakika} other {# dakika}} oynarsın",
+        "play": "{minutes, plural, one {# dakika} other {# dakika}} oynarsınız",
         "undo": "İşe yaramayanı kaldırırız"
       },
       "playing": "Oynanıyor: {done} / {need, plural, one {# dakika} other {# dakika}}",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Sunucuya davet",
         "askWorld": "Dünyaya davet istiyor",
         "askOpenWorld": "Bir dünya açmanızı istiyor",
-        "catalogProject": "Mod kataloğundan"
+        "catalogProject": "Mod kataloğundan",
+        "pushMessage": "Bir arkadaşınız size mesaj gönderdi",
+        "pushCall": "Bir arkadaşınız sizi arıyor",
+        "pushChannel": "Arkadaşlardan gelen mesajlar"
       },
       "worlds": {
         "open": "Dünya açık",
@@ -9593,12 +9653,25 @@
         "stop": "Durdur",
         "filesDamaged": "Uygulamadaki oyun dosyaları bozuk veya eksik. Uygulamayı yeniden yükleyin.",
         "javaStartFailed": "Oyun işleminde Java başlatılamadı.",
-        "toolJavaStartFailed": "Yükleyici işleminde Java başlatılamadı."
+        "toolJavaStartFailed": "Yükleyici işleminde Java başlatılamadı.",
+        "keysMouse": "Fare",
+        "keysKeys": "Tuşlar",
+        "mouseLeft": "Sol tık",
+        "mouseRight": "Sağ tık",
+        "mouseMiddle": "Orta tık",
+        "wheelUp": "Tekerlek yukarı",
+        "wheelDown": "Tekerlek aşağı",
+        "keySpace": "Boşluk",
+        "keyMode": "Çalışma şekli",
+        "modeHold": "Basılı tut",
+        "modeToggle": "Aç/kapat",
+        "modeOnce": "Bir kez",
+        "keyLabel": "Etiket"
       },
       "phoneControls": {
         "pause": "Duraklat",
         "chat": "Sohbet",
-        "view": "Kamera",
+        "view": "Görünüm",
         "more": "Diğer",
         "pad": "Hareket",
         "sneak": "Eğil",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Başlatıcı, mikrofonu yalnızca arkadaşlarınızla sesli görüşmelerde ve mikrofon testinde kullanır.",
         "macosLocalNetwork": "Başlatıcı, ev ağınızdaki Minecraft dünyalarını bulur ve arkadaşlarınızla oyun oynamanız ve sesli görüşmeniz için bu dünyalara doğrudan bağlanır. Bu izin olmadan da internet çalışır.",
-        "desktopComment": "Bağımsız Minecraft: Java Edition başlatıcısı"
+        "desktopComment": "Bağımsız Minecraft: Java Edition başlatıcısı",
+        "storePlay": "Fenek Launcher, Minecraft: Java Edition'ı oynamaya hazırlar. Bir sürüm seçin, isterseniz Forge, NeoForge, Fabric veya Quilt ekleyin ve Oyna'ya basın. Başlatıcı, gereken Java'yı kendisi indirir.",
+        "storeCatalog": "Modlar, mod paketleri, shader'lar ve kaynak paketleri tek bir katalogda toplanır. Dosyalar size ulaşmadan önce kontrol edilir. Popüler modlar için hazırladığımız incelemeleri de okuyabilirsiniz.",
+        "storeFriends": "Port ayarlamadan kendi dünyalarınızda arkadaşlarınızla oynayın, sohbet edin ve HD görünüm kullanın. Dünyalarınız yedeklenir; Akıcı oyun ise düşük donanımlı bilgisayarlarda yardımcı olur.",
+        "storeNotOfficial": "Resmî bir Minecraft ürünü değildir. Mojang veya Microsoft tarafından onaylanmamıştır ve bu şirketlerle bağlantılı değildir."
       },
       "files": {
         "portableMarker": "Bu başlatıcı, verilerini kendi bulunduğu konumdaki launcher-data klasöründe saklar.\nKullanıcıya özel veri klasörünü yeniden kullanmak için bu dosyayı silin.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "{disk} diski neredeyse dolu. {other} diskinde {free} boş alan var. Oyunlarınız buraya taşınsın mı?",
       "hintMoveButton": "{other} diskine taşı",
       "hintLow": "{where, select, phone {Telefonun belleği} none {Disk} other {{disk} diski}} neredeyse dolu: {free} boş alan var."
+    },
+    "startup": {
+      "title": "Başlatılıyor",
+      "steps": "Başlatma durumu",
+      "check": "Kurulum kontrol ediliyor",
+      "checkDone": "Kurulum kontrol edildi",
+      "java": "Java başlatılıyor",
+      "javaDone": "Java başlatıldı",
+      "loader": "{loader} yükleniyor",
+      "loaderDone": "{loader} yüklendi",
+      "game": "Oyun yükleniyor",
+      "mods": "Modlar yükleniyor",
+      "modsCount": "{count, plural, one {# mod} other {# mod}}",
+      "window": "Oyun penceresi açılıyor",
+      "thinking": "Oyun düşünüyor…",
+      "usually": "genellikle {time}",
+      "first": "ilk başlatma her zaman daha uzun sürer",
+      "firstFiles": "{loader}, modları ilk başlatmaya hazırlıyor",
+      "lastTime": "Geçen sefer: {time}",
+      "quiet": "Oyun bir süredir çıktı vermiyor. Büyük mod paketlerinde bu normaldir, lütfen biraz daha bekleyin.",
+      "seconds": "{seconds, number, ::.#} sn",
+      "stop": "Durdur",
+      "stopping": "Durduruluyor…"
+    },
+    "oldSafari": {
+      "title": "Safari’yi güncelleyin",
+      "lead": "Başlatıcı, pencerelerini göstermek için Safari’yi kullanır. Bu Mac’teki Safari çok eski olduğu için bazı ekranlar görünmez. Güncelleme ücretsizdir.",
+      "password": "Mac’iniz parola isteyebilir. Parolayı bilmiyorsanız bir yetişkinden yardım isteyin.",
+      "now": "Şu an Safari {version} · 16.4 veya üstü gerekli",
+      "needs": "Safari 16.4 veya üstü gerekli",
+      "open": "Yazılım Güncelleme’yi Aç",
+      "anyway": "Yine de Aç",
+      "notOpened": "Yazılım Güncelleme açılmadı. Sistem Tercihleri’ni, ardından Yazılım Güncelleme’yi açın.",
+      "helpTitle": "Nasıl güncellenir?",
+      "help1": "“Yazılım Güncelleme’yi Aç” düğmesine tıklayın.",
+      "help2": "Sunulan macOS veya Safari güncellemesini yükleyin.",
+      "help3": "Başlatıcıyı yeniden açın.",
+      "helpKeep": "Dosyalarınız, dünyalarınız ve ayarlarınız kaybolmaz."
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "Sunucu paketinde çok fazla dosya olacak.",
     "The server started but isn’t responding.": "Sunucu başladı ancak yanıt vermiyor.",
     "The server stopped while it was starting.": "Sunucu başlatılırken durdu.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Sunucunun paketi değişti veya henüz hazır değil. Biraz sonra tekrar deneyin.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Sunucunun paketi değişti veya henüz hazır değil. Biraz sonra tekrar deneyin.",
     "Couldn’t save the server’s files.": "Sunucu dosyaları kaydedilemedi.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Ayarlar başlatıcının daha yeni bir sürümüyle kaydedildiği için değiştirilmedi.",
     "The shared server list for the game is turned off.": "Oyunun ortak sunucu listesi kapalı.",
@@ -10775,7 +10890,7 @@
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Bu bilgisayarda {physicalMib} MiB bellek var. Oyun ({gameMib} MiB), dünyanın sunucusu ({serverMib} MiB) ve sistem ({reserveMib} MiB) için gereken toplam bellek bundan fazla. Sunucuya veya oyuna daha az bellek ayırın.",
     "This computer is already in a room. Leave it first.": "Bu bilgisayar zaten bir odada. Önce o odadan çıkın.",
     "This computer isn’t connected to a home network.": "Bu bilgisayar bir ev ağına bağlı değil.",
-    "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Bu bilgisayar {physicalMib} MiB bellek bildiriyor. Sisteme bellek ayrıldıktan sonra oyuna {minHeapMib} MiB'tan az kalıyor.",
+    "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Bu bilgisayar {physicalMib} MiB belleği olduğunu bildiriyor. Sisteme bellek ayrıldıktan sonra oyuna {minHeapMib} MiB'tan az kalıyor.",
     "This crash doesn’t exist.": "Böyle bir çökme kaydı yok.",
     "This crash is no longer from the last run.": "Bu çökme artık son çalıştırmaya ait değil.",
     "This file can’t be added to an installation.": "Bu dosya bir kuruluma eklenemez.",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "Yanıt gönderilemedi. İnternet bağlantınız olduğunda tekrar deneyin.",
     "The installation record names a runtime package the launcher cannot use.": "Kurulum kaydında başlatıcının kullanamadığı bir Java sürümü belirtilmiş.",
     "The log link service": "Günlük bağlantısı hizmeti",
-    "The public mirror is resting.": "Herkese açık yansı geçici olarak duraklatıldı.",
+    "The public mirror is paused for now.": "Herkese açık yansı geçici olarak duraklatıldı.",
     "The review service could not be reached. Try again later.": "Değerlendirme hizmetine ulaşılamadı. Daha sonra tekrar deneyin.",
     "The room's installation no longer exists.": "Bu odanın kurulumu artık mevcut değil.",
     "This computer has no graphics driver to install.": "Bu bilgisayar için uygun bir ekran kartı sürücüsü yok.",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "Barındırma devri adresi geçersiz.",
     "Only worlds hosted by the launcher can be handed off.": "Yalnızca başlatıcı üzerinden açılan dünyaların barındırılması devredilebilir.",
     "Reading the world folder": "Dünya klasörü okunuyor",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Dünya aktarılırken ev sahibiyle bağlantı kesildi. Devam etmek için tekrar “Kabul et ve indir” düğmesine basın.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Dünya aktarılırken ev sahibiyle bağlantı kesildi. Devam etmek için dünyayı tekrar kabul etmeyi deneyin.",
     "The current host didn’t recognize this transfer.": "Mevcut ev sahibi bu aktarımı tanımadı.",
     "The current host refused the world handoff.": "Mevcut ev sahibi dünya aktarımını reddetti.",
     "The transferred world files failed verification.": "Aktarılan dünya dosyaları bütünlük kontrolünden geçemedi.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "Burada yeniden denenecek bir şey yok.",
     "Saving the pending setup": "Bekleyen kurulum kaydediliyor",
     "The data folder isn’t ready yet.": "Veri klasörü henüz hazır değil.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Bu mod paketinin dosyaları kopyalanmadan başlatıcı yeniden başlatıldı. Mod paketini tekrar içe aktarın.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Bu mod paketinin dosyaları kopyalanmadan başlatıcı yeniden başlatıldı. Mod paketini tekrar içe aktarın.",
     "The update was cancelled.": "Güncelleme iptal edildi.",
     "There is no pending modpack update to retry.": "Tekrar denenecek bekleyen bir mod paketi güncellemesi yok.",
     "There is nothing to update.": "Güncellenecek bir şey yok.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "Başlatıcı, geri dönüşüm kutusunu yalnızca Windows'ta boşaltabilir.",
     "A backup can’t hold this many files.": "Bir yedeğe bu kadar çok dosya sığmaz.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Bu kurulumdaki bir dosyanın adı yedekten geri yüklenemiyor. Bu yüzden kurulum silinmedi.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Bu kurulumu önceki silme işlemi tamamlanmadı ve dosyaları hâlâ kullanımda. Başlatıcıyı yeniden başlatıp tekrar deneyin."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Bu kurulumu önceki silme işlemi tamamlanmadı ve dosyaları hâlâ kullanımda. Başlatıcıyı yeniden başlatıp tekrar deneyin.",
+    "This file is too large to share.": "Bu dosya paylaşılamayacak kadar büyük.",
+    "This server's game version isn't known yet.": "Bu sunucunun oyun sürümü henüz bilinmiyor.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Bu Java, Apple Silicon işlemcili Mac'ler için yapılmış ve bu Mac'te çalışmaz. Oyun ayarlarından başka bir Java seçin veya seçimi başlatıcıya bırakın."
   }
 }

@@ -10,10 +10,12 @@ import java.io.File
 // phones, which say so in a system setting that apps cannot write, it leaves the file
 // `files/lab-play` for the launcher's core, which then plays a real Minecraft version into
 // a world by itself (commands/lab_play.rs, src/app/labPlay.ts). Anywhere else, and started
-// any other way, it does nothing. It takes nothing from whoever started it but the action.
+// any other way, it does nothing. It takes nothing from whoever started it but the action and Test Lab's scenario number.
 object LabPlay {
   private const val TAG = "game"
   const val FILE = "lab-play"
+  // Left for GameActivity: the game's Java compiles with its quick compiler alone.
+  const val QUICK_JIT = "lab-quick-jit"
 
   @JvmStatic
   fun take(activity: Activity) {
@@ -26,7 +28,12 @@ object LabPlay {
     val webView = android.webkit.WebView.getCurrentWebViewPackage()
     Log.i(TAG, "lab play: webview ${webView?.packageName ?: "none"} ${webView?.versionName ?: "unknown"}")
     if (!testLab) return
-    File(activity.filesDir, FILE).writeText("play\n")
+    // The scenario (run.mjs, the manifest's test loops), one bit a try: +1 the nearest view,
+    // to tell the phone's drawing from the work of the world around it; +2 Java's quick
+    // compiler alone (GameActivity reads QUICK_JIT). Anything else plays as a player would.
+    val tries = ((activity.intent?.getIntExtra("scenario", 1) ?: 1) - 1).takeIf { it in 0..3 } ?: 0
+    File(activity.filesDir, FILE).writeText(if (tries and 1 != 0) "play near\n" else "play\n")
+    File(activity.filesDir, QUICK_JIT).let { if (tries and 2 != 0) it.writeText("quick\n") else it.delete() }
     // Statistics off before the launcher's core starts: Test Lab's phones are not players'.
     activity.filesDir.parentFile?.let { dir ->
       File(dir, "install-choices.json").writeText("{\"schemaVersion\":1,\"stats\":false}")

@@ -174,6 +174,16 @@ pub struct TouchWords {
     pub blocked: &'static str,
     pub library_hint: &'static str,
     pub add_key: &'static str,
+    /// «Add a key»: its groups, the mouse's buttons and wheel in the order of
+    /// `TouchLayout.MOUSE`, and Space; a key's card: how it works, in the order of
+    /// `TouchLayout.MODES`, and the player's own word for it.
+    pub keys_mouse: &'static str,
+    pub keys_keys: &'static str,
+    pub mouse_keys: [&'static str; 5],
+    pub key_space: &'static str,
+    pub key_mode: &'static str,
+    pub key_modes: [&'static str; 3],
+    pub key_label: &'static str,
     pub layouts: &'static str,
     pub reset: &'static str,
     pub hint: &'static str,
@@ -362,6 +372,23 @@ impl TouchWords {
             blocked: t("phoneEditor.blocked"),
             library_hint: t("phoneEditor.libraryHint"),
             add_key: t("phoneEditor.addKey"),
+            keys_mouse: t("phoneEditor.keysMouse"),
+            keys_keys: t("phoneEditor.keysKeys"),
+            mouse_keys: [
+                t("phoneEditor.mouseLeft"),
+                t("phoneEditor.mouseRight"),
+                t("phoneEditor.mouseMiddle"),
+                t("phoneEditor.wheelUp"),
+                t("phoneEditor.wheelDown"),
+            ],
+            key_space: t("phoneEditor.keySpace"),
+            key_mode: t("phoneEditor.keyMode"),
+            key_modes: [
+                t("phoneEditor.modeHold"),
+                t("phoneEditor.modeToggle"),
+                t("phoneEditor.modeOnce"),
+            ],
+            key_label: t("phoneEditor.keyLabel"),
             layouts: t("phoneEditor.layouts"),
             reset: t("phoneEditor.reset"),
             hint: t("phoneEditor.hint"),
@@ -590,6 +617,7 @@ impl PhoneRendererChoice {
             (Self::Gl4es, Some(major)) if Renderer::for_game(major, loader) != Renderer::Gl4es => {
                 Self::Auto
             }
+            (Self::Zink, _) if through_sdl(loader) => Self::Auto,
             _ => self,
         }
     }
@@ -604,6 +632,15 @@ impl PhoneRendererChoice {
             .and_then(|value| serde_json::from_value::<Self>(value).ok())
             .unwrap_or(Self::Auto))
     }
+}
+
+/// Whether the loader's game opens its window through LWJGL's SDL (Cleanroom and
+/// lwjgl3ify bring `lwjgl-sdl`): our SDL stand-in (android/game/sdl) draws with
+/// MobileGlues or gl4es only, so zink, which the GLFW stand-in alone loads Mesa for,
+/// would end such a game at its start.
+pub fn through_sdl(loader: Option<crate::loader::LoaderKind>) -> bool {
+    use crate::loader::LoaderKind;
+    matches!(loader, Some(LoaderKind::Cleanroom | LoaderKind::Lwjgl3ify))
 }
 
 /// The OpenGL the game draws with: MobileGlues gives
@@ -933,7 +970,9 @@ pub fn gpu_family(name: &str) -> &'static str {
     if lower.contains("adreno") {
         return match number_after("adreno") {
             Some(500..=599) => "adreno-5xx",
-            Some(600..=699) => "adreno-6xx",
+            // The 702 is a small chip of the 6xx generation under a 7xx number: Mesa drives it
+            // as a 6xx, and the 7xx Vulkan and Mesa rules must not reach it.
+            Some(600..=699 | 702) => "adreno-6xx",
             Some(700..=799) => "adreno-7xx",
             Some(800..=899) => "adreno-8xx",
             _ => "adreno-old",
@@ -962,7 +1001,9 @@ pub fn gpu_family(name: &str) -> &'static str {
             None => "mali-old",
         };
     }
-    if lower.contains("powervr") {
+    // Imagination's newer chips say "IMG BXM-8-256" or "IMG DXT-48-1536", without the
+    // PowerVR name.
+    if lower.contains("powervr") || lower.starts_with("img ") {
         "powervr"
     } else if lower.contains("xclipse") {
         "xclipse"
@@ -2476,6 +2517,17 @@ mod tests {
             Renderer::resolve(PhoneRendererChoice::Zink, 8, None),
             Renderer::Gl4es
         );
+        // Cleanroom and lwjgl3ify open their window through SDL, which has no zink.
+        for loader in [LoaderKind::Cleanroom, LoaderKind::Lwjgl3ify] {
+            assert_eq!(
+                PhoneRendererChoice::Zink.for_game(Some(21), Some(loader)),
+                PhoneRendererChoice::Auto
+            );
+        }
+        assert_eq!(
+            PhoneRendererChoice::Zink.for_game(Some(17), Some(LoaderKind::Forge)),
+            PhoneRendererChoice::Zink
+        );
         // Offered gate: phone only, pre-26.2, no 26.2+ graphics selector.
         let plain = crate::graphics::Record::default();
         assert!(!PhoneRendererChoice::offered_for(false, Some(21), plain));
@@ -2533,6 +2585,13 @@ mod tests {
                 "blocked",
                 "libraryHint",
                 "addKey",
+                "keysMouse",
+                "keysKeys",
+                "mouseKeys",
+                "keySpace",
+                "keyMode",
+                "keyModes",
+                "keyLabel",
                 "layouts",
                 "reset",
                 "hint",
@@ -2838,6 +2897,7 @@ mod tests {
         for (name, family) in [
             ("Adreno (TM) 720", "adreno-7xx"),
             ("Adreno (TM) 610", "adreno-6xx"),
+            ("Adreno (TM) 702", "adreno-6xx"),
             ("Adreno (TM) 830", "adreno-8xx"),
             ("Adreno (TM) 506", "adreno-5xx"),
             ("Adreno (TM) 330", "adreno-old"),
@@ -2850,6 +2910,8 @@ mod tests {
             ("Mali-T880", "mali-midgard"),
             ("Mali-400 MP", "mali-old"),
             ("PowerVR Rogue GE8320", "powervr"),
+            ("IMG BXM-8-256", "powervr"),
+            ("IMG DXT-48-1536", "powervr"),
             ("Samsung Xclipse 940", "xclipse"),
             ("Maleoon 910", "maleoon"),
             ("llvmpipe (LLVM 17.0.6, 128 bits)", "other"),

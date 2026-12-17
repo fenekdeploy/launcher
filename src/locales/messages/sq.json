@@ -48,7 +48,8 @@
       "back": "Prapa",
       "discord": "Discord",
       "discordLine": "Biseda dhe ndihmë",
-      "update": "Përditëso"
+      "update": "Përditëso",
+      "starting": "Po nis…"
     },
     "earn": {
       "title": "Fito",
@@ -3649,7 +3650,6 @@
       "colours": "Ngjyrat: {name}.",
       "openThemes": "Hap temat",
       "duringGame": "Gjatë lojës",
-      "inBackground": "Kur Launcher është në sfond",
       "closeWindow": "Kur mbyllni dritaren",
       "askWhenHosting": "Pyet më parë nëse bota ime është e hapur për miqtë",
       "startWithSystem": "Nis me sistemin, në zonën e njoftimeve",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Mbyll dritaren e Launcher-it dhe rihape kur të dalësh nga loja",
         "keep_open": "Mbaje hapur dritaren e Launcher-it",
         "close_launcher": "Mbyll Launcher-in kur të hapet dritarja e lojës (loja vazhdon të punojë)"
-      },
-      "inBackgrounds": {
-        "tray": "Qëndro në lidhje: do të marrësh ende mesazhe dhe botët e miqve, me një ikonë në zonën e njoftimeve",
-        "quit": "Shkëputu nga rrjeti kur Launcher-i është i minimizuar"
       },
       "closeWindows": {
         "tray": "Mbaje Launcher-in në zonën e njoftimeve që të marrësh mesazhe dhe ftesa për botët e miqve",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "Shërbimi i hyrjes e refuzoi kërkesën.",
       "AUTH_PROTOCOL_ERROR": "Shërbimi i hyrjes ktheu një përgjigje që Launcher nuk e kupton.",
       "AUTH_NOT_CONFIGURED": "Hyrja nuk është e disponueshme në këtë version të Launcher.",
-      "NO_GAME_ACCESS": "Kjo llogari nuk ka qasje në Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "Kjo llogari nuk ka Minecraft: Java Edition. Minecraft në telefon ose konsolë (Bedrock Edition) është një lojë më vete.",
       "NOTOKEN_UNAVAILABLE": "Ky version nuk ka modalitet demonstrimi.",
       "PROFILE_SETUP_REQUIRED": "Kjo llogari nuk ka ende një profil Minecraft: Java Edition.",
       "SERVICE_UNAVAILABLE": "Shërbimi është përkohësisht i padisponueshëm. Provo më vonë.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "Kodi QR i serverit",
           "qrSave": "Ruaj figurën",
           "qrSaved": "U ruajt: {name}",
-          "qrFailed": "Figura nuk u ruajt."
+          "qrFailed": "Figura nuk u ruajt.",
+          "link": {
+            "source": "Nga serveri",
+            "row": "Nga serveri · Fenek Link",
+            "connect": "Lidhni Fenek Link",
+            "help": "Fenek Link është një mod për serverët me Fabric ose NeoForge. Ai na dërgon automatikisht listën e modeve të serverit dhe paketa e modeve të lojtarëve tuaj përditësohet sapo të ndryshojë serveri. Në paketë përfshihen vetëm modet nga katalogu ynë.",
+            "connected": "I lidhur",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# mod} other {# mode}} · lista mbërriti {when}",
+            "waitingList": "Po presim listën nga serveri…",
+            "notInCatalog": "Nuk janë në katalog: {mods}",
+            "serverOnly": "Lojtarëve nuk u duhen {count, plural, one {# mod i serverit} other {# mode të serverit}}",
+            "problemLimit": "Paketa e modeve nuk u përditësua: sot pati tepër ndryshime. Do të provojmë sërish kur të riniset serveri.",
+            "problemOther": "Paketa e modeve nuk u përditësua. Do të provojmë sërish kur të riniset serveri.",
+            "noPack": "Asnjë nga modet e serverit nuk është ende në katalogun tonë.",
+            "again": "Lidheni sërish",
+            "title": "Lidhni Fenek Link",
+            "stepMod": "Vendoseni modin në dosjen mods të serverit",
+            "download": "Shkarkoni Fenek Link",
+            "downloaded": "U ruajt: {name}",
+            "downloadFailed": "Modi nuk u shkarkua. Kontrolloni lidhjen me internetin dhe provoni sërish.",
+            "saveTitle": "Ruani Fenek Link",
+            "stepKey": "Shkruani këta rreshta në config/fenek-link.properties",
+            "keyHint": "Skedari krijohet kur serveri niset për herë të parë me modin. Mbajeni çelësin sekret: kushdo që e ka mund të ndryshojë paketën e modeve të serverit tuaj.",
+            "keyMade": "Çelësi u krijua {when}. Nëse krijoni një të ri, i vjetri nuk do të funksionojë më.",
+            "newKey": "Krijoni çelës të ri",
+            "makingKey": "Po krijohet çelësi…",
+            "stepRestart": "Rinisni serverin",
+            "listCame": "Lista mbërriti: {count, plural, one {# mod} other {# mode}}",
+            "done": "U krye",
+            "upload": "Ngarko skedar",
+            "uploadAnother": "Skedar tjetër",
+            "uploadDrop": "Hiq",
+            "uploadHelp": "Mund të ngarkosh një .mrpack, një zip nga CurseForge ose një zip të dosjes së serverit. Modet nga katalogu shtohen si lidhje, modet e tua kontrollohen fillimisht dhe skedarët e cilësimeve përfshihen në paketë. Kjo paketë modesh nuk përditësohet automatikisht: kur serveri të ndryshojë, ngarko një skedar të ri ose lidh Fenek Link.",
+            "pickFile": "Zgjidh skedarin e paketës",
+            "uploadName": "Paketa e modeve të serverit",
+            "uploadNone": "Në këtë skedar nuk u gjet asnjë paketë modesh. Provo një .mrpack, një zip nga CurseForge ose një zip të dosjes së serverit.",
+            "uploadMissing": "Këto mode nuk mund të përfshihen në paketë: {mods}",
+            "uploadRefused": "Katalogu nuk e pranoi paketën e modeve. Hape te «Instalimet» dhe shpërndaje që aty për të parë arsyen.",
+            "uploadSlow": "Kopjimi i paketës së modeve zgjati tepër. Provo përsëri.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {# mod nga katalogu} other {# mode nga katalogu}}",
+            "uploadOwn": "{count, plural, one {# mod i yti do të kontrollohet fillimisht} other {# mode të tuat do të kontrollohen fillimisht}}",
+            "uploadBundled": "{count, plural, one {# skedar cilësimesh} other {# skedarë cilësimesh}}",
+            "uploadSteps": {
+              "reading": "Po lexohet skedari…",
+              "copying": "Po kopjohet paketa…",
+              "checking": "Po kontrollohen modet…",
+              "sending": "Po dërgohet paketa…"
+            },
+            "uploadMods": "{count, plural, one {Ngarko # mod} other {Ngarko # mode}}",
+            "uploadModsHelp": "Për çdo mod që mungon në katalog, zgjidh kopjen që gjendet në server, nga një skedar çdo herë. Çdo mod kontrollohet fillimisht, pastaj shtohet në paketën e modeve brenda rreth dhjetë minutash.",
+            "uploadModTitle": "Zgjidh një nga modet e serverit",
+            "modChecking": "Modi po kontrollohet. Do të shtohet në paketën e modeve pasi të kalojë kontrollin.",
+            "modTaken": "Modi u ngarkua. Do të shtohet në paketën e modeve brenda rreth dhjetë minutash.",
+            "modInCatalog": "Ky skedar gjendet tashmë në katalog si {title}. Ende po kontrollohet, ndaj do të shtohet në paketën e modeve më vonë.",
+            "modRefused": "Katalogu nuk e pranoi këtë skedar. Sigurohu që është një mod për Fabric ose NeoForge nga dosja mods e serverit."
+          }
         },
         "month": "Lojtarë në 30 ditë",
         "monthRange": "Në 30 ditë: nga {min, number} deri në {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Përditësimi nuk mund të shkarkohej. Launcher-i do të provojë sërish më vonë.",
         "signature": "Nënshkrimi i përditësimit nuk përputhej, ndaj përditësimi nuk u instalua.",
-        "install": "Përditësimi nuk mund të instalohej. Shkarkoje nga lidhja."
+        "install": "Përditësimi nuk mund të instalohej. Shkarkoje nga lidhja.",
+        "storage": "Në telefon nuk ka hapësirë të mjaftueshme për përditësimin. Lironi pak hapësirë dhe shtypni sërish “Përditëso”.",
+        "blocked": "Telefoni nuk e lejoi Launcher-in të instalonte përditësimin. Kjo mund të ndodhë për shkak të profilit të punës, kontrollit prindëror ose Play Protect. Shkarkoni versionin e ri nga fenek.to.",
+        "conflict": "Launcher-i në telefon është instaluar nga një burim tjetër, ndaj ky përditësim nuk mund ta zëvendësojë. Përditësojeni nga burimi ku e shkarkuat, ose çinstalojeni dhe instaloni Launcher-in nga fenek.to."
       },
       "rolledBack": "Versioni {failed} nuk u hap siç duhet, ndaj Launcher-i u kthye te versioni {version}. Cilësimet e tua janë siç ishin para përditësimit. Versioni {failed} nuk do të instalohet më, por një version i korrigjuar do të instalohet.",
       "notesLead": "Ç’ka të re:",
@@ -7464,7 +7519,8 @@
       "copy": "Kopjo",
       "copied": "U kopjua",
       "downloadManually": "Shkarko paketën manualisht",
-      "noticeStore": "Kjo kopje është instaluar nga një dyqan aplikacionesh. Përditësojeni Launcher-in aty në versionin {version}."
+      "noticeStore": "Kjo kopje është instaluar nga një dyqan aplikacionesh. Përditësojeni Launcher-in aty në versionin {version}.",
+      "noticeZypper": "Kjo kopje është instaluar nga një paketë .rpm me depon tonë për zypper. Përditësojeni në terminal:"
     },
     "downloads": {
       "title": "Shkarkime",
@@ -8693,7 +8749,8 @@
       "busy": "Po rifreskohet…",
       "done": "U rifreskua",
       "checking": "Po kontrollohet…",
-      "checked": "U kontrollua"
+      "checked": "U kontrollua",
+      "retry": "Provo sërish"
     },
     "welcome": {
       "label": "Mirë se vjen",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "Miq, biseda, botë me miqtë pa hapur porta dhe pamje HD me këtë nofkë. Mund ta shtosh edhe më vonë te «Llogaritë».",
       "add": "Shto",
       "noGameTitle": "Hyre, por s’e ke blerë lojën",
-      "noGameText": "E ke blerë lojën me një email tjetër? Hyr me atë llogari. Ose luaj demon me nofkën tënde.",
+      "noGameText": "E keni blerë lojën me një email tjetër? Hyni me atë llogari. Minecraft në telefon ose konsolë (Bedrock Edition) është lojë më vete dhe nuk përfshin Java. Ose luani demon me nofkën tuaj.",
       "noGameOther": "Hyr me llogari tjetër",
       "noGameName": "Luaj me nofkë",
       "laDoneLead": "Kjo është nofka e llogarisë sate të Launcher. Pamja HD dhe miqtë e tu janë tashmë të lidhur me të.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Ftesë për në një server",
         "askWorld": "Kërkon ftesë për në një botë",
         "askOpenWorld": "Ju kërkon të hapni një botë",
-        "catalogProject": "Nga katalogu i modeve"
+        "catalogProject": "Nga katalogu i modeve",
+        "pushMessage": "Një mik ju dërgoi një mesazh",
+        "pushCall": "Një mik po ju telefonon",
+        "pushChannel": "Mesazhe nga miqtë"
       },
       "worlds": {
         "open": "Bota është e hapur",
@@ -9593,12 +9653,25 @@
         "stop": "Ndalo",
         "filesDamaged": "Skedarët e lojës në aplikacion janë dëmtuar ose mungojnë. Riinstaloni aplikacionin.",
         "javaStartFailed": "Java nuk u nis në procesin e lojës.",
-        "toolJavaStartFailed": "Java nuk u nis në procesin e instaluesit."
+        "toolJavaStartFailed": "Java nuk u nis në procesin e instaluesit.",
+        "keysMouse": "Miu",
+        "keysKeys": "Tastet",
+        "mouseLeft": "Klik i majtë",
+        "mouseRight": "Klik i djathtë",
+        "mouseMiddle": "Klik i mesëm",
+        "wheelUp": "Rrotëza lart",
+        "wheelDown": "Rrotëza poshtë",
+        "keySpace": "Hapësirë",
+        "keyMode": "Si funksionon",
+        "modeHold": "Mbaj shtypur",
+        "modeToggle": "Aktivizo/çaktivizo",
+        "modeOnce": "Një herë",
+        "keyLabel": "Etiketa"
       },
       "phoneControls": {
         "pause": "Pauzë",
         "chat": "Bisedë",
-        "view": "Kamera",
+        "view": "Pamja",
         "more": "Më shumë",
         "pad": "Lëvizje",
         "sneak": "Ec fshehtas",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Launcher përdor mikrofonin vetëm gjatë thirrjeve zanore me miqtë tuaj dhe gjatë testimit të mikrofonit.",
         "macosLocalNetwork": "Launcher kërkon botë Minecraft në rrjetin tuaj të shtëpisë dhe lidhet drejtpërdrejt me to që të luani e të bëni thirrje zanore me miqtë. Interneti funksionon edhe pa këtë leje.",
-        "desktopComment": "Launcher i pavarur për Minecraft: Java Edition"
+        "desktopComment": "Launcher i pavarur për Minecraft: Java Edition",
+        "storePlay": "Fenek Launcher përgatit Minecraft: Java Edition për lojë. Zgjidhni një version, shtoni Forge, NeoForge, Fabric ose Quilt nëse dëshironi dhe shtypni «Luaj». Launcher-i shkarkon vetë Java-n e duhur.",
+        "storeCatalog": "Modet, paketat e modeve, shader-at dhe paketat e burimeve janë mbledhur në një katalog të vetëm. Skedarët kontrollohen para se të mbërrijnë te ju, ndërsa për modet më të njohura kemi shkruar recensionet tona.",
+        "storeFriends": "Luani në botët tuaja me miqtë pa konfiguruar portat, bisedoni në chat dhe përdorni një pamje HD. Për botët krijohen kopje rezervë, ndërsa «Lojë e rrjedhshme» ndihmon në kompjuterët më pak të fuqishëm.",
+        "storeNotOfficial": "Ky nuk është produkt zyrtar i Minecraft. Nuk është miratuar nga Mojang apo Microsoft dhe nuk ka lidhje me to."
       },
       "files": {
         "portableMarker": "Ky Launcher i ruan të dhënat në dosjen launcher-data pranë tij.\nFshijeni këtë skedar për të përdorur sërish dosjen e të dhënave të përdoruesit.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "Disku {disk} është pothuajse plot. Në {other} ka {free} hapësirë të lirë. T'i zhvendosim lojërat atje?",
       "hintMoveButton": "Zhvendos në {other}",
       "hintLow": "{where, select, phone {Në memorien e telefonit} none {Në disk} other {Në diskun {disk}}} pothuajse nuk ka më vend: ka {free} hapësirë të lirë."
+    },
+    "startup": {
+      "title": "Nisja",
+      "steps": "Ecuria e nisjes",
+      "check": "Po kontrollojmë instalimin",
+      "checkDone": "Instalimi u kontrollua",
+      "java": "Po nisim Java",
+      "javaDone": "Java u nis",
+      "loader": "Po ngarkojmë {loader}",
+      "loaderDone": "{loader} u ngarkua",
+      "game": "Po ngarkojmë lojën",
+      "mods": "Po ngarkojmë modet",
+      "modsCount": "{count, plural, one {# mod} other {# mode}}",
+      "window": "Po hapim dritaren e lojës",
+      "thinking": "Loja po mendohet…",
+      "usually": "zakonisht {time}",
+      "first": "nisja e parë zgjat gjithmonë më shumë",
+      "firstFiles": "{loader} po përgatit modet për nisjen e parë",
+      "lastTime": "Herën e fundit: {time}",
+      "quiet": "Loja ka kohë që nuk shfaq mesazhe. Kjo ndodh ndonjëherë me paketat e mëdha të modeve, ndaj prisni edhe pak.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Ndalo",
+      "stopping": "Po ndalojmë…"
+    },
+    "oldSafari": {
+      "title": "Përditësoni Safari",
+      "lead": "Launcher-i përdor Safari për të shfaqur dritaret e veta. Versioni i Safari në këtë Mac është tepër i vjetër, ndaj disa ekrane nuk do të shfaqen. Përditësimi është falas.",
+      "password": "Mac mund t’ju kërkojë fjalëkalimin. Nëse nuk e dini, kërkojini ndihmë një të rrituri.",
+      "now": "Tani Safari {version} · kërkohet 16.4 ose më i ri",
+      "needs": "Kërkohet Safari 16.4 ose më i ri",
+      "open": "Hapni përditësimin e softuerit",
+      "anyway": "Hapeni gjithsesi",
+      "notOpened": "Përditësimi i softuerit nuk u hap. Hapni «Preferencat e sistemit», pastaj «Përditësimi i softuerit».",
+      "helpTitle": "Si ta përditësoni",
+      "help1": "Klikoni «Hapni përditësimin e softuerit».",
+      "help2": "Instaloni përditësimin e macOS ose Safari që ju ofrohet aty.",
+      "help3": "Hapni sërish Launcher-in.",
+      "helpKeep": "Skedarët, botët dhe cilësimet tuaja nuk do të humbasin."
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "Paketa e modeve të serverit do të kishte tepër skedarë.",
     "The server started but isn’t responding.": "Serveri u nis, por nuk përgjigjet.",
     "The server stopped while it was starting.": "Serveri u ndal gjatë nisjes.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Paketa e serverit ka ndryshuar ose nuk është ende gati. Provo sërish pas pak.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Paketa e serverit ka ndryshuar ose nuk është ende gati. Provo sërish pas pak.",
     "Couldn’t save the server’s files.": "Nuk u ruajtën dot skedarët e serverit.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Cilësimet janë ruajtur nga një version më i ri i Launcher, ndaj u lanë të pandryshuara.",
     "The shared server list for the game is turned off.": "Lista e përbashkët e serverëve të lojës është çaktivizuar.",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "Përgjigjja nuk u dërgua dot. Provoni përsëri kur të keni internet.",
     "The installation record names a runtime package the launcher cannot use.": "Te të dhënat e instalimit është shënuar një version Java që Launcher-i nuk mund ta përdorë.",
     "The log link service": "Shërbimi i lidhjeve për regjistrat",
-    "The public mirror is resting.": "Serveri pasqyrë publik është përkohësisht në pushim.",
+    "The public mirror is paused for now.": "Serveri pasqyrë publik është përkohësisht në pushim.",
     "The review service could not be reached. Try again later.": "Nuk u arrit lidhja me shërbimin e vlerësimeve. Provoni përsëri më vonë.",
     "The room's installation no longer exists.": "Instalimi i kësaj dhome nuk ekziston më.",
     "This computer has no graphics driver to install.": "Nuk ka drejtues grafik të përshtatshëm për këtë kompjuter.",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "Adresë e pavlefshme për transferimin e hostimit.",
     "Only worlds hosted by the launcher can be handed off.": "Mund t’ia kalosh dikujt tjetër hostimin vetëm për botët e nisura përmes Launcher-it.",
     "Reading the world folder": "Leximi i dosjes së botës",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Lidhja me pritësin u ndërpre gjatë transferimit të botës. Shtypni përsëri «Prano dhe shkarko» për të vazhduar.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Lidhja me pritësin u ndërpre gjatë transferimit të botës. Provoni ta pranoni përsëri për të vazhduar.",
     "The current host didn’t recognize this transfer.": "Pritësi aktual nuk e njohu këtë transferim.",
     "The current host refused the world handoff.": "Pritësi aktual e refuzoi transferimin e botës.",
     "The transferred world files failed verification.": "Skedarët e transferuar të botës nuk e kaluan kontrollin e integritetit.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "Këtu nuk ka asgjë për të provuar sërish.",
     "Saving the pending setup": "Ruajtja e instalimit të shtyrë",
     "The data folder isn’t ready yet.": "Dosja e të dhënave nuk është ende gati.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Launcher-i u rinis para se të kopjoheshin skedarët e kësaj pakete modesh. Importojeni përsëri.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Launcher-i u rinis para se të kopjoheshin skedarët e kësaj pakete modesh. Importojeni përsëri.",
     "The update was cancelled.": "Përditësimi u anulua.",
     "There is no pending modpack update to retry.": "Nuk ka përditësim të shtyrë të paketës së modeve për ta provuar përsëri.",
     "There is nothing to update.": "Nuk ka asgjë për të përditësuar.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "Launcher-i mund ta zbrazë Koshin e riciklimit vetëm në Windows.",
     "A backup can’t hold this many files.": "Një kopje rezervë nuk mund të mbajë kaq shumë skedarë.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Një skedar në këtë instalim ka një emër që nuk mund të rikthehet nga kopja rezervë, prandaj instalimi nuk u fshi.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Fshirja e mëparshme e këtij instalimi nuk ka përfunduar dhe skedarët e tij janë ende në përdorim. Rinisni Launcher-in dhe provoni sërish."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Fshirja e mëparshme e këtij instalimi nuk ka përfunduar dhe skedarët e tij janë ende në përdorim. Rinisni Launcher-in dhe provoni sërish.",
+    "This file is too large to share.": "Ky skedar është tepër i madh për t’u ndarë me të tjerët.",
+    "This server's game version isn't known yet.": "Versioni i lojës në këtë server ende nuk dihet.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Kjo Java është krijuar për Mac me Apple silicon dhe nuk mund të niset në këtë Mac. Zgjidhni një Java tjetër te cilësimet e lojës ose lëreni Launcher-in ta zgjedhë."
   }
 }

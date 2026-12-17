@@ -1,4 +1,8 @@
 {
+  "link.missing": "Il te manque des mods : {mods}. Rejoins la partie en un clic avec Fenek, tout s’installe automatiquement : {link}",
+  "link.missingOne": "Il te manque un mod : {mods}. Rejoins la partie en un clic avec Fenek, tout s’installe automatiquement : {link}",
+  "link.more": "{first} et {count} de plus",
+  "link.two": "{first} et {last}",
   "parental.fiveMinutesLeft": "Encore 5 minutes",
   "parental.linkHidden": "[lien masqué]",
   "parental.oneMinuteLeft": "Encore 1 minute",

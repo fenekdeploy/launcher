@@ -1828,6 +1828,15 @@ impl AppState {
             .map_or(0, |root| mod_count(&root.game_dir(id).join("mods")))
     }
 
+    /// The mods an installation starts with: enabled `.jar` files in its `mods` folder.
+    pub fn enabled_mod_count(&self, id: InstanceId) -> u32 {
+        self.data_root().map_or(0, |root| {
+            files_in(&root.game_dir(id).join("mods"), |name| {
+                name.ends_with(".jar")
+            })
+        })
+    }
+
     /// The memory recommended for an installation, counting the mods in its
     /// game folder.
     pub fn recommend_memory_for(
@@ -3540,13 +3549,17 @@ fn account_summary(data: &Data) -> AccountSummary {
 
 /// Mod files in a `mods` folder: `.jar` files, enabled or not.
 fn mod_count(dir: &std::path::Path) -> u32 {
+    files_in(dir, |name| {
+        name.ends_with(".jar") || name.ends_with(".jar.disabled")
+    })
+}
+
+/// Files in `dir` whose lowercase name passes `keep`.
+fn files_in(dir: &std::path::Path, keep: impl Fn(&str) -> bool) -> u32 {
     std::fs::read_dir(dir).map_or(0, |entries| {
         let count = entries
             .filter_map(Result::ok)
-            .filter(|e| {
-                let name = e.file_name().to_string_lossy().to_lowercase();
-                name.ends_with(".jar") || name.ends_with(".jar.disabled")
-            })
+            .filter(|e| keep(&e.file_name().to_string_lossy().to_lowercase()))
             .count();
         u32::try_from(count).unwrap_or(u32::MAX)
     })

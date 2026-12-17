@@ -1,4 +1,8 @@
 {
+  "link.missing": "কিছু মড নেই: {mods}। Fenek দিয়ে এক ক্লিকেই যোগ দাও, সব নিজে থেকেই ইনস্টল হয়ে যাবে: {link}",
+  "link.missingOne": "একটা মড নেই: {mods}। Fenek দিয়ে এক ক্লিকেই যোগ দাও, সব নিজে থেকেই ইনস্টল হয়ে যাবে: {link}",
+  "link.more": "{first} ও আরও {count}টি",
+  "link.two": "{first} ও {last}",
   "parental.fiveMinutesLeft": "আর ৫ মিনিট বাকি",
   "parental.linkHidden": "[লিংক লুকানো হয়েছে]",
   "parental.oneMinuteLeft": "আর ১ মিনিট বাকি",

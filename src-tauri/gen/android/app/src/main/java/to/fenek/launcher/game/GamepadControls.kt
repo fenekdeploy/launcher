@@ -50,6 +50,12 @@ class GamepadControls(
   private var hat = 0
   private val axes = floatArrayOf(0f, 0f, 0f, 0f, -1f, -1f)
 
+  // Triggers that a pad sends as plain buttons (L2/R2 key presses, no axis), held down.
+  private var leftPressed = false
+  private var rightPressed = false
+  private var leftAxis = 0f
+  private var rightAxis = 0f
+
   // What these controls hold in the game, to let go of it all at once.
   private val keys = HashSet<Int>()
   private val mouse = BooleanArray(2)
@@ -106,6 +112,10 @@ class GamepadControls(
       axes.fill(0f)
       axes[4] = -1f
       axes[5] = -1f
+      leftPressed = false
+      rightPressed = false
+      leftAxis = 0f
+      rightAxis = 0f
     }
     send()
   }
@@ -145,6 +155,14 @@ class GamepadControls(
   // A gamepad's button: true when it is the gamepad's (taken here), false for any other key.
   fun key(event: KeyEvent): Boolean {
     if (!isGamepad(event.source)) return false
+    if (event.keyCode == KeyEvent.KEYCODE_BUTTON_L2 || event.keyCode == KeyEvent.KEYCODE_BUTTON_R2) {
+      val down = event.action != KeyEvent.ACTION_UP
+      if (event.keyCode == KeyEvent.KEYCODE_BUTTON_L2) leftPressed = down else rightPressed = down
+      triggers()
+      if (!connected) follow()
+      send()
+      return true
+    }
     val bit = BUTTONS[event.keyCode] ?: return false
     if (event.repeatCount > 0) return true
     // The settings wait for a button: this press is theirs, not the game's.
@@ -170,12 +188,13 @@ class GamepadControls(
     }
     axes[0] = event.getAxisValue(MotionEvent.AXIS_X)
     axes[1] = event.getAxisValue(MotionEvent.AXIS_Y)
-    axes[2] = event.getAxisValue(MotionEvent.AXIS_Z)
-    axes[3] = event.getAxisValue(MotionEvent.AXIS_RZ)
-    val left = max(event.getAxisValue(MotionEvent.AXIS_LTRIGGER), event.getAxisValue(MotionEvent.AXIS_BRAKE))
-    val right = max(event.getAxisValue(MotionEvent.AXIS_RTRIGGER), event.getAxisValue(MotionEvent.AXIS_GAS))
-    axes[4] = left.coerceIn(0f, 1f) * 2 - 1
-    axes[5] = right.coerceIn(0f, 1f) * 2 - 1
+    // The right stick is Z and RZ on most pads; a pad without a Z axis sends it as RX and RY.
+    val z = event.device?.getMotionRange(MotionEvent.AXIS_Z, event.source) != null
+    axes[2] = event.getAxisValue(if (z) MotionEvent.AXIS_Z else MotionEvent.AXIS_RX)
+    axes[3] = event.getAxisValue(if (z) MotionEvent.AXIS_RZ else MotionEvent.AXIS_RY)
+    leftAxis = max(event.getAxisValue(MotionEvent.AXIS_LTRIGGER), event.getAxisValue(MotionEvent.AXIS_BRAKE))
+    rightAxis = max(event.getAxisValue(MotionEvent.AXIS_RTRIGGER), event.getAxisValue(MotionEvent.AXIS_GAS))
+    triggers()
     val hx = event.getAxisValue(MotionEvent.AXIS_HAT_X)
     val hy = event.getAxisValue(MotionEvent.AXIS_HAT_Y)
     hat = (if (hy < -0.5f) 1 shl UP else 0) or (if (hx > 0.5f) 1 shl RIGHT else 0) or
@@ -183,6 +202,12 @@ class GamepadControls(
     if (!connected) follow()
     send()
     return true
+  }
+
+  // The triggers as axes from -1 (let go) to 1 (pressed fully), from the axis or the button.
+  private fun triggers() {
+    axes[4] = (if (leftPressed) 1f else leftAxis.coerceIn(0f, 1f)) * 2 - 1
+    axes[5] = (if (rightPressed) 1f else rightAxis.coerceIn(0f, 1f)) * 2 - 1
   }
 
   // The pad's buttons as they are (for a mod), and as the player's settings read them.

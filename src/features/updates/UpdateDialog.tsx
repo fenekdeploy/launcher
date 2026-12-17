@@ -23,6 +23,8 @@ function packageCommand(kind: UpdateInstallKind): string | null {
       return 'sudo apt update && sudo apt install --only-upgrade fenek-launcher';
     case 'rpm':
       return 'sudo dnf upgrade --refresh fenek-launcher';
+    case 'zypper':
+      return 'sudo zypper refresh && sudo zypper update fenek-launcher';
     case 'flatpak':
       return 'flatpak update to.fenek.launcher';
     case 'self':
@@ -39,6 +41,8 @@ function noticeMessage(update: UpdateView): string {
       return t.noticeApt;
     case 'rpm':
       return t.noticeDnf;
+    case 'zypper':
+      return t.noticeZypper;
     case 'flatpak':
       return t.noticeFlatpak;
     case 'external':

@@ -48,7 +48,8 @@
       "discord": "Discord",
       "discordLine": "Ćaskanje i pomoć",
       "screenshots": "Snimci ekrana",
-      "update": "Ažuriraj"
+      "update": "Ažuriraj",
+      "starting": "Pokretanje…"
     },
     "earn": {
       "title": "Zaradi",
@@ -3649,7 +3650,6 @@
       "colours": "Boje: {name}.",
       "openThemes": "Otvori teme",
       "duringGame": "Dok igra radi",
-      "inBackground": "Kad je Launcher u pozadini",
       "closeWindow": "Pri zatvaranju prozora",
       "askWhenHosting": "Pitaj pre zatvaranja ako je moj svet otvoren za prijatelje",
       "startWithSystem": "Pokreni sa sistemom, u sistemskoj paleti",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Zatvori prozor launchera i ponovo ga otvori po izlasku iz igre",
         "keep_open": "Ostavi prozor launchera otvoren",
         "close_launcher": "Zatvori launcher kad se otvori prozor igre (igra nastavlja da radi)"
-      },
-      "inBackgrounds": {
-        "tray": "Ostani na vezi: poruke i svetovi prijatelja i dalje stižu, a ikonica se prikazuje na sistemskoj traci poslova",
-        "quit": "Prekini vezu dok je Launcher umanjen"
       },
       "closeWindows": {
         "tray": "Ostavi launcher u sistemskoj paleti da i dalje stižu poruke i pozivi u svetove prijatelja",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "Usluga za prijavljivanje je odbila zahtev.",
       "AUTH_PROTOCOL_ERROR": "Usluga za prijavljivanje je poslala odgovor koji Launcher ne razume.",
       "AUTH_NOT_CONFIGURED": "Prijavljivanje nije dostupno u ovoj verziji Launchera.",
-      "NO_GAME_ACCESS": "Ovaj nalog nema pristup igri Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "Ovaj nalog nema kupljen Minecraft: Java Edition. Minecraft na telefonu ili konzoli (Bedrock Edition) je zasebna igra.",
       "NOTOKEN_UNAVAILABLE": "Ova verzija nema demo režim.",
       "PROFILE_SETUP_REQUIRED": "Ovaj nalog još nema profil za Minecraft: Java Edition.",
       "SERVICE_UNAVAILABLE": "Usluga je privremeno nedostupna. Pokušaj kasnije.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "QR kod servera",
           "qrSave": "Sačuvaj sliku",
           "qrSaved": "Sačuvano: {name}",
-          "qrFailed": "Čuvanje slike nije uspelo."
+          "qrFailed": "Čuvanje slike nije uspelo.",
+          "link": {
+            "source": "Sa servera",
+            "row": "Sa servera · Fenek Link",
+            "connect": "Poveži Fenek Link",
+            "help": "Fenek Link je mod za Fabric ili NeoForge server. Automatski nam šalje spisak modova sa servera, pa se modpak kod tvojih igrača ažurira čim se nešto promeni na serveru. U modpak ulaze samo modovi iz našeg kataloga.",
+            "connected": "Povezano",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# mod} few {# moda} other {# modova}} · spisak primljen {when}",
+            "waitingList": "Čekamo spisak sa servera…",
+            "notInCatalog": "Nisu u katalogu: {mods}",
+            "serverOnly": "{count, plural, one {# serverski mod nije potreban igračima} few {# serverska moda nisu potrebna igračima} other {# serverskih modova nije potrebno igračima}}",
+            "problemLimit": "Modpak nije ažuriran: danas je bilo previše izmena. Pokušaćemo ponovo kada se server ponovo pokrene.",
+            "problemOther": "Modpak nije ažuriran. Pokušaćemo ponovo kada se server ponovo pokrene.",
+            "noPack": "Nijedan mod sa servera još nije u našem katalogu.",
+            "again": "Poveži ponovo",
+            "title": "Poveži Fenek Link",
+            "stepMod": "Stavi mod u fasciklu mods na serveru",
+            "download": "Preuzmi Fenek Link",
+            "downloaded": "Sačuvano: {name}",
+            "downloadFailed": "Preuzimanje moda nije uspelo. Proveri internet vezu i pokušaj ponovo.",
+            "saveTitle": "Sačuvaj Fenek Link",
+            "stepKey": "Upiši ove redove u config/fenek-link.properties",
+            "keyHint": "Datoteka će se pojaviti nakon prvog pokretanja servera sa modom. Ne deli ključ ni sa kim: svako ko ga ima može da promeni modpak tvog servera.",
+            "keyMade": "Ključ je napravljen {when}. Ako napraviš novi, stari više neće raditi.",
+            "newKey": "Napravi novi ključ",
+            "makingKey": "Pravljenje ključa…",
+            "stepRestart": "Ponovo pokreni server",
+            "listCame": "Spisak primljen: {count, plural, one {# mod} few {# moda} other {# modova}}",
+            "done": "Gotovo",
+            "upload": "Otpremi datoteku",
+            "uploadAnother": "Druga datoteka",
+            "uploadDrop": "Ukloni",
+            "uploadHelp": "Možeš da otpremiš .mrpack, zip sa CurseForge-a ili zip fascikle servera. Modovi iz kataloga dodaju se kao veze, tvoji modovi prvo idu na proveru, a datoteke podešavanja uključene su u modpak. Ovaj modpak se ne ažurira automatski: kada se server promeni, otpremi novu datoteku ili poveži Fenek Link.",
+            "pickFile": "Izaberi datoteku modpaka",
+            "uploadName": "Modpak servera",
+            "uploadNone": "U ovoj datoteci nije pronađen modpak. Probaj .mrpack, zip sa CurseForge-a ili zip fascikle servera.",
+            "uploadMissing": "Ovi modovi ne mogu da se uključe u modpak: {mods}",
+            "uploadRefused": "Katalog nije prihvatio modpak. Otvori ga u odeljku „Instalacije“ i podeli ga odatle da vidiš zašto.",
+            "uploadSlow": "Kopiranje modpaka je trajalo predugo. Pokušaj ponovo.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {# mod} few {# moda} other {# modova}} iz kataloga",
+            "uploadOwn": "{count, plural, one {# tvoj mod prvo ide na proveru} few {# tvoja moda prvo idu na proveru} other {# tvojih modova prvo ide na proveru}}",
+            "uploadBundled": "{count, plural, one {# datoteka podešavanja} few {# datoteke podešavanja} other {# datoteka podešavanja}}",
+            "uploadSteps": {
+              "reading": "Čitanje datoteke…",
+              "copying": "Kopiranje modpaka…",
+              "checking": "Provera modova…",
+              "sending": "Slanje modpaka…"
+            },
+            "uploadMods": "{count, plural, one {Otpremi # mod} few {Otpremi # moda} other {Otpremi # modova}}",
+            "uploadModsHelp": "Za svaki mod kog nema u katalogu izaberi kopiju direktno sa servera, jedan po jedan fajl. Svaki prvo proveravamo, a zatim ga modpak preuzima u roku od desetak minuta.",
+            "uploadModTitle": "Izaberi mod sa servera",
+            "modChecking": "Mod je na proveri. Modpak će ga preuzeti kada prođe proveru.",
+            "modTaken": "Mod je otpremljen. Modpak će ga preuzeti u roku od desetak minuta.",
+            "modInCatalog": "Ovaj fajl već postoji u katalogu kao {title}. Još je na proveri, pa će ga modpak preuzeti kasnije.",
+            "modRefused": "Katalog nije prihvatio ovaj fajl. Proveri da li je to mod za Fabric ili NeoForge iz fascikle mods na serveru."
+          }
         },
         "month": "Igrači tokom 30 dana",
         "monthRange": "Za 30 dana: od {min, number} do {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Preuzimanje ažuriranja nije uspelo. Launcher će pokušati ponovo kasnije.",
         "signature": "Potpis ažuriranja nije prošao proveru, pa ažuriranje nije instalirano.",
-        "install": "Instaliranje ažuriranja nije uspelo. Preuzmi ga preko linka."
+        "install": "Instaliranje ažuriranja nije uspelo. Preuzmi ga preko linka.",
+        "storage": "Na telefonu nema dovoljno slobodnog prostora za ažuriranje. Oslobodi malo prostora i ponovo pritisni „Ažuriraj“.",
+        "blocked": "Telefon nije dozvolio launcheru da instalira ažuriranje. Razlog može biti poslovni profil, roditeljska kontrola ili Play zaštita. Preuzmi novu verziju sa fenek.to.",
+        "conflict": "Launcher na telefonu je instaliran iz drugog izvora, pa ovo ažuriranje ne može da ga zameni. Ažuriraj ga tamo odakle si ga preuzeo ili ga ukloni i instaliraj launcher sa fenek.to."
       },
       "rolledBack": "Verzija {failed} se nije pravilno pokrenula, pa se launcher vratio na verziju {version}. Podešavanja su ista kao pre ažuriranja. Verzija {failed} se neće ponovo instalirati, ali ispravljena verzija hoće.",
       "notesLead": "Šta je novo:",
@@ -7464,7 +7519,8 @@
       "copy": "Kopiraj",
       "copied": "Kopirano",
       "downloadManually": "Preuzmi paket ručno",
-      "noticeStore": "Ova kopija je instalirana iz prodavnice aplikacija. Tamo ažuriraj launcher na verziju {version}."
+      "noticeStore": "Ova kopija je instalirana iz prodavnice aplikacija. Tamo ažuriraj launcher na verziju {version}.",
+      "noticeZypper": "Ova kopija je instalirana iz .rpm paketa sa našim repozitorijumom za zypper. Ažuriraj je u terminalu:"
     },
     "downloads": {
       "title": "Preuzimanja",
@@ -8693,7 +8749,8 @@
       "busy": "Osvežavanje…",
       "done": "Osveženo",
       "checking": "Provera…",
-      "checked": "Provereno"
+      "checked": "Provereno",
+      "retry": "Pokušaj ponovo"
     },
     "welcome": {
       "label": "Dobro došli",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "Prijatelji, ćaskanje, svetovi s prijateljima bez otvaranja portova i HD izgled uz ovaj nadimak. Nalog možeš dodati i kasnije u odeljku Nalozi.",
       "add": "Dodaj",
       "noGameTitle": "Prijava uspela, ali igra nije kupljena",
-      "noGameText": "Igra je kupljena preko druge imejl adrese? Prijavi se tim nalogom. Ili igraj demo sa svojim nadimkom.",
+      "noGameText": "Igra je kupljena preko druge imejl adrese? Prijavi se tim nalogom. Minecraft na telefonu ili konzoli (Bedrock Edition) je zasebna igra i ne uključuje Java Edition. Ili igraj demo sa svojim nadimkom.",
       "noGameOther": "Prijavi se drugim nalogom",
       "noGameName": "Igraj uz nadimak",
       "laDoneLead": "Ovo je nadimak tvog naloga Launchera. Tvoj HD izgled i prijatelji već su povezani s njim.",
@@ -9510,7 +9567,10 @@
         "askWorld": "Traži poziv u svet",
         "askOpenWorld": "Traži da otvorite svet",
         "catalogProject": "Iz kataloga modova",
-        "screenshot": "Poslao je snimak ekrana"
+        "screenshot": "Poslao je snimak ekrana",
+        "pushMessage": "Prijatelj ti je poslao poruku",
+        "pushCall": "Prijatelj te zove",
+        "pushChannel": "Poruke od prijatelja"
       },
       "worlds": {
         "open": "Svet je otvoren",
@@ -9593,12 +9653,25 @@
         "stop": "Zaustavi",
         "filesDamaged": "Datoteke igre u aplikaciji su oštećene ili nedostaju. Ponovo instalirajte aplikaciju.",
         "javaStartFailed": "Nije uspelo pokretanje Jave u procesu igre.",
-        "toolJavaStartFailed": "Nije uspelo pokretanje Jave u procesu instalacionog programa."
+        "toolJavaStartFailed": "Nije uspelo pokretanje Jave u procesu instalacionog programa.",
+        "keysMouse": "Miš",
+        "keysKeys": "Tasteri",
+        "mouseLeft": "Levi klik",
+        "mouseRight": "Desni klik",
+        "mouseMiddle": "Srednji klik",
+        "wheelUp": "Točkić nagore",
+        "wheelDown": "Točkić nadole",
+        "keySpace": "Razmak",
+        "keyMode": "Način rada",
+        "modeHold": "Drži",
+        "modeToggle": "Uključi/isključi",
+        "modeOnce": "Jednom",
+        "keyLabel": "Oznaka"
       },
       "phoneControls": {
         "pause": "Pauza",
         "chat": "Ćaskanje",
-        "view": "Kamera",
+        "view": "Pogled",
         "more": "Još",
         "pad": "Kretanje",
         "sneak": "Šunjanje",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Launcher koristi mikrofon samo za glasovne pozive s prijateljima i proveru mikrofona.",
         "macosLocalNetwork": "Launcher pronalazi Minecraft svetove na vašoj kućnoj mreži i direktno se povezuje s njima radi igranja i glasovnih poziva s prijateljima. Internet radi i bez ove dozvole.",
-        "desktopComment": "Nezavisni Launcher za Minecraft: Java Edition"
+        "desktopComment": "Nezavisni Launcher za Minecraft: Java Edition",
+        "storePlay": "Fenek Launcher priprema Minecraft: Java Edition za igranje. Izaberi verziju, dodaj Forge, NeoForge, Fabric ili Quilt ako želiš i pritisni „Igraj“. Launcher sam preuzima odgovarajuću verziju Jave.",
+        "storeCatalog": "Modovi, modpakovi, šejderi i paketi resursa nalaze se u jednom katalogu. Datoteke proveravamo pre nego što stignu do tebe, a za popularne modove pišemo i svoje recenzije.",
+        "storeFriends": "Igraj u svojim svetovima s prijateljima bez podešavanja portova, ćaskaj s njima i koristi HD izgled. Za svetove se prave rezerve, a „Tečno igranje“ pomaže na slabijim računarima.",
+        "storeNotOfficial": "Ovo nije zvanični Minecraft proizvod. Nisu ga odobrili Mojang ni Microsoft i nije povezan s njima."
       },
       "files": {
         "portableMarker": "Ovaj Launcher čuva svoje podatke u fascikli launcher-data pored sebe.\nIzbrišite ovu datoteku da biste ponovo koristili korisničku fasciklu sa podacima.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "Disk {disk} je skoro pun. Na disku {other} ima {free} slobodnog prostora. Želiš li da premestiš igre tamo?",
       "hintMoveButton": "Premesti na {other}",
       "hintLow": "{where, select, phone {U memoriji telefona} none {Na disku} other {Na disku {disk}}} skoro da nema mesta: slobodno je {free}."
+    },
+    "startup": {
+      "title": "Pokretanje",
+      "steps": "Tok pokretanja",
+      "check": "Provera instalacije",
+      "checkDone": "Instalacija proverena",
+      "java": "Pokretanje Jave",
+      "javaDone": "Java pokrenuta",
+      "loader": "Učitavanje: {loader}",
+      "loaderDone": "Učitano: {loader}",
+      "game": "Učitavanje igre",
+      "mods": "Učitavanje modova",
+      "modsCount": "{count, plural, one {# mod} few {# moda} other {# modova}}",
+      "window": "Otvaranje prozora igre",
+      "thinking": "Igra razmišlja…",
+      "usually": "obično {time}",
+      "first": "prvo pokretanje traje duže",
+      "firstFiles": "{loader} priprema modove za prvo pokretanje",
+      "lastTime": "Prošli put: {time}",
+      "quiet": "Igra već neko vreme ništa ne ispisuje. Kod velikih modpakova to nije neobično, pa sačekaj još malo.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Zaustavi",
+      "stopping": "Zaustavljanje…"
+    },
+    "oldSafari": {
+      "title": "Ažuriraj Safari",
+      "lead": "Launcher koristi Safari za prikaz svojih prozora. Safari na ovom Mac računaru je prestar, pa se neki ekrani neće prikazati. Ažuriranje je besplatno.",
+      "password": "Mac može da zatraži lozinku. Ako je ne znaš, pitaj nekog odraslog.",
+      "now": "Trenutno Safari {version} · potreban je 16.4 ili noviji",
+      "needs": "Potreban je Safari 16.4 ili noviji",
+      "open": "Otvori ažuriranje softvera",
+      "anyway": "Ipak otvori",
+      "notOpened": "Ažuriranje softvera se nije otvorilo. Otvori „Sistemska podešavanja“, pa „Ažuriranje softvera“.",
+      "helpTitle": "Kako da ažuriraš",
+      "help1": "Klikni na „Otvori ažuriranje softvera“.",
+      "help2": "Instaliraj ponuđeno ažuriranje za macOS ili Safari.",
+      "help3": "Ponovo otvori Launcher.",
+      "helpKeep": "Tvoje datoteke, svetovi i podešavanja neće biti izgubljeni."
     }
   },
   "errors": {
@@ -10526,7 +10641,7 @@
     "The installation identifier is invalid.": "Identifikator instalacije nije važeći.",
     "The installation name can’t contain control characters.": "Naziv instalacije ne sme da sadrži kontrolne znakove.",
     "The installation name can’t contain invisible text direction marks.": "Naziv instalacije ne sme da sadrži nevidljive oznake smera teksta.",
-    "The installation name must be 1–{max} characters.": "Naziv instalacije mora da ima od 1 do {max} znakova.",
+    "The installation name must be 1–{max} characters.": "Naziv instalacije mora da ima od 1 do {max, plural, one {# znaka} few {# znaka} other {# znakova}}.",
     "The installation no longer exists.": "Ova instalacija više ne postoji.",
     "The installation or world has changed since you were shown the changes. Please review them again.": "Instalacija ili svet su se promenili od prikaza izmena. Pregledaj izmene ponovo.",
     "The installation record does not match its version metadata. Create a new installation for this version.": "Zapis instalacije se ne podudara sa podacima o verziji. Napravi novu instalaciju za ovu verziju.",
@@ -10644,7 +10759,7 @@
     "The server pack would have too many files.": "Serverski modpak bi imao previše datoteka.",
     "The server started but isn’t responding.": "Server je pokrenut, ali ne odgovara.",
     "The server stopped while it was starting.": "Server se zaustavio tokom pokretanja.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Modpak servera je promenjen ili još nije spreman. Pokušaj ponovo za koji trenutak.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Modpak servera je promenjen ili još nije spreman. Pokušaj ponovo za koji trenutak.",
     "Couldn’t save the server’s files.": "Nije moguće sačuvati datoteke servera.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Podešavanja su sačuvana novijom verzijom Launchera, pa su ostavljena neizmenjena.",
     "The shared server list for the game is turned off.": "Zajednički spisak servera za igru je isključen.",
@@ -11037,7 +11152,7 @@
     "The answer could not be sent. Try again when you are online.": "Odgovor nije poslat. Pokušajte ponovo kada budete imali internet vezu.",
     "The installation record names a runtime package the launcher cannot use.": "U zapisu instalacije navedena je verzija Jave koju Launcher ne može da koristi.",
     "The log link service": "Servis za deljenje dnevnika putem linka",
-    "The public mirror is resting.": "Javni alternativni server je privremeno na pauzi.",
+    "The public mirror is paused for now.": "Javni alternativni server je privremeno na pauzi.",
     "The review service could not be reached. Try again later.": "Nije moguće povezati se sa servisom za recenzije. Pokušajte ponovo kasnije.",
     "The room's installation no longer exists.": "Instalacija ove sobe više ne postoji.",
     "This computer has no graphics driver to install.": "Za ovaj računar nema odgovarajućeg grafičkog drajvera.",
@@ -11070,7 +11185,7 @@
     "Invalid host handoff endpoint.": "Neispravna adresa za prenos hostovanja.",
     "Only worlds hosted by the launcher can be handed off.": "Hostovanje se može preneti samo za svetove pokrenute preko Launchera.",
     "Reading the world folder": "Čitanje fascikle sveta",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Veza sa domaćinom je prekinuta tokom prenosa sveta. Ponovo kliknite na „Prihvati i preuzmi“ da biste nastavili.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Veza sa domaćinom je prekinuta tokom prenosa sveta. Pokušaj ponovo da prihvatiš svet da bi se prenos nastavio.",
     "The current host didn’t recognize this transfer.": "Trenutni domaćin nije prepoznao ovaj prenos.",
     "The current host refused the world handoff.": "Trenutni domaćin je odbio prenos sveta.",
     "The transferred world files failed verification.": "Prenete datoteke sveta nisu prošle proveru ispravnosti.",
@@ -11089,7 +11204,7 @@
     "Nothing is waiting to be tried again.": "Ovde nema šta da se pokuša ponovo.",
     "Saving the pending setup": "Čuvanje odložene instalacije",
     "The data folder isn’t ready yet.": "Fascikla sa podacima još nije spremna.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Launcher se ponovo pokrenuo pre nego što su datoteke ovog modpaka kopirane. Uvezite ga ponovo.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Launcher se ponovo pokrenuo pre nego što su datoteke ovog modpaka kopirane. Uvezite ga ponovo.",
     "The update was cancelled.": "Ažuriranje je otkazano.",
     "There is no pending modpack update to retry.": "Nema odloženog ažuriranja modpaka za ponovni pokušaj.",
     "There is nothing to update.": "Nema ničega za ažuriranje.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "Launcher može da isprazni korpu za otpatke samo u sistemu Windows.",
     "A backup can’t hold this many files.": "Rezerva ne može da sadrži ovoliko datoteka.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Datoteka u ovoj instalaciji ima ime koje ne može da se vrati iz rezerve, pa instalacija nije obrisana.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Prethodno brisanje ove instalacije nije završeno i njene datoteke se još koriste. Ponovo pokreni Launcher i pokušaj ponovo."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Prethodno brisanje ove instalacije nije završeno i njene datoteke se još koriste. Ponovo pokreni Launcher i pokušaj ponovo.",
+    "This file is too large to share.": "Ova datoteka je prevelika za deljenje.",
+    "This server's game version isn't known yet.": "Verzija igre na ovom serveru još nije poznata.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Ova Java je namenjena za Mac računare sa Apple silicon čipom i ne može da se pokrene na ovom računaru. Izaberi drugu Javu u podešavanjima igre ili prepusti izbor Launcheru."
   }
 }

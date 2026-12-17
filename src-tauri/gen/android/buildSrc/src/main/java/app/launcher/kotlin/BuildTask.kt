@@ -57,8 +57,15 @@ abstract class BuildTask : DefaultTask() {
         val release = release ?: throw GradleException("release cannot be null")
         val args = listOf("run", "--", "tauri", "android", "android-studio-script");
 
+        val root = File(projectDir, rootDirRel)
+        // Code the window library adds to the Kotlin classes it writes (gen/android/wry).
+        val extensions = File(root, "gen/android/wry").listFiles { f -> f.name.endsWith(".kt.txt") }.orEmpty()
         execOperations.exec {
-            workingDir(File(projectDir, rootDirRel))
+            workingDir(root)
+            for (part in extensions) {
+                val name = part.name.removeSuffix(".kt.txt").uppercase()
+                environment("WRY_${name}_CLASS_EXTENSION", part.readText())
+            }
             executable(executable)
             args(args)
             if (logger.isEnabled(LogLevel.DEBUG)) {

@@ -4,10 +4,10 @@ name: Build
 # (.deb, .rpm, AppImage), Windows x64 and ARM (the installer and the updater's package), Mac
 # Apple silicon and Intel (DMG and the updater's bundle) and the phone's APK. GitHub
 # attests each file (who built it, from which commit, with which workflow), and the
-# files go into the release of the tag. No key is here: the Windows and Linux files are
-# the ones players get, byte for byte; the Mac's and the phone's are signed afterwards by
-# the launcher's developers, and VERIFY.md shows how to compare a signed file with its
-# unsigned build. The steps are the build/ scripts, the same the developers' own builds
+# files go into the release of the tag. No key is here: the Linux files are the ones
+# players get, byte for byte; the Mac's, the Windows ones and the phone's are signed
+# afterwards by the launcher's developers, and VERIFY.md shows how to compare a signed
+# file with its unsigned build. The steps are the build/ scripts, the same the developers' own builds
 # run. The skins mod is built here too and compared with the jars players download
 # (skins-mod-check).
 
@@ -75,7 +75,7 @@ jobs:
             [[ "$TAG" == *-* ]] && pre=(--prerelease)
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag --draft "${pre[@]}" \
               --title "Fenek Launcher ${TAG#v}" \
-              --notes "Fenek Launcher ${TAG#v}, built here from this tag. Download the launcher from https://fenek.to. The files here are for comparing: the Windows and Linux ones are the site's own, byte for byte; the Mac's and the phone's carry the developers' signature, and VERIFY.md shows how to compare them with their unsigned builds (the ones named unsigned). SHA256SUMS lists the site's files."
+              --notes "Fenek Launcher ${TAG#v}, built here from this tag. Download the launcher from https://fenek.to. The files here are for comparing: the Linux ones are the site's own, byte for byte; the Mac's, the Windows ones and the phone's carry the developers' signature, and VERIFY.md shows how to compare them with their unsigned builds (the ones named unsigned). SHA256SUMS lists the site's files."
           fi
 
   linux:
@@ -371,6 +371,10 @@ jobs:
         run: rustup show active-toolchain || rustup toolchain install
       - run: npm ci
       - name: Build the APK
+        env:
+          # The Firebase project's public settings for pushes, as an Actions variable of
+          # this repository (src-tauri/gen/android/app/build.gradle.kts, VERIFY.md).
+          FCM_GOOGLE_SERVICES: ${{ vars.FCM_GOOGLE_SERVICES }}
         run: |
           build/android.sh android-jre-25/jre-25-android-arm64.tar.xz \
             android-engine-out/engine-android-arm64.tar.xz dist-packages

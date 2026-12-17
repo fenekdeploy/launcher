@@ -13,9 +13,9 @@ object GyroChecks {
   // The phone's own rates that make these screen rates at a display rotation.
   private fun device(sx: Float, sy: Float, sz: Float, rotation: Int): FloatArray =
     when (rotation) {
-      1 -> floatArrayOf(-sy, sx, sz)
+      1 -> floatArrayOf(sy, -sx, sz)
       2 -> floatArrayOf(-sx, -sy, sz)
-      3 -> floatArrayOf(sy, -sx, sz)
+      3 -> floatArrayOf(-sy, sx, sz)
       else -> floatArrayOf(sx, sy, sz)
     }
 

@@ -48,7 +48,8 @@
       "discord": "Discord",
       "discordLine": "Razgovor i pomoć",
       "screenshots": "Snimci ekrana",
-      "update": "Ažuriraj"
+      "update": "Ažuriraj",
+      "starting": "Pokretanje…"
     },
     "earn": {
       "title": "Zaradi",
@@ -3649,7 +3650,6 @@
       "colours": "Boje: {name}.",
       "openThemes": "Otvori teme",
       "duringGame": "Dok je igra pokrenuta",
-      "inBackground": "Kad je pokretač u pozadini",
       "closeWindow": "Pri zatvaranju prozora",
       "askWhenHosting": "Prvo pitaj ako je moj svijet otvoren prijateljima",
       "startWithSystem": "Pokreni uz sistem, u sistemskoj traci",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Zatvori prozor pokretača i ponovo ga otvori nakon izlaska iz igre",
         "keep_open": "Ostavi prozor pokretača otvorenim",
         "close_launcher": "Zatvori pokretač kad se otvori prozor igre (igra nastavlja raditi)"
-      },
-      "inBackgrounds": {
-        "tray": "Ostani na vezi: poruke i svjetovi prijatelja i dalje stižu, a ikona se prikazuje u području obavijesti",
-        "quit": "Prekini vezu dok je pokretač minimiziran"
       },
       "closeWindows": {
         "tray": "Ostavi pokretač u sistemskoj traci da i dalje primaš poruke i pozive u svjetove prijatelja",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "Servis za prijavu je odbio ovaj zahtjev.",
       "AUTH_PROTOCOL_ERROR": "Servis za prijavu je poslao odgovor koji pokretač ne razumije.",
       "AUTH_NOT_CONFIGURED": "Prijava nije dostupna u ovoj verziji pokretača.",
-      "NO_GAME_ACCESS": "Ovaj račun nema pristup igri Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "Ovaj račun nema kupljen Minecraft: Java Edition. Minecraft na telefonu ili konzoli (Bedrock Edition) je zasebna igra.",
       "NOTOKEN_UNAVAILABLE": "Ova verzija nema demo način rada.",
       "PROFILE_SETUP_REQUIRED": "Ovaj račun još nema profil za Minecraft: Java Edition.",
       "SERVICE_UNAVAILABLE": "Servis je privremeno nedostupan. Pokušajte ponovo kasnije.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "QR kod servera",
           "qrSave": "Sačuvaj sliku",
           "qrSaved": "Sačuvano: {name}",
-          "qrFailed": "Sliku nije moguće sačuvati."
+          "qrFailed": "Sliku nije moguće sačuvati.",
+          "link": {
+            "source": "Sa servera",
+            "row": "Sa servera · Fenek Link",
+            "connect": "Poveži Fenek Link",
+            "help": "Fenek Link je mod za server s Fabricom ili NeoForgeom. Automatski nam šalje spisak modova na serveru, pa se modpack tvojih igrača ažurira čim se nešto promijeni na serveru. U modpack ulaze samo modovi iz našeg kataloga.",
+            "connected": "Povezano",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# mod} few {# moda} other {# modova}} · spisak primljen {when}",
+            "waitingList": "Čekamo spisak sa servera…",
+            "notInCatalog": "Nema u katalogu: {mods}",
+            "serverOnly": "{count, plural, one {# serverski mod nije potreban igračima} few {# serverska moda nisu potrebna igračima} other {# serverskih modova nije potrebno igračima}}",
+            "problemLimit": "Modpack nije ažuriran: danas je bilo previše promjena. Pokušat ćemo ponovo kada se server ponovo pokrene.",
+            "problemOther": "Modpack nije ažuriran. Pokušat ćemo ponovo kada se server ponovo pokrene.",
+            "noPack": "Nijedan mod sa servera još nije u našem katalogu.",
+            "again": "Poveži ponovo",
+            "title": "Poveži Fenek Link",
+            "stepMod": "Stavi mod u folder mods na serveru",
+            "download": "Preuzmi Fenek Link",
+            "downloaded": "Sačuvano: {name}",
+            "downloadFailed": "Preuzimanje moda nije uspjelo. Provjeri internetsku vezu i pokušaj ponovo.",
+            "saveTitle": "Sačuvaj Fenek Link",
+            "stepKey": "Upiši ove redove u config/fenek-link.properties",
+            "keyHint": "Datoteka će se pojaviti nakon prvog pokretanja servera s modom. Ne otkrivaj ključ nikome: svako ko ga ima može promijeniti modpack tvog servera.",
+            "keyMade": "Ključ je napravljen {when}. Ako napraviš novi ključ, stari će prestati raditi.",
+            "newKey": "Napravi novi ključ",
+            "makingKey": "Pravljenje ključa…",
+            "stepRestart": "Ponovo pokreni server",
+            "listCame": "Spisak primljen: {count, plural, one {# mod} few {# moda} other {# modova}}",
+            "done": "Gotovo",
+            "upload": "Učitaj datoteku",
+            "uploadAnother": "Druga datoteka",
+            "uploadDrop": "Ukloni",
+            "uploadHelp": "Možeš učitati .mrpack, zip s CurseForgea ili zip fascikle servera. Modovi iz kataloga dodaju se kao linkovi, tvoji modovi prvo idu na provjeru, a datoteke s postavkama uključene su u modpack. Ovaj modpack se ne ažurira automatski: kad se server promijeni, učitaj novu datoteku ili poveži Fenek Link.",
+            "pickFile": "Odaberi datoteku modpacka",
+            "uploadName": "Modpack servera",
+            "uploadNone": "U ovoj datoteci nije pronađen modpack. Pokušaj s .mrpack datotekom, zipom s CurseForgea ili zipom fascikle servera.",
+            "uploadMissing": "Ovi modovi ne mogu biti uključeni u modpack: {mods}",
+            "uploadRefused": "Katalog nije prihvatio ovaj modpack. Otvori ga u odjeljku Instalacije i podijeli ga odatle da vidiš zašto.",
+            "uploadSlow": "Kopiranje modpacka trajalo je predugo. Pokušaj ponovo.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {# mod iz kataloga} few {# moda iz kataloga} other {# modova iz kataloga}}",
+            "uploadOwn": "{count, plural, one {# tvoj mod prvo ide na provjeru} few {# tvoja moda prvo idu na provjeru} other {# tvojih modova prvo ide na provjeru}}",
+            "uploadBundled": "{count, plural, one {# datoteka s postavkama} few {# datoteke s postavkama} other {# datoteka s postavkama}}",
+            "uploadSteps": {
+              "reading": "Čitanje datoteke…",
+              "copying": "Kopiranje modpacka…",
+              "checking": "Provjera modova…",
+              "sending": "Slanje modpacka…"
+            },
+            "uploadMods": "{count, plural, one {Otpremi # mod} few {Otpremi # moda} other {Otpremi # modova}}",
+            "uploadModsHelp": "Za svaki mod kojeg nema u katalogu odaberi kopiju sa servera, jednu po jednu datoteku. Svaki mod prvo prolazi provjeru, a zatim ga modpack preuzima za otprilike deset minuta.",
+            "uploadModTitle": "Odaberi jedan od modova servera",
+            "modChecking": "Mod se provjerava. Modpack će ga preuzeti kad prođe provjeru.",
+            "modTaken": "Mod je otpremljen. Modpack će ga preuzeti za otprilike deset minuta.",
+            "modInCatalog": "Ova datoteka već postoji u katalogu pod nazivom {title}. Još se provjerava, pa će je modpack preuzeti kasnije.",
+            "modRefused": "Katalog nije prihvatio ovu datoteku. Provjeri je li to mod za Fabric ili NeoForge iz mape mods na serveru."
+          }
         },
         "month": "Igrači u 30 dana",
         "monthRange": "U 30 dana: od {min, number} do {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Preuzimanje ažuriranja nije uspjelo. Pokretač će pokušati ponovo kasnije.",
         "signature": "Potpis ažuriranja nije prošao provjeru pa ažuriranje nije instalirano.",
-        "install": "Instalacija ažuriranja nije uspjela. Preuzmi ga putem linka."
+        "install": "Instalacija ažuriranja nije uspjela. Preuzmi ga putem linka.",
+        "storage": "Na telefonu nema dovoljno slobodnog prostora za ažuriranje. Oslobodi malo prostora i ponovo pritisni „Ažuriraj“.",
+        "blocked": "Telefon nije dozvolio pokretaču da instalira ažuriranje. Uzrok može biti poslovni profil, roditeljski nadzor ili Play Protect. Preuzmi novu verziju s fenek.to.",
+        "conflict": "Pokretač na tvom telefonu instaliran je iz drugog izvora, pa ga ovo ažuriranje ne može zamijeniti. Ažuriraj ga tamo odakle si ga preuzeo ili ga ukloni i instaliraj pokretač s fenek.to."
       },
       "rolledBack": "Verzija {failed} se nije pravilno pokrenula pa se pokretač vratio na verziju {version}. Tvoje postavke su iste kao prije ažuriranja. Verzija {failed} neće se ponovo instalirati, ali ispravljena verzija hoće.",
       "notesLead": "Šta je novo:",
@@ -7464,7 +7519,8 @@
       "copy": "Kopiraj",
       "copied": "Kopirano",
       "downloadManually": "Preuzmi paket ručno",
-      "noticeStore": "Ova kopija je instalirana iz prodavnice aplikacija. Tamo ažuriraj pokretač na verziju {version}."
+      "noticeStore": "Ova kopija je instalirana iz prodavnice aplikacija. Tamo ažuriraj pokretač na verziju {version}.",
+      "noticeZypper": "Ova kopija je instalirana iz .rpm paketa s našim repozitorijem za zypper. Ažuriraj je u terminalu:"
     },
     "downloads": {
       "title": "Preuzimanja",
@@ -8693,7 +8749,8 @@
       "busy": "Osvježavanje…",
       "done": "Osvježeno",
       "checking": "Provjera…",
-      "checked": "Provjereno"
+      "checked": "Provjereno",
+      "retry": "Pokušaj ponovo"
     },
     "welcome": {
       "label": "Dobro došli",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "Prijatelji, chat, svjetovi s prijateljima bez otvaranja portova i HD izgled uz ovaj nadimak. Račun možeš dodati i kasnije u odjeljku Računi.",
       "add": "Dodaj",
       "noGameTitle": "Prijava uspješna, ali igra nije kupljena",
-      "noGameText": "Igra je kupljena s drugom e-mail adresom? Prijavi se tim računom. Ili igraj demo sa svojim nadimkom.",
+      "noGameText": "Igra je kupljena s drugom e-mail adresom? Prijavi se tim računom. Minecraft na telefonu ili konzoli (Bedrock Edition) zasebna je igra i ne uključuje Java Edition. Ili igraj demo sa svojim nadimkom.",
       "noGameOther": "Prijavi se drugim računom",
       "noGameName": "Igraj s nadimkom",
       "laDoneLead": "Ovo je nadimak tvog računa pokretača. Tvoj HD izgled i prijatelji već su povezani s njim.",
@@ -9510,7 +9567,10 @@
         "askWorld": "Traži poziv u svijet",
         "askOpenWorld": "Traži da otvorite svijet",
         "catalogProject": "Iz kataloga modova",
-        "screenshot": "Poslao je snimak ekrana"
+        "screenshot": "Poslao je snimak ekrana",
+        "pushMessage": "Prijatelj ti je poslao poruku",
+        "pushCall": "Prijatelj te zove",
+        "pushChannel": "Poruke od prijatelja"
       },
       "worlds": {
         "open": "Svijet je otvoren",
@@ -9593,12 +9653,25 @@
         "stop": "Zaustavi",
         "filesDamaged": "Datoteke igre u aplikaciji su oštećene ili nedostaju. Ponovo instalirajte aplikaciju.",
         "javaStartFailed": "Nije uspjelo pokretanje Jave u procesu igre.",
-        "toolJavaStartFailed": "Nije uspjelo pokretanje Jave u procesu instalacijskog programa."
+        "toolJavaStartFailed": "Nije uspjelo pokretanje Jave u procesu instalacijskog programa.",
+        "keysMouse": "Miš",
+        "keysKeys": "Tipke",
+        "mouseLeft": "Lijevi klik",
+        "mouseRight": "Desni klik",
+        "mouseMiddle": "Srednji klik",
+        "wheelUp": "Točkić gore",
+        "wheelDown": "Točkić dolje",
+        "keySpace": "Razmak",
+        "keyMode": "Način rada",
+        "modeHold": "Drži",
+        "modeToggle": "Uključi/isključi",
+        "modeOnce": "Jednom",
+        "keyLabel": "Natpis"
       },
       "phoneControls": {
         "pause": "Pauza",
         "chat": "Chat",
-        "view": "Kamera",
+        "view": "Pogled",
         "more": "Više",
         "pad": "Kretanje",
         "sneak": "Šunjaj se",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Pokretač koristi mikrofon samo za glasovne pozive s prijateljima i pri provjeri mikrofona.",
         "macosLocalNetwork": "Pokretač traži Minecraft svjetove na vašoj kućnoj mreži i direktno se povezuje s njima za igru i glasovne pozive s prijateljima. Internet radi i bez ove dozvole.",
-        "desktopComment": "Nezavisni pokretač za Minecraft: Java Edition"
+        "desktopComment": "Nezavisni pokretač za Minecraft: Java Edition",
+        "storePlay": "Fenek Launcher priprema Minecraft: Java Edition za igru. Odaberi verziju, po želji dodaj Forge, NeoForge, Fabric ili Quilt i pritisni „Igraj“. Pokretač će sam preuzeti odgovarajuću verziju Jave.",
+        "storeCatalog": "Modovi, modpackovi, šejderi i paketi resursa nalaze se u jednom katalogu. Datoteke se provjeravaju prije nego što stignu do tebe, a za popularne modove pišemo vlastite recenzije.",
+        "storeFriends": "Igraj u svojim svjetovima s prijateljima bez podešavanja portova, dopisuj se s njima i koristi HD izgled. Za svjetove se prave rezervne kopije, a Fluidna igra pomaže na slabijim računarima.",
+        "storeNotOfficial": "Ovo nije službeni Minecraft proizvod. Nisu ga odobrili Mojang ni Microsoft i nije povezan s njima."
       },
       "files": {
         "portableMarker": "Ovaj pokretač čuva svoje podatke u folderu launcher-data pored sebe.\nIzbrišite ovu datoteku da biste ponovo koristili korisnički folder s podacima.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "Disk {disk} je skoro pun. Na disku {other} ima {free} slobodnog prostora. Želiš li premjestiti igre tamo?",
       "hintMoveButton": "Premjesti na {other}",
       "hintLow": "{where, select, phone {U memoriji telefona} none {Na disku} other {Na disku {disk}}} skoro da nema prostora: slobodno je {free}."
+    },
+    "startup": {
+      "title": "Pokretanje",
+      "steps": "Tok pokretanja",
+      "check": "Provjera instalacije",
+      "checkDone": "Instalacija provjerena",
+      "java": "Pokretanje Jave",
+      "javaDone": "Java pokrenuta",
+      "loader": "Učitavanje: {loader}",
+      "loaderDone": "Učitano: {loader}",
+      "game": "Učitavanje igre",
+      "mods": "Učitavanje modova",
+      "modsCount": "{count, plural, one {# mod} few {# moda} other {# modova}}",
+      "window": "Otvaranje prozora igre",
+      "thinking": "Igra razmišlja…",
+      "usually": "obično {time}",
+      "first": "prvo pokretanje traje duže",
+      "firstFiles": "{loader} priprema modove za prvo pokretanje",
+      "lastTime": "Prošli put: {time}",
+      "quiet": "Igra već neko vrijeme ništa ne ispisuje. Kod velikih modpackova to se ponekad dešava, pa pričekaj još malo.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Zaustavi",
+      "stopping": "Zaustavljanje…"
+    },
+    "oldSafari": {
+      "title": "Ažuriraj Safari",
+      "lead": "Pokretač koristi Safari za prikaz svojih prozora. Safari na ovom Macu je prestar, pa se neki ekrani neće prikazati. Ažuriranje je besplatno.",
+      "password": "Mac može zatražiti lozinku. Ako je ne znaš, pitaj nekog odraslog.",
+      "now": "Trenutno Safari {version} · potreban je 16.4 ili noviji",
+      "needs": "Potreban je Safari 16.4 ili noviji",
+      "open": "Otvori ažuriranje softvera",
+      "anyway": "Ipak otvori",
+      "notOpened": "Ažuriranje softvera se nije otvorilo. Otvori Postavke sistema, pa Ažuriranje softvera.",
+      "helpTitle": "Kako ažurirati",
+      "help1": "Klikni na „Otvori ažuriranje softvera“.",
+      "help2": "Instaliraj ponuđeno ažuriranje za macOS ili Safari.",
+      "help3": "Ponovo otvori pokretač.",
+      "helpKeep": "Tvoje datoteke, svjetovi i postavke neće biti izgubljeni."
     }
   },
   "errors": {
@@ -10644,7 +10759,7 @@
     "The server pack would have too many files.": "Modpack servera imao bi previše datoteka.",
     "The server started but isn’t responding.": "Server je pokrenut, ali ne odgovara.",
     "The server stopped while it was starting.": "Server je prestao raditi tokom pokretanja.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Modpack servera je promijenjen ili još nije spreman. Pokušaj ponovo za koji trenutak.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Modpack servera je promijenjen ili još nije spreman. Pokušaj ponovo za koji trenutak.",
     "Couldn’t save the server’s files.": "Nije moguće sačuvati datoteke servera.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Postavke su sačuvane novijom verzijom pokretača, pa su ostavljene nepromijenjene.",
     "The shared server list for the game is turned off.": "Zajednička lista servera za igru je isključena.",
@@ -11037,7 +11152,7 @@
     "The answer could not be sent. Try again when you are online.": "Odgovor nije poslan. Pokušajte ponovo kad budete imali internetsku vezu.",
     "The installation record names a runtime package the launcher cannot use.": "U zapisu instalacije navedena je verzija Jave koju pokretač ne može koristiti.",
     "The log link service": "Servis za linkove do dnevnika",
-    "The public mirror is resting.": "Javni zrcalni server privremeno je pauziran.",
+    "The public mirror is paused for now.": "Javni zrcalni server privremeno je pauziran.",
     "The review service could not be reached. Try again later.": "Nije moguće povezati se sa servisom za recenzije. Pokušajte ponovo kasnije.",
     "The room's installation no longer exists.": "Instalacija ove sobe više ne postoji.",
     "This computer has no graphics driver to install.": "Za ovaj računar nema odgovarajućeg grafičkog upravljačkog programa.",
@@ -11070,7 +11185,7 @@
     "Invalid host handoff endpoint.": "Neispravna adresa za prijenos hostinga.",
     "Only worlds hosted by the launcher can be handed off.": "Domaćinstvo se može prenijeti samo za svjetove pokrenute putem pokretača.",
     "Reading the world folder": "Čitanje mape svijeta",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Veza s domaćinom prekinuta je tokom prijenosa svijeta. Ponovo kliknite na „Prihvati i preuzmi“ da nastavite.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Veza s domaćinom prekinuta je tokom prijenosa svijeta. Pokušaj ponovo prihvatiti svijet da nastaviš.",
     "The current host didn’t recognize this transfer.": "Trenutni domaćin nije prepoznao ovaj prijenos.",
     "The current host refused the world handoff.": "Trenutni domaćin odbio je prijenos svijeta.",
     "The transferred world files failed verification.": "Prenesene datoteke svijeta nisu prošle provjeru integriteta.",
@@ -11087,7 +11202,7 @@
     "Nothing is waiting to be tried again.": "Ovdje nema ničega za ponovni pokušaj.",
     "Saving the pending setup": "Spremanje odgođene instalacije",
     "The data folder isn’t ready yet.": "Fascikla s podacima još nije spremna.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Pokretač se ponovo pokrenuo prije nego što su datoteke ovog modpacka kopirane. Uvezite ga ponovo.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Pokretač se ponovo pokrenuo prije nego što su datoteke ovog modpacka kopirane. Uvezite ga ponovo.",
     "The update was cancelled.": "Ažuriranje je otkazano.",
     "There is no pending modpack update to retry.": "Nema odgođenog ažuriranja modpacka koje se može ponovo pokušati.",
     "There is nothing to update.": "Nema ništa za ažuriranje.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "Pokretač može isprazniti korpu za otpatke samo na Windowsu.",
     "A backup can’t hold this many files.": "Rezervna kopija ne može sadržavati ovoliko datoteka.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Instalacija sadrži datoteku čiji se naziv ne može vratiti iz rezervne kopije, pa instalacija nije obrisana.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Prethodno brisanje ove instalacije nije završeno i njene datoteke se još koriste. Ponovo pokreni pokretač pa pokušaj ponovo."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Prethodno brisanje ove instalacije nije završeno i njene datoteke se još koriste. Ponovo pokreni pokretač pa pokušaj ponovo.",
+    "This file is too large to share.": "Ova datoteka je prevelika za dijeljenje.",
+    "This server's game version isn't known yet.": "Verzija igre na ovom serveru još nije poznata.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Ova Java namijenjena je za Mac računare s Apple Silicon čipom i ne može se pokrenuti na ovom računaru. Odaberi drugu Javu u postavkama igre ili prepusti izbor pokretaču."
   }
 }

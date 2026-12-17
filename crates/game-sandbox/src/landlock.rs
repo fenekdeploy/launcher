@@ -189,7 +189,7 @@ impl Prepared {
 }
 
 /// Makes the ruleset for `rules`. `Ok(None)`: this kernel has no Landlock. A path that
-/// does not exist is left out; a file gets only the rights a file can carry.
+/// does not exist or cannot be opened is left out; a file gets only the rights a file can carry.
 pub fn prepare(rules: &Rules) -> io::Result<Option<Prepared>> {
     let Some(abi) = abi() else {
         return Ok(None);
@@ -250,8 +250,10 @@ fn add_path(ruleset: &OwnedFd, path: &Path, rights: u64) -> io::Result<()> {
         .open(path)
     {
         Ok(file) => file,
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(()),
-        Err(e) => return Err(e),
+        // A place that cannot be opened (missing, a folder above it closed to the
+        // player, a file where a folder was named, a loop of links) gets no rule: the
+        // ruleset only allows, so one rule fewer never opens more.
+        Err(_) => return Ok(()),
     };
     let rights = if file.metadata()?.is_dir() {
         rights
@@ -305,6 +307,34 @@ mod tests {
             .map(|p| (p.into(), Access::ReadExec))
             .chain([("/dev".into(), Access::Device)])
             .collect()
+    }
+
+    #[test]
+    fn a_place_that_cannot_be_opened_is_left_out() {
+        let Some(_) = abi() else {
+            eprintln!("no Landlock here: skipped");
+            return;
+        };
+        let own = tempfile::tempdir().expect("own");
+        let file = own.path().join("file");
+        std::fs::write(&file, "x").expect("file");
+        let mut paths = system();
+        // A file where a folder is named, a loop of links, and a place that is gone.
+        paths.push((file.join("below"), Access::ReadWrite));
+        let a = own.path().join("a");
+        std::os::unix::fs::symlink(own.path().join("b"), &a).expect("link");
+        std::os::unix::fs::symlink(&a, own.path().join("b")).expect("link");
+        paths.push((a, Access::ReadWrite));
+        paths.push((own.path().join("gone"), Access::ReadWrite));
+        let rules = Rules {
+            paths,
+            network: true,
+        };
+        assert_eq!(sh(&rules, "true"), Some(true));
+        assert_eq!(
+            sh(&rules, &format!("read x < {}", file.display())),
+            Some(false)
+        );
     }
 
     #[test]

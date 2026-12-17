@@ -48,7 +48,8 @@
       "back": "Tagasi",
       "discord": "Discord",
       "discordLine": "Vestlus ja abi",
-      "update": "Uuenda"
+      "update": "Uuenda",
+      "starting": "Käivitamine…"
     },
     "earn": {
       "title": "Teeni",
@@ -3649,7 +3650,6 @@
       "colours": "Värvid: {name}.",
       "openThemes": "Ava kujundused",
       "duringGame": "Mängu ajal",
-      "inBackground": "Kui käivitaja on taustal",
       "closeWindow": "Akna sulgemisel",
       "askWhenHosting": "Küsi kinnitust, kui mu maailm on sõpradele avatud",
       "startWithSystem": "Käivitu koos süsteemiga teavitusalal",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Sulge käivitaja aken ja ava see uuesti pärast mängust väljumist",
         "keep_open": "Hoia käivitaja aken avatuna",
         "close_launcher": "Sulge käivitaja, kui mänguaken avaneb (mäng jääb tööle)"
-      },
-      "inBackgrounds": {
-        "tray": "Hoia ühendust: saad endiselt sõnumeid ja näed sõprade maailmu ning teavitusalas kuvatakse ikoon",
-        "quit": "Katkesta ühendus, kui käivitaja on minimeeritud"
       },
       "closeWindows": {
         "tray": "Jäta käivitaja süsteemisalve, et saaksid endiselt sõnumeid ja kutseid sõprade maailmadesse",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "Sisselogimisteenus lükkas päringu tagasi.",
       "AUTH_PROTOCOL_ERROR": "Sisselogimisteenus saatis vastuse, millest käivitaja aru ei saa.",
       "AUTH_NOT_CONFIGURED": "Selles käivitaja versioonis ei saa sisse logida.",
-      "NO_GAME_ACCESS": "Sellel kontol pole juurdepääsu mängule Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "Sellel kontol pole mängu Minecraft: Java Edition. Minecraft telefonis või konsoolis (Bedrock Edition) on eraldi mäng.",
       "NOTOKEN_UNAVAILABLE": "Sellel versioonil pole demorežiimi.",
       "PROFILE_SETUP_REQUIRED": "Sellel kontol pole veel Minecraft: Java Editioni profiili.",
       "SERVICE_UNAVAILABLE": "Teenus pole ajutiselt saadaval. Proovi hiljem uuesti.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "Serveri QR-kood",
           "qrSave": "Salvesta pilt",
           "qrSaved": "Salvestatud: {name}",
-          "qrFailed": "Pilti ei saanud salvestada."
+          "qrFailed": "Pilti ei saanud salvestada.",
+          "link": {
+            "source": "Serverist",
+            "row": "Serverist · Fenek Link",
+            "connect": "Ühenda Fenek Link",
+            "help": "Fenek Link on mod Fabricu või NeoForge’iga serverile. See saadab meile automaatselt serveri modide loendi ning mängijate modipakk uueneb kohe, kui serveris midagi muutub. Modipakki lisatakse ainult meie kataloogis olevad modid.",
+            "connected": "Ühendatud",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# mod} other {# modi}} · loend saabus {when}",
+            "waitingList": "Serveri loendi ootel…",
+            "notInCatalog": "Kataloogist puuduvad: {mods}",
+            "serverOnly": "Mängijad ei vaja {count, plural, one {# serverimodi} other {# serverimodi}}",
+            "problemLimit": "Modipakk jäi uuendamata: täna on olnud liiga palju muudatusi. Proovime uuesti, kui server taaskäivitub.",
+            "problemOther": "Modipakk jäi uuendamata. Proovime uuesti, kui server taaskäivitub.",
+            "noPack": "Ühtegi serveri modi pole veel meie kataloogis.",
+            "again": "Ühenda uuesti",
+            "title": "Ühenda Fenek Link",
+            "stepMod": "Pange mod serveri kausta mods",
+            "download": "Laadi alla Fenek Link",
+            "downloaded": "Salvestatud: {name}",
+            "downloadFailed": "Modi allalaadimine ebaõnnestus. Kontrollige internetiühendust ja proovige uuesti.",
+            "saveTitle": "Salvesta Fenek Link",
+            "stepKey": "Lisage need read faili config/fenek-link.properties",
+            "keyHint": "Fail tekib pärast serveri esimest käivitamist koos modiga. Hoidke võti saladuses: igaüks, kellel see on, saab teie serveri modipakki muuta.",
+            "keyMade": "Võti loodi {when}. Uue võtme loomisel lakkab vana töötamast.",
+            "newKey": "Loo uus võti",
+            "makingKey": "Võtme loomine…",
+            "stepRestart": "Taaskäivitage server",
+            "listCame": "Loend saabus: {count, plural, one {# mod} other {# modi}}",
+            "done": "Valmis",
+            "upload": "Laadi fail üles",
+            "uploadAnother": "Teine fail",
+            "uploadDrop": "Eemalda",
+            "uploadHelp": "Sobib .mrpack, CurseForge’i zip või serveri kausta zip. Kataloogis olevad modid lisatakse linkidena, sinu enda modid vaadatakse esmalt üle ja seadistusfailid pannakse modipakiga kaasa. See modipakk ei uuene automaatselt: kui server muutub, laadi üles uus fail või ühenda Fenek Link.",
+            "pickFile": "Vali modipaki fail",
+            "uploadName": "Serveri modipakk",
+            "uploadNone": "Sellest failist modipakki ei leitud. Proovi .mrpack-faili, CurseForge’i zip-faili või serveri kausta zip-faili.",
+            "uploadMissing": "Neid mode ei saa modipakki lisada: {mods}",
+            "uploadRefused": "Kataloog ei võtnud modipakki vastu. Ava see jaotises „Paigaldused“ ja jaga seda sealt, et näha põhjust.",
+            "uploadSlow": "Modipaki kopeerimine võttis liiga kaua aega. Proovi uuesti.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {# mod kataloogist} other {# modi kataloogist}}",
+            "uploadOwn": "{count, plural, one {# sinu enda mod vaadatakse esmalt üle} other {# sinu enda modi vaadatakse esmalt üle}}",
+            "uploadBundled": "{count, plural, one {# seadistusfail} other {# seadistusfaili}}",
+            "uploadSteps": {
+              "reading": "Faili lugemine…",
+              "copying": "Modipaki kopeerimine…",
+              "checking": "Modide kontrollimine…",
+              "sending": "Modipaki saatmine…"
+            },
+            "uploadMods": "{count, plural, one {Laadi üles # mod} other {Laadi üles # modi}}",
+            "uploadModsHelp": "Vali otse serverist iga kataloogist puuduva modi fail, üks fail korraga. Iga fail kontrollitakse kõigepealt üle ja seejärel lisatakse see modipakki umbes kümne minuti jooksul.",
+            "uploadModTitle": "Vali üks serveri modidest",
+            "modChecking": "Mod on kontrollimisel. Kui see läbib kontrolli, lisatakse see modipakki.",
+            "modTaken": "Mod on üles laaditud. See lisatakse modipakki umbes kümne minuti jooksul.",
+            "modInCatalog": "See fail on kataloogis juba olemas nimega {title}. Seda veel kontrollitakse, nii et modipakki lisatakse see hiljem.",
+            "modRefused": "Kataloog ei võtnud seda faili vastu. Kontrolli, et see oleks Fabricu või NeoForge’i mod serveri kaustast mods."
+          }
         },
         "month": "Mängijaid 30 päeva jooksul",
         "monthRange": "30 päeva: {min, number} kuni {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Uuendust ei saanud alla laadida. Käivitaja proovib hiljem uuesti.",
         "signature": "Uuenduse allkirja kontroll ebaõnnestus, seega uuendust ei paigaldatud.",
-        "install": "Uuendust ei saanud paigaldada. Laadi see lingi kaudu alla."
+        "install": "Uuendust ei saanud paigaldada. Laadi see lingi kaudu alla.",
+        "storage": "Telefonis pole uuenduse jaoks piisavalt vaba ruumi. Vabastage veidi ruumi ja vajutage uuesti „Uuenda“.",
+        "blocked": "Telefon ei lubanud käivitajal uuendust paigaldada. Seda võivad takistada tööprofiil, vanemlik järelevalve või Play Protect. Laadige uus versioon alla lehelt fenek.to.",
+        "conflict": "Telefonis olev käivitaja on pärit mujalt, seega ei saa seda selle uuendusega asendada. Uuendage käivitajat seal, kust selle alla laadisite, või eemaldage see ja paigaldage käivitaja lehelt fenek.to."
       },
       "rolledBack": "Versioon {failed} ei käivitunud korralikult, seega läks käivitaja tagasi versioonile {version}. Sinu seaded on samad mis enne uuendamist. Versiooni {failed} enam ei paigaldata, kuid parandatud versioon paigaldatakse.",
       "notesLead": "Mida uut:",
@@ -7464,7 +7519,8 @@
       "copy": "Kopeeri",
       "copied": "Kopeeritud",
       "downloadManually": "Laadi pakett käsitsi alla",
-      "noticeStore": "See koopia on paigaldatud rakendusepoest. Uuendage seda seal versioonile {version}."
+      "noticeStore": "See koopia on paigaldatud rakendusepoest. Uuendage seda seal versioonile {version}.",
+      "noticeZypper": "See koopia on paigaldatud .rpm-paketist koos meie zypperi hoidlaga. Uuendage seda terminalis:"
     },
     "downloads": {
       "title": "Allalaadimised",
@@ -8693,7 +8749,8 @@
       "busy": "Värskendamine…",
       "done": "Värskendatud",
       "checking": "Kontrollimine…",
-      "checked": "Kontrollitud"
+      "checked": "Kontrollitud",
+      "retry": "Proovi uuesti"
     },
     "welcome": {
       "label": "Tere tulemast",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "Sõbrad, vestlus, ühised maailmad ilma porte avamata ja selle kasutajanimega HD-välimus. Saad konto lisada ka hiljem jaotises „Kontod“.",
       "add": "Lisa",
       "noGameTitle": "Sisse logitud, aga mäng ostmata",
-      "noGameText": "Ostsid mängu teise e-posti aadressiga? Logi sisse selle kontoga. Või mängi demot oma kasutajanimega.",
+      "noGameText": "Kas ostsite mängu teise e-posti aadressiga? Logige sisse selle kontoga. Minecraft telefonis või konsoolis (Bedrock Edition) on eraldi mäng ega sisalda Java Editionit. Või mängige demoversiooni oma kasutajanimega.",
       "noGameOther": "Logi sisse teise kontoga",
       "noGameName": "Mängi kasutajanimega",
       "laDoneLead": "See on su käivitaja konto kasutajanimi. Su HD-välimus ja sõbrad on sellega juba seotud.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Kutse serverisse",
         "askWorld": "Palub kutset maailma",
         "askOpenWorld": "Palub teil maailma avada",
-        "catalogProject": "Modide kataloogist"
+        "catalogProject": "Modide kataloogist",
+        "pushMessage": "Sõber saatis teile sõnumi",
+        "pushCall": "Sõber helistab teile",
+        "pushChannel": "Sõnumid sõpradelt"
       },
       "worlds": {
         "open": "Maailm on avatud",
@@ -9593,12 +9653,25 @@
         "stop": "Peata",
         "filesDamaged": "Rakenduses olevad mängufailid on vigased või puuduvad. Paigaldage rakendus uuesti.",
         "javaStartFailed": "Javat ei õnnestunud mängu protsessis käivitada.",
-        "toolJavaStartFailed": "Javat ei õnnestunud paigaldaja protsessis käivitada."
+        "toolJavaStartFailed": "Javat ei õnnestunud paigaldaja protsessis käivitada.",
+        "keysMouse": "Hiir",
+        "keysKeys": "Klahvid",
+        "mouseLeft": "Vasakklõps",
+        "mouseRight": "Paremklõps",
+        "mouseMiddle": "Keskklõps",
+        "wheelUp": "Ratas üles",
+        "wheelDown": "Ratas alla",
+        "keySpace": "Tühik",
+        "keyMode": "Tööviis",
+        "modeHold": "Hoia all",
+        "modeToggle": "Sisse ja välja",
+        "modeOnce": "Üks kord",
+        "keyLabel": "Silt"
       },
       "phoneControls": {
         "pause": "Paus",
         "chat": "Vestlus",
-        "view": "Kaamera",
+        "view": "Vaade",
         "more": "Veel",
         "pad": "Liikumine",
         "sneak": "Hiili",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Käivitaja kasutab mikrofoni ainult sõpradega häälkõnede tegemiseks ja mikrofoni kontrollimiseks.",
         "macosLocalNetwork": "Käivitaja otsib teie koduvõrgust Minecrafti maailmu ja loob nendega otseühenduse, et saaksite sõpradega mängida ja häälkõnesid teha. Internet töötab ka ilma selle loata.",
-        "desktopComment": "Sõltumatu Minecraft: Java Editioni käivitaja"
+        "desktopComment": "Sõltumatu Minecraft: Java Editioni käivitaja",
+        "storePlay": "Fenek Launcher seab Minecraft: Java Editioni mänguks valmis. Valige versioon, lisage soovi korral Forge, NeoForge, Fabric või Quilt ja vajutage „Mängi“. Sobiva Java laadib käivitaja ise alla.",
+        "storeCatalog": "Modid, modipakid, shader’id ja ressursipakid leiate ühest kataloogist. Faile kontrollitakse enne, kui need teieni jõuavad, ning populaarsete modide kohta oleme kirjutanud ülevaated.",
+        "storeFriends": "Mängige oma maailmades koos sõpradega ilma porte seadistamata, vestelge nendega ja kasutage HD-välimust. Maailmadest tehakse varukoopiaid ning „Sujuv mäng“ aitab ka nõrgematel arvutitel mängida.",
+        "storeNotOfficial": "See ei ole ametlik Minecrafti toode. Mojang ega Microsoft ei ole seda heaks kiitnud ning see ei ole nendega seotud."
       },
       "files": {
         "portableMarker": "See käivitaja hoiab oma andmeid enda kõrval kaustas launcher-data.\nKustutage see fail, et kasutada taas kasutaja andmekausta.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "Kettal {disk} pole peaaegu enam ruumi. Kettal {other} on vaba {free}. Kas teisaldada mängud sinna?",
       "hintMoveButton": "Teisalda kettale {other}",
       "hintLow": "{where, select, phone {Telefoni mälus} none {Kettal} other {Kettal {disk}}} pole peaaegu enam ruumi: vaba on {free}."
+    },
+    "startup": {
+      "title": "Käivitamine",
+      "steps": "Käivituse edenemine",
+      "check": "Paigalduse kontrollimine",
+      "checkDone": "Paigaldus kontrollitud",
+      "java": "Java käivitamine",
+      "javaDone": "Java käivitatud",
+      "loader": "{loader} laadimine",
+      "loaderDone": "{loader} laaditud",
+      "game": "Mängu laadimine",
+      "mods": "Modide laadimine",
+      "modsCount": "{count, plural, one {# mod} other {# modi}}",
+      "window": "Mänguakna avamine",
+      "thinking": "Mäng mõtleb…",
+      "usually": "tavaliselt {time}",
+      "first": "esimene käivitus võtab alati kauem aega",
+      "firstFiles": "{loader} valmistab mode esimeseks käivituseks ette",
+      "lastTime": "Eelmine kord: {time}",
+      "quiet": "Mäng pole tükk aega ühtegi teadet väljastanud. Suurte modipakkide puhul võibki nii kaua minna, oodake veel veidi.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Peata",
+      "stopping": "Peatamine…"
+    },
+    "oldSafari": {
+      "title": "Värskendage Safarit",
+      "lead": "Käivitaja kasutab oma akende kuvamiseks Safarit. Selle Maci Safari on liiga vana, mistõttu osa vaateid ei avane. Värskendus on tasuta.",
+      "password": "Mac võib küsida parooli. Kui te seda ei tea, paluge täiskasvanult abi.",
+      "now": "Praegu Safari {version} · vaja on versiooni 16.4 või uuemat",
+      "needs": "Vaja on Safari versiooni 16.4 või uuemat",
+      "open": "Ava tarkvaravärskendus",
+      "anyway": "Ava siiski",
+      "notOpened": "Tarkvaravärskendus ei avanenud. Avage „Süsteemieelistused“ ja seejärel „Tarkvaravärskendus“.",
+      "helpTitle": "Kuidas värskendada",
+      "help1": "Klõpsake „Ava tarkvaravärskendus“.",
+      "help2": "Paigaldage seal pakutav macOS-i või Safari värskendus.",
+      "help3": "Avage käivitaja uuesti.",
+      "helpKeep": "Teie failid, maailmad ja seaded jäävad alles."
     }
   },
   "errors": {
@@ -10645,7 +10760,7 @@
     "The server pack would have too many files.": "Serveri modipakis oleks liiga palju faile.",
     "The server started but isn’t responding.": "Server käivitus, kuid ei vasta.",
     "The server stopped while it was starting.": "Server peatus käivitumise ajal.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Serveri modipakk on muutunud või pole veel valmis. Proovi veidi hiljem uuesti.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Serveri modipakk on muutunud või pole veel valmis. Proovi veidi hiljem uuesti.",
     "Couldn’t save the server’s files.": "Serveri faile ei õnnestunud salvestada.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Sätted on salvestatud käivitaja uuema versiooniga, seega jäeti need muutmata.",
     "The shared server list for the game is turned off.": "Mängu ühine serveriloend on välja lülitatud.",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "Vastuse saatmine ebaõnnestus. Proovige uuesti, kui internetiühendus on taastunud.",
     "The installation record names a runtime package the launcher cannot use.": "Paigalduse kirjes on määratud Java versioon, mida käivitaja ei saa kasutada.",
     "The log link service": "Logilinkide teenus",
-    "The public mirror is resting.": "Avalik peegelserver on ajutiselt peatatud.",
+    "The public mirror is paused for now.": "Avalik peegelserver on ajutiselt peatatud.",
     "The review service could not be reached. Try again later.": "Arvustuste teenusega ei saadud ühendust. Proovige hiljem uuesti.",
     "The room's installation no longer exists.": "Selle toa paigaldust pole enam olemas.",
     "This computer has no graphics driver to install.": "Selle arvuti jaoks pole sobivat graafikadraiverit.",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "Hostimise üleandmise aadress on vigane.",
     "Only worlds hosted by the launcher can be handed off.": "Majutamist saab üle anda ainult käivitaja kaudu käivitatud maailmadel.",
     "Reading the world folder": "Maailma kausta lugemine",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Ühendus võõrustajaga katkes maailma edastamise ajal. Jätkamiseks vajutage uuesti „Võta vastu ja laadi alla“.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Ühendus võõrustajaga katkes maailma edastamise ajal. Jätkamiseks proovige maailm uuesti vastu võtta.",
     "The current host didn’t recognize this transfer.": "Praegune majutaja ei tundnud seda üleandmist ära.",
     "The current host refused the world handoff.": "Praegune majutaja keeldus maailma üleandmisest.",
     "The transferred world files failed verification.": "Üleantud maailma failid ei läbinud tervikluse kontrolli.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "Siin pole midagi uuesti proovida.",
     "Saving the pending setup": "Edasilükatud paigalduse salvestamine",
     "The data folder isn’t ready yet.": "Andmekaust pole veel valmis.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Käivitaja taaskäivitus enne, kui selle modipaki failid jõuti kopeerida. Importige see uuesti.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Käivitaja taaskäivitus enne, kui selle modipaki failid jõuti kopeerida. Importige see uuesti.",
     "The update was cancelled.": "Uuendamine tühistati.",
     "There is no pending modpack update to retry.": "Pole ühtegi ootel modipaki uuendust, mida uuesti proovida.",
     "There is nothing to update.": "Pole midagi uuendada.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "Käivitaja saab prügikasti tühjendada ainult Windowsis.",
     "A backup can’t hold this many files.": "Varukoopiasse ei mahu nii palju faile.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Paigalduses on fail, mille nime ei saa varukoopiast taastada, seetõttu jäi paigaldus kustutamata.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Selle paigalduse eelmine kustutamine jäi pooleli ja selle failid on veel kasutuses. Taaskäivitage käivitaja ja proovige uuesti."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Selle paigalduse eelmine kustutamine jäi pooleli ja selle failid on veel kasutuses. Taaskäivitage käivitaja ja proovige uuesti.",
+    "This file is too large to share.": "See fail on jagamiseks liiga suur.",
+    "This server's game version isn't known yet.": "Selle serveri mänguversioon pole veel teada.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "See Java on mõeldud Apple Siliconi kiibiga Macile ega tööta selles arvutis. Valige mängu seadetest teine Java või laske käivitajal valida."
   }
 }

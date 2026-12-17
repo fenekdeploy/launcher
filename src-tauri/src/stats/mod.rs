@@ -379,6 +379,21 @@ struct Waiting {
     counts: Option<Value>,
 }
 
+/// At most `MAX_BATCHES` wait: the oldest go first, a newcomer's steps last, since a
+/// phone offline for long seals a batch at each trip to the background and a newcomer's
+/// steps are sent only once.
+fn trim_batches(batches: &mut Vec<Waiting>) {
+    while batches.len() > MAX_BATCHES {
+        let newcomer = |b: &Waiting| {
+            b.counts
+                .as_ref()
+                .is_some_and(|c| c.get("newcomer").is_some())
+        };
+        let at = batches.iter().position(|b| !newcomer(b)).unwrap_or(0);
+        batches.remove(at);
+    }
+}
+
 impl Waiting {
     fn new(day: &str, counts: Option<Value>) -> Self {
         Self {
@@ -770,8 +785,7 @@ impl Saved {
         self.pings.retain(Waiting::valid);
         self.pings.truncate(4);
         self.batches.retain(Waiting::valid);
-        let extra = self.batches.len().saturating_sub(MAX_BATCHES);
-        self.batches.drain(..extra);
+        trim_batches(&mut self.batches);
         self.days.retain(|day, _| parse_day(day).is_some());
         while self.days.len() > KEEP_DAYS as usize + 2 {
             self.days.pop_first();
@@ -927,9 +941,14 @@ impl Saved {
             parse_day(&p.day).is_some_and(|d| (-1..=1).contains(&(today - d).num_days()))
         });
         let mut changed = self.pings.len() != before;
-        if self.sent_day.as_deref() != Some(today_text.as_str())
-            && !self.pings.iter().any(|p| p.day == today_text)
-        {
+        // A day after the last one the service took: a clock set back past midnight
+        // must not send a day (and its week and month) again.
+        let after_sent = self
+            .sent_day
+            .as_deref()
+            .and_then(parse_day)
+            .is_none_or(|sent| sent < today);
+        if after_sent && !self.pings.iter().any(|p| p.day == today_text) {
             self.pings.push(Waiting::new(&today_text, None));
             changed = true;
         }
@@ -954,8 +973,7 @@ impl Saved {
         self.batches.retain(|b| {
             parse_day(&b.day).is_some_and(|d| (-1..=KEEP_DAYS).contains(&(today - d).num_days()))
         });
-        let extra = self.batches.len().saturating_sub(MAX_BATCHES);
-        self.batches.drain(..extra);
+        trim_batches(&mut self.batches);
         // Past days are in batches now; today's stay for its limits.
         self.days.retain(|day, counts| {
             *day == today_text || !counts.open.is_empty() || !counts.servers_open.is_empty()
@@ -1001,10 +1019,11 @@ impl Saved {
     fn first(&self, day: NaiveDate) -> Vec<&'static str> {
         let sent = self.sent_day.as_deref().and_then(parse_day);
         let mut first = vec!["day"];
-        if sent.is_none_or(|s| s.iso_week() != day.iso_week()) {
+        // Only a later week or month is a first one: a clock set back is not.
+        if sent.is_none_or(|s| s < day && s.iso_week() != day.iso_week()) {
             first.push("week");
         }
-        if sent.is_none_or(|s| (s.year(), s.month()) != (day.year(), day.month())) {
+        if sent.is_none_or(|s| s < day && (s.year(), s.month()) != (day.year(), day.month())) {
             first.push("month");
         }
         if !self.ever_sent && self.cohort.as_deref().is_some_and(|c| c != "old") {
@@ -1314,6 +1333,13 @@ pub fn note(state: &AppState, note: &Note) {
     }
     if let Some(stats) = GLOBAL.get() {
         stats.note(note);
+    }
+}
+
+/// What was counted joins the statistics' file at once ([`Stats::keep`]).
+pub fn keep(state: &AppState) {
+    if let Some(stats) = GLOBAL.get() {
+        stats.keep(state);
     }
 }
 
@@ -2573,6 +2599,24 @@ impl Stats {
         });
     }
 
+    /// What waits in memory joins the file now, no batch sealed: it outlives an end
+    /// before the next send (a crash soon after start, a launcher with no network).
+    pub fn keep(&self, state: &AppState) {
+        if !state.settings().stats {
+            self.drop_pending();
+            return;
+        }
+        let Some(root) = state.data_root() else {
+            return;
+        };
+        let now = (self.clock)();
+        let merge = self.merge(state);
+        self.edit(&root, |saved| {
+            merge(saved, now.date_naive());
+            (true, ())
+        });
+    }
+
     /// Puts what was counted into a batch, to go now or at the next start.
     pub fn seal(&self, state: &AppState) {
         if !state.settings().stats {
@@ -2675,6 +2719,7 @@ impl Stats {
             return;
         }
         if state.network() == NetworkStatus::Offline {
+            self.keep(state);
             return;
         }
         let Some(root) = state.data_root() else {

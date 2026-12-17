@@ -1,4 +1,8 @@
 {
+  "link.missing": "你還缺少這些模組：{mods}。透過 Fenek 一鍵加入，就會自動幫你安裝好：{link}",
+  "link.missingOne": "你還缺少這個模組：{mods}。透過 Fenek 一鍵加入，就會自動幫你安裝好：{link}",
+  "link.more": "{first} 和其他 {count} 個",
+  "link.two": "{first} 和 {last}",
   "parental.fiveMinutesLeft": "剩下 5 分鐘",
   "parental.linkHidden": "[連結已隱藏]",
   "parental.oneMinuteLeft": "剩下 1 分鐘",

@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::descriptor::{self, Arguments, Descriptor, Download, unsupported};
+use super::linux_arm;
 use super::rules::{self, MetaOs, RuleContext};
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::loader::LoaderKind;
@@ -303,18 +304,29 @@ pub fn runtime_target(ctx: &RuleContext) -> LauncherResult<(TargetOs, TargetArch
     };
     let arch = match (ctx.os, ctx.arch) {
         (_, "x86_64") => TargetArch::X64,
-        // Apple silicon and Windows on ARM; Mojang has no Java for Linux on ARM.
-        (MetaOs::Osx | MetaOs::Windows, "arm64") => TargetArch::Aarch64,
-        // A phone runs the Java inside the app.
-        (MetaOs::Linux, "arm64") if cfg!(target_os = "android") => TargetArch::Aarch64,
-        _ => {
-            return Err(LauncherError::new(
-                ErrorCode::UnsupportedPlatform,
-                "This processor architecture is not supported on this operating system.",
-            ));
-        }
+        // Apple silicon and Windows on ARM; Linux on ARM with Adoptium's Java and
+        // LWJGL's own natives; a phone with the Java inside the app.
+        (_, "arm64") => TargetArch::Aarch64,
+        _ => return Err(unsupported_platform()),
     };
     Ok((os, arch))
+}
+
+fn unsupported_platform() -> LauncherError {
+    LauncherError::new(
+        ErrorCode::UnsupportedPlatform,
+        "This processor architecture is not supported on this operating system.",
+    )
+}
+
+/// Whether a library brings natives for Linux: a `natives-linux` jar of its own, or
+/// natives in the old layout.
+fn has_linux_natives(library: &descriptor::Library) -> bool {
+    library.name.ends_with(":natives-linux")
+        || library
+            .natives
+            .as_ref()
+            .is_some_and(|n| n.classifiers.contains_key(MetaOs::Linux.as_str()))
 }
 
 /// Whether a library this machine uses declares natives for its OS (the
@@ -502,30 +514,97 @@ pub fn plan_game_in(
     let mut libraries = Vec::new();
     let mut classpath = Vec::new();
     let mut natives: Vec<NativeJar> = Vec::new();
-    let library_artifact = |jar: &descriptor::LibraryArtifact, provenance: String| {
-        let download = &jar.download;
-        let path = match layout {
-            LibraryLayout::Shared => format!("shared/libraries/{}/artifact.jar", download.sha1),
-            LibraryLayout::Maven => maven_path(&jar.path),
+    let pinned_artifact =
+        |jar: &descriptor::LibraryArtifact, provenance: String, policy: SourcePolicy| {
+            let download = &jar.download;
+            let path = match layout {
+                LibraryLayout::Shared => format!("shared/libraries/{}/artifact.jar", download.sha1),
+                LibraryLayout::Maven => maven_path(&jar.path),
+            };
+            let planned = artifact(
+                ArtifactRole::Library,
+                path,
+                download,
+                policy,
+                Some(provenance),
+            )?;
+            if planned.sha1 == client.sha1 {
+                return Err(LauncherError::new(
+                    ErrorCode::MetadataConflict,
+                    "A library is identical to the game client.",
+                ));
+            }
+            Ok(planned)
         };
-        let planned = artifact(
-            ArtifactRole::Library,
-            path,
-            download,
-            SourcePolicy::MojangArtifacts,
-            Some(provenance),
-        )?;
-        if planned.sha1 == client.sha1 {
-            return Err(LauncherError::new(
-                ErrorCode::MetadataConflict,
-                "A library is identical to the game client.",
-            ));
-        }
-        Ok(planned)
+    let library_artifact = |jar: &descriptor::LibraryArtifact, provenance: String| {
+        pinned_artifact(jar, provenance, SourcePolicy::MojangArtifacts)
     };
+    // Linux on ARM: LWJGL's own arm64 natives from Maven Central, and our LWJGL 2
+    // build from the update server, for the x64 ones Mojang names.
+    let linux_arm = linux_arm::applies(ctx).then(linux_arm::current);
     for library in &descriptor.libraries {
         if !rules::evaluate(library.rules.as_ref(), &effective)? {
             continue;
+        }
+        if let Some(list) = &linux_arm {
+            let replaced = list.library(&library.name);
+            if has_linux_natives(library) {
+                // Anything the list does not cover cannot run here.
+                let stand_ins = list
+                    .natives(&library.name)
+                    .ok_or_else(unsupported_platform)?;
+                let own = if library.name.ends_with(":natives-linux") {
+                    None
+                } else {
+                    library.artifact.as_ref()
+                };
+                let jars = own
+                    .map(|jar| match replaced {
+                        Some((name, jar)) => (name.to_owned(), jar, SourcePolicy::ModLoaders),
+                        None => (library.name.clone(), jar, SourcePolicy::MojangArtifacts),
+                    })
+                    .into_iter()
+                    .chain(stand_ins.into_iter().map(|(name, jar)| {
+                        let policy = if linux_arm::unpacked(name) {
+                            SourcePolicy::LinuxArm
+                        } else {
+                            SourcePolicy::ModLoaders
+                        };
+                        (name.to_owned(), jar, policy)
+                    }));
+                for (name, jar, policy) in jars {
+                    let unpacked = linux_arm::unpacked(&name);
+                    let planned = pinned_artifact(jar, name, policy)?;
+                    check_size_conflict(&mut seen, &planned)?;
+                    if unpacked {
+                        // LWJGL 2 loads its natives from the natives folder.
+                        if !natives.iter().any(|n| n.path == planned.path) {
+                            natives.push(NativeJar {
+                                path: planned.path.clone(),
+                                sha1: planned.sha1.clone(),
+                                exclude: library
+                                    .natives
+                                    .as_ref()
+                                    .map(|declared| declared.exclude.clone())
+                                    .unwrap_or_default(),
+                            });
+                        }
+                    } else if !classpath.contains(&planned.path) {
+                        classpath.push(planned.path.clone());
+                    }
+                    push_unique(&mut libraries, planned)?;
+                }
+                continue;
+            }
+            if let (Some((name, jar)), Some(_)) = (replaced, &library.artifact) {
+                let planned = pinned_artifact(jar, name.to_owned(), SourcePolicy::ModLoaders)?;
+                check_size_conflict(&mut seen, &planned)?;
+                if !classpath.contains(&planned.path) {
+                    classpath.push(planned.path.clone());
+                }
+                push_unique(&mut libraries, planned)?;
+                continue;
+            }
         }
         if let Some(jar) = &library.artifact {
             let planned = library_artifact(jar, library.name.clone())?;
@@ -680,13 +759,16 @@ fn loader_artifact(
 
 /// The rule context the game's own plan is made in under this loader. Cleanroom
 /// and lwjgl3ify bring every native themselves, so on Apple silicon
-/// the game's Intel-only LWJGL 2 natives are planned as for an Intel Mac and
-/// then dropped by [`apply_loader`], which takes the real context.
+/// and Linux on ARM the game's x64-only LWJGL 2 natives are planned as for
+/// an x64 computer and then dropped by [`apply_loader`], which takes the real context.
 pub fn game_context(
     ctx: &RuleContext,
     manifest: &crate::loader::manifest::LoaderManifest,
 ) -> RuleContext {
-    if manifest.kind.brings_lwjgl_3() && ctx.os == MetaOs::Osx && ctx.arch == "arm64" {
+    if manifest.kind.brings_lwjgl_3()
+        && ctx.arch == "arm64"
+        && (ctx.os == MetaOs::Osx || super::linux_arm::applies(ctx))
+    {
         RuleContext {
             arch: "x86_64",
             ..ctx.clone()
@@ -768,12 +850,50 @@ pub fn apply_loader(
     // `group:artifact` whose natives of the game's they replace.
     let mut natives: Vec<NativeJar> = Vec::new();
     let mut native_keys: HashSet<String> = HashSet::new();
+    // Linux on ARM: a loader's own x64 LWJGL 2 natives give way to the list's
+    // stand-ins, as the game's do; a loader that brings LWJGL 3 brings its own.
+    let linux_arm =
+        (linux_arm::applies(ctx) && !manifest.kind.brings_lwjgl_3()).then(linux_arm::current);
     for library in &manifest.libraries {
         if !rules::evaluate(library.rules.as_ref(), &effective)? {
             continue;
         }
         let coordinate = Coordinate::parse(&library.name)?;
         let path = maven_path(&library.path);
+        if let (Some(exclude), Some(list)) = (&library.natives, &linux_arm) {
+            let stand_ins = list
+                .natives_of_build(&library.name)
+                .ok_or_else(unsupported_platform)?;
+            native_keys.insert(format!("{}:{}", coordinate.group, coordinate.artifact));
+            for (name, jar) in stand_ins {
+                // Only our LWJGL 2 build is unpacked; LWJGL 3's jars are not a loader's.
+                if !linux_arm::unpacked(name) {
+                    return Err(unsupported_platform());
+                }
+                // The game's plan may already hold it, at the path its layout gives.
+                let path = plan
+                    .libraries
+                    .iter()
+                    .find(|l| l.sha1 == jar.download.sha1)
+                    .map_or_else(|| maven_path(&jar.path), |l| l.path.clone());
+                let planned = artifact(
+                    ArtifactRole::Library,
+                    path.clone(),
+                    &jar.download,
+                    SourcePolicy::LinuxArm,
+                    Some(name.to_owned()),
+                )?;
+                if !natives.iter().any(|n| n.path == path) {
+                    natives.push(NativeJar {
+                        path,
+                        sha1: planned.sha1.clone(),
+                        exclude: exclude.clone(),
+                    });
+                }
+                push_unique(&mut downloads, planned)?;
+            }
+            continue;
+        }
         if let Some(exclude) = &library.natives {
             // Legacy Fabric's LWJGL 2 has no Apple silicon build and runs with
             // x64 Java through Rosetta 2; Cleanroom's LWJGL 3 stays native.
@@ -848,7 +968,11 @@ pub fn apply_loader(
         plan.libraries
             .retain(|l| !replaced_natives.contains(&l.path));
         plan.natives.retain(|n| !replaced_natives.contains(&n.path));
-        plan.natives.extend(natives);
+        for native in natives {
+            if !plan.natives.iter().any(|n| n.path == native.path) {
+                plan.natives.push(native);
+            }
+        }
     }
     for download in downloads {
         push_unique(&mut plan.libraries, download)?;

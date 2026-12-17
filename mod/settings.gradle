@@ -43,6 +43,8 @@ def add = { String path, String script = null ->
 }
 
 include 'core'
+// Fenek Link: the server-side mod that sends a server's mod list to the catalog.
+add 'link'
 // Each folder serves the game versions in its name with one jar per loader.
 ['mc-1.21.1', 'mc-1.21.2-1.21.4', 'mc-1.21.5-1.21.8', 'mc-1.21.9-1.21.10', 'mc-1.21.11', 'mc-26.3'].each { band ->
     ['fabric', 'neoforge', 'forge'].each { loader -> add "${band}:${loader}" }
@@ -55,7 +57,10 @@ add 'mc-snapshot:agent', '../../mc-26.3/agent/build.gradle'
 // Releases the slot held, kept once it moved on (mod/README.md "Releases kept from the slot"):
 // mc-26.3's sources and scripts against each, a folder of mc-kept per release.
 (file('mc-kept').listFiles() ?: []).findAll { it.isDirectory() }.sort { it.name }.each { release ->
-    ['fabric', 'agent'].each { loader -> add "mc-kept:${release.name}:${loader}", "../../../mc-26.3/${loader}/build.gradle" }
+    // Fabric and the agent always; NeoForge where the release has its folder (26.4 on).
+    ['fabric', 'neoforge', 'agent'].findAll { new File(release, it).isDirectory() }.each { loader ->
+        add "mc-kept:${release.name}:${loader}", "../../../mc-26.3/${loader}/build.gradle"
+    }
 }
 add 'mc-1.13.2:forge'
 add 'mc-1.12.2:forge'
@@ -124,7 +129,7 @@ if (file('gametest/core/build.gradle').exists()) {
     }
     // The bots of the releases the slot held (mod/mc-kept).
     (file('gametest/mc-kept').listFiles() ?: []).findAll { it.isDirectory() }.sort { it.name }.each { release ->
-        ['fabric', 'agent'].each { loader ->
+        ['fabric', 'neoforge', 'agent'].findAll { new File(release, it).isDirectory() }.each { loader ->
             add "gametest:mc-kept:${release.name}:${loader}", "../../../mc-26.3/${loader}/build.gradle"
         }
     }

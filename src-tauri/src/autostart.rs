@@ -5,7 +5,9 @@
 //! - Windows: a value in the player's own `Run` key.
 //! - macOS: a launch agent in `~/Library/LaunchAgents`.
 //! - Linux: a desktop entry in the autostart folder (`$XDG_CONFIG_HOME/autostart`,
-//!   else `~/.config/autostart`); an AppImage starts its own file.
+//!   else `~/.config/autostart`); an AppImage starts its own file. Inside Flatpak that
+//!   folder is the app's own, which the desktop never reads: the Background portal
+//!   writes the entry for it.
 //!
 //! Nothing here needs more rights than the player's. Only entries marked as
 //! ours are replaced or removed; a path a desktop entry or the registry would
@@ -79,13 +81,20 @@ fn present() -> bool {
         .is_some_and(|text| text.contains(AGENT_LABEL))
 }
 
+/// Our entry in the autostart folder. Inside Flatpak the folder is the sandbox's own: the
+/// entry there only notes that the Background portal starts the launcher.
 #[cfg(all(unix, not(target_os = "macos")))]
-fn present() -> bool {
+fn entry_path() -> Option<PathBuf> {
     std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .or_else(|| home().map(|home| home.join(".config")))
         .map(|config| config.join("autostart").join(ENTRY))
+}
+
+#[cfg(all(unix, not(target_os = "macos")))]
+fn present() -> bool {
+    entry_path()
         .and_then(|path| read_small(&path))
         .is_some_and(|text| text.contains(MARK))
 }
@@ -125,18 +134,109 @@ fn set_for(on: bool, program: &Path) -> std::io::Result<()> {
 
 #[cfg(all(unix, not(target_os = "macos")))]
 fn set_for(on: bool, program: &Path) -> std::io::Result<()> {
-    let config = std::env::var_os("XDG_CONFIG_HOME")
-        .map(PathBuf::from)
-        .filter(|p| p.is_absolute())
-        .or_else(|| home().map(|home| home.join(".config")))
-        .ok_or_else(|| std::io::Error::other("no config folder"))?;
-    let path = config.join("autostart").join(ENTRY);
+    let path = entry_path().ok_or_else(|| std::io::Error::other("no config folder"))?;
+    #[cfg(target_os = "linux")]
+    if crate::app_menu::is_flatpak() {
+        // The portal's answer says whether the launcher starts with the session now;
+        // the note follows it, so leaving the computer knows whether there was one.
+        let starts = background_portal(on)?;
+        return if starts {
+            write_entry(&path, &format!("[Desktop Entry]\n{MARK}\n"), MARK)
+        } else {
+            remove_ours(&path, MARK)?;
+            if on {
+                Err(std::io::Error::other("the desktop refused"))
+            } else {
+                Ok(())
+            }
+        };
+    }
     if on {
         let entry = desktop_entry(program).ok_or_else(|| std::io::Error::other("not plain"))?;
         write_entry(&path, &entry, MARK)
     } else {
         remove_ours(&path, MARK)
     }
+}
+
+/// Asks the Background portal to start the launcher with the session (or no longer):
+/// `org.freedesktop.portal.Background.RequestBackground` with `autostart` and the
+/// sandbox's own command line. The desktop may ask the player first, so the answer comes
+/// as the request's `Response` signal, which is subscribed to before the call (the portal
+/// ends a request whose sender has left the bus). Returns whether the launcher now starts
+/// with the session.
+#[cfg(target_os = "linux")]
+fn background_portal(on: bool) -> std::io::Result<bool> {
+    use std::collections::HashMap;
+    use zbus::zvariant::{OwnedValue, Value};
+    /// The player may be asked: as long as the Secret portal's wait.
+    const WAIT: std::time::Duration = std::time::Duration::from_secs(120);
+    let connection = zbus::blocking::Connection::session().map_err(std::io::Error::other)?;
+    let token = format!("fenek{}", uuid::Uuid::new_v4().simple());
+    let sender = connection
+        .unique_name()
+        .ok_or_else(|| std::io::Error::other("no bus name"))?
+        .trim_start_matches(':')
+        .replace('.', "_");
+    let request = format!("/org/freedesktop/portal/desktop/request/{sender}/{token}");
+    let rule = zbus::MatchRule::builder()
+        .msg_type(zbus::message::Type::Signal)
+        .sender("org.freedesktop.portal.Desktop")
+        .and_then(|r| r.interface("org.freedesktop.portal.Request"))
+        .and_then(|r| r.member("Response"))
+        .and_then(|r| r.path(request.as_str()))
+        .map_err(std::io::Error::other)?
+        .build();
+    let answers = zbus::blocking::MessageIterator::for_match_rule(rule, &connection, Some(1))
+        .map_err(std::io::Error::other)?;
+    let mut options: HashMap<&str, Value<'_>> = HashMap::new();
+    options.insert("handle_token", Value::from(token.as_str()));
+    options.insert("autostart", Value::from(on));
+    options.insert(
+        "commandline",
+        Value::from(vec!["fenek-launcher".to_owned(), BACKGROUND.to_owned()]),
+    );
+    options.insert("dbus-activatable", Value::from(false));
+    connection
+        .call_method(
+            Some("org.freedesktop.portal.Desktop"),
+            "/org/freedesktop/portal/desktop",
+            Some("org.freedesktop.portal.Background"),
+            "RequestBackground",
+            &("", options),
+        )
+        .map_err(std::io::Error::other)?;
+    let (send, answer) = std::sync::mpsc::sync_channel(1);
+    std::thread::spawn(move || {
+        let mut answers = answers;
+        let first = answers.next().and_then(Result::ok).and_then(|message| {
+            message
+                .body()
+                .deserialize::<(u32, HashMap<String, OwnedValue>)>()
+                .ok()
+        });
+        let _ = send.send(first);
+    });
+    let (code, results) = answer
+        .recv_timeout(WAIT)
+        .map_err(|_| std::io::Error::other("the portal did not answer"))?
+        .ok_or_else(|| std::io::Error::other("no answer"))?;
+    Ok(portal_starts(code, &results, on))
+}
+
+/// Whether the launcher starts with the session after the portal's answer: `0` is
+/// granted, and its `autostart` result says what the desktop did (missing: as asked).
+#[cfg(target_os = "linux")]
+fn portal_starts(
+    code: u32,
+    results: &std::collections::HashMap<String, zbus::zvariant::OwnedValue>,
+    asked: bool,
+) -> bool {
+    code == 0
+        && results
+            .get("autostart")
+            .and_then(|v| bool::try_from(v).ok())
+            .unwrap_or(asked)
 }
 
 #[cfg(unix)]
@@ -229,6 +329,8 @@ fn launch_agent(program: &Path) -> Option<String> {
   <true/>
   <key>ProcessType</key>
   <string>Interactive</string>
+  <key>AssociatedBundleIdentifiers</key>
+  <string>to.fenek.launcher</string>
 </dict>
 </plist>
 "#
@@ -242,14 +344,14 @@ fn desktop_entry(program: &Path) -> Option<String> {
 
 #[cfg_attr(any(windows, target_os = "macos"), allow(dead_code))]
 fn desktop_entry_for(program: &Path, flatpak: Option<&str>) -> Option<String> {
-    if let Some(id) = flatpak.and_then(crate::app_menu::valid_flatpak_id) {
-        return Some(format!(
-            "[Desktop Entry]\nType=Application\nName=Fenek Launcher\nExec=/usr/bin/flatpak run {id} {BACKGROUND}\nTryExec=/usr/bin/flatpak\nTerminal=false\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n{MARK}\n"
-        ));
+    if flatpak.is_some() {
+        // The Background portal writes Flatpak's entry (`background_portal`).
+        return None;
     }
     let program = plain(program)?;
+    // Quoted: a folder name may hold a space.
     Some(format!(
-        "[Desktop Entry]\nType=Application\nName=Fenek Launcher\nExec={program} {BACKGROUND}\nTryExec={program}\nTerminal=false\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n{MARK}\n"
+        "[Desktop Entry]\nType=Application\nName=Fenek Launcher\nExec=\"{program}\" {BACKGROUND}\nTryExec={program}\nTerminal=false\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n{MARK}\n"
     ))
 }
 
@@ -271,7 +373,7 @@ mod tests {
     #[test]
     fn entries_start_the_program_in_the_background() {
         let entry = desktop_entry(Path::new("/home/a/Apps/Launcher.AppImage")).unwrap();
-        assert!(entry.contains("Exec=/home/a/Apps/Launcher.AppImage --background\n"));
+        assert!(entry.contains("Exec=\"/home/a/Apps/Launcher.AppImage\" --background\n"));
         assert!(entry.contains(MARK));
         let agent = launch_agent(Path::new(
             "/Applications/Launcher.app/Contents/MacOS/launcher",
@@ -337,13 +439,41 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
-    fn flatpak_autostart_uses_flatpak_run() {
-        let entry = desktop_entry_for(
-            Path::new("/app/bin/fenek-launcher"),
-            Some("to.fenek.launcher"),
-        )
-        .unwrap();
-        assert!(entry.contains("Exec=/usr/bin/flatpak run to.fenek.launcher --background\n"));
-        assert!(entry.contains("TryExec=/usr/bin/flatpak\n"));
+    fn flatpak_autostart_is_the_portals() {
+        // The Background portal writes it: no entry of ours inside the sandbox.
+        assert_eq!(
+            desktop_entry_for(
+                Path::new("/app/bin/fenek-launcher"),
+                Some("to.fenek.launcher"),
+            ),
+            None
+        );
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_portals_answer_decides() {
+        use std::collections::HashMap;
+        use zbus::zvariant::{OwnedValue, Value};
+        let mut results: HashMap<String, OwnedValue> = HashMap::new();
+        assert!(portal_starts(0, &results, true));
+        assert!(!portal_starts(0, &results, false));
+        // Refused or cancelled.
+        assert!(!portal_starts(1, &results, true));
+        assert!(!portal_starts(2, &results, true));
+        results.insert(
+            "autostart".to_owned(),
+            OwnedValue::try_from(Value::from(false)).unwrap(),
+        );
+        assert!(!portal_starts(0, &results, true));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_program_in_a_folder_with_a_space_is_quoted() {
+        let entry =
+            desktop_entry_for(Path::new("/home/a/My Apps/Launcher.AppImage"), None).unwrap();
+        assert!(entry.contains("Exec=\"/home/a/My Apps/Launcher.AppImage\" --background\n"));
+        assert!(entry.contains("TryExec=/home/a/My Apps/Launcher.AppImage\n"));
     }
 }

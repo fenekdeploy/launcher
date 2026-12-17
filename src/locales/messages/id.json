@@ -48,7 +48,8 @@
       "discord": "Discord",
       "discordLine": "Obrolan dan bantuan",
       "skins": "Skin",
-      "update": "Perbarui"
+      "update": "Perbarui",
+      "starting": "Menjalankan…"
     },
     "earn": {
       "title": "Hasilkan",
@@ -3649,7 +3650,6 @@
       "colours": "Warna: {name}.",
       "openThemes": "Buka Tema",
       "duringGame": "Saat game berjalan",
-      "inBackground": "Saat Launcher di latar belakang",
       "closeWindow": "Saat jendela ditutup",
       "askWhenHosting": "Tanya dulu jika Dunia saya terbuka untuk teman",
       "startWithSystem": "Mulai bersama sistem di baki sistem",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Tutup jendela Launcher dan buka lagi setelah keluar dari game",
         "keep_open": "Biarkan jendela Launcher terbuka",
         "close_launcher": "Tutup Launcher saat jendela game terbuka (game tetap berjalan)"
-      },
-      "inBackgrounds": {
-        "tray": "Tetap terhubung: pesan dan Dunia teman tetap masuk, dan ikon muncul di area pemberitahuan",
-        "quit": "Putuskan koneksi saat Launcher diminimalkan"
       },
       "closeWindows": {
         "tray": "Biarkan Launcher di baki sistem agar tetap menerima pesan dan undangan ke Dunia teman",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "Layanan masuk menolak permintaan ini.",
       "AUTH_PROTOCOL_ERROR": "Layanan masuk memberikan respons yang tidak dipahami Launcher.",
       "AUTH_NOT_CONFIGURED": "Fitur masuk tidak tersedia di versi Launcher ini.",
-      "NO_GAME_ACCESS": "Akun ini tidak memiliki akses ke Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "Akun ini tidak memiliki Minecraft: Java Edition. Minecraft di ponsel atau konsol (Bedrock Edition) adalah game yang berbeda.",
       "NOTOKEN_UNAVAILABLE": "Versi ini tidak memiliki mode demo.",
       "PROFILE_SETUP_REQUIRED": "Akun ini belum memiliki profil Minecraft: Java Edition.",
       "SERVICE_UNAVAILABLE": "Layanan sedang tidak tersedia. Coba lagi nanti.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "Kode QR Server",
           "qrSave": "Simpan Gambar",
           "qrSaved": "Tersimpan: {name}",
-          "qrFailed": "Gagal menyimpan gambar."
+          "qrFailed": "Gagal menyimpan gambar.",
+          "link": {
+            "source": "Dari Server",
+            "row": "Dari Server · Fenek Link",
+            "connect": "Hubungkan Fenek Link",
+            "help": "Fenek Link adalah mod untuk server Fabric atau NeoForge. Mod ini otomatis mengirim daftar mod server ke kami, dan modpack pemainmu langsung diperbarui saat ada perubahan di server. Hanya mod dari katalog kami yang dimasukkan ke modpack.",
+            "connected": "Terhubung",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, other {# mod}} · daftar diterima {when}",
+            "waitingList": "Menunggu daftar dari server…",
+            "notInCatalog": "Tidak ada di katalog: {mods}",
+            "serverOnly": "Pemain tidak memerlukan {count, plural, other {# mod server}}",
+            "problemLimit": "Modpack belum diperbarui: terlalu banyak perubahan hari ini. Akan dicoba lagi saat server dimulai ulang.",
+            "problemOther": "Modpack belum diperbarui. Akan dicoba lagi saat server dimulai ulang.",
+            "noPack": "Belum ada mod server ini yang tersedia di katalog kami.",
+            "again": "Hubungkan Ulang",
+            "title": "Hubungkan Fenek Link",
+            "stepMod": "Masukkan mod ke folder mods di server",
+            "download": "Unduh Fenek Link",
+            "downloaded": "Tersimpan: {name}",
+            "downloadFailed": "Tidak bisa mengunduh mod. Periksa koneksi internetmu dan coba lagi.",
+            "saveTitle": "Simpan Fenek Link",
+            "stepKey": "Masukkan baris-baris ini ke config/fenek-link.properties",
+            "keyHint": "File ini muncul setelah server pertama kali dijalankan dengan mod ini. Rahasiakan kuncinya: siapa pun yang memilikinya bisa mengubah modpack servermu.",
+            "keyMade": "Kunci dibuat {when}. Jika kamu membuat kunci baru, kunci lama tidak akan berlaku lagi.",
+            "newKey": "Buat Kunci Baru",
+            "makingKey": "Membuat kunci…",
+            "stepRestart": "Mulai ulang server",
+            "listCame": "Daftar diterima: {count, plural, other {# mod}}",
+            "done": "Selesai",
+            "upload": "Unggah File",
+            "uploadAnother": "File Lain",
+            "uploadDrop": "Hapus",
+            "uploadHelp": "Gunakan .mrpack, zip dari CurseForge, atau zip folder server. Mod dari katalog ditambahkan sebagai tautan, mod milikmu diperiksa dulu, dan file pengaturan disertakan dalam modpack. Modpack ini tidak diperbarui otomatis: unggah file baru saat server berubah, atau hubungkan Fenek Link.",
+            "pickFile": "Pilih File Modpack",
+            "uploadName": "Modpack Server",
+            "uploadNone": "Tidak ada modpack dalam file ini. Coba .mrpack, zip dari CurseForge, atau zip folder server.",
+            "uploadMissing": "Mod berikut tidak bisa disertakan dalam modpack: {mods}",
+            "uploadRefused": "Katalog menolak modpack ini. Buka modpack di Instalasi, lalu bagikan dari sana untuk melihat alasannya.",
+            "uploadSlow": "Penyalinan modpack terlalu lama. Coba lagi.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, other {# mod}} dari katalog",
+            "uploadOwn": "{count, plural, other {# mod milikmu akan diperiksa dulu}}",
+            "uploadBundled": "{count, plural, other {# file pengaturan}}",
+            "uploadSteps": {
+              "reading": "Membaca file…",
+              "copying": "Menyalin modpack…",
+              "checking": "Memeriksa mod…",
+              "sending": "Mengirim modpack…"
+            },
+            "uploadMods": "{count, plural, other {Unggah # Mod}}",
+            "uploadModsHelp": "Pilih salinan tiap mod yang belum ada di katalog langsung dari server, satu file setiap kali. Tiap file akan diperiksa dulu, lalu ditambahkan ke modpack dalam sekitar sepuluh menit.",
+            "uploadModTitle": "Pilih Salah Satu Mod Server",
+            "modChecking": "Mod sedang diperiksa. Mod akan ditambahkan ke modpack setelah lolos pemeriksaan.",
+            "modTaken": "Mod sudah diunggah. Mod akan ditambahkan ke modpack dalam sekitar sepuluh menit.",
+            "modInCatalog": "File ini sudah ada di katalog dengan nama {title}. File masih diperiksa, jadi baru akan ditambahkan ke modpack nanti.",
+            "modRefused": "Katalog tidak menerima file ini. Pastikan file ini adalah mod Fabric atau NeoForge dari folder mods server."
+          }
         },
         "month": "Pemain Selama 30 Hari",
         "monthRange": "30 hari: {min, number} hingga {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Pembaruan tidak bisa diunduh. Launcher akan mencoba lagi nanti.",
         "signature": "Tanda tangan pembaruan tidak cocok, jadi pembaruan tidak dipasang.",
-        "install": "Pembaruan tidak bisa dipasang. Unduh melalui tautan yang tersedia."
+        "install": "Pembaruan tidak bisa dipasang. Unduh melalui tautan yang tersedia.",
+        "storage": "Ruang kosong di ponsel kamu tidak cukup untuk pembaruan ini. Kosongkan sebagian ruang, lalu tekan Perbarui lagi.",
+        "blocked": "Ponsel kamu tidak mengizinkan Launcher memasang pembaruan. Profil kerja, Kontrol Orang Tua, atau Play Protect bisa menghalanginya. Unduh versi baru dari fenek.to.",
+        "conflict": "Launcher di ponsel kamu dipasang dari sumber lain, jadi pembaruan ini tidak bisa menggantikannya. Perbarui dari sumber tempat kamu mengunduhnya, atau hapus lalu pasang Launcher dari fenek.to."
       },
       "rolledBack": "Versi {failed} tidak berjalan dengan benar, jadi Launcher kembali ke versi {version}. Pengaturanmu tetap sama seperti sebelum pembaruan. Versi {failed} tidak akan dipasang lagi, tetapi versi yang sudah diperbaiki akan dipasang.",
       "notesLead": "Yang baru:",
@@ -7464,7 +7519,8 @@
       "copy": "Salin",
       "copied": "Disalin",
       "downloadManually": "Unduh paket secara manual",
-      "noticeStore": "Launcher ini dipasang dari toko aplikasi. Perbarui di sana ke versi {version}."
+      "noticeStore": "Launcher ini dipasang dari toko aplikasi. Perbarui di sana ke versi {version}.",
+      "noticeZypper": "Launcher ini dipasang dari paket .rpm dengan repositori kami untuk zypper. Perbarui lewat terminal:"
     },
     "downloads": {
       "title": "Unduhan",
@@ -8693,7 +8749,8 @@
       "busy": "Memperbarui…",
       "done": "Diperbarui",
       "checking": "Memeriksa…",
-      "checked": "Diperiksa"
+      "checked": "Diperiksa",
+      "retry": "Coba lagi"
     },
     "welcome": {
       "label": "Selamat Datang",
@@ -8724,7 +8781,7 @@
       "addLauncherTitle": "Akun Launcher (opsional)",
       "add": "Tambah",
       "noGameTitle": "Sudah masuk, belum punya game",
-      "noGameText": "Beli game dengan email lain? Masuk dengan Akun itu. Atau mainkan demo dengan Nama Pemainmu sendiri.",
+      "noGameText": "Beli game dengan email lain? Masuk dengan Akun itu. Minecraft di ponsel atau konsol (Bedrock Edition) adalah game terpisah dan tidak termasuk Java. Atau mainkan demo dengan Nama Pemainmu sendiri.",
       "noGameOther": "Masuk dengan Akun lain",
       "noGameName": "Main dengan Nama Pemain",
       "playMode": "Cara menjalankan game",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Undangan ke Server",
         "askWorld": "Meminta undangan ke Dunia",
         "askOpenWorld": "Meminta Anda membuka Dunia",
-        "catalogProject": "Dari katalog Mod"
+        "catalogProject": "Dari katalog Mod",
+        "pushMessage": "Teman mengirim pesan untukmu",
+        "pushCall": "Teman sedang meneleponmu",
+        "pushChannel": "Pesan dari teman"
       },
       "worlds": {
         "open": "Dunia terbuka",
@@ -9593,12 +9653,25 @@
         "stop": "Hentikan",
         "filesDamaged": "File game di aplikasi rusak atau hilang. Instal ulang aplikasi.",
         "javaStartFailed": "Java gagal dijalankan dalam proses game.",
-        "toolJavaStartFailed": "Java gagal dijalankan dalam proses penginstal."
+        "toolJavaStartFailed": "Java gagal dijalankan dalam proses penginstal.",
+        "keysMouse": "Mouse",
+        "keysKeys": "Tombol",
+        "mouseLeft": "Klik kiri",
+        "mouseRight": "Klik kanan",
+        "mouseMiddle": "Klik tengah",
+        "wheelUp": "Gulir ke atas",
+        "wheelDown": "Gulir ke bawah",
+        "keySpace": "Spasi",
+        "keyMode": "Cara kerja",
+        "modeHold": "Tahan",
+        "modeToggle": "Nyala/mati",
+        "modeOnce": "Sekali",
+        "keyLabel": "Label"
       },
       "phoneControls": {
         "pause": "Jeda",
         "chat": "Obrolan",
-        "view": "Kamera",
+        "view": "Tampilan",
         "more": "Lainnya",
         "pad": "Gerak",
         "sneak": "Mengendap",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Launcher hanya menggunakan mikrofon untuk panggilan suara dengan teman Anda dan saat memeriksa mikrofon.",
         "macosLocalNetwork": "Launcher mencari Dunia Minecraft di jaringan rumah Anda dan terhubung langsung untuk bermain dan melakukan panggilan suara dengan teman. Internet tetap berfungsi tanpa izin ini.",
-        "desktopComment": "Launcher independen untuk Minecraft: Java Edition"
+        "desktopComment": "Launcher independen untuk Minecraft: Java Edition",
+        "storePlay": "Fenek Launcher menyiapkan Minecraft: Java Edition agar siap dimainkan. Pilih versi, tambahkan Forge, NeoForge, Fabric, atau Quilt kalau mau, lalu tekan Main. Launcher akan mengunduh Java yang sesuai secara otomatis.",
+        "storeCatalog": "Mod, Modpack, Shader, dan Paket Sumber tersedia dalam satu katalog. Semua file diperiksa sebelum sampai ke kamu, dan Mod populer dilengkapi ulasan dari kami.",
+        "storeFriends": "Main di Dunia kamu bersama teman tanpa perlu mengatur port, mengobrol lewat chat, dan pakai Skin HD. Dunia dicadangkan, dan Main Lancar membantu kamu bermain di komputer berspesifikasi rendah.",
+        "storeNotOfficial": "Bukan produk resmi Minecraft. Tidak disetujui oleh Mojang atau Microsoft, dan tidak terkait dengan keduanya."
       },
       "files": {
         "portableMarker": "Launcher ini menyimpan datanya di folder launcher-data yang berada di lokasi yang sama dengan Launcher.\nHapus file ini untuk kembali menggunakan folder data pengguna.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "Disk {disk} hampir penuh. Ruang kosong di {other} masih {free}. Pindahkan game kamu ke sana?",
       "hintMoveButton": "Pindahkan ke {other}",
       "hintLow": "{where, select, phone {Ponsel kamu} none {Disk} other {Disk {disk}}} hampir penuh: ruang kosong tersisa {free}."
+    },
+    "startup": {
+      "title": "Memulai",
+      "steps": "Progres Peluncuran",
+      "check": "Memeriksa Instalasi",
+      "checkDone": "Instalasi sudah diperiksa",
+      "java": "Menjalankan Java",
+      "javaDone": "Java sudah berjalan",
+      "loader": "Memuat {loader}",
+      "loaderDone": "{loader} sudah dimuat",
+      "game": "Memuat game",
+      "mods": "Memuat Mod",
+      "modsCount": "{count, plural, other {# Mod}}",
+      "window": "Membuka jendela game",
+      "thinking": "Game sedang berpikir…",
+      "usually": "biasanya {time}",
+      "first": "peluncuran pertama butuh waktu lebih lama",
+      "firstFiles": "{loader} sedang menyiapkan Mod untuk peluncuran pertama",
+      "lastTime": "Sebelumnya: {time}",
+      "quiet": "Sudah agak lama game tidak menampilkan pesan baru. Modpack besar kadang memang butuh waktu lama, jadi tunggu sebentar lagi, ya.",
+      "seconds": "{seconds, number, ::.#} dtk",
+      "stop": "Hentikan",
+      "stopping": "Menghentikan…"
+    },
+    "oldSafari": {
+      "title": "Perbarui Safari",
+      "lead": "Launcher memakai Safari untuk menampilkan jendelanya. Safari di Mac ini terlalu lama, jadi beberapa layar tidak bisa ditampilkan. Pembaruannya gratis.",
+      "password": "Mac mungkin meminta kata sandi. Kalau kamu tidak tahu, minta bantuan orang dewasa.",
+      "now": "Safari saat ini {version} · perlu 16.4 atau lebih baru",
+      "needs": "Perlu Safari 16.4 atau lebih baru",
+      "open": "Buka Pembaruan Perangkat Lunak",
+      "anyway": "Tetap buka",
+      "notOpened": "Pembaruan Perangkat Lunak tidak terbuka. Buka Preferensi Sistem, lalu Pembaruan Perangkat Lunak.",
+      "helpTitle": "Cara memperbarui",
+      "help1": "Klik “Buka Pembaruan Perangkat Lunak”.",
+      "help2": "Instal pembaruan macOS atau Safari yang tersedia di sana.",
+      "help3": "Buka Launcher lagi.",
+      "helpKeep": "File, Dunia, dan pengaturan kamu tidak akan hilang."
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "Modpack Server akan berisi terlalu banyak file.",
     "The server started but isn’t responding.": "Server sudah berjalan, tetapi tidak merespons.",
     "The server stopped while it was starting.": "Server berhenti saat sedang memulai.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Modpack Server telah berubah atau belum siap. Coba lagi sebentar.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Modpack Server telah berubah atau belum siap. Coba lagi sebentar.",
     "Couldn’t save the server’s files.": "File Server tidak dapat disimpan.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Pengaturan disimpan oleh versi Launcher yang lebih baru, jadi dibiarkan tanpa perubahan.",
     "The shared server list for the game is turned off.": "Daftar Server bersama untuk game dinonaktifkan.",
@@ -11044,7 +11159,7 @@
     "The answer could not be sent. Try again when you are online.": "Jawaban gagal dikirim. Coba lagi saat terhubung ke internet.",
     "The installation record names a runtime package the launcher cannot use.": "Catatan Instalasi mencantumkan paket runtime Java yang tidak bisa digunakan Launcher.",
     "The log link service": "Layanan tautan log",
-    "The public mirror is resting.": "Server cermin publik sedang berhenti sementara.",
+    "The public mirror is paused for now.": "Server cermin publik sedang berhenti sementara.",
     "The review service could not be reached. Try again later.": "Layanan ulasan tidak bisa dihubungi. Coba lagi nanti.",
     "The room's installation no longer exists.": "Instalasi untuk Ruang ini sudah tidak ada.",
     "This computer has no graphics driver to install.": "Tidak ada driver grafis yang cocok untuk komputer ini.",
@@ -11077,7 +11192,7 @@
     "Invalid host handoff endpoint.": "Alamat pengalihan hosting tidak valid.",
     "Only worlds hosted by the launcher can be handed off.": "Hosting hanya bisa dialihkan untuk Dunia yang dijalankan lewat Launcher.",
     "Reading the world folder": "Membaca folder Dunia",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Koneksi ke host terputus saat transfer Dunia. Klik “Terima dan unduh” lagi untuk melanjutkan.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Koneksi ke host terputus saat transfer Dunia. Coba terima lagi untuk melanjutkan.",
     "The current host didn’t recognize this transfer.": "Host saat ini tidak mengenali transfer ini.",
     "The current host refused the world handoff.": "Host saat ini menolak transfer Dunia.",
     "The transferred world files failed verification.": "File Dunia yang ditransfer gagal dalam pemeriksaan keutuhan.",
@@ -11096,7 +11211,7 @@
     "Nothing is waiting to be tried again.": "Tidak ada yang perlu dicoba lagi.",
     "Saving the pending setup": "Menyimpan penyiapan yang tertunda",
     "The data folder isn’t ready yet.": "Folder data belum siap.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Launcher dimulai ulang sebelum file Modpack ini selesai disalin. Impor lagi.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Launcher dimulai ulang sebelum file Modpack ini selesai disalin. Impor lagi.",
     "The update was cancelled.": "Pembaruan dibatalkan.",
     "There is no pending modpack update to retry.": "Tidak ada pembaruan Modpack tertunda yang bisa dicoba lagi.",
     "There is nothing to update.": "Tidak ada yang perlu diperbarui.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "Launcher hanya bisa mengosongkan Keranjang Sampah di Windows.",
     "A backup can’t hold this many files.": "Cadangan tidak dapat menampung file sebanyak ini.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Ada file di Instalasi ini yang namanya tidak dapat dipulihkan dari Cadangan, jadi Instalasi tidak dihapus.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Penghapusan Instalasi ini sebelumnya belum selesai dan file-filenya masih digunakan. Mulai ulang Launcher, lalu coba lagi."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Penghapusan Instalasi ini sebelumnya belum selesai dan file-filenya masih digunakan. Mulai ulang Launcher, lalu coba lagi.",
+    "This file is too large to share.": "File ini terlalu besar untuk dibagikan.",
+    "This server's game version isn't known yet.": "Versi game di Server ini belum diketahui.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Java ini dibuat untuk Apple silicon dan tidak bisa dijalankan di Mac ini. Pilih Java lain di pengaturan game, atau biarkan Launcher memilihnya."
   }
 }

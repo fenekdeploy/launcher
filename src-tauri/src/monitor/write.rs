@@ -432,6 +432,115 @@ pub struct ServerAlerts {
     pub masked: Option<String>,
 }
 
+/// A Fenek Link server: its key, the list its mod last sent, and the pack the
+/// catalog made of it.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ServerLink {
+    /// When the key was made; None without one.
+    pub key_at: Option<i64>,
+    /// When the mod last sent its list; None before.
+    pub list_at: Option<i64>,
+    pub game: Option<String>,
+    pub loader: Option<String>,
+    pub loader_version: Option<String>,
+    /// How many mods the list named.
+    pub mods: u32,
+    pub pack: Option<LinkPack>,
+}
+
+/// The pack the catalog made of a server's list: its share code (what a build names),
+/// the mods it took and those it left out.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LinkPack {
+    pub code: Option<String>,
+    pub kept: u32,
+    pub missing: Vec<LinkMod>,
+    pub server_only: Vec<LinkMod>,
+    /// `limit`, `refused` or `unreachable` when the last try made none.
+    pub problem: Option<String>,
+    pub at: Option<i64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct LinkMod {
+    pub id: String,
+    pub version: String,
+}
+
+/// Plain short text from the service: printable, at most `max` characters.
+fn link_word(value: Option<&Value>, max: usize) -> Option<String> {
+    value
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty() && s.chars().count() <= max && !s.chars().any(char::is_control))
+        .map(str::to_owned)
+}
+
+fn link_mods(value: Option<&Value>) -> Vec<LinkMod> {
+    value
+        .and_then(Value::as_array)
+        .map(|mods| {
+            mods.iter()
+                .take(512)
+                .filter_map(|m| {
+                    Some(LinkMod {
+                        id: link_word(m.get("id"), 64)?,
+                        version: link_word(m.get("version"), 64)?,
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// What `link` says, bounded; anything that breaks a rule reads as nothing.
+fn parse_link(value: Option<&Value>) -> ServerLink {
+    let Some(link) = value.filter(|v| v.is_object()) else {
+        return ServerLink::default();
+    };
+    let at = |v: Option<&Value>| v.and_then(Value::as_i64).filter(|n| *n > 0);
+    let list = link.get("list").filter(|v| v.is_object());
+    let pack = link
+        .get("pack")
+        .filter(|v| v.is_object())
+        .map(|p| LinkPack {
+            code: p
+                .get("code")
+                .and_then(Value::as_str)
+                .filter(|c| c.len() == 8 && c.bytes().all(|b| b.is_ascii_alphanumeric()))
+                .map(str::to_owned),
+            kept: p
+                .get("kept")
+                .and_then(Value::as_u64)
+                .map_or(0, |n| n.min(512) as u32),
+            missing: link_mods(p.get("missing")),
+            server_only: link_mods(p.get("serverOnly")),
+            problem: p
+                .get("problem")
+                .and_then(Value::as_str)
+                .filter(|w| ["limit", "refused", "unreachable"].contains(w))
+                .map(str::to_owned),
+            at: at(p.get("at")),
+        });
+    ServerLink {
+        key_at: at(link.get("key")),
+        list_at: at(link.get("at")),
+        game: list.and_then(|l| link_word(l.get("game"), 32)),
+        loader: list
+            .and_then(|l| l.get("loader"))
+            .and_then(Value::as_str)
+            .filter(|l| ["fabric", "neoforge"].contains(l))
+            .map(str::to_owned),
+        loader_version: list.and_then(|l| link_word(l.get("loaderVersion"), 48)),
+        mods: list
+            .and_then(|l| l.get("mods"))
+            .and_then(Value::as_array)
+            .map_or(0, |m| m.len().min(512) as u32),
+        pack,
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MyServer {
@@ -480,6 +589,8 @@ pub struct MyServer {
     pub listed: bool,
     /// The name of its short link (`fenek.to/play/<name>`), when it has one.
     pub short: Option<String>,
+    /// Fenek Link.
+    pub link: ServerLink,
 }
 
 /// Views of its row, openings, runs, joins and ten minutes played, in
@@ -891,10 +1002,20 @@ fn my_server(
                 .and_then(Value::as_str)
                 .filter(|s| short_ok(s))
                 .map(str::to_owned),
+            link: parse_link(value.get("link")),
         },
         pictures,
         build_pictures,
     ))
+}
+
+/// A Fenek Link key as the monitor makes one: `fl_` and 43 base64url characters.
+pub fn link_key_ok(key: &str) -> bool {
+    key.len() == 46
+        && key.starts_with("fl_")
+        && key[3..]
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
 /// A server's short name: 2 to 40 lower case letters, digits and single dashes
@@ -1298,6 +1419,55 @@ impl Writes {
             accounts,
             "DELETE",
             format!("/v1/listings/{id}"),
+            None,
+        )
+        .await
+        .map(|_| ())
+    }
+
+    /// A new Fenek Link key for the server, shown this once; it shuts the old one
+    /// out.
+    pub async fn make_link_key(
+        &self,
+        state: &AppState,
+        accounts: &dyn Accounts,
+        id: &str,
+    ) -> WriteResult<String> {
+        if !listing_id(id) {
+            return Err(WriteProblem::NotFound);
+        }
+        let value = self
+            .call(
+                state,
+                accounts,
+                "POST",
+                format!("/v1/listings/{id}/link-key"),
+                None,
+            )
+            .await?;
+        value
+            .get("key")
+            .and_then(Value::as_str)
+            .filter(|k| link_key_ok(k))
+            .map(str::to_owned)
+            .ok_or(WriteProblem::Offline)
+    }
+
+    /// Takes the server's Fenek Link key away, with its list.
+    pub async fn drop_link_key(
+        &self,
+        state: &AppState,
+        accounts: &dyn Accounts,
+        id: &str,
+    ) -> WriteResult<()> {
+        if !listing_id(id) {
+            return Err(WriteProblem::NotFound);
+        }
+        self.call(
+            state,
+            accounts,
+            "DELETE",
+            format!("/v1/listings/{id}/link-key"),
             None,
         )
         .await

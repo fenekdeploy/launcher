@@ -108,10 +108,15 @@ pub fn access(path: &str) -> Access {
 /// once in the nearest folder that exists.
 fn writable(path: &str) -> bool {
     let mut at = Path::new(path);
-    while std::fs::symlink_metadata(at).is_err() {
-        match at.parent() {
-            Some(parent) => at = parent,
-            None => return false,
+    // Up only past folders that are not there: one Windows refuses to show is not ours.
+    loop {
+        match std::fs::symlink_metadata(at) {
+            Ok(_) => break,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => match at.parent() {
+                Some(parent) => at = parent,
+                None => return false,
+            },
+            Err(_) => return false,
         }
     }
     let probe = at.join(format!(
@@ -169,6 +174,11 @@ pub fn ask(owner: HWND, prepare: &Prepare) -> Result<(), Elevation> {
         let mut code = 1u32;
         let got = GetExitCodeProcess(process, &mut code).is_ok();
         let _ = CloseHandle(process);
+        crate::log::line(&format!(
+            "prepare exit={} waited={}",
+            if got { code } else { u32::MAX },
+            waited == WAIT_OBJECT_0
+        ));
         if waited == WAIT_OBJECT_0 && got && code == 0 {
             Ok(())
         } else {
@@ -201,16 +211,27 @@ pub fn prepare(prepare: &Prepare) -> u8 {
         return 1;
     }
     let mut code = 0;
+    let mut made = Vec::new();
     for folder in &folders {
         code = match std::fs::create_dir_all(folder) {
             Ok(()) => 0,
             Err(_) => 2,
         };
-        if code == 0 && !grant(folder, sid) {
-            code = 9;
+        if code == 0 {
+            made.push(folder);
+            if !grant(folder, sid) {
+                code = 9;
+            }
         }
         if code != 0 {
             break;
+        }
+    }
+    // A half-done run takes back the empty folders it made: left there, a folder the
+    // player cannot write would lock that place for the next try.
+    if code != 0 {
+        for folder in made.into_iter().rev() {
+            let _ = std::fs::remove_dir(folder);
         }
     }
     // SAFETY: the SID ConvertStringSidToSidW allocated.

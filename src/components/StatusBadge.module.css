@@ -78,3 +78,8 @@
 .danger.bare {
   background: var(--color-danger-bg);
 }
+
+/* No status dots on a phone: the word's color carries the state. */
+:root[data-android] .badge::before {
+  content: none;
+}

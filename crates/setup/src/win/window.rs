@@ -11,7 +11,8 @@ use windows::Win32::Foundation::{
     WPARAM,
 };
 use windows::Win32::Graphics::Gdi::{
-    BeginPaint, EndPaint, InvalidateRect, PAINTSTRUCT, ScreenToClient,
+    BeginPaint, EndPaint, GetMonitorInfoW, InvalidateRect, MONITOR_DEFAULTTONEAREST, MONITORINFO,
+    MonitorFromWindow, PAINTSTRUCT, ScreenToClient,
 };
 use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -27,13 +28,13 @@ use windows::Win32::UI::WindowsAndMessaging::{
     GetMessageW, GetSystemMetrics, GetWindowLongPtrW, HICON, HTCLIENT, ICON_BIG, ICON_SMALL,
     IDC_ARROW, IDC_HAND, IDC_IBEAM, IsIconic, IsWindowVisible, KillTimer, LoadCursorW, MSG,
     PostMessageW, PostQuitMessage, RegisterClassExW, SM_CXSCREEN, SM_CYSCREEN, SMTO_ABORTIFHUNG,
-    SMTO_BLOCK, SW_MINIMIZE, SW_RESTORE, SW_SHOW, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOZORDER,
+    SMTO_BLOCK, SW_MINIMIZE, SW_RESTORE, SW_SHOW, SWP_NOACTIVATE, SWP_NOZORDER,
     SendMessageTimeoutW, SendMessageW, SetCursor, SetForegroundWindow, SetTimer, SetWindowLongPtrW,
-    SetWindowPos, SetWindowTextW, ShowWindow, TranslateMessage, WM_APP, WM_CANCELMODE,
-    WM_CAPTURECHANGED, WM_CHAR, WM_CLOSE, WM_DESTROY, WM_DPICHANGED, WM_GETOBJECT, WM_KEYDOWN,
-    WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCDESTROY, WM_NULL, WM_PAINT,
-    WM_SETCURSOR, WM_SETICON, WM_SETTINGCHANGE, WM_SIZE, WM_TIMER, WNDCLASSEXW, WS_CAPTION,
-    WS_EX_APPWINDOW, WS_MINIMIZEBOX, WS_OVERLAPPED, WS_SYSMENU,
+    SetWindowPos, SetWindowTextW, ShowWindow, TranslateMessage, WINDOW_STYLE, WM_APP,
+    WM_CANCELMODE, WM_CAPTURECHANGED, WM_CHAR, WM_CLOSE, WM_DESTROY, WM_DPICHANGED, WM_GETOBJECT,
+    WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCDESTROY, WM_NULL,
+    WM_PAINT, WM_SETCURSOR, WM_SETICON, WM_SETTINGCHANGE, WM_SIZE, WM_TIMER, WNDCLASSEXW,
+    WS_CAPTION, WS_EX_APPWINDOW, WS_MINIMIZEBOX, WS_OVERLAPPED, WS_SYSMENU,
 };
 use windows::core::{HSTRING, PCWSTR, w};
 
@@ -248,8 +249,73 @@ fn launcher_open(dir: &str) -> bool {
     sys::running(&std::path::Path::new(dir).join(plan::LAUNCHER_EXE))
 }
 
+/// The window's style, for its frame's size.
+const STYLE: WINDOW_STYLE =
+    WINDOW_STYLE(WS_OVERLAPPED.0 | WS_CAPTION.0 | WS_SYSMENU.0 | WS_MINIMIZEBOX.0);
+
+/// The scale the window draws at: its monitor's, smaller when the window would not
+/// fit the monitor's work area (`layout::fitted_dpi`).
 fn dpi_of(hwnd: HWND) -> u32 {
-    compat::window_dpi(hwnd)
+    let dpi = compat::window_dpi(hwnd);
+    match work_area(hwnd) {
+        Some(work) => {
+            let frame = frame_size(dpi);
+            layout::fitted_dpi(dpi, (work.right - work.left, work.bottom - work.top), frame)
+        }
+        None => dpi,
+    }
+}
+
+/// The work area of the monitor the window is on (the screen without the taskbar).
+fn work_area(hwnd: HWND) -> Option<RECT> {
+    // SAFETY: a plain query about our own window's monitor into a value of ours.
+    unsafe {
+        let monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+        let mut info = MONITORINFO {
+            cbSize: std::mem::size_of::<MONITORINFO>() as u32,
+            ..Default::default()
+        };
+        GetMonitorInfoW(monitor, &mut info)
+            .as_bool()
+            .then_some(info.rcWork)
+            .filter(|r| r.right > r.left && r.bottom > r.top)
+    }
+}
+
+/// The frame's width and height around the client area, at the monitor's scale.
+fn frame_size(dpi: u32) -> (i32, i32) {
+    let mut rc = RECT::default();
+    compat::adjust_rect(&mut rc, STYLE, WS_EX_APPWINDOW, dpi);
+    (rc.right - rc.left, rc.bottom - rc.top)
+}
+
+/// Sizes the window for the scale it draws at and keeps it inside the work area:
+/// at `at`'s top left corner when given (Windows's suggestion on a new monitor),
+/// otherwise centered.
+fn fit_window(hwnd: HWND, at: Option<(i32, i32)>) {
+    let dpi = dpi_of(hwnd);
+    let (fw, fh) = frame_size(compat::window_dpi(hwnd));
+    let (w, h) = (
+        scale(layout::WIDTH, dpi) + fw,
+        scale(layout::HEIGHT, dpi) + fh,
+    );
+    let Some(work) = work_area(hwnd) else {
+        return;
+    };
+    let (x, y) = match at {
+        Some(p) => p,
+        None => (
+            work.left + (work.right - work.left - w) / 2,
+            work.top + (work.bottom - work.top - h) / 2,
+        ),
+    };
+    let x = x.min(work.right - w).max(work.left);
+    let y = y.min(work.bottom - h).max(work.top);
+    // SAFETY: our own window.
+    unsafe {
+        let _ = SetWindowPos(hwnd, None, x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
+    }
+    log::line(&format!("window_fit dpi={dpi} w={w} h={h}"));
 }
 
 fn scale(v: f32, dpi: u32) -> i32 {
@@ -762,6 +828,9 @@ impl App {
         let (Some(target), Some(r)) = (self.target.clone(), self.model.removal.as_mut()) else {
             return;
         };
+        if let Some(counter) = &self.counter {
+            counter.stop();
+        }
         self.remover = Some(Remover::start(target, r.everything, self.model.lang));
         if r.game {
             r.waiting = true;
@@ -1600,18 +1669,11 @@ fn handle(app: &mut App, hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -
         }
         WM_DPICHANGED => {
             // SAFETY: Windows passes the suggested rectangle in lparam.
-            unsafe {
+            let at = unsafe {
                 let rc = &*(lparam.0 as *const RECT);
-                let _ = SetWindowPos(
-                    hwnd,
-                    None,
-                    rc.left,
-                    rc.top,
-                    rc.right - rc.left,
-                    rc.bottom - rc.top,
-                    SWP_NOZORDER | SWP_NOACTIVATE,
-                );
-            }
+                (rc.left, rc.top)
+            };
+            fit_window(hwnd, Some(at));
             let (w, h) = app.client_size();
             app.renderer.resize(w, h, dpi_of(hwnd));
             app.apply_theme();
@@ -1843,6 +1905,26 @@ fn handle_already_running(args: &Args) -> u8 {
     ALREADY_RUNNING
 }
 
+/// Held while a silent install or uninstall runs.
+pub struct Held(#[allow(dead_code)] SingleInstance);
+
+/// The one-installer lock for a run without a window: `None` while another installer
+/// or uninstaller runs (the caller exits with 14).
+pub fn hold_silent() -> Option<Held> {
+    // SAFETY: a named mutex of our own, closed by SingleInstance.
+    unsafe {
+        match CreateMutexW(None, true, w!("Local\\to.fenek.launcher.setup")) {
+            Ok(mutex) if GetLastError() == ERROR_ALREADY_EXISTS => {
+                let _ = CloseHandle(mutex);
+                None
+            }
+            Ok(mutex) => Some(Held(SingleInstance(Some(mutex)))),
+            Err(e) if e.code().0 as u32 == 0x8007_0005 => None,
+            Err(_) => Some(Held(SingleInstance(None))),
+        }
+    }
+}
+
 /// Opens the window and runs it until it closes; returns the exit code.
 pub fn run(args: &Args) -> u8 {
     // SAFETY: process setup on the main thread before any window.
@@ -1914,7 +1996,7 @@ pub fn run(args: &Args) -> u8 {
             ..Default::default()
         };
         RegisterClassExW(&class);
-        let style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+        let style = STYLE;
         let dpi = compat::system_dpi().max(96);
         let mut rc = RECT {
             left: 0,
@@ -1952,26 +2034,9 @@ pub fn run(args: &Args) -> u8 {
         app.hwnd = hwnd;
         let ptr = Box::into_raw(app);
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, ptr as isize);
-        // The window may have opened on a monitor of another scale.
-        let dpi_now = dpi_of(hwnd);
-        if dpi_now != dpi {
-            let mut rc = RECT {
-                left: 0,
-                top: 0,
-                right: scale(layout::WIDTH, dpi_now),
-                bottom: scale(layout::HEIGHT, dpi_now),
-            };
-            compat::adjust_rect(&mut rc, style, WS_EX_APPWINDOW, dpi_now);
-            let _ = SetWindowPos(
-                hwnd,
-                None,
-                0,
-                0,
-                rc.right - rc.left,
-                rc.bottom - rc.top,
-                SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOMOVE,
-            );
-        }
+        // The window may have opened on a monitor of another scale, or on a screen
+        // too small for it at its scale.
+        fit_window(hwnd, None);
         if let Some(mut app) = self::app(hwnd) {
             app.apply_theme();
             app.relayout();
@@ -2005,6 +2070,7 @@ pub fn run(args: &Args) -> u8 {
         drop(single);
         code
     };
-    send_record(Duration::from_secs(10));
+    send_record(Duration::from_secs(20));
+    unwork::wait_for_answers(Duration::from_secs(20));
     code
 }

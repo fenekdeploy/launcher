@@ -1,6 +1,9 @@
 package to.fenek.launcher
 
+import android.app.Activity
 import android.os.Bundle
+import android.webkit.WebView
+import androidx.activity.OnBackPressedCallback
 import android.view.View
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -27,6 +30,26 @@ class MainActivity : TauriActivity() {
     val bars = SystemBarStyle.dark(getColor(R.color.system_bars))
     enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
     super.onCreate(savedInstanceState)
+    now = java.lang.ref.WeakReference(this)
+    // Back steps back in the page (its screens and windows keep one history entry while
+    // open, src/app/useBackCloses.ts), then leaves. Tauri's own Back follows only the
+    // process's first screen and its first page: a screen made again (a kept process, a
+    // renderer that ended) closed the launcher at the first Back.
+    onBackPressedDispatcher.addCallback(
+      this,
+      object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+          val web = page
+          if (web != null && web.canGoBack()) {
+            web.goBack()
+          } else {
+            isEnabled = false
+            onBackPressedDispatcher.onBackPressed()
+            isEnabled = true
+          }
+        }
+      },
+    )
     // A screen again, for a process that was kept without one.
     StayPlugin.screen(true)
     // The interface stays clear of the status bar, the navigation bar, a camera cutout
@@ -45,11 +68,31 @@ class MainActivity : TauriActivity() {
     }
   }
 
+  // The page on this screen, made by the window library (again after a renderer ended).
+  private var page: WebView? = null
+
+  override fun onWebViewCreate(webView: WebView) {
+    super.onWebViewCreate(webView)
+    page = webView
+  }
+
   // Told before `super`, which makes the web view's side forget this screen: from then on
   // a call from the core to the Kotlin side would end the kept process. A turn of the
   // phone keeps the screen for the one that follows.
   override fun onDestroy() {
     if (!isChangingConfigurations) StayPlugin.screen(false)
+    if (now?.get() === this) now = null
     super.onDestroy()
+  }
+
+  companion object {
+    @Volatile private var now: java.lang.ref.WeakReference<MainActivity>? = null
+
+    // The launcher's screen now. The app's plugins are made once a process, with the
+    // first screen: after the player swiped it away and opened the launcher again in a
+    // kept process (a game, a call), that one is gone, and a screen started from it
+    // (the account's pages, a share, the game) may not open.
+    fun screen(first: Activity): Activity =
+      now?.get()?.takeUnless { it.isFinishing || it.isDestroyed } ?: first
   }
 }

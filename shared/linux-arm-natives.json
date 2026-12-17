@@ -1,0 +1,600 @@
+{
+  "_comment": [
+    "What a game on desktop Linux on ARM (64-bit) runs with in place of the x64 natives in Mojang's version files. Written by scripts/linux-arm-natives.mjs.",
+    "natives: a library's Linux natives (a natives-linux jar, or the natives of an old-layout library) and the jars that stand in for them: LWJGL 3's go on the class path, our LWJGL 2 build (to.fenek:lwjgl2-natives) is unpacked into the natives folder; an empty list: the game runs without them.",
+    "libraries: an LWJGL 3.1 or 3.2 jar and the LWJGL 3.3 jar that replaces it, as those releases have no ARM natives.",
+    "files: every jar named above, pinned by size, SHA-1 and SHA-256: LWJGL 3 from Maven Central, our LWJGL 2 build from upd.lapi.sh/linux-arm/. A change here goes to the security review first."
+  ],
+  "files": {
+    "org.lwjgl:lwjgl-freetype:3.3.2:natives-linux-arm64": {
+      "size": 1073374,
+      "sha1": "896e7d9b8f60d7273f3d491c69270afc67ece3ce",
+      "sha256": "ef9b305dc338ccc8018a635db9302531fe98ab645685af7c1872fc7194176d0e"
+    },
+    "org.lwjgl:lwjgl-freetype:3.3.3:natives-linux-arm64": {
+      "size": 1093516,
+      "sha1": "498965aac06c4a0d42df1fbef6bacd05bde7f974",
+      "sha256": "326ff6fa7d2165d57b53219d2c62e60036ebd260f94bdc2f58be4ad43f3b29af"
+    },
+    "org.lwjgl:lwjgl-freetype:3.3.6:natives-linux-arm64": {
+      "size": 1256276,
+      "sha1": "b5492439c7c9a596655d0d0e06801f93ec491e53",
+      "sha256": "5d3d774635036da8f383b6339deaf0551646eb7168887a47d808550af76d897c"
+    },
+    "org.lwjgl:lwjgl-freetype:3.4.1:natives-linux-arm64": {
+      "size": 1309568,
+      "sha1": "8f37d0da3386ff602ec54cd06626881895711041",
+      "sha256": "71177c4e95551d50f69886bf23a0ebd9307ebc92e04c2668a13b797f9278d00c"
+    },
+    "org.lwjgl:lwjgl-freetype:3.4.2:natives-linux-arm64": {
+      "size": 1319451,
+      "sha1": "b5fb3db06d1ecb15f54fabda6a4914ae933525ee",
+      "sha256": "3dde918ee4a31f896562eca52a8328bca0df3fb76cbfb678e79a4d12e6ad9022"
+    },
+    "org.lwjgl:lwjgl-freetype:3.4.3:natives-linux-arm64": {
+      "size": 1300898,
+      "sha1": "6babd5ddf9b4850e91a952d494cfd22b895ce200",
+      "sha256": "b18cb621c7a91164328a79f0e79d6140302f137004189aff0aa26ea2c9f94f9d"
+    },
+    "org.lwjgl:lwjgl-glfw:3.3.2:natives-linux-arm64": {
+      "size": 120168,
+      "sha1": "bc49e64bae0f7ff103a312ee8074a34c4eb034c7",
+      "sha256": "7f65514c42482bfbaf11915405f112e43a31dcd4c339cb39dadf04af2c74bb75"
+    },
+    "org.lwjgl:lwjgl-glfw:3.3.3": {
+      "size": 135546,
+      "sha1": "efa1eb78c5ccd840e9f329717109b5e892d72f8e",
+      "sha256": "bedc757fd2b1b255146db26b74b9cbd1fcf5644b89b47b104fa721c741604259"
+    },
+    "org.lwjgl:lwjgl-glfw:3.3.3:natives-linux-arm64": {
+      "size": 122159,
+      "sha1": "492a0f11f85b85899a6568f07511160c1b87cd38",
+      "sha256": "cc6139c83f799d0e1484ea4c201c8ce6d57c8c7a244a5217116a806b1eb4179b"
+    },
+    "org.lwjgl:lwjgl-glfw:3.3.6:natives-linux-arm64": {
+      "size": 141056,
+      "sha1": "b54023af492b4c2c72451f3a7aa0f385e9969474",
+      "sha256": "6a108ac764f88e0fc5b3c7de21227e7db123b1b27be531a93afb5954db4efa3f"
+    },
+    "org.lwjgl:lwjgl-glfw:3.4.1:natives-linux-arm64": {
+      "size": 141530,
+      "sha1": "e5e87034c47118960746077dba46280e8de864b3",
+      "sha256": "2b9fd829ff267226dd76874a47ebbea1d5c70e77e4b09dfd8b507553a5acac34"
+    },
+    "org.lwjgl:lwjgl-jemalloc:3.3.2:natives-linux-arm64": {
+      "size": 206402,
+      "sha1": "5249f18a9ae20ea86c5816bc3107a888ce7a17d2",
+      "sha256": "771c41d8d2ebcaff9c2ff0f8d096f3ecea7135fa3520304f6a09ed85dacc75df"
+    },
+    "org.lwjgl:lwjgl-jemalloc:3.3.3": {
+      "size": 43896,
+      "sha1": "b543467b7ff3c6920539a88ee602d34098628be5",
+      "sha256": "e99e31269e6678a4bfc62ef24c50a481c01cbdd004861ece9a59ba12768c6516"
+    },
+    "org.lwjgl:lwjgl-jemalloc:3.3.3:natives-linux-arm64": {
+      "size": 209315,
+      "sha1": "eff8b86798191192fe2cba2dc2776109f30c239d",
+      "sha256": "e383d5241c0d47f4012a753e0bfffe45afc30d006219b9bd8903756a103789b5"
+    },
+    "org.lwjgl:lwjgl-jemalloc:3.3.6:natives-linux-arm64": {
+      "size": 222196,
+      "sha1": "1bc2e16e70df7f418d668c2984ac8066f1f6f5b1",
+      "sha256": "565fc2185052f9074b5e37bd31806d955e99e649351dfbe8c18bb8a372f0cfea"
+    },
+    "org.lwjgl:lwjgl-jemalloc:3.4.1:natives-linux-arm64": {
+      "size": 238730,
+      "sha1": "7891964dfb723209c6d02b0401432348fb707cc0",
+      "sha256": "457d8adc7c43891b25475d3621891054ec69ac3e723d256eeae33a08d415bc92"
+    },
+    "org.lwjgl:lwjgl-jemalloc:3.4.2:natives-linux-arm64": {
+      "size": 235933,
+      "sha1": "8e51830cf9077fb0a89a6f43fa09df55c8c0e8ef",
+      "sha256": "1974be4d908b181a80b2cabfe719a37399a89933b9521e4f6c76b8205b4c854e"
+    },
+    "org.lwjgl:lwjgl-jemalloc:3.4.3:natives-linux-arm64": {
+      "size": 235928,
+      "sha1": "b558d38d8eaa32831bb66835aae163428fe69646",
+      "sha256": "f226e4be1a688d673039841e194c071a063824f85138413871ee3d1ad9685766"
+    },
+    "org.lwjgl:lwjgl-openal:3.3.2:natives-linux-arm64": {
+      "size": 590865,
+      "sha1": "22408980cc579709feaf9acb807992d3ebcf693f",
+      "sha256": "8cce87843180d72d4e9286d9e4137b83a5b724105c2fc9b170fd99e16dc63471"
+    },
+    "org.lwjgl:lwjgl-openal:3.3.3": {
+      "size": 110586,
+      "sha1": "daada81ceb5fc0c291fbfdd4433cb8d9423577f2",
+      "sha256": "ae0e82767cacf08921f578fba9d84753ddeb00ceada0510a2b4a882be28fbf95"
+    },
+    "org.lwjgl:lwjgl-openal:3.3.3:natives-linux-arm64": {
+      "size": 592963,
+      "sha1": "ad8f302118a65bb8d615f8a2a680db58fb8f835e",
+      "sha256": "abf392487b3587da89b655250008df4a360a2fd5e1ee00abd61f7f52915205a1"
+    },
+    "org.lwjgl:lwjgl-openal:3.3.6:natives-linux-arm64": {
+      "size": 656568,
+      "sha1": "fd2c17603c63e8d543cb57d1db77ebd4574f3b7a",
+      "sha256": "9cb8341ecd32b77a550f64afbb67f17464d1e61e252c44b3bbb521888176dca1"
+    },
+    "org.lwjgl:lwjgl-openal:3.4.1:natives-linux-arm64": {
+      "size": 839895,
+      "sha1": "3729b70cdd42df5571b075e051fa2fc8586dc538",
+      "sha256": "8332f25ae28f6b75cc23602b1b66a61dbd802cae914d71233ffbddb183fff35c"
+    },
+    "org.lwjgl:lwjgl-openal:3.4.2:natives-linux-arm64": {
+      "size": 866040,
+      "sha1": "a3c98570beeffd241263e9bc63d8650147b33c4c",
+      "sha256": "3b65f7cf09c074e30eab8e22ef5c6ee372673240439fd4fe686dc4b5c42e5574"
+    },
+    "org.lwjgl:lwjgl-openal:3.4.3:natives-linux-arm64": {
+      "size": 866036,
+      "sha1": "f2083556a7d8a02e4abeb2b933642250ef06c61d",
+      "sha256": "4411b0632c545331b24c0d04d21eb86236996d15c902d914f2098095c508390b"
+    },
+    "org.lwjgl:lwjgl-opengl:3.3.2:natives-linux-arm64": {
+      "size": 58627,
+      "sha1": "bb9eb56da6d1d549d6a767218e675e36bc568eb9",
+      "sha256": "836e5641627f7bf3c966c93946f400cb77cdf65b8a347763e55e069d313e6def"
+    },
+    "org.lwjgl:lwjgl-opengl:3.3.3": {
+      "size": 929192,
+      "sha1": "02f6b0147078396a58979125a4c947664e98293a",
+      "sha256": "5062da750e5f7ec89e27e8b67b7d40fa8c4b16890159e35f828116ce6c8eca1e"
+    },
+    "org.lwjgl:lwjgl-opengl:3.3.3:natives-linux-arm64": {
+      "size": 58625,
+      "sha1": "2096f6b94b2d68745d858fbfe53aacf5f0c8074c",
+      "sha256": "0b2b75327d47451634123348d55503ae03e51551b0c8879ae90c8e4b4e1a4f9c"
+    },
+    "org.lwjgl:lwjgl-opengl:3.3.6:natives-linux-arm64": {
+      "size": 79414,
+      "sha1": "44de180f79e0b45c9e5bee10ca7540dcb5ddd373",
+      "sha256": "5bb6b9052f40df5d62fb43f06561b82307e4d50c48ab596ef73b9b2a59c446c1"
+    },
+    "org.lwjgl:lwjgl-opengl:3.4.1:natives-linux-arm64": {
+      "size": 79752,
+      "sha1": "61a4103e56bbaeb74ad3f19ec14299fd6891c4b0",
+      "sha256": "4c15672682d82ac4aef9fc46c63d729af00560fe937ab25b0f3a47f80d966b32"
+    },
+    "org.lwjgl:lwjgl-opengl:3.4.2:natives-linux-arm64": {
+      "size": 80853,
+      "sha1": "52f6e847226e41f60773a62314cfada4f82b578c",
+      "sha256": "d968027c306627e07682f80c43bb8404e90f5c506907c6b59fb782ea22e4aa37"
+    },
+    "org.lwjgl:lwjgl-opengl:3.4.3:natives-linux-arm64": {
+      "size": 80850,
+      "sha1": "84f229d793388be57ae5555b0cfee09b5990fa20",
+      "sha256": "07f6f7f69cac519ac0506fd264479020675b03ef59c1f4671e4d8615ab500d43"
+    },
+    "org.lwjgl:lwjgl-sdl:3.4.1:natives-linux-arm64": {
+      "size": 1434288,
+      "sha1": "b5a62eb82113b0227077fb270128487a80a20299",
+      "sha256": "8aa7ce580ea64fea11d4a5edf49d7ba885d43a6b424e53b22c43534f82331734"
+    },
+    "org.lwjgl:lwjgl-sdl:3.4.2:natives-linux-arm64": {
+      "size": 1455063,
+      "sha1": "e723c33b467c5ff2af02942a1459db4e3686ce57",
+      "sha256": "df567065f76f73061303d99b9cd9091991223aa92519fbd429cd1032cef9f28c"
+    },
+    "org.lwjgl:lwjgl-sdl:3.4.3:natives-linux-arm64": {
+      "size": 1460461,
+      "sha1": "577e41b6d0006f3d3f841c14abe19736e695a760",
+      "sha256": "4debfddab6b0737ee3fe25c9892ebb6d5c9a504b086e3b053d9b18017f56dfc1"
+    },
+    "org.lwjgl:lwjgl-shaderc:3.4.1:natives-linux-arm64": {
+      "size": 3397476,
+      "sha1": "bc5c99b2eb7e2109c6db21cfced15a6851f8111b",
+      "sha256": "048ae4967cc193f839dfa16c1643eab77efb2ee729e92f00b87fc479614b862c"
+    },
+    "org.lwjgl:lwjgl-shaderc:3.4.2:natives-linux-arm64": {
+      "size": 3463790,
+      "sha1": "23403f5c295d946d1d2f7785c551f48be2b2fe9b",
+      "sha256": "074cbf8a02d4374fe3bfa6b94866e189a7ef9b0ec123307b9f5f3b132b91d669"
+    },
+    "org.lwjgl:lwjgl-shaderc:3.4.3:natives-linux-arm64": {
+      "size": 3540777,
+      "sha1": "f17eb9b12086809a31e61734dabc1dea80f6b7b2",
+      "sha256": "a90595c02032464514662fae2f1590ea07db4af09745be8a0cb50fb6aeeae2fc"
+    },
+    "org.lwjgl:lwjgl-spng:3.4.3:natives-linux-arm64": {
+      "size": 58046,
+      "sha1": "a005d6443c79676d4565e4f5a8d0ca3ebedb27e6",
+      "sha256": "bb350be27a4bc9eba1af2d0ee16973f4693ea3ed64c6f9fdb5baa08704020d90"
+    },
+    "org.lwjgl:lwjgl-spvc:3.4.1:natives-linux-arm64": {
+      "size": 1139919,
+      "sha1": "e2eaa8f516d43fe11b8253e6243b3d8e1315c9c8",
+      "sha256": "69813164485665d9dc2fe9e97beb549106aad23cc860ae1862258c04addda102"
+    },
+    "org.lwjgl:lwjgl-spvc:3.4.2:natives-linux-arm64": {
+      "size": 1166742,
+      "sha1": "8d7b46d68788d217143eee402126ea286d100683",
+      "sha256": "e168eb51ca1818e7c0c7c2dfc44781f44da603a3876c5c0281fcc07fa34f3d9b"
+    },
+    "org.lwjgl:lwjgl-spvc:3.4.3:natives-linux-arm64": {
+      "size": 1166740,
+      "sha1": "85d2636eb1368a3864fb10faec02a4269020b31e",
+      "sha256": "4ed23e2a3dc5db8cf1058df8807ab3269061199f6cc86171f6930ffa4e9570d7"
+    },
+    "org.lwjgl:lwjgl-stb:3.3.2:natives-linux-arm64": {
+      "size": 207419,
+      "sha1": "11a380c37b0f03cb46db235e064528f84d736ff7",
+      "sha256": "5d249ec5c985393407010a1739a94a1104ffafc7b2b1d097093cabc207632dac"
+    },
+    "org.lwjgl:lwjgl-stb:3.3.3": {
+      "size": 120283,
+      "sha1": "25dd6161988d7e65f71d5065c99902402ee32746",
+      "sha256": "0cff7aa46ea9d70fcc20857015293ea80fbf21adcac34600c84da9b81a44ca93"
+    },
+    "org.lwjgl:lwjgl-stb:3.3.3:natives-linux-arm64": {
+      "size": 207418,
+      "sha1": "ddc177afc2be1ee8d93684b11363b80589a13fe1",
+      "sha256": "17f0cf1b8e522eea6b4b97c19070b39e54f5f87ed84fb89585747e40f905e1db"
+    },
+    "org.lwjgl:lwjgl-stb:3.3.6:natives-linux-arm64": {
+      "size": 256144,
+      "sha1": "397f588f867e9c4faf1a34231344c9209dabc052",
+      "sha256": "2779aa72293cbb10db0049edf4eca57abae1a0d87beeb66ce092830dd4e7d1a5"
+    },
+    "org.lwjgl:lwjgl-stb:3.4.1:natives-linux-arm64": {
+      "size": 259116,
+      "sha1": "3bc107f901f931fea07cb0d80b1d74a34b806a2b",
+      "sha256": "b16b8e3993685f6b930d505b4aa534b39dd5513947f603c39fa18a36da30204e"
+    },
+    "org.lwjgl:lwjgl-stb:3.4.2:natives-linux-arm64": {
+      "size": 258999,
+      "sha1": "30a261559033e22e7eb7f9a4ac1f2ea96d76f4d8",
+      "sha256": "9aaf01b11899f62ddeb95c856c84992ade68fcc4314dfb56f6170ca3e358442a"
+    },
+    "org.lwjgl:lwjgl-stb:3.4.3:natives-linux-arm64": {
+      "size": 258996,
+      "sha1": "74f1cd22ccf4fd7432b982372b8a34c93cd9aacf",
+      "sha256": "1b8ac3ca18850a967cad194587c5b6c51016f9ff2f8a4c442c2b9c38ccc22345"
+    },
+    "org.lwjgl:lwjgl-tinyfd:3.3.2:natives-linux-arm64": {
+      "size": 43381,
+      "sha1": "93f8c5bc1984963cd79109891fb5a9d1e580373e",
+      "sha256": "23638ed76f6699877a4043f9a5de6d5070423d2556e824245d3d2df6dff8c52e"
+    },
+    "org.lwjgl:lwjgl-tinyfd:3.3.3": {
+      "size": 13400,
+      "sha1": "82d755ca94b102e9ca77283b9e2dc46d1b15fbe5",
+      "sha256": "ee0515054ee19a3f4088426fee9d879eb2ee657b07e5064e4e2c851f6adcf14b"
+    },
+    "org.lwjgl:lwjgl-tinyfd:3.3.3:natives-linux-arm64": {
+      "size": 43864,
+      "sha1": "2823a8c955c758d0954d282888075019ef99cec7",
+      "sha256": "80d34e76d15c04951744148832908391da8b14f68a030b64b0b40702a37391d7"
+    },
+    "org.lwjgl:lwjgl-tinyfd:3.3.6:natives-linux-arm64": {
+      "size": 44504,
+      "sha1": "7806e57c3d9ea6b6a552c72f5e2597343c4d4138",
+      "sha256": "3104dae96f30b89b6b104a0e606f62f9dea7a52f3f773b16505bbb884ac3be99"
+    },
+    "org.lwjgl:lwjgl-tinyfd:3.4.1:natives-linux-arm64": {
+      "size": 45433,
+      "sha1": "20771d2b4e01f5295156912ab62e170508aef618",
+      "sha256": "cb61b9b74d350bb84aad7d40a4343d9a3f963ffe92b4a3201b5905b6dae83ed4"
+    },
+    "org.lwjgl:lwjgl-tinyfd:3.4.2:natives-linux-arm64": {
+      "size": 45348,
+      "sha1": "03b72a19851c1e4fa0ad51a03f78d08f664afc91",
+      "sha256": "56a5b906e672eac993a44f3716c67209c6589f1b0f0765fb44757d42bd772bd8"
+    },
+    "org.lwjgl:lwjgl-vma:3.4.1:natives-linux-arm64": {
+      "size": 59715,
+      "sha1": "de40d43c5947c4a4f91376af8f2c00e5396cc109",
+      "sha256": "ea21df6bf2b1c05434a2b1d31a14a3609ce322f21c34fc5bc8ba0d071b81a8d1"
+    },
+    "org.lwjgl:lwjgl-vma:3.4.2:natives-linux-arm64": {
+      "size": 60868,
+      "sha1": "c6fb35dd852aedf2266d462c9b7142c41a860298",
+      "sha256": "264fc77300a7bab00c3c030345538ea073dfcfe6379a56aa7f981c73fe7ac6ca"
+    },
+    "org.lwjgl:lwjgl-vma:3.4.3:natives-linux-arm64": {
+      "size": 60863,
+      "sha1": "0a9e20e7d8ae4d0106cd23ae58a1b72ca151c49f",
+      "sha256": "0dff4aa88fa08724d876001d0b31698e2b6cfd8f0792a76f92367f0315e4cec3"
+    },
+    "org.lwjgl:lwjgl:3.3.2:natives-linux-arm64": {
+      "size": 90795,
+      "sha1": "8bd89332c90a90e6bc4aa997a25c05b7db02c90a",
+      "sha256": "f4f4c13cd70224ec443753837f6652ec7ed11c5857ffc3e7d03e216aef6e663b"
+    },
+    "org.lwjgl:lwjgl:3.3.3": {
+      "size": 785029,
+      "sha1": "29589b5f87ed335a6c7e7ee6a5775f81f97ecb84",
+      "sha256": "dc9c7b2d48e8396d68895f8902ffa01e46253de44dfe927533ff09457ebfeec4"
+    },
+    "org.lwjgl:lwjgl:3.3.3:natives-linux-arm64": {
+      "size": 91294,
+      "sha1": "f35d8b6ffe1ac1e3a5eb1d4e33de80f044ad5fd8",
+      "sha256": "397a79a5d8907286d4018d026cbc37358c53bbb6aabc3a1534f19ff23b7f8558"
+    },
+    "org.lwjgl:lwjgl:3.3.6:natives-linux-arm64": {
+      "size": 117172,
+      "sha1": "9eeb8887b5e3aa672efd2e1b0973ffa5891a3151",
+      "sha256": "07643ee5e95635b710715b41900c2a05c3f08c74be9309ba0763e31431bfad3b"
+    },
+    "org.lwjgl:lwjgl:3.4.1:natives-linux-arm64": {
+      "size": 120615,
+      "sha1": "46883f3b622d8b4d7f27b627ca3360cda3db0e0e",
+      "sha256": "8a1112ee7599aff95de4364ae7048329d92975380122c519feee31342bdb678b"
+    },
+    "org.lwjgl:lwjgl:3.4.2:natives-linux-arm64": {
+      "size": 125841,
+      "sha1": "a2229c542e410157bc79aead90243bd50dbcd79c",
+      "sha256": "e587674339289ba01e21bac0a9a31464f6e1ed6bae9e85cd58f3a1353080ec2b"
+    },
+    "org.lwjgl:lwjgl:3.4.3:natives-linux-arm64": {
+      "size": 126343,
+      "sha1": "101c753b129dbdeed565798d259b2b9544ef3878",
+      "sha256": "80a500dfb39fdea719a6bb2458235756e9b1e488fcbd7345aee9fd2cdaced6ff"
+    },
+    "to.fenek:lwjgl2-natives:2.9.4-1:natives-linux-arm64": {
+      "size": 1094460,
+      "sha1": "ec8f61c329a36562942b74ff02f3ce08c81246eb",
+      "sha256": "ad5a1df02e7bbf3c366f499b474de6393ec84ede75e288b06753a6fad9cb83e3"
+    }
+  },
+  "natives": {
+    "com.mojang:jtracy:1.0.29:natives-linux": [],
+    "com.mojang:jtracy:1.0.36:natives-linux": [],
+    "com.mojang:jtracy:1.0.37:natives-linux": [],
+    "com.mojang:jtracy:1.14.38:natives-linux": [],
+    "com.mojang:jtracy:1.14.42:natives-linux": [],
+    "com.mojang:text2speech:1.0.10": [],
+    "com.mojang:text2speech:1.10.1": [],
+    "com.mojang:text2speech:1.10.3": [],
+    "com.mojang:text2speech:1.11.2": [],
+    "com.mojang:text2speech:1.11.3": [],
+    "com.mojang:text2speech:1.12.4": [],
+    "com.mojang:text2speech:1.13.9": [],
+    "com.mojang:text2speech:1.13.9:natives-linux": [],
+    "com.mojang:text2speech:1.5": [],
+    "com.mojang:text2speech:1.6": [],
+    "com.mojang:text2speech:1.7": [],
+    "io.netty:netty-transport-native-epoll:4.1.77.Final": [],
+    "net.java.jinput:jinput-platform:2.0.5": [],
+    "org.lwjgl:lwjgl-freetype:3.3.2:natives-linux": [
+      "org.lwjgl:lwjgl-freetype:3.3.2:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-freetype:3.3.3:natives-linux": [
+      "org.lwjgl:lwjgl-freetype:3.3.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-freetype:3.3.6:natives-linux": [
+      "org.lwjgl:lwjgl-freetype:3.3.6:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-freetype:3.4.1-mojang-2.15.0.3:natives-linux": [
+      "org.lwjgl:lwjgl-freetype:3.4.1:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-freetype:3.4.2:natives-linux": [
+      "org.lwjgl:lwjgl-freetype:3.4.2:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-freetype:3.4.3-mojang-2.15.0:natives-linux": [
+      "org.lwjgl:lwjgl-freetype:3.4.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-freetype:3.4.3-mojang-2.15.0.3:natives-linux": [
+      "org.lwjgl:lwjgl-freetype:3.4.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-glfw:3.1.2": ["org.lwjgl:lwjgl-glfw:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-glfw:3.1.6": ["org.lwjgl:lwjgl-glfw:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-glfw:3.2.1": ["org.lwjgl:lwjgl-glfw:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-glfw:3.2.2": ["org.lwjgl:lwjgl-glfw:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-glfw:3.3.1": ["org.lwjgl:lwjgl-glfw:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-glfw:3.3.1:natives-linux": ["org.lwjgl:lwjgl-glfw:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-glfw:3.3.2:natives-linux": ["org.lwjgl:lwjgl-glfw:3.3.2:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-glfw:3.3.3:natives-linux": ["org.lwjgl:lwjgl-glfw:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-glfw:3.3.6:natives-linux": ["org.lwjgl:lwjgl-glfw:3.3.6:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-glfw:3.4.1:natives-linux": ["org.lwjgl:lwjgl-glfw:3.4.1:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-jemalloc:3.1.2": ["org.lwjgl:lwjgl-jemalloc:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-jemalloc:3.1.6": ["org.lwjgl:lwjgl-jemalloc:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-jemalloc:3.2.1": ["org.lwjgl:lwjgl-jemalloc:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-jemalloc:3.2.2": ["org.lwjgl:lwjgl-jemalloc:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-jemalloc:3.3.1": ["org.lwjgl:lwjgl-jemalloc:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-jemalloc:3.3.1:natives-linux": [
+      "org.lwjgl:lwjgl-jemalloc:3.3.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-jemalloc:3.3.2:natives-linux": [
+      "org.lwjgl:lwjgl-jemalloc:3.3.2:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-jemalloc:3.3.3:natives-linux": [
+      "org.lwjgl:lwjgl-jemalloc:3.3.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-jemalloc:3.3.6:natives-linux": [
+      "org.lwjgl:lwjgl-jemalloc:3.3.6:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-jemalloc:3.4.1:natives-linux": [
+      "org.lwjgl:lwjgl-jemalloc:3.4.1:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-jemalloc:3.4.2:natives-linux": [
+      "org.lwjgl:lwjgl-jemalloc:3.4.2:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-jemalloc:3.4.3-mojang:natives-linux": [
+      "org.lwjgl:lwjgl-jemalloc:3.4.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-jemalloc:3.4.3:natives-linux": [
+      "org.lwjgl:lwjgl-jemalloc:3.4.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-openal:3.1.2": ["org.lwjgl:lwjgl-openal:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-openal:3.1.6": ["org.lwjgl:lwjgl-openal:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-openal:3.2.1": ["org.lwjgl:lwjgl-openal:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-openal:3.2.2": ["org.lwjgl:lwjgl-openal:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-openal:3.3.1": ["org.lwjgl:lwjgl-openal:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-openal:3.3.1:natives-linux": [
+      "org.lwjgl:lwjgl-openal:3.3.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-openal:3.3.2:natives-linux": [
+      "org.lwjgl:lwjgl-openal:3.3.2:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-openal:3.3.3:natives-linux": [
+      "org.lwjgl:lwjgl-openal:3.3.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-openal:3.3.6:natives-linux": [
+      "org.lwjgl:lwjgl-openal:3.3.6:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-openal:3.4.1:natives-linux": [
+      "org.lwjgl:lwjgl-openal:3.4.1:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-openal:3.4.2:natives-linux": [
+      "org.lwjgl:lwjgl-openal:3.4.2:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-openal:3.4.3-mojang:natives-linux": [
+      "org.lwjgl:lwjgl-openal:3.4.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-openal:3.4.3:natives-linux": [
+      "org.lwjgl:lwjgl-openal:3.4.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-opengl:3.1.2": ["org.lwjgl:lwjgl-opengl:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-opengl:3.1.6": ["org.lwjgl:lwjgl-opengl:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-opengl:3.2.1": ["org.lwjgl:lwjgl-opengl:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-opengl:3.2.2": ["org.lwjgl:lwjgl-opengl:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-opengl:3.3.1": ["org.lwjgl:lwjgl-opengl:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-opengl:3.3.1:natives-linux": [
+      "org.lwjgl:lwjgl-opengl:3.3.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-opengl:3.3.2:natives-linux": [
+      "org.lwjgl:lwjgl-opengl:3.3.2:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-opengl:3.3.3:natives-linux": [
+      "org.lwjgl:lwjgl-opengl:3.3.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-opengl:3.3.6:natives-linux": [
+      "org.lwjgl:lwjgl-opengl:3.3.6:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-opengl:3.4.1:natives-linux": [
+      "org.lwjgl:lwjgl-opengl:3.4.1:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-opengl:3.4.2:natives-linux": [
+      "org.lwjgl:lwjgl-opengl:3.4.2:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-opengl:3.4.3-mojang:natives-linux": [
+      "org.lwjgl:lwjgl-opengl:3.4.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-opengl:3.4.3:natives-linux": [
+      "org.lwjgl:lwjgl-opengl:3.4.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-sdl:3.4.1:natives-linux": ["org.lwjgl:lwjgl-sdl:3.4.1:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-sdl:3.4.2:natives-linux": ["org.lwjgl:lwjgl-sdl:3.4.2:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-sdl:3.4.3-mojang:natives-linux": [
+      "org.lwjgl:lwjgl-sdl:3.4.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-sdl:3.4.3:natives-linux": ["org.lwjgl:lwjgl-sdl:3.4.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-shaderc:3.4.1:natives-linux": [
+      "org.lwjgl:lwjgl-shaderc:3.4.1:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-shaderc:3.4.2:natives-linux": [
+      "org.lwjgl:lwjgl-shaderc:3.4.2:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-shaderc:3.4.3-mojang:natives-linux": [
+      "org.lwjgl:lwjgl-shaderc:3.4.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-shaderc:3.4.3:natives-linux": [
+      "org.lwjgl:lwjgl-shaderc:3.4.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-spng:3.4.3:natives-linux": ["org.lwjgl:lwjgl-spng:3.4.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-spvc:3.4.1:natives-linux": ["org.lwjgl:lwjgl-spvc:3.4.1:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-spvc:3.4.2:natives-linux": ["org.lwjgl:lwjgl-spvc:3.4.2:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-spvc:3.4.3-mojang:natives-linux": [
+      "org.lwjgl:lwjgl-spvc:3.4.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-spvc:3.4.3:natives-linux": ["org.lwjgl:lwjgl-spvc:3.4.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-stb:3.1.2": ["org.lwjgl:lwjgl-stb:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-stb:3.1.6": ["org.lwjgl:lwjgl-stb:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-stb:3.2.1": ["org.lwjgl:lwjgl-stb:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-stb:3.2.2": ["org.lwjgl:lwjgl-stb:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-stb:3.3.1": ["org.lwjgl:lwjgl-stb:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-stb:3.3.1:natives-linux": ["org.lwjgl:lwjgl-stb:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-stb:3.3.2:natives-linux": ["org.lwjgl:lwjgl-stb:3.3.2:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-stb:3.3.3:natives-linux": ["org.lwjgl:lwjgl-stb:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-stb:3.3.6:natives-linux": ["org.lwjgl:lwjgl-stb:3.3.6:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-stb:3.4.1:natives-linux": ["org.lwjgl:lwjgl-stb:3.4.1:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-stb:3.4.2:natives-linux": ["org.lwjgl:lwjgl-stb:3.4.2:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-stb:3.4.3-mojang:natives-linux": [
+      "org.lwjgl:lwjgl-stb:3.4.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-stb:3.4.3:natives-linux": ["org.lwjgl:lwjgl-stb:3.4.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-tinyfd:3.2.2": ["org.lwjgl:lwjgl-tinyfd:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-tinyfd:3.3.1": ["org.lwjgl:lwjgl-tinyfd:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-tinyfd:3.3.1:natives-linux": [
+      "org.lwjgl:lwjgl-tinyfd:3.3.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-tinyfd:3.3.2:natives-linux": [
+      "org.lwjgl:lwjgl-tinyfd:3.3.2:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-tinyfd:3.3.3:natives-linux": [
+      "org.lwjgl:lwjgl-tinyfd:3.3.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-tinyfd:3.3.6:natives-linux": [
+      "org.lwjgl:lwjgl-tinyfd:3.3.6:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-tinyfd:3.4.1:natives-linux": [
+      "org.lwjgl:lwjgl-tinyfd:3.4.1:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-tinyfd:3.4.2:natives-linux": [
+      "org.lwjgl:lwjgl-tinyfd:3.4.2:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-vma:3.4.1:natives-linux": ["org.lwjgl:lwjgl-vma:3.4.1:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-vma:3.4.2:natives-linux": ["org.lwjgl:lwjgl-vma:3.4.2:natives-linux-arm64"],
+    "org.lwjgl:lwjgl-vma:3.4.3-mojang:natives-linux": [
+      "org.lwjgl:lwjgl-vma:3.4.3:natives-linux-arm64"
+    ],
+    "org.lwjgl:lwjgl-vma:3.4.3:natives-linux": ["org.lwjgl:lwjgl-vma:3.4.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl:3.1.2": ["org.lwjgl:lwjgl:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl:3.1.6": ["org.lwjgl:lwjgl:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl:3.2.1": ["org.lwjgl:lwjgl:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl:3.2.2": ["org.lwjgl:lwjgl:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl:3.3.1": ["org.lwjgl:lwjgl:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl:3.3.1:natives-linux": ["org.lwjgl:lwjgl:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl:3.3.2:natives-linux": ["org.lwjgl:lwjgl:3.3.2:natives-linux-arm64"],
+    "org.lwjgl:lwjgl:3.3.3:natives-linux": ["org.lwjgl:lwjgl:3.3.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl:3.3.6:natives-linux": ["org.lwjgl:lwjgl:3.3.6:natives-linux-arm64"],
+    "org.lwjgl:lwjgl:3.4.1:natives-linux": ["org.lwjgl:lwjgl:3.4.1:natives-linux-arm64"],
+    "org.lwjgl:lwjgl:3.4.2:natives-linux": ["org.lwjgl:lwjgl:3.4.2:natives-linux-arm64"],
+    "org.lwjgl:lwjgl:3.4.3-mojang:natives-linux": ["org.lwjgl:lwjgl:3.4.3:natives-linux-arm64"],
+    "org.lwjgl:lwjgl:3.4.3:natives-linux": ["org.lwjgl:lwjgl:3.4.3:natives-linux-arm64"],
+    "org.lwjgl.lwjgl:lwjgl-platform:2.9.0": ["to.fenek:lwjgl2-natives:2.9.4-1:natives-linux-arm64"],
+    "org.lwjgl.lwjgl:lwjgl-platform:2.9.1": ["to.fenek:lwjgl2-natives:2.9.4-1:natives-linux-arm64"],
+    "org.lwjgl.lwjgl:lwjgl-platform:2.9.1-nightly-20131120": [
+      "to.fenek:lwjgl2-natives:2.9.4-1:natives-linux-arm64"
+    ],
+    "org.lwjgl.lwjgl:lwjgl-platform:2.9.3": ["to.fenek:lwjgl2-natives:2.9.4-1:natives-linux-arm64"],
+    "org.lwjgl.lwjgl:lwjgl-platform:2.9.4-nightly-20150209": [
+      "to.fenek:lwjgl2-natives:2.9.4-1:natives-linux-arm64"
+    ]
+  },
+  "libraries": {
+    "org.lwjgl:lwjgl-glfw:3.1.2": "org.lwjgl:lwjgl-glfw:3.3.3",
+    "org.lwjgl:lwjgl-glfw:3.1.6": "org.lwjgl:lwjgl-glfw:3.3.3",
+    "org.lwjgl:lwjgl-glfw:3.2.1": "org.lwjgl:lwjgl-glfw:3.3.3",
+    "org.lwjgl:lwjgl-glfw:3.2.2": "org.lwjgl:lwjgl-glfw:3.3.3",
+    "org.lwjgl:lwjgl-glfw:3.3.1": "org.lwjgl:lwjgl-glfw:3.3.3",
+    "org.lwjgl:lwjgl-jemalloc:3.1.2": "org.lwjgl:lwjgl-jemalloc:3.3.3",
+    "org.lwjgl:lwjgl-jemalloc:3.1.6": "org.lwjgl:lwjgl-jemalloc:3.3.3",
+    "org.lwjgl:lwjgl-jemalloc:3.2.1": "org.lwjgl:lwjgl-jemalloc:3.3.3",
+    "org.lwjgl:lwjgl-jemalloc:3.2.2": "org.lwjgl:lwjgl-jemalloc:3.3.3",
+    "org.lwjgl:lwjgl-jemalloc:3.3.1": "org.lwjgl:lwjgl-jemalloc:3.3.3",
+    "org.lwjgl:lwjgl-openal:3.1.2": "org.lwjgl:lwjgl-openal:3.3.3",
+    "org.lwjgl:lwjgl-openal:3.1.6": "org.lwjgl:lwjgl-openal:3.3.3",
+    "org.lwjgl:lwjgl-openal:3.2.1": "org.lwjgl:lwjgl-openal:3.3.3",
+    "org.lwjgl:lwjgl-openal:3.2.2": "org.lwjgl:lwjgl-openal:3.3.3",
+    "org.lwjgl:lwjgl-openal:3.3.1": "org.lwjgl:lwjgl-openal:3.3.3",
+    "org.lwjgl:lwjgl-opengl:3.1.2": "org.lwjgl:lwjgl-opengl:3.3.3",
+    "org.lwjgl:lwjgl-opengl:3.1.6": "org.lwjgl:lwjgl-opengl:3.3.3",
+    "org.lwjgl:lwjgl-opengl:3.2.1": "org.lwjgl:lwjgl-opengl:3.3.3",
+    "org.lwjgl:lwjgl-opengl:3.2.2": "org.lwjgl:lwjgl-opengl:3.3.3",
+    "org.lwjgl:lwjgl-opengl:3.3.1": "org.lwjgl:lwjgl-opengl:3.3.3",
+    "org.lwjgl:lwjgl-stb:3.1.2": "org.lwjgl:lwjgl-stb:3.3.3",
+    "org.lwjgl:lwjgl-stb:3.1.6": "org.lwjgl:lwjgl-stb:3.3.3",
+    "org.lwjgl:lwjgl-stb:3.2.1": "org.lwjgl:lwjgl-stb:3.3.3",
+    "org.lwjgl:lwjgl-stb:3.2.2": "org.lwjgl:lwjgl-stb:3.3.3",
+    "org.lwjgl:lwjgl-stb:3.3.1": "org.lwjgl:lwjgl-stb:3.3.3",
+    "org.lwjgl:lwjgl-tinyfd:3.2.2": "org.lwjgl:lwjgl-tinyfd:3.3.3",
+    "org.lwjgl:lwjgl-tinyfd:3.3.1": "org.lwjgl:lwjgl-tinyfd:3.3.3",
+    "org.lwjgl:lwjgl:3.1.2": "org.lwjgl:lwjgl:3.3.3",
+    "org.lwjgl:lwjgl:3.1.6": "org.lwjgl:lwjgl:3.3.3",
+    "org.lwjgl:lwjgl:3.2.1": "org.lwjgl:lwjgl:3.3.3",
+    "org.lwjgl:lwjgl:3.2.2": "org.lwjgl:lwjgl:3.3.3",
+    "org.lwjgl:lwjgl:3.3.1": "org.lwjgl:lwjgl:3.3.3"
+  }
+}

@@ -7,6 +7,7 @@
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::{AppHandle, Manager, Runtime, State};
 
@@ -23,6 +24,9 @@ pub const WORLD: &str = "lab";
 const DATA_VERSION: i32 = 4189;
 /// A fixed seed: every phone gets the same land.
 const SEED: i64 = 20_261_206;
+/// Whether Test Lab asked for the nearest view (the file says `play near`, LabPlay):
+/// the game draws 2 chunks and simulates the fewest it can, 5.
+static NEAR: AtomicBool = AtomicBool::new(false);
 
 fn marker_places<R: Runtime>(app: &AppHandle<R>) -> Vec<PathBuf> {
     let path = app.path();
@@ -44,14 +48,21 @@ pub fn is_pending<R: Runtime>(app: &AppHandle<R>) -> bool {
 #[tauri::command]
 pub fn lab_play_take<R: Runtime>(app: AppHandle<R>) -> bool {
     let places = marker_places(&app);
-    let taken = places
-        .iter()
-        .any(|place| place.is_file() && std::fs::remove_file(place).is_ok());
+    let mut near = false;
+    let taken = places.iter().any(|place| {
+        if !place.is_file() {
+            return false;
+        }
+        near = std::fs::read(place).is_ok_and(|words| words.starts_with(b"play near"));
+        std::fs::remove_file(place).is_ok()
+    });
+    NEAR.store(taken && near, Ordering::Relaxed);
     // Standard error reaches the phone's log (tag RustStdoutStderr) for run.mjs.
     eprintln!(
-        "lab play: asked, {} ({} places looked at)",
+        "lab play: asked, {} ({} places looked at){}",
         if taken { "mark taken" } else { "no mark" },
-        places.len()
+        places.len(),
+        if taken && near { ", nearest view" } else { "" }
     );
     taken
 }
@@ -82,7 +93,7 @@ pub fn lab_play_world(state: State<'_, AppState>, instance_id: InstanceId) -> La
     let tier = crate::smooth::device_tier(state.physical_mib(), threads);
     write_world(&game.join("saves").join(WORLD))
         .and_then(|()| crate::smooth::first_options(&game, tier))
-        .and_then(|_| keep_frames(&game))
+        .and_then(|_| keep_frames(&game, NEAR.load(Ordering::Relaxed)))
         .map_err(|e| LauncherError::from_io(&e, "Opening the world for the game"))
 }
 
@@ -90,17 +101,28 @@ pub fn lab_play_world(state: State<'_, AppState>, instance_id: InstanceId) -> La
 /// input for a minute at 30 frames a second, then 10: the lab never touches the screen, so
 /// every phone measured 30. Only a minimized game is held instead. Nor does the lab's game
 /// pause when the phone takes the focus away (a system dialog): it would measure the menu.
-fn keep_frames(game: &Path) -> std::io::Result<()> {
+/// With `near` it also draws the nearest view, a test of where a weak phone's time goes.
+fn keep_frames(game: &Path, near: bool) -> std::io::Result<()> {
     let options = game.join("options.txt");
     let old = std::fs::read_to_string(&options).unwrap_or_default();
+    let mut ours = vec!["inactivityFpsLimit:minimized", "pauseOnLostFocus:false"];
+    if near {
+        ours.extend(["renderDistance:2", "simulationDistance:5"]);
+    }
     let mut text: String = old
         .lines()
         .filter(|line| {
-            !line.starts_with("inactivityFpsLimit:") && !line.starts_with("pauseOnLostFocus:")
+            !ours.iter().any(|own| {
+                own.split_once(':')
+                    .is_some_and(|(key, _)| line.starts_with(&format!("{key}:")))
+            })
         })
         .flat_map(|line| [line, "\n"])
         .collect();
-    text.push_str("inactivityFpsLimit:minimized\npauseOnLostFocus:false\n");
+    for own in ours {
+        text.push_str(own);
+        text.push('\n');
+    }
     crate::storage::atomic::write(&options, text.as_bytes())
 }
 
@@ -272,7 +294,7 @@ mod tests {
     #[test]
     fn the_lab_game_is_not_held_at_30_frames_when_left_alone() {
         let dir = tempfile::tempdir().unwrap();
-        keep_frames(dir.path()).unwrap();
+        keep_frames(dir.path(), false).unwrap();
         let options = dir.path().join("options.txt");
         assert_eq!(
             std::fs::read_to_string(&options).unwrap(),
@@ -283,10 +305,27 @@ mod tests {
             "lang:en_us\ninactivityFpsLimit:afk\npauseOnLostFocus:true\nmaxFps:120\n",
         )
         .unwrap();
-        keep_frames(dir.path()).unwrap();
+        keep_frames(dir.path(), false).unwrap();
         assert_eq!(
             std::fs::read_to_string(&options).unwrap(),
             "lang:en_us\nmaxFps:120\ninactivityFpsLimit:minimized\npauseOnLostFocus:false\n"
+        );
+    }
+
+    #[test]
+    fn the_lab_game_draws_the_nearest_view_when_asked() {
+        let dir = tempfile::tempdir().unwrap();
+        let options = dir.path().join("options.txt");
+        std::fs::write(
+            &options,
+            "renderDistance:6\nsimulationDistance:5\nrenderClouds:\"false\"\n",
+        )
+        .unwrap();
+        keep_frames(dir.path(), true).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(&options).unwrap(),
+            "renderClouds:\"false\"\ninactivityFpsLimit:minimized\npauseOnLostFocus:false\n\
+             renderDistance:2\nsimulationDistance:5\n"
         );
     }
 

@@ -399,8 +399,11 @@ fn spawn_inner(
         })
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
+    // A grouped child leads its own group here too: a command made again on the way
+    // (the macOS sandbox wraps it in `sandbox-exec`) loses the group its caller set, and
+    // a kill of a group that does not exist would leave the game running.
     #[cfg(unix)]
-    if tree == Tree::EndsWithChild {
+    if tree != Tree::Alone {
         use std::os::unix::process::CommandExt;
         command.process_group(0);
     }

@@ -1,12 +1,17 @@
-//! Compact Workbench updating splash shown on Windows while NSIS installs an
-//! update silently (`/S /UPDATE /R`) after the user clicks "Restart now".
+//! Compact Workbench updating splash shown on Windows after the player clicks
+//! "Restart now", and the one process that installs the update.
 //!
-//! Pure read-only observer: waits for the old launcher process (`pid`) to exit
-//! and then closes automatically the moment the updated launcher opens a visible
-//! window (or after [`MAX_WAIT`]). Even if this window cannot open, the update
-//! itself still completes through `tauri-plugin-updater`.
+//! The launcher verifies the package, writes it to `%TEMP%\fenek-update-<pid>.exe`,
+//! starts this splash and exits. The splash waits for the old launcher (`pid`) to
+//! end, runs the package itself with no window (`/S /UPDATE /R`, as the updater
+//! did), and closes the moment the updated launcher opens a visible window (or
+//! [`MAX_WAIT`] after the package ended). A package that fails or cannot start
+//! brings the old launcher back, which counts the failed install.
 
-use std::path::PathBuf;
+use std::os::windows::process::CommandExt;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command};
+use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
@@ -38,8 +43,14 @@ use crate::ui::theme::{self, Theme};
 const CLASS: PCWSTR = w!("FenekLauncherUpdating");
 const TIMER: usize = 1;
 const FRAME_MS: u32 = 50;
-/// Hard cap so the splash can never linger if the updated launcher exits or starts in tray.
+/// Hard cap after the package ended, so the splash can never linger if the updated
+/// launcher exits or starts in tray.
 const MAX_WAIT: Duration = Duration::from_secs(45);
+/// Longest a package may run with the card shown; past it the card goes and the
+/// splash waits for the package with no window.
+const MAX_INSTALL: Duration = Duration::from_secs(10 * 60);
+/// `CREATE_NO_WINDOW`: the package is silent and gets no console either.
+const NO_WINDOW: u32 = 0x0800_0000;
 /// If the old launcher PID is somehow still alive after this long, start watching for the new one anyway.
 const OLD_PID_GRACE: Duration = Duration::from_secs(8);
 
@@ -54,9 +65,45 @@ struct Splash {
     old_pid: u32,
     old_exited: bool,
     target_exe: Option<PathBuf>,
+    /// When the package ended, set by the install thread.
+    done: Arc<OnceLock<Instant>>,
     started: Instant,
     last_check: Instant,
     icons: (Option<HICON>, Option<HICON>),
+}
+
+/// Whether `path` is the package the launcher wrote: a plain file (not a link to another
+/// program) right in the temporary folder. Only such a file is run, and only such a file
+/// is removed afterwards.
+fn our_package(path: &Path) -> bool {
+    let Some(folder) = path.parent().and_then(|f| f.canonicalize().ok()) else {
+        return false;
+    };
+    let Ok(temp) = std::env::temp_dir().canonicalize() else {
+        return false;
+    };
+    let plain_file = std::fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_file());
+    folder == temp && plain_file
+}
+
+/// Starts the package silently; the caller has checked it with [`our_package`].
+fn start_package(path: &Path) -> Option<Child> {
+    Command::new(path)
+        .args(["/S", "/UPDATE", "/R"])
+        .creation_flags(NO_WINDOW)
+        .spawn()
+        .ok()
+}
+
+/// Brings the launcher that was there back when the update did not go in.
+fn reopen(target: Option<&Path>) {
+    if let Some(exe) = target {
+        let mut command = Command::new(exe);
+        if let Some(dir) = exe.parent() {
+            command.current_dir(dir);
+        }
+        let _ = command.spawn();
+    }
 }
 
 fn scale(dip: f32, dpi: u32) -> i32 {
@@ -93,7 +140,11 @@ impl Splash {
         // SAFETY: invalidates our own window for smooth animation.
         let _ = unsafe { InvalidateRect(Some(self.hwnd), None, false) };
 
-        if self.started.elapsed() >= MAX_WAIT {
+        let too_long = match self.done.get() {
+            Some(at) => at.elapsed() >= MAX_WAIT,
+            None => self.started.elapsed() >= MAX_INSTALL,
+        };
+        if too_long {
             self.close();
             return;
         }
@@ -231,13 +282,59 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
     }
 }
 
-/// Runs the branded Workbench updating splash window until the updated launcher opens.
+/// Installs the update under the branded Workbench card, which stays until the
+/// updated launcher opens. The install runs on its own thread, so it goes on, and the
+/// package is removed, even when the card cannot open or is closed.
 pub fn run(args: &Args, updating: &Updating) -> u8 {
-    // Capture the launcher executable path before the old process exits.
-    let target_exe = sys::process_image(updating.pid)
+    // The launcher said where it is; else ask its process (it may be gone already),
+    // then the install's own entry.
+    let target_exe = updating
+        .launcher
+        .as_ref()
         .map(PathBuf::from)
+        .filter(|exe| exe.is_file())
+        .or_else(|| sys::process_image(updating.pid).map(PathBuf::from))
         .or_else(|| sys::installed_dir().map(|dir| PathBuf::from(dir).join(LAUNCHER_EXE)));
+    let done = Arc::new(OnceLock::new());
+    let worker = {
+        let (pid, package) = (updating.pid, PathBuf::from(&updating.package));
+        let (target, done) = (target_exe.clone(), Arc::clone(&done));
+        std::thread::spawn(move || install(pid, &package, target.as_deref(), &done))
+    };
+    show(args, updating, target_exe, done);
+    let _ = worker.join();
+    0
+}
 
+/// Waits for the old launcher to end, runs the package and removes it; brings the old
+/// launcher back when the package fails or cannot start.
+fn install(pid: u32, package: &Path, target: Option<&Path>, done: &OnceLock<Instant>) {
+    let start = Instant::now();
+    while sys::pid_alive(pid) && start.elapsed() < OLD_PID_GRACE {
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    // A path that fails the check is neither run nor removed: it is not the launcher's.
+    let ours = our_package(package);
+    let installed = ours
+        && start_package(package)
+            .and_then(|mut child| child.wait().ok())
+            .is_some_and(|status| status.success());
+    if ours {
+        let _ = std::fs::remove_file(package);
+    }
+    if !installed {
+        reopen(target);
+    }
+    let _ = done.set(Instant::now());
+}
+
+/// The card itself, until the updated launcher opens or [`MAX_WAIT`] after the install.
+fn show(
+    args: &Args,
+    updating: &Updating,
+    target_exe: Option<PathBuf>,
+    done: Arc<OnceLock<Instant>>,
+) {
     let lang = args
         .language
         .and_then(Lang::from_tag)
@@ -249,13 +346,13 @@ pub fn run(args: &Args, updating: &Updating) -> u8 {
         compat::dpi_awareness();
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         let Ok(mut renderer) = Renderer::new() else {
-            return 0;
+            return;
         };
         renderer.rtl = lang.rtl();
         renderer.own_font = lang.own_font();
 
         let Ok(instance) = GetModuleHandleW(None) else {
-            return 0;
+            return;
         };
         let class = WNDCLASSEXW {
             cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
@@ -296,7 +393,7 @@ pub fn run(args: &Args, updating: &Updating) -> u8 {
             Some(instance.into()),
             None,
         ) else {
-            return 0;
+            return;
         };
 
         let big = shell::app_icon(32);
@@ -332,6 +429,7 @@ pub fn run(args: &Args, updating: &Updating) -> u8 {
             old_pid: updating.pid,
             old_exited: false,
             target_exe,
+            done,
             started: now,
             last_check: now,
             icons: (big, small),
@@ -349,5 +447,4 @@ pub fn run(args: &Args, updating: &Updating) -> u8 {
             DispatchMessageW(&msg);
         }
     }
-    0
 }

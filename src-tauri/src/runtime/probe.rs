@@ -38,13 +38,88 @@ pub fn java_path(runtime_root: &Path, os: TargetOs) -> std::path::PathBuf {
     path
 }
 
-/// A command with an absolute program, no shell, filtered Java variables and no
-/// console window on Windows. The rest of the environment is kept.
-pub fn sanitized_command(program: &Path) -> Command {
-    let mut command = Command::new(program);
+/// Variables the AppImage's start script sets for the launcher's own GTK, pointing into
+/// its mount: the game's Java, its GTK file dialogs and the programs it starts would
+/// load the AppImage's Debian 12 libraries and modules beside the system's.
+pub const APPIMAGE_ENV: &[&str] = &[
+    "GDK_PIXBUF_MODULE_FILE",
+    "GIO_MODULE_DIR",
+    "GI_TYPELIB_PATH",
+    "GSETTINGS_SCHEMA_DIR",
+    "GTK_DATA_PREFIX",
+    "GTK_EXE_PREFIX",
+    "GTK_IM_MODULE_FILE",
+    "GTK_PATH",
+    "GTK_THEME",
+    "GSTREAMER_VERSION",
+    "GST_REGISTRY_REUSE_PLUGIN_SCANNER",
+];
+
+/// Lists of folders the AppImage's start script puts its mount into.
+const APPIMAGE_LISTS: &[&str] = &[
+    "LD_LIBRARY_PATH",
+    "XDG_DATA_DIRS",
+    "PATH",
+    "GST_PLUGIN_PATH",
+];
+
+/// The child environment's changes for a launcher running from an AppImage mounted at
+/// `appdir` (`$APPDIR`): its GTK variables removed, and its folders taken out of the
+/// lists (a list left empty is removed). `None` is a variable to remove.
+pub fn appimage_cleanup(
+    appdir: &Path,
+    var: impl Fn(&str) -> Option<std::ffi::OsString>,
+) -> Vec<(&'static str, Option<std::ffi::OsString>)> {
+    let mut changes: Vec<_> = APPIMAGE_ENV
+        .iter()
+        .filter(|name| var(name).is_some())
+        .map(|name| (*name, None))
+        .collect();
+    for name in APPIMAGE_LISTS {
+        let Some(list) = var(name) else {
+            continue;
+        };
+        let all: Vec<_> = std::env::split_paths(&list).collect();
+        let kept: Vec<_> = all
+            .iter()
+            .filter(|p| !p.as_os_str().is_empty() && !p.starts_with(appdir))
+            .cloned()
+            .collect();
+        if kept.len() == all.len() {
+            continue;
+        }
+        let joined = std::env::join_paths(kept).ok().filter(|j| !j.is_empty());
+        changes.push((name, joined));
+    }
+    changes
+}
+
+/// Gives `command` the environment of the system rather than the launcher's own: the
+/// Java variables the launcher always clears, and in an AppImage its GTK variables and
+/// folders ([`appimage_cleanup`]).
+pub fn clean_env(command: &mut Command) {
     for name in FILTERED_ENV {
         command.env_remove(name);
     }
+    #[cfg(target_os = "linux")]
+    if let Some(appdir) = std::env::var_os("APPDIR").map(std::path::PathBuf::from)
+        && appdir.is_absolute()
+        && std::env::var_os("APPIMAGE").is_some()
+    {
+        for (name, value) in appimage_cleanup(&appdir, |name| std::env::var_os(name)) {
+            match value {
+                Some(value) => command.env(name, value),
+                None => command.env_remove(name),
+            };
+        }
+    }
+}
+
+/// A command with an absolute program, no shell, the system's environment
+/// ([`clean_env`]) and no console window on Windows. The rest of the environment is kept.
+pub fn sanitized_command(program: &Path) -> Command {
+    let mut command = Command::new(program);
+    clean_env(&mut command);
     command.stdin(Stdio::null());
     crate::lifecycle::child::no_window(&mut command);
     command
@@ -175,6 +250,38 @@ pub fn run(java: &Path, timeout: Duration) -> LauncherResult<JavaProbe> {
 
 #[cfg(test)]
 mod tests {
+    // Folder lists split on `:` here, as on Linux, where AppImages run.
+    #[cfg(unix)]
+    #[test]
+    fn an_appimage_leaves_its_variables_and_folders_behind() {
+        use std::ffi::OsString;
+        let vars = |name: &str| -> Option<OsString> {
+            match name {
+                "GTK_PATH" => Some("/tmp/.mount_x/usr/lib/gtk-3.0".into()),
+                "GIO_MODULE_DIR" => Some("/tmp/.mount_x/usr/lib/gio".into()),
+                "XDG_DATA_DIRS" => {
+                    Some("/tmp/.mount_x/usr/share:/usr/share:/usr/local/share".into())
+                }
+                "LD_LIBRARY_PATH" => Some("/tmp/.mount_x/usr/lib".into()),
+                "PATH" => Some("/usr/bin:/bin".into()),
+                _ => None,
+            }
+        };
+        let changes = super::appimage_cleanup(Path::new("/tmp/.mount_x"), vars);
+        assert_eq!(
+            changes,
+            [
+                ("GIO_MODULE_DIR", None),
+                ("GTK_PATH", None),
+                ("LD_LIBRARY_PATH", None),
+                (
+                    "XDG_DATA_DIRS",
+                    Some(OsString::from("/usr/share:/usr/local/share"))
+                ),
+            ]
+        );
+    }
+
     use super::*;
 
     const SAMPLE: &str = "Property settings:\n    file.encoding = UTF-8\n    java.specification.version = 21\n    java.vendor = Eclipse Adoptium\n    java.version = 21.0.12\n    os.arch = amd64\n\nopenjdk version \"21.0.12\" 2026-07-21 LTS\n";

@@ -1618,14 +1618,30 @@ pub fn check_folder(
     lock: &ContentLock,
     local: &[LocalJar],
     clashes: &[mod_meta::Clash],
-    phone: bool,
+    host: mod_meta::HostTarget,
 ) -> Vec<SetProblem> {
-    let host = if phone {
-        mod_meta::HostTarget::AndroidArm64
-    } else {
-        mod_meta::HostTarget::current()
-    };
     check_folder_for(target, lock, local, clashes, host)
+}
+
+/// What an installation's game runs on, for its mods' native libraries: the phone, or
+/// an Intel Mac where an Apple silicon Mac runs the game's Intel Java through Rosetta 2
+/// (older versions), else this launcher's own system.
+pub fn game_host(
+    phone: bool,
+    java: Option<(
+        crate::storage::paths::TargetOs,
+        crate::storage::paths::TargetArch,
+    )>,
+) -> mod_meta::HostTarget {
+    if phone {
+        return mod_meta::HostTarget::AndroidArm64;
+    }
+    match java {
+        Some((crate::storage::paths::TargetOs::Mac, crate::storage::paths::TargetArch::X64)) => {
+            mod_meta::HostTarget::MacosX64
+        }
+        _ => mod_meta::HostTarget::current(),
+    }
 }
 
 /// The modpack's own mod files while every one of them is still there and on,

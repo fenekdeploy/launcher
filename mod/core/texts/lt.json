@@ -1,4 +1,8 @@
 {
+  "link.missing": "Trūksta modų: {mods}. Prisijunk vienu spustelėjimu per Fenek ir viskas bus įdiegta automatiškai: {link}",
+  "link.missingOne": "Trūksta modo: {mods}. Prisijunk vienu spustelėjimu per Fenek ir viskas bus įdiegta automatiškai: {link}",
+  "link.more": "{first} ir dar {count}",
+  "link.two": "{first} ir {last}",
   "parental.fiveMinutesLeft": "Liko 5 minutės",
   "parental.linkHidden": "[nuoroda paslėpta]",
   "parental.oneMinuteLeft": "Liko 1 minutė",

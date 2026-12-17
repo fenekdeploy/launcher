@@ -19,8 +19,11 @@ command: fenek-launcher
 finish-args:
   - --share=ipc
   - --share=network
+  # The launcher's window uses Wayland; the game needs X11 as well (GLFW and LWJGL 2 open
+  # an X11 window, through Xwayland on a Wayland desktop): fallback-x11 would hide
+  # DISPLAY there.
   - --socket=wayland
-  - --socket=fallback-x11
+  - --socket=x11
   - --socket=pulseaudio
   # Required for GPU (DRI) and evdev/hidraw gamepads on desktop Linux and Steam Deck.
   - --device=all
@@ -30,8 +33,10 @@ finish-args:
   - --talk-name=org.kde.StatusNotifierWatcher
   # Feral GameMode integration when available on the host.
   - --talk-name=com.feralinteractive.GameMode
-  # Discord Rich Presence IPC socket.
+  # Discord Rich Presence IPC socket: the Flatpak Discord's folder, and the socket a
+  # Discord installed from a .deb, .rpm or AUR package makes in the runtime folder.
   - --filesystem=xdg-run/app/com.discordapp.Discord:create
+  - --filesystem=xdg-run/discord-ipc-0
   # No grant to Steam's folder: host Steam runs the launch options in shortcuts.vdf
   # outside the sandbox, so the Flatpak build offers no Steam tiles (audit NV-07).
 

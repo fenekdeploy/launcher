@@ -24,6 +24,8 @@ import { playPageUrl } from '../../../lib/serverShare';
 import { language, strings } from '../../../lib/strings';
 import { type BuildFacts, useBuildFacts } from './buildFacts';
 import { missingMods } from './modsCheck';
+import { CopyLine } from './CopyLine';
+import { ServerSource, type Uploaded } from './FenekLink';
 import { ServerQr } from './ServerQr';
 import { useReleases } from './useMonitor';
 import styles from './Monitor.module.css';
@@ -252,10 +254,21 @@ function BuildPicture({ picture, pack }: { picture: string | null; pack: Pack | 
   );
 }
 
-function BuildRow({ build, onEdit }: { build: MyBuild; onEdit: () => void }) {
+function BuildRow({
+  build,
+  linkCode,
+  onEdit,
+}: {
+  build: MyBuild;
+  /** The code of the pack Fenek Link makes, if any. */
+  linkCode: string | null;
+  onEdit: () => void;
+}) {
   const pack = usePack(build);
-  const from =
-    build.kind === 'pack'
+  const fromServer = build.kind === 'code' && build.source === linkCode;
+  const from = fromServer
+    ? t.link.row
+    : build.kind === 'pack'
       ? t.fromCatalog({ title: pack?.title ?? build.source })
       : t.fromCode({ code: shownCode(build.source) });
   const version = build.version === null ? t.latest : t.pinned({ version: pack?.pinned ?? '…' });
@@ -272,7 +285,8 @@ function BuildRow({ build, onEdit }: { build: MyBuild; onEdit: () => void }) {
           )}
         </span>
         <span className={own.note}>
-          <bdi>{from}</bdi> · {version}
+          <bdi>{from}</bdi>
+          {fromServer ? '' : ` · ${version}`}
         </span>
       </div>
       <Button variant="secondary" size="small" onClick={onEdit}>
@@ -360,7 +374,11 @@ function BuildDialog({
 }) {
   const releases = useReleases();
   const [name, setName] = useState(build?.name ?? '');
-  const [kind, setKind] = useState<'pack' | 'code'>(build?.kind ?? 'pack');
+  // A code build of the pack Fenek Link makes is "From the server".
+  const linkCode = server.link.pack?.code ?? null;
+  const [kind, setKind] = useState<'pack' | 'code' | 'server'>(
+    build?.kind === 'code' && build.source === linkCode ? 'server' : (build?.kind ?? 'pack'),
+  );
   const [pack, setPack] = useState(build?.kind === 'pack' ? build.source : '');
   const [typed, setTyped] = useState(build?.kind === 'code' ? shownCode(build.source) : '');
   const [game, setGame] = useState(fixed?.game ?? build?.game ?? '');
@@ -371,12 +389,16 @@ function BuildDialog({
   const [asking, setAsking] = useState(false);
   const [picturing, setPicturing] = useState(false);
   const [problem, setProblem] = useState<MonitorProblem | null>(null);
+  const [uploaded, setUploaded] = useState<Uploaded | null>(null);
   const code = codeOf(typed);
-  const source = kind === 'pack' ? pack : (code ?? '');
+  const fromServer = uploaded?.code ?? linkCode;
+  const source = kind === 'pack' ? pack : kind === 'server' ? (fromServer ?? '') : (code ?? '');
+  // The catalog is asked about a server's pack as about any code.
+  const asked = kind === 'server' ? 'code' : kind;
 
   // The source chosen: its title, the versions and loaders it has; undefined
   // while it is asked.
-  const found = useAnswer(source === '' ? null : `${kind}:${source}`, () => find(kind, source));
+  const found = useAnswer(source === '' ? null : `${asked}:${source}`, () => find(asked, source));
   // The first build takes the pack's newest game version and loader till the
   // owner picks others; the rest take the first's.
   const games = found ? found.games.filter((g) => releases.includes(g)) : [];
@@ -386,17 +408,18 @@ function BuildDialog({
     fixed?.loader ?? (loader !== '' && loaders.includes(loader) ? loader : (loaders[0] ?? loader));
   const newest = useAnswer(
     found && gameNow !== '' && loaderNow !== ''
-      ? JSON.stringify([kind, source, gameNow, loaderNow])
+      ? JSON.stringify([asked, source, gameNow, loaderNow])
       : null,
     () => (found && loaderNow !== '' ? newestOf(found, gameNow, loaderNow) : Promise.resolve(null)),
   );
 
   // The version a build stays on stays, while its source does; else the newest.
-  const same = build !== null && build.kind === kind && build.source === source;
+  const same = build !== null && build.kind === asked && build.source === source;
   const keptVersion = same && build.version !== null ? build.version : null;
   const keptPack = usePack(build);
   const pinNumber = keptVersion !== null ? keptPack?.pinned : newest?.number;
-  const version = !pinned ? null : (keptVersion ?? newest?.id ?? null);
+  // A server's pack follows the server: never pinned.
+  const version = !pinned || kind === 'server' ? null : (keptVersion ?? newest?.id ?? null);
   const trimmed = name.trim();
   const ready =
     trimmed !== '' &&
@@ -405,7 +428,7 @@ function BuildDialog({
     newest != null &&
     gameNow !== '' &&
     loaderNow !== '' &&
-    (!pinned || version !== null);
+    (!pinned || kind === 'server' || version !== null);
 
   const picture = async (work: () => Promise<unknown>) => {
     setPicturing(true);
@@ -446,12 +469,20 @@ function BuildDialog({
           options={[
             { value: 'pack', label: t.catalog },
             { value: 'code', label: t.code },
+            { value: 'server', label: t.link.source },
           ]}
           value={kind}
           disabled={busy}
           onChange={setKind}
         />
-        {kind === 'pack' ? (
+        {kind === 'server' ? (
+          <ServerSource
+            server={server}
+            uploaded={uploaded}
+            onUploaded={setUploaded}
+            onChanged={onChanged}
+          />
+        ) : kind === 'pack' ? (
           <CatalogSearch
             kind="modpack"
             game={fixed?.game ?? null}
@@ -486,7 +517,7 @@ function BuildDialog({
           {source === '' ? null : found === undefined ? (
             <span className={own.note}>{t.looking}</span>
           ) : found === null ? (
-            <span className={own.bad}>{kind === 'code' ? t.unknownCode : t.nothing}</span>
+            <span className={own.bad}>{kind === 'pack' ? t.nothing : t.unknownCode}</span>
           ) : (
             <>
               <span className={own.ok}>
@@ -546,24 +577,26 @@ function BuildDialog({
             </Field>
           </div>
         )}
-        <h3 className={own.sub}>{t.version}</h3>
-        <Segmented
-          label={t.version}
-          options={[
-            { value: 'latest', label: t.versionLatest },
-            {
-              value: 'pinned',
-              label: t.versionPin({ version: pinNumber ?? '…' }),
-              disabled: pinNumber == null,
-            },
-          ]}
-          value={pinned ? 'pinned' : 'latest'}
-          disabled={busy}
-          onChange={(value) => {
-            setPinned(value === 'pinned');
-          }}
-        />
-        {pinned && <p className={own.note}>{t.versionPinHint}</p>}
+        {kind !== 'server' && <h3 className={own.sub}>{t.version}</h3>}
+        {kind !== 'server' && (
+          <Segmented
+            label={t.version}
+            options={[
+              { value: 'latest', label: t.versionLatest },
+              {
+                value: 'pinned',
+                label: t.versionPin({ version: pinNumber ?? '…' }),
+                disabled: pinNumber == null,
+              },
+            ]}
+            value={pinned ? 'pinned' : 'latest'}
+            disabled={busy}
+            onChange={(value) => {
+              setPinned(value === 'pinned');
+            }}
+          />
+        )}
+        {pinned && kind !== 'server' && <p className={own.note}>{t.versionPinHint}</p>}
         <div className={own.switches}>
           <Switch label={t.weakSwitch} checked={weak} disabled={busy} onChange={setWeak} />
           <Switch
@@ -644,7 +677,7 @@ function BuildDialog({
                   onSave({
                     n,
                     name: trimmed,
-                    kind,
+                    kind: asked,
                     source,
                     version,
                     game: gameNow,
@@ -685,43 +718,6 @@ function BuildDialog({
  * mods catalog or a share code, and the rules for all of them. Each change sends the
  * whole set; a new build, name or code waits on a moderator.
  */
-/** One way in to copy: its name, the text, and Copy. */
-function CopyLine({ label, value }: { label: string; value: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <li className={own.copyLine}>
-      <span className={own.copyText}>
-        <span className={own.copyLabel}>{label}</span>
-        <code className={own.copyValue} dir="ltr">
-          {value}
-        </code>
-      </span>
-      <Button
-        variant="ghost"
-        size="small"
-        aria-label={t.copy({ what: label })}
-        title={t.copy({ what: label })}
-        onClick={() => {
-          void navigator.clipboard
-            .writeText(value)
-            .then(() => {
-              setCopied(true);
-              window.setTimeout(() => {
-                setCopied(false);
-              }, 1500);
-            })
-            .catch(() => undefined);
-        }}
-      >
-        <Icon name={copied ? 'check' : 'copy'} size={16} />
-      </Button>
-      <span className={own.copied} role="status">
-        {copied ? t.copied : ''}
-      </span>
-    </li>
-  );
-}
-
 /**
  * "How players join": the link, the site's page and the launch options that
  * join the server with its main build, to put where its players are.
@@ -859,6 +855,7 @@ export function BuildsTab({ server, onSaved }: { server: MyServer; onSaved: () =
             <BuildRow
               key={b.n}
               build={b}
+              linkCode={server.link.pack?.code ?? null}
               onEdit={() => {
                 setEditing(b.n);
               }}

@@ -257,12 +257,15 @@ pub fn active_run_file(data: &str) -> String {
 
 /// Whether a command line is the NSIS uninstaller's (`/S`, `/UPDATE`, `/P`, `_?=…`):
 /// the NSIS package's installer runs the app list's uninstaller so when it reinstalls,
-/// and gets the NSIS uninstaller's own behavior.
+/// and gets the NSIS uninstaller's own behavior. NSIS writes `_?=` last and unquoted,
+/// so a folder with a space comes split over several arguments: whatever follows it
+/// belongs to it.
 pub fn nsis_style(args: &[String]) -> bool {
-    !args.is_empty()
-        && args
-            .iter()
-            .all(|a| a.starts_with('/') || a.starts_with("_?="))
+    let switches = args
+        .iter()
+        .position(|a| a.starts_with("_?="))
+        .map_or(args, |i| &args[..i]);
+    !args.is_empty() && switches.iter().all(|a| a.starts_with('/'))
 }
 
 /// What follows `--uninstall` on a raw Windows command line, after the program's own
@@ -287,15 +290,18 @@ pub fn cleanup_args(exe: &str, dir: &str) -> Option<String> {
     if !plain(exe) || !plain(dir) || !winpath::within(exe, dir) {
         return None;
     }
-    // Two seconds for this process to end, then the file, then the folder if empty.
+    // Two seconds for this process to end, then the file; five more if it was still
+    // held (a slow exit, an antivirus scan); then the folder if empty.
     Some(format!(
-        "/d /q /v:off /c \"ping -n 3 127.0.0.1 >nul & del /f /q \"{exe}\" & rmdir \"{dir}\"\""
+        "/d /q /v:off /c \"ping -n 3 127.0.0.1 >nul & del /f /q \"{exe}\" & if exist \"{exe}\" (ping -n 6 127.0.0.1 >nul & del /f /q \"{exe}\") & rmdir \"{dir}\"\""
     ))
 }
 
 /// The launcher's own run that takes away what it made outside its data folder before
 /// the program goes (`src-tauri/src/leave.rs`).
 pub const LEAVE_ARG: &str = "--leave-computer";
+/// After it, from a silent uninstall: the launcher asks nothing (no administrator).
+pub const LEAVE_QUIET_ARG: &str = "--quiet";
 /// The note left in a kept data folder; the launcher removes it when it starts there.
 pub const KEPT_NOTE: &str = "launcher-removed.txt";
 /// The longest answer read from the launcher's run.
@@ -618,6 +624,19 @@ mod tests {
     fn tells_the_nsis_command_line() {
         let a = |l: &[&str]| l.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
         assert!(nsis_style(&a(&["/S", "/UPDATE", r"_?=C:\Program Files\x"])));
+        // As Windows splits the command line: the unquoted folder with spaces.
+        assert!(nsis_style(&a(&[
+            "/UPDATE",
+            r"_?=C:\Users\Alex\AppData\Local\Fenek",
+            "Launcher"
+        ])));
+        assert!(nsis_style(&a(&[
+            r"_?=C:\Program",
+            "Files",
+            "(x86)\\Fenek",
+            "Launcher"
+        ])));
+        assert!(!nsis_style(&a(&["/S", "Launcher", r"_?=C:\x"])));
         assert!(nsis_style(&a(&["/P"])));
         assert!(!nsis_style(&a(&[])));
         assert!(!nsis_style(&a(&["/S", "--silent"])));
@@ -648,7 +667,7 @@ mod tests {
         assert_eq!(
             cleanup_args(exe, dir).as_deref(),
             Some(
-                r#"/d /q /v:off /c "ping -n 3 127.0.0.1 >nul & del /f /q "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" & rmdir "C:\Users\Alex\AppData\Local\Launcher"""#
+                r#"/d /q /v:off /c "ping -n 3 127.0.0.1 >nul & del /f /q "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" & if exist "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe" (ping -n 6 127.0.0.1 >nul & del /f /q "C:\Users\Alex\AppData\Local\Launcher\launcher-uninstall.exe") & rmdir "C:\Users\Alex\AppData\Local\Launcher"""#
             )
         );
         // Anything cmd would read: nothing is run.
@@ -688,6 +707,9 @@ mod tests {
     fn the_launcher_knows_our_words() {
         let leave = include_str!("../../../src-tauri/src/leave.rs");
         assert!(leave.contains(&format!(r#"pub const ARG: &str = "{LEAVE_ARG}";"#)));
+        assert!(leave.contains(&format!(
+            r#"pub const QUIET_ARG: &str = "{LEAVE_QUIET_ARG}";"#
+        )));
         assert!(leave.contains(&format!(r#"pub const KEPT_NOTE: &str = "{KEPT_NOTE}";"#)));
         assert!(leave.contains("pub steam_open: u32"));
         assert!(leave.contains(r#"rename_all = "camelCase""#));

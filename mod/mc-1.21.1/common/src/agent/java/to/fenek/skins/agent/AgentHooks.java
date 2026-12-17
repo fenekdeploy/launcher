@@ -103,6 +103,11 @@ public final class AgentHooks {
 
     /** The screen the game sets, or "The world is restarting…" in place of a lost room. */
     public static Screen restart(Screen next, Minecraft game) {
+        // The first screen starts the mod too: the play clock and the phone's buttons work in
+        // the menus, before any skin is asked for.
+        if (!started) {
+            start();
+        }
         return RestartScreen.instead(game, next);
     }
 

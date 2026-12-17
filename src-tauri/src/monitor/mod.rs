@@ -22,6 +22,7 @@ use crate::sync::lock;
 
 pub mod build;
 pub mod builds;
+pub mod link_mod;
 #[cfg(test)]
 mod tests;
 pub mod write;

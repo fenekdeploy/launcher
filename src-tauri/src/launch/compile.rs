@@ -215,6 +215,40 @@ fn path_text(path: &Path) -> LauncherResult<String> {
     })
 }
 
+/// An agent jar's path for `-javaagent:`, which ends the path at its first `=`: a data folder
+/// with `=` in its name is reached from the game folder, the game's working directory,
+/// through the part of the path below it.
+fn agent_path(agent: &Path, game_dir: &Path) -> LauncherResult<String> {
+    let text = path_text(agent)?;
+    if !text.contains('=') {
+        return Ok(text);
+    }
+    let unusable = || {
+        LauncherError::new(
+            ErrorCode::UnsupportedPathEncoding,
+            "A game path can’t be passed to Java as text.",
+        )
+    };
+    let from: Vec<_> = game_dir.components().collect();
+    let to: Vec<_> = agent.components().collect();
+    let shared = from.iter().zip(&to).take_while(|(a, b)| a == b).count();
+    if shared == 0 {
+        return Err(unusable());
+    }
+    let mut relative = PathBuf::new();
+    for _ in shared..from.len() {
+        relative.push("..");
+    }
+    for part in &to[shared..] {
+        relative.push(part);
+    }
+    let relative = path_text(&relative)?;
+    if relative.contains('=') || relative.is_empty() {
+        return Err(unusable());
+    }
+    Ok(relative)
+}
+
 /// Replaces every `${name}` in `template`. Unknown names are errors.
 pub fn substitute(template: &str, values: &HashMap<&str, String>) -> LauncherResult<String> {
     let mut out = String::with_capacity(template.len());
@@ -445,12 +479,18 @@ pub fn compile(inputs: &LaunchInputs<'_>) -> LauncherResult<CompiledLaunch> {
         ));
     }
     if inputs.skins_off
-        && (inputs.guard.is_some() || inputs.parental.is_some() || inputs.chat_guard.is_some())
+        && (inputs.guard.is_some()
+            || inputs.parental.is_some()
+            || inputs.chat_guard.is_some()
+            || inputs.probe_world.is_some())
     {
         jvm_args.push(crate::skins_mod::SKINS_OFF.to_owned());
     }
     if let Some(agent) = inputs.skins_agent {
-        jvm_args.push(format!("-javaagent:{}", path_text(agent)?));
+        jvm_args.push(format!(
+            "-javaagent:{}",
+            agent_path(agent, inputs.game_dir)?
+        ));
     }
     if let Some((agent, out)) = inputs.frames_agent {
         if inputs.retina_off {
@@ -458,7 +498,7 @@ pub fn compile(inputs: &LaunchInputs<'_>) -> LauncherResult<CompiledLaunch> {
         }
         jvm_args.push(format!(
             "-javaagent:{}={}",
-            path_text(agent)?,
+            agent_path(agent, inputs.game_dir)?,
             path_text(out)?
         ));
     }

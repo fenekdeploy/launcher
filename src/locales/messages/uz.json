@@ -48,7 +48,8 @@
       "back": "Orqaga",
       "discord": "Discord",
       "discordLine": "Suhbat va yordam",
-      "update": "Yangilash"
+      "update": "Yangilash",
+      "starting": "Ishga tushmoqda…"
     },
     "earn": {
       "title": "Pul işlaş",
@@ -3649,7 +3650,6 @@
       "colours": "Ranglar: {name}.",
       "openThemes": "Mavzularni oçiş",
       "duringGame": "Öyin işlayotganda",
-      "inBackground": "Launcher fonda bölganda",
       "closeWindow": "Oyna yopilganda",
       "askWhenHosting": "Olamim döstlarimga oçiq bölsa, avval söraş",
       "startWithSystem": "Tizim bilan birga treyda işga tuşiriş",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Launcher oynasini yopish va o‘yindan chiqilganda qayta ochish",
         "keep_open": "Launcher oynasini ochiq qoldirish",
         "close_launcher": "O‘yin oynasi ochilganda Launcherni yopish (o‘yin ishlashda davom etadi)"
-      },
-      "inBackgrounds": {
-        "tray": "Aloqada qolish: xabarlar kelishda davom etadi, do‘stlarning olamlari ko‘rinib turadi va bildirishnomalar sohasida belgi paydo bo‘ladi",
-        "quit": "Launcher kichraytirilganida tarmoqdan uzilish"
       },
       "closeWindows": {
         "tray": "Launcherni treyda qoldiriş: xabarlar va döstlar olamlari kelaveradi",
@@ -4284,7 +4280,7 @@
       "AUTH_FORBIDDEN": "Kirish xizmati so‘rovni rad etdi.",
       "AUTH_PROTOCOL_ERROR": "Kirish xizmati Launcher tushunmaydigan javob qaytardi.",
       "AUTH_NOT_CONFIGURED": "Launcherning bu versiyasida kirish imkoni yo‘q.",
-      "NO_GAME_ACCESS": "Bu akkaunt Minecraft: Java Edition’dan foydalana olmaydi.",
+      "NO_GAME_ACCESS": "Bu akkauntda Minecraft: Java Edition yo‘q. Telefon yoki konsoldagi Minecraft (Bedrock Edition) — alohida o‘yin.",
       "NOTOKEN_UNAVAILABLE": "Bu versiyada demo rejimi yo‘q.",
       "PROFILE_SETUP_REQUIRED": "Bu akkauntda hali Minecraft: Java Edition profili yo‘q.",
       "SERVICE_UNAVAILABLE": "Xizmat vaqtincha ishlamayapti. Keyinroq qayta urinib ko‘ring.",
@@ -7164,7 +7160,63 @@
           "qrTitle": "Serverning QR-kodi",
           "qrSave": "Rasmni saqlash",
           "qrSaved": "Saqlandi: {name}",
-          "qrFailed": "Rasmni saqlab bo‘lmadi."
+          "qrFailed": "Rasmni saqlab bo‘lmadi.",
+          "link": {
+            "source": "Serverdan",
+            "row": "Serverdan · Fenek Link",
+            "connect": "Fenek Link’ni ulash",
+            "help": "Fenek Link — Fabric yoki NeoForge serveri uçun mod. U bizga serverdagi modlar röyxatini özi yuboradi va server özgarişi bilan öyinçilaringizdagi mod töplami ham yangilanadi. Töplamga faqat katalogimizdagi modlar kiradi.",
+            "connected": "Ulangan",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# ta mod} other {# ta mod}} · röyxat {when} kelgan",
+            "waitingList": "Serverdan röyxat kutilmoqda…",
+            "notInCatalog": "Katalogda yöq: {mods}",
+            "serverOnly": "Öyinçilarga {count, plural, one {# ta server modi} other {# ta server modi}} kerak emas",
+            "problemLimit": "Mod töplami yangilanmadi: bugun juda köp özgariş böldi. Server qayta işga tuşganda yana urinib köramiz.",
+            "problemOther": "Mod töplami yangilanmadi. Server qayta işga tuşganda yana urinib köramiz.",
+            "noPack": "Serverdagi modlarning birortasi ham hozirça katalogimizda yöq.",
+            "again": "Qayta ulaş",
+            "title": "Fenek Link’ni ulaş",
+            "stepMod": "Modni serverdagi mods jildiga joylang",
+            "download": "Fenek Link’ni yuklaş",
+            "downloaded": "Saqlandi: {name}",
+            "downloadFailed": "Modni yuklab olib bo‘lmadi. Internetni tekshiring va qayta urinib ko‘ring.",
+            "saveTitle": "Fenek Link’ni saqlaş",
+            "stepKey": "Bu qatorlarni config/fenek-link.properties fayliga yozing",
+            "keyHint": "Fayl server mod bilan birinchi marta ishga tushirilgandan keyin paydo bo‘ladi. Kalitni hech kimga ko‘rsatmang: u orqali serveringizning mod to‘plamini o‘zgartirish mumkin.",
+            "keyMade": "Kalit {when} yaratilgan. Yangi kalit yaratsangiz, eskisi işlamay qoladi.",
+            "newKey": "Yangi kalit yaratiş",
+            "makingKey": "Kalit yaratilmoqda…",
+            "stepRestart": "Serverni qayta işga tuşiring",
+            "listCame": "Röyxat keldi: {count, plural, one {# ta mod} other {# ta mod}}",
+            "done": "Tayyor",
+            "upload": "Fayl yuklaş",
+            "uploadAnother": "Boshqa fayl",
+            "uploadDrop": "Olib tashlash",
+            "uploadHelp": ".mrpack, CurseForge zip fayli yoki server papkasining zip arxivi mos keladi. Katalogdagi modlar havola sifatida qöşiladi, öz modlaring avval tekşiriladi, sozlama fayllari esa mod töplamiga qöşiladi. Bu mod töplami avtomatik yangilanmaydi: server özgarganda yangi fayl yukla yoki Fenek Link’ni ula.",
+            "pickFile": "Mod töplami faylini tanla",
+            "uploadName": "Server mod töplami",
+            "uploadNone": "Bu fayldan mod töplami topilmadi. .mrpack, CurseForge zip fayli yoki server papkasining zip arxivini sinab kör.",
+            "uploadMissing": "Bu modlarni mod töplamiga qöşib bölmaydi: {mods}",
+            "uploadRefused": "Katalog mod töplamini qabul qilmadi. Sababini bilish uçun uni «Öyin nusxalari»da oçib, öşa yerdan ulaş.",
+            "uploadSlow": "Mod töplamini nusxalaş juda çözilib ketdi. Yana urinib kör.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "Katalogdan {count, plural, one {# ta mod} other {# ta mod}}",
+            "uploadOwn": "{count, plural, one {Özingning # ta moding avval tekşiriladi} other {Özingning # ta moding avval tekşiriladi}}",
+            "uploadBundled": "{count, plural, one {# ta sozlama fayli} other {# ta sozlama fayli}}",
+            "uploadSteps": {
+              "reading": "Fayl öqilmoqda…",
+              "copying": "Mod töplami nusxalanmoqda…",
+              "checking": "Modlar tekşirilmoqda…",
+              "sending": "Mod töplami yuborilmoqda…"
+            },
+            "uploadMods": "{count, plural, one {# ta mod yuklash} other {# ta mod yuklash}}",
+            "uploadModsHelp": "Katalogda yo‘q har bir modning nusxasini serverning o‘zidan bitta-bitta fayl qilib tanla. Avval har birini tekshiramiz, keyin mod to‘plami uni taxminan o‘n daqiqada qo‘shib oladi.",
+            "uploadModTitle": "Server modlaridan birini tanla",
+            "modChecking": "Mod tekshirilmoqda. Tekshiruvdan o‘tgach, mod to‘plami uni qo‘shib oladi.",
+            "modTaken": "Mod yuklandi. Mod to‘plami uni taxminan o‘n daqiqada qo‘shib oladi.",
+            "modInCatalog": "Bu fayl katalogda allaqachon {title} nomi bilan bor. U hali tekshirilmoqda, shuning uchun mod to‘plami uni keyinroq qo‘shib oladi.",
+            "modRefused": "Katalog bu faylni qabul qilmadi. Bu serverning mods jildidagi Fabric yoki NeoForge modi ekanini tekshir."
+          }
         },
         "month": "30 kunlik öyinçilar",
         "monthRange": "30 kunda: {min, number} dan {max, number} gaça",
@@ -7371,7 +7423,10 @@
       "errors": {
         "network": "Yangilanishni yuklab olib bo‘lmadi. Launcher keyinroq qayta urinadi.",
         "signature": "Yangilanish imzosi mos kelmadi, shuning uchun u o‘rnatilmadi.",
-        "install": "Yangilanishni o‘rnatib bo‘lmadi. Uni havola orqali yuklab oling."
+        "install": "Yangilanishni o‘rnatib bo‘lmadi. Uni havola orqali yuklab oling.",
+        "storage": "Telefoningizda yangilanish uchun joy yetarli emas. Biroz joy bo‘shating va «Yangilash»ni yana bosing.",
+        "blocked": "Telefoningiz Launcherga yangilanishni o‘rnatishga ruxsat bermadi. Bunga ish profili, ota-ona nazorati yoki Play Protect sabab bo‘lishi mumkin. Yangi versiyani fenek.to saytidan yuklab oling.",
+        "conflict": "Telefoningizdagi Launcher boshqa manbadan o‘rnatilgan, shuning uchun bu yangilanishni o‘rnatib bo‘lmaydi. Uni yuklab olgan joyingizdan yangilang yoki o‘chirib, fenek.to saytidan qayta o‘rnating."
       },
       "rolledBack": "{failed} versiyasi to‘g‘ri ishga tushmadi, shuning uchun Launcher {version} versiyasiga qaytdi. Sozlamalaringiz yangilanishdan oldingi holatda qoldi. {failed} versiyasi qayta o‘rnatilmaydi, ammo tuzatilgan versiya o‘rnatiladi.",
       "notesLead": "Nima yangi:",
@@ -7406,7 +7461,8 @@
       "copy": "Nusxalash",
       "copied": "Nusxalandi",
       "downloadManually": "Paketni qo‘lda yuklash",
-      "noticeStore": "Bu nusxa ilovalar do‘konidan o‘rnatilgan. Launcherni o‘sha do‘konda {version} versiyasiga yangilang."
+      "noticeStore": "Bu nusxa ilovalar do‘konidan o‘rnatilgan. Launcherni o‘sha do‘konda {version} versiyasiga yangilang.",
+      "noticeZypper": "Bu nusxa zypper uchun repozitoriyimiz ulangan .rpm paketidan o‘rnatilgan. Uni terminalda yangilang:"
     },
     "downloads": {
       "title": "Yuklamalar",
@@ -8524,7 +8580,8 @@
       "busy": "Yangilanmoqda…",
       "done": "Yangilandi",
       "checking": "Tekshirilmoqda…",
-      "checked": "Tekshirildi"
+      "checked": "Tekshirildi",
+      "retry": "Qayta urinish"
     },
     "welcome": {
       "label": "Xush kelibsiz",
@@ -8558,7 +8615,7 @@
       "addLauncherText": "Shu nik bilan do‘stlar, chat, port ochmasdan birga o‘ynaladigan olamlar va HD qiyofa. Keyinroq «Akkauntlar»da ham qo‘shsa bo‘ladi.",
       "add": "Qo‘shish",
       "noGameTitle": "Kirdingiz, lekin o‘yin sotib olinmagan",
-      "noGameText": "O‘yinni boshqa pochta bilan sotib olganmisiz? O‘sha akkaunt bilan kiring. Yoki o‘z nikingiz bilan demo o‘ynang.",
+      "noGameText": "O‘yinni boshqa pochta bilan sotib olganmisiz? O‘sha akkaunt bilan kiring. Telefon yoki konsoldagi Minecraft (Bedrock Edition) — alohida o‘yin, unga Java kirmaydi. Yoki o‘z nikingiz bilan demo o‘ynang.",
       "noGameOther": "Boshqa akkaunt bilan kirish",
       "noGameName": "Nik bilan o‘ynash",
       "laDoneLead": "Bu Launcher akkauntingizning niki. HD qiyofangiz va do‘stlaringiz allaqachon unga bog‘langan.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Serverga taklif",
         "askWorld": "Olamga taklif so‘rayapti",
         "askOpenWorld": "Olamni ochishingizni so‘rayapti",
-        "catalogProject": "Modlar katalogidan"
+        "catalogProject": "Modlar katalogidan",
+        "pushMessage": "Do‘stingiz sizga xabar yubordi",
+        "pushCall": "Do‘stingiz sizga qo‘ng‘iroq qilyapti",
+        "pushChannel": "Do‘stlardan xabarlar"
       },
       "worlds": {
         "open": "Olam ochiq",
@@ -9593,12 +9653,25 @@
         "stop": "To‘xtatish",
         "filesDamaged": "Ilovadagi o‘yin fayllari buzilgan yoki yo‘q. Ilovani qayta o‘rnating.",
         "javaStartFailed": "O‘yin jarayonida Java ishga tushmadi.",
-        "toolJavaStartFailed": "O‘rnatuvchi jarayonida Java ishga tushmadi."
+        "toolJavaStartFailed": "O‘rnatuvchi jarayonida Java ishga tushmadi.",
+        "keysMouse": "Sichqoncha",
+        "keysKeys": "Klavishlar",
+        "mouseLeft": "Chap tugmani bosish",
+        "mouseRight": "O‘ng tugmani bosish",
+        "mouseMiddle": "O‘rta tugmani bosish",
+        "wheelUp": "G‘ildirak yuqoriga",
+        "wheelDown": "G‘ildirak pastga",
+        "keySpace": "Bo‘sh joy",
+        "keyMode": "Ishlash usuli",
+        "modeHold": "Bosib turish",
+        "modeToggle": "Yoqish va o‘chirish",
+        "modeOnce": "Bir marta",
+        "keyLabel": "Yozuv"
       },
       "phoneControls": {
         "pause": "Pauza",
         "chat": "Chat",
-        "view": "Kamera",
+        "view": "Ko‘rinish",
         "more": "Yana",
         "pad": "Harakat",
         "sneak": "Pusish",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Launcher mikrofondan faqat do‘stlaringiz bilan ovozli qo‘ng‘iroqlarda va mikrofonni tekshirishda foydalanadi.",
         "macosLocalNetwork": "Launcher uy tarmog‘ingizdagi Minecraft olamlarini topib, do‘stlaringiz bilan o‘ynash va ovozli qo‘ng‘iroqlar qilish uchun ularga bevosita ulanadi. Bu ruxsatsiz ham internet ishlaydi.",
-        "desktopComment": "Minecraft: Java Edition uchun mustaqil Launcher"
+        "desktopComment": "Minecraft: Java Edition uchun mustaqil Launcher",
+        "storePlay": "Fenek Launcher Minecraft: Java Edition’ni o‘ynashga tayyorlaydi. Versiyani tanlang, xohlasangiz Forge, NeoForge, Fabric yoki Quilt qo‘shing va «O‘ynash» tugmasini bosing. Kerakli Java’ni Launcher o‘zi yuklab oladi.",
+        "storeCatalog": "Modlar, mod to‘plamlari, sheyderlar va resurs to‘plamlari bitta katalogda jamlangan. Fayllar sizga yetib kelishidan oldin tekshiriladi, mashhur modlar uchun esa o‘z sharhlarimiz bor.",
+        "storeFriends": "Portlarni sozlamasdan olamlaringizda do‘stlaringiz bilan o‘ynang, chatda suhbatlashing va HD qiyofadan foydalaning. Olamlarning zaxira nusxalari yaratiladi, «Ravon o‘yin» esa kuchsizroq kompyuterlarda yordam beradi.",
+        "storeNotOfficial": "Bu Minecraft’ning rasmiy mahsuloti emas. Mojang yoki Microsoft tomonidan tasdiqlanmagan va ularga aloqador emas."
       },
       "files": {
         "portableMarker": "Bu Launcher ma’lumotlarini yonidagi launcher-data papkasida saqlaydi.\nYana foydalanuvchining ma’lumotlar papkasidan foydalanish uchun ushbu faylni o‘chiring.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "{disk} diskida deyarli joy qolmadi. {other} diskida {free} bo‘sh joy bor. O‘yinlarni u yerga ko‘chirasizmi?",
       "hintMoveButton": "{other} ga ko‘chirish",
       "hintLow": "{where, select, phone {Telefon xotirasida} none {Diskda} other {{disk} diskida}} deyarli joy qolmadi: {free} bo‘sh joy bor."
+    },
+    "startup": {
+      "title": "Ishga tushirish",
+      "steps": "Ishga tushirish jarayoni",
+      "check": "O‘yin nusxasi tekshirilmoqda",
+      "checkDone": "O‘yin nusxasi tekshirildi",
+      "java": "Java ishga tushirilmoqda",
+      "javaDone": "Java ishga tushirildi",
+      "loader": "{loader} yuklanmoqda",
+      "loaderDone": "{loader} yuklandi",
+      "game": "O‘yin yuklanmoqda",
+      "mods": "Modlar yuklanmoqda",
+      "modsCount": "{count, plural, one {# ta mod} other {# ta mod}}",
+      "window": "O‘yin oynasi ochilmoqda",
+      "thinking": "O‘yin o‘ylanmoqda…",
+      "usually": "odatda {time}",
+      "first": "ilk ishga tushirish uzoqroq davom etadi",
+      "firstFiles": "{loader} modlarni ilk bor ishga tushirishga tayyorlamoqda",
+      "lastTime": "O‘tgan safar: {time}",
+      "quiet": "O‘yin anchadan beri hech qanday xabar chiqarmayapti. Katta mod to‘plamlarida shunday bo‘lib turadi, yana biroz kuting.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "To‘xtatish",
+      "stopping": "To‘xtatilmoqda…"
+    },
+    "oldSafari": {
+      "title": "Safari’ni yangilang",
+      "lead": "Launcher o‘z oynalarini Safari yordamida ko‘rsatadi. Bu Mac’dagi Safari juda eski, shu sababli ayrim ekranlar ochilmaydi. Yangilash bepul.",
+      "password": "Mac parol so‘rashi mumkin. Uni bilmasangiz, kattalardan yordam so‘rang.",
+      "now": "Hozir Safari {version} · 16.4 yoki yangirog‘i kerak",
+      "needs": "Safari 16.4 yoki yangirog‘i kerak",
+      "open": "Dasturiy yangilashni ochish",
+      "anyway": "Baribir ochish",
+      "notOpened": "Dasturiy yangilash ochilmadi. «Tizim sozlamalari»ni, so‘ng «Dasturiy yangilash»ni oching.",
+      "helpTitle": "Qanday yangilanadi",
+      "help1": "«Dasturiy yangilashni ochish»ni bosing.",
+      "help2": "U yerda taklif qilingan macOS yoki Safari yangilanishini o‘rnating.",
+      "help3": "Launcherni qayta oching.",
+      "helpKeep": "Fayllaringiz, olamlaringiz va sozlamalaringiz saqlanib qoladi."
     }
   },
   "errors": {
@@ -10519,7 +10634,7 @@
     "The installation identifier is invalid.": "Öyin nusxasi identifikatori notöğri.",
     "The installation name can’t contain control characters.": "Öyin nusxasi nomida boşqaruv belgilari bölmasligi kerak.",
     "The installation name can’t contain invisible text direction marks.": "Öyin nusxasi nomida körinmas matn yönalişi belgilari bölmasligi kerak.",
-    "The installation name must be 1–{max} characters.": "Öyin nusxasi nomi 1–{max} belgidan iborat bölişi kerak.",
+    "The installation name must be 1–{max} characters.": "O‘yin nusxasi nomi 1–{max} ta belgidan iborat bo‘lishi kerak.",
     "The installation no longer exists.": "Bu öyin nusxasi endi yöq.",
     "The installation or world has changed since you were shown the changes. Please review them again.": "Özgarişlar körsatilganidan keyin öyin nusxasi yoki olam özgargan. Özgarişlarni qayta körib çiqing.",
     "The installation record does not match its version metadata. Create a new installation for this version.": "Öyin nusxasi yozuvi versiya ma’lumotlariga mos kelmaydi. Bu versiya uçun yangi öyin nusxasini yarating.",
@@ -10637,7 +10752,7 @@
     "The server pack would have too many files.": "Server töplamidagi fayllar soni haddan taşqari köp bölib ketadi.",
     "The server started but isn’t responding.": "Server işga tuşdi, lekin javob bermayapti.",
     "The server stopped while it was starting.": "Server işga tuşayotganda töxtadi.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Server töplami özgargan yoki hali tayyor emas. Birozdan keyin qayta urinib köring.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Server töplami özgargan yoki hali tayyor emas. Birozdan keyin qayta urinib köring.",
     "Couldn’t save the server’s files.": "Server fayllarini saqlab bölmadi.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Sozlamalar Launcher’ning yangiroq versiyasida saqlangan, şuning uçun özgartirilmay qoldirildi.",
     "The shared server list for the game is turned off.": "Öyinning umumiy serverlar röyxati öçirilgan.",
@@ -10765,7 +10880,7 @@
     "This computer has {physicalMib} MiB of memory. The game ({gameMib} MiB), the world server ({serverMib} MiB) and the system ({reserveMib} MiB) need more. Give the server or the game less memory.": "Bu kompyuterda {physicalMib} MiB xotira bor. Öyin ({gameMib} MiB), olam serveri ({serverMib} MiB) va tizimga ({reserveMib} MiB) bundan köproq kerak. Serverga yoki öyinga kamroq xotira ajrating.",
     "This computer is already in a room. Leave it first.": "Bu kompyuter allaqaçon xonaga qöşilgan. Avval undan çiqing.",
     "This computer isn’t connected to a home network.": "Bu kompyuter uy tarmog‘iga ulanmagan.",
-    "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Kompyuter {physicalMib} MiB xotirasi borligini bildirdi. Tizim uçun xotira ajratilgandan keyin öyinga {minHeapMib} MiB dan kam qoladi.",
+    "This computer reports {physicalMib} MiB of memory, which leaves less than {minHeapMib} MiB for the game after memory is set aside for the system.": "Kompyuter {physicalMib} MiB xotirasi borligini bildirdi. Tizim uchun xotira ajratilgandan keyin o‘yinga {minHeapMib} MiB dan kam qoladi.",
     "This crash doesn’t exist.": "Bunday öyin qulashi yöq.",
     "This crash is no longer from the last run.": "Bu öyin qulashi endi eng sönggi işga tuşirişga tegishli emas.",
     "This file can’t be added to an installation.": "Bu faylni öyin nusxasiga qöşib bölmaydi.",
@@ -11044,7 +11159,7 @@
     "The answer could not be sent. Try again when you are online.": "Javobni yuborib bölmadi. Internetga ulanganda qayta urinib köring.",
     "The installation record names a runtime package the launcher cannot use.": "Öyin nusxasi yozuvida Launcher işlata olmaydigan Java versiyasi körsatilgan.",
     "The log link service": "Jurnal havolalari xizmati",
-    "The public mirror is resting.": "Ommaviy muqobil manba vaqtincha töxtatilgan.",
+    "The public mirror is paused for now.": "Ommaviy muqobil manba vaqtincha töxtatilgan.",
     "The review service could not be reached. Try again later.": "Fikr-mulohazalar xizmatiga ulanib bölmadi. Keyinroq qayta urinib köring.",
     "The room's installation no longer exists.": "Bu xonaning öyin nusxasi endi mavjud emas.",
     "This computer has no graphics driver to install.": "Bu kompyuter uçun mos videodrayver yöq.",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "Xostingni topshirish manzili noto‘g‘ri.",
     "Only worlds hosted by the launcher can be handed off.": "Faqat Launcher orqali ishga tushirilgan olamlar xostingini boshqalarga topshirish mumkin.",
     "Reading the world folder": "Olam jildini o‘qish",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Olamni uzatish paytida xost bilan aloqa uzildi. Davom ettirish uchun «Qabul qilish va yuklab olish» tugmasini yana bosing.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Olamni uzatish paytida xost bilan aloqa uzildi. Davom ettirish uchun olamni yana qabul qilib ko‘ring.",
     "The current host didn’t recognize this transfer.": "Hozirgi xost bu uzatishni tanimadi.",
     "The current host refused the world handoff.": "Hozirgi xost olamni uzatishni rad etdi.",
     "The transferred world files failed verification.": "Uzatilgan olam fayllari yaxlitlik tekshiruvidan o‘tmadi.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "Bu yerda qayta urinib ko‘radigan hech narsa yo‘q.",
     "Saving the pending setup": "Keyinga qoldirilgan oʻrnatishni saqlash",
     "The data folder isn’t ready yet.": "Ma'lumotlar jildi hali tayyor emas.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Launcher bu mod töplamining fayllari nusxalanib bölmasidan oldin qayta işga tuşdi. Uni qayta köçiring.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Launcher bu mod töplamining fayllari nusxalanib bölmasidan oldin qayta işga tuşdi. Uni qayta köçiring.",
     "The update was cancelled.": "Yangilash bekor qilindi.",
     "There is no pending modpack update to retry.": "Qayta urinish uchun kechiktirilgan modlar to'plami yangilanishi yo'q.",
     "There is nothing to update.": "Yangilanadigan hech narsa yo'q.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "Launcher faqat Windows’da savatni tozalay oladi.",
     "A backup can’t hold this many files.": "Zaxira nusxasiga buncha fayl sig‘maydi.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Bu o‘yin nusxasida nomini zaxira nusxasidan tiklab bo‘lmaydigan fayl bor, shuning uchun o‘yin nusxasi o‘chirilmadi.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Bu o‘yin nusxasining avvalgi o‘chirilishi hali tugamagan, uning fayllari band. Launcherni qayta ishga tushiring va yana urinib ko‘ring."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Bu o‘yin nusxasining avvalgi o‘chirilishi hali tugamagan, uning fayllari band. Launcherni qayta ishga tushiring va yana urinib ko‘ring.",
+    "This file is too large to share.": "Fayl juda katta, uni ulashib bo‘lmaydi.",
+    "This server's game version isn't known yet.": "Bu serverdagi o‘yin versiyasi hali noma’lum.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Bu Java Apple silicon protsessorli Mac uchun yaratilgan va bu kompyuterda ishlamaydi. O‘yin sozlamalaridan boshqa Java tanlang yoki tanlashni Launcher’ga qo‘yib bering."
   }
 }

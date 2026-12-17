@@ -5,7 +5,7 @@
 //! - Windows: the Application log's events 1000 (Application Error: the module,
 //!   exception code and offset) and 1002 (Application Hang) of the launcher's
 //!   process, read with the system's `wevtutil`.
-//! - macOS: the crash report (`.ips`) of the launcher's process in
+//! - macOS: the crash report (`.ips`, or `.crash` text on macOS 11) of the launcher's process in
 //!   `~/Library/Logs/DiagnosticReports`: the exception, the termination reason and
 //!   the crashed thread's frames.
 //! - Android: why it ended the launcher's process (`LauncherExit.kt`): its reason, a
@@ -243,6 +243,49 @@ pub(super) fn from_ips(text: &str, pid: u32) -> Option<String> {
     bounded(lines)
 }
 
+/// A macOS 11 crash report (`.crash`, plain text; later systems write `.ips`) of the
+/// process `pid`: its exception lines and the crashed thread's frames, no paths.
+pub(super) fn from_crash(text: &str, pid: u32) -> Option<String> {
+    let field = |name: &str| {
+        text.lines()
+            .find_map(|l| l.strip_prefix(name)?.strip_prefix(':'))
+            .map(str::trim)
+    };
+    let own = field("Process").and_then(|p| p.rsplit_once('[')?.1.strip_suffix(']'));
+    if own.and_then(|p| p.trim().parse::<u32>().ok()) != Some(pid) {
+        return None;
+    }
+    let mut lines = vec!["macOS crash report".to_owned()];
+    for name in [
+        "Exception Type",
+        "Exception Codes",
+        "Termination Reason",
+        "Crashed Thread",
+    ] {
+        if let Some(value) = field(name).and_then(plain) {
+            lines.push(format!("  {name}: {value}"));
+        }
+    }
+    let frames = text
+        .lines()
+        .skip_while(|l| !(l.starts_with("Thread ") && l.contains(" Crashed")))
+        .skip(1)
+        .take_while(|l| !l.trim().is_empty())
+        .take(MAX_FRAMES);
+    for frame in frames {
+        // "0   libsystem_kernel.dylib   0x00007fff2038e462 __pthread_kill + 10"
+        let mut parts = frame.split_whitespace().skip(1);
+        let (Some(image), Some(_address)) = (parts.next().and_then(plain), parts.next()) else {
+            continue;
+        };
+        let symbol = plain(&parts.collect::<Vec<_>>().join(" "))
+            .map(|s| format!(" {s}"))
+            .unwrap_or_default();
+        lines.push(format!("    {image}{symbol}"));
+    }
+    bounded(lines)
+}
+
 #[cfg(windows)]
 mod imp {
     use std::path::Path;
@@ -311,7 +354,9 @@ mod imp {
         let since = std::time::SystemTime::from(started_at);
         for entry in fs::read_dir(dir).ok()?.flatten() {
             let file = entry.file_name().to_string_lossy().into_owned();
-            if !file.starts_with(&name) || !file.ends_with(".ips") {
+            // `.crash`: macOS 11's own plain text.
+            let ips = file.ends_with(".ips");
+            if !file.starts_with(&name) || !(ips || file.ends_with(".crash")) {
                 continue;
             }
             let fresh = entry
@@ -332,7 +377,12 @@ mod imp {
             {
                 continue;
             }
-            if let Some(record) = super::from_ips(&text, pid) {
+            let record = if ips {
+                super::from_ips(&text, pid)
+            } else {
+                super::from_crash(&text, pid)
+            };
+            if let Some(record) = record {
                 return super::plain_record(Some(record));
             }
         }
@@ -439,5 +489,41 @@ mod tests {
         );
         assert_eq!(from_ips(&ips, 1), None, "another process");
         assert_eq!(from_ips("not json\n{}", 4242), None);
+    }
+
+    #[test]
+    fn a_macos_11_crash_report_gives_the_exception_and_the_crashed_frames() {
+        let text = "Process:               Fenek Launcher [4242]\n\
+Path:                  /Applications/Fenek Launcher.app/Contents/MacOS/launcher\n\
+Exception Type:        EXC_BAD_ACCESS (SIGSEGV)\n\
+Exception Codes:       KERN_INVALID_ADDRESS at 0x0000000000000010\n\
+Crashed Thread:        2  tokio-runtime-worker\n\
+\n\
+Thread 0:: Dispatch queue: com.apple.main-thread\n\
+0   libsystem_kernel.dylib        \t0x00007fff2038e462 mach_msg_trap + 10\n\
+\n\
+Thread 2 Crashed:: tokio-runtime-worker\n\
+0   com.apple.WebKit              \t0x00007fff3a1b2c3d WebPageProxy::close() + 45\n\
+1   launcher                      \t0x000000010a0b0c0d 0x10a000000 + 724013\n\
+2   libsystem_pthread.dylib       \t0x00007fff203c18fc _pthread_start + 224\n\
+\n\
+Thread 3:\n";
+        let out = from_crash(text, 4242).expect("found");
+        assert!(
+            out.contains("Exception Type: EXC_BAD_ACCESS (SIGSEGV)"),
+            "{out}"
+        );
+        assert!(
+            out.contains("com.apple.WebKit WebPageProxy::close() + 45"),
+            "{out}"
+        );
+        assert!(
+            out.contains("libsystem_pthread.dylib _pthread_start"),
+            "{out}"
+        );
+        assert!(!out.contains("mach_msg_trap"), "{out}");
+        assert!(!out.contains("/Applications"), "{out}");
+        assert_eq!(from_crash(text, 1), None, "another process");
+        assert_eq!(from_crash("nothing", 4242), None);
     }
 }

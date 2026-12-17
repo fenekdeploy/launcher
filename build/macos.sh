@@ -39,7 +39,10 @@ if [ "$status" = 0 ]; then
   layout=finder
 elif grep -q 'error running bundle_dmg.sh' "$log"; then
   echo "Finder did not lay out the DMG window; this DMG has no background" >&2
-  TAURI_BUNDLER_DMG_IGNORE_CI=false npx tauri bundle --ci --target "$target" --bundles app,dmg
+  # The first build already kept the symbols and stripped the launcher: a second split
+  # would find none and stop the build.
+  LAUNCHER_SYMBOLS= LAUNCHER_SYMBOLS_FROM= TAURI_BUNDLER_DMG_IGNORE_CI=false \
+    npx tauri bundle --ci --target "$target" --bundles app,dmg
   layout=none
 else
   rm -f "$log"
@@ -50,5 +53,9 @@ rm -f "$log"
 node scripts/package-metadata.mjs --target "$name" --out "$out" \
   --signing "unsigned (signed with the owner's Developer ID only in the release)" \
   "$release"/bundle/dmg/*.dmg
-tar -czf "$out/Fenek-Launcher-$name.app.tar.gz" -C "$release/bundle/macos" "Fenek Launcher.app"
+# No AppleDouble `._` entries or extended attributes in the updater's archive: the
+# updater would unpack them as files into the signed bundle.
+xattr -cr "$release/bundle/macos/Fenek Launcher.app"
+COPYFILE_DISABLE=1 tar --no-xattrs -czf "$out/Fenek-Launcher-$name.app.tar.gz" \
+  -C "$release/bundle/macos" "Fenek Launcher.app"
 echo "DMG_LAYOUT=$layout"

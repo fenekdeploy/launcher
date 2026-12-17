@@ -10,10 +10,10 @@ use windows::Win32::Networking::WinHttp::{
     WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_ADDREQ_FLAG_ADD, WINHTTP_FLAG_SECURE,
     WINHTTP_OPTION_MAX_HTTP_AUTOMATIC_REDIRECTS, WINHTTP_OPTION_REDIRECT_POLICY,
     WINHTTP_OPTION_URL, WINHTTP_QUERY_CONTENT_LENGTH, WINHTTP_QUERY_CONTENT_RANGE,
-    WINHTTP_QUERY_ETAG, WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_QUERY_FLAG_NUMBER64,
-    WINHTTP_QUERY_STATUS_CODE, WinHttpAddRequestHeaders, WinHttpCloseHandle, WinHttpConnect,
-    WinHttpOpen, WinHttpOpenRequest, WinHttpQueryHeaders, WinHttpQueryOption, WinHttpReadData,
-    WinHttpReceiveResponse, WinHttpSendRequest, WinHttpSetOption, WinHttpSetTimeouts,
+    WINHTTP_QUERY_ETAG, WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_QUERY_STATUS_CODE,
+    WinHttpAddRequestHeaders, WinHttpCloseHandle, WinHttpConnect, WinHttpOpen, WinHttpOpenRequest,
+    WinHttpQueryHeaders, WinHttpQueryOption, WinHttpReadData, WinHttpReceiveResponse,
+    WinHttpSendRequest, WinHttpSetOption, WinHttpSetTimeouts,
 };
 use windows::core::{HSTRING, PCWSTR, w};
 
@@ -67,6 +67,17 @@ impl WinHttp {
             })
         }
     }
+
+    /// A session for short anonymous records: a way in that does not answer in a
+    /// few seconds is left for the next.
+    pub fn for_records() -> Option<Self> {
+        let http = Self::new()?;
+        // SAFETY: our own open session.
+        unsafe {
+            let _ = WinHttpSetTimeouts(http.session.0, 4_000, 4_000, 5_000, 5_000);
+        }
+        Some(http)
+    }
 }
 
 /// An answer's body; the request closes before its connection.
@@ -109,22 +120,19 @@ fn header(request: *mut c_void, info: u32) -> Option<String> {
     }
 }
 
+/// A header that holds a number, read as text: `WINHTTP_QUERY_FLAG_NUMBER64` is not
+/// known to every Windows 10, and a length that cannot be read would take a cut
+/// download for a whole one.
 fn number(request: *mut c_void, info: u32) -> Option<u64> {
-    let mut value = 0u64;
-    let mut len = 8u32;
-    // SAFETY: an 8-byte number into an 8-byte value.
-    unsafe {
-        WinHttpQueryHeaders(
-            request,
-            info | WINHTTP_QUERY_FLAG_NUMBER64,
-            PCWSTR::null(),
-            Some((&mut value as *mut u64).cast()),
-            &mut len,
-            null_mut(),
-        )
-        .ok()?;
-    }
-    Some(value)
+    parse_number(&header(request, info)?)
+}
+
+/// A header's number: digits only, at most 19 of them.
+fn parse_number(text: &str) -> Option<u64> {
+    let text = text.trim();
+    (!text.is_empty() && text.len() <= 19 && text.bytes().all(|b| b.is_ascii_digit()))
+        .then(|| text.parse().ok())
+        .flatten()
 }
 
 fn status(request: *mut c_void) -> u16 {

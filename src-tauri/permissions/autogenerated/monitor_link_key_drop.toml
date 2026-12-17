@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-monitor-link-key-drop"
+description = "Enables the monitor_link_key_drop command without any pre-configured scope."
+commands.allow = ["monitor_link_key_drop"]
+
+[[permission]]
+identifier = "deny-monitor-link-key-drop"
+description = "Denies the monitor_link_key_drop command without any pre-configured scope."
+commands.deny = ["monitor_link_key_drop"]

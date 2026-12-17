@@ -1,4 +1,8 @@
 {
+  "link.missing": "Du mangler nogle mods: {mods}. Deltag med ét klik via Fenek, så bliver alt installeret automatisk: {link}",
+  "link.missingOne": "Du mangler en mod: {mods}. Deltag med ét klik via Fenek, så bliver alt installeret automatisk: {link}",
+  "link.more": "{first} og {count} mere",
+  "link.two": "{first} og {last}",
   "parental.fiveMinutesLeft": "5 minutter tilbage",
   "parental.linkHidden": "[link skjult]",
   "parental.oneMinuteLeft": "1 minut tilbage",

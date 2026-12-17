@@ -1,0 +1,60 @@
+// Fenek Link: a server-side mod for Fabric and NeoForge servers.
+// At the server's start it reads the server's own mods folder and sends each top-level
+// mod's id, version, SHA-512 and SHA-1 to the server catalog with the owner's key, so the
+// launcher can build the same pack for players. Plain Java 8 with no game code and no
+// library: one jar serves every Fabric and NeoForge server, as each loader finds its own
+// entry point (fabric.mod.json, META-INF/neoforge.mods.toml or mods.toml) and the code
+// reaches the loader only by reflection.
+plugins {
+    id 'java'
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:all,-options', '-Werror']
+}
+
+repositories {
+    mavenCentral()
+}
+
+// The loaders' entry point types, as small stand-ins of the same names: compiled against,
+// never put in the jar (the loader has the real ones).
+sourceSets {
+    stubs
+    main { compileClasspath += stubs.output }
+}
+
+dependencies {
+    // Every game version ships Gson: used, never bundled.
+    compileOnly 'com.google.code.gson:gson:2.2.4'
+    testImplementation 'com.google.code.gson:gson:2.2.4'
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+base { archivesName = 'fenekskins-link' }
+
+processResources {
+    inputs.property 'version', project.version
+    // The mod's icon in the loaders' mod lists: the launcher's mark, as the skins mod's.
+    from(rootProject.file('core/fenekskins.png')) { rename { 'fenek-link.png' } }
+    // The hint a player gets at the door, in their language (to.fenek.link.Words).
+    from(rootProject.file('core/texts')) {
+        include '*.json'
+        into 'to/fenek/link/texts'
+    }
+    filesMatching(['fabric.mod.json', 'META-INF/*.toml']) {
+        expand version: project.version
+    }
+}
+
+test {
+    useJUnitPlatform()
+}

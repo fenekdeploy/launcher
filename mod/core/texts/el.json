@@ -1,4 +1,8 @@
 {
+  "link.missing": "Σου λείπουν μερικά mod: {mods}. Μπες με ένα κλικ μέσω του Fenek και όλα θα εγκατασταθούν αυτόματα: {link}",
+  "link.missingOne": "Σου λείπει ένα mod: {mods}. Μπες με ένα κλικ μέσω του Fenek και όλα θα εγκατασταθούν αυτόματα: {link}",
+  "link.more": "{first} και άλλα {count}",
+  "link.two": "{first} και {last}",
   "parental.fiveMinutesLeft": "Απομένουν 5 λεπτά",
   "parental.linkHidden": "[κρυμμένος σύνδεσμος]",
   "parental.oneMinuteLeft": "Απομένει 1 λεπτό",

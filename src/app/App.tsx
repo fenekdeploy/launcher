@@ -1938,6 +1938,7 @@ export function App() {
                   request={launchRequest ?? undefined}
                   latest={latest}
                   quickPlay={quickPlay}
+                  onOpenConsole={openConsole}
                   onOpenInstallations={
                     view === 'home'
                       ? undefined

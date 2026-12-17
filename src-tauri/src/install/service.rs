@@ -937,6 +937,50 @@ fn request_from_locked(
 
 /// A game or mod loader artifact download. The production transport enforces
 /// the source allowlist on the URL and every redirect; the planner checked it
+/// Why metadata was refused, as a word of `stats::usage::METADATA_REASONS`: the
+/// error's own `metadata` word, else its `rule` (a rule it can't read) or `reason` (a
+/// format it doesn't know) detail.
+fn metadata_reason(error: &LauncherError) -> &'static str {
+    let details = error.safe_details.as_ref();
+    if let Some(crate::error::SafeValue::Text(word)) = details.and_then(|d| d.get("metadata")) {
+        return crate::stats::usage::METADATA_REASONS
+            .iter()
+            .find(|w| **w == word.as_str())
+            .copied()
+            .unwrap_or("other");
+    }
+    match details {
+        Some(d) if d.contains_key("rule") => "rule",
+        Some(d) if d.contains_key("reason") => "format",
+        _ => "other",
+    }
+}
+
+/// A version's kind by its id, as a word of `stats::usage::VERSION_KINDS`: `release`
+/// for `1.21.11` or `26.4`, `old` for a beta, an alpha or an earlier build, and
+/// `snapshot` for every test build (`26.4.1-rc-2`, `1.21.11-pre-1`, `25w45a`).
+fn version_kind(id: &str) -> &'static str {
+    let release = !id.is_empty()
+        && id.split('.').count() <= 3
+        && id
+            .split('.')
+            .all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit()));
+    let old = ["a", "b", "c", "inf-", "rd-"]
+        .iter()
+        .any(|prefix| id.starts_with(prefix))
+        && id
+            .bytes()
+            .find(|b| !b.is_ascii_alphabetic() && *b != b'-')
+            .is_some_and(|b| b.is_ascii_digit());
+    if release {
+        "release"
+    } else if old {
+        "old"
+    } else {
+        "snapshot"
+    }
+}
+
 /// already.
 fn artifact_request(
     url: &str,
@@ -955,6 +999,7 @@ fn artifact_request(
                 ErrorCode::UnsupportedVersionMetadata,
                 "The download address is invalid.",
             )
+            .with_detail("metadata", "bad_url")
         })?,
         path: path.to_owned(),
         size,
@@ -1688,6 +1733,23 @@ impl Operation {
                             word: kind,
                         },
                     );
+                }
+                // Metadata the launcher refused: why, the version's kind and its
+                // loader, so a new format or rule shows without its version.
+                if e.code == ErrorCode::UnsupportedVersionMetadata
+                    && let Some(instance) = state.instance(self.instance_id)
+                {
+                    let loader = instance.loader.map_or("vanilla", |l| l.kind.as_str());
+                    for (area, word) in [
+                        (crate::stats::Area::MetadataReason, metadata_reason(e)),
+                        (
+                            crate::stats::Area::MetadataVersion,
+                            version_kind(&instance.version_id),
+                        ),
+                        (crate::stats::Area::MetadataLoader, loader),
+                    ] {
+                        crate::stats::note(state, &Note::Event { area, word });
+                    }
                 }
                 crate::stats::note(
                     state,

@@ -1,6 +1,7 @@
 package to.fenek.launcher.game
 
 import android.app.Activity
+import to.fenek.launcher.MainActivity
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
@@ -174,7 +175,7 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
       // (Stop in the launcher, Android's low-memory killer) is still there, and started
       // into it Android would bring back the old screen from its saved state, which the
       // game screen takes for the recent apps and closes, so the game never came.
-      activity.startActivity(
+      MainActivity.screen(activity).startActivity(
         Intent(activity, GameActivity::class.java)
           .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
       )
@@ -374,7 +375,7 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
     val pkg = OldWebView.current(activity)?.first ?: return invoke.reject("none")
     val words =
       OldWebView.Words(args.title, args.body, args.facts, args.store, args.settings, args.close, args.tip)
-    activity.runOnUiThread { OldWebView.show(activity, words, pkg) }
+    activity.runOnUiThread { OldWebView.show(MainActivity.screen(activity), words, pkg) }
     invoke.resolve()
   }
 
@@ -431,6 +432,11 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
       it.processName == name && it.uid == Process.myUid()
     }
     for (process in leftover) Process.killProcess(process.pid)
-    if (leftover.isNotEmpty()) Thread.sleep(300)
+    // Until each is gone (its /proc entry with it), so the new one does not meet the old one
+    // still holding its files; a short wait at most, since this runs on the main thread.
+    val until = android.os.SystemClock.uptimeMillis() + 1_500
+    while (leftover.any { java.io.File("/proc/${it.pid}").exists() } && android.os.SystemClock.uptimeMillis() < until) {
+      Thread.sleep(20)
+    }
   }
 }

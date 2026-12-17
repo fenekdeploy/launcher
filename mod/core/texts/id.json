@@ -1,4 +1,8 @@
 {
+  "link.missing": "Kamu belum punya beberapa Mod: {mods}. Gabung lewat Fenek dengan sekali klik, semuanya otomatis dipasang: {link}",
+  "link.missingOne": "Kamu belum punya Mod ini: {mods}. Gabung lewat Fenek dengan sekali klik, semuanya otomatis dipasang: {link}",
+  "link.more": "{first} dan {count} lainnya",
+  "link.two": "{first} dan {last}",
   "parental.fiveMinutesLeft": "Sisa 5 menit",
   "parental.linkHidden": "[tautan disembunyikan]",
   "parental.oneMinuteLeft": "Sisa 1 menit",

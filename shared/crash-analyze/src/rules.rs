@@ -765,7 +765,7 @@ fn config(cx: &Context) -> Option<CoreDiagnosis> {
 fn mods_at_runtime(cx: &Context) -> Option<CoreDiagnosis> {
     static MIXIN: LazyLock<Regex> = LazyLock::new(|| {
         re(
-            r"Mixin apply (?:for mod (\S+) )?failed|MixinApplyError|MixinTransformerError|InvalidInjectionException|InvalidMixinException|MixinPrepareError|Critical injection failure",
+            r"Mixin apply (?:for mod (\S+) )?failed|MixinApplyError|MixinTransformerError|InvalidInjectionException|InvalidMixinException|MixinPrepareError|MixinInitialisationError|Error initialising mixin config|Critical injection failure",
         )
     });
     // A line that names the mod outright.
@@ -1109,7 +1109,8 @@ fn graphics(cx: &Context) -> Option<CoreDiagnosis> {
             re(
                 r"UnsatisfiedLinkError[^\n]*?\b(lib(?:lwjgl|glfw|openal|jemalloc|jinput)[\w.-]*|(?:lwjgl|glfw|openal|jemalloc|jinput)\w*)",
             ),
-            re(r"incompatible architecture \(have '?(\w+)'?, need '?(\w+)"),
+            // The library dyld refused (macOS), never the architecture it named.
+            re(r#"([^/\s:'"(]+\.(?:dylib|jnilib))[^\n]*incompatible architecture \(have"#),
         ]
     });
     static RIVATUNER: LazyLock<Regex> = LazyLock::new(|| re(r"RivaTuner Statistics Server"));
@@ -1156,6 +1157,17 @@ fn graphics(cx: &Context) -> Option<CoreDiagnosis> {
             Some((line.clone(), lib))
         })
     }) {
+        // Vulkan's own loader comes with the graphics driver, not with the game: a
+        // repair cannot bring it, the game on OpenGL runs without it.
+        if is_vulkan_loader(&library) {
+            let mut d = diagnosis(
+                CrashKind::GraphicsDriver,
+                &[("module", library), ("vendor", String::new())],
+                vec![line],
+            );
+            d.details.insert("backend".to_owned(), "vulkan".to_owned());
+            return Some(d);
+        }
         let mut d = diagnosis(
             CrashKind::MissingNativeLibrary,
             &[("library", library)],
@@ -1165,6 +1177,16 @@ fn graphics(cx: &Context) -> Option<CoreDiagnosis> {
         return Some(d);
     }
     None
+}
+
+/// The Vulkan loader of Windows, Linux or macOS (MoltenVK), which the driver installs:
+/// `vulkan-1.dll`, `libvulkan.so.1`, `libvulkan.1.dylib`, `libMoltenVK.dylib` or the bare
+/// names LWJGL asks for; never a mod's library that only starts the same way.
+fn is_vulkan_loader(library: &str) -> bool {
+    let name = library.to_ascii_lowercase();
+    let stem = name.strip_prefix("lib").unwrap_or(&name);
+    let base = stem.split('.').next().unwrap_or(stem);
+    matches!(base, "vulkan-1" | "vulkan" | "moltenvk")
 }
 
 /// Infers a mod ID from a dot-directory (`/.sable/`) or library filename (`libsable_arm64.so`).
@@ -1270,7 +1292,7 @@ fn mod_native_incompatible(cx: &Context) -> Option<CoreDiagnosis> {
     });
     static MACOS_ARCH: LazyLock<Regex> = LazyLock::new(|| {
         re(
-            r"(?i)UnsatisfiedLinkError:[^\n]*/([^/\s:]+\.(?:dylib|jnilib)):[^\n]*mach-o file,\s*but is an incompatible architecture\s*\(have\s+'([^']+)',\s*need\s+'([^']+)'\)",
+            r"(?i)UnsatisfiedLinkError:[^\n]*/([^/\s:]+\.(?:dylib|jnilib)):[^\n]*mach-o file,\s*but is an incompatible architecture\s*\(have\s+'([^']+)',\s*need\s+'([^']+)'(?:\s+or\s+'[^']+')*\)",
         )
     });
     static PLATFORM_NATIVE: LazyLock<Regex> = LazyLock::new(|| {
@@ -1353,15 +1375,21 @@ fn mod_native_incompatible(cx: &Context) -> Option<CoreDiagnosis> {
 
 /// The vendor of a graphics driver module, by file name.
 pub fn driver_vendor(module: &str) -> Option<&'static str> {
-    static VENDORS: LazyLock<[(Regex, &'static str); 10]> = LazyLock::new(|| {
+    static VENDORS: LazyLock<[(Regex, &'static str); 11]> = LazyLock::new(|| {
         [
             (
-                re(r"(?i)^(atio6axx|atioglxx|atig6pxx|atiumd|amdxc|amdvlk|aticfx|amdocl)"),
+                // AMD…GLDriver, AMD…MTLDriver: an Intel Mac's AMD card.
+                re(
+                    r"(?i)^(atio6axx|atioglxx|atig6pxx|atiumd|amdxc|amdvlk|aticfx|amdocl)|^AMD\w*(GL|MTL)\w*Driver",
+                ),
                 "amd",
             ),
             (
                 // igvk: Intel's Vulkan driver (26.x draws with Vulkan too).
-                re(r"(?i)^(ig\w*icd(32|64)|igxelpicd|igdumd|igc\d*|igd\w*umd|igvk(32|64))"),
+                // AppleIntel…GLDriver, AppleIntel…MTLDriver: an Intel Mac's own graphics.
+                re(
+                    r"(?i)^(ig\w*icd(32|64)|igxelpicd|igdumd|igc\d*|igd\w*umd|igvk(32|64))|^AppleIntel\w*(GL|MTL)\w*Driver",
+                ),
                 "intel",
             ),
             (
@@ -1373,6 +1401,14 @@ pub fn driver_vendor(module: &str) -> Option<&'static str> {
                     r"(?i)^(radeonsi|iris|i965|crocus|swrast|kms_swrast|zink|nouveau|r600|virtio_gpu)_dri|^libgallium|^libGLX_mesa|^libvulkan_(radeon|intel|intel_hasvk|lvp|nouveau|virtio|dzn)",
                 ),
                 "mesa",
+            ),
+            // macOS: Apple silicon's driver (AGX), Apple's OpenGL over Metal and its
+            // layers, and MoltenVK, the Vulkan over Metal that 26.x draws with.
+            (
+                re(
+                    r"^(AGX\w*|AppleMetalOpenGLRenderer|GLEngine|libGL(Programmability|Image)?\.dylib|libGPUSupportMercury\.dylib|libMoltenVK\.dylib|IOGPU)\b",
+                ),
+                "apple",
             ),
             // Phones (stage 10): the chip makers' drivers, and the OpenGL layers
             // the app carries (MobileGlues, gl4es) over OpenGL ES.
@@ -1488,7 +1524,9 @@ fn system(cx: &Context) -> Option<CoreDiagnosis> {
     });
     static ACCESS: LazyLock<Regex> = LazyLock::new(|| {
         re(
-            r"AccessDeniedException: (\S+)|FileSystemException: (\S+?): The process cannot access the file|FileNotFoundException: ([^\n(]+?)\s*\(Permission denied\)|being used by another process|Permission denied",
+            // Paths may hold spaces ("Application Support"); macOS's sandbox refuses
+            // with "Operation not permitted" (EPERM).
+            r"AccessDeniedException: ([^\n]+?)(?: -> |\s*$)|FileSystemException: ([^\n]+?): (?:The process cannot access the file|Operation not permitted)|FileNotFoundException: ([^\n(]+?)\s*\((?:Permission denied|Operation not permitted)\)|being used by another process|Permission denied",
         )
     });
     if let Some((line, _)) = cx.find(&DISK) {
@@ -1725,6 +1763,10 @@ fn signed_patterns(cx: &Context, entries: &[(String, String)]) -> Option<CoreDia
     None
 }
 
+/// SIGBUS on the system the game ran on.
+const SIGBUS: i32 = if cfg!(target_os = "macos") { 10 } else { 7 };
+const BUS_EXIT: i32 = 128 + SIGBUS;
+
 /// What the exit code or signal alone says.
 fn exit_status(cx: &Context) -> CoreDiagnosis {
     let code = cx.exit.code;
@@ -1736,7 +1778,9 @@ fn exit_status(cx: &Context) -> CoreDiagnosis {
     let kind = match (code, signal) {
         (_, Some(9)) | (Some(137), None) => CrashKind::Killed,
         (_, Some(15)) | (Some(143), None) => CrashKind::Terminated,
-        (_, Some(6 | 11 | 7 | 4)) | (Some(134 | 139), None) => CrashKind::NativeCrash,
+        (_, Some(6 | 11 | 4)) | (Some(132 | 134 | 139), None) => CrashKind::NativeCrash,
+        // SIGBUS: 7 on Linux, 10 on macOS (where 10 is no user signal).
+        (_, Some(SIGBUS)) | (Some(BUS_EXIT), None) => CrashKind::NativeCrash,
         // Windows status codes (as signed 32-bit exit codes).
         (
             Some(
@@ -1946,7 +1990,8 @@ pub fn diagnose_with(
     if matches!(
         d.kind,
         CrashKind::OpenglUnsupported | CrashKind::GraphicsDriver
-    ) && let Some(backend) = ran_on(&cx)
+    ) && !d.details.contains_key("backend")
+        && let Some(backend) = ran_on(&cx)
     {
         d.details
             .insert("backend".to_owned(), backend.word().to_owned());

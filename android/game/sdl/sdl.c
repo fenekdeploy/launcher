@@ -2089,6 +2089,23 @@ static VKAPI_ATTR VkResult VKAPI_CALL vk_surface_support(VkPhysicalDevice device
   return result;
 }
 
+// How the swapchains fare, said on the game's output after 300 and 3000 frames: frames
+// shown, how many of them and of the acquires Android called suboptimal, and how many
+// swapchains the game made. A swapchain made again for every suboptimal frame shows here
+// as many swapchains (the screen's turn below was one cause), and the phone lab reads it.
+static atomic_int vk_frames, vk_suboptimal, vk_suboptimal_acquired, vk_made;
+
+static void vk_count(VkResult result) {
+  if (result == VK_SUBOPTIMAL_KHR) atomic_fetch_add(&vk_suboptimal, 1);
+  if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR) return;
+  int frames = atomic_fetch_add(&vk_frames, 1) + 1;
+  if (frames != 300 && frames != 3000) return;
+  printf("gamehost: vulkan frames %d, suboptimal %d, suboptimal acquires %d, swapchains %d\n",
+         frames, atomic_load(&vk_suboptimal), atomic_load(&vk_suboptimal_acquired),
+         atomic_load(&vk_made));
+  fflush(stdout);
+}
+
 // The screen's turn: a landscape game on a phone whose screen stands upright
 // reads a currentTransform of 90 or 270 degrees, with the extents of the upright screen.
 // The game passes that transform on as its swapchain's preTransform, telling Android its
@@ -2194,6 +2211,7 @@ static VKAPI_ATTR VkResult VKAPI_CALL vk_create_swapchain(VkDevice device,
   VkResult result = slot < 0 ? VK_ERROR_OUT_OF_HOST_MEMORY
                              : vk.create_swapchain(device, &mine, allocator, swapchain);
   if (result == VK_SUCCESS) {
+    atomic_fetch_add(&vk_made, 1);
     vk.swapchains[slot].swapchain = *swapchain;
     vk.swapchains[slot].real = mine.surface;
     vk.swapchains[slot].generation = s ? s->generation : gamehost_window_generation();
@@ -2233,14 +2251,35 @@ static VKAPI_ATTR VkResult VKAPI_CALL vk_acquire(VkDevice device, VkSwapchainKHR
     }
     return VK_ERROR_OUT_OF_DATE_KHR;
   }
-  return vk.acquire(device, swapchain, timeout, semaphore, fence, index);
+  VkResult got = vk.acquire(device, swapchain, timeout, semaphore, fence, index);
+  if (got == VK_SUBOPTIMAL_KHR) {
+    atomic_fetch_add(&vk_suboptimal_acquired, 1);
+    got = VK_SUCCESS;  // as in vk_present: the image is good to draw on
+  }
+  return got;
 }
 
 static VKAPI_ATTR VkResult VKAPI_CALL vk_present(VkQueue queue, const VkPresentInfoKHR *info) {
   // Where the frame's work ends, for the performance hint, as before eglSwapBuffers.
   gamehost_frame_swapping();
   VkResult result = vk.present(queue, info);
-  if (result == VK_SUCCESS || result == VK_SUBOPTIMAL_KHR) {
+  vk_count(result);
+  // The swapchain says no turn on a turned screen (vk_upright), so Android calls every
+  // frame suboptimal, and the game made its swapchain again after each one (the phone lab:
+  // 3000 swapchains in 3000 frames). A change of window or size is told by the window's
+  // generation (vk_acquire), so suboptimal alone asks nothing of the game here.
+  // The per-swapchain answers too: a game that reads them sees the same.
+  if (info != NULL && info->pResults != NULL) {
+    for (uint32_t i = 0; i < info->swapchainCount; i++) {
+      if (info->pResults[i] == VK_SUBOPTIMAL_KHR) info->pResults[i] = VK_SUCCESS;
+    }
+  }
+  if (result == VK_SUBOPTIMAL_KHR) result = VK_SUCCESS;
+  if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR) {
+    // Nothing reached the screen (the window went, the device was lost): the frame clock
+    // must not count it as shown, as after a failed eglSwapBuffers.
+    gamehost_frame_shown(0);
+  } else {
     gamehost_frame_shown(1);
     // The launcher's black-screen clock (src-tauri/src/phone_vulkan.rs) waits for
     // this line, once a game, on the game's own output.
@@ -2513,8 +2552,21 @@ EXPORT bool SDL_Vulkan_CreateSurface(void *w, void *instance, const void *alloca
   pthread_mutex_lock(&vk.lock);
   VkInstance vi = (VkInstance)instance;
   if (vk.instance != VK_NULL_HANDLE && vk.instance != vi) {
-    pthread_mutex_unlock(&vk.lock);
-    return fail("One Vulkan instance at a time on the phone");
+    // A game that ended its instance and made another (a renderer made again in the same
+    // process) starts afresh once nothing of the old one is left: no surface of ours and
+    // no swapchain. A retired surface still kept was the old instance's, which may be gone
+    // already, so it is let go rather than destroyed through it.
+    int left = 0;
+    for (int i = 0; i < VK_SURFACES; i++) left |= vk.surfaces[i].used;
+    for (int i = 0; i < VK_SWAPCHAINS; i++) left |= vk.swapchains[i].swapchain != VK_NULL_HANDLE;
+    if (left) {
+      pthread_mutex_unlock(&vk.lock);
+      return fail("One Vulkan instance at a time on the phone");
+    }
+    memset(vk.retired, 0, sizeof vk.retired);
+    vk.instance = VK_NULL_HANDLE;
+    vk.create_surface = NULL;
+    vk.destroy_surface = NULL;
   }
   // The instance is kept only once a surface is made from it: vk_current makes the
   // surface with vk.instance, so it is set for the try and put back on a refusal.

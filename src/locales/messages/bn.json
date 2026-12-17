@@ -48,7 +48,8 @@
       "back": "পেছনে",
       "discord": "Discord",
       "discordLine": "চ্যাট ও সহায়তা",
-      "update": "আপডেট করুন"
+      "update": "আপডেট করুন",
+      "starting": "চালু হচ্ছে…"
     },
     "earn": {
       "title": "আয়",
@@ -3649,7 +3650,6 @@
       "colours": "রং: {name}।",
       "openThemes": "থিম খুলুন",
       "duringGame": "গেম চলার সময়",
-      "inBackground": "লঞ্চার ব্যাকগ্রাউন্ডে থাকলে",
       "closeWindow": "উইন্ডো বন্ধ করলে",
       "askWhenHosting": "আমার ওয়ার্ল্ড বন্ধুদের জন্য খোলা থাকলে আগে জিজ্ঞেস করুন",
       "startWithSystem": "সিস্টেমের সঙ্গে ট্রেতে চালু করুন",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "লঞ্চারের উইন্ডো বন্ধ করুন এবং গেম থেকে বের হলে আবার খুলুন",
         "keep_open": "লঞ্চারের উইন্ডো খোলা রাখুন",
         "close_launcher": "গেমের উইন্ডো খুললে লঞ্চার বন্ধ করুন (গেম চলতে থাকবে)"
-      },
-      "inBackgrounds": {
-        "tray": "সংযুক্ত থাকো: মেসেজ ও বন্ধুদের ওয়ার্ল্ড আসতে থাকবে, আর বিজ্ঞপ্তি এলাকায় একটি আইকন থাকবে",
-        "quit": "লঞ্চার মিনিমাইজ করা থাকলে সংযোগ বিচ্ছিন্ন রাখো"
       },
       "closeWindows": {
         "tray": "লঞ্চার ট্রেতে রাখুন, যাতে মেসেজ ও বন্ধুদের ওয়ার্ল্ডে যোগ দেওয়ার আমন্ত্রণ পেতে থাকেন",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "সাইন-ইন পরিষেবা এই অনুরোধ প্রত্যাখ্যান করেছে।",
       "AUTH_PROTOCOL_ERROR": "সাইন-ইন পরিষেবা এমন উত্তর দিয়েছে যা লঞ্চার বুঝতে পারছে না।",
       "AUTH_NOT_CONFIGURED": "লঞ্চারের এই সংস্করণে সাইন-ইন করা যায় না।",
-      "NO_GAME_ACCESS": "এই অ্যাকাউন্টের Minecraft: Java Edition খেলার অনুমতি নেই।",
+      "NO_GAME_ACCESS": "এই অ্যাকাউন্টে Minecraft: Java Edition কেনা নেই। ফোন বা কনসোলের Minecraft (Bedrock Edition) আলাদা একটি গেম।",
       "NOTOKEN_UNAVAILABLE": "এই সংস্করণে ডেমো মোড নেই।",
       "PROFILE_SETUP_REQUIRED": "এই অ্যাকাউন্টে এখনও Minecraft: Java Edition প্রোফাইল নেই।",
       "SERVICE_UNAVAILABLE": "পরিষেবাটি সাময়িকভাবে অনুপলব্ধ। পরে আবার চেষ্টা করুন।",
@@ -7222,7 +7218,63 @@
           "qrTitle": "সার্ভারের QR কোড",
           "qrSave": "ছবি সেভ করুন",
           "qrSaved": "সেভ হয়েছে: {name}",
-          "qrFailed": "ছবি সেভ করা যায়নি।"
+          "qrFailed": "ছবি সেভ করা যায়নি।",
+          "link": {
+            "source": "সার্ভার থেকে",
+            "row": "সার্ভার থেকে · Fenek Link",
+            "connect": "Fenek Link যুক্ত করুন",
+            "help": "Fenek Link হলো Fabric বা NeoForge সার্ভারের একটি মড। এটি নিজে থেকেই আমাদের কাছে সার্ভারের মডের তালিকা পাঠায়। সার্ভারে পরিবর্তন হলেই আপনার খেলোয়াড়দের মডপ্যাক আপডেট হয়ে যায়। মডপ্যাকে শুধু আমাদের ক্যাটালগের মডই যোগ হয়।",
+            "connected": "যুক্ত আছে",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {#টি মড} other {#টি মড}} · তালিকা এসেছে {when}",
+            "waitingList": "সার্ভারের তালিকার অপেক্ষায়…",
+            "notInCatalog": "ক্যাটালগে নেই: {mods}",
+            "serverOnly": "খেলোয়াড়দের {count, plural, one {#টি সার্ভার মড} other {#টি সার্ভার মড}} দরকার নেই",
+            "problemLimit": "মডপ্যাক আপডেট হয়নি: আজ অনেক বেশি পরিবর্তন হয়েছে। সার্ভার রিস্টার্ট হলে আবার চেষ্টা করা হবে।",
+            "problemOther": "মডপ্যাক আপডেট হয়নি। সার্ভার রিস্টার্ট হলে আবার চেষ্টা করা হবে।",
+            "noPack": "সার্ভারের কোনো মডই এখনও আমাদের ক্যাটালগে নেই।",
+            "again": "আবার যুক্ত করুন",
+            "title": "Fenek Link যুক্ত করুন",
+            "stepMod": "মডটি সার্ভারের mods ফোল্ডারে রাখুন",
+            "download": "Fenek Link ডাউনলোড করুন",
+            "downloaded": "সেভ হয়েছে: {name}",
+            "downloadFailed": "মড ডাউনলোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
+            "saveTitle": "Fenek Link সেভ করুন",
+            "stepKey": "config/fenek-link.properties ফাইলে এই লাইনগুলো লিখুন",
+            "keyHint": "মডটি দিয়ে প্রথমবার সার্ভার চালু করার পর ফাইলটি তৈরি হবে। কী-টি কাউকে দেখাবেন না: এটি থাকলে যে কেউ আপনার সার্ভারের মডপ্যাক বদলে দিতে পারে।",
+            "keyMade": "কী তৈরি হয়েছে {when}। নতুন কী তৈরি করলে পুরোনোটি আর কাজ করবে না।",
+            "newKey": "নতুন কী তৈরি করুন",
+            "makingKey": "কী তৈরি হচ্ছে…",
+            "stepRestart": "সার্ভার রিস্টার্ট করুন",
+            "listCame": "তালিকা এসেছে: {count, plural, one {#টি মড} other {#টি মড}}",
+            "done": "হয়ে গেছে",
+            "upload": "ফাইল আপলোড করো",
+            "uploadAnother": "অন্য ফাইল",
+            "uploadDrop": "সরাও",
+            "uploadHelp": ".mrpack, CurseForge-এর zip বা সার্ভারের ফোল্ডারের zip দেওয়া যাবে। ক্যাটালগের মডগুলো লিংক হিসেবে যোগ হবে, তোমার নিজের মডগুলো আগে যাচাই করা হবে, আর সেটিংসের ফাইলগুলো মডপ্যাকের সঙ্গেই থাকবে। এই মডপ্যাক নিজে থেকে আপডেট হয় না: সার্ভারে পরিবর্তন হলে নতুন ফাইল আপলোড করো বা Fenek Link যুক্ত করো।",
+            "pickFile": "মডপ্যাকের ফাইল বাছো",
+            "uploadName": "সার্ভারের মডপ্যাক",
+            "uploadNone": "এই ফাইলে কোনো মডপ্যাক পাওয়া যায়নি। .mrpack, CurseForge-এর zip বা সার্ভারের ফোল্ডারের zip দিয়ে চেষ্টা করো।",
+            "uploadMissing": "এই মডগুলো মডপ্যাকে যোগ করা যাবে না: {mods}",
+            "uploadRefused": "ক্যাটালগ এই মডপ্যাকটি গ্রহণ করেনি। কারণ জানতে ইনস্টলেশন বিভাগে এটি খোলো, তারপর সেখান থেকে শেয়ার করো।",
+            "uploadSlow": "মডপ্যাক কপি করতে বেশি সময় লেগেছে। আবার চেষ্টা করো।",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "ক্যাটালগের {count, plural, one {#টি মড} other {#টি মড}}",
+            "uploadOwn": "{count, plural, one {তোমার নিজের #টি মড আগে যাচাই করা হবে} other {তোমার নিজের #টি মড আগে যাচাই করা হবে}}",
+            "uploadBundled": "{count, plural, one {#টি সেটিংস ফাইল} other {#টি সেটিংস ফাইল}}",
+            "uploadSteps": {
+              "reading": "ফাইল পড়া হচ্ছে…",
+              "copying": "মডপ্যাক কপি হচ্ছে…",
+              "checking": "মড যাচাই হচ্ছে…",
+              "sending": "মডপ্যাক পাঠানো হচ্ছে…"
+            },
+            "uploadMods": "{count, plural, one {#টি মড আপলোড করো} other {#টি মড আপলোড করো}}",
+            "uploadModsHelp": "ক্যাটালগে নেই এমন প্রতিটি মডের কপি সরাসরি সার্ভার থেকে বেছে নাও, একবারে একটি ফাইল। প্রতিটি ফাইল আগে যাচাই করা হবে, তারপর প্রায় দশ মিনিটের মধ্যে মডপ্যাকে যোগ হবে।",
+            "uploadModTitle": "সার্ভারের একটি মড বেছে নাও",
+            "modChecking": "মডটি যাচাই করা হচ্ছে। যাচাইয়ে পাস করলে মডপ্যাকে যোগ হবে।",
+            "modTaken": "মডটি আপলোড হয়েছে। প্রায় দশ মিনিটের মধ্যে মডপ্যাকে যোগ হবে।",
+            "modInCatalog": "এই ফাইলটি ক্যাটালগে ইতিমধ্যেই {title} নামে আছে। এখনও যাচাই চলছে, তাই এটি পরে মডপ্যাকে যোগ হবে।",
+            "modRefused": "ক্যাটালগ এই ফাইলটি গ্রহণ করেনি। নিশ্চিত হও যে এটি সার্ভারের mods ফোল্ডারের একটি Fabric বা NeoForge মড।"
+          }
         },
         "month": "30 দিনে খেলোয়াড়",
         "monthRange": "30 দিনে: {min, number} থেকে {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "আপডেটটি ডাউনলোড করা যায়নি। লঞ্চার পরে আবার চেষ্টা করবে।",
         "signature": "আপডেটের ডিজিটাল স্বাক্ষর মেলেনি, তাই এটি ইনস্টল করা হয়নি।",
-        "install": "আপডেটটি ইনস্টল করা যায়নি। লিংক থেকে ডাউনলোড করো।"
+        "install": "আপডেটটি ইনস্টল করা যায়নি। লিংক থেকে ডাউনলোড করো।",
+        "storage": "আপডেটের জন্য ফোনে যথেষ্ট খালি জায়গা নেই। কিছুটা জায়গা খালি করে আবার “আপডেট” চাপুন।",
+        "blocked": "ফোন লঞ্চারকে আপডেট ইনস্টল করতে দেয়নি। কাজের প্রোফাইল, অভিভাবকীয় নিয়ন্ত্রণ বা Play Protect-এর কারণে এমন হতে পারে। fenek.to থেকে নতুন সংস্করণ ডাউনলোড করুন।",
+        "conflict": "ফোনের লঞ্চারটি অন্য জায়গা থেকে ইনস্টল করা হয়েছে, তাই এই আপডেট দিয়ে সেটি বদলানো যাচ্ছে না। যেখান থেকে ডাউনলোড করেছিলেন, সেখান থেকেই আপডেট করুন। অথবা এটি আনইনস্টল করে fenek.to থেকে লঞ্চার ইনস্টল করুন।"
       },
       "rolledBack": "সংস্করণ {failed} ঠিকমতো চালু হয়নি, তাই লঞ্চার সংস্করণ {version}-এ ফিরে গেছে। তোমার সেটিংস আপডেটের আগের মতোই আছে। সংস্করণ {failed} আর ইনস্টল হবে না, তবে ত্রুটি ঠিক করা সংস্করণ ইনস্টল হবে।",
       "notesLead": "নতুন কী:",
@@ -7464,7 +7519,8 @@
       "copy": "কপি",
       "copied": "কপি হয়েছে",
       "downloadManually": "নিজে প্যাকেজ ডাউনলোড",
-      "noticeStore": "লঞ্চারের এই কপিটি অ্যাপ স্টোর থেকে ইনস্টল করা হয়েছে। সংস্করণ {version} পেতে সেখানেই আপডেট করুন।"
+      "noticeStore": "লঞ্চারের এই কপিটি অ্যাপ স্টোর থেকে ইনস্টল করা হয়েছে। সংস্করণ {version} পেতে সেখানেই আপডেট করুন।",
+      "noticeZypper": "এই কপিটি zypper-এর জন্য আমাদের রিপোজিটরিসহ একটি .rpm প্যাকেজ থেকে ইনস্টল করা হয়েছে। টার্মিনালে এটি আপডেট করুন:"
     },
     "downloads": {
       "title": "ডাউনলোড",
@@ -8693,7 +8749,8 @@
       "busy": "রিফ্রেশ হচ্ছে…",
       "done": "রিফ্রেশ হয়েছে",
       "checking": "যাচাই হচ্ছে…",
-      "checked": "যাচাই হয়েছে"
+      "checked": "যাচাই হয়েছে",
+      "retry": "আবার চেষ্টা করো"
     },
     "welcome": {
       "label": "স্বাগতম",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "এই নিকনেমেই বন্ধু, চ্যাট, পোর্ট না খুলে বন্ধুদের সঙ্গে ওয়ার্ল্ডে খেলা ও HD স্কিন পাবে। পরে অ্যাকাউন্ট বিভাগ থেকেও যোগ করতে পারবে।",
       "add": "যোগ করো",
       "noGameTitle": "সাইন ইন হয়েছে, তবে গেম কেনা নেই",
-      "noGameText": "অন্য ইমেইল দিয়ে গেম কিনেছ? সেই অ্যাকাউন্ট দিয়ে সাইন ইন করো। অথবা নিজের নিকনেম দিয়ে ডেমো খেলো।",
+      "noGameText": "অন্য ইমেইল দিয়ে গেম কিনেছেন? সেই অ্যাকাউন্ট দিয়ে সাইন ইন করুন। ফোন বা কনসোলের Minecraft (Bedrock Edition) আলাদা গেম, এর সঙ্গে Java পাওয়া যায় না। অথবা নিজের নিকনেম দিয়ে ডেমো খেলুন।",
       "noGameOther": "অন্য অ্যাকাউন্টে সাইন ইন",
       "noGameName": "নিকনেম দিয়ে খেলো",
       "laDoneLead": "এটি তোমার লঞ্চার অ্যাকাউন্টের নিকনেম। তোমার HD স্কিন ও বন্ধুরা ইতিমধ্যেই এর সঙ্গে যুক্ত আছে।",
@@ -9510,7 +9567,10 @@
         "inviteServer": "সার্ভারে যোগ দেওয়ার আমন্ত্রণ",
         "askWorld": "ওয়ার্ল্ডে যোগ দেওয়ার আমন্ত্রণ চাইছে",
         "askOpenWorld": "আপনাকে ওয়ার্ল্ড খুলতে বলছে",
-        "catalogProject": "মডের ক্যাটালগ থেকে"
+        "catalogProject": "মডের ক্যাটালগ থেকে",
+        "pushMessage": "একজন বন্ধু আপনাকে মেসেজ পাঠিয়েছে",
+        "pushCall": "একজন বন্ধু আপনাকে কল করছে",
+        "pushChannel": "বন্ধুদের মেসেজ"
       },
       "worlds": {
         "open": "ওয়ার্ল্ড খোলা আছে",
@@ -9593,12 +9653,25 @@
         "stop": "থামান",
         "filesDamaged": "অ্যাপে গেমের ফাইলগুলো নষ্ট হয়ে গেছে বা নেই। অ্যাপটি আবার ইনস্টল করুন।",
         "javaStartFailed": "গেমের প্রসেসে Java চালু করা যায়নি।",
-        "toolJavaStartFailed": "ইনস্টলারের প্রসেসে Java চালু করা যায়নি।"
+        "toolJavaStartFailed": "ইনস্টলারের প্রসেসে Java চালু করা যায়নি।",
+        "keysMouse": "মাউস",
+        "keysKeys": "কী",
+        "mouseLeft": "বাম ক্লিক",
+        "mouseRight": "ডান ক্লিক",
+        "mouseMiddle": "মাঝের ক্লিক",
+        "wheelUp": "হুইল ওপরে",
+        "wheelDown": "হুইল নিচে",
+        "keySpace": "স্পেস",
+        "keyMode": "যেভাবে কাজ করে",
+        "modeHold": "চেপে রাখা",
+        "modeToggle": "চালু ও বন্ধ",
+        "modeOnce": "একবার",
+        "keyLabel": "লেবেল"
       },
       "phoneControls": {
         "pause": "বিরতি",
         "chat": "চ্যাট",
-        "view": "ক্যামেরা",
+        "view": "ভিউ",
         "more": "আরও",
         "pad": "চলাফেরা",
         "sneak": "চুপিসারে চলা",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "লঞ্চার শুধু বন্ধুদের সঙ্গে ভয়েস কলে এবং মাইক্রোফোন পরীক্ষার সময় মাইক্রোফোন ব্যবহার করে।",
         "macosLocalNetwork": "লঞ্চার আপনার বাড়ির নেটওয়ার্কে Minecraft ওয়ার্ল্ড খুঁজে বের করে এবং বন্ধুদের সঙ্গে খেলা ও ভয়েস কলের জন্য সেগুলোতে সরাসরি সংযোগ করে। এই অনুমতি ছাড়াও ইন্টারনেট কাজ করে।",
-        "desktopComment": "Minecraft: Java Edition-এর স্বতন্ত্র লঞ্চার"
+        "desktopComment": "Minecraft: Java Edition-এর স্বতন্ত্র লঞ্চার",
+        "storePlay": "Fenek Launcher খেলার জন্য Minecraft: Java Edition প্রস্তুত করে দেয়। ভার্সন বেছে নিন, চাইলে Forge, NeoForge, Fabric বা Quilt যোগ করুন, তারপর ‘খেলুন’ চাপুন। লঞ্চার নিজেই প্রয়োজনীয় Java ডাউনলোড করে নেবে।",
+        "storeCatalog": "মড, মডপ্যাক, শেডার ও রিসোর্স প্যাক—সবই এক ক্যাটালগে। আপনার কাছে পৌঁছানোর আগেই ফাইলগুলো পরীক্ষা করা হয়। জনপ্রিয় মডগুলোর জন্য আমাদের নিজস্ব রিভিউও রয়েছে।",
+        "storeFriends": "পোর্ট সেটআপ না করেই বন্ধুদের সঙ্গে আপনার ওয়ার্ল্ডে খেলুন, চ্যাট করুন আর HD স্কিন ব্যবহার করুন। ওয়ার্ল্ডগুলোর ব্যাকআপ রাখা হয়, আর কম শক্তিশালী কম্পিউটারে সাহায্য করে ‘মসৃণ খেলা’।",
+        "storeNotOfficial": "এটি Minecraft-এর কোনো আনুষ্ঠানিক পণ্য নয়। Mojang বা Microsoft এটি অনুমোদন করেনি এবং তাদের সঙ্গে এর কোনো সম্পর্ক নেই।"
       },
       "files": {
         "portableMarker": "এই লঞ্চার তার পাশের launcher-data ফোল্ডারে নিজের ডেটা রাখে।\nআবার ব্যবহারকারীর ডেটা ফোল্ডার ব্যবহার করতে এই ফাইলটি মুছে দিন।\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "{disk} ডিস্ক প্রায় ভরে গেছে। {other} ডিস্কে {free} খালি আছে। গেমগুলো সেখানে সরাবেন?",
       "hintMoveButton": "{other}-এ সরান",
       "hintLow": "{where, select, phone {ফোনের মেমরি} none {ডিস্ক} other {{disk} ডিস্ক}} প্রায় ভরে গেছে: {free} খালি আছে।"
+    },
+    "startup": {
+      "title": "চালু হচ্ছে",
+      "steps": "চালুর অগ্রগতি",
+      "check": "ইনস্টলেশন যাচাই হচ্ছে",
+      "checkDone": "ইনস্টলেশন যাচাই হয়েছে",
+      "java": "Java চালু হচ্ছে",
+      "javaDone": "Java চালু হয়েছে",
+      "loader": "{loader} লোড হচ্ছে",
+      "loaderDone": "{loader} লোড হয়েছে",
+      "game": "গেম লোড হচ্ছে",
+      "mods": "মড লোড হচ্ছে",
+      "modsCount": "{count, plural, one {#টি মড} other {#টি মড}}",
+      "window": "গেমের উইন্ডো খুলছে",
+      "thinking": "গেম ভাবছে…",
+      "usually": "সাধারণত {time}",
+      "first": "প্রথমবার চালু হতে বেশি সময় লাগে",
+      "firstFiles": "{loader} প্রথমবার চালুর জন্য মডগুলো প্রস্তুত করছে",
+      "lastTime": "গতবার: {time}",
+      "quiet": "গেম অনেকক্ষণ ধরে কোনো বার্তা দেখায়নি। বড় মডপ্যাকে এমন হতে পারে, আরেকটু অপেক্ষা করুন।",
+      "seconds": "{seconds, number, ::.#} সে.",
+      "stop": "থামান",
+      "stopping": "থামানো হচ্ছে…"
+    },
+    "oldSafari": {
+      "title": "Safari আপডেট করুন",
+      "lead": "লঞ্চারের উইন্ডো দেখাতে Safari ব্যবহার করা হয়। এই Mac-এ Safari অনেক পুরোনো, তাই কিছু স্ক্রিন দেখা যাবে না। আপডেট করতে কোনো খরচ নেই।",
+      "password": "Mac-এর পাসওয়ার্ড চাইতে পারে। সেটি না জানলে বড় কাউকে সাহায্য করতে বলুন।",
+      "now": "এখন Safari {version} · 16.4 বা পরের সংস্করণ দরকার",
+      "needs": "Safari 16.4 বা পরের সংস্করণ দরকার",
+      "open": "সফটওয়্যার আপডেট খুলুন",
+      "anyway": "তবুও খুলুন",
+      "notOpened": "Software Update খোলেনি। System Preferences খুলে সেখান থেকে Software Update খুলুন।",
+      "helpTitle": "যেভাবে আপডেট করবেন",
+      "help1": "“সফটওয়্যার আপডেট খুলুন”-এ ক্লিক করুন।",
+      "help2": "সেখানে macOS বা Safari-এর যে আপডেট দেখানো হবে, সেটি ইনস্টল করুন।",
+      "help3": "লঞ্চার আবার খুলুন।",
+      "helpKeep": "আপনার ফাইল, ওয়ার্ল্ড ও সেটিংস হারাবে না।"
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "সার্ভার মডপ্যাকে অনেক বেশি ফাইল হয়ে যাবে।",
     "The server started but isn’t responding.": "সার্ভার চালু হয়েছে, কিন্তু সাড়া দিচ্ছে না।",
     "The server stopped while it was starting.": "সার্ভার চালু হওয়ার সময়ই বন্ধ হয়ে গেছে।",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "সার্ভারের বিল্ড বদলেছে বা এখনো প্রস্তুত নয়। একটু পরে আবার চেষ্টা করুন।",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "সার্ভারের বিল্ড বদলেছে বা এখনো প্রস্তুত নয়। একটু পরে আবার চেষ্টা করুন।",
     "Couldn’t save the server’s files.": "সার্ভারের ফাইলগুলো সংরক্ষণ করা যায়নি।",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "সেটিংস লঞ্চারের আরও নতুন সংস্করণ দিয়ে সংরক্ষণ করা হয়েছে, তাই সেগুলো অপরিবর্তিত রাখা হয়েছে।",
     "The shared server list for the game is turned off.": "গেমের সবার জন্য একই সার্ভার তালিকা বন্ধ আছে।",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "উত্তর পাঠানো যায়নি। ইন্টারনেট সংযোগ ফিরলে আবার চেষ্টা করুন।",
     "The installation record names a runtime package the launcher cannot use.": "ইনস্টলেশনের রেকর্ডে এমন একটি Java রানটাইম প্যাকেজ দেওয়া আছে, যা লঞ্চার ব্যবহার করতে পারে না।",
     "The log link service": "লগের লিংক দেওয়ার পরিষেবা",
-    "The public mirror is resting.": "পাবলিক মিরর আপাতত বন্ধ আছে।",
+    "The public mirror is paused for now.": "পাবলিক মিরর আপাতত বন্ধ আছে।",
     "The review service could not be reached. Try again later.": "রিভিউ পরিষেবার সঙ্গে সংযোগ করা যায়নি। পরে আবার চেষ্টা করুন।",
     "The room's installation no longer exists.": "এই রুমের ইনস্টলেশন আর নেই।",
     "This computer has no graphics driver to install.": "এই কম্পিউটারে ইনস্টল করার মতো উপযুক্ত গ্রাফিক্স ড্রাইভার নেই।",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "হোস্টিং হস্তান্তরের ঠিকানা ভুল।",
     "Only worlds hosted by the launcher can be handed off.": "শুধু লঞ্চার দিয়ে চালু করা ওয়ার্ল্ডের হোস্টিং অন্য কাউকে দেওয়া যায়।",
     "Reading the world folder": "ওয়ার্ল্ডের ফোল্ডার পড়া হচ্ছে",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "ওয়ার্ল্ড হস্তান্তরের সময় হোস্টের সঙ্গে সংযোগ বিচ্ছিন্ন হয়েছে। চালিয়ে যেতে আবার «গ্রহণ ও ডাউনলোড» চাপুন।",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "ওয়ার্ল্ড হস্তান্তরের সময় হোস্টের সঙ্গে সংযোগ বিচ্ছিন্ন হয়েছে। চালিয়ে যেতে আবার গ্রহণ করার চেষ্টা করুন।",
     "The current host didn’t recognize this transfer.": "বর্তমান হোস্ট এই হস্তান্তর চিনতে পারেনি।",
     "The current host refused the world handoff.": "বর্তমান হোস্ট ওয়ার্ল্ড হস্তান্তর প্রত্যাখ্যান করেছে।",
     "The transferred world files failed verification.": "পাঠানো ওয়ার্ল্ডের ফাইলগুলো অখণ্ডতা যাচাইয়ে উত্তীর্ণ হয়নি।",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "এখানে আবার চেষ্টা করার মতো কিছু নেই।",
     "Saving the pending setup": "পরে করার জন্য রাখা ইনস্টলেশনের তথ্য সেভ করা হচ্ছে",
     "The data folder isn’t ready yet.": "ডেটা ফোল্ডার এখনও প্রস্তুত নয়।",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "এই মডপ্যাকের ফাইলগুলো কপি হওয়ার আগেই লঞ্চার আবার চালু হয়েছে। এটি আবার ইমপোর্ট করুন।",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "এই মডপ্যাকের ফাইলগুলো কপি হওয়ার আগেই লঞ্চার আবার চালু হয়েছে। এটি আবার ইমপোর্ট করুন।",
     "The update was cancelled.": "আপডেট বাতিল করা হয়েছে।",
     "There is no pending modpack update to retry.": "আবার চেষ্টা করার মতো কোনো মডপ্যাক আপডেট বাকি নেই।",
     "There is nothing to update.": "আপডেট করার কিছু নেই।",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "লঞ্চার শুধু Windows-এই রিসাইকেল বিন খালি করতে পারে।",
     "A backup can’t hold this many files.": "একটি ব্যাকআপে এত ফাইল রাখা যায় না।",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "এই ইনস্টলেশনে এমন একটি ফাইল আছে, যার নাম ব্যাকআপ থেকে ফিরিয়ে আনা যায় না। তাই ইনস্টলেশনটি মুছে ফেলা হয়নি।",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "এই ইনস্টলেশন মুছে ফেলার আগের কাজটি শেষ হয়নি, এর ফাইলগুলো এখনও ব্যবহৃত হচ্ছে। লঞ্চার বন্ধ করে আবার চালু করুন, তারপর আবার চেষ্টা করুন।"
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "এই ইনস্টলেশন মুছে ফেলার আগের কাজটি শেষ হয়নি, এর ফাইলগুলো এখনও ব্যবহৃত হচ্ছে। লঞ্চার বন্ধ করে আবার চালু করুন, তারপর আবার চেষ্টা করুন।",
+    "This file is too large to share.": "ফাইলটি এত বড় যে শেয়ার করা যাবে না।",
+    "This server's game version isn't known yet.": "এই সার্ভারে গেমের কোন সংস্করণ চলছে তা এখনও জানা যায়নি।",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "এই Java Apple silicon-এর জন্য তৈরি, তাই এই Mac-এ চলবে না। গেমের সেটিংসে অন্য Java বেছে নিন, অথবা লঞ্চারকে বেছে নিতে দিন।"
   }
 }

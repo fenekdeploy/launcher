@@ -48,7 +48,8 @@
       "back": "Späť",
       "discord": "Discord",
       "discordLine": "Čet a pomoc",
-      "update": "Aktualizovať"
+      "update": "Aktualizovať",
+      "starting": "Spúšťa sa…"
     },
     "earn": {
       "title": "Zarábaj",
@@ -3649,7 +3650,6 @@
       "colours": "Farby: {name}.",
       "openThemes": "Otvoriť motívy",
       "duringGame": "Počas hrania",
-      "inBackground": "Keď je launcher na pozadí",
       "closeWindow": "Pri zatvorení okna",
       "askWhenHosting": "Najprv sa opýtať, ak je môj svet otvorený pre priateľov",
       "startWithSystem": "Spúšťať so systémom v oblasti oznámení",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Zavrieť okno launchera a po ukončení hry ho znova otvoriť",
         "keep_open": "Nechať okno launchera otvorené",
         "close_launcher": "Zavrieť launcher po otvorení okna hry (hra zostane spustená)"
-      },
-      "inBackgrounds": {
-        "tray": "Zostať v spojení: správy a svety priateľov budú prichádzať aj naďalej a v oblasti oznámení sa zobrazí ikona",
-        "quit": "Odpojiť sa, kým je Launcher minimalizovaný"
       },
       "closeWindows": {
         "tray": "Ponechať Launcher v oblasti oznámení, aby ti naďalej chodili správy a pozvánky do svetov priateľov",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "Prihlasovacia služba odmietla túto požiadavku.",
       "AUTH_PROTOCOL_ERROR": "Prihlasovacia služba vrátila odpoveď, ktorej Launcher nerozumie.",
       "AUTH_NOT_CONFIGURED": "V tejto verzii Launchera nie je prihlásenie dostupné.",
-      "NO_GAME_ACCESS": "Tento účet nemá prístup k Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "Tento účet nevlastní Minecraft: Java Edition. Minecraft na telefóne alebo konzole (Bedrock Edition) je samostatná hra.",
       "NOTOKEN_UNAVAILABLE": "Táto verzia nemá demo režim.",
       "PROFILE_SETUP_REQUIRED": "Tento účet ešte nemá profil Minecraft: Java Edition.",
       "SERVICE_UNAVAILABLE": "Služba je dočasne nedostupná. Skús to neskôr.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "QR kód servera",
           "qrSave": "Uložiť obrázok",
           "qrSaved": "Uložené: {name}",
-          "qrFailed": "Obrázok sa nepodarilo uložiť."
+          "qrFailed": "Obrázok sa nepodarilo uložiť.",
+          "link": {
+            "source": "Zo servera",
+            "row": "Zo servera · Fenek Link",
+            "connect": "Pripojiť Fenek Link",
+            "help": "Fenek Link je mod pre server s Fabric alebo NeoForge. Automaticky nám posiela zoznam modov servera a modpack sa hráčom aktualizuje hneď, ako sa na serveri niečo zmení. Do modpacku sa pridajú iba mody z nášho katalógu.",
+            "connected": "Pripojený",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# mod} few {# mody} many {# modu} other {# modov}} · zoznam prijatý {when}",
+            "waitingList": "Čakáme na zoznam zo servera…",
+            "notInCatalog": "Nie sú v katalógu: {mods}",
+            "serverOnly": "Hráči nepotrebujú {count, plural, one {# serverový mod} few {# serverové mody} many {# serverového modu} other {# serverových modov}}",
+            "problemLimit": "Modpack sa neaktualizoval: dnes bolo príliš veľa zmien. Po reštarte servera to skúsime znova.",
+            "problemOther": "Modpack sa neaktualizoval. Po reštarte servera to skúsime znova.",
+            "noPack": "Žiadny z modov servera zatiaľ nie je v našom katalógu.",
+            "again": "Pripojiť znova",
+            "title": "Pripojiť Fenek Link",
+            "stepMod": "Vložte mod do priečinka mods na serveri",
+            "download": "Stiahnuť Fenek Link",
+            "downloaded": "Uložené: {name}",
+            "downloadFailed": "Mod sa nepodarilo stiahnuť. Skontrolujte pripojenie na internet a skúste to znova.",
+            "saveTitle": "Uložiť Fenek Link",
+            "stepKey": "Zapíšte tieto riadky do config/fenek-link.properties",
+            "keyHint": "Súbor sa vytvorí po prvom spustení servera s modom. Kľúč nikomu neukazujte: ktokoľvek ho má, môže zmeniť modpack vášho servera.",
+            "keyMade": "Kľúč bol vytvorený {when}. Vytvorením nového kľúča prestane starý fungovať.",
+            "newKey": "Vytvoriť nový kľúč",
+            "makingKey": "Vytvára sa kľúč…",
+            "stepRestart": "Reštartujte server",
+            "listCame": "Zoznam prijatý: {count, plural, one {# mod} few {# mody} many {# modu} other {# modov}}",
+            "done": "Hotovo",
+            "upload": "Nahrať súbor",
+            "uploadAnother": "Iný súbor",
+            "uploadDrop": "Odstrániť",
+            "uploadHelp": "Môžeš nahrať .mrpack, zip z CurseForge alebo zip priečinka servera. Mody z katalógu sa pridajú ako odkazy, tvoje vlastné mody najprv prejdú kontrolou a súbory nastavení sa pribalia k modpacku. Modpack sa neaktualizuje automaticky: keď sa server zmení, nahraj nový súbor alebo pripoj Fenek Link.",
+            "pickFile": "Vyber súbor modpacku",
+            "uploadName": "Modpack servera",
+            "uploadNone": "V tomto súbore sa nenašiel modpack. Skús .mrpack, zip z CurseForge alebo zip priečinka servera.",
+            "uploadMissing": "Tieto mody sa nedajú zahrnúť do modpacku: {mods}",
+            "uploadRefused": "Katalóg neprijal tento modpack. Otvor ho v sekcii Inštalácie a zdieľaj ho odtiaľ. Tam zistíš dôvod.",
+            "uploadSlow": "Kopírovanie modpacku trvalo príliš dlho. Skús to znova.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {# mod} few {# mody} many {# modu} other {# modov}} z katalógu",
+            "uploadOwn": "{count, plural, one {# tvoj vlastný mod najprv prejde kontrolou} few {# tvoje vlastné mody najprv prejdú kontrolou} many {# tvojho vlastného modu najprv prejde kontrolou} other {# tvojich vlastných modov najprv prejde kontrolou}}",
+            "uploadBundled": "{count, plural, one {# súbor nastavení} few {# súbory nastavení} many {# súboru nastavení} other {# súborov nastavení}}",
+            "uploadSteps": {
+              "reading": "Číta sa súbor…",
+              "copying": "Kopíruje sa modpack…",
+              "checking": "Kontrolujú sa mody…",
+              "sending": "Odosiela sa modpack…"
+            },
+            "uploadMods": "{count, plural, one {Nahrať # mod} few {Nahrať # mody} many {Nahrať # modu} other {Nahrať # modov}}",
+            "uploadModsHelp": "Vyber priamo zo servera kópiu každého modu, ktorý v katalógu chýba, vždy po jednom súbore. Každý najprv skontrolujeme a potom sa približne do desiatich minút pridá do modpacku.",
+            "uploadModTitle": "Vyber jeden z modov servera",
+            "modChecking": "Mod sa kontroluje. Po úspešnej kontrole sa pridá do modpacku.",
+            "modTaken": "Mod je nahratý. Približne do desiatich minút sa pridá do modpacku.",
+            "modInCatalog": "Tento súbor už je v katalógu ako {title}. Ešte sa kontroluje, preto sa do modpacku pridá neskôr.",
+            "modRefused": "Katalóg tento súbor neprijal. Skontroluj, či je to mod pre Fabric alebo NeoForge z priečinka mods na serveri."
+          }
         },
         "month": "Hráči za 30 dní",
         "monthRange": "Za 30 dní: od {min, number} do {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Aktualizáciu sa nepodarilo stiahnuť. Launcher to skúsi neskôr.",
         "signature": "Podpis aktualizácie neprešiel overením, preto sa aktualizácia nenainštalovala.",
-        "install": "Aktualizáciu sa nepodarilo nainštalovať. Stiahni ju cez odkaz."
+        "install": "Aktualizáciu sa nepodarilo nainštalovať. Stiahni ju cez odkaz.",
+        "storage": "V telefóne nie je dosť miesta na aktualizáciu. Uvoľnite trochu miesta a znova stlačte „Aktualizovať“.",
+        "blocked": "Telefón nepovolil Launcheru nainštalovať aktualizáciu. Príčinou môže byť pracovný profil, rodičovská kontrola alebo ochrana Play Protect. Stiahnite si novú verziu z fenek.to.",
+        "conflict": "Launcher v telefóne bol nainštalovaný z iného zdroja, preto ho táto aktualizácia nemôže nahradiť. Aktualizujte ho z pôvodného zdroja alebo ho odinštalujte a nainštalujte si Launcher z fenek.to."
       },
       "rolledBack": "Verzia {failed} sa nespustila správne, preto sa Launcher vrátil k verzii {version}. Nastavenia zostali rovnaké ako pred aktualizáciou. Verzia {failed} sa už nenainštaluje, ale opravená verzia áno.",
       "notesLead": "Čo je nové:",
@@ -7464,7 +7519,8 @@
       "copy": "Kopírovať",
       "copied": "Skopírované",
       "downloadManually": "Stiahnuť balík ručne",
-      "noticeStore": "Táto kópia je nainštalovaná z obchodu s aplikáciami. Aktualizujte tam Launcher na verziu {version}."
+      "noticeStore": "Táto kópia je nainštalovaná z obchodu s aplikáciami. Aktualizujte tam Launcher na verziu {version}.",
+      "noticeZypper": "Táto kópia Launchera bola nainštalovaná z balíka .rpm s naším repozitárom pre zypper. Aktualizujte ju v termináli:"
     },
     "downloads": {
       "title": "Sťahovania",
@@ -8693,7 +8749,8 @@
       "busy": "Obnovuje sa…",
       "done": "Obnovené",
       "checking": "Kontroluje sa…",
-      "checked": "Skontrolované"
+      "checked": "Skontrolované",
+      "retry": "Skúsiť znova"
     },
     "welcome": {
       "label": "Vitaj",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "Kamaráti, čet, svety s kamarátmi bez nastavovania portov a HD skin s touto prezývkou. Účet môžeš pridať aj neskôr v časti Účty.",
       "add": "Pridať",
       "noGameTitle": "Prihlásenie úspešné, no hru nemáš kúpenú",
-      "noGameText": "Máš hru kúpenú na inom e-maile? Prihlás sa tým účtom. Alebo si zahraj demo s vlastnou prezývkou.",
+      "noGameText": "Máte hru kúpenú na inom e-maile? Prihláste sa cez ten účet. Minecraft na telefóne alebo konzole (Bedrock Edition) je samostatná hra a nezahŕňa Java Edition. Alebo si zahrajte demo s vlastnou prezývkou.",
       "noGameOther": "Prihlásiť sa iným účtom",
       "noGameName": "Hrať s prezývkou",
       "laDoneLead": "Toto je prezývka tvojho účtu launchera. Tvoj HD skin a kamaráti sú už k nej priradení.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Pozvánka na server",
         "askWorld": "Žiada o pozvánku do sveta",
         "askOpenWorld": "Žiada vás o otvorenie sveta",
-        "catalogProject": "Z katalógu modov"
+        "catalogProject": "Z katalógu modov",
+        "pushMessage": "Priateľ vám poslal správu",
+        "pushCall": "Volá vám priateľ",
+        "pushChannel": "Správy od priateľov"
       },
       "worlds": {
         "open": "Svet je otvorený",
@@ -9593,12 +9653,25 @@
         "stop": "Zastaviť",
         "filesDamaged": "Súbory hry v aplikácii sú poškodené alebo chýbajú. Preinštalujte aplikáciu.",
         "javaStartFailed": "Nepodarilo sa spustiť Javu v procese hry.",
-        "toolJavaStartFailed": "Nepodarilo sa spustiť Javu v procese inštalátora."
+        "toolJavaStartFailed": "Nepodarilo sa spustiť Javu v procese inštalátora.",
+        "keysMouse": "Myš",
+        "keysKeys": "Klávesy",
+        "mouseLeft": "Ľavé kliknutie",
+        "mouseRight": "Pravé kliknutie",
+        "mouseMiddle": "Stredné kliknutie",
+        "wheelUp": "Koliesko nahor",
+        "wheelDown": "Koliesko nadol",
+        "keySpace": "Medzerník",
+        "keyMode": "Ako funguje",
+        "modeHold": "Podržať",
+        "modeToggle": "Prepínať",
+        "modeOnce": "Raz",
+        "keyLabel": "Popis"
       },
       "phoneControls": {
         "pause": "Pauza",
         "chat": "Chat",
-        "view": "Kamera",
+        "view": "Pohľad",
         "more": "Viac",
         "pad": "Pohyb",
         "sneak": "Zakrádať sa",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Launcher používa mikrofón iba pri hlasových hovoroch s priateľmi a pri skúške mikrofónu.",
         "macosLocalNetwork": "Launcher vyhľadáva svety Minecraft vo vašej domácej sieti a pripája sa k nim priamo, aby ste mohli hrať a hlasovo volať s priateľmi. Internet funguje aj bez tohto povolenia.",
-        "desktopComment": "Nezávislý launcher pre Minecraft: Java Edition"
+        "desktopComment": "Nezávislý launcher pre Minecraft: Java Edition",
+        "storePlay": "Fenek Launcher pripraví Minecraft: Java Edition na hranie. Vyberte si verziu, prípadne pridajte Forge, NeoForge, Fabric alebo Quilt a stlačte Hrať. Potrebnú verziu Javy si Launcher stiahne sám.",
+        "storeCatalog": "Mody, modpacky, shadery a zdrojové balíky nájdete v jednom katalógu. Súbory kontrolujeme skôr, než sa k vám dostanú, a k obľúbeným modom pridávame vlastné recenzie.",
+        "storeFriends": "Hrajte vo svojich svetoch s priateľmi bez nastavovania portov, píšte si v chate a noste HD skin. Svety sa zálohujú a Plynulá hra pomáha aj na slabších počítačoch.",
+        "storeNotOfficial": "Toto nie je oficiálny produkt Minecraft. Nie je schválený spoločnosťami Mojang ani Microsoft a nie je s nimi prepojený."
       },
       "files": {
         "portableMarker": "Tento launcher ukladá svoje údaje do priečinka launcher-data vedľa seba.\nAk chcete znova používať priečinok s údajmi používateľa, odstráňte tento súbor.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "Disk {disk} je takmer plný. Na disku {other} je voľných {free}. Presunúť tam hry?",
       "hintMoveButton": "Presunúť na {other}",
       "hintLow": "{where, select, phone {V pamäti telefónu} none {Na disku} other {Na disku {disk}}} už takmer nie je miesto: voľných je {free}."
+    },
+    "startup": {
+      "title": "Spúšťanie",
+      "steps": "Priebeh spúšťania",
+      "check": "Kontrolujeme inštaláciu",
+      "checkDone": "Inštalácia skontrolovaná",
+      "java": "Spúšťame Javu",
+      "javaDone": "Java spustená",
+      "loader": "Načítavame {loader}",
+      "loaderDone": "{loader} načítaný",
+      "game": "Načítavame hru",
+      "mods": "Načítavame mody",
+      "modsCount": "{count, plural, one {# mod} few {# mody} many {# modu} other {# modov}}",
+      "window": "Otvárame okno hry",
+      "thinking": "Hra premýšľa…",
+      "usually": "zvyčajne {time}",
+      "first": "prvé spustenie trvá dlhšie",
+      "firstFiles": "{loader} pripravuje mody na prvé spustenie",
+      "lastTime": "Naposledy: {time}",
+      "quiet": "Hra už dlhšie nič nevypísala. Pri veľkých modpackoch sa to stáva, počkajte ešte chvíľu.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Zastaviť",
+      "stopping": "Zastavujeme…"
+    },
+    "oldSafari": {
+      "title": "Aktualizujte Safari",
+      "lead": "Launcher zobrazuje svoje okná pomocou Safari. Safari na tomto Macu je príliš staré, preto sa niektoré obrazovky nezobrazia. Aktualizácia je bezplatná.",
+      "password": "Mac môže vyžadovať heslo. Ak ho nepoznáte, požiadajte o pomoc dospelého.",
+      "now": "Teraz Safari {version} · treba 16.4 alebo novšie",
+      "needs": "Vyžaduje Safari 16.4 alebo novšie",
+      "open": "Otvoriť Aktualizáciu softvéru",
+      "anyway": "Aj tak otvoriť",
+      "notOpened": "Aktualizácia softvéru sa neotvorila. Otvorte Systémové nastavenia a v nich Aktualizáciu softvéru.",
+      "helpTitle": "Ako aktualizovať",
+      "help1": "Kliknite na „Otvoriť Aktualizáciu softvéru“.",
+      "help2": "Nainštalujte ponúkanú aktualizáciu macOS alebo Safari.",
+      "help3": "Znova otvorte Launcher.",
+      "helpKeep": "O svoje súbory, svety ani nastavenia neprídete."
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "Serverový modpack by obsahoval priveľa súborov.",
     "The server started but isn’t responding.": "Server sa spustil, ale neodpovedá.",
     "The server stopped while it was starting.": "Server sa počas spúšťania zastavil.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Zostava servera sa zmenila alebo ešte nie je pripravená. Skús to o chvíľu znova.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Zostava servera sa zmenila alebo ešte nie je pripravená. Skús to o chvíľu znova.",
     "Couldn’t save the server’s files.": "Nepodarilo sa uložiť súbory servera.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Nastavenia uložila novšia verzia Launchera, preto zostali nezmenené.",
     "The shared server list for the game is turned off.": "Zdieľaný zoznam serverov pre hru je vypnutý.",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "Odpoveď sa nepodarilo odoslať. Skúste to znova, keď budete mať pripojenie na internet.",
     "The installation record names a runtime package the launcher cannot use.": "V zázname inštalácie je uvedená verzia Javy, ktorú launcher nedokáže použiť.",
     "The log link service": "Služba na zdieľanie odkazov na denníky",
-    "The public mirror is resting.": "Verejné zrkadlo je dočasne pozastavené.",
+    "The public mirror is paused for now.": "Verejné zrkadlo je dočasne pozastavené.",
     "The review service could not be reached. Try again later.": "Nepodarilo sa spojiť so službou na hodnotenia. Skúste to neskôr.",
     "The room's installation no longer exists.": "Inštalácia tejto miestnosti už neexistuje.",
     "This computer has no graphics driver to install.": "Pre tento počítač nie je dostupný vhodný grafický ovládač.",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "Neplatná adresa na odovzdanie hostingu.",
     "Only worlds hosted by the launcher can be handed off.": "Hosťovanie sa dá odovzdať iba pri svetoch spustených cez Launcher.",
     "Reading the world folder": "Načítavanie priečinka sveta",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Počas prenosu sveta sa prerušilo spojenie s hostiteľom. Ak chcete pokračovať, kliknite znova na „Prijať a stiahnuť“.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Počas prenosu sveta sa prerušilo spojenie s hostiteľom. Ak chcete pokračovať, skúste svet prijať znova.",
     "The current host didn’t recognize this transfer.": "Aktuálny hostiteľ nerozpoznal tento prenos.",
     "The current host refused the world handoff.": "Aktuálny hostiteľ odmietol prenos sveta.",
     "The transferred world files failed verification.": "Prenesené súbory sveta neprešli kontrolou integrity.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "Nie je tu čo skúsiť znova.",
     "Saving the pending setup": "Ukladanie odloženej inštalácie",
     "The data folder isn’t ready yet.": "Priečinok s údajmi ešte nie je pripravený.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Launcher sa reštartoval skôr, než sa skopírovali súbory tohto modpacku. Importujte ho znova.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Launcher sa reštartoval skôr, než sa skopírovali súbory tohto modpacku. Importujte ho znova.",
     "The update was cancelled.": "Aktualizácia bola zrušená.",
     "There is no pending modpack update to retry.": "Nie je žiadna čakajúca aktualizácia modpacku, ktorú by bolo možné zopakovať.",
     "There is nothing to update.": "Nie je čo aktualizovať.",
@@ -11156,6 +11271,10 @@
     "Couldn’t open the system’s storage settings.": "Nepodarilo sa otvoriť systémové nastavenia úložiska.",
     "Only Windows lets the launcher empty its bin.": "Launcher môže vyprázdniť Kôš iba vo Windowse.",
     "A backup can’t hold this many files.": "Do Zálohy sa nezmestí toľko súborov.",
-    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "V tejto Inštalácii je súbor, ktorého názov sa nedá obnoviť zo Zálohy, preto Inštalácia nebola odstránená."
+    "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "V tejto Inštalácii je súbor, ktorého názov sa nedá obnoviť zo Zálohy, preto Inštalácia nebola odstránená.",
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Predchádzajúce odstraňovanie tejto Inštalácie sa nedokončilo a jej súbory sa stále používajú. Reštartujte launcher a skúste to znova.",
+    "This file is too large to share.": "Tento súbor je príliš veľký na zdieľanie.",
+    "This server's game version isn't known yet.": "Verzia hry na tomto serveri zatiaľ nie je známa.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Táto Java je určená pre Macy s čipom Apple Silicon a na tomto Macu sa nedá spustiť. Vyberte inú Javu v nastaveniach hry alebo nechajte výber na launcheri."
   }
 }

@@ -1,4 +1,8 @@
 {
+  "link.missing": "कुछ मॉड नहीं हैं: {mods}। Fenek से एक क्लिक में जुड़ो, सब अपने-आप इंस्टॉल हो जाएगा: {link}",
+  "link.missingOne": "एक मॉड नहीं है: {mods}। Fenek से एक क्लिक में जुड़ो, सब अपने-आप इंस्टॉल हो जाएगा: {link}",
+  "link.more": "{first} और {count} और",
+  "link.two": "{first} और {last}",
   "parental.fiveMinutesLeft": "5 मिनट बाकी हैं",
   "parental.linkHidden": "[लिंक छिपा है]",
   "parental.oneMinuteLeft": "1 मिनट बाकी है",

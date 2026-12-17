@@ -235,6 +235,7 @@ async fn move_to_disk<R: Runtime>(
             state
                 .console()
                 .info("Launcher data moved to another disk; restarting to use it");
+            crate::update::staged::mark_start_shown(&target);
             app.restart();
         }
         Err(error) => {
@@ -319,6 +320,15 @@ async fn open_system<R: Runtime>(_app: &AppHandle<R>) -> bool {
 #[cfg(not(target_os = "android"))]
 async fn open_system<R: Runtime>(app: &AppHandle<R>) -> bool {
     use tauri_plugin_opener::OpenerExt;
+    // macOS 11 and 12 have System Preferences, which has no storage page: their own
+    // Storage Management app shows it. System Settings (13 and later) has the page.
+    const STORAGE_APP: &str = "/System/Library/CoreServices/Applications/Storage Management.app";
+    if cfg!(target_os = "macos")
+        && !std::path::Path::new("/System/Applications/System Settings.app").exists()
+        && std::path::Path::new(STORAGE_APP).exists()
+    {
+        return app.opener().open_path(STORAGE_APP, None::<&str>).is_ok();
+    }
     let page = if cfg!(windows) {
         "ms-settings:storagesense"
     } else if cfg!(target_os = "macos") {

@@ -3,17 +3,22 @@ import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it, vi } from 'vitest';
 import type { AppSnapshot, InstanceSummary, OperationResult } from '../lib/contracts';
 import { accountFixture, instanceFixture, snapshotFixture } from '../test/fixtures';
+import { iconPaths } from '../test/icons';
 import { LaunchBar } from './LaunchBar';
 
 let launchFails = false;
+/** Launch asks that wait for an answer, until set back. */
+let launchWaits = false;
 
 function backend() {
   launchFails = false;
+  launchWaits = false;
   const calls: { cmd: string; args: unknown }[] = [];
   mockIPC((cmd, args) => {
     calls.push({ cmd, args });
     if (cmd === 'install_instance' || cmd === 'repair_instance') return { operationId: 'op-1' };
     if (cmd === 'launch_game') {
+      if (launchWaits) return new Promise(() => undefined);
       if (launchFails) {
         // eslint-disable-next-line @typescript-eslint/only-throw-error -- mirrors the IPC error envelope
         throw {
@@ -268,6 +273,44 @@ describe('LaunchBar', () => {
     );
     expect(within(bar()).getByRole('status')).toHaveTextContent(/Install/);
     expect(within(bar()).queryByRole('button', { name: /^(Install|Retry install)$/ })).toBeNull();
+  });
+
+  it('shows Starting… while the launch is asked, and a second press sends nothing', async () => {
+    const calls = backend();
+    launchWaits = true;
+    render(<LaunchBar snapshot={chosen([instanceFixture({ health: 'ready' })])} />);
+    const play = within(bar()).getByRole('button', { name: 'Play' });
+    // The launch bar's own Play: the stepped triangle.
+    expect(play.querySelector('svg')?.innerHTML).toBe(iconPaths('playStep'));
+    fireEvent.click(play);
+    const starting = await within(bar()).findByRole('button', { name: 'Starting…' });
+    expect(starting).toHaveAttribute('aria-busy', 'true');
+    expect(starting).toHaveAttribute('aria-disabled', 'true');
+    expect(starting).not.toBeDisabled();
+    expect(starting.querySelector('svg')).toBeNull();
+    fireEvent.click(starting);
+    fireEvent.click(starting);
+    expect(calls.filter((c) => c.cmd === 'launch_game')).toHaveLength(1);
+  });
+
+  it('shows the chosen player with their head, and the star only for the default', () => {
+    backend();
+    const instance = instanceFixture({ health: 'ready', profile: { kind: 'notoken', id: 'alex' } });
+    const account = accountFixture({
+      notokenProfiles: [
+        { id: 'tester', name: 'Tester' },
+        { id: 'alex', name: 'Alex' },
+      ],
+      defaultProfile: { kind: 'notoken', id: 'tester' },
+    });
+    const { rerender } = render(<LaunchBar snapshot={chosen([instance], { account })} />);
+    const playAs = () => within(bar()).getByRole('combobox', { name: 'Play as' });
+    expect(playAs()).toHaveTextContent('Alex');
+    expect(playAs().querySelectorAll('svg')).toHaveLength(2);
+    expect(playAs().innerHTML).not.toContain(iconPaths('star'));
+    rerender(<LaunchBar snapshot={chosen([instanceFixture({ health: 'ready' })], { account })} />);
+    expect(playAs()).toHaveTextContent('Tester');
+    expect(playAs().innerHTML).toContain(iconPaths('star'));
   });
 
   it('runs its main action once when asked, for the chosen installation only', async () => {

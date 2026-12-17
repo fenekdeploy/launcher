@@ -12,6 +12,7 @@ import type {
 import { Dialog } from '../../components/Dialog';
 import { addDialog, removeDialog } from '../../components/dialogStack';
 import { instanceFixture, snapshotFixture } from '../../test/fixtures';
+import { iconPaths } from '../../test/icons';
 import { FENEK_PICTURE } from './fenekStore';
 import { FriendsCorner } from './FriendsCorner';
 import { hideFriends, showChat } from './showChat';
@@ -1130,6 +1131,8 @@ describe('friends corner', () => {
     setup(signedIn({ friends: [{ ...ALEX, at: 1, online: true, playing: null }] }));
     const panel = await openPanel();
     const plus = within(panel).getByRole('button', { name: 'New group' });
+    // Its own picture, people, so it does not read as a second Add a friend.
+    expect(plus.querySelector('svg')?.innerHTML).toBe(iconPaths('users'));
     expect(plus).toHaveAttribute('aria-disabled', 'true');
     expect(plus).toHaveAttribute('title', 'A group needs at least two friends.');
     fireEvent.click(plus);

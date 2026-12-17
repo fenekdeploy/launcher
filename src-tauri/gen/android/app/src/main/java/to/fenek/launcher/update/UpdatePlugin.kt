@@ -1,6 +1,7 @@
 package to.fenek.launcher.update
 
 import android.app.Activity
+import to.fenek.launcher.MainActivity
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -14,6 +15,7 @@ import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
+import org.json.JSONObject
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
 import java.io.File
@@ -46,12 +48,22 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
         if (args.ask) {
           val allow =
             Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
-          activity.runOnUiThread { activity.startActivity(allow) }
+          val screen = MainActivity.screen(activity)
+          activity.runOnUiThread {
+            try {
+              screen.startActivity(allow)
+            } catch (_: Exception) {
+              // A phone without that page (some work and child profiles): nothing opens,
+              // and the update waits as before.
+            }
+          }
         }
         invoke.resolve(JSObject().put("installing", false))
         return
       }
       val installer = context.packageManager.packageInstaller
+      // A refusal of an earlier try is not this one's.
+      UpdateReceiver.refused.set(null)
       val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
       // An update of this app only: Android refuses the session for any other package.
       params.setAppPackageName(context.packageName)
@@ -96,6 +108,14 @@ class UpdatePlugin(private val activity: Activity) : Plugin(activity) {
   @Command
   fun source(invoke: Invoke) {
     invoke.resolve(JSObject().put("store", fromStore(activity.applicationContext)))
+  }
+
+  // How Android's installer ended the last update it refused (UpdateReceiver), once: a
+  // fixed word, or null while there is none.
+  @Command
+  fun refused(invoke: Invoke) {
+    val word = UpdateReceiver.refused.getAndSet(null)
+    invoke.resolve(JSObject().put("reason", word ?: JSONObject.NULL))
   }
 
   companion object {

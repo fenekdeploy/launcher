@@ -52,6 +52,9 @@ version="$(node -p "require('./package.json').version")"
 date="$(git log -1 --format=%cs)"
 metainfo="$src/src-tauri/linux/$app_id.metainfo.xml"
 sed -i "s|^    <!-- build/flatpak/build.sh writes the version it builds here. -->$|    <release version=\"$version\" date=\"$date\" />|" "$metainfo"
+sed -i "s|<launchable type=\"desktop-id\">Fenek Launcher.desktop</launchable>|<launchable type=\"desktop-id\">$app_id.desktop</launchable>|" "$metainfo"
+grep -q "<launchable type=\"desktop-id\">$app_id.desktop</launchable>" "$metainfo" ||
+  { echo "build/flatpak/build.sh: no launchable line in the metainfo" >&2; exit 1; }
 grep -q "<release version=\"$version\"" "$metainfo" ||
   { echo "build/flatpak/build.sh: no release line in the metainfo" >&2; exit 1; }
 appstreamcli validate --no-net "$metainfo"

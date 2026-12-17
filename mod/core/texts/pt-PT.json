@@ -1,4 +1,8 @@
 {
+  "link.missing": "Faltam-te alguns mods: {mods}. Entra com um clique pelo Fenek e fica tudo instalado: {link}",
+  "link.missingOne": "Falta-te um mod: {mods}. Entra com um clique pelo Fenek e fica tudo instalado: {link}",
+  "link.more": "{first} e mais {count}",
+  "link.two": "{first} e {last}",
   "parental.fiveMinutesLeft": "Faltam 5 minutos",
   "parental.linkHidden": "[ligação oculta]",
   "parental.oneMinuteLeft": "Falta 1 minuto",

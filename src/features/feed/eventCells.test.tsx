@@ -116,7 +116,7 @@ describe('the events card in the feed', () => {
         kind: 'cape',
         title: 'Live cape',
         starts: at(Date.now() - DAY),
-        ends: '2026-12-15T12:00:00Z',
+        ends: at(Date.now() + DAY),
         url: 'https://www.minecraft.net/en-us/article/cape',
         text: 'Sign in before December 15',
         image: `img/${'a'.repeat(64)}.jpg`,

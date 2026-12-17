@@ -1,4 +1,8 @@
 {
+  "link.missing": "Не хватает модов: {mods}. Зайди одной кнопкой через Fenek, всё поставится само: {link}",
+  "link.missingOne": "Не хватает мода: {mods}. Зайди одной кнопкой через Fenek, всё поставится само: {link}",
+  "link.more": "{first} и ещё {count}",
+  "link.two": "{first} и {last}",
   "parental.fiveMinutesLeft": "Осталось 5 минут",
   "parental.linkHidden": "[ссылка скрыта]",
   "parental.oneMinuteLeft": "Осталась 1 минута",

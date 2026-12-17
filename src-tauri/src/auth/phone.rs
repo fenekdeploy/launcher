@@ -9,7 +9,8 @@
 //!   sign-in outlives the app's process.
 
 use crate::stay::PhoneSide as _;
-use std::sync::OnceLock;
+use std::collections::HashMap;
+use std::sync::{Mutex, OnceLock};
 
 use serde::Deserialize;
 use tauri::Wry;
@@ -95,28 +96,76 @@ struct Kept {
     value: Option<String>,
 }
 
+/// Secrets the Kotlin side could not take yet: the launcher had no screen (its process
+/// kept for a game after the player swiped it away) or the Keystore failed for a moment.
+/// A refreshed sign-in must not be lost for that, nor make the core take the phone for
+/// one without a vault (which forgets every saved account): it waits here, is read from
+/// here, and is written at the next call or when the screen comes back. The secret it
+/// replaces stays sealed on the disk until then, so a process that ends first keeps the
+/// sign-in from before the refresh.
+static WAITING: Mutex<Option<HashMap<String, SecretString>>> = Mutex::new(None);
+
+fn waiting() -> std::sync::MutexGuard<'static, Option<HashMap<String, SecretString>>> {
+    WAITING
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+fn seal(key: &str, secret: &SecretString) -> bool {
+    plugin_handle().is_ok_and(|handle| {
+        handle
+            .ask::<serde_json::Value>(
+                "put",
+                serde_json::json!({ "key": key, "value": secret.expose() }),
+            )
+            .is_ok()
+    })
+}
+
+/// Writes what waits, once the Kotlin side can take it again.
+pub fn write_waiting() {
+    let mut waiting = waiting();
+    if let Some(map) = waiting.as_mut() {
+        map.retain(|key, secret| !seal(key, secret));
+    }
+}
+
 /// The Android Keystore, through the app's Kotlin side.
 pub struct PhoneStore;
 
 impl SecretStore for PhoneStore {
     fn put(&self, key: &str, secret: &SecretString) -> LauncherResult<()> {
-        plugin_handle()?
-            .ask::<serde_json::Value>(
-                "put",
-                serde_json::json!({ "key": key, "value": secret.expose() }),
-            )
-            .map(drop)
-            .map_err(|_| unavailable())
+        let mut waiting = waiting();
+        if seal(key, secret) {
+            // The Kotlin side takes secrets again: what waited goes with this one.
+            if let Some(map) = waiting.as_mut() {
+                map.remove(key);
+                map.retain(|other, secret| !seal(other, secret));
+            }
+        } else {
+            waiting
+                .get_or_insert_with(HashMap::new)
+                .insert(key.to_owned(), SecretString::new(secret.expose()));
+        }
+        Ok(())
     }
 
     fn get(&self, key: &str) -> LauncherResult<Option<SecretString>> {
+        if let Some(secret) = waiting().as_ref().and_then(|map| map.get(key)) {
+            return Ok(Some(SecretString::new(secret.expose())));
+        }
         let kept = plugin_handle()?
             .ask::<Kept>("get", serde_json::json!({ "key": key }))
             .map_err(|_| unavailable())?;
+        // The Kotlin side answers again: what waited is written now.
+        write_waiting();
         Ok(kept.value.map(SecretString::new))
     }
 
     fn delete(&self, key: &str) -> LauncherResult<()> {
+        if let Some(map) = waiting().as_mut() {
+            map.remove(key);
+        }
         plugin_handle()?
             .ask::<serde_json::Value>("delete", serde_json::json!({ "key": key }))
             .map(drop)

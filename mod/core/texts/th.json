@@ -1,4 +1,8 @@
 {
+  "link.missing": "ยังขาดมอด: {mods} คลิกเดียวเข้าเล่นผ่าน Fenek แล้วระบบจะติดตั้งทุกอย่างให้เอง: {link}",
+  "link.missingOne": "ยังขาดมอด: {mods} คลิกเดียวเข้าเล่นผ่าน Fenek แล้วระบบจะติดตั้งทุกอย่างให้เอง: {link}",
+  "link.more": "{first} และอีก {count}",
+  "link.two": "{first} และ {last}",
   "parental.fiveMinutesLeft": "เหลืออีก 5 นาที",
   "parental.linkHidden": "[ซ่อนลิงก์แล้ว]",
   "parental.oneMinuteLeft": "เหลืออีก 1 นาที",

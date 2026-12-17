@@ -48,7 +48,8 @@
       "back": "뒤로",
       "discord": "Discord",
       "discordLine": "채팅 및 도움말",
-      "update": "업데이트"
+      "update": "업데이트",
+      "starting": "실행 중…"
     },
     "earn": {
       "title": "수익 창출",
@@ -3649,7 +3650,6 @@
       "colours": "색상: {name}.",
       "openThemes": "테마 열기",
       "duringGame": "게임 실행 중",
-      "inBackground": "런처가 백그라운드에 있을 때",
       "closeWindow": "창을 닫을 때",
       "askWhenHosting": "친구에게 세계를 공개한 상태라면 먼저 확인",
       "startWithSystem": "시스템 시작 시 트레이에서 실행",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "런처 창을 닫고 게임 종료 후 다시 열기",
         "keep_open": "런처 창을 열린 상태로 유지",
         "close_launcher": "게임 창이 열리면 런처 종료 (게임은 계속 실행)"
-      },
-      "inBackgrounds": {
-        "tray": "연결 유지: 메시지와 친구들의 세계 소식을 계속 받고, 알림 영역에 아이콘이 표시돼요",
-        "quit": "런처가 최소화되어 있는 동안 연결 끊기"
       },
       "closeWindows": {
         "tray": "메시지와 친구들의 세계 초대를 계속 받도록 런처를 트레이에 유지",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "로그인 서비스에서 요청을 거부했어요.",
       "AUTH_PROTOCOL_ERROR": "로그인 서비스에서 런처가 이해할 수 없는 응답을 보냈어요.",
       "AUTH_NOT_CONFIGURED": "이 런처 버전에서는 로그인할 수 없어요.",
-      "NO_GAME_ACCESS": "이 계정에는 Minecraft: Java Edition 이용 권한이 없어요.",
+      "NO_GAME_ACCESS": "이 계정에는 Minecraft: Java Edition 이용 권한이 없어요. 휴대폰이나 콘솔에서 하는 Minecraft(Bedrock Edition)는 별개의 게임이에요.",
       "NOTOKEN_UNAVAILABLE": "이 버전에는 체험판 모드가 없어요.",
       "PROFILE_SETUP_REQUIRED": "이 계정에는 아직 Minecraft: Java Edition 프로필이 없어요.",
       "SERVICE_UNAVAILABLE": "일시적으로 서비스를 이용할 수 없어요. 나중에 다시 시도해 주세요.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "서버 QR 코드",
           "qrSave": "이미지 저장",
           "qrSaved": "저장했어요: {name}",
-          "qrFailed": "이미지를 저장하지 못했어요."
+          "qrFailed": "이미지를 저장하지 못했어요.",
+          "link": {
+            "source": "서버에서 가져옴",
+            "row": "서버에서 가져옴 · Fenek Link",
+            "connect": "Fenek Link 연결",
+            "help": "Fenek Link는 Fabric 또는 NeoForge 서버용 모드예요. 서버의 모드 목록을 자동으로 보내 줘서, 서버가 바뀌면 플레이어의 모드팩도 바로 업데이트돼요. 모드팩에는 저희 목록에 있는 모드만 포함돼요.",
+            "connected": "연결됨",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, other {모드 #개}} · 목록 수신: {when}",
+            "waitingList": "서버의 목록을 기다리는 중…",
+            "notInCatalog": "목록에 없는 모드: {mods}",
+            "serverOnly": "{count, plural, other {플레이어에게 필요 없는 서버용 모드 #개}}",
+            "problemLimit": "오늘 변경이 너무 많아서 모드팩을 업데이트하지 못했어요. 서버를 다시 시작하면 다시 시도해요.",
+            "problemOther": "모드팩을 업데이트하지 못했어요. 서버를 다시 시작하면 다시 시도해요.",
+            "noPack": "서버의 모드 중 저희 목록에 있는 모드가 아직 없어요.",
+            "again": "다시 연결",
+            "title": "Fenek Link 연결",
+            "stepMod": "서버의 mods 폴더에 모드를 넣으세요",
+            "download": "Fenek Link 다운로드",
+            "downloaded": "저장됨: {name}",
+            "downloadFailed": "모드를 다운로드하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
+            "saveTitle": "Fenek Link 저장",
+            "stepKey": "config/fenek-link.properties에 아래 내용을 입력하세요",
+            "keyHint": "모드를 넣고 서버를 처음 실행하면 파일이 생겨요. 키가 있으면 누구나 서버의 모드팩을 바꿀 수 있으니, 다른 사람에게 키를 보여 주지 마세요.",
+            "keyMade": "키 생성: {when}. 새 키를 만들면 기존 키는 사용할 수 없어요.",
+            "newKey": "새 키 만들기",
+            "makingKey": "키 만드는 중…",
+            "stepRestart": "서버를 다시 시작하세요",
+            "listCame": "목록 수신: {count, plural, other {모드 #개}}",
+            "done": "완료",
+            "upload": "파일 업로드",
+            "uploadAnother": "다른 파일",
+            "uploadDrop": "제거",
+            "uploadHelp": ".mrpack, CurseForge zip 또는 서버 폴더를 압축한 zip 파일을 사용할 수 있어요. 목록에 있는 모드는 링크로 추가되고, 직접 넣은 모드는 먼저 검토를 거쳐요. 설정 파일도 모드팩에 포함돼요. 이 모드팩은 자동으로 업데이트되지 않아요. 서버가 바뀌면 새 파일을 업로드하거나 Fenek Link를 연결해 주세요.",
+            "pickFile": "모드팩 파일 선택",
+            "uploadName": "서버 모드팩",
+            "uploadNone": "이 파일에서 모드팩을 찾지 못했어요. .mrpack, CurseForge zip 또는 서버 폴더를 압축한 zip 파일을 사용해 보세요.",
+            "uploadMissing": "다음 모드는 모드팩에 포함할 수 없어요: {mods}",
+            "uploadRefused": "모드팩이 목록에 등록되지 않았어요. ‘설치본’에서 모드팩을 열고 공유하면 이유를 확인할 수 있어요.",
+            "uploadSlow": "모드팩 복사 시간이 너무 오래 걸렸어요. 다시 시도해 주세요.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, other {목록의 모드 #개}}",
+            "uploadOwn": "{count, plural, other {직접 넣은 모드 #개는 먼저 검토를 거쳐요}}",
+            "uploadBundled": "{count, plural, other {설정 파일 #개}}",
+            "uploadSteps": {
+              "reading": "파일 읽는 중…",
+              "copying": "모드팩 복사 중…",
+              "checking": "모드 확인 중…",
+              "sending": "모드팩 전송 중…"
+            },
+            "uploadMods": "{count, plural, other {모드 #개 업로드}}",
+            "uploadModsHelp": "카탈로그에 없는 모드는 서버에서 사용 중인 파일을 하나씩 선택해 주세요. 각 파일을 먼저 검사한 뒤, 약 10분 안에 모드팩에 반영해요.",
+            "uploadModTitle": "서버 모드 하나 선택",
+            "modChecking": "모드를 검사 중이에요. 검사를 통과하면 모드팩에 반영돼요.",
+            "modTaken": "모드를 업로드했어요. 약 10분 안에 모드팩에 반영돼요.",
+            "modInCatalog": "이 파일은 이미 카탈로그에 {title}(으)로 등록되어 있어요. 아직 검사 중이라 모드팩에는 나중에 반영돼요.",
+            "modRefused": "이 파일을 카탈로그에 등록하지 못했어요. 서버의 mods 폴더에 있는 Fabric 또는 NeoForge 모드인지 확인해 주세요."
+          }
         },
         "month": "30일간 플레이어 수",
         "monthRange": "30일간: {min, number}~{max, number}명",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "업데이트를 다운로드하지 못했어요. 런처가 나중에 다시 시도해요.",
         "signature": "업데이트의 서명이 일치하지 않아 설치하지 않았어요.",
-        "install": "업데이트를 설치하지 못했어요. 링크에서 다운로드해 주세요."
+        "install": "업데이트를 설치하지 못했어요. 링크에서 다운로드해 주세요.",
+        "storage": "휴대전화에 업데이트할 공간이 부족해요. 공간을 조금 비우고 ‘업데이트’를 다시 눌러 주세요.",
+        "blocked": "휴대전화에서 런처의 업데이트 설치를 차단했어요. 직장 프로필, 자녀 보호 기능 또는 Play 프로텍트 때문일 수 있어요. fenek.to에서 새 버전을 다운로드해 주세요.",
+        "conflict": "휴대전화의 런처는 다른 곳에서 설치한 앱이라 이 업데이트로 교체할 수 없어요. 처음 다운로드한 곳에서 업데이트하거나, 런처를 삭제하고 fenek.to에서 다시 설치해 주세요."
       },
       "rolledBack": "버전 {failed}이(가) 제대로 실행되지 않아 런처가 버전 {version}(으)로 돌아갔어요. 설정은 업데이트 전과 같아요. 버전 {failed}은(는) 다시 설치하지 않지만, 문제가 수정된 버전이 나오면 설치해요.",
       "notesLead": "새로운 점:",
@@ -7464,7 +7519,8 @@
       "copy": "복사",
       "copied": "복사됨",
       "downloadManually": "패키지 직접 다운로드",
-      "noticeStore": "앱 스토어에서 설치한 런처예요. 해당 스토어에서 버전 {version}(으)로 업데이트해 주세요."
+      "noticeStore": "앱 스토어에서 설치한 런처예요. 해당 스토어에서 버전 {version}(으)로 업데이트해 주세요.",
+      "noticeZypper": "이 런처는 zypper용 저장소가 포함된 .rpm 패키지로 설치됐어요. 터미널에서 업데이트해 주세요:"
     },
     "downloads": {
       "title": "다운로드",
@@ -8693,7 +8749,8 @@
       "busy": "새로고침 중…",
       "done": "새로고침 완료",
       "checking": "확인 중…",
-      "checked": "확인 완료"
+      "checked": "확인 완료",
+      "retry": "다시 시도"
     },
     "welcome": {
       "label": "환영해요",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "이 닉네임으로 친구, 채팅, HD 스킨을 이용하고 포트 설정 없이 친구와 세계를 즐겨 보세요. 나중에 계정에서 추가해도 돼요.",
       "add": "추가",
       "noGameTitle": "로그인했지만 게임을 구매하지 않았어요",
-      "noGameText": "다른 이메일로 게임을 구매했나요? 그 계정으로 로그인해 주세요. 또는 원하는 닉네임으로 데모를 플레이할 수 있어요.",
+      "noGameText": "다른 이메일로 게임을 구매했나요? 그 계정으로 로그인해 주세요. 휴대폰이나 콘솔용 Minecraft(Bedrock Edition)는 별도 게임이라 Java Edition이 포함되어 있지 않아요. 또는 원하는 닉네임으로 데모를 플레이할 수 있어요.",
       "noGameOther": "다른 계정으로 로그인",
       "noGameName": "닉네임으로 플레이",
       "laDoneLead": "런처 계정의 닉네임이에요. HD 스킨과 친구가 이미 연결되어 있어요.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "서버 초대",
         "askWorld": "세계에 초대해 달라고 요청했어요",
         "askOpenWorld": "세계를 열어 달라고 요청했어요",
-        "catalogProject": "모드 목록에서"
+        "catalogProject": "모드 목록에서",
+        "pushMessage": "친구가 메시지를 보냈어요",
+        "pushCall": "친구에게 전화가 왔어요",
+        "pushChannel": "친구 메시지"
       },
       "worlds": {
         "open": "세계가 열렸어요",
@@ -9593,7 +9653,20 @@
         "stop": "중지",
         "filesDamaged": "앱에 있는 게임 파일이 손상되었거나 없어요. 앱을 다시 설치해 주세요.",
         "javaStartFailed": "게임 프로세스에서 Java를 실행하지 못했어요.",
-        "toolJavaStartFailed": "설치 프로그램 프로세스에서 Java를 실행하지 못했어요."
+        "toolJavaStartFailed": "설치 프로그램 프로세스에서 Java를 실행하지 못했어요.",
+        "keysMouse": "마우스",
+        "keysKeys": "키",
+        "mouseLeft": "왼쪽 클릭",
+        "mouseRight": "오른쪽 클릭",
+        "mouseMiddle": "가운데 클릭",
+        "wheelUp": "휠 위로",
+        "wheelDown": "휠 아래로",
+        "keySpace": "스페이스 바",
+        "keyMode": "작동 방식",
+        "modeHold": "누르고 있기",
+        "modeToggle": "켜기/끄기",
+        "modeOnce": "한 번",
+        "keyLabel": "버튼 이름"
       },
       "phoneControls": {
         "pause": "일시 정지",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "런처는 친구와 음성 통화를 하거나 마이크를 테스트할 때만 마이크를 사용해요.",
         "macosLocalNetwork": "런처는 홈 네트워크에서 Minecraft 세계를 찾아 직접 연결해 친구와 함께 플레이하고 음성 통화를 할 수 있게 해요. 이 권한을 허용하지 않아도 인터넷은 사용할 수 있어요.",
-        "desktopComment": "Minecraft: Java Edition 독립 런처"
+        "desktopComment": "Minecraft: Java Edition 독립 런처",
+        "storePlay": "Fenek Launcher가 Minecraft: Java Edition 플레이 준비를 해 줘요. 버전을 고르고, 원한다면 Forge, NeoForge, Fabric 또는 Quilt를 추가한 다음 ‘플레이’를 누르세요. 필요한 Java는 런처가 알아서 다운로드해요.",
+        "storeCatalog": "모드, 모드팩, 셰이더, 리소스 팩을 한 카탈로그에서 찾아보세요. 모든 파일은 다운로드하기 전에 검사를 거치며, 인기 모드에는 저희가 직접 쓴 리뷰도 있어요.",
+        "storeFriends": "포트 설정 없이 내 세계에서 친구들과 함께 플레이하고, 채팅을 나누고, HD 스킨도 입어 보세요. 세계는 백업되며, 사양이 낮은 컴퓨터에서는 ‘부드러운 플레이’가 도움을 줘요.",
+        "storeNotOfficial": "Minecraft 공식 제품이 아니에요. Mojang이나 Microsoft의 승인을 받지 않았으며, 두 회사와 관련이 없어요."
       },
       "files": {
         "portableMarker": "이 런처는 런처와 같은 위치의 launcher-data 폴더에 데이터를 저장해요.\n사용자별 데이터 폴더를 다시 사용하려면 이 파일을 삭제하세요.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "{disk} 디스크가 거의 꽉 찼어요. {other} 디스크에는 {free}가 남아 있어요. 게임을 그쪽으로 옮길까요?",
       "hintMoveButton": "{other}(으)로 이동",
       "hintLow": "{where, select, phone {휴대폰에} none {디스크에} other {{disk} 디스크에}} 공간이 거의 없어요. {free}만 남아 있어요."
+    },
+    "startup": {
+      "title": "실행 중",
+      "steps": "실행 진행 상황",
+      "check": "설치본 확인 중",
+      "checkDone": "설치본 확인 완료",
+      "java": "Java 시작 중",
+      "javaDone": "Java 시작 완료",
+      "loader": "{loader} 로딩 중",
+      "loaderDone": "{loader} 로딩 완료",
+      "game": "게임 로딩 중",
+      "mods": "모드 로딩 중",
+      "modsCount": "{count, plural, other {모드 #개}}",
+      "window": "게임 창 여는 중",
+      "thinking": "게임이 생각 중이에요…",
+      "usually": "보통 {time} 소요",
+      "first": "처음 실행할 때는 시간이 더 걸려요",
+      "firstFiles": "{loader}에서 모드의 첫 실행을 준비하고 있어요",
+      "lastTime": "지난번: {time}",
+      "quiet": "게임에서 한동안 아무 메시지도 보내지 않았어요. 큰 모드팩은 시간이 오래 걸리기도 하니 조금만 더 기다려 주세요.",
+      "seconds": "{seconds, number, ::.#}초",
+      "stop": "중지",
+      "stopping": "중지 중…"
+    },
+    "oldSafari": {
+      "title": "Safari 업데이트",
+      "lead": "런처는 Safari를 사용해 화면을 표시해요. 이 Mac의 Safari 버전이 너무 오래되어 일부 화면이 표시되지 않아요. 업데이트는 무료예요.",
+      "password": "Mac에서 암호를 요구할 수 있어요. 암호를 모르면 어른에게 도움을 요청하세요.",
+      "now": "현재 Safari {version} · 16.4 이상 필요",
+      "needs": "Safari 16.4 이상 필요",
+      "open": "소프트웨어 업데이트 열기",
+      "anyway": "그냥 열기",
+      "notOpened": "소프트웨어 업데이트가 열리지 않았어요. 시스템 환경설정을 열고 ‘소프트웨어 업데이트’를 선택하세요.",
+      "helpTitle": "업데이트 방법",
+      "help1": "‘소프트웨어 업데이트 열기’를 누르세요.",
+      "help2": "표시되는 macOS 또는 Safari 업데이트를 설치하세요.",
+      "help3": "런처를 다시 여세요.",
+      "helpKeep": "파일, 세계, 설정은 그대로 유지돼요."
     }
   },
   "errors": {
@@ -10528,7 +10643,7 @@
     "The installation identifier is invalid.": "설치본 식별자가 올바르지 않아요.",
     "The installation name can’t contain control characters.": "설치본 이름에는 제어 문자를 넣을 수 없어요.",
     "The installation name can’t contain invisible text direction marks.": "설치본 이름에는 보이지 않는 텍스트 방향 표시 문자를 넣을 수 없어요.",
-    "The installation name must be 1–{max} characters.": "설치본 이름은 1~{max}자여야 해요.",
+    "The installation name must be 1–{max} characters.": "설치본 이름은 1~{max, plural, other {#자}}여야 해요.",
     "The installation no longer exists.": "이 설치본은 더 이상 없어요.",
     "The installation or world has changed since you were shown the changes. Please review them again.": "변경 사항을 표시한 뒤 설치본이나 세계가 바뀌었어요. 변경 사항을 다시 확인해 주세요.",
     "The installation record does not match its version metadata. Create a new installation for this version.": "설치본 기록이 버전 정보와 일치하지 않아요. 이 버전으로 새 설치본을 만들어 주세요.",
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "서버 팩의 파일 수가 너무 많아져요.",
     "The server started but isn’t responding.": "서버가 시작되었지만 응답하지 않아요.",
     "The server stopped while it was starting.": "서버가 시작되는 도중에 중지되었어요.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "서버 구성이 변경되었거나 아직 준비되지 않았어요. 잠시 후 다시 시도하세요.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "서버 구성이 변경되었거나 아직 준비되지 않았어요. 잠시 후 다시 시도하세요.",
     "Couldn’t save the server’s files.": "서버 파일을 저장하지 못했어요.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "더 최신 런처 버전에서 저장한 설정이어서 변경하지 않고 그대로 두었어요.",
     "The shared server list for the game is turned off.": "게임의 공용 서버 목록이 꺼져 있어요.",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "답변을 보내지 못했어요. 인터넷에 연결되면 다시 시도해 주세요.",
     "The installation record names a runtime package the launcher cannot use.": "설치본 기록에 런처가 사용할 수 없는 Java 버전이 지정되어 있어요.",
     "The log link service": "로그 링크 서비스",
-    "The public mirror is resting.": "공개 미러가 잠시 중단된 상태예요.",
+    "The public mirror is paused for now.": "공개 미러가 잠시 중단된 상태예요.",
     "The review service could not be reached. Try again later.": "리뷰 서비스에 연결하지 못했어요. 나중에 다시 시도해 주세요.",
     "The room's installation no longer exists.": "이 방의 설치본이 더 이상 존재하지 않아요.",
     "This computer has no graphics driver to install.": "이 컴퓨터에 설치할 수 있는 그래픽 드라이버가 없어요.",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "호스팅을 넘겨줄 주소가 올바르지 않아요.",
     "Only worlds hosted by the launcher can be handed off.": "런처로 연 세계만 호스팅을 넘길 수 있어요.",
     "Reading the world folder": "세계 폴더 읽는 중",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "세계를 전송하던 중 호스트와의 연결이 끊겼어요. 계속하려면 ‘수락하고 다운로드’를 다시 눌러 주세요.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "세계를 전송하던 중 호스트와의 연결이 끊겼어요. 계속하려면 다시 수락해 주세요.",
     "The current host didn’t recognize this transfer.": "현재 호스트가 이 전송을 인식하지 못했어요.",
     "The current host refused the world handoff.": "현재 호스트가 세계 전송을 거절했어요.",
     "The transferred world files failed verification.": "전송된 세계 파일의 무결성 검사에 실패했어요.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "여기에는 다시 시도할 항목이 없어요.",
     "Saving the pending setup": "대기 중인 설치 저장 중",
     "The data folder isn’t ready yet.": "데이터 폴더가 아직 준비되지 않았어요.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "이 모드팩의 파일 복사가 끝나기 전에 런처가 다시 시작됐어요. 다시 가져와 주세요.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "이 모드팩의 파일 복사가 끝나기 전에 런처가 다시 시작됐어요. 다시 가져와 주세요.",
     "The update was cancelled.": "업데이트가 취소됐어요.",
     "There is no pending modpack update to retry.": "다시 시도할 대기 중인 모드팩 업데이트가 없어요.",
     "There is nothing to update.": "업데이트할 것이 없어요.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "런처는 Windows에서만 휴지통을 비울 수 있어요.",
     "A backup can’t hold this many files.": "백업에 담기에는 파일이 너무 많아요.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "이 설치본에 백업에서 이름을 복원할 수 없는 파일이 있어 설치본을 삭제하지 않았어요.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "이 설치본의 이전 삭제 작업이 끝나지 않아 파일이 아직 사용 중이에요. 런처를 다시 시작한 뒤 다시 시도해 주세요."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "이 설치본의 이전 삭제 작업이 끝나지 않아 파일이 아직 사용 중이에요. 런처를 다시 시작한 뒤 다시 시도해 주세요.",
+    "This file is too large to share.": "파일이 너무 커서 공유할 수 없어요.",
+    "This server's game version isn't known yet.": "이 서버의 게임 버전은 아직 알 수 없어요.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "이 Java는 Apple Silicon용이라 이 Mac에서 실행할 수 없어요. 게임 설정에서 다른 Java를 선택하거나 런처가 자동으로 선택하게 해 주세요."
   }
 }

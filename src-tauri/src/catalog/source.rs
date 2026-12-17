@@ -429,6 +429,7 @@ impl<F: Fetch> MetadataService<F> {
                 ErrorCode::UnsupportedVersionMetadata,
                 "The list of other Minecraft versions was rejected.",
             )
+            .with_detail("metadata", "catalog")
         };
         let bytes = if fetched.not_modified {
             kept.map(|k| k.bytes.clone()).ok_or_else(refused)?
@@ -594,6 +595,7 @@ impl<F: Fetch> MetadataService<F> {
                 ErrorCode::UnsupportedVersionMetadata,
                 "This version is no longer listed by Mojang.",
             )
+            .with_detail("metadata", "unlisted")
         })?;
         if !descriptor::VERSION_TYPES.contains(&entry.version_type.as_str()) {
             return Err(descriptor::unsupported("version type"));

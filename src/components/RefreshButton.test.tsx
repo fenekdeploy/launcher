@@ -37,14 +37,44 @@ describe('refresh button', () => {
     vi.useRealTimers();
   });
 
-  it('says it is done even when the asking failed, with words on the button', async () => {
+  it('shows no tick when the asking failed: it reads Try again until the next press', async () => {
     vi.useFakeTimers();
-    render(<RefreshButton label="Refresh" onRefresh={() => Promise.reject(new Error('down'))} />);
+    let fail = true;
+    const onRefresh = vi.fn(() => (fail ? Promise.reject(new Error('down')) : Promise.resolve()));
+    render(<RefreshButton label="Refresh" onRefresh={onRefresh} />);
     fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
     await act(async () => {
       await vi.advanceTimersByTimeAsync(600);
     });
+    const retry = screen.getByRole('button', { name: 'Try again' });
+    expect(retry).not.toHaveAttribute('aria-disabled');
+    expect(screen.getByRole('status')).toHaveTextContent('');
+    expect(screen.queryByText('Refreshed')).toBeNull();
+    // It stays until pressed again, and a press asks at once.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeVisible();
+    fail = false;
+    fireEvent.click(retry);
+    expect(onRefresh).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(600);
+    });
     expect(screen.getByRole('button', { name: 'Refreshed' })).toBeVisible();
+    vi.useRealTimers();
+  });
+
+  it('takes false from the asking as a failure, and names an icon-only button by it', async () => {
+    vi.useFakeTimers();
+    render(<RefreshButton label="Refresh" iconOnly onRefresh={() => Promise.resolve(false)} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(600);
+    });
+    const retry = screen.getByRole('button', { name: 'Try again' });
+    expect(retry).toHaveAttribute('title', 'Try again');
+    expect(screen.getByRole('status')).toHaveTextContent('');
     vi.useRealTimers();
   });
 

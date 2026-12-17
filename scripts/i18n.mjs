@@ -408,6 +408,40 @@ export type Messages = ${typeOf(en.ui, 0)};
   );
   rawOutputs.push([desktopPath, desktopNext]);
 
+  // The AppStream metainfo that software centres show (.deb, .rpm, AppImage, Flatpak):
+  // the summary and the description in every language the catalogs have.
+  const metainfoPath = join(root, 'src-tauri/linux/to.fenek.launcher.metainfo.xml');
+  const metainfoCurrent = readFileSync(metainfoPath, 'utf8');
+  const storeParts = ['storePlay', 'storeCatalog', 'storeFriends', 'storeNotOfficial'];
+  const packagingOf = (tag) => catalogs[tag]?.ui?.native?.packaging ?? {};
+  const oneLine = (text) => xmlText(text.replace(/[\r\n]+/g, ' ').trim());
+  const langsWith = (key) =>
+    tags
+      .filter((tag) => tag !== 'en')
+      .filter((tag) => {
+        const value = packagingOf(tag)[key];
+        return typeof value === 'string' && value.trim() !== '';
+      })
+      .map((tag) => [xdgLocale(tag), packagingOf(tag)[key]])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  const metainfoLines = [`  <summary>${oneLine(packagingOf('en').desktopComment)}</summary>`];
+  for (const [loc, value] of langsWith('desktopComment')) {
+    metainfoLines.push(`  <summary xml:lang="${loc}">${oneLine(value)}</summary>`);
+  }
+  metainfoLines.push('', '  <description>');
+  for (const key of storeParts) {
+    metainfoLines.push(`    <p>${oneLine(packagingOf('en')[key])}</p>`);
+    for (const [loc, value] of langsWith(key)) {
+      metainfoLines.push(`    <p xml:lang="${loc}">${oneLine(value)}</p>`);
+    }
+  }
+  metainfoLines.push('  </description>');
+  const metainfoNext = metainfoCurrent.replace(
+    /( *<!-- npm run i18n writes the summary and description below\. -->\n)[\s\S]*?<\/description>\n/,
+    `$1${metainfoLines.join('\n')}\n`,
+  );
+  rawOutputs.push([metainfoPath, metainfoNext]);
+
   const outputs = [
     [enPath, enUpdated],
     [typesPath, typesText],
@@ -460,6 +494,11 @@ export function escapeAppleString(text) {
     .replace(/\\/g, '\\\\')
     .replace(/"/g, '\\"')
     .replace(/[\r\n]/g, ' ');
+}
+
+/** Escapes text for an XML element's content. */
+export function xmlText(text) {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 /** Maps a BCP 47 catalog tag to an XDG `.desktop` locale key. */

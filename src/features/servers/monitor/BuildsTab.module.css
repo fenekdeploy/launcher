@@ -382,3 +382,24 @@
   border-radius: var(--radius-md);
   background: #fff;
 }
+
+/* Fenek Link: its buttons beside a "?", and the connect dialog's steps. */
+.linkActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  margin-block-start: var(--space-1);
+}
+
+.linkSteps {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+}
+
+.linkSteps > li {
+  display: grid;
+  gap: var(--space-2);
+}

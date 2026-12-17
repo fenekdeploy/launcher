@@ -61,6 +61,19 @@ async function windowContent() {
     const { ConsoleApp } = await import('./features/console/ConsoleApp');
     return <ConsoleApp />;
   }
+  // A Mac whose Safari is too old for the screens gets one window that asks to update
+  // it; "Open anyway" draws the launcher as it can.
+  const { safariTooOld, openedAnyway } = await import('./features/oldSafari/check');
+  if (safariTooOld() && !openedAnyway()) {
+    const { OldSafari } = await import('./features/oldSafari/OldSafari');
+    return (
+      <OldSafari
+        onAnyway={() => {
+          location.reload();
+        }}
+      />
+    );
+  }
   const [{ App }, { ErrorBoundary }, { startAliveSignal }] = await Promise.all([
     import('./app/App'),
     import('./features/reports/ErrorBoundary'),

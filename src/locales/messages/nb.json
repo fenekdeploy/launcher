@@ -48,7 +48,8 @@
       "discord": "Discord",
       "discordLine": "Chat og hjelp",
       "skins": "Skins",
-      "update": "Oppdater"
+      "update": "Oppdater",
+      "starting": "Starter…"
     },
     "earn": {
       "title": "Tjen",
@@ -3649,7 +3650,6 @@
       "colours": "Farger: {name}.",
       "openThemes": "Åpne temaer",
       "duringGame": "Mens et spill kjører",
-      "inBackground": "Når launcheren er i bakgrunnen",
       "closeWindow": "Når du lukker vinduet",
       "askWhenHosting": "Spør først hvis verdenen min er åpen for venner",
       "startWithSystem": "Start med systemet i systemstatusfeltet",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Lukk Launcher-vinduet og åpne det igjen når du avslutter spillet",
         "keep_open": "Hold Launcher-vinduet åpent",
         "close_launcher": "Lukk launcheren når spillvinduet åpnes (spillet fortsetter å kjøre)"
-      },
-      "inBackgrounds": {
-        "tray": "Forbli tilkoblet: Du får fortsatt meldinger og venners verdener, og et ikon vises i systemstatusfeltet",
-        "quit": "Koble fra mens launcheren er minimert"
       },
       "closeWindows": {
         "tray": "Behold launcheren i systemstatusfeltet for å få meldinger og invitasjoner til venners verdener",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "Påloggingstjenesten avviste forespørselen.",
       "AUTH_PROTOCOL_ERROR": "Påloggingstjenesten sendte et svar som launcheren ikke forstår.",
       "AUTH_NOT_CONFIGURED": "Pålogging er ikke tilgjengelig i denne versjonen av launcheren.",
-      "NO_GAME_ACCESS": "Denne kontoen har ikke tilgang til Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "Denne kontoen eier ikke Minecraft: Java Edition. Minecraft på mobil eller konsoll (Bedrock Edition) er et eget spill.",
       "NOTOKEN_UNAVAILABLE": "Denne versjonen har ingen demomodus.",
       "PROFILE_SETUP_REQUIRED": "Denne kontoen har ingen Minecraft: Java Edition-profil ennå.",
       "SERVICE_UNAVAILABLE": "Tjenesten er midlertidig utilgjengelig. Prøv igjen senere.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "Serverens QR-kode",
           "qrSave": "Lagre bildet",
           "qrSaved": "Lagret: {name}",
-          "qrFailed": "Kunne ikke lagre bildet."
+          "qrFailed": "Kunne ikke lagre bildet.",
+          "link": {
+            "source": "Fra serveren",
+            "row": "Fra serveren · Fenek Link",
+            "connect": "Koble til Fenek Link",
+            "help": "Fenek Link er en mod for servere med Fabric eller NeoForge. Den sender oss automatisk serverens modliste, og spillernes modpakke oppdateres så snart serveren endres. Bare moder fra katalogen vår tas med i modpakken.",
+            "connected": "Tilkoblet",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# mod} other {# moder}} · liste mottatt {when}",
+            "waitingList": "Venter på listen fra serveren…",
+            "notInCatalog": "Ikke i katalogen: {mods}",
+            "serverOnly": "Spillerne trenger ikke {count, plural, one {# servermod} other {# servermoder}}",
+            "problemLimit": "Modpakken ble ikke oppdatert: Det har vært for mange endringer i dag. Vi prøver igjen når serveren starter på nytt.",
+            "problemOther": "Modpakken ble ikke oppdatert. Vi prøver igjen når serveren starter på nytt.",
+            "noPack": "Ingen av modene på serveren finnes i katalogen vår ennå.",
+            "again": "Koble til på nytt",
+            "title": "Koble til Fenek Link",
+            "stepMod": "Legg moden i serverens mods-mappe",
+            "download": "Last ned Fenek Link",
+            "downloaded": "Lagret: {name}",
+            "downloadFailed": "Kunne ikke laste ned moden. Sjekk internettforbindelsen og prøv igjen.",
+            "saveTitle": "Lagre Fenek Link",
+            "stepKey": "Skriv inn disse linjene i config/fenek-link.properties",
+            "keyHint": "Filen opprettes første gang serveren starter med moden. Hold nøkkelen hemmelig: Alle som har den, kan endre serverens modpakke.",
+            "keyMade": "Nøkkelen ble opprettet {when}. Lager du en ny, slutter den gamle å virke.",
+            "newKey": "Lag ny nøkkel",
+            "makingKey": "Lager nøkkel…",
+            "stepRestart": "Start serveren på nytt",
+            "listCame": "Liste mottatt: {count, plural, one {# mod} other {# moder}}",
+            "done": "Ferdig",
+            "upload": "Last opp fil",
+            "uploadAnother": "Annen fil",
+            "uploadDrop": "Fjern",
+            "uploadHelp": "Bruk en .mrpack-fil, en zip-fil fra CurseForge eller en zip-fil av servermappen. Moder fra katalogen legges til som lenker, dine egne moder sjekkes først, og innstillingsfilene følger med modpakken. Modpakken oppdateres ikke automatisk: Last opp en ny fil når serveren endres, eller koble til Fenek Link.",
+            "pickFile": "Velg modpakkefil",
+            "uploadName": "Serverens modpakke",
+            "uploadNone": "Fant ingen modpakke i filen. Prøv en .mrpack-fil, en zip-fil fra CurseForge eller en zip-fil av servermappen.",
+            "uploadMissing": "Disse modene kan ikke tas med i modpakken: {mods}",
+            "uploadRefused": "Katalogen godtok ikke modpakken. Åpne den under Installasjoner og del den derfra for å se hvorfor.",
+            "uploadSlow": "Det tok for lang tid å kopiere modpakken. Prøv igjen.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {# mod} other {# moder}} fra katalogen",
+            "uploadOwn": "{count, plural, one {# egen mod sjekkes først} other {# egne moder sjekkes først}}",
+            "uploadBundled": "{count, plural, one {# innstillingsfil} other {# innstillingsfiler}}",
+            "uploadSteps": {
+              "reading": "Leser filen…",
+              "copying": "Kopierer modpakken…",
+              "checking": "Sjekker modene…",
+              "sending": "Sender modpakken…"
+            },
+            "uploadMods": "{count, plural, one {Last opp # mod} other {Last opp # mods}}",
+            "uploadModsHelp": "Velg serverens egen kopi av hver mod som mangler i katalogen, én fil om gangen. Hver fil sjekkes først, og så legges den til i modpakken innen omtrent ti minutter.",
+            "uploadModTitle": "Velg en av serverens mods",
+            "modChecking": "Moden sjekkes. Den legges til i modpakken når den er godkjent.",
+            "modTaken": "Moden er lastet opp. Den legges til i modpakken innen omtrent ti minutter.",
+            "modInCatalog": "Denne filen finnes allerede i katalogen som {title}. Den sjekkes fortsatt, så den legges til i modpakken senere.",
+            "modRefused": "Katalogen godtok ikke denne filen. Sjekk at det er en Fabric- eller NeoForge-mod fra serverens mods-mappe."
+          }
         },
         "month": "Spillere siste 30 dager",
         "monthRange": "Siste 30 dager: {min, number} til {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Kunne ikke laste ned oppdateringen. Launcheren prøver igjen senere.",
         "signature": "Signaturen til oppdateringen stemte ikke, så den ble ikke installert.",
-        "install": "Kunne ikke installere oppdateringen. Last den ned via lenken."
+        "install": "Kunne ikke installere oppdateringen. Last den ned via lenken.",
+        "storage": "Det er ikke nok ledig plass på telefonen til oppdateringen. Frigjør litt plass og trykk på «Oppdater» igjen.",
+        "blocked": "Telefonen lot ikke launcheren installere oppdateringen. Det kan skyldes en jobbprofil, foreldrekontroll eller Play Protect. Last ned den nye versjonen fra fenek.to.",
+        "conflict": "Launcheren på telefonen er installert fra et annet sted, så denne oppdateringen kan ikke erstatte den. Oppdater den der du lastet den ned, eller avinstaller den og installer launcheren fra fenek.to."
       },
       "rolledBack": "Versjon {failed} startet ikke som den skulle, så launcheren gikk tilbake til versjon {version}. Innstillingene dine er som før oppdateringen. Versjon {failed} blir ikke installert igjen, men en rettet versjon vil bli det.",
       "notesLead": "Dette er nytt:",
@@ -7464,7 +7519,8 @@
       "copy": "Kopier",
       "copied": "Kopiert",
       "downloadManually": "Last ned pakken manuelt",
-      "noticeStore": "Denne kopien er installert fra en appbutikk. Oppdater launcheren der til versjon {version}."
+      "noticeStore": "Denne kopien er installert fra en appbutikk. Oppdater launcheren der til versjon {version}.",
+      "noticeZypper": "Denne kopien er installert fra en .rpm-pakke med vårt pakkebrønnoppsett for zypper. Oppdater den i en terminal:"
     },
     "downloads": {
       "title": "Nedlastinger",
@@ -8693,7 +8749,8 @@
       "busy": "Oppdaterer…",
       "done": "Oppdatert",
       "checking": "Sjekker…",
-      "checked": "Sjekket"
+      "checked": "Sjekket",
+      "retry": "Prøv igjen"
     },
     "welcome": {
       "label": "Velkommen",
@@ -8724,7 +8781,7 @@
       "addLauncherTitle": "Launcherkonto (valgfritt)",
       "add": "Legg til",
       "noGameTitle": "Logget inn, men spillet er ikke kjøpt",
-      "noGameText": "Kjøpte du spillet med en annen e-postadresse? Logg inn med den kontoen. Eller spill demoen med ditt eget kallenavn.",
+      "noGameText": "Kjøpte du spillet med en annen e-postadresse? Logg inn med den kontoen. Minecraft på mobil eller konsoll (Bedrock Edition) er et eget spill og inkluderer ikke Java Edition. Eller spill demoen med ditt eget kallenavn.",
       "noGameOther": "Logg inn med en annen konto",
       "noGameName": "Spill med kallenavn",
       "playMode": "Slik starter du spillet",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Invitasjon til en server",
         "askWorld": "Ber om en invitasjon til en verden",
         "askOpenWorld": "Ber deg åpne en verden",
-        "catalogProject": "Fra modkatalogen"
+        "catalogProject": "Fra modkatalogen",
+        "pushMessage": "En venn sendte deg en melding",
+        "pushCall": "En venn ringer deg",
+        "pushChannel": "Meldinger fra venner"
       },
       "worlds": {
         "open": "Verdenen er åpen",
@@ -9593,12 +9653,25 @@
         "stop": "Stopp",
         "filesDamaged": "Spillfilene i appen er skadet eller mangler. Installer appen på nytt.",
         "javaStartFailed": "Kunne ikke starte Java i spillprosessen.",
-        "toolJavaStartFailed": "Kunne ikke starte Java i installasjonsprogrammets prosess."
+        "toolJavaStartFailed": "Kunne ikke starte Java i installasjonsprogrammets prosess.",
+        "keysMouse": "Mus",
+        "keysKeys": "Taster",
+        "mouseLeft": "Venstreklikk",
+        "mouseRight": "Høyreklikk",
+        "mouseMiddle": "Midtklikk",
+        "wheelUp": "Rull opp",
+        "wheelDown": "Rull ned",
+        "keySpace": "Mellomrom",
+        "keyMode": "Virkemåte",
+        "modeHold": "Hold inne",
+        "modeToggle": "Av og på",
+        "modeOnce": "Én gang",
+        "keyLabel": "Tekst"
       },
       "phoneControls": {
         "pause": "Pause",
         "chat": "Chat",
-        "view": "Kamera",
+        "view": "Synsvinkel",
         "more": "Mer",
         "pad": "Bevegelse",
         "sneak": "Snik",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Launcheren bruker mikrofonen bare i talesamtaler med venner og når du tester mikrofonen.",
         "macosLocalNetwork": "Launcheren finner Minecraft-verdener på hjemmenettverket ditt og kobler til dem direkte for spilling og talesamtaler med venner. Internett fungerer også uten denne tillatelsen.",
-        "desktopComment": "Uavhengig launcher for Minecraft: Java Edition"
+        "desktopComment": "Uavhengig launcher for Minecraft: Java Edition",
+        "storePlay": "Fenek Launcher gjør Minecraft: Java Edition klart til spilling. Velg en versjon, legg til Forge, NeoForge, Fabric eller Quilt hvis du vil, og trykk på «Spill». Launcheren laster ned riktig Java automatisk.",
+        "storeCatalog": "Modder, modpakker, shadere og ressurspakker er samlet i én katalog. Filene sjekkes før du får dem, og populære modder har anmeldelser skrevet av oss.",
+        "storeFriends": "Spill i verdenene dine med venner uten å sette opp porter, snakk sammen i chatten og bruk et HD-skin. Verdenene blir sikkerhetskopiert, og «Jevn spilling» hjelper på svakere datamaskiner.",
+        "storeNotOfficial": "Dette er ikke et offisielt Minecraft-produkt. Det er ikke godkjent av eller tilknyttet Mojang eller Microsoft."
       },
       "files": {
         "portableMarker": "Denne launcheren lagrer dataene sine i mappen launcher-data ved siden av seg.\nSlett denne filen for å bruke brukerens datamappe igjen.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "Disk {disk} er nesten full. Det er {free} ledig på {other}. Vil du flytte spillene dit?",
       "hintMoveButton": "Flytt til {other}",
       "hintLow": "Det er nesten ikke plass igjen {where, select, phone {på telefonen} none {på disken} other {på disk {disk}}}: {free} ledig."
+    },
+    "startup": {
+      "title": "Starter",
+      "steps": "Oppstartsfremdrift",
+      "check": "Sjekker installasjonen",
+      "checkDone": "Installasjonen er sjekket",
+      "java": "Starter Java",
+      "javaDone": "Java er startet",
+      "loader": "Laster inn {loader}",
+      "loaderDone": "{loader} er lastet inn",
+      "game": "Laster inn spillet",
+      "mods": "Laster inn modder",
+      "modsCount": "{count, plural, one {# mod} other {# modder}}",
+      "window": "Åpner spillvinduet",
+      "thinking": "Spillet tenker…",
+      "usually": "vanligvis {time}",
+      "first": "første oppstart tar lengre tid",
+      "firstFiles": "{loader} gjør moddene klare til første oppstart",
+      "lastTime": "Forrige gang: {time}",
+      "quiet": "Spillet har ikke skrevet noe på en stund. Store modpakker kan bruke så lang tid, så vent litt til.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Stopp",
+      "stopping": "Stopper…"
+    },
+    "oldSafari": {
+      "title": "Oppdater Safari",
+      "lead": "Launcheren bruker Safari til å vise vinduene sine. Safari på denne Macen er for gammel, så noen skjermer vil ikke vises. Oppdateringen er gratis.",
+      "password": "Macen kan be om passordet sitt. Hvis du ikke vet hva det er, kan du spørre en voksen.",
+      "now": "Safari {version} nå · krever 16.4 eller nyere",
+      "needs": "Krever Safari 16.4 eller nyere",
+      "open": "Åpne Programvareoppdatering",
+      "anyway": "Åpne likevel",
+      "notOpened": "Programvareoppdatering ble ikke åpnet. Åpne Systemvalg og deretter Programvareoppdatering.",
+      "helpTitle": "Slik oppdaterer du",
+      "help1": "Klikk på «Åpne Programvareoppdatering».",
+      "help2": "Installer oppdateringen for macOS eller Safari som tilbys der.",
+      "help3": "Åpne launcheren igjen.",
+      "helpKeep": "Du mister ikke filer, verdener eller innstillinger."
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "Serverpakken ville fått for mange filer.",
     "The server started but isn’t responding.": "Serveren startet, men svarer ikke.",
     "The server stopped while it was starting.": "Serveren stoppet under oppstart.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Serverens modpakke har endret seg eller er ikke klar ennå. Prøv igjen om litt.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Serverens modpakke har endret seg eller er ikke klar ennå. Prøv igjen om litt.",
     "Couldn’t save the server’s files.": "Kunne ikke lagre serverens filer.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Innstillingene ble lagret av en nyere versjon av launcheren og ble derfor ikke endret.",
     "The shared server list for the game is turned off.": "Den delte serverlisten for spillet er slått av.",
@@ -11044,7 +11159,7 @@
     "The answer could not be sent. Try again when you are online.": "Kunne ikke sende svaret. Prøv igjen når du har internett.",
     "The installation record names a runtime package the launcher cannot use.": "Installasjonsoppføringen angir en Java-utgave som launcheren ikke kan bruke.",
     "The log link service": "Tjenesten for logglenker",
-    "The public mirror is resting.": "Den offentlige speilserveren er midlertidig satt på pause.",
+    "The public mirror is paused for now.": "Den offentlige speilserveren er midlertidig satt på pause.",
     "The review service could not be reached. Try again later.": "Kunne ikke kontakte tjenesten for anmeldelser. Prøv igjen senere.",
     "The room's installation no longer exists.": "Installasjonen til dette rommet finnes ikke lenger.",
     "This computer has no graphics driver to install.": "Det finnes ingen passende grafikkdriver for denne datamaskinen.",
@@ -11077,7 +11192,7 @@
     "Invalid host handoff endpoint.": "Ugyldig adresse for overføring av vertskap.",
     "Only worlds hosted by the launcher can be handed off.": "Du kan bare overlate vertskapet til andre for verdener startet gjennom launcheren.",
     "Reading the world folder": "Leser verdensmappen",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Forbindelsen til verten ble brutt mens verdenen ble overført. Trykk på «Godta og last ned» igjen for å fortsette.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Forbindelsen til verten ble brutt mens verdenen ble overført. Prøv å godta igjen for å fortsette.",
     "The current host didn’t recognize this transfer.": "Den nåværende verten kjente ikke igjen denne overføringen.",
     "The current host refused the world handoff.": "Den nåværende verten avviste overføringen av verdenen.",
     "The transferred world files failed verification.": "De overførte verdensfilene besto ikke integritetskontrollen.",
@@ -11096,7 +11211,7 @@
     "Nothing is waiting to be tried again.": "Det er ingenting å prøve på nytt her.",
     "Saving the pending setup": "Lagring av den ventende installasjonen",
     "The data folder isn’t ready yet.": "Datamappen er ikke klar ennå.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Launcheren startet på nytt før filene til denne modpakken var ferdig kopiert. Importer den på nytt.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Launcheren startet på nytt før filene til denne modpakken var ferdig kopiert. Importer den på nytt.",
     "The update was cancelled.": "Oppdateringen ble avbrutt.",
     "There is no pending modpack update to retry.": "Det er ingen ventende modpakkeoppdatering å prøve på nytt.",
     "There is nothing to update.": "Det er ingenting å oppdatere.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "Launcheren kan bare tømme papirkurven i Windows.",
     "A backup can’t hold this many files.": "En sikkerhetskopi har ikke plass til så mange filer.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "En fil i denne installasjonen har et navn som ikke kan gjenopprettes fra en sikkerhetskopi. Derfor ble installasjonen ikke slettet.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "En tidligere sletting av denne installasjonen er ikke ferdig, og filene er fortsatt i bruk. Start launcheren på nytt og prøv igjen."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "En tidligere sletting av denne installasjonen er ikke ferdig, og filene er fortsatt i bruk. Start launcheren på nytt og prøv igjen.",
+    "This file is too large to share.": "Filen er for stor til å deles.",
+    "This server's game version isn't known yet.": "Spillversjonen på denne serveren er ikke kjent ennå.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Denne Java-utgaven er laget for Mac med Apple Silicon og kan ikke kjøres på denne Macen. Velg en annen Java-utgave i spillinnstillingene, eller la launcheren velge."
   }
 }

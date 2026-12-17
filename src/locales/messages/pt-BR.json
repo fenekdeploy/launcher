@@ -48,7 +48,8 @@
       "back": "Voltar",
       "discord": "Discord",
       "discordLine": "Chat e ajuda",
-      "update": "Atualizar"
+      "update": "Atualizar",
+      "starting": "Iniciando…"
     },
     "earn": {
       "title": "Ganhe",
@@ -3649,7 +3650,6 @@
       "colours": "Cores: {name}.",
       "openThemes": "Abrir Temas",
       "duringGame": "Durante o jogo",
-      "inBackground": "Quando o Launcher estiver em segundo plano",
       "closeWindow": "Ao fechar a janela",
       "askWhenHosting": "Perguntar antes se meu Mundo estiver aberto para amigos",
       "startWithSystem": "Iniciar com o sistema, na bandeja",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Fechar a janela do Launcher e reabrir ao sair do jogo",
         "keep_open": "Manter a janela do Launcher aberta",
         "close_launcher": "Fechar o Launcher quando a janela do jogo abrir (o jogo continua rodando)"
-      },
-      "inBackgrounds": {
-        "tray": "Continuar conectado: mensagens e mundos de amigos continuam chegando, e um ícone fica na área de notificação",
-        "quit": "Desconectar enquanto o Launcher estiver minimizado"
       },
       "closeWindows": {
         "tray": "Manter o Launcher na bandeja para continuar recebendo mensagens e convites para os mundos dos amigos",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "O serviço de entrada recusou a solicitação.",
       "AUTH_PROTOCOL_ERROR": "O serviço de entrada retornou uma resposta que o Launcher não entende.",
       "AUTH_NOT_CONFIGURED": "A entrada não está disponível nesta versão do Launcher.",
-      "NO_GAME_ACCESS": "Esta conta não tem acesso ao Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "Esta conta não tem Minecraft: Java Edition. O Minecraft de celular ou console (Bedrock Edition) é um jogo separado.",
       "NOTOKEN_UNAVAILABLE": "Esta versão não tem modo de demonstração.",
       "PROFILE_SETUP_REQUIRED": "Esta conta ainda não tem um perfil do Minecraft: Java Edition.",
       "SERVICE_UNAVAILABLE": "O serviço está temporariamente indisponível. Tente novamente mais tarde.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "QR code do servidor",
           "qrSave": "Salvar imagem",
           "qrSaved": "Salvo: {name}",
-          "qrFailed": "Não foi possível salvar a imagem."
+          "qrFailed": "Não foi possível salvar a imagem.",
+          "link": {
+            "source": "Do servidor",
+            "row": "Do servidor · Fenek Link",
+            "connect": "Conectar Fenek Link",
+            "help": "Fenek Link é um mod para servidores Fabric ou NeoForge. Ele nos envia a lista de mods do servidor automaticamente, e o modpack dos jogadores é atualizado assim que o servidor muda. Só entram no modpack os mods do nosso catálogo.",
+            "connected": "Conectado",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# mod} many {# mods} other {# mods}} · lista recebida {when}",
+            "waitingList": "Aguardando a lista do servidor…",
+            "notInCatalog": "Fora do catálogo: {mods}",
+            "serverOnly": "Os jogadores não precisam de {count, plural, one {# mod de servidor} many {# mods de servidor} other {# mods de servidor}}",
+            "problemLimit": "O modpack não foi atualizado: houve muitas alterações hoje. Vamos tentar de novo quando o servidor reiniciar.",
+            "problemOther": "O modpack não foi atualizado. Vamos tentar de novo quando o servidor reiniciar.",
+            "noPack": "Nenhum dos mods do servidor está no nosso catálogo ainda.",
+            "again": "Conectar de novo",
+            "title": "Conectar Fenek Link",
+            "stepMod": "Coloque o mod na pasta mods do servidor",
+            "download": "Baixar Fenek Link",
+            "downloaded": "Salvo: {name}",
+            "downloadFailed": "Não foi possível baixar o mod. Verifique sua conexão e tente de novo.",
+            "saveTitle": "Salvar Fenek Link",
+            "stepKey": "Adicione estas linhas em config/fenek-link.properties",
+            "keyHint": "O arquivo aparece após a primeira inicialização do servidor com o mod. Não compartilhe a chave: qualquer pessoa com ela pode alterar o modpack do seu servidor.",
+            "keyMade": "A chave foi criada {when}. Criar uma nova desativa a anterior.",
+            "newKey": "Criar nova chave",
+            "makingKey": "Criando chave…",
+            "stepRestart": "Reinicie o servidor",
+            "listCame": "Lista recebida: {count, plural, one {# mod} many {# mods} other {# mods}}",
+            "done": "Pronto",
+            "upload": "Enviar arquivo",
+            "uploadAnother": "Outro arquivo",
+            "uploadDrop": "Remover",
+            "uploadHelp": "Use um .mrpack, um zip do CurseForge ou um zip da pasta do servidor. Os mods do catálogo são adicionados como links, seus próprios mods passam por análise primeiro, e os arquivos de configuração vão junto com o modpack. Ele não se atualiza sozinho: quando o servidor mudar, envie um novo arquivo ou conecte o Fenek Link.",
+            "pickFile": "Escolha um arquivo de modpack",
+            "uploadName": "Modpack do servidor",
+            "uploadNone": "Nenhum modpack encontrado neste arquivo. Use um .mrpack, um zip do CurseForge ou um zip da pasta do servidor.",
+            "uploadMissing": "Não é possível incluir estes mods no modpack: {mods}",
+            "uploadRefused": "O catálogo não aceitou este modpack. Abra o modpack em Instalações e compartilhe por lá para ver o motivo.",
+            "uploadSlow": "A cópia do modpack demorou demais. Tente de novo.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {# mod} many {# mods} other {# mods}} do catálogo",
+            "uploadOwn": "{count, plural, one {# mod seu passará por análise primeiro} many {# mods seus passarão por análise primeiro} other {# mods seus passarão por análise primeiro}}",
+            "uploadBundled": "{count, plural, one {# arquivo de configuração} many {# arquivos de configuração} other {# arquivos de configuração}}",
+            "uploadSteps": {
+              "reading": "Lendo o arquivo…",
+              "copying": "Copiando o modpack…",
+              "checking": "Verificando os mods…",
+              "sending": "Enviando o modpack…"
+            },
+            "uploadMods": "{count, plural, one {Enviar # mod} many {Enviar # mods} other {Enviar # mods}}",
+            "uploadModsHelp": "Escolha a cópia de cada mod que falta no catálogo direto do servidor, um arquivo por vez. Vamos verificar cada um primeiro. Depois, ele será incluído no modpack em cerca de dez minutos.",
+            "uploadModTitle": "Escolha um mod do servidor",
+            "modChecking": "O mod está em análise. Ele será incluído no modpack quando for aprovado.",
+            "modTaken": "Mod enviado. Ele será incluído no modpack em cerca de dez minutos.",
+            "modInCatalog": "Este arquivo já está no catálogo como {title}. Ele ainda está em análise, então será incluído no modpack mais tarde.",
+            "modRefused": "O catálogo não aceitou este arquivo. Confira se ele é um mod para Fabric ou NeoForge da pasta mods do servidor."
+          }
         },
         "month": "Jogadores em 30 dias",
         "monthRange": "Em 30 dias: de {min, number} a {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Não foi possível baixar a atualização. O Launcher tentará de novo mais tarde.",
         "signature": "A assinatura da atualização não passou na verificação, por isso ela não foi instalada.",
-        "install": "Não foi possível instalar a atualização. Baixe pelo link."
+        "install": "Não foi possível instalar a atualização. Baixe pelo link.",
+        "storage": "Não há espaço suficiente no celular para a atualização. Libere um pouco de espaço e toque em “Atualizar” de novo.",
+        "blocked": "Seu celular não deixou o Launcher instalar a atualização. Isso pode acontecer por causa de um perfil de trabalho, do controle parental ou do Play Protect. Baixe a nova versão em fenek.to.",
+        "conflict": "O Launcher no seu celular foi instalado de outra fonte, por isso esta atualização não pode substituí-lo. Atualize pela fonte de onde você baixou ou desinstale e instale o Launcher de fenek.to."
       },
       "rolledBack": "A versão {failed} não iniciou corretamente, então o Launcher voltou para a versão {version}. Suas configurações continuam como estavam antes da atualização. A versão {failed} não será instalada de novo, mas uma versão corrigida será.",
       "notesLead": "Novidades:",
@@ -7464,7 +7519,8 @@
       "copy": "Copiar",
       "copied": "Copiado",
       "downloadManually": "Baixar pacote manualmente",
-      "noticeStore": "Esta cópia foi instalada por uma loja de aplicativos. Atualize o Launcher por lá para a versão {version}."
+      "noticeStore": "Esta cópia foi instalada por uma loja de aplicativos. Atualize o Launcher por lá para a versão {version}.",
+      "noticeZypper": "Esta cópia foi instalada de um pacote .rpm com nosso repositório para zypper. Atualize pelo terminal:"
     },
     "downloads": {
       "title": "Downloads",
@@ -8693,7 +8749,8 @@
       "busy": "Atualizando…",
       "done": "Atualizado",
       "checking": "Verificando…",
-      "checked": "Verificado"
+      "checked": "Verificado",
+      "retry": "Tentar de novo"
     },
     "welcome": {
       "label": "Boas-vindas",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "Amigos, chat, mundos com amigos sem abrir portas e uma skin HD com este nick. Você também pode adicionar depois em Contas.",
       "add": "Adicionar",
       "noGameTitle": "Você entrou, mas não tem o jogo",
-      "noGameText": "Comprou o jogo com outro e-mail? Entre com essa conta. Ou jogue a demonstração com seu próprio nick.",
+      "noGameText": "Comprou o jogo com outro e-mail? Entre com essa conta. O Minecraft para celular ou console (Bedrock Edition) é um jogo separado e não inclui a Java Edition. Ou jogue a demonstração com seu próprio nick.",
       "noGameOther": "Entrar com outra conta",
       "noGameName": "Jogar com um nick",
       "laDoneLead": "Este é o nick da sua conta do Launcher. Sua skin HD e seus amigos já estão vinculados a ele.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Convite para um servidor",
         "askWorld": "Pede um convite para um mundo",
         "askOpenWorld": "Pede para você abrir um mundo",
-        "catalogProject": "Do catálogo de Mods"
+        "catalogProject": "Do catálogo de Mods",
+        "pushMessage": "Um amigo enviou uma mensagem para você",
+        "pushCall": "Um amigo está ligando para você",
+        "pushChannel": "Mensagens de amigos"
       },
       "worlds": {
         "open": "O Mundo está aberto",
@@ -9593,7 +9653,20 @@
         "stop": "Parar",
         "filesDamaged": "Os arquivos do jogo no aplicativo estão danificados ou ausentes. Reinstale o aplicativo.",
         "javaStartFailed": "Não foi possível iniciar o Java no processo do jogo.",
-        "toolJavaStartFailed": "Não foi possível iniciar o Java no processo do instalador."
+        "toolJavaStartFailed": "Não foi possível iniciar o Java no processo do instalador.",
+        "keysMouse": "Mouse",
+        "keysKeys": "Teclas",
+        "mouseLeft": "Clique esquerdo",
+        "mouseRight": "Clique direito",
+        "mouseMiddle": "Clique do meio",
+        "wheelUp": "Rolar para cima",
+        "wheelDown": "Rolar para baixo",
+        "keySpace": "Espaço",
+        "keyMode": "Como funciona",
+        "modeHold": "Segurar",
+        "modeToggle": "Alternar",
+        "modeOnce": "Uma vez",
+        "keyLabel": "Rótulo"
       },
       "phoneControls": {
         "pause": "Pausa",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "O Launcher só usa o microfone em chamadas de voz com amigos e no teste do microfone.",
         "macosLocalNetwork": "O Launcher encontra mundos de Minecraft na sua rede doméstica e se conecta diretamente a eles para jogar e fazer chamadas de voz com amigos. A internet funciona mesmo sem essa permissão.",
-        "desktopComment": "Launcher independente para Minecraft: Java Edition"
+        "desktopComment": "Launcher independente para Minecraft: Java Edition",
+        "storePlay": "O Fenek Launcher deixa o Minecraft: Java Edition pronto para jogar. Escolha uma versão, adicione Forge, NeoForge, Fabric ou Quilt se quiser e clique em Jogar. O Launcher baixa a versão certa do Java sozinho.",
+        "storeCatalog": "Mods, modpacks, shaders e pacotes de recursos ficam reunidos em um só catálogo. Os arquivos são verificados antes de chegar até você, e os mods mais populares contam com nossas próprias análises.",
+        "storeFriends": "Jogue nos seus mundos com amigos sem configurar portas, converse pelo chat e use uma skin HD. Seus mundos recebem cópias de segurança, e o Jogo fluido ajuda em computadores mais fracos.",
+        "storeNotOfficial": "Este não é um produto oficial do Minecraft. Não é aprovado pela Mojang ou pela Microsoft nem tem vínculo com elas."
       },
       "files": {
         "portableMarker": "Este Launcher guarda seus dados na pasta launcher-data ao lado dele.\nExclua este arquivo para voltar a usar a pasta de dados do usuário.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "O disco {disk} está quase cheio. Há {free} livres no disco {other}. Mover seus jogos para lá?",
       "hintMoveButton": "Mover para {other}",
       "hintLow": "Quase não há espaço {where, select, phone {na memória do celular} none {no disco} other {no disco {disk}}}: só {free} livres."
+    },
+    "startup": {
+      "title": "Iniciando",
+      "steps": "Progresso da inicialização",
+      "check": "Verificando a instalação",
+      "checkDone": "Instalação verificada",
+      "java": "Iniciando o Java",
+      "javaDone": "Java iniciado",
+      "loader": "Carregando {loader}",
+      "loaderDone": "{loader} carregado",
+      "game": "Carregando o jogo",
+      "mods": "Carregando mods",
+      "modsCount": "{count, plural, one {# mod} many {# mods} other {# mods}}",
+      "window": "Abrindo a janela do jogo",
+      "thinking": "O jogo está pensando…",
+      "usually": "geralmente {time}",
+      "first": "a primeira inicialização demora mais",
+      "firstFiles": "{loader} está preparando os mods para a primeira inicialização",
+      "lastTime": "Da última vez: {time}",
+      "quiet": "O jogo não mostra novas mensagens há um tempo. Isso pode acontecer com modpacks grandes. Aguarde mais um pouco.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Parar",
+      "stopping": "Parando…"
+    },
+    "oldSafari": {
+      "title": "Atualize o Safari",
+      "lead": "O Launcher usa o Safari para exibir suas janelas. A versão do Safari neste Mac é antiga demais, então algumas telas não vão aparecer. A atualização é gratuita.",
+      "password": "O Mac pode pedir a senha. Se você não souber, peça ajuda a um adulto.",
+      "now": "Safari {version} atual · requer 16.4 ou posterior",
+      "needs": "Requer Safari 16.4 ou posterior",
+      "open": "Abrir Atualização de Software",
+      "anyway": "Abrir mesmo assim",
+      "notOpened": "A Atualização de Software não abriu. Abra as Preferências do Sistema e depois Atualização de Software.",
+      "helpTitle": "Como atualizar",
+      "help1": "Clique em “Abrir Atualização de Software”.",
+      "help2": "Instale a atualização do macOS ou do Safari que aparecer.",
+      "help3": "Abra o Launcher de novo.",
+      "helpKeep": "Seus arquivos, mundos e configurações não serão perdidos."
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "O modpack do servidor ficaria com arquivos demais.",
     "The server started but isn’t responding.": "O servidor iniciou, mas não está respondendo.",
     "The server stopped while it was starting.": "O servidor parou durante a inicialização.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "O modpack do servidor mudou ou ainda não está pronto. Tente novamente daqui a pouco.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "O modpack do servidor mudou ou ainda não está pronto. Tente novamente daqui a pouco.",
     "Couldn’t save the server’s files.": "Não foi possível salvar os arquivos do servidor.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "As configurações foram salvas por uma versão mais recente do Launcher e foram mantidas sem alterações.",
     "The shared server list for the game is turned off.": "A lista compartilhada de servidores do jogo está desativada.",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "Não foi possível enviar a resposta. Tente novamente quando tiver conexão com a internet.",
     "The installation record names a runtime package the launcher cannot use.": "O registro da Instalação indica uma versão do Java que o Launcher não pode usar.",
     "The log link service": "O serviço de links para logs",
-    "The public mirror is resting.": "O espelho público está temporariamente pausado.",
+    "The public mirror is paused for now.": "O espelho público está temporariamente pausado.",
     "The review service could not be reached. Try again later.": "Não foi possível acessar o serviço de avaliações. Tente novamente mais tarde.",
     "The room's installation no longer exists.": "A Instalação desta Sala não existe mais.",
     "This computer has no graphics driver to install.": "Não há um driver de vídeo compatível com este computador para instalar.",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "Endereço inválido para transferência de hospedagem.",
     "Only worlds hosted by the launcher can be handed off.": "Só é possível transferir a hospedagem de Mundos iniciados pelo Launcher.",
     "Reading the world folder": "Lendo a pasta do mundo",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "A conexão com o anfitrião caiu durante a transferência do mundo. Clique em “Aceitar e baixar” novamente para continuar.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "A conexão com o anfitrião caiu durante a transferência do mundo. Tente aceitar novamente para continuar.",
     "The current host didn’t recognize this transfer.": "O anfitrião atual não reconheceu esta transferência.",
     "The current host refused the world handoff.": "O anfitrião atual recusou a transferência do mundo.",
     "The transferred world files failed verification.": "Os arquivos do mundo transferidos não passaram na verificação de integridade.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "Não há nada para tentar de novo aqui.",
     "Saving the pending setup": "Salvando a instalação pendente",
     "The data folder isn’t ready yet.": "A pasta de dados ainda não está pronta.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "O Launcher foi reiniciado antes que os arquivos deste modpack fossem copiados. Importe-o novamente.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "O Launcher foi reiniciado antes que os arquivos deste modpack fossem copiados. Importe-o novamente.",
     "The update was cancelled.": "A atualização foi cancelada.",
     "There is no pending modpack update to retry.": "Não há atualização pendente de modpack para tentar novamente.",
     "There is nothing to update.": "Não há nada para atualizar.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "O Launcher só pode esvaziar a Lixeira no Windows.",
     "A backup can’t hold this many files.": "Não cabem tantos arquivos em uma Cópia.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Um arquivo desta Instalação tem um nome que não pode ser restaurado a partir da Cópia. Por isso, a Instalação não foi excluída.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Uma tentativa anterior de excluir esta Instalação não foi concluída, e os arquivos dela ainda estão em uso. Reinicie o Launcher e tente de novo."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Uma tentativa anterior de excluir esta Instalação não foi concluída, e os arquivos dela ainda estão em uso. Reinicie o Launcher e tente de novo.",
+    "This file is too large to share.": "Este arquivo é grande demais para compartilhar.",
+    "This server's game version isn't known yet.": "A versão do jogo deste servidor ainda é desconhecida.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Este Java foi feito para Macs com Apple Silicon e não pode ser executado neste Mac. Escolha outro Java nas configurações do jogo ou deixe o Launcher escolher."
   }
 }

@@ -15,7 +15,7 @@
     "tag": "az",
     "name": "Azərbaycanca",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "bg",
@@ -81,7 +81,7 @@
     "tag": "fi",
     "name": "Suomi",
     "dir": "ltr",
-    "translated": 100
+    "translated": 99
   },
   {
     "tag": "fil",
@@ -141,7 +141,7 @@
     "tag": "it",
     "name": "Italiano",
     "dir": "ltr",
-    "translated": 100
+    "translated": 99
   },
   {
     "tag": "ja",
@@ -165,7 +165,7 @@
     "tag": "km",
     "name": "ខ្មែរ",
     "dir": "ltr",
-    "translated": 100
+    "translated": 99
   },
   {
     "tag": "ko",
@@ -195,7 +195,7 @@
     "tag": "mg",
     "name": "Malagasy",
     "dir": "ltr",
-    "translated": 100
+    "translated": 99
   },
   {
     "tag": "mk",
@@ -291,7 +291,7 @@
     "tag": "sk",
     "name": "Slovenčina",
     "dir": "ltr",
-    "translated": 99
+    "translated": 100
   },
   {
     "tag": "sl",

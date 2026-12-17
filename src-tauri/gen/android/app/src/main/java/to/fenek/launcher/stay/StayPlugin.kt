@@ -18,6 +18,7 @@ import app.tauri.plugin.Channel
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
+import to.fenek.launcher.MainActivity
 
 @InvokeArg
 class StayArgs {
@@ -71,6 +72,17 @@ class StayPlugin(private val activity: Activity) : Plugin(activity) {
     invoke.resolve(JSObject().put("front", front))
   }
 
+  // Whether a call goes without the microphone's type the service could hold: Android 11
+  // and newer, the microphone allowed, and the type not taken.
+  @Command
+  fun microphone(invoke: Invoke) {
+    val could =
+      Build.VERSION.SDK_INT >= 30 &&
+        ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) ==
+        PackageManager.PERMISSION_GRANTED
+    invoke.resolve(JSObject().put("missing", could && !StayService.microphone))
+  }
+
   // The core's channel for `screen` below, given once at the start.
   @Command
   fun screen(invoke: Invoke) {
@@ -118,13 +130,15 @@ class StayPlugin(private val activity: Activity) : Plugin(activity) {
     }
     val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     if (prefs.getBoolean(ASKED, false)) return
-    activity.runOnUiThread {
+    // The screen now: the plugin's own activity is gone once Android made the screen again.
+    val screen = MainActivity.screen(activity)
+    screen.runOnUiThread {
       val inFront =
         ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
-          activity.hasWindowFocus()
+          screen.hasWindowFocus()
       if (!inFront || prefs.getBoolean(ASKED, false)) return@runOnUiThread
       prefs.edit().putBoolean(ASKED, true).apply()
-      activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), ASK_CODE)
+      screen.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), ASK_CODE)
     }
   }
 

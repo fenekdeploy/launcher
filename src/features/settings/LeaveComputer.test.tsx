@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it } from 'vitest';
 import type { LeaveAppPlace, LeavePreview } from '../../lib/contracts';
-import { LeaveComputer, REMOVE_PACKAGE } from './LeaveComputer';
+import { LeaveComputer } from './LeaveComputer';
 
 function backend(place: LeaveAppPlace, erasable = true) {
   const calls: string[] = [];
@@ -23,7 +23,7 @@ function backend(place: LeaveAppPlace, erasable = true) {
 
 describe('LeaveComputer', () => {
   it('asks, removes, and says how the application itself goes', async () => {
-    const calls = backend({ kind: 'package' });
+    const calls = backend({ kind: 'package', command: 'sudo zypper remove fenek-launcher' });
     render(<LeaveComputer busy={false} />);
     const panel = await screen.findByRole('region', {
       name: 'Uninstall the launcher from this computer',
@@ -38,7 +38,7 @@ describe('LeaveComputer', () => {
     fireEvent.click(within(question).getByRole('button', { name: 'Remove' }));
     const done = await screen.findByRole('dialog', { name: 'Launcher almost removed' });
     expect(within(done).getByText(/Account sign-ins, launch at startup,/)).toBeVisible();
-    expect(within(done).getByText(REMOVE_PACKAGE)).toBeVisible();
+    expect(within(done).getByText('sudo zypper remove fenek-launcher')).toBeVisible();
     fireEvent.click(within(done).getByRole('button', { name: 'Quit the launcher' }));
     expect(calls).toContain('leave_quit');
   });

@@ -20,5 +20,7 @@ fn main() {
     if let Some(code) = launcher_lib::sandbox::from_command_line(&args) {
         std::process::exit(code);
     }
+    // Linux: WebKitGTK settings that must be set before GTK starts.
+    launcher_lib::webkit_env::prepare();
     launcher_lib::run();
 }

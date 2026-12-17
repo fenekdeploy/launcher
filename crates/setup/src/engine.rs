@@ -38,8 +38,16 @@ pub fn environment() -> Option<Env> {
         appdata: sys::roaming_appdata()?,
         windir: sys::windows_dir().unwrap_or_else(|| r"C:\Windows".to_owned()),
         shared: sys::shared_folders(),
-        installed_dir: sys::installed_dir(),
+        installed_dir: sys::installed_dir().filter(|d| still_there(d)),
     })
+}
+
+/// Whether the folder the registry names still holds the launcher: one removed by
+/// hand, or on a drive that is gone, must not hold a new install back.
+fn still_there(dir: &str) -> bool {
+    let dir = Path::new(dir);
+    dir.join(crate::plan::LAUNCHER_EXE).is_file()
+        || dir.join(crate::remove::NSIS_UNINSTALLER).is_file()
 }
 
 /// Folders as they are on the disk.
@@ -248,7 +256,14 @@ fn write_choices(plan: &Plan) -> Result<(), Failure> {
             .map_err(Failure::Choices)?;
     }
     if let Some(text) = &plan.choices {
-        choices::write_atomic(config, choices::CHOICES_FILE, text).map_err(Failure::Choices)?;
+        // A portable launcher carries its choices with it (to the next computer too):
+        // beside its marker, not in this computer's configuration folder.
+        let place = if plan.portable {
+            Path::new(&plan.program_dir)
+        } else {
+            config
+        };
+        choices::write_atomic(place, choices::CHOICES_FILE, text).map_err(Failure::Choices)?;
     }
     Ok(())
 }

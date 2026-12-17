@@ -878,14 +878,12 @@ fn plain(text: &str) -> String {
         .collect()
 }
 
-/// A command's process: no shell, the Java variables the launcher always clears
-/// removed, no console window, started in the game folder.
+/// A command's process: no shell, the system's environment
+/// ([`crate::runtime::probe::clean_env`]), no console window, started in the game folder.
 fn command_for(words: &[String], facts: &Facts) -> Command {
     let mut command = Command::new(&words[0]);
     command.args(&words[1..]);
-    for name in crate::runtime::probe::FILTERED_ENV {
-        command.env_remove(name);
-    }
+    crate::runtime::probe::clean_env(&mut command);
     command.envs(facts.vars());
     command.current_dir(&facts.game_dir);
     crate::lifecycle::child::no_window(&mut command);
@@ -1308,6 +1306,42 @@ pub mod gpu {
 
     pub fn cards() -> Vec<Card> {
         cards_in(Path::new("/sys/class/drm"))
+    }
+
+    /// The kernel drivers of the display devices with no PCI vendor (the chips of ARM
+    /// computers: `vc4`, `panfrost`, `asahi`), from their `uevent`'s `DRIVER=`.
+    pub fn soc_drivers() -> Vec<String> {
+        soc_drivers_in(Path::new("/sys/class/drm"))
+    }
+
+    pub fn soc_drivers_in(drm: &Path) -> Vec<String> {
+        let Ok(entries) = std::fs::read_dir(drm) else {
+            return Vec::new();
+        };
+        let mut drivers: Vec<String> = entries
+            .flatten()
+            .filter(|entry| {
+                let name = entry.file_name().to_string_lossy().into_owned();
+                name.strip_prefix("card")
+                    .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+            })
+            .filter(|entry| !entry.path().join("device/vendor").exists())
+            .filter_map(|entry| {
+                let uevent = std::fs::read_to_string(entry.path().join("device/uevent")).ok()?;
+                uevent.lines().take(64).find_map(|line| {
+                    let driver = line.strip_prefix("DRIVER=")?.trim().to_ascii_lowercase();
+                    ((1..=32).contains(&driver.len())
+                        && driver
+                            .bytes()
+                            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_')))
+                    .then_some(driver)
+                })
+            })
+            .take(16)
+            .collect();
+        drivers.sort_unstable();
+        drivers.dedup();
+        drivers
     }
 
     pub fn cards_in(drm: &Path) -> Vec<Card> {

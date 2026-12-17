@@ -163,8 +163,9 @@ pub fn text(
 fn desktop_exec(program: Option<&Path>, flatpak: Option<&str>) -> Option<(String, String)> {
     if let Some(id) = flatpak.and_then(crate::app_menu::valid_flatpak_id) {
         return Some((
-            format!("\"/usr/bin/flatpak\" run {id}"),
-            "/usr/bin/flatpak".to_owned(),
+            // By name: Flatpak is not in /usr/bin everywhere (NixOS).
+            format!("flatpak run {id}"),
+            "flatpak".to_owned(),
         ));
     }
     let program = crate::app_menu::plain(program?)?;
@@ -628,8 +629,8 @@ mod tests {
                 Some("to.fenek.launcher")
             ),
             Some((
-                "\"/usr/bin/flatpak\" run to.fenek.launcher".to_owned(),
-                "/usr/bin/flatpak".to_owned()
+                "flatpak run to.fenek.launcher".to_owned(),
+                "flatpak".to_owned()
             ))
         );
         // Invalid Flatpak ID falls back to validating program path instead of injecting.

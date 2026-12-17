@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Dialog } from '../../components/Dialog';
 import type { Gallery, Screenshot } from '../../lib/contracts';
 import { instanceFixture, snapshotFixture } from '../../test/fixtures';
+import { iconPaths } from '../../test/icons';
 import { forgetFriendsView } from '../friends/useFriends';
 import { GalleryView } from './GalleryView';
 import { galleryUrl } from './galleryUrl';
@@ -251,8 +252,11 @@ describe('GalleryView', () => {
     expect(within(screen.getByRole('dialog')).getByText('1 of 3')).toBeVisible();
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }));
 
-    // The trash button opens the viewer with its question asked.
-    fireEvent.click(within(latest).getByRole('button', { name: 'Delete' }));
+    // The trash button, in the danger color, opens the viewer with its question asked.
+    const trash = within(latest).getByRole('button', { name: 'Delete' });
+    expect(trash).toHaveClass('danger');
+    expect(trash).toHaveAttribute('title', 'Delete');
+    fireEvent.click(trash);
     const question = screen.getByRole('alertdialog');
     expect(within(question).getByText(/Delete this screenshot\?/)).toBeVisible();
     expect(named('delete_screenshot', calls)).toHaveLength(0);
@@ -551,6 +555,34 @@ describe('GalleryView', () => {
     expect(within(viewer).queryByRole('alert')).toBeNull();
   });
 
+  it('offers only Play for a first shot: Install and Repair stay on the launch bar', async () => {
+    const onPlay = vi.fn();
+    const fresh = instanceFixture({
+      id: '3a2b1c0d-4b5a-4978-8796-a5b4c3d2e1f0',
+      displayName: 'Fresh',
+      health: 'not_installed',
+    });
+    const broken = instanceFixture({
+      id: '4b3c2d1e-4b5a-4978-8796-a5b4c3d2e1f0',
+      displayName: 'Broken',
+      health: 'repair_required',
+    });
+    setup(gallery, {}, { instances: [fresh, broken, survival], onPlay });
+    const primaries = async (name: string) =>
+      within(
+        within(await screen.findByRole('region', { name })).getByRole('region', {
+          name: 'Take your first shot',
+        }),
+      )
+        .queryAllByRole('button')
+        .filter((button) => button.classList.contains('primary'));
+
+    expect(await primaries('Fresh')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: /Broken/ }));
+    expect(await primaries('Broken')).toHaveLength(0);
+    expect(onPlay).not.toHaveBeenCalled();
+  });
+
   it('says how to take the first shot and shows the other installations’ ones', async () => {
     const onPlay = vi.fn();
     const empty = instanceFixture({
@@ -562,7 +594,9 @@ describe('GalleryView', () => {
     const card = await screen.findByRole('region', { name: 'Empty' });
     expect(within(card).getByText('No shots')).toBeVisible();
     const first = within(card).getByRole('region', { name: 'Take your first shot' });
-    fireEvent.click(within(first).getByRole('button', { name: 'Play' }));
+    const play = within(first).getByRole('button', { name: 'Play' });
+    expect(play.querySelector('svg')?.innerHTML).toBe(iconPaths('play'));
+    fireEvent.click(play);
     expect(onPlay).toHaveBeenCalledExactlyOnceWith(empty.id);
 
     const others = within(card).getByRole('region', {

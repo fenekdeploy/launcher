@@ -90,7 +90,7 @@
         "pay3Head": "Zarobki czekają {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
         "pay3": "Potem możesz je wypłacić. W tym czasie nadal liczymy wyświetlenia.",
         "pay4Head": "Wypłaty w monetach, od {threshold}",
-        "pay4": "Na twój portfel, po odjęciu opłaty sieciowej: {coins}.",
+        "pay4": "Do portfela po odliczeniu opłaty sieciowej trafi: {coins}.",
         "pay4None": "Na twój portfel, po odjęciu opłaty sieciowej. Podamy kryptowaluty, zanim uruchomimy wypłaty.",
         "pay5Head": "Poniżej 18 lat: przez rodzica",
         "pay5": "Pieniądze odbiera rodzic lub opiekun na swój portfel.",
@@ -252,7 +252,7 @@
         "payoutProgress": "Do wypłaty",
         "pending": "Wstrzymane",
         "pendingNote": "Zarobki można wypłacić po upływie {days, plural, one {# dnia} few {# dni} many {# dni} other {# dnia}}",
-        "views": "Wyświetlenia z {days, plural, one {# dnia} few {# dni} many {# dni} other {# dnia}}",
+        "views": "Wyświetlenia {days, plural, one {z ostatniego dnia} few {z ostatnich # dni} many {z ostatnich # dni} other {z ostatnich # dnia}}",
         "viewsNone": "Zaczniemy liczyć od pierwszego filmu",
         "paid": "Łącznie wypłacono",
         "paidNone": "Nie było jeszcze wypłat",
@@ -3288,7 +3288,6 @@
       "colours": "Kolory: {name}.",
       "openThemes": "Otwórz motywy",
       "duringGame": "Podczas gry",
-      "inBackground": "Gdy Launcher jest w tle",
       "closeWindow": "Po zamknięciu okna",
       "askWhenHosting": "Pytaj, gdy mój świat jest otwarty dla znajomych",
       "startWithSystem": "Uruchamiaj z systemem w zasobniku",
@@ -3438,10 +3437,6 @@
         "unload_and_return": "Zamknij okno Launchera i otwórz je ponownie po wyjściu z gry",
         "keep_open": "Pozostaw okno Launchera otwarte",
         "close_launcher": "Zamknij Launcher po otwarciu okna gry (gra będzie działać dalej)"
-      },
-      "inBackgrounds": {
-        "tray": "Pozostań w kontakcie: nadal otrzymujesz wiadomości i widzisz światy znajomych, a w obszarze powiadomień pojawia się ikona",
-        "quit": "Rozłącz się, gdy Launcher jest zminimalizowany"
       },
       "closeWindows": {
         "tray": "Zostawiaj Launcher w zasobniku, by nadal otrzymywać wiadomości i zaproszenia do światów znajomych",
@@ -3898,7 +3893,7 @@
       "AUTH_FORBIDDEN": "Usługa logowania odrzuciła żądanie.",
       "AUTH_PROTOCOL_ERROR": "Usługa logowania zwróciła odpowiedź, której Launcher nie rozumie.",
       "AUTH_NOT_CONFIGURED": "Logowanie jest niedostępne w tej wersji Launchera.",
-      "NO_GAME_ACCESS": "To konto nie ma dostępu do Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "To konto nie ma dostępu do Minecraft: Java Edition. Minecraft na telefonie lub konsoli (Bedrock Edition) to osobna gra.",
       "NOTOKEN_UNAVAILABLE": "Ta wersja nie ma trybu demonstracyjnego.",
       "PROFILE_SETUP_REQUIRED": "To konto nie ma jeszcze profilu Minecraft: Java Edition.",
       "SERVICE_UNAVAILABLE": "Usługa jest chwilowo niedostępna. Spróbuj ponownie później.",
@@ -6722,7 +6717,63 @@
           "qrTitle": "Kod QR serwera",
           "qrSave": "Zapisz obraz",
           "qrSaved": "Zapisano: {name}",
-          "qrFailed": "Nie udało się zapisać obrazu."
+          "qrFailed": "Nie udało się zapisać obrazu.",
+          "link": {
+            "source": "Z serwera",
+            "row": "Z serwera · Fenek Link",
+            "connect": "Podłącz Fenek Link",
+            "help": "Fenek Link to mod do serwera na Fabric lub NeoForge. Sam przesyła nam listę modów serwera, a modpack u graczy aktualizuje się od razu po zmianach na serwerze. Do modpacka trafiają tylko mody z naszego katalogu.",
+            "connected": "Połączono",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# mod} few {# mody} many {# modów} other {# moda}} · lista otrzymana {when}",
+            "waitingList": "Czekamy na listę z serwera…",
+            "notInCatalog": "Brak w katalogu: {mods}",
+            "serverOnly": "Mody serwerowe, których gracze nie potrzebują: {count, plural, one {# mod} few {# mody} many {# modów} other {# moda}}",
+            "problemLimit": "Modpack nie został zaktualizowany: zbyt wiele zmian dzisiaj. Spróbujemy ponownie po ponownym uruchomieniu serwera.",
+            "problemOther": "Modpack nie został zaktualizowany. Spróbujemy ponownie po ponownym uruchomieniu serwera.",
+            "noPack": "Żadnego z modów serwera nie ma jeszcze w naszym katalogu.",
+            "again": "Podłącz ponownie",
+            "title": "Podłącz Fenek Link",
+            "stepMod": "Umieść mod w folderze mods na serwerze",
+            "download": "Pobierz Fenek Link",
+            "downloaded": "Zapisano: {name}",
+            "downloadFailed": "Nie udało się pobrać moda. Sprawdź połączenie z internetem i spróbuj ponownie.",
+            "saveTitle": "Zapisz Fenek Link",
+            "stepKey": "Wpisz te wiersze w config/fenek-link.properties",
+            "keyHint": "Plik pojawi się po pierwszym uruchomieniu serwera z modem. Nikomu nie pokazuj klucza: każdy, kto go ma, może zmienić modpack twojego serwera.",
+            "keyMade": "Klucz utworzono {when}. Utworzenie nowego klucza unieważni stary.",
+            "newKey": "Utwórz nowy klucz",
+            "makingKey": "Tworzenie klucza…",
+            "stepRestart": "Uruchom serwer ponownie",
+            "listCame": "Otrzymano listę: {count, plural, one {# mod} few {# mody} many {# modów} other {# moda}}",
+            "done": "Gotowe",
+            "upload": "Prześlij plik",
+            "uploadAnother": "Inny plik",
+            "uploadDrop": "Usuń",
+            "uploadHelp": "Możesz przesłać plik .mrpack, zip z CurseForge lub spakowany do zip folder serwera. Mody z katalogu zostaną dodane jako linki, twoje własne mody najpierw przejdą weryfikację, a pliki ustawień trafią do modpacka. Modpack nie aktualizuje się sam: gdy coś zmienisz na serwerze, prześlij nowy plik lub połącz Fenek Link.",
+            "pickFile": "Wybierz plik modpacka",
+            "uploadName": "Modpack serwera",
+            "uploadNone": "Nie znaleziono modpacka w tym pliku. Wybierz plik .mrpack, zip z CurseForge lub spakowany do zip folder serwera.",
+            "uploadMissing": "Tych modów nie można dołączyć do modpacka: {mods}",
+            "uploadRefused": "Katalog nie przyjął modpacka. Otwórz go w „Instalacjach” i udostępnij stamtąd, by poznać powód.",
+            "uploadSlow": "Kopiowanie modpacka trwało zbyt długo. Spróbuj ponownie.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {# mod z katalogu} few {# mody z katalogu} many {# modów z katalogu} other {# moda z katalogu}}",
+            "uploadOwn": "{count, plural, one {# twój własny mod najpierw przejdzie weryfikację} few {# twoje własne mody najpierw przejdą weryfikację} many {# twoich własnych modów najpierw przejdzie weryfikację} other {# twojego własnego moda najpierw przejdzie weryfikację}}",
+            "uploadBundled": "{count, plural, one {# plik ustawień} few {# pliki ustawień} many {# plików ustawień} other {# pliku ustawień}}",
+            "uploadSteps": {
+              "reading": "Odczytywanie pliku…",
+              "copying": "Kopiowanie modpacka…",
+              "checking": "Sprawdzanie modów…",
+              "sending": "Przesyłanie modpacka…"
+            },
+            "uploadMods": "{count, plural, one {Prześlij # mod} few {Prześlij # mody} many {Prześlij # modów} other {Prześlij # moda}}",
+            "uploadModsHelp": "Wybierz bezpośrednio z serwera kopię każdego moda, którego nie ma w katalogu, po jednym pliku. Najpierw sprawdzimy każdy plik, a potem w ciągu około dziesięciu minut trafi on do modpacka.",
+            "uploadModTitle": "Wybierz jeden z modów serwera",
+            "modChecking": "Mod jest sprawdzany. Trafi do modpacka, gdy pomyślnie przejdzie weryfikację.",
+            "modTaken": "Mod został przesłany. Trafi do modpacka w ciągu około dziesięciu minut.",
+            "modInCatalog": "Ten plik jest już w katalogu jako {title}. Nadal jest sprawdzany, więc trafi do modpacka później.",
+            "modRefused": "Katalog nie przyjął tego pliku. Sprawdź, czy to mod do Fabric lub NeoForge z folderu mods serwera."
+          }
         },
         "month": "Gracze w ciągu 30 dni",
         "monthRange": "Przez 30 dni: od {min, number} do {max, number}",
@@ -6863,7 +6914,7 @@
       "now": {
         "not_measured": "Teraz: {way}. Trasy nie zostały jeszcze sprawdzone.",
         "kept": "Teraz: {way}, na podstawie ostatniego sprawdzenia.",
-        "cloudflare_works": "Teraz: {way}, bo dobrze działa w twojej sieci.",
+        "cloudflare_works": "Teraz: {way}, bo tutaj działa dobrze.",
         "cloudflare_failed": "Teraz: {way}, bo Cloudflare nie odpowiedział podczas sprawdzania.",
         "edge_faster": "Teraz: {way}, bo w twojej sieci działa co najmniej dwa razy szybciej niż Cloudflare.",
         "nothing_answered": "Teraz: {way}. Żadna trasa nie odpowiedziała podczas ostatniego sprawdzania. Launcher sprawdzi je ponownie.",
@@ -6931,7 +6982,10 @@
       "errors": {
         "network": "Nie udało się pobrać aktualizacji. Launcher spróbuje ponownie później.",
         "signature": "Podpis aktualizacji nie przeszedł weryfikacji, więc nie została ona zainstalowana.",
-        "install": "Nie udało się zainstalować aktualizacji. Pobierz ją za pomocą linku."
+        "install": "Nie udało się zainstalować aktualizacji. Pobierz ją za pomocą linku.",
+        "storage": "Na telefonie brakuje miejsca na aktualizację. Zwolnij trochę miejsca i ponownie naciśnij „Aktualizuj”.",
+        "blocked": "Telefon nie pozwolił Launcherowi zainstalować aktualizacji. Przyczyną może być profil służbowy, kontrola rodzicielska lub Google Play Protect. Pobierz nową wersję z fenek.to.",
+        "conflict": "Launcher na telefonie pochodzi z innego źródła, więc ta aktualizacja nie może go zastąpić. Zaktualizuj go z tego samego źródła lub usuń i zainstaluj Launcher z fenek.to."
       },
       "rolledBack": "Wersja {failed} nie uruchomiła się poprawnie, więc Launcher wrócił do wersji {version}. Ustawienia są takie same jak przed aktualizacją. Wersja {failed} nie zostanie zainstalowana ponownie, ale jej poprawiona wersja już tak.",
       "notesLead": "Co nowego:",
@@ -6966,7 +7020,8 @@
       "copy": "Kopiuj",
       "copied": "Skopiowano",
       "downloadManually": "Pobierz pakiet ręcznie",
-      "noticeStore": "Ta kopia Launchera pochodzi ze sklepu z aplikacjami. Zaktualizuj ją tam do wersji {version}."
+      "noticeStore": "Ta kopia Launchera pochodzi ze sklepu z aplikacjami. Zaktualizuj ją tam do wersji {version}.",
+      "noticeZypper": "Ta kopia została zainstalowana z pakietu .rpm z naszym repozytorium dla zyppera. Należy zaktualizować ją w terminalu:"
     },
     "friends": {
       "tabs": {
@@ -8146,7 +8201,8 @@
       "busy": "Odświeżanie…",
       "done": "Odświeżono",
       "checking": "Sprawdzanie…",
-      "checked": "Sprawdzono"
+      "checked": "Sprawdzono",
+      "retry": "Spróbuj ponownie"
     },
     "welcome": {
       "label": "Witaj",
@@ -8382,7 +8438,7 @@
         "play": "Grasz przez {minutes, plural, one {# minutę} few {# minuty} many {# minut} other {# minuty}}",
         "undo": "Usuwamy to, co nie pomogło"
       },
-      "playing": "Grasz: {done} z {need, plural, one {# minuty} few {# minut} many {# minut} other {# minuty}}",
+      "playing": "Czas gry: {done} z {need, plural, one {# minuty} few {# minut} many {# minut} other {# minuty}}",
       "was": "Przed",
       "now": "Teraz",
       "compared": "Porównanie rozgrywek przed włączeniem i po włączeniu. Liczymy wyniki tylko z tego komputera.",
@@ -8949,7 +9005,8 @@
       "back": "Wstecz",
       "discord": "Discord",
       "discordLine": "Czat i pomoc",
-      "update": "Aktualizuj"
+      "update": "Aktualizuj",
+      "starting": "Uruchamianie…"
     },
     "phoneSignIn": {
       "title": "Zaloguj się z telefonu",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Zaproszenie na serwer",
         "askWorld": "Prosi o zaproszenie do świata",
         "askOpenWorld": "Prosi o udostępnienie świata",
-        "catalogProject": "Z katalogu modów"
+        "catalogProject": "Z katalogu modów",
+        "pushMessage": "Znajomy wysłał wiadomość",
+        "pushCall": "Dzwoni znajomy",
+        "pushChannel": "Wiadomości od znajomych"
       },
       "worlds": {
         "open": "Świat jest otwarty",
@@ -9593,12 +9653,25 @@
         "stop": "Zatrzymaj",
         "filesDamaged": "Pliki gry w aplikacji są uszkodzone lub ich brakuje. Zainstaluj aplikację ponownie.",
         "javaStartFailed": "Nie udało się uruchomić Javy w procesie gry.",
-        "toolJavaStartFailed": "Nie udało się uruchomić Javy w procesie instalatora."
+        "toolJavaStartFailed": "Nie udało się uruchomić Javy w procesie instalatora.",
+        "keysMouse": "Mysz",
+        "keysKeys": "Klawisze",
+        "mouseLeft": "Lewy przycisk",
+        "mouseRight": "Prawy przycisk",
+        "mouseMiddle": "Środkowy przycisk",
+        "wheelUp": "Kółko w górę",
+        "wheelDown": "Kółko w dół",
+        "keySpace": "Spacja",
+        "keyMode": "Jak działa",
+        "modeHold": "Przytrzymaj",
+        "modeToggle": "Włącz/wyłącz",
+        "modeOnce": "Raz",
+        "keyLabel": "Etykieta"
       },
       "phoneControls": {
         "pause": "Pauza",
         "chat": "Czat",
-        "view": "Kamera",
+        "view": "Widok",
         "more": "Więcej",
         "pad": "Ruch",
         "sneak": "Skradanie",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Launcher korzysta z mikrofonu tylko podczas rozmów głosowych ze znajomymi i testowania mikrofonu.",
         "macosLocalNetwork": "Launcher wyszukuje światy Minecraft w sieci domowej i łączy się z nimi bezpośrednio, by umożliwić grę i rozmowy głosowe ze znajomymi. Internet działa również bez tego uprawnienia.",
-        "desktopComment": "Niezależny Launcher do Minecraft: Java Edition"
+        "desktopComment": "Niezależny Launcher do Minecraft: Java Edition",
+        "storeCatalog": "Mody, modpacki, shadery i paczki zasobów znajdziesz w jednym katalogu. Pliki są sprawdzane, zanim do Ciebie trafią, a popularne mody mają nasze recenzje.",
+        "storeFriends": "Graj w swoich światach ze znajomymi bez konfigurowania portów, rozmawiaj z nimi na czacie i korzystaj ze skórki HD. Dla światów tworzone są kopie zapasowe, a „Płynna gra” pomaga na słabszych komputerach.",
+        "storeNotOfficial": "To nie jest oficjalny produkt Minecraft. Nie jest zatwierdzony przez Mojang ani Microsoft i nie jest z nimi powiązany.",
+        "storePlay": "Fenek Launcher przygotowuje Minecraft: Java Edition do gry. Wybierz wersję, dodaj Forge, NeoForge, Fabric lub Quilt, jeśli chcesz, i kliknij „Graj”. Launcher sam pobierze odpowiednią wersję Javy."
       },
       "files": {
         "portableMarker": "Ten Launcher przechowuje swoje dane w folderze launcher-data obok siebie.\nUsuń ten plik, aby znów używać folderu danych użytkownika.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "Dysk {disk} jest prawie pełny. Na dysku {other} jest {free} wolnego miejsca. Przenieść tam gry?",
       "hintMoveButton": "Przenieś na {other}",
       "hintLow": "{where, select, phone {W pamięci telefonu} none {Na dysku} other {Na dysku {disk}}} prawie nie ma miejsca: wolne {free}."
+    },
+    "startup": {
+      "title": "Uruchamianie",
+      "steps": "Postęp uruchamiania",
+      "check": "Sprawdzanie instalacji",
+      "checkDone": "Sprawdzono instalację",
+      "java": "Uruchamianie Javy",
+      "javaDone": "Uruchomiono Javę",
+      "loader": "Wczytywanie {loader}",
+      "loaderDone": "Wczytano {loader}",
+      "game": "Wczytywanie gry",
+      "mods": "Wczytywanie modów",
+      "modsCount": "{count, plural, one {# mod} few {# mody} many {# modów} other {# moda}}",
+      "window": "Otwieranie okna gry",
+      "thinking": "Gra myśli…",
+      "usually": "zwykle {time}",
+      "first": "pierwsze uruchomienie trwa dłużej",
+      "firstFiles": "{loader} przygotowuje mody do pierwszego uruchomienia",
+      "lastTime": "Poprzednio: {time}",
+      "quiet": "Gra od dłuższego czasu nic nie wypisuje. Przy dużych modpackach to się zdarza. Proszę jeszcze chwilę poczekać.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Zatrzymaj",
+      "stopping": "Zatrzymywanie…"
+    },
+    "oldSafari": {
+      "title": "Uaktualnij Safari",
+      "lead": "Launcher używa Safari do wyświetlania swoich okien. Wersja Safari na tym Macu jest zbyt stara, więc niektóre ekrany się nie wyświetlą. Uaktualnienie jest bezpłatne.",
+      "password": "Mac może poprosić o hasło. Jeśli go nie znasz, poproś o pomoc kogoś dorosłego.",
+      "now": "Teraz Safari {version} · wymagana wersja 16.4 lub nowsza",
+      "needs": "Wymaga Safari 16.4 lub nowszego",
+      "open": "Otwórz Uaktualnienia",
+      "anyway": "Otwórz mimo to",
+      "notOpened": "Nie udało się otworzyć Uaktualnień. Otwórz Preferencje systemowe, a następnie Uaktualnienia.",
+      "helpTitle": "Jak uaktualnić",
+      "help1": "Kliknij „Otwórz Uaktualnienia”.",
+      "help2": "Zainstaluj dostępne tam uaktualnienie macOS lub Safari.",
+      "help3": "Otwórz ponownie Launcher.",
+      "helpKeep": "Twoje pliki, światy i ustawienia pozostaną bez zmian."
     }
   },
   "errors": {
@@ -10585,7 +10700,7 @@
     "The server pack would have too many files.": "Paczka serwera zawierałaby za dużo plików.",
     "The server started but isn’t responding.": "Serwer uruchomił się, ale nie odpowiada.",
     "The server stopped while it was starting.": "Serwer zakończył działanie podczas uruchamiania.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Paczka serwera zmieniła się lub nie jest jeszcze gotowa. Spróbuj ponownie za chwilę.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Paczka serwera zmieniła się lub nie jest jeszcze gotowa. Spróbuj ponownie za chwilę.",
     "Couldn’t save the server’s files.": "Nie udało się zapisać plików serwera.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Ustawienia zostały zapisane przez nowszą wersję Launchera, więc pozostawiono je bez zmian.",
     "The shared server list for the game is turned off.": "Wspólna lista serwerów gry jest wyłączona.",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "Nie udało się wysłać odpowiedzi. Spróbuj ponownie, gdy odzyskasz połączenie z internetem.",
     "The installation record names a runtime package the launcher cannot use.": "W zapisie instalacji podano wersję Javy, której Launcher nie może użyć.",
     "The log link service": "Usługa linków do dzienników",
-    "The public mirror is resting.": "Publiczny serwer lustrzany jest tymczasowo wstrzymany.",
+    "The public mirror is paused for now.": "Publiczny serwer lustrzany jest tymczasowo wstrzymany.",
     "The review service could not be reached. Try again later.": "Nie udało się połączyć z serwisem opinii. Spróbuj ponownie później.",
     "The room's installation no longer exists.": "Instalacja tego pokoju już nie istnieje.",
     "This computer has no graphics driver to install.": "Brak odpowiedniego sterownika graficznego dla tego komputera.",
@@ -11077,7 +11192,7 @@
     "Invalid host handoff endpoint.": "Nieprawidłowy adres przekazania hostingu.",
     "Only worlds hosted by the launcher can be handed off.": "Hosting można przekazać tylko dla światów uruchomionych przez Launcher.",
     "Reading the world folder": "Odczytywanie folderu świata",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Połączenie z hostem zostało przerwane podczas przekazywania świata. Kliknij ponownie „Przyjmij i pobierz”, aby kontynuować.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Połączenie z hostem zostało przerwane podczas przekazywania świata. Spróbuj przyjąć go ponownie, aby kontynuować.",
     "The current host didn’t recognize this transfer.": "Obecny host nie rozpoznał tego transferu.",
     "The current host refused the world handoff.": "Obecny host odrzucił przekazanie świata.",
     "The transferred world files failed verification.": "Przesłane pliki świata nie przeszły kontroli integralności.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "Nie ma tu nic do ponowienia.",
     "Saving the pending setup": "Zapisywanie odłożonej instalacji",
     "The data folder isn’t ready yet.": "Folder danych nie jest jeszcze gotowy.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Launcher uruchomił się ponownie, zanim pliki tego modpacka zostały skopiowane. Zaimportuj go jeszcze raz.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Launcher uruchomił się ponownie, zanim pliki tego modpacka zostały skopiowane. Zaimportuj go jeszcze raz.",
     "The update was cancelled.": "Aktualizacja została anulowana.",
     "There is no pending modpack update to retry.": "Nie ma oczekującej aktualizacji modpacka, którą można ponowić.",
     "There is nothing to update.": "Nie ma nic do zaktualizowania.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "Launcher może opróżnić kosz tylko w systemie Windows.",
     "A backup can’t hold this many files.": "Kopia zapasowa nie pomieści tylu plików.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Plik w tej instalacji ma nazwę, której nie można odtworzyć z kopii zapasowej, więc instalacja nie została usunięta.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Poprzednie usuwanie tej instalacji nie zostało zakończone, a jej pliki są nadal używane. Uruchom ponownie launcher i spróbuj jeszcze raz."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Poprzednie usuwanie tej instalacji nie zostało zakończone, a jej pliki są nadal używane. Uruchom ponownie launcher i spróbuj jeszcze raz.",
+    "This file is too large to share.": "Ten plik jest za duży, żeby go udostępnić.",
+    "This server's game version isn't known yet.": "Wersja gry na tym serwerze nie jest jeszcze znana.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Ta Java jest przeznaczona dla Maców z układem Apple i nie uruchomi się na tym komputerze. Wybierz inną w ustawieniach gry lub pozostaw wybór Launcherowi."
   }
 }

@@ -1,4 +1,8 @@
 {
+  "link.missing": "Þig vantar nokkur mod: {mods}. Tengstu með einum smelli í gegnum Fenek og allt verður sett upp sjálfkrafa: {link}",
+  "link.missingOne": "Þig vantar mod: {mods}. Tengstu með einum smelli í gegnum Fenek og allt verður sett upp sjálfkrafa: {link}",
+  "link.more": "{first} og {count} í viðbót",
+  "link.two": "{first} og {last}",
   "parental.fiveMinutesLeft": "5 mínútur eftir",
   "parental.linkHidden": "[hlekkur falinn]",
   "parental.oneMinuteLeft": "1 mínúta eftir",

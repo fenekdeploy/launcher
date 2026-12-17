@@ -1878,7 +1878,13 @@ fn a_folder_is_checked_before_a_launch() {
     ];
     let mut lock = ContentLock::default();
     lock.items.push(locked("mods/library.jar", 5, 50));
-    let problems = content::check_folder(&fabric_at("0.16.14"), &lock, &local, &[], false);
+    let problems = content::check_folder(
+        &fabric_at("0.16.14"),
+        &lock,
+        &local,
+        &[],
+        mod_meta::HostTarget::current(),
+    );
     let mut found: Vec<(&str, &str, Option<&str>, Option<&str>)> = problems
         .iter()
         .map(|p| {
@@ -1903,7 +1909,16 @@ fn a_folder_is_checked_before_a_launch() {
         loader: None,
         ..fabric()
     };
-    assert!(content::check_folder(&vanilla, &lock, &local, &[], false).is_empty());
+    assert!(
+        content::check_folder(
+            &vanilla,
+            &lock,
+            &local,
+            &[],
+            mod_meta::HostTarget::current()
+        )
+        .is_empty()
+    );
 }
 
 #[test]
@@ -1930,7 +1945,13 @@ fn on_a_phone_a_mod_with_libraries_only_for_computers_is_named() {
     ];
     let mut lock = ContentLock::default();
     lock.items.push(locked("mods/physics.jar", 5, 50));
-    let problems = content::check_folder(&fabric_at("0.16.14"), &lock, &local, &[], true);
+    let problems = content::check_folder(
+        &fabric_at("0.16.14"),
+        &lock,
+        &local,
+        &[],
+        mod_meta::HostTarget::AndroidArm64,
+    );
     let found: Vec<(&str, &str, Vec<&str>)> = problems
         .iter()
         .map(|p| {
@@ -2205,7 +2226,7 @@ fn mods_known_not_to_start_together_are_named_before_a_launch() {
         &lock,
         &local,
         &mod_meta::clashes(),
-        false,
+        mod_meta::HostTarget::current(),
     );
     let found: Vec<(&str, &str, &str, Option<&str>)> = problems
         .iter()
@@ -2228,7 +2249,16 @@ fn mods_known_not_to_start_together_are_named_before_a_launch() {
         )]
     );
     // A pair the owner took off the list is no longer named.
-    assert!(content::check_folder(&fabric_at("0.17.2"), &lock, &local, &[], false).is_empty());
+    assert!(
+        content::check_folder(
+            &fabric_at("0.17.2"),
+            &lock,
+            &local,
+            &[],
+            mod_meta::HostTarget::current()
+        )
+        .is_empty()
+    );
     // On its own, either one is fine.
     assert!(
         content::check_folder(
@@ -2236,7 +2266,7 @@ fn mods_known_not_to_start_together_are_named_before_a_launch() {
             &lock,
             &local[..1],
             &mod_meta::clashes(),
-            false,
+            mod_meta::HostTarget::current()
         )
         .is_empty()
     );

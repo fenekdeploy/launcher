@@ -1,4 +1,8 @@
 {
+  "link.missing": "این مادها رو نداری: {mods}. با یک کلیک از طریق Fenek وارد شو تا همه‌چیز خودکار نصب بشه: {link}",
+  "link.missingOne": "این ماد رو نداری: {mods}. با یک کلیک از طریق Fenek وارد شو تا همه‌چیز خودکار نصب بشه: {link}",
+  "link.more": "{first} و {count} مورد دیگه",
+  "link.two": "{first} و {last}",
   "parental.fiveMinutesLeft": "۵ دقیقه باقی مانده",
   "parental.linkHidden": "[لینک پنهان شده]",
   "parental.oneMinuteLeft": "۱ دقیقه باقی مانده",

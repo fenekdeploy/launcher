@@ -643,11 +643,13 @@ export function FeedView({
                 // Without a list (no feed yet) only the feed itself was asked.
                 const shown = list.current;
                 const added = shown === null ? (fetched ? 0 : null) : await shown.freshen();
-                setToast(
-                  added === null
-                    ? { text: t.refreshFailed, failed: true }
-                    : { text: t.refreshed({ count: added }), failed: false },
-                );
+                // One answer for the note and the button: a part that failed is a failure.
+                if (!fetched || added === null) {
+                  setToast({ text: t.refreshFailed, failed: true });
+                  return false;
+                }
+                setToast({ text: t.refreshed({ count: added }), failed: false });
+                return true;
               })
               .finally(() => {
                 setRefreshes((count) => count + 1);

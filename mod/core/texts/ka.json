@@ -1,4 +1,8 @@
 {
+  "link.missing": "მოდები გაკლია: {mods}. შემოდი Fenek-ით ერთი დაჭერით და ყველაფერი თავისით დაყენდება: {link}",
+  "link.missingOne": "მოდი გაკლია: {mods}. შემოდი Fenek-ით ერთი დაჭერით და ყველაფერი თავისით დაყენდება: {link}",
+  "link.more": "{first} და კიდევ {count}",
+  "link.two": "{first} და {last}",
   "parental.fiveMinutesLeft": "დარჩა 5 წუთი",
   "parental.linkHidden": "[ბმული დამალულია]",
   "parental.oneMinuteLeft": "დარჩა 1 წუთი",

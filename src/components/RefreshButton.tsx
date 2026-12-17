@@ -11,11 +11,12 @@ const TURN_MS = 600;
 /** The tick stays this long after the answer. */
 const DONE_MS = 1500;
 
-type Stage = 'idle' | 'busy' | 'done';
+type Stage = 'idle' | 'busy' | 'done' | 'failed';
 
 /**
  * Refresh that answers the press: the crafting grid while it asks, then a tick and
- * «Refreshed» for a moment (also said to a screen reader). A press while it asks does
+ * «Refreshed» for a moment (also said to a screen reader). When the asking failed it
+ * shows no tick: it reads «Try again» until the next press. A press while it asks does
  * nothing. Every refresh and check-again in the launcher is this button.
  */
 export function RefreshButton({
@@ -29,7 +30,7 @@ export function RefreshButton({
   className,
 }: {
   label: string;
-  /** Asks again; the button waits for it. */
+  /** Asks again; the button waits for it. A rejection or `false` means it failed. */
   onRefresh: () => Promise<unknown>;
   /** Only the icon, with `label` as its name. */
   iconOnly?: boolean;
@@ -60,8 +61,12 @@ export function RefreshButton({
     clearTimeout(timer.current);
     setStage('busy');
     const turned = new Promise((resolve) => setTimeout(resolve, TURN_MS));
-    void Promise.allSettled([onRefresh(), turned]).then(() => {
+    void Promise.allSettled([onRefresh(), turned]).then(([asked]) => {
       if (!live.current) return;
+      if (asked.status === 'rejected' || asked.value === false) {
+        setStage('failed');
+        return;
+      }
       setStage('done');
       timer.current = setTimeout(() => {
         if (live.current) setStage('idle');
@@ -76,14 +81,15 @@ export function RefreshButton({
     ) : (
       <Icon name={stage === 'done' ? 'check' : 'refresh'} size={18} />
     );
+  const name = stage === 'failed' ? said.retry : label;
   return (
     <>
       <Button
         size={size}
         variant={variant}
         className={[styles.button, className].filter(Boolean).join(' ')}
-        aria-label={iconOnly ? label : undefined}
-        title={iconOnly ? label : undefined}
+        aria-label={iconOnly ? name : undefined}
+        title={iconOnly ? name : undefined}
         aria-disabled={stage === 'busy' || undefined}
         aria-busy={stage === 'busy' || undefined}
         // Its own press keeps the focus: only a wait from elsewhere disables it.
@@ -92,7 +98,7 @@ export function RefreshButton({
         onClick={press}
       >
         {icon}
-        {!iconOnly && <span>{stage === 'done' ? doneText : label}</span>}
+        {!iconOnly && <span>{stage === 'done' ? doneText : name}</span>}
       </Button>
       <span className={a11y.visuallyHidden} role="status">
         {stage === 'busy' ? busyText : stage === 'done' ? doneText : ''}

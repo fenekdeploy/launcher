@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ModsVersion } from '../../lib/contracts';
 import { instanceFixture } from '../../test/fixtures';
-import { userFacingPhoneRisks } from './helpers';
+import { loaderOf, userFacingPhoneRisks } from './helpers';
 import { bestPack, bestVersion, dayOf, displayVersionNumber, pageOf, shortDayOf } from './versions';
 
 describe('dayOf', () => {
@@ -328,5 +328,21 @@ describe('displayVersionNumber', () => {
   it('keeps normal version numbers and extension-only strings intact', () => {
     expect(displayVersionNumber('0.6.0+mc1.21.1')).toBe('0.6.0+mc1.21.1');
     expect(displayVersionNumber('.zip')).toBe('.zip');
+  });
+});
+
+describe('loaderOf', () => {
+  const on = (kind: 'fabric' | 'quilt' | 'legacyfabric' | 'cleanroom' | 'labymod' | 'ornithe') =>
+    instanceFixture({ versionId: '1.21.1', loader: { kind, version: '1' } });
+
+  it('names a loader the catalog filters by, so the search is never refused', () => {
+    expect(loaderOf('mod', on('fabric'))).toBe('fabric');
+    expect(loaderOf('mod', on('quilt'))).toBe('quilt');
+    expect(loaderOf('mod', on('legacyfabric'))).toBe('legacy-fabric');
+    expect(loaderOf('mod', on('cleanroom'))).toBe('forge');
+    expect(loaderOf('mod', on('labymod'))).toBe('');
+    expect(loaderOf('mod', on('ornithe'))).toBe('');
+    expect(loaderOf('shader', on('fabric'))).toBe('');
+    expect(loaderOf('mod', null)).toBe('');
   });
 });

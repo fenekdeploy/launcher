@@ -1,4 +1,8 @@
 {
+  "link.missing": "မော့ဒ်တွေ လိုနေတယ်: {mods}။ Fenek ကနေ တစ်ချက်နှိပ်ပြီး ဝင်လိုက်ရုံနဲ့ အကုန် အလိုအလျောက် ထည့်ပေးမယ်: {link}",
+  "link.missingOne": "မော့ဒ်တစ်ခု လိုနေတယ်: {mods}။ Fenek ကနေ တစ်ချက်နှိပ်ပြီး ဝင်လိုက်ရုံနဲ့ အကုန် အလိုအလျောက် ထည့်ပေးမယ်: {link}",
+  "link.more": "{first} နဲ့ နောက်ထပ် {count} ခု",
+  "link.two": "{first} နဲ့ {last}",
   "parental.fiveMinutesLeft": "၅ မိနစ် ကျန်သေးတယ်",
   "parental.linkHidden": "[လင့်ခ်ကို ဖျောက်ထားတယ်]",
   "parental.oneMinuteLeft": "၁ မိနစ် ကျန်သေးတယ်",

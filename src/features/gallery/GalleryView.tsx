@@ -1049,8 +1049,10 @@ export function GalleryView({
                       <LatestOpen instanceId={instance.id} file={newest.file} />
                       <Button
                         size="small"
-                        variant="ghost"
+                        variant="danger"
+                        className={styles.deleteShot}
                         aria-label={t.delete}
+                        title={t.delete}
                         onClick={() => {
                           view(instance.id, newest.file, true);
                         }}
@@ -1086,7 +1088,9 @@ export function GalleryView({
                         </HelpTip>
                       </span>
                     </div>
-                    {onPlay !== undefined && action !== null && (
+                    {onPlay !== undefined && action?.kind === 'play' && (
+                      // Only Play leads to a first shot; Install and Repair stay on the
+                      // launch bar alone.
                       <Button
                         variant="primary"
                         disabled={!action.enabled}

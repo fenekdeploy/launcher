@@ -35,6 +35,20 @@ pub fn needed(os: TargetOs, arch: TargetArch) -> bool {
     needed_on(std::env::consts::OS, std::env::consts::ARCH, os, arch)
 }
 
+/// Whether this launcher is the Intel build running under Rosetta 2 on Apple silicon.
+#[cfg(all(target_os = "macos", target_arch = "x86_64"))]
+pub fn launcher_translated() -> bool {
+    static TRANSLATED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *TRANSLATED.get_or_init(|| {
+        std::process::Command::new("/usr/sbin/sysctl")
+            .args(["-n", "sysctl.proc_translated"])
+            .stdin(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .output()
+            .is_ok_and(|o| o.stdout.trim_ascii() == b"1")
+    })
+}
+
 fn installed_in(paths: &[&Path]) -> bool {
     paths.iter().any(|p| p.exists())
 }

@@ -1753,6 +1753,9 @@ pub fn set_app_settings<R: Runtime>(
         || request.payload.discord_server.is_some()
         || request.payload.discord_advancement.is_some();
     let friends_server = request.payload.friends_share_server.is_some();
+    #[cfg(target_os = "android")]
+    let push_words =
+        request.payload.chat_notifications.is_some() || request.payload.language.is_some();
     // Shared game settings: "Change" takes the values from that
     // installation first; turning them off puts each installation's own back.
     let shared = request.payload.game_settings.clone();
@@ -1776,6 +1779,11 @@ pub fn set_app_settings<R: Runtime>(
     }
     if friends_server {
         crate::refresh_friends_presence(&app);
+    }
+    // A closed phone's pushes follow the choice and the language at once.
+    #[cfg(target_os = "android")]
+    if push_words {
+        crate::friends::push::settings_changed(&app);
     }
     if let Some(before) = looks_before {
         count_theme(&state, &before, &view.appearance);
@@ -1920,9 +1928,14 @@ pub fn stats_pad_part(state: State<'_, AppState>, part: String) {
     }
 }
 
-/// Opens (or focuses) the console window.
+/// Opens (or focuses) the console window. A phone has no second window: a new
+/// web view there takes the main screen with no way back, so the console is a screen of
+/// the main window (App.tsx) and this does nothing.
 #[tauri::command]
 pub fn open_console<R: Runtime>(app: AppHandle<R>) {
+    if cfg!(mobile) {
+        return;
+    }
     app.state::<LifecycleController>()
         .show_console_window(&app, true);
 }
@@ -2602,6 +2615,35 @@ pub async fn launch_game(
             crate::parental::shared().has_pin(),
         )
         .await?;
+    }
+    // The catalog's harmful list is checked here too, not only by the screen's own
+    // question before Play (find-bugs 2026-12-16 H-2): a file it blocks never starts.
+    if let Some(root) = state.data_root() {
+        let harmful = mods.harmful_best_effort().await;
+        if !harmful.is_empty() {
+            let jar_mods = state.require_instance(id)?.jar_mods;
+            let gate = Arc::clone(&mods);
+            let blocked = tauri::async_runtime::spawn_blocking(move || {
+                crate::mods::safety::inspect_installation_before_launch(
+                    &gate.safety,
+                    &root,
+                    id,
+                    &jar_mods,
+                    &harmful,
+                )
+                .map(|prompt| prompt.blocked_names())
+                .unwrap_or_default()
+            })
+            .await
+            .map_err(|_| LauncherError::internal("A file operation stopped unexpectedly."))?;
+            if !blocked.is_empty() {
+                return Err(LauncherError::templated(
+                    ErrorCode::PermissionDenied,
+                    "The catalog blocks these mods as harmful: {files}. Remove them from the installation.",
+                    crate::error::params([("files", blocked.join(", ").into())]),
+                ));
+            }
+        }
     }
     #[cfg(debug_assertions)]
     let mode = crate::launch::notoken::NoTokenProfile::from_env()
@@ -3318,6 +3360,12 @@ async fn relocate<R: Runtime>(
             target.display()
         )
     });
+    // What the statistics counted is sealed into batches before the copy: both folders
+    // then hold the same batch ids, which the service takes once, never an open count
+    // each folder would seal under ids of its own.
+    if !reuse && let Some(stats) = app.try_state::<std::sync::Arc<crate::stats::Stats>>() {
+        stats.seal(state);
+    }
     let (from, to) = (current.path.clone(), target_root.path().to_path_buf());
     let progress_app = app.clone();
     let copied = tauri::async_runtime::spawn_blocking(move || {
@@ -3554,6 +3602,7 @@ pub async fn move_data_to_safety<R: Runtime>(
             state
                 .console()
                 .info("Launcher data moved to a safe folder; restarting to use it");
+            crate::update::staged::mark_start_shown(&target);
             app.restart();
         }
         Err(error) => {
@@ -6340,6 +6389,11 @@ async fn read_mods_folder<R: Runtime>(
     }
     let lock = content::load_lock(&root, instance_id);
     let mods = mods(app);
+    // The Java the game was installed with (an Intel one under Rosetta 2 on a Mac).
+    let java = match crate::storage::reconcile::read_lock(&root.install_lock(instance_id)) {
+        Ok(crate::storage::reconcile::LockState::Complete(lock)) => Some((lock.os, lock.arch)),
+        _ => None,
+    };
     // The catalog's list of clashes when it answers quickly; else the one last
     // read, so a launch never waits on the network.
     let clashes = if crate::mods::online(&app.state::<AppState>()).is_ok() {
@@ -6365,7 +6419,7 @@ async fn read_mods_folder<R: Runtime>(
         &lock,
         &local,
         &clashes,
-        cfg!(target_os = "android"),
+        content::game_host(cfg!(target_os = "android"), java),
     );
     count_checks(
         &app.state::<AppState>(),
@@ -9200,7 +9254,7 @@ async fn pending_setup<R: Runtime>(
             // passes for brought in.
             let Some(picked) = queued_imports(&mods).get(&id).cloned() else {
                 return Err(LauncherError::invalid_input(
-                    "The launcher was restarted before this build’s files were copied. Import it again.",
+                    "The launcher was restarted before this modpack’s files were copied. Import it again.",
                 ));
             };
             let result = run_import_apply_with_phase(
@@ -12717,7 +12771,7 @@ async fn banned_projects(client: &crate::mods::Client, refs: &[String]) -> Vec<S
 
 fn build_changed() -> crate::error::LauncherError {
     crate::error::LauncherError::invalid_input(
-        "The server’s build has changed or isn’t ready yet. Try again in a moment.",
+        "The server’s modpack has changed or isn’t ready yet. Try again in a moment.",
     )
 }
 
@@ -13646,6 +13700,154 @@ pub async fn monitor_save_qr<R: Runtime>(
         .map_err(|_| crate::skins::SkinsProblem::Invalid)??;
     let title = window_title(title, "Save the QR code");
     save_png(&app, png, "server-qr", title, share.unwrap_or(false)).await
+}
+
+/// A new Fenek Link key for the player's server, shown this once.
+#[tauri::command]
+pub async fn monitor_link_key<R: Runtime>(
+    app: AppHandle<R>,
+    id: String,
+) -> crate::monitor::write::WriteResult<String> {
+    let accounts = launcher_account_of(&app);
+    monitor_writes(&app)
+        .make_link_key(&app.state::<AppState>(), &*accounts, &id)
+        .await
+}
+
+/// Takes the server's Fenek Link key away, with its list.
+#[tauri::command]
+pub async fn monitor_link_key_drop<R: Runtime>(
+    app: AppHandle<R>,
+    id: String,
+) -> crate::monitor::write::WriteResult<()> {
+    let accounts = launcher_account_of(&app);
+    monitor_writes(&app)
+        .drop_link_key(&app.state::<AppState>(), &*accounts, &id)
+        .await
+}
+
+/// The jar filter of the Fenek Link save dialog.
+const JAR_FILTER: crate::file_dialog::Filter = crate::file_dialog::Filter {
+    name: "Java",
+    extensions: &["jar"],
+};
+
+/// Saves the Fenek Link server mod where the owner picks, or shares it on a
+/// phone: the jar of the mod version the skins mod list names, checked against its
+/// release's sums. `Ok(None)` when the dialog was closed; else the file's name.
+#[tauri::command]
+pub async fn monitor_link_mod_save<R: Runtime>(
+    app: AppHandle<R>,
+    title: Option<String>,
+    share: Option<bool>,
+) -> crate::monitor::write::WriteResult<Option<String>> {
+    use crate::monitor::link_mod;
+    use crate::monitor::write::WriteProblem;
+    let version = crate::skins_mod::list::active(None)
+        .map(|l| l.version)
+        .unwrap_or_else(|| crate::skins_mod::MOD_VERSION.to_owned());
+    let app_version = app.package_info().version.to_string();
+    let (name, jar) =
+        link_mod::fetch(&app_version, &version)
+            .await
+            .map_err(|problem| match problem {
+                link_mod::Problem::Unknown => WriteProblem::NotFound,
+                link_mod::Problem::Unavailable => WriteProblem::Offline,
+            })?;
+    let title = window_title(title, "Save Fenek Link");
+    let target =
+        crate::file_dialog::save_or_share(&app, title, name, JAR_FILTER, share.unwrap_or(false))
+            .await
+            .map_err(|_| WriteProblem::Offline)?;
+    let Some(target) = target else {
+        return Ok(None);
+    };
+    let path = target.path().to_path_buf();
+    tauri::async_runtime::spawn_blocking(move || std::fs::write(&path, jar))
+        .await
+        .map_err(|_| WriteProblem::Offline)?
+        .map_err(|_| WriteProblem::Offline)?;
+    target.finish().await.map_err(|_| WriteProblem::Offline)
+}
+
+/// "Upload the mods": one of a server's mods the catalog lacks, picked from the
+/// owner's disk, shared by link as the owner's own mod for the server's game and
+/// loader. The server's pack takes it once its sum is the server's and the check passes
+/// (the monitor asks the catalog again). `Ok(None)` when the dialog was closed.
+#[tauri::command]
+pub async fn monitor_link_mod_upload<R: Runtime>(
+    app: AppHandle<R>,
+    title: Option<String>,
+    game: String,
+    loader: String,
+) -> LauncherResult<Option<crate::mods::own_file::Shared>> {
+    use crate::mods::own_file;
+    crate::mods::online(&app.state::<AppState>())?;
+    if !matches!(loader.as_str(), "fabric" | "neoforge")
+        || game.is_empty()
+        || game.len() > 32
+        || !game
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'))
+    {
+        return Err(crate::error::LauncherError::invalid_input(
+            "This server's game version isn't known yet.",
+        ));
+    }
+    let title = window_title(title, "Upload a mod");
+    let picked = crate::file_dialog::pick_file(&app, title, JAR_FILTER, own_file::MAX_FILE)
+        .await
+        .map_err(crate::file_dialog::FileProblem::launcher_error)?;
+    let Some(picked) = picked else {
+        return Ok(None);
+    };
+    let (path, _guard) = picked.into_parts();
+    let name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "mod.jar".to_owned());
+    // The launcher's own folder: the system's temporary folder is shared with
+    // every user on a computer and closed to apps on Android.
+    let folder = app.state::<AppState>().require_data_root()?.downloads_dir();
+    std::fs::create_dir_all(&folder)
+        .map_err(|_| crate::error::LauncherError::internal("Couldn’t prepare the file."))?;
+    let envelope = own_file::PartFile::unique(&folder);
+    {
+        let out = envelope.path().to_path_buf();
+        tauri::async_runtime::spawn_blocking(move || -> LauncherResult<()> {
+            let open = || {
+                std::fs::File::open(&path).map_err(|_| {
+                    crate::error::LauncherError::invalid_input("Couldn’t read the file.")
+                })
+            };
+            if open()?.metadata().map(|m| m.len()).unwrap_or(u64::MAX) > own_file::MAX_FILE {
+                return Err(crate::error::LauncherError::invalid_input(
+                    "This file is too large to share.",
+                ));
+            }
+            let draft = own_file::draft(open()?, "mod", &name)?;
+            let form = own_file::ShareForm {
+                title: draft.title,
+                who: "link".to_owned(),
+                ..own_file::ShareForm::default()
+            };
+            let meta = own_file::meta(&form, "mod", &game, Some(&loader))?;
+            let upload = own_file::upload_name(&name, "mod");
+            own_file::envelope(&out, open()?, &upload, &meta, None, &[])
+        })
+        .await
+        .map_err(|_| crate::error::LauncherError::internal("Couldn’t prepare the file."))??;
+    }
+    let shared = mods(&app)
+        .client
+        .share_own_file(&app, envelope.path())
+        .await?;
+    if matches!(shared, own_file::Shared::Shared { .. }) {
+        app.state::<AppState>()
+            .console()
+            .info("Monitor: a server's mod was uploaded as the owner's own");
+    }
+    Ok(Some(shared))
 }
 
 /// Takes a server's banner away.
@@ -15467,9 +15669,62 @@ pub async fn install_rosetta() -> LauncherResult<()> {
         .map_err(|_| LauncherError::internal("The Rosetta 2 install stopped."))?
 }
 
+/// Opens macOS's Software Update, where an old Safari is updated: `false` where
+/// there is none (another system) or it did not open.
+#[tauri::command]
+pub fn open_software_update<R: Runtime>(app: AppHandle<R>) -> bool {
+    use tauri_plugin_opener::OpenerExt;
+    cfg!(target_os = "macos")
+        && app
+            .opener()
+            .open_url(
+                "x-apple.systempreferences:com.apple.preferences.softwareupdate",
+                None::<&str>,
+            )
+            .is_ok()
+}
+
+/// The Mac's Safari version, as its app names it ("15.6.1"), for the window that asks
+/// to update it; `None` elsewhere or when it can't be read.
+#[tauri::command(async)]
+pub fn safari_version() -> Option<String> {
+    if !cfg!(target_os = "macos") {
+        return None;
+    }
+    let out = std::process::Command::new("/usr/libexec/PlistBuddy")
+        .args([
+            "-c",
+            "Print :CFBundleShortVersionString",
+            "/Applications/Safari.app/Contents/Info.plist",
+        ])
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .output()
+        .ok()?;
+    plain_version(&String::from_utf8_lossy(&out.stdout))
+}
+
+/// A version of digits and dots only, at most 16 long.
+fn plain_version(text: &str) -> Option<String> {
+    let text = text.trim();
+    (!text.is_empty()
+        && text.len() <= 16
+        && text.starts_with(|c: char| c.is_ascii_digit())
+        && text.chars().all(|c| c.is_ascii_digit() || c == '.'))
+    .then(|| text.to_owned())
+}
+
 #[cfg(test)]
 mod tests {
     use super::{export_file_name, window_title};
+
+    #[test]
+    fn a_safari_version_is_digits_and_dots() {
+        assert_eq!(super::plain_version("15.6.1\n").as_deref(), Some("15.6.1"));
+        for junk in ["", "abc", "15.6; rm", ".1", "1234567890.1234567"] {
+            assert_eq!(super::plain_version(junk), None, "{junk}");
+        }
+    }
 
     /// The question before a typed Java path is started has its words in both original
     /// languages, and a picked path counts as the player's own choice.

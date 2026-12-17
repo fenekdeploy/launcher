@@ -2,10 +2,10 @@ name: Signed files
 
 # Adds to a version's release the files players download from https://fenek.to, once the
 # version is published there: the list and the sums come from the site's own
-# release.json. A Windows or Linux file must be the very file the Build workflow made
-# here (same SHA-256), or the run fails and attaches nothing; only the Mac's and the
-# phone's (.dmg, .app.tar.gz, .apk) may differ: they carry the developers' signature and
-# go beside their unsigned builds (VERIFY.md). Last,
+# release.json. A Linux file must be the very file the Build workflow made here (same
+# SHA-256), or the run fails and attaches nothing; only the Mac's, the Windows ones and
+# the phone's (.dmg, .app.tar.gz, .exe, .apk) may differ: they carry the developers'
+# signature and go beside their unsigned builds (VERIFY.md). Last,
 # SHA256SUMS: the site's files and their sums. Runs every hour for the newest releases
 # until each has its SHA256SUMS, or by hand for one tag.
 
@@ -93,7 +93,7 @@ jobs:
               elif [ -n "$built" ]; then
                 echo "$file: the very file built here."
                 rm "$work/files/$file"
-              elif [[ "$file" =~ \.(dmg|app\.tar\.gz|apk)$ ]]; then
+              elif [[ "$file" =~ \.(dmg|app\.tar\.gz|exe|apk)$ ]]; then
                 echo "$file: signed copy, attached."
               else
                 echo "::error::$tag: $file is on the site but was not built here."

@@ -71,6 +71,19 @@ if (options.update) {
   writeSums(options.update, info.artifacts);
   process.exit(0);
 }
+/**
+ * A bundle's file name as it is published. Bundles take the product name, "Fenek Launcher";
+ * addresses get no space. Tauri names the .rpm "<product>-<version>-<release>.<arch>.rpm", and
+ * software centres that open a downloaded file (KDE Discover) show its name up to the first
+ * dot, which there was "Fenek-Launcher-1": a dot before the version leaves "Fenek-Launcher".
+ */
+function artifactName(file) {
+  const name = file.replaceAll(' ', '-');
+  return name.endsWith('.rpm') && name.startsWith('Fenek-Launcher-')
+    ? `Fenek-Launcher.${name.slice('Fenek-Launcher-'.length)}`
+    : name;
+}
+
 const root = new URL('..', import.meta.url);
 const tauriConfig = JSON.parse(readFileSync(new URL('src-tauri/tauri.conf.json', root), 'utf8'));
 const appVersion =
@@ -81,8 +94,7 @@ const tauriCli = JSON.parse(
 
 mkdirSync(options.out, { recursive: true });
 const artifacts = options.files.map((file) => {
-  // Bundles take the product name, "Fenek Launcher"; addresses get no space.
-  const name = basename(file).replaceAll(' ', '-');
+  const name = artifactName(basename(file));
   const target = join(options.out, name);
   copyFileSync(file, target);
   return { file: name, bytes: statSync(target).size, sha256: sha256(target) };

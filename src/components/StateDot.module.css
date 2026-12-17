@@ -40,3 +40,17 @@
     background: CanvasText;
   }
 }
+
+/* No status dots on a phone: the words say the state. */
+:root[data-android] .state > .dot {
+  display: none;
+}
+:root[data-android] .state:has(> .success) {
+  color: var(--color-success-text);
+}
+:root[data-android] .state:has(> .warning) {
+  color: var(--color-warning-text);
+}
+:root[data-android] .state:has(> .danger) {
+  color: var(--color-danger-text);
+}

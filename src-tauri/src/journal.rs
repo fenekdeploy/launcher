@@ -19,6 +19,7 @@
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, RwLock};
 use std::time::Duration;
 
@@ -298,6 +299,10 @@ pub struct Session {
     /// A hang being recorded: its record's ID, until the launcher answers again.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     hang: Option<String>,
+    /// The version an update is installing ([`updating_to`]): its installer ends this
+    /// launcher, which is no failure once that version starts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    updating_to: Option<String>,
 }
 
 /// Where failures go; the panic hook reads it.
@@ -308,6 +313,18 @@ struct Journal {
     session: Option<Mutex<Session>>,
     /// Messages recorded this session, with their record's ID.
     frontend: Mutex<Vec<(String, String)>>,
+    /// The session closed cleanly ([`end`]): nothing writes its marker again, or the
+    /// next start would count a clean close as a failure.
+    ended: AtomicBool,
+}
+
+impl Journal {
+    /// Writes this run's marker, unless the session already closed.
+    fn keep(&self, session: &Session) {
+        if !self.ended.load(Ordering::SeqCst) {
+            write_session(&self.logs_dir, session);
+        }
+    }
 }
 
 static JOURNAL: RwLock<Option<Arc<Journal>>> = RwLock::new(None);
@@ -379,6 +396,7 @@ pub fn begin_early(version: &str) {
         version: version.to_owned(),
         session: None,
         frontend: Mutex::new(Vec::new()),
+        ended: AtomicBool::new(false),
     });
 }
 
@@ -410,6 +428,7 @@ pub fn begin(logs_dir: &Path, version: &str) -> Option<Failure> {
         version: version.to_owned(),
         session: Some(Mutex::new(session)),
         frontend: Mutex::new(Vec::new()),
+        ended: AtomicBool::new(false),
     });
     // The system's own record of that end. On Android, querying ApplicationExitInfo is
     // a fast local Binder call and apps routinely exit in the background without a close
@@ -489,8 +508,10 @@ fn begin_session(logs_dir: &Path, version: &str) -> Begun {
     let previous: Option<Session> = fs::read(&marker)
         .ok()
         .and_then(|bytes| serde_json::from_slice(&bytes).ok());
+    // An update's installer ended the last launcher: no failure once its version runs.
     let unclean = previous
         .as_ref()
+        .filter(|last| last.updating_to.as_deref() != Some(version))
         .map(|last| unclean_record(logs_dir, last, boot_time()));
     let session = Session {
         pid: std::process::id(),
@@ -498,6 +519,7 @@ fn begin_session(logs_dir: &Path, version: &str) -> Begun {
         version: version.to_owned(),
         alive_at: None,
         hang: None,
+        updating_to: None,
     };
     let _ = fs::create_dir_all(logs_dir);
     write_session(logs_dir, &session);
@@ -557,7 +579,29 @@ fn write_session(logs_dir: &Path, session: &Session) {
 
 /// A clean exit: the next start finds no marker.
 pub fn end(logs_dir: &Path) {
+    // Held while the marker goes, so a heartbeat or an update's note in between cannot
+    // write it back (an update installed at close comes after this).
+    let journal = journal().filter(|j| j.logs_dir == logs_dir);
+    let _held = journal.as_ref().and_then(|j| j.session.as_ref().map(lock));
+    if let Some(journal) = &journal {
+        journal.ended.store(true, Ordering::SeqCst);
+    }
     let _ = fs::remove_file(logs_dir.join(SESSION_FILE));
+}
+
+/// An update to `version` is about to install. Its installer ends this launcher without
+/// a clean exit (on Windows at once), so the next start does not count that end as a
+/// failure when it runs `version`; when the update did not go in, it still does.
+pub fn updating_to(version: &str) {
+    let Some(journal) = journal() else {
+        return;
+    };
+    let Some(session) = &journal.session else {
+        return;
+    };
+    let mut session = lock(session);
+    session.updating_to = Some(version.to_owned());
+    journal.keep(&session);
 }
 
 /// Notes a sign of life, so the next start tells a restart of the computer from
@@ -571,7 +615,7 @@ pub fn heartbeat() {
     };
     let mut session = lock(session);
     session.alive_at = Some(Utc::now());
-    write_session(&journal.logs_dir, &session);
+    journal.keep(&session);
 }
 
 /// The launcher stopped answering: `what` is `main` (its main thread) or `window`
@@ -594,7 +638,7 @@ pub fn hang_began(what: &str, after: Duration, place: &str, doing: &str) -> Opti
     if let Some(session) = &journal.session {
         let mut session = lock(session);
         session.hang = Some(failure.id.clone());
-        write_session(&journal.logs_dir, &session);
+        journal.keep(&session);
     }
     Some(failure.id)
 }
@@ -614,7 +658,7 @@ pub fn hang_ended(id: &str, lasted: Duration, how: &str) {
         let mut session = lock(session);
         if session.hang.as_deref() == Some(id) {
             session.hang = None;
-            write_session(&journal.logs_dir, &session);
+            journal.keep(&session);
         }
     }
 }
@@ -781,6 +825,22 @@ mod tests {
         assert_eq!(begin_session(dir.path(), "0.1.1").0, None);
     }
 
+    #[test]
+    fn an_update_that_went_in_is_no_failure_and_one_that_did_not_is() {
+        let dir = tempfile::tempdir().unwrap();
+        let (_, mut first, _) = begin_session(dir.path(), "0.1.0");
+        first.updating_to = Some("0.1.1".to_owned());
+        write_session(dir.path(), &first);
+        // The installer ended it and the new version starts.
+        assert_eq!(begin_session(dir.path(), "0.1.1").0, None);
+        assert!(failures(dir.path()).is_empty());
+        // The next one did not go in: the old version starts again.
+        let mut second = session(Utc::now(), None);
+        second.updating_to = Some("0.1.2".to_owned());
+        write_session(dir.path(), &second);
+        assert!(begin_session(dir.path(), "0.1.1").0.is_some());
+    }
+
     /// Tests that set the one journal take turns.
     static ONE_JOURNAL: Mutex<()> = Mutex::new(());
 
@@ -791,6 +851,7 @@ mod tests {
             version: "0.1.0".to_owned(),
             alive_at: alive,
             hang: None,
+            updating_to: None,
         }
     }
 
@@ -820,6 +881,27 @@ mod tests {
     }
 
     #[test]
+    fn a_clean_close_stays_clean_when_an_update_then_fails_to_install() {
+        let _turn = lock(&ONE_JOURNAL);
+        let dir = tempfile::tempdir().unwrap();
+        let (_, first, _) = begin_session(dir.path(), "0.1.0");
+        set_journal(Journal {
+            logs_dir: dir.path().to_path_buf(),
+            version: "0.1.0".to_owned(),
+            session: Some(Mutex::new(first)),
+            frontend: Mutex::new(Vec::new()),
+            ended: AtomicBool::new(false),
+        });
+        // Closed, then the update installed at close and its watch come after.
+        end(dir.path());
+        updating_to("0.1.1");
+        heartbeat();
+        assert!(!dir.path().join(SESSION_FILE).exists());
+        // The update did not go in: the old version starts again, with nothing to tell.
+        assert_eq!(begin_session(dir.path(), "0.1.0").0, None);
+    }
+
+    #[test]
     fn a_hang_is_recorded_ended_or_found_at_the_next_start() {
         let _turn = lock(&ONE_JOURNAL);
         let dir = tempfile::tempdir().unwrap();
@@ -829,6 +911,7 @@ mod tests {
             version: "0.1.0".to_owned(),
             session: Some(Mutex::new(first)),
             frontend: Mutex::new(Vec::new()),
+            ended: AtomicBool::new(false),
         });
         heartbeat();
         let id = hang_began(
@@ -906,6 +989,7 @@ mod tests {
             version: "0.1.0".to_owned(),
             session: None,
             frontend: Mutex::new(Vec::new()),
+            ended: AtomicBool::new(false),
         });
         let logs = dir.path();
         let first = frontend_error("TypeError: x is undefined", Some("at a (index.js:1:2)"))

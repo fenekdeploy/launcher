@@ -1,4 +1,8 @@
 {
+  "link.missing": "دا موډونه درسره نشته: {mods}. د Fenek له لارې په یوه کلیک ورننوځه، هر څه به پخپله نصب شي: {link}",
+  "link.missingOne": "دا موډ درسره نشته: {mods}. د Fenek له لارې په یوه کلیک ورننوځه، هر څه به پخپله نصب شي: {link}",
+  "link.more": "{first} او {count} نور",
+  "link.two": "{first} او {last}",
   "parental.fiveMinutesLeft": "۵ دقیقې پاتې دي",
   "parental.linkHidden": "[لینک پټ شوی]",
   "parental.oneMinuteLeft": "۱ دقیقه پاتې ده",

@@ -10,7 +10,7 @@ use serde::Serialize;
 use crate::storage::document::SCHEMA_VERSION;
 
 /// Version of the policy content, bumped whenever entries change.
-pub const POLICY_VERSION: u32 = 11;
+pub const POLICY_VERSION: u32 = 14;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -42,9 +42,9 @@ pub const SUPPORTED_VERSIONS: &[SupportedVersion] = &[
         status: QualificationStatus::PendingVerification,
         expected_java_major: 21,
         accepted_descriptor_sha1: &[
-            "c3450e3aea95635510c29b470bb2b720023876e5",
-            "4ff15ed09cdf54e6fc68fed9f24ac0b6a5cad437",
-            "3db6737517608bbcc32910cb67f8c0db02d3e688",
+            "eafaa9495030e6a333c5e815cd0973fefc9fd849",
+            "d880a18e33c5cd5b89d659ea9534e2e401e65d42",
+            "0614beae96a61922fc396c3f51a5f9b46895ba6c",
         ],
     },
     SupportedVersion {
@@ -52,9 +52,9 @@ pub const SUPPORTED_VERSIONS: &[SupportedVersion] = &[
         status: QualificationStatus::PendingVerification,
         expected_java_major: 25,
         accepted_descriptor_sha1: &[
-            "a49f7d618fe9028d0a983d6dc24c8194b0e5dfb7",
-            "d435b2abfa93b5c4170d29db9c1b1b07d82d4e51",
-            "4142ce6c33c3325c3da35162a1db19d4dc8b4677",
+            "525e2763259cf45a05f6980def57a309ae9615d2",
+            "cf69ce90f2bff8d61728962f54cb96bd9fadb698",
+            "cf8ca75bcb68deb12823f203e90ee41e59c174ce",
         ],
     },
 ];

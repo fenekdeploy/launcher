@@ -1,4 +1,8 @@
 {
+  "link.missing": "Sul on puudu mõned modid: {mods}. Liitu ühe klõpsuga Feneki kaudu ja kõik vajalik paigaldatakse automaatselt: {link}",
+  "link.missingOne": "Sul on puudu üks mod: {mods}. Liitu ühe klõpsuga Feneki kaudu ja kõik vajalik paigaldatakse automaatselt: {link}",
+  "link.more": "{first} ja veel {count}",
+  "link.two": "{first} ja {last}",
   "parental.fiveMinutesLeft": "Jäänud on 5 minutit",
   "parental.linkHidden": "[link peidetud]",
   "parental.oneMinuteLeft": "Jäänud on 1 minut",

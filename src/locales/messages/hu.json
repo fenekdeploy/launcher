@@ -48,7 +48,8 @@
       "back": "Vissza",
       "discord": "Discord",
       "discordLine": "Csevegés és segítség",
-      "update": "Frissítés"
+      "update": "Frissítés",
+      "starting": "Indítás…"
     },
     "earn": {
       "title": "Pénzkeresés",
@@ -3649,7 +3650,6 @@
       "colours": "Színek: {name}.",
       "openThemes": "Témák megnyitása",
       "duringGame": "Játék közben",
-      "inBackground": "Ha a Launcher a háttérben van",
       "closeWindow": "Az ablak bezárásakor",
       "askWhenHosting": "Kérdezzen rá, ha a világom meg van osztva a barátaimmal",
       "startWithSystem": "Indítás a rendszerrel, az értesítési területen",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "A Launcher ablakának bezárása, majd újranyitása a játékból való kilépéskor",
         "keep_open": "A Launcher ablakának nyitva tartása",
         "close_launcher": "A Launcher bezárása a játékablak megnyílásakor (a játék tovább fut)"
-      },
-      "inBackgrounds": {
-        "tray": "Maradj kapcsolatban: továbbra is megkapod az üzeneteket, és láthatod barátaid világait, az értesítési területen pedig megjelenik egy ikon",
-        "quit": "Kapcsolat bontása, amíg a Launcher kis méretre van állítva"
       },
       "closeWindows": {
         "tray": "A Launcher maradjon az értesítési területen, hogy továbbra is megkapd az üzeneteket és a meghívókat a barátaid világaiba",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "A bejelentkezési szolgáltatás elutasította a kérést.",
       "AUTH_PROTOCOL_ERROR": "A bejelentkezési szolgáltatás olyan választ küldött, amelyet a Launcher nem tud értelmezni.",
       "AUTH_NOT_CONFIGURED": "A Launcher ezen verziójában nem érhető el a bejelentkezés.",
-      "NO_GAME_ACCESS": "Ez a fiók nem fér hozzá a Minecraft: Java Edition játékhoz.",
+      "NO_GAME_ACCESS": "Ezzel a fiókkal nincs megvásárolva a Minecraft: Java Edition. A telefonon vagy konzolon játszható Minecraft (Bedrock Edition) egy külön játék.",
       "NOTOKEN_UNAVAILABLE": "Ebben a verzióban nincs demómód.",
       "PROFILE_SETUP_REQUIRED": "Ehhez a fiókhoz még nincs Minecraft: Java Edition-profil.",
       "SERVICE_UNAVAILABLE": "A szolgáltatás átmenetileg nem érhető el. Próbáld újra később.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "A szerver QR-kódja",
           "qrSave": "Kép mentése",
           "qrSaved": "Mentve: {name}",
-          "qrFailed": "Nem sikerült menteni a képet."
+          "qrFailed": "Nem sikerült menteni a képet.",
+          "link": {
+            "source": "A szerverről",
+            "row": "A szerverről · Fenek Link",
+            "connect": "Fenek Link csatlakoztatása",
+            "help": "A Fenek Link egy mod Fabric- vagy NeoForge-szerverekhez. Automatikusan elküldi nekünk a szerver modlistáját, így a játékosaid modcsomagja azonnal frissül, amint változik a szerver. A modcsomagba csak a katalógusunkban szereplő modok kerülnek be.",
+            "connected": "Csatlakoztatva",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# mod} other {# mod}} · lista érkezett: {when}",
+            "waitingList": "Várjuk a szerver modlistáját…",
+            "notInCatalog": "Nincs a katalógusban: {mods}",
+            "serverOnly": "A játékosoknak nem szükséges: {count, plural, one {# szerveroldali mod} other {# szerveroldali mod}}",
+            "problemLimit": "A modcsomag nem frissült: ma túl sok változás történt. A szerver újraindításakor újra megpróbáljuk.",
+            "problemOther": "A modcsomag nem frissült. A szerver újraindításakor újra megpróbáljuk.",
+            "noPack": "A szerver modjai közül még egy sem szerepel a katalógusunkban.",
+            "again": "Újracsatlakoztatás",
+            "title": "Fenek Link csatlakoztatása",
+            "stepMod": "Tedd a modot a szerver mods mappájába",
+            "download": "Fenek Link letöltése",
+            "downloaded": "Mentve: {name}",
+            "downloadFailed": "Nem sikerült letölteni a modot. Ellenőrizd az internetkapcsolatodat, és próbáld újra.",
+            "saveTitle": "Fenek Link mentése",
+            "stepKey": "Írd be ezeket a sorokat a config/fenek-link.properties fájlba",
+            "keyHint": "A fájl akkor jön létre, amikor először indítod el a szervert a moddal. Tartsd titokban a kulcsot: aki ismeri, módosíthatja a szervered modcsomagját.",
+            "keyMade": "A kulcs létrehozása: {when}. Ha újat készítesz, a régi többé nem működik.",
+            "newKey": "Új kulcs készítése",
+            "makingKey": "Kulcs készítése…",
+            "stepRestart": "Indítsd újra a szervert",
+            "listCame": "Lista megérkezett: {count, plural, one {# mod} other {# mod}}",
+            "done": "Kész",
+            "upload": "Fájl feltöltése",
+            "uploadAnother": "Másik fájl",
+            "uploadDrop": "Eltávolítás",
+            "uploadHelp": "Használhatsz .mrpack fájlt, CurseForge-ról származó zipet vagy a szerver mappájának zipjét. A katalógusban szereplő modokat hivatkozásként adjuk hozzá, a saját modjaidat előbb ellenőrizzük, a beállításfájlokat pedig a modcsomaggal együtt küldjük. A modcsomag nem frissül automatikusan: ha változik a szerver, tölts fel új fájlt, vagy csatlakoztasd a Fenek Linket.",
+            "pickFile": "Modcsomagfájl kiválasztása",
+            "uploadName": "Szerver modcsomagja",
+            "uploadNone": "Ebben a fájlban nem találtunk modcsomagot. Próbálj egy .mrpack fájlt, egy CurseForge-ról származó zipet vagy a szerver mappájának zipjét.",
+            "uploadMissing": "Ezek a modok nem kerülhetnek be a modcsomagba: {mods}",
+            "uploadRefused": "A katalógus nem fogadta el a modcsomagot. Nyisd meg a Telepítések között, és oszd meg onnan, hogy megtudd az okát.",
+            "uploadSlow": "A modcsomag másolása túl sokáig tartott. Próbáld újra.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {# mod} other {# mod}} a katalógusból",
+            "uploadOwn": "{count, plural, one {# saját mododat előbb ellenőrizzük} other {# saját mododat előbb ellenőrizzük}}",
+            "uploadBundled": "{count, plural, one {# beállításfájl} other {# beállításfájl}}",
+            "uploadSteps": {
+              "reading": "Fájl olvasása…",
+              "copying": "Modcsomag másolása…",
+              "checking": "Modok ellenőrzése…",
+              "sending": "Modcsomag küldése…"
+            },
+            "uploadMods": "{count, plural, one {# mod feltöltése} other {# mod feltöltése}}",
+            "uploadModsHelp": "A katalógusból hiányzó modokból válaszd ki közvetlenül a szerveren lévő példányt, fájlonként egyesével. Először mindegyiket ellenőrizzük, majd körülbelül tíz percen belül bekerülnek a modcsomagba.",
+            "uploadModTitle": "Válassz egy modot a szerverről",
+            "modChecking": "A mod ellenőrzés alatt áll. Ha megfelel az ellenőrzésen, bekerül a modcsomagba.",
+            "modTaken": "A mod feltöltve. Körülbelül tíz percen belül bekerül a modcsomagba.",
+            "modInCatalog": "Ez a fájl már szerepel a katalógusban {title} néven. Még ellenőrzés alatt áll, ezért csak később kerül be a modcsomagba.",
+            "modRefused": "A katalógus nem fogadta el ezt a fájlt. Ellenőrizd, hogy a szerver mods mappájából származó Fabric- vagy NeoForge-modot választottál-e."
+          }
         },
         "month": "Játékosok, 30 nap",
         "monthRange": "30 nap alatt: {min, number}–{max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Nem sikerült letölteni a frissítést. A Launcher később újrapróbálja.",
         "signature": "A frissítés aláírása nem felelt meg az ellenőrzésen, ezért nem lett telepítve.",
-        "install": "Nem sikerült telepíteni a frissítést. Töltsd le a hivatkozásról."
+        "install": "Nem sikerült telepíteni a frissítést. Töltsd le a hivatkozásról.",
+        "storage": "Nincs elég szabad hely a telefonon a frissítéshez. Szabadítson fel egy kis helyet, majd nyomja meg újra a „Frissítés” gombot.",
+        "blocked": "A telefon nem engedte, hogy a launcher telepítse a frissítést. Ezt munkahelyi profil, szülői felügyelet vagy a Play Protect is okozhatja. Töltse le az új verziót a fenek.to oldalról.",
+        "conflict": "A telefonon lévő launcher más forrásból származik, ezért ezzel a frissítéssel nem írható felül. Frissítse ott, ahonnan letöltötte, vagy távolítsa el, és telepítse a launchert a fenek.to oldalról."
       },
       "rolledBack": "A(z) {failed} verzió nem indult el megfelelően, ezért a Launcher visszaállt a(z) {version} verzióra. A beállításaid megegyeznek a frissítés előttiekkel. A(z) {failed} verzió nem fog újra települni, de a javított változata igen.",
       "notesLead": "Újdonságok:",
@@ -7464,7 +7519,8 @@
       "copy": "Másolás",
       "copied": "Másolva",
       "downloadManually": "Csomag kézi letöltése",
-      "noticeStore": "Ezt a példányt alkalmazásboltból telepítették. Frissítse ott a Launchert a(z) {version} verzióra."
+      "noticeStore": "Ezt a példányt alkalmazásboltból telepítették. Frissítse ott a Launchert a(z) {version} verzióra.",
+      "noticeZypper": "Ez a példány a zypperhez tartozó tárolónkat használó .rpm csomagból lett telepítve. Frissítse terminálban:"
     },
     "downloads": {
       "title": "Letöltések",
@@ -8693,7 +8749,8 @@
       "busy": "Frissítés…",
       "done": "Frissítve",
       "checking": "Ellenőrzés…",
-      "checked": "Ellenőrizve"
+      "checked": "Ellenőrizve",
+      "retry": "Újra"
     },
     "welcome": {
       "label": "Üdvözlünk!",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "Barátok, csevegés, közös világok portnyitás nélkül és HD-kinézet ezzel a játékosnévvel. Később is hozzáadhatod a Fiókoknál.",
       "add": "Hozzáadás",
       "noGameTitle": "Bejelentkeztél, de nincs meg a játék",
-      "noGameText": "Másik e-mail-címmel vetted meg a játékot? Jelentkezz be azzal a fiókkal. Vagy játssz a demóval a saját játékosneveddel.",
+      "noGameText": "Másik e-mail-címmel vette meg a játékot? Jelentkezzen be azzal a fiókkal. A telefonos vagy konzolos Minecraft (Bedrock Edition) külön játék, nem tartalmazza a Java Editiont. Vagy játsszon a demóval a saját játékosnevével.",
       "noGameOther": "Belépés másik fiókkal",
       "noGameName": "Játék játékosnévvel",
       "laDoneLead": "Ez a Launcher-fiókod játékosneve. A HD-kinézeted és a barátaid már hozzá vannak kapcsolva.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Meghívás egy szerverre",
         "askWorld": "Meghívást kér egy világba",
         "askOpenWorld": "Arra kéri, hogy nyisson meg egy világot",
-        "catalogProject": "A modkatalógusból"
+        "catalogProject": "A modkatalógusból",
+        "pushMessage": "Egy barátja üzenetet küldött Önnek",
+        "pushCall": "Egy barátja hívja Önt",
+        "pushChannel": "Üzenetek a barátoktól"
       },
       "worlds": {
         "open": "A világ meg van nyitva",
@@ -9593,12 +9653,25 @@
         "stop": "Leállítás",
         "filesDamaged": "Az alkalmazásban lévő játékfájlok sérültek vagy hiányoznak. Telepítse újra az alkalmazást.",
         "javaStartFailed": "Nem sikerült elindítani a Javát a játék folyamatában.",
-        "toolJavaStartFailed": "Nem sikerült elindítani a Javát a telepítő folyamatában."
+        "toolJavaStartFailed": "Nem sikerült elindítani a Javát a telepítő folyamatában.",
+        "keysMouse": "Egér",
+        "keysKeys": "Billentyűk",
+        "mouseLeft": "Bal kattintás",
+        "mouseRight": "Jobb kattintás",
+        "mouseMiddle": "Középső kattintás",
+        "wheelUp": "Görgetés fel",
+        "wheelDown": "Görgetés le",
+        "keySpace": "Szóköz",
+        "keyMode": "Működés",
+        "modeHold": "Nyomva tartás",
+        "modeToggle": "Be- és kikapcsolás",
+        "modeOnce": "Egyszer",
+        "keyLabel": "Felirat"
       },
       "phoneControls": {
         "pause": "Szünet",
         "chat": "Csevegés",
-        "view": "Kamera",
+        "view": "Nézet",
         "more": "Továbbiak",
         "pad": "Mozgás",
         "sneak": "Lopakodás",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "A Launcher csak a barátaival folytatott hanghívásokhoz és a mikrofon teszteléséhez használja a mikrofont.",
         "macosLocalNetwork": "A Launcher Minecraft-világokat keres az otthoni hálózatán, és közvetlenül csatlakozik hozzájuk, hogy Ön a barátaival játszhasson és hanghívásokat folytathasson. Az internet ezen engedély nélkül is működik.",
-        "desktopComment": "Független Minecraft: Java Edition Launcher"
+        "desktopComment": "Független Minecraft: Java Edition Launcher",
+        "storePlay": "A Fenek Launcher előkészíti a Minecraft: Java Edition játékot. Válasszon verziót, adjon hozzá tetszés szerint Forge, NeoForge, Fabric vagy Quilt modbetöltőt, és kattintson a „Játék” gombra. A Launcher magától letölti a megfelelő Java-verziót.",
+        "storeCatalog": "A modok, modcsomagok, shaderek és forráscsomagok egyetlen katalógusban találhatók. A fájlokat ellenőrizzük, mielőtt eljutnak Önhöz, a népszerű modokhoz pedig saját bemutatókat készítünk.",
+        "storeFriends": "Játsszon saját világaiban a barátaival portbeállítás nélkül, csevegjen velük, és használjon HD-kinézetet. A világokról biztonsági mentés készül, a „Gördülékeny játék” pedig a gyengébb gépeken segít.",
+        "storeNotOfficial": "Nem hivatalos Minecraft-termék. A Mojang és a Microsoft nem hagyta jóvá, és nem áll kapcsolatban velük."
       },
       "files": {
         "portableMarker": "Ez a Launcher a mellette található launcher-data mappában tárolja az adatait.\nTörölje ezt a fájlt, ha ismét a felhasználói adatmappát szeretné használni.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "A(z) {disk} lemez majdnem megtelt. A(z) {other} lemezen {free} szabad hely van. Áthelyezed oda a játékokat?",
       "hintMoveButton": "Áthelyezés: {other}",
       "hintLow": "{where, select, phone {A telefonon} none {A lemezen} other {A(z) {disk} lemezen}} már alig van hely: {free} szabad."
+    },
+    "startup": {
+      "title": "Indítás",
+      "steps": "Indítás folyamata",
+      "check": "Telepítés ellenőrzése",
+      "checkDone": "Telepítés ellenőrizve",
+      "java": "Java indítása",
+      "javaDone": "Java elindítva",
+      "loader": "{loader} betöltése",
+      "loaderDone": "{loader} betöltve",
+      "game": "Játék betöltése",
+      "mods": "Modok betöltése",
+      "modsCount": "{count, plural, one {# mod} other {# mod}}",
+      "window": "Játékablak megnyitása",
+      "thinking": "A játék gondolkodik…",
+      "usually": "általában {time}",
+      "first": "az első indítás mindig tovább tart",
+      "firstFiles": "{loader} előkészíti a modokat az első indításra",
+      "lastTime": "Legutóbb: {time}",
+      "quiet": "A játék egy ideje nem írt ki semmit. Nagy modcsomagoknál ez előfordul, várjon még egy kicsit.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Leállítás",
+      "stopping": "Leállítás…"
+    },
+    "oldSafari": {
+      "title": "Safari frissítése",
+      "lead": "A Launcher a Safari segítségével jeleníti meg az ablakait. Ezen a Macen túl régi a Safari, ezért egyes képernyők nem jelennek meg. A frissítés ingyenes.",
+      "password": "A Mac kérheti a jelszavát. Ha nem tudja, szóljon egy felnőttnek.",
+      "now": "Jelenleg: Safari {version} · 16.4 vagy újabb szükséges",
+      "needs": "Safari 16.4 vagy újabb szükséges",
+      "open": "Szoftverfrissítés megnyitása",
+      "anyway": "Megnyitás mégis",
+      "notOpened": "A Szoftverfrissítés nem nyílt meg. Nyissa meg a Rendszerbeállításokat, majd a Szoftverfrissítést.",
+      "helpTitle": "A frissítés menete",
+      "help1": "Kattintson a „Szoftverfrissítés megnyitása” gombra.",
+      "help2": "Telepítse a felajánlott macOS- vagy Safari-frissítést.",
+      "help3": "Nyissa meg újra a Launchert.",
+      "helpKeep": "A fájlok, világok és beállítások nem vesznek el."
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "A szervercsomagban túl sok fájl lenne.",
     "The server started but isn’t responding.": "A szerver elindult, de nem válaszol.",
     "The server stopped while it was starting.": "A szerver indítás közben leállt.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "A szerver összeállítása megváltozott, vagy még nem áll készen. Próbáld újra egy kicsit később.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "A szerver összeállítása megváltozott, vagy még nem áll készen. Próbáld újra egy kicsit később.",
     "Couldn’t save the server’s files.": "Nem sikerült menteni a szerver fájljait.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "A beállításokat a Launcher egy újabb verziója mentette, ezért változatlanul maradtak.",
     "The shared server list for the game is turned off.": "A játék közös szerverlistája ki van kapcsolva.",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "Nem sikerült elküldeni a választ. Próbálja újra, ha lesz internetkapcsolata.",
     "The installation record names a runtime package the launcher cannot use.": "A telepítés adataiban olyan Java-futtatókörnyezet szerepel, amelyet a Launcher nem tud használni.",
     "The log link service": "A naplóhivatkozások szolgáltatása",
-    "The public mirror is resting.": "A nyilvános tükörszerver átmenetileg szünetel.",
+    "The public mirror is paused for now.": "A nyilvános tükörszerver átmenetileg szünetel.",
     "The review service could not be reached. Try again later.": "Nem sikerült elérni az értékelési szolgáltatást. Próbálja újra később.",
     "The room's installation no longer exists.": "A szobához tartozó telepítés már nem létezik.",
     "This computer has no graphics driver to install.": "Ehhez a számítógéphez nincs megfelelő grafikus illesztőprogram.",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "Érvénytelen cím a kiszolgálás átadásához.",
     "Only worlds hosted by the launcher can be handed off.": "Csak a Launcheren keresztül indított világok üzemeltetését adhatod át.",
     "Reading the world folder": "A világ mappájának beolvasása",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "A világ átadása közben megszakadt a kapcsolat a házigazdával. A folytatáshoz kattints újra az „Elfogadás és letöltés” gombra.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "A világ átadása közben megszakadt a kapcsolat a házigazdával. A folytatáshoz próbálja meg újra elfogadni.",
     "The current host didn’t recognize this transfer.": "A jelenlegi házigazda nem ismerte fel ezt az átadást.",
     "The current host refused the world handoff.": "A jelenlegi házigazda elutasította a világ átadását.",
     "The transferred world files failed verification.": "Az átadott világ fájljainak épségellenőrzése sikertelen.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "Itt nincs mit újrapróbálni.",
     "Saving the pending setup": "A függőben lévő telepítés mentése",
     "The data folder isn’t ready yet.": "Az adatmappa még nem áll készen.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "A Launcher újraindult, mielőtt befejeződött volna a modcsomag fájljainak másolása. Importáld újra.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "A Launcher újraindult, mielőtt befejeződött volna a modcsomag fájljainak másolása. Importáld újra.",
     "The update was cancelled.": "A frissítés megszakítva.",
     "There is no pending modpack update to retry.": "Nincs újrapróbálható, függőben lévő modcsomagfrissítés.",
     "There is nothing to update.": "Nincs mit frissíteni.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "A Launcher csak Windowson tudja kiüríteni a Lomtárat.",
     "A backup can’t hold this many files.": "Egy biztonsági mentésbe nem fér ennyi fájl.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "A telepítés egyik fájljának neve nem állítható vissza a biztonsági mentésből, ezért a telepítés nem lett törölve.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "A telepítés korábbi törlése nem fejeződött be, és a fájljai még használatban vannak. Indítsd újra a Launchert, majd próbáld újra."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "A telepítés korábbi törlése nem fejeződött be, és a fájljai még használatban vannak. Indítsd újra a Launchert, majd próbáld újra.",
+    "This file is too large to share.": "Ez a fájl túl nagy a megosztáshoz.",
+    "This server's game version isn't known yet.": "A szerver játékverziója még nem ismert.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Ez a Java Apple Silicon processzoros Machez készült, ezért ezen a gépen nem fut. Válasszon másik Javát a játék beállításaiban, vagy bízza a választást a Launcherre."
   }
 }

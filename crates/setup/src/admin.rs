@@ -32,7 +32,8 @@ pub struct Prepare {
 }
 
 /// A user account's SID: `S-1-5-21-<a>-<b>-<c>-<RID>` with a RID of 1000 or more (a
-/// local or domain account), or `S-1-12-1-<a>-<b>-<c>-<d>` (Microsoft Entra ID). Never
+/// local or domain account) or 500 (the built-in Administrator, which under admin
+/// approval mode also installs through UAC and is an administrator already), or `S-1-12-1-<a>-<b>-<c>-<d>` (Microsoft Entra ID). Never
 /// a group or a built-in account such as Everyone (`S-1-1-0`), Users (`S-1-5-32-545`)
 /// or SYSTEM: an administrator's yes must not hand the folder to everybody.
 pub fn valid_sid(text: &str) -> bool {
@@ -52,7 +53,7 @@ pub fn valid_sid(text: &str) -> bool {
         })
         .collect();
     match numbers.as_deref() {
-        Some([5, 21, _, _, _, rid]) => *rid >= 1000,
+        Some([5, 21, _, _, _, rid]) => *rid == 500 || *rid >= 1000,
         Some([12, 1, _, _, _, _]) => true,
         _ => false,
     }
@@ -248,6 +249,7 @@ mod tests {
     #[test]
     fn only_user_accounts_get_a_folder() {
         assert!(valid_sid("S-1-5-21-1004336348-1177238915-682003330-1001"));
+        assert!(valid_sid("S-1-5-21-1004336348-1177238915-682003330-500"));
         assert!(valid_sid(
             "S-1-12-1-1234567890-1234567890-1234567890-1234567890"
         ));
@@ -269,7 +271,7 @@ mod tests {
             "S-1-5-11",
             "S-1-5-18",
             "S-1-5-32-545",
-            "S-1-5-21-1004336348-1177238915-682003330-500",
+            "S-1-5-21-1004336348-1177238915-682003330-501",
             "S-1-5-21-1004336348-1177238915-682003330-513",
             "S-1-5-21-1004336348-1177238915-682003330",
             "S-1-5-21-1-2-3-4-1001",

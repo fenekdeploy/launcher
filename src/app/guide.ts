@@ -79,7 +79,8 @@ function buttonNamed(
   starts = false,
   index = 0,
 ): HTMLElement | null {
-  const selector = role === 'tab' ? '[role="tab"]' : 'button, a, [role="button"]';
+  // A tab step also takes a choice of a segmented control ("From the server" in a dialog).
+  const selector = role === 'tab' ? '[role="tab"], [role="radio"]' : 'button, a, [role="button"]';
   const near = inLauncher<HTMLElement>(selector).filter(
     (b) => within === undefined || b.closest(`[class*="_${within}_"]`) !== null,
   );

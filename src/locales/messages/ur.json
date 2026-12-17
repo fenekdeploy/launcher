@@ -48,7 +48,8 @@
       "back": "واپس",
       "discord": "Discord",
       "discordLine": "گپ شپ اور مدد",
-      "update": "اپ ڈیٹ کریں"
+      "update": "اپ ڈیٹ کریں",
+      "starting": "شروع ہو رہا ہے…"
     },
     "earn": {
       "title": "کمائیں",
@@ -3649,7 +3650,6 @@
       "colours": "رنگ: {name}۔",
       "openThemes": "تھیمز کھولیں",
       "duringGame": "گیم چلنے کے دوران",
-      "inBackground": "جب لانچر پس منظر میں ہو",
       "closeWindow": "ونڈو بند کرنے پر",
       "askWhenHosting": "اگر میری ورلڈ دوستوں کے لیے کھلی ہو تو پہلے پوچھیں",
       "startWithSystem": "سسٹم کے ساتھ ٹرے میں شروع کریں",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "لانچر کی ونڈو بند کریں اور گیم سے نکلنے پر دوبارہ کھولیں",
         "keep_open": "لانچر کی ونڈو کھلی رکھیں",
         "close_launcher": "گیم کی ونڈو کھلنے پر لانچر بند کریں (گیم چلتی رہے گی)"
-      },
-      "inBackgrounds": {
-        "tray": "رابطہ برقرار رکھیں: پیغامات اور دوستوں کے ورلڈ آتے رہیں گے، اور اطلاع کے حصے میں آئیکن نظر آئے گا",
-        "quit": "لانچر منیمائز ہو تو رابطہ منقطع رکھیں"
       },
       "closeWindows": {
         "tray": "لانچر کو ٹرے میں رکھیں تاکہ پیغامات اور دوستوں کے ورلڈز میں شامل ہونے کی دعوتیں ملتی رہیں",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "سائن اِن سروس نے یہ درخواست مسترد کر دی۔",
       "AUTH_PROTOCOL_ERROR": "سائن اِن سروس نے ایسا جواب دیا جسے لانچر سمجھ نہیں سکا۔",
       "AUTH_NOT_CONFIGURED": "لانچر کے اس ورژن میں سائن اِن دستیاب نہیں۔",
-      "NO_GAME_ACCESS": "اس اکاؤنٹ کو Minecraft: Java Edition تک رسائی حاصل نہیں۔",
+      "NO_GAME_ACCESS": "اس اکاؤنٹ پر Minecraft: Java Edition خریدا نہیں گیا۔ فون یا کنسول پر کھیلا جانے والا Minecraft (Bedrock Edition) ایک الگ گیم ہے۔",
       "NOTOKEN_UNAVAILABLE": "اس ورژن میں ڈیمو موڈ نہیں ہے۔",
       "PROFILE_SETUP_REQUIRED": "اس اکاؤنٹ کی ابھی Minecraft: Java Edition پروفائل نہیں بنی۔",
       "SERVICE_UNAVAILABLE": "سروس عارضی طور پر دستیاب نہیں۔ کچھ دیر بعد دوبارہ کوشش کریں۔",
@@ -7222,7 +7218,63 @@
           "qrTitle": "سرور کا QR کوڈ",
           "qrSave": "تصویر محفوظ کریں",
           "qrSaved": "محفوظ ہو گیا: {name}",
-          "qrFailed": "تصویر محفوظ نہیں ہو سکی۔"
+          "qrFailed": "تصویر محفوظ نہیں ہو سکی۔",
+          "link": {
+            "source": "سرور سے",
+            "row": "سرور سے · Fenek Link",
+            "connect": "Fenek Link جوڑیں",
+            "help": "Fenek Link، Fabric یا NeoForge سرور کے لیے ایک موڈ ہے۔ یہ سرور کے موڈز کی فہرست خود ہمیں بھیجتا ہے، اور سرور میں تبدیلی ہوتے ہی آپ کے کھلاڑیوں کا موڈ پیک اپ ڈیٹ ہو جاتا ہے۔ موڈ پیک میں صرف ہمارے کیٹلاگ کے موڈز شامل ہوتے ہیں۔",
+            "connected": "جڑا ہوا ہے",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# موڈ} other {# موڈز}} · فہرست موصول ہوئی: {when}",
+            "waitingList": "سرور کی فہرست کا انتظار ہے…",
+            "notInCatalog": "کیٹلاگ میں موجود نہیں: {mods}",
+            "serverOnly": "{count, plural, one {سرور کا # موڈ کھلاڑیوں کو درکار نہیں} other {سرور کے # موڈز کھلاڑیوں کو درکار نہیں}}",
+            "problemLimit": "موڈ پیک اپ ڈیٹ نہیں ہوا: آج بہت زیادہ تبدیلیاں ہو چکی ہیں۔ سرور دوبارہ شروع ہونے پر پھر کوشش کی جائے گی۔",
+            "problemOther": "موڈ پیک اپ ڈیٹ نہیں ہوا۔ سرور دوبارہ شروع ہونے پر پھر کوشش کی جائے گی۔",
+            "noPack": "سرور کا کوئی بھی موڈ ابھی ہمارے کیٹلاگ میں نہیں ہے۔",
+            "again": "دوبارہ جوڑیں",
+            "title": "Fenek Link جوڑیں",
+            "stepMod": "موڈ کو سرور کے mods فولڈر میں رکھیں",
+            "download": "Fenek Link ڈاؤن لوڈ کریں",
+            "downloaded": "محفوظ ہو گیا: {name}",
+            "downloadFailed": "موڈ ڈاؤن لوڈ نہیں ہو سکا۔ اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔",
+            "saveTitle": "Fenek Link محفوظ کریں",
+            "stepKey": "یہ سطریں config/fenek-link.properties میں لکھیں",
+            "keyHint": "موڈ کے ساتھ پہلی بار سرور شروع کرنے پر یہ فائل بن جائے گی۔ کلید کسی کو نہ دکھائیں: جس کے پاس یہ ہو، وہ آپ کے سرور کا موڈ پیک بدل سکتا ہے۔",
+            "keyMade": "کلید بنائی گئی: {when}۔ نئی کلید بنانے سے پرانی کلید کام کرنا بند کر دے گی۔",
+            "newKey": "نئی کلید بنائیں",
+            "makingKey": "کلید بن رہی ہے…",
+            "stepRestart": "سرور دوبارہ شروع کریں",
+            "listCame": "فہرست موصول ہوئی: {count, plural, one {# موڈ} other {# موڈز}}",
+            "done": "ہو گیا",
+            "upload": "فائل اپ لوڈ کرو",
+            "uploadAnother": "دوسری فائل",
+            "uploadDrop": "ہٹاؤ",
+            "uploadHelp": ".mrpack، CurseForge کی zip یا سرور کے فولڈر کی zip فائل استعمال کر سکتے ہو۔ کیٹلاگ کے موڈ لنکس کے طور پر شامل ہوں گے، تمہارے اپنے موڈ پہلے جانچے جائیں گے، اور سیٹنگز کی فائلیں موڈ پیک کے ساتھ شامل ہوں گی۔ یہ موڈ پیک خود بخود اپ ڈیٹ نہیں ہوتا: سرور میں تبدیلی ہو تو نئی فائل اپ لوڈ کرو یا Fenek Link جوڑو۔",
+            "pickFile": "موڈ پیک کی فائل چنو",
+            "uploadName": "سرور کا موڈ پیک",
+            "uploadNone": "اس فائل میں کوئی موڈ پیک نہیں ملا۔ .mrpack، CurseForge کی zip یا سرور کے فولڈر کی zip فائل استعمال کرو۔",
+            "uploadMissing": "یہ موڈ موڈ پیک میں شامل نہیں کیے جا سکتے: {mods}",
+            "uploadRefused": "کیٹلاگ نے یہ موڈ پیک قبول نہیں کیا۔ وجہ جاننے کے لیے اسے «انسٹالیشنز» میں کھولو اور وہاں سے شیئر کرو۔",
+            "uploadSlow": "موڈ پیک کاپی ہونے میں بہت وقت لگ گیا۔ دوبارہ کوشش کرو۔",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "کیٹلاگ سے {count, plural, one {# موڈ} other {# موڈ}}",
+            "uploadOwn": "{count, plural, one {تمہارا اپنا # موڈ پہلے جانچا جائے گا} other {تمہارے اپنے # موڈ پہلے جانچے جائیں گے}}",
+            "uploadBundled": "{count, plural, one {سیٹنگز کی # فائل} other {سیٹنگز کی # فائلیں}}",
+            "uploadSteps": {
+              "reading": "فائل پڑھی جا رہی ہے…",
+              "copying": "موڈ پیک کاپی ہو رہا ہے…",
+              "checking": "موڈ جانچے جا رہے ہیں…",
+              "sending": "موڈ پیک بھیجا جا رہا ہے…"
+            },
+            "uploadMods": "{count, plural, one {# موڈ اپ لوڈ کرو} other {# موڈ اپ لوڈ کرو}}",
+            "uploadModsHelp": "جو موڈ کیٹلاگ میں نہیں ہیں، ان کی فائلیں براہِ راست سرور سے چنو، ایک وقت میں ایک فائل۔ پہلے ہر فائل کی جانچ ہوگی، پھر تقریباً دس منٹ میں وہ موڈ پیک میں شامل ہو جائے گی۔",
+            "uploadModTitle": "سرور کا کوئی ایک موڈ چنو",
+            "modChecking": "موڈ کی جانچ ہو رہی ہے۔ جانچ میں پاس ہونے پر یہ موڈ پیک میں شامل ہو جائے گا۔",
+            "modTaken": "موڈ اپ لوڈ ہو گیا۔ یہ تقریباً دس منٹ میں موڈ پیک میں شامل ہو جائے گا۔",
+            "modInCatalog": "یہ فائل کیٹلاگ میں پہلے سے {title} کے نام سے موجود ہے۔ ابھی اس کی جانچ ہو رہی ہے، اس لیے یہ بعد میں موڈ پیک میں شامل ہوگی۔",
+            "modRefused": "کیٹلاگ نے یہ فائل قبول نہیں کی۔ چیک کرو کہ یہ سرور کے mods فولڈر سے لیا گیا Fabric یا NeoForge کا موڈ ہے۔"
+          }
         },
         "month": "30 دن میں کھلاڑی",
         "monthRange": "30 دن میں: {min, number} سے {max, number} تک",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "اپ ڈیٹ ڈاؤن لوڈ نہیں ہو سکی۔ لانچر بعد میں دوبارہ کوشش کرے گا۔",
         "signature": "اپ ڈیٹ کے ڈیجیٹل دستخط کی تصدیق نہیں ہو سکی، اس لیے اسے انسٹال نہیں کیا گیا۔",
-        "install": "اپ ڈیٹ انسٹال نہیں ہو سکی۔ براہِ کرم اسے لنک سے ڈاؤن لوڈ کریں۔"
+        "install": "اپ ڈیٹ انسٹال نہیں ہو سکی۔ براہِ کرم اسے لنک سے ڈاؤن لوڈ کریں۔",
+        "storage": "آپ کے فون میں اپ ڈیٹ کے لیے کافی جگہ نہیں ہے۔ کچھ جگہ خالی کریں اور دوبارہ «اپ ڈیٹ کریں» دبائیں۔",
+        "blocked": "آپ کے فون نے لانچر کو اپ ڈیٹ انسٹال کرنے کی اجازت نہیں دی۔ ایسا ورک پروفائل، والدین کے کنٹرول یا Play Protect کی وجہ سے ہو سکتا ہے۔ fenek.to سے نیا ورژن ڈاؤن لوڈ کریں۔",
+        "conflict": "آپ کے فون میں لانچر کسی اور ذریعے سے انسٹال ہوا ہے، اس لیے یہ اپ ڈیٹ اس کی جگہ انسٹال نہیں ہو سکتی۔ جہاں سے اسے ڈاؤن لوڈ کیا تھا، وہیں سے اپ ڈیٹ کریں، یا اسے اَن انسٹال کر کے fenek.to سے لانچر انسٹال کریں۔"
       },
       "rolledBack": "ورژن {failed} ٹھیک سے شروع نہیں ہوا، اس لیے لانچر ورژن {version} پر واپس آ گیا ہے۔ آپ کی سیٹنگز وہی ہیں جو اپ ڈیٹ سے پہلے تھیں۔ لانچر ورژن {failed} دوبارہ انسٹال نہیں کرے گا، لیکن خرابی دور ہونے کے بعد آنے والا ورژن انسٹال کرے گا۔",
       "notesLead": "نیا کیا ہے:",
@@ -7464,7 +7519,8 @@
       "copy": "کاپی کریں",
       "copied": "کاپی ہو گیا",
       "downloadManually": "پیکیج خود ڈاؤن لوڈ کریں",
-      "noticeStore": "یہ کاپی ایپ اسٹور سے انسٹال کی گئی ہے۔ ورژن {version} حاصل کرنے کے لیے وہیں سے لانچر اپ ڈیٹ کریں۔"
+      "noticeStore": "یہ کاپی ایپ اسٹور سے انسٹال کی گئی ہے۔ ورژن {version} حاصل کرنے کے لیے وہیں سے لانچر اپ ڈیٹ کریں۔",
+      "noticeZypper": "یہ کاپی zypper کے لیے ہماری ریپوزٹری والے .rpm پیکیج سے انسٹال کی گئی ہے۔ اسے ٹرمینل میں اپ ڈیٹ کریں:"
     },
     "downloads": {
       "title": "ڈاؤن لوڈز",
@@ -8693,7 +8749,8 @@
       "busy": "ریفریش ہو رہا ہے…",
       "done": "ریفریش ہو گیا",
       "checking": "جانچ ہو رہی ہے…",
-      "checked": "جانچ مکمل"
+      "checked": "جانچ مکمل",
+      "retry": "دوبارہ کوشش کریں"
     },
     "welcome": {
       "label": "خوش آمدید",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "اسی نک نیم کے ساتھ دوست، چیٹ، پورٹ کھولے بغیر دوستوں کے ساتھ ورلڈز اور HD اسکن۔ یہ اکاؤنٹ بعد میں «اکاؤنٹس» میں بھی شامل کر سکتے ہیں۔",
       "add": "شامل کریں",
       "noGameTitle": "سائن ان ہو گیا، مگر گیم خریدی نہیں ہے",
-      "noGameText": "گیم کسی اور ای میل سے خریدی تھی؟ اس اکاؤنٹ سے سائن ان کریں۔ یا اپنے نک نیم سے ڈیمو کھیلیں۔",
+      "noGameText": "گیم کسی اور ای میل سے خریدی تھی؟ اس اکاؤنٹ سے سائن ان کریں۔ فون یا کنسول پر Minecraft (Bedrock Edition) الگ گیم ہے، اس میں Java شامل نہیں ہے۔ یا اپنے نک نیم سے ڈیمو کھیلیں۔",
       "noGameOther": "دوسرے اکاؤنٹ سے سائن ان کریں",
       "noGameName": "نک نیم سے کھیلیں",
       "laDoneLead": "یہ آپ کے لانچر اکاؤنٹ کا نک نیم ہے۔ آپ کی HD اسکن اور دوست پہلے ہی اس سے جڑے ہیں۔",
@@ -9510,7 +9567,10 @@
         "inviteServer": "سرور پر آنے کی دعوت",
         "askWorld": "ورلڈ میں آنے کی دعوت مانگ رہا ہے",
         "askOpenWorld": "آپ سے ورلڈ کھولنے کو کہہ رہا ہے",
-        "catalogProject": "موڈز کی فہرست سے"
+        "catalogProject": "موڈز کی فہرست سے",
+        "pushMessage": "ایک دوست نے آپ کو پیغام بھیجا ہے",
+        "pushCall": "ایک دوست آپ کو کال کر رہا ہے",
+        "pushChannel": "دوستوں کے پیغامات"
       },
       "worlds": {
         "open": "ورلڈ کھلی ہے",
@@ -9593,12 +9653,25 @@
         "stop": "روکیں",
         "filesDamaged": "ایپ میں گیم کی فائلیں خراب ہیں یا موجود نہیں۔ ایپ دوبارہ انسٹال کریں۔",
         "javaStartFailed": "گیم کے پروسیس میں Java شروع نہیں ہو سکا۔",
-        "toolJavaStartFailed": "انسٹالر کے پروسیس میں Java شروع نہیں ہو سکا۔"
+        "toolJavaStartFailed": "انسٹالر کے پروسیس میں Java شروع نہیں ہو سکا۔",
+        "keysMouse": "ماؤس",
+        "mouseLeft": "بایاں کلک",
+        "mouseRight": "دایاں کلک",
+        "mouseMiddle": "درمیانی کلک",
+        "wheelUp": "وہیل اوپر",
+        "wheelDown": "وہیل نیچے",
+        "keySpace": "اسپیس",
+        "keyMode": "کام کرنے کا طریقہ",
+        "modeHold": "دبائے رکھیں",
+        "modeToggle": "آن اور آف",
+        "modeOnce": "ایک بار",
+        "keyLabel": "لیبل",
+        "keysKeys": "کلیدیں"
       },
       "phoneControls": {
         "pause": "وقفہ",
         "chat": "چیٹ",
-        "view": "کیمرہ",
+        "view": "منظر",
         "more": "مزید",
         "pad": "حرکت",
         "sneak": "دبے پاؤں چلنا",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "لانچر مائیکروفون صرف دوستوں کے ساتھ صوتی کالز اور مائیکروفون کی جانچ کے لیے استعمال کرتا ہے۔",
         "macosLocalNetwork": "لانچر آپ کے گھر کے نیٹ ورک پر Minecraft کی ورلڈز تلاش کرتا ہے اور دوستوں کے ساتھ کھیلنے اور صوتی کالز کے لیے ان سے براہِ راست جڑتا ہے۔ اس اجازت کے بغیر بھی انٹرنیٹ کام کرتا ہے۔",
-        "desktopComment": "Minecraft: Java Edition کے لیے آزاد لانچر"
+        "desktopComment": "Minecraft: Java Edition کے لیے آزاد لانچر",
+        "storePlay": "Fenek Launcher، Minecraft: Java Edition کو کھیلنے کے لیے تیار کرتا ہے۔ ورژن منتخب کریں، چاہیں تو Forge، NeoForge، Fabric یا Quilt شامل کریں اور «کھیلیں» دبائیں۔ لانچر مطلوبہ Java خود ڈاؤن لوڈ کر لیتا ہے۔",
+        "storeCatalog": "موڈز، موڈ پیکس، شیڈرز اور ریسورس پیکس سب ایک ہی کیٹلاگ میں ملتے ہیں۔ آپ تک پہنچنے سے پہلے فائلوں کی جانچ کی جاتی ہے، اور مقبول موڈز پر ہمارے اپنے جائزے بھی موجود ہیں۔",
+        "storeFriends": "پورٹس کی سیٹنگ کیے بغیر اپنی ورلڈز میں دوستوں کے ساتھ کھیلیں، چیٹ کریں اور HD اسکن پہنیں۔ ورلڈز کے بیک اپ بنائے جاتے ہیں، اور «ہموار کھیل» کم طاقتور کمپیوٹرز پر کھیلنے میں مدد دیتا ہے۔",
+        "storeNotOfficial": "یہ Minecraft کا آفیشل پروڈکٹ نہیں ہے۔ اسے Mojang یا Microsoft کی منظوری حاصل نہیں اور نہ ہی اس کا ان سے کوئی تعلق ہے۔"
       },
       "files": {
         "portableMarker": "یہ لانچر اپنا ڈیٹا اپنے ساتھ موجود launcher-data فولڈر میں رکھتا ہے۔\nصارف کے ڈیٹا والا فولڈر دوبارہ استعمال کرنے کے لیے یہ فائل حذف کریں۔\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "ڈسک {disk} تقریباً بھر گئی ہے۔ {other} پر {free} جگہ خالی ہے۔ گیمز وہاں منتقل کریں؟",
       "hintMoveButton": "{other} پر منتقل کریں",
       "hintLow": "{where, select, phone {فون کی میموری میں} none {ڈسک پر} other {ڈسک {disk} پر}} جگہ بہت کم رہ گئی ہے: صرف {free} خالی ہے۔"
+    },
+    "startup": {
+      "title": "شروع ہو رہا ہے",
+      "steps": "شروع ہونے کی پیش رفت",
+      "check": "انسٹالیشن کی جانچ ہو رہی ہے",
+      "checkDone": "انسٹالیشن کی جانچ مکمل",
+      "java": "Java شروع ہو رہا ہے",
+      "javaDone": "Java شروع ہو گیا",
+      "loader": "{loader} لوڈ ہو رہا ہے",
+      "loaderDone": "{loader} لوڈ ہو گیا",
+      "game": "گیم لوڈ ہو رہی ہے",
+      "mods": "موڈز لوڈ ہو رہے ہیں",
+      "modsCount": "{count, plural, one {# موڈ} other {# موڈز}}",
+      "window": "گیم کی ونڈو کھل رہی ہے",
+      "thinking": "گیم سوچ رہی ہے…",
+      "usually": "عام طور پر {time}",
+      "first": "پہلی بار شروع ہونے میں زیادہ وقت لگتا ہے",
+      "firstFiles": "{loader} موڈز کو پہلی بار چلنے کے لیے تیار کر رہا ہے",
+      "lastTime": "پچھلی بار: {time}",
+      "quiet": "گیم نے کافی دیر سے کوئی پیغام نہیں دیا۔ بڑے موڈ پیکس میں ایسا ہو جاتا ہے، تھوڑا اور انتظار کریں۔",
+      "seconds": "{seconds, number, ::.#} سیکنڈ",
+      "stop": "روکیں",
+      "stopping": "روکا جا رہا ہے…"
+    },
+    "oldSafari": {
+      "title": "Safari اپ ڈیٹ کریں",
+      "lead": "لانچر اپنی ونڈوز دکھانے کے لیے Safari استعمال کرتا ہے۔ اس Mac پر Safari بہت پرانا ہے، اس لیے کچھ اسکرینیں نظر نہیں آئیں گی۔ اپ ڈیٹ مفت ہے۔",
+      "password": "آپ کا Mac پاس ورڈ مانگ سکتا ہے۔ اگر آپ کو پاس ورڈ معلوم نہیں تو کسی بڑے سے مدد لیں۔",
+      "now": "ابھی Safari {version} ہے · 16.4 یا نیا ورژن چاہیے",
+      "needs": "Safari 16.4 یا نیا ورژن چاہیے",
+      "open": "سافٹ ویئر اپ ڈیٹ کھولیں",
+      "anyway": "پھر بھی کھولیں",
+      "notOpened": "سافٹ ویئر اپ ڈیٹ نہیں کھلا۔ سسٹم کی ترجیحات کھولیں، پھر اس میں سافٹ ویئر اپ ڈیٹ کھولیں۔",
+      "helpTitle": "اپ ڈیٹ کیسے کریں",
+      "help1": "”سافٹ ویئر اپ ڈیٹ کھولیں“ پر کلک کریں۔",
+      "help2": "وہاں macOS یا Safari کی جو اپ ڈیٹ ملے، اسے انسٹال کریں۔",
+      "help3": "لانچر دوبارہ کھولیں۔",
+      "helpKeep": "آپ کی فائلیں، ورلڈز اور ترتیبات محفوظ رہیں گی۔"
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "سرور پیک میں حد سے زیادہ فائلیں ہو جائیں گی۔",
     "The server started but isn’t responding.": "سرور شروع ہو گیا، لیکن جواب نہیں دے رہا۔",
     "The server stopped while it was starting.": "سرور شروع ہوتے ہوئے بند ہو گیا۔",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "سرور کی بلڈ بدل گئی ہے یا ابھی تیار نہیں ہے۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "سرور کی بلڈ بدل گئی ہے یا ابھی تیار نہیں ہے۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔",
     "Couldn’t save the server’s files.": "سرور کی فائلیں محفوظ نہیں ہو سکیں۔",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "یہ ترتیبات لانچر کے نئے ورژن نے محفوظ کی تھیں، اس لیے انہیں بدلا نہیں گیا۔",
     "The shared server list for the game is turned off.": "گیم کے لیے مشترکہ سرور فہرست بند ہے۔",
@@ -11039,7 +11154,7 @@
     "The answer could not be sent. Try again when you are online.": "جواب نہیں بھیجا جا سکا۔ انٹرنیٹ آنے پر دوبارہ کوشش کریں۔",
     "The installation record names a runtime package the launcher cannot use.": "انسٹالیشن کے ریکارڈ میں Java کا ایسا ورژن درج ہے جسے لانچر استعمال نہیں کر سکتا۔",
     "The log link service": "لاگ کے لنکس کی سروس",
-    "The public mirror is resting.": "عوامی مرر عارضی طور پر بند ہے۔",
+    "The public mirror is paused for now.": "عوامی مرر عارضی طور پر بند ہے۔",
     "The review service could not be reached. Try again later.": "جائزوں کی سروس سے رابطہ نہیں ہو سکا۔ بعد میں دوبارہ کوشش کریں۔",
     "The room's installation no longer exists.": "اس روم کی انسٹالیشن اب موجود نہیں ہے۔",
     "This computer has no graphics driver to install.": "اس کمپیوٹر کے لیے کوئی موزوں گرافکس ڈرائیور دستیاب نہیں ہے۔",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "ہوسٹنگ منتقل کرنے کا پتہ غلط ہے۔",
     "Only worlds hosted by the launcher can be handed off.": "صرف لانچر کے ذریعے چلائی گئی ورلڈ کی ہوسٹنگ کسی اور کو دی جا سکتی ہے۔",
     "Reading the world folder": "ورلڈ کا فولڈر پڑھنا",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "ورلڈ کی منتقلی کے دوران ہوسٹ سے رابطہ ٹوٹ گیا۔ جاری رکھنے کے لیے دوبارہ «قبول کریں اور ڈاؤن لوڈ کریں» دبائیں۔",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "ورلڈ کی منتقلی کے دوران ہوسٹ سے رابطہ ٹوٹ گیا۔ منتقلی جاری رکھنے کے لیے اسے دوبارہ قبول کرنے کی کوشش کریں۔",
     "The current host didn’t recognize this transfer.": "موجودہ ہوسٹ اس منتقلی کو پہچان نہیں سکا۔",
     "The current host refused the world handoff.": "موجودہ ہوسٹ نے ورلڈ کی منتقلی مسترد کر دی۔",
     "The transferred world files failed verification.": "منتقل شدہ ورلڈ کی فائلوں کی سالمیت کی تصدیق نہیں ہو سکی۔",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "یہاں دوبارہ آزمانے کے لیے کچھ نہیں ہے۔",
     "Saving the pending setup": "ملتوی سیٹ اپ محفوظ کرنا",
     "The data folder isn’t ready yet.": "ڈیٹا فولڈر ابھی تیار نہیں ہے۔",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "اس موڈ پیک کی فائلیں کاپی ہونے سے پہلے ہی لانچر دوبارہ شروع ہو گیا۔ اسے دوبارہ امپورٹ کریں۔",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "اس موڈ پیک کی فائلیں کاپی ہونے سے پہلے ہی لانچر دوبارہ شروع ہو گیا۔ اسے دوبارہ امپورٹ کریں۔",
     "The update was cancelled.": "اپ ڈیٹ منسوخ کر دی گئی۔",
     "There is no pending modpack update to retry.": "کسی موڈ پیک کی اپ ڈیٹ زیرِ التوا نہیں جسے دوبارہ آزمایا جا سکے۔",
     "There is nothing to update.": "اپ ڈیٹ کرنے کے لیے کچھ نہیں ہے۔",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "لانچر صرف Windows پر ری سائیکل بن خالی کر سکتا ہے۔",
     "A backup can’t hold this many files.": "بیک اپ میں اتنی فائلوں کی گنجائش نہیں ہے۔",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "اس انسٹالیشن میں ایک فائل کا نام بیک اپ سے بحال نہیں کیا جا سکتا، اس لیے انسٹالیشن حذف نہیں کی گئی۔",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "اس انسٹالیشن کو حذف کرنے کا پچھلا عمل مکمل نہیں ہوا اور اس کی فائلیں اب بھی استعمال ہو رہی ہیں۔ لانچر دوبارہ شروع کریں، پھر دوبارہ کوشش کریں۔"
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "اس انسٹالیشن کو حذف کرنے کا پچھلا عمل مکمل نہیں ہوا اور اس کی فائلیں اب بھی استعمال ہو رہی ہیں۔ لانچر دوبارہ شروع کریں، پھر دوبارہ کوشش کریں۔",
+    "This file is too large to share.": "یہ فائل اتنی بڑی ہے کہ اسے شیئر نہیں کیا جا سکتا۔",
+    "This server's game version isn't known yet.": "ابھی معلوم نہیں کہ اس سرور پر گیم کا کون سا ورژن ہے۔",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "یہ Java، Apple silicon والے Mac کے لیے بنی ہے اور اس Mac پر نہیں چل سکتی۔ گیم کی ترتیبات میں دوسری Java منتخب کریں یا لانچر کو انتخاب کرنے دیں۔"
   }
 }

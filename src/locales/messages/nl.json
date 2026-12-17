@@ -48,7 +48,8 @@
       "back": "Terug",
       "discord": "Discord",
       "discordLine": "Chat en hulp",
-      "update": "Bijwerken"
+      "update": "Bijwerken",
+      "starting": "Bezig met starten…"
     },
     "earn": {
       "title": "Verdienen",
@@ -3649,7 +3650,6 @@
       "colours": "Kleuren: {name}.",
       "openThemes": "Thema's openen",
       "duringGame": "Tijdens het spelen",
-      "inBackground": "Als de Launcher op de achtergrond draait",
       "closeWindow": "Als je het venster sluit",
       "askWhenHosting": "Eerst vragen als mijn Wereld openstaat voor vrienden",
       "startWithSystem": "Met het systeem starten in het systeemvak",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Het Launcher-venster sluiten en na het afsluiten van het spel weer openen",
         "keep_open": "Het Launcher-venster openhouden",
         "close_launcher": "De Launcher sluiten zodra het spelvenster opent (het spel blijft draaien)"
-      },
-      "inBackgrounds": {
-        "tray": "Blijf verbonden: je ontvangt nog steeds berichten en werelden van vrienden, en er verschijnt een pictogram in het systeemvak",
-        "quit": "Verbreek de verbinding zolang de Launcher geminimaliseerd is"
       },
       "closeWindows": {
         "tray": "Launcher in het systeemvak houden om berichten en uitnodigingen voor werelden van vrienden te blijven ontvangen",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "De aanmeldservice heeft dit verzoek geweigerd.",
       "AUTH_PROTOCOL_ERROR": "De aanmeldservice gaf een antwoord dat de Launcher niet begrijpt.",
       "AUTH_NOT_CONFIGURED": "Aanmelden is niet beschikbaar in deze versie van de Launcher.",
-      "NO_GAME_ACCESS": "Dit Account heeft geen toegang tot Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "Dit account heeft geen Minecraft: Java Edition. Minecraft op een telefoon of console (Bedrock Edition) is een apart spel.",
       "NOTOKEN_UNAVAILABLE": "Deze versie heeft geen demomodus.",
       "PROFILE_SETUP_REQUIRED": "Dit Account heeft nog geen Minecraft: Java Edition-profiel.",
       "SERVICE_UNAVAILABLE": "De dienst is tijdelijk niet beschikbaar. Probeer het later opnieuw.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "QR-code van de server",
           "qrSave": "Afbeelding opslaan",
           "qrSaved": "Opgeslagen: {name}",
-          "qrFailed": "De afbeelding kon niet worden opgeslagen."
+          "qrFailed": "De afbeelding kon niet worden opgeslagen.",
+          "link": {
+            "source": "Van de server",
+            "row": "Van de server · Fenek Link",
+            "connect": "Fenek Link koppelen",
+            "help": "Fenek Link is een mod voor een Fabric- of NeoForge-server. De mod stuurt ons automatisch de modlijst van de server. Zodra de server verandert, wordt het modpack van je spelers bijgewerkt. Alleen mods uit onze catalogus komen in het modpack.",
+            "connected": "Gekoppeld",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# mod} other {# mods}} · lijst ontvangen {when}",
+            "waitingList": "Wachten op de serverlijst…",
+            "notInCatalog": "Niet in de catalogus: {mods}",
+            "serverOnly": "{count, plural, one {# servermod is niet nodig voor spelers} other {# servermods zijn niet nodig voor spelers}}",
+            "problemLimit": "Het modpack is niet bijgewerkt: er waren vandaag te veel wijzigingen. We proberen het opnieuw zodra de server opnieuw opstart.",
+            "problemOther": "Het modpack is niet bijgewerkt. We proberen het opnieuw zodra de server opnieuw opstart.",
+            "noPack": "Geen van de mods op de server staat al in onze catalogus.",
+            "again": "Opnieuw koppelen",
+            "title": "Fenek Link koppelen",
+            "stepMod": "Zet de mod in de map mods van de server",
+            "download": "Fenek Link downloaden",
+            "downloaded": "Opgeslagen: {name}",
+            "downloadFailed": "De mod kon niet worden gedownload. Controleer je internetverbinding en probeer het opnieuw.",
+            "saveTitle": "Fenek Link opslaan",
+            "stepKey": "Zet deze regels in config/fenek-link.properties",
+            "keyHint": "Het bestand verschijnt als je de server voor het eerst met de mod opstart. Houd de sleutel geheim: iedereen met de sleutel kan het modpack van je server wijzigen.",
+            "keyMade": "De sleutel is aangemaakt {when}. Als je een nieuwe maakt, werkt de oude niet meer.",
+            "newKey": "Nieuwe sleutel maken",
+            "makingKey": "Sleutel maken…",
+            "stepRestart": "Start de server opnieuw op",
+            "listCame": "Lijst ontvangen: {count, plural, one {# mod} other {# mods}}",
+            "done": "Klaar",
+            "upload": "Bestand uploaden",
+            "uploadAnother": "Ander bestand",
+            "uploadDrop": "Verwijderen",
+            "uploadHelp": "Gebruik een .mrpack, een zip van CurseForge of een zip van de servermap. Mods uit de catalogus worden als links toegevoegd, je eigen mods worden eerst gecontroleerd en instellingenbestanden worden meegeleverd. Dit modpack wordt niet automatisch bijgewerkt: upload een nieuw bestand als de server verandert, of koppel Fenek Link.",
+            "pickFile": "Modpackbestand kiezen",
+            "uploadName": "Servermodpack",
+            "uploadNone": "Geen modpack gevonden in dit bestand. Probeer een .mrpack, een zip van CurseForge of een zip van de servermap.",
+            "uploadMissing": "Deze mods kunnen niet in het modpack worden opgenomen: {mods}",
+            "uploadRefused": "De catalogus heeft dit modpack niet geaccepteerd. Open het bij Installaties en deel het van daaruit om te zien waarom.",
+            "uploadSlow": "Het kopiëren van het modpack duurde te lang. Probeer het opnieuw.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {# mod} other {# mods}} uit de catalogus",
+            "uploadOwn": "{count, plural, one {# eigen mod wordt eerst gecontroleerd} other {# eigen mods worden eerst gecontroleerd}}",
+            "uploadBundled": "{count, plural, one {# instellingenbestand} other {# instellingenbestanden}}",
+            "uploadSteps": {
+              "reading": "Bestand lezen…",
+              "copying": "Modpack kopiëren…",
+              "checking": "Mods controleren…",
+              "sending": "Modpack versturen…"
+            },
+            "uploadMods": "{count, plural, one {# mod uploaden} other {# mods uploaden}}",
+            "uploadModsHelp": "Kies voor elke mod die niet in de catalogus staat het bestand van de server zelf, één bestand tegelijk. Elk bestand wordt eerst gecontroleerd. Daarna wordt het binnen ongeveer tien minuten aan het modpack toegevoegd.",
+            "uploadModTitle": "Kies een mod van de server",
+            "modChecking": "De mod wordt gecontroleerd. Na goedkeuring wordt hij aan het modpack toegevoegd.",
+            "modTaken": "De mod is geüpload en wordt binnen ongeveer tien minuten aan het modpack toegevoegd.",
+            "modInCatalog": "Dit bestand staat al in de catalogus als {title}. Het wordt nog gecontroleerd en wordt daarom pas later aan het modpack toegevoegd.",
+            "modRefused": "De catalogus heeft dit bestand niet geaccepteerd. Controleer of het een Fabric- of NeoForge-mod uit de map mods van de server is."
+          }
         },
         "month": "Spelers in 30 dagen",
         "monthRange": "30 dagen: {min, number} tot {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "De update kon niet worden gedownload. De Launcher probeert het later opnieuw.",
         "signature": "De handtekening van de update kwam niet overeen. Daarom is de update niet geïnstalleerd.",
-        "install": "De update kon niet worden geïnstalleerd. Download deze via de link."
+        "install": "De update kon niet worden geïnstalleerd. Download deze via de link.",
+        "storage": "Er is niet genoeg ruimte op je telefoon voor de update. Maak wat ruimte vrij en tik opnieuw op ‘Bijwerken’.",
+        "blocked": "Je telefoon heeft de installatie van de Launcher-update geblokkeerd. Dit kan komen door een werkprofiel, ouderlijk toezicht of Play Protect. Download de nieuwe versie op fenek.to.",
+        "conflict": "De Launcher op je telefoon komt ergens anders vandaan. Daarom kan deze update de Launcher niet vervangen. Werk de Launcher bij via de plek waar je hem hebt gedownload, of verwijder hem en installeer de Launcher van fenek.to."
       },
       "rolledBack": "Versie {failed} startte niet goed op. Daarom is de Launcher teruggegaan naar versie {version}. Je instellingen zijn hetzelfde als vóór de update. Versie {failed} wordt niet opnieuw geïnstalleerd, maar een versie waarin het probleem is opgelost wel.",
       "notesLead": "Wat is er nieuw:",
@@ -7464,7 +7519,8 @@
       "copy": "Kopiëren",
       "copied": "Gekopieerd",
       "downloadManually": "Pakket handmatig downloaden",
-      "noticeStore": "Deze Launcher is via een appwinkel geïnstalleerd. Werk hem daar bij naar versie {version}."
+      "noticeStore": "Deze Launcher is via een appwinkel geïnstalleerd. Werk hem daar bij naar versie {version}.",
+      "noticeZypper": "Deze Launcher is geïnstalleerd via een .rpm-pakket met onze pakketbron voor zypper. Werk de Launcher bij in een terminal:"
     },
     "downloads": {
       "title": "Downloads",
@@ -8693,7 +8749,8 @@
       "busy": "Vernieuwen…",
       "done": "Vernieuwd",
       "checking": "Controleren…",
-      "checked": "Gecontroleerd"
+      "checked": "Gecontroleerd",
+      "retry": "Opnieuw proberen"
     },
     "welcome": {
       "label": "Welkom",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "Vrienden, chat, werelden met vrienden zonder poorten in te stellen en een HD-skin met deze spelersnaam. Dit kan ook later bij Accounts.",
       "add": "Toevoegen",
       "noGameTitle": "Ingelogd, maar spel niet gekocht",
-      "noGameText": "Heb je het spel met een ander e-mailadres gekocht? Log dan in met dat account. Of speel de demo met je eigen spelersnaam.",
+      "noGameText": "Heb je het spel met een ander e-mailadres gekocht? Log dan in met dat account. Minecraft op je telefoon of console (Bedrock Edition) is een apart spel waar Java Edition niet bij zit. Of speel de demo met je eigen spelersnaam.",
       "noGameOther": "Met ander account inloggen",
       "noGameName": "Met spelersnaam spelen",
       "laDoneLead": "Dit is de spelersnaam van je Launcher-account. Je HD-skin en vrienden zijn er al aan gekoppeld.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Uitnodiging voor een Server",
         "askWorld": "Vraagt om een uitnodiging voor een Wereld",
         "askOpenWorld": "Vraagt u een Wereld open te stellen",
-        "catalogProject": "Uit de Modcatalogus"
+        "catalogProject": "Uit de Modcatalogus",
+        "pushMessage": "Een vriend heeft je een bericht gestuurd",
+        "pushCall": "Een vriend belt je",
+        "pushChannel": "Berichten van vrienden"
       },
       "worlds": {
         "open": "De wereld is open",
@@ -9593,12 +9653,25 @@
         "stop": "Stoppen",
         "filesDamaged": "De spelbestanden in de app zijn beschadigd of ontbreken. Installeer de app opnieuw.",
         "javaStartFailed": "Java kon niet worden gestart in het spelproces.",
-        "toolJavaStartFailed": "Java kon niet worden gestart in het installatieproces."
+        "toolJavaStartFailed": "Java kon niet worden gestart in het installatieproces.",
+        "keysMouse": "Muis",
+        "keysKeys": "Toetsen",
+        "mouseLeft": "Linkermuisklik",
+        "mouseRight": "Rechtermuisklik",
+        "mouseMiddle": "Middelste muisklik",
+        "wheelUp": "Omhoog scrollen",
+        "wheelDown": "Omlaag scrollen",
+        "keySpace": "Spatie",
+        "keyMode": "Werking",
+        "modeHold": "Ingedrukt houden",
+        "modeToggle": "Aan en uit",
+        "modeOnce": "Eén keer",
+        "keyLabel": "Opschrift"
       },
       "phoneControls": {
         "pause": "Pauze",
         "chat": "Chat",
-        "view": "Camera",
+        "view": "Weergave",
         "more": "Meer",
         "pad": "Bewegen",
         "sneak": "Sluipen",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "De Launcher gebruikt de microfoon alleen voor spraakoproepen met uw vrienden en om de microfoon te testen.",
         "macosLocalNetwork": "De Launcher zoekt Minecraft-werelden op uw thuisnetwerk en maakt er rechtstreeks verbinding mee om met vrienden te spelen en te praten. Internet werkt ook zonder deze toestemming.",
-        "desktopComment": "Onafhankelijke Launcher voor Minecraft: Java Edition"
+        "desktopComment": "Onafhankelijke Launcher voor Minecraft: Java Edition",
+        "storePlay": "Fenek Launcher maakt Minecraft: Java Edition klaar om te spelen. Kies een versie, voeg eventueel Forge, NeoForge, Fabric of Quilt toe en druk op Spelen. De Launcher downloadt zelf de juiste Java-versie.",
+        "storeCatalog": "Mods, modpacks, shaders en bronpakketten staan samen in één catalogus. Bestanden worden gecontroleerd voordat je ze krijgt. Bij populaire mods vind je ook onze eigen reviews.",
+        "storeFriends": "Speel met vrienden in je werelden zonder poorten in te stellen, chat met ze en draag een HD-skin. Van je werelden worden back-ups gemaakt en Soepel spelen helpt op minder krachtige computers.",
+        "storeNotOfficial": "Geen officieel Minecraft-product. Niet goedgekeurd door of verbonden aan Mojang of Microsoft."
       },
       "files": {
         "portableMarker": "Deze Launcher bewaart zijn gegevens in de map launcher-data naast de Launcher.\nVerwijder dit bestand om weer de gegevensmap van de gebruiker te gebruiken.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "Schijf {disk} is bijna vol. Op {other} is nog {free} vrij. Wil je je games daarheen verplaatsen?",
       "hintMoveButton": "Verplaatsen naar {other}",
       "hintLow": "{where, select, phone {Je telefoon} none {De schijf} other {Schijf {disk}}} is bijna vol: nog {free} vrij."
+    },
+    "startup": {
+      "title": "Opstarten",
+      "steps": "Opstartvoortgang",
+      "check": "Installatie controleren",
+      "checkDone": "Installatie gecontroleerd",
+      "java": "Java starten",
+      "javaDone": "Java gestart",
+      "loader": "{loader} laden",
+      "loaderDone": "{loader} geladen",
+      "game": "Spel laden",
+      "mods": "Mods laden",
+      "modsCount": "{count, plural, one {# mod} other {# mods}}",
+      "window": "Spelvenster openen",
+      "thinking": "Het spel denkt na…",
+      "usually": "meestal {time}",
+      "first": "de eerste keer opstarten duurt langer",
+      "firstFiles": "{loader} maakt de mods klaar voor de eerste start",
+      "lastTime": "Vorige keer: {time}",
+      "quiet": "Het spel heeft al een tijdje niets gemeld. Bij grote modpacks kan dat gebeuren, dus wacht nog even.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Stoppen",
+      "stopping": "Stoppen…"
+    },
+    "oldSafari": {
+      "title": "Safari bijwerken",
+      "lead": "De Launcher gebruikt Safari om zijn vensters weer te geven. Safari op deze Mac is te oud, waardoor sommige schermen niet werken. De update is gratis.",
+      "password": "Je Mac kan om een wachtwoord vragen. Weet je dat niet? Vraag dan een volwassene om hulp.",
+      "now": "Nu Safari {version} · 16.4 of nieuwer nodig",
+      "needs": "Safari 16.4 of nieuwer nodig",
+      "open": "Open Software-update",
+      "anyway": "Toch openen",
+      "notOpened": "Software-update is niet geopend. Open Systeemvoorkeuren en daarna Software-update.",
+      "helpTitle": "Zo werk je Safari bij",
+      "help1": "Klik op ‘Open Software-update’.",
+      "help2": "Installeer de aangeboden update voor macOS of Safari.",
+      "help3": "Open de Launcher opnieuw.",
+      "helpKeep": "Je bestanden, werelden en instellingen blijven bewaard."
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "Het serverpakket zou te veel bestanden bevatten.",
     "The server started but isn’t responding.": "De server is gestart, maar reageert niet.",
     "The server stopped while it was starting.": "De server is tijdens het opstarten gestopt.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "De serverbuild is gewijzigd of nog niet klaar. Probeer het zo nog eens.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "De serverbuild is gewijzigd of nog niet klaar. Probeer het zo nog eens.",
     "Couldn’t save the server’s files.": "De serverbestanden konden niet worden opgeslagen.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "De instellingen zijn opgeslagen door een nieuwere versie van de launcher en zijn daarom niet gewijzigd.",
     "The shared server list for the game is turned off.": "De gedeelde serverlijst voor het spel is uitgeschakeld.",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "Het antwoord kon niet worden verstuurd. Probeer het opnieuw zodra je internet hebt.",
     "The installation record names a runtime package the launcher cannot use.": "In de installatiegegevens staat een Java-versie die de Launcher niet kan gebruiken.",
     "The log link service": "De dienst voor logboeklinks",
-    "The public mirror is resting.": "De openbare mirror is tijdelijk gepauzeerd.",
+    "The public mirror is paused for now.": "De openbare mirror is tijdelijk gepauzeerd.",
     "The review service could not be reached. Try again later.": "De dienst voor beoordelingen is niet bereikbaar. Probeer het later opnieuw.",
     "The room's installation no longer exists.": "De installatie van deze kamer bestaat niet meer.",
     "This computer has no graphics driver to install.": "Er is geen geschikt grafisch stuurprogramma voor deze computer.",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "Ongeldig adres voor het overdragen van de hosting.",
     "Only worlds hosted by the launcher can be handed off.": "Je kunt de hosting alleen overdragen voor Werelden die via de Launcher zijn gestart.",
     "Reading the world folder": "Wereldmap lezen",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "De verbinding met de host is verbroken tijdens het overdragen van de wereld. Klik opnieuw op ‘Accepteren en downloaden’ om verder te gaan.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "De verbinding met de host is verbroken tijdens het overdragen van de wereld. Probeer de wereld opnieuw te accepteren om verder te gaan.",
     "The current host didn’t recognize this transfer.": "De huidige host herkende deze overdracht niet.",
     "The current host refused the world handoff.": "De huidige host heeft de overdracht van de wereld geweigerd.",
     "The transferred world files failed verification.": "De overgedragen wereldbestanden zijn niet door de integriteitscontrole gekomen.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "Er is niets om opnieuw te proberen.",
     "Saving the pending setup": "Uitgestelde installatie opslaan",
     "The data folder isn’t ready yet.": "De gegevensmap is nog niet klaar.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "De Launcher is opnieuw gestart voordat de bestanden van dit modpack waren gekopieerd. Importeer het opnieuw.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "De Launcher is opnieuw gestart voordat de bestanden van dit modpack waren gekopieerd. Importeer het opnieuw.",
     "The update was cancelled.": "De update is geannuleerd.",
     "There is no pending modpack update to retry.": "Er staat geen modpackupdate klaar om opnieuw te proberen.",
     "There is nothing to update.": "Er valt niets bij te werken.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "De Launcher kan de prullenbak alleen in Windows legen.",
     "A backup can’t hold this many files.": "Er passen niet zoveel bestanden in een Back-up.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Een bestand in deze Installatie heeft een naam die niet uit een Back-up kan worden hersteld. Daarom is de Installatie niet verwijderd.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Een eerdere poging om deze Installatie te verwijderen is nog niet afgerond. De bestanden zijn nog in gebruik. Start de Launcher opnieuw op en probeer het nog eens."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Een eerdere poging om deze Installatie te verwijderen is nog niet afgerond. De bestanden zijn nog in gebruik. Start de Launcher opnieuw op en probeer het nog eens.",
+    "This file is too large to share.": "Dit bestand is te groot om te delen.",
+    "This server's game version isn't known yet.": "De spelversie van deze server is nog niet bekend.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Deze Java-versie is gemaakt voor Apple silicon en werkt niet op deze Mac. Kies een andere Java-versie in de spelinstellingen of laat de Launcher kiezen."
   }
 }

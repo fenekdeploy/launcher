@@ -1,4 +1,8 @@
 {
+  "link.missing": "Të mungojnë disa mode: {mods}. Hyr me një klikim përmes Fenek dhe gjithçka instalohet vetë: {link}",
+  "link.missingOne": "Të mungon një mod: {mods}. Hyr me një klikim përmes Fenek dhe gjithçka instalohet vetë: {link}",
+  "link.more": "{first} dhe {count} të tjera",
+  "link.two": "{first} dhe {last}",
   "parental.fiveMinutesLeft": "Edhe 5 minuta",
   "parental.linkHidden": "[lidhja u fsheh]",
   "parental.oneMinuteLeft": "Edhe 1 minutë",

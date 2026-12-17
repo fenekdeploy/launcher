@@ -171,7 +171,7 @@ impl HttpTransport {
         if route == Route::Public && !self.public.take() {
             return Err(Failure::Missing(LauncherError::new(
                 crate::error::ErrorCode::NetworkError,
-                "The public mirror is resting.",
+                "The public mirror is paused for now.",
             )));
         }
         let cached = cache && self.edge_cached(source, url, route);

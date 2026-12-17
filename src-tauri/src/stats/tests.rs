@@ -177,6 +177,16 @@ async fn a_new_launcher_counts_once_a_day_with_the_flags_of_its_first_times() {
         assert_eq!(ping["cohort"], "2026-W43");
     }
     assert_eq!(fake.bodies("/v1/ping").len(), 5);
+
+    // A clock set back past midnight sends no day, week or month again.
+    clock.set("2026-11-08T23:00:00Z");
+    stats.send(&state).await;
+    assert_eq!(fake.bodies("/v1/ping").len(), 5);
+    clock.set("2026-11-10T09:00:00Z");
+    stats.send(&state).await;
+    let ping = fake.bodies("/v1/ping").pop().unwrap();
+    assert_eq!(ping["first"], json!(["day"]));
+    assert_eq!(fake.bodies("/v1/ping").len(), 6);
 }
 
 #[tokio::test]
@@ -1345,6 +1355,8 @@ fn the_words_are_the_services() {
         ("MOOD_BLOCKS", &usage::MOOD_BLOCKS[..]),
         ("MOOD_STEPS", &usage::MOOD_STEPS[..]),
         ("CRASH_SEARCHES", &usage::CRASH_SEARCHES[..]),
+        ("METADATA_REASONS", &usage::METADATA_REASONS[..]),
+        ("VERSION_KINDS", &usage::VERSION_KINDS[..]),
         ("TOUCH", &usage::TOUCH[..]),
         ("RESUMES", &usage::RESUMES[..]),
         ("QUIET", &usage::QUIET[..]),
@@ -1421,6 +1433,8 @@ fn the_words_are_the_services() {
         ("MOOD_BLOCKS", &usage::MOOD_BLOCKS[..]),
         ("MOOD_STEPS", &usage::MOOD_STEPS[..]),
         ("CRASH_SEARCHES", &usage::CRASH_SEARCHES[..]),
+        ("METADATA_REASONS", &usage::METADATA_REASONS[..]),
+        ("VERSION_KINDS", &usage::VERSION_KINDS[..]),
         ("TOUCH", &usage::TOUCH[..]),
         ("RESUMES", &usage::RESUMES[..]),
         ("QUIET", &usage::QUIET[..]),
@@ -1953,6 +1967,34 @@ fn projects_from_the_file_keep_to_their_ids_and_limits() {
         .insert("0190a3c4-5b6d-7e8f-9a0b-1c2d3e4f5a6b".to_owned(), 1);
     assert_eq!(today.take(&more).projects.len(), 1);
     assert!(today.take(&more).projects.is_empty());
+}
+
+#[test]
+fn a_crash_sent_earlier_in_the_day_is_marked_so_its_mod_counts_once() {
+    let key = "game|mixin_failed|fabric|linux|0.1.0|mixin_failed:modId=sodium".to_owned();
+    let mut more = usage::Usage::default();
+    more.crashes.insert(key.clone(), 1);
+    let mut total = usage::Usage::default();
+    let mut open = usage::Usage::default();
+    // The first crash of the day: not marked.
+    let first = total.take(&more);
+    assert!(first.crashed_before.is_empty());
+    open.add(&first);
+    // The same crash before the batch went: still its first of the day.
+    open.add(&total.take(&more));
+    assert!(open.crashed_before.is_empty());
+    assert_eq!(open.crashes[&key], 2);
+    // After the batch went, the same crash again: marked.
+    let mut next = usage::Usage::default();
+    next.add(&total.take(&more));
+    assert_eq!(next.crashed_before.iter().collect::<Vec<_>>(), [&key]);
+    let sent = serde_json::to_value(&next).unwrap();
+    assert_eq!(sent["crashedBefore"], json!([key]));
+    // A mark without its crash goes when the file is read.
+    let mut file = next.clone();
+    file.crashes.clear();
+    file.bound();
+    assert!(file.crashed_before.is_empty());
 }
 
 /// The service takes as many projects a day as the launcher sends.
@@ -2800,6 +2842,30 @@ async fn send_ping_precomputes_pow_while_offline_and_reuses_it_online() {
 }
 
 #[tokio::test]
+async fn what_was_counted_reaches_the_file_while_offline() {
+    let (_dir, state, stats, fake, _clock) = setup();
+    stats.init(&state);
+    state.set_network(NetworkStatus::Offline);
+    stats.note(&Note::Installed { repair: false });
+    stats.send(&state).await;
+    assert_eq!(fake.count(), 0);
+    // On disk at once: a launcher that ends now still sends it next time.
+    let held = |state: &AppState| {
+        on_disk(state)
+            .usage
+            .values()
+            .any(|day| !day.open.installed.is_empty())
+    };
+    assert!(held(&state));
+    // So does a crash counted at start, before anything is sent.
+    let (_dir, state, stats, _fake, _clock) = setup();
+    stats.init(&state);
+    stats.note(&Note::Installed { repair: false });
+    stats.keep(&state);
+    assert!(held(&state));
+}
+
+#[tokio::test]
 async fn send_ping_does_nothing_when_statistics_are_off() {
     let (_dir, state, stats, fake, _clock) = setup();
     stats.init(&state);
@@ -2870,4 +2936,26 @@ async fn note_played_does_nothing_when_statistics_are_off() {
     stats.note_played(&state);
     stats.send(&state).await;
     assert!(sent_with(&fake, "newcomer").is_empty());
+}
+
+#[test]
+fn a_long_offline_phone_drops_its_oldest_counts_before_a_newcomers_steps() {
+    let mut batches: Vec<Waiting> = Vec::new();
+    batches.push(Waiting::new(
+        "2026-12-01",
+        Some(json!({ "ui": "en", "newcomer": { "steps": ["welcome"] } })),
+    ));
+    for _ in 0..MAX_BATCHES {
+        batches.push(Waiting::new("2026-12-01", Some(json!({ "ui": "en" }))));
+    }
+    trim_batches(&mut batches);
+    assert_eq!(batches.len(), MAX_BATCHES);
+    assert!(
+        batches[0]
+            .counts
+            .as_ref()
+            .unwrap()
+            .get("newcomer")
+            .is_some()
+    );
 }

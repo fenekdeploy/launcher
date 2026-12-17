@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The player's back arrow (PlayerActivity.kt): the launcher's `back` icon
+     (src/components/Icon.tsx), turned for right-to-left languages. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:autoMirrored="true">
+    <path
+        android:pathData="M10,5.5 L3.5,12 L10,18.5 M3.5,12 L20.5,12"
+        android:strokeColor="#FFE6EFE9"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

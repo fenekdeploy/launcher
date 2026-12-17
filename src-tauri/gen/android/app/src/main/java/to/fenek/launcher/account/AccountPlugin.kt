@@ -1,12 +1,15 @@
 package to.fenek.launcher.account
 
 import android.app.Activity
+import to.fenek.launcher.MainActivity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import androidx.appcompat.app.AppCompatActivity
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
@@ -14,7 +17,9 @@ import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
 import java.security.KeyStore
+import java.security.UnrecoverableKeyException
 import java.security.MessageDigest
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -64,15 +69,44 @@ class AccountPlugin(private val activity: Activity) : Plugin(activity) {
   private var handoffOrigin: Uri = Uri.EMPTY
 
   override fun onNewIntent(intent: Intent) {
-    if (intent.action != Intent.ACTION_VIEW) return
-    val uri = intent.data ?: return
+    handoff(intent)
+  }
+
+  // The browser's App Link for the waiting sign-in: true when it was that and answered.
+  private fun handoff(intent: Intent?): Boolean {
+    if (intent?.action != Intent.ACTION_VIEW) return false
+    val uri = intent.data ?: return false
     val origin = handoffOrigin
-    val pending = waitingHandoff ?: return
+    val pending = waitingHandoff ?: return false
     if (uri.scheme == origin.scheme && uri.host == origin.host && uri.port == origin.port && uri.path == "/app/done") {
       waitingHandoff = null
       handoffOrigin = Uri.EMPTY
       pending.resolve(JSObject().put("done", uri.toString()))
+      return true
     }
+    return false
+  }
+
+  // The launcher is in front again while a browser sign-in waits: the browser's App Link
+  // comes as a new intent just before this, so one that has not come by a moment later
+  // will not (the player came back with Back, or the browser kept the address). The
+  // sign-in answers that it was left instead of waiting for ever.
+  override fun onResume(activity: AppCompatActivity) {
+    // A screen Android made again while the browser was open gets the App Link as the
+    // intent it starts with, not as a new one: read it there, once.
+    val screen = MainActivity.screen(activity)
+    if (handoff(screen.intent)) {
+      screen.intent = Intent(screen.intent).setData(null)
+      return
+    }
+    val pending = waitingHandoff ?: return
+    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+      if (waitingHandoff === pending) {
+        waitingHandoff = null
+        handoffOrigin = Uri.EMPTY
+        pending.resolve(JSObject())
+      }
+    }, HANDOFF_GRACE_MS)
   }
 
   // One sign-in at a time: a new one ends the screen of the old one, which then answers
@@ -90,7 +124,7 @@ class AccountPlugin(private val activity: Activity) : Plugin(activity) {
         waitingHandoff = null
         handoffOrigin = Uri.EMPTY
       }
-      AccountActivity.open(activity, invoke, args.url, args.origin, args.ground)
+      AccountActivity.open(MainActivity.screen(activity), invoke, args.url, args.origin, args.ground)
     } catch (e: Exception) {
       invoke.reject(e.javaClass.simpleName)
     }
@@ -110,7 +144,7 @@ class AccountPlugin(private val activity: Activity) : Plugin(activity) {
         handoffOrigin = origin
         try {
           val intent = Intent(Intent.ACTION_VIEW, Uri.parse(args.url))
-          activity.startActivity(intent)
+          MainActivity.screen(activity).startActivity(intent)
         } catch (e: Exception) {
           waitingHandoff = null
           handoffOrigin = Uri.EMPTY
@@ -140,7 +174,7 @@ class AccountPlugin(private val activity: Activity) : Plugin(activity) {
       val plain = args.value.toByteArray(Charsets.UTF_8)
       require(plain.size <= MAX_VALUE) { "too long" }
       val cipher = Cipher.getInstance(TRANSFORMATION)
-      cipher.init(Cipher.ENCRYPT_MODE, key())
+      cipher.init(Cipher.ENCRYPT_MODE, checkNotNull(key()))
       cipher.updateAAD(args.key.toByteArray(Charsets.UTF_8))
       val sealed = cipher.iv + cipher.doFinal(plain)
       // commit, not apply: the core goes on only once the secret is on the disk.
@@ -163,21 +197,38 @@ class AccountPlugin(private val activity: Activity) : Plugin(activity) {
         invoke.resolve(JSObject())
         return
       }
-      val plain =
+      // Only an entry that can never open goes: sealed under a key the Keystore no longer
+      // has (the app's data came back without it), or changed on the disk. Any other
+      // failure is the Keystore's for a moment (after a restart, on a locked phone) and
+      // is refused, so the sign-in is still there the next time.
+      val sealed =
         try {
-          val sealed = Base64.decode(kept, Base64.NO_WRAP)
-          require(sealed.size > IV_BYTES) { "too short" }
-          val cipher = Cipher.getInstance(TRANSFORMATION)
-          cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(TAG_BITS, sealed, 0, IV_BYTES))
-          cipher.updateAAD(args.key.toByteArray(Charsets.UTF_8))
-          cipher.doFinal(sealed, IV_BYTES, sealed.size - IV_BYTES)
-        } catch (e: Exception) {
-          // Sealed under a key the Keystore no longer has (the app's data came back
-          // without it) or changed on the disk: it opens nothing, so it goes.
-          prefs.edit().remove(name(args.key)).commit()
+          Base64.decode(kept, Base64.NO_WRAP).also { require(it.size > IV_BYTES) { "too short" } }
+        } catch (e: IllegalArgumentException) {
           null
         }
-      invoke.resolve(if (plain == null) JSObject() else JSObject().put("value", String(plain, Charsets.UTF_8)))
+      val key = if (sealed == null) null else key(create = false)
+      val plain =
+        if (sealed == null || key == null) {
+          null
+        } else {
+          val cipher = Cipher.getInstance(TRANSFORMATION)
+          try {
+            cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, sealed, 0, IV_BYTES))
+            cipher.updateAAD(args.key.toByteArray(Charsets.UTF_8))
+            cipher.doFinal(sealed, IV_BYTES, sealed.size - IV_BYTES)
+          } catch (e: KeyPermanentlyInvalidatedException) {
+            null
+          } catch (e: AEADBadTagException) {
+            null
+          }
+        }
+      if (plain == null) {
+        prefs.edit().remove(name(args.key)).commit()
+        invoke.resolve(JSObject())
+        return
+      }
+      invoke.resolve(JSObject().put("value", String(plain, Charsets.UTF_8)))
     } catch (e: Exception) {
       invoke.reject(e.javaClass.simpleName)
     }
@@ -206,11 +257,17 @@ class AccountPlugin(private val activity: Activity) : Plugin(activity) {
       "%02x".format(it)
     }
 
-  private fun key(): SecretKey {
+  // The launcher's key; a new one only where one is to seal with (`create`): reading
+  // never makes a key, which would take the place of one the Keystore merely failed to
+  // give for a moment.
+  private fun key(create: Boolean = true): SecretKey? {
     val store = KeyStore.getInstance(KEYSTORE).apply { load(null) }
     (store.getKey(ALIAS, null) as? SecretKey)?.let {
       return it
     }
+    // Something under the name that the Keystore would not give: refused, never replaced.
+    if (store.containsAlias(ALIAS)) throw UnrecoverableKeyException("not given")
+    if (!create) return null
     val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)
     generator.init(
       KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
@@ -224,6 +281,7 @@ class AccountPlugin(private val activity: Activity) : Plugin(activity) {
   }
 
   private companion object {
+    const val HANDOFF_GRACE_MS = 1500L
     const val KEYSTORE = "AndroidKeyStore"
     const val ALIAS = "launcher-secrets"
     const val PREFS = "secrets"

@@ -14,7 +14,9 @@ pub const SYSTEMS: [&str; 3] = ["windows", "mac", "linux"];
 pub const TIERS: [&str; 3] = ["light", "middle", "strong"];
 /// Who made the graphics cards: one maker, `two` makers at once (a laptop with a fast
 /// card), `compat` when compatibility mode drew the game, else `other`.
-pub const CARDS: [&str; 7] = ["intel", "amd", "nvidia", "apple", "two", "compat", "other"];
+pub const CARDS: [&str; 8] = [
+    "intel", "amd", "nvidia", "apple", "two", "compat", "other", "arm",
+];
 /// Frames a second as most frames came (the median), in ranges: under 30 is what Smooth
 /// play is for, 60 a screen's usual rate.
 pub const FPS: [&str; 6] = ["0-15", "15-30", "30-45", "45-60", "60-100", "100+"];
@@ -126,13 +128,28 @@ pub fn maker_of(vendors: &[String]) -> &'static str {
 }
 
 /// This computer's maker word: `compat` when compatibility mode drew the game, Apple on
-/// an Apple silicon Mac, else from the display devices Windows or Linux keeps.
+/// an Apple silicon Mac (the Intel build under Rosetta 2 too), else from the display
+/// devices Windows, Linux or an Intel Mac keeps.
 pub fn card_here(compat: bool) -> &'static str {
     if compat {
         return CARDS[5];
     }
     if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
         return CARDS[3];
+    }
+    #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
+    {
+        if crate::runtime::rosetta::launcher_translated() {
+            return CARDS[3];
+        }
+        let out = std::process::Command::new("/usr/sbin/ioreg")
+            .args(["-r", "-d", "1", "-c", "IOPCIDevice"])
+            .stdin(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .output();
+        if let Ok(out) = out {
+            return maker_of(&mac_display_vendors(&String::from_utf8_lossy(&out.stdout)));
+        }
     }
     if cfg!(windows) {
         return maker_of(&crate::compat::card::display_vendors());
@@ -142,14 +159,104 @@ pub fn card_here(compat: bool) -> &'static str {
             .into_iter()
             .map(|c| c.vendor)
             .collect();
-        return maker_of(&vendors);
+        return match maker_of(&vendors) {
+            // ARM computers' chips have no PCI vendor.
+            m if m == CARDS[6] => maker_of_drivers(&crate::launch::advanced::gpu::soc_drivers()),
+            m => m,
+        };
     }
     CARDS[6]
+}
+
+/// The PCI vendors of the display devices in `ioreg -r -d 1 -c IOPCIDevice`'s text (an
+/// Intel Mac): each device's `vendor-id` whose `class-code` is a display (0x03….).
+/// The numbers are little-endian bytes, `<86800000>` for 0x8086.
+#[cfg_attr(
+    not(all(target_os = "macos", target_arch = "x86_64")),
+    allow(dead_code)
+)]
+fn mac_display_vendors(text: &str) -> Vec<String> {
+    fn bytes(line: &str) -> Option<Vec<u8>> {
+        let hex = line.split_once('<')?.1.split_once('>')?.0;
+        if hex.len() % 2 != 0 || hex.len() > 16 {
+            return None;
+        }
+        (0..hex.len())
+            .step_by(2)
+            .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).ok())
+            .collect()
+    }
+    let mut vendors = Vec::new();
+    for device in text.split("+-o ").skip(1).take(256) {
+        let mut vendor = None;
+        let mut display = false;
+        for line in device.lines() {
+            let line = line.trim_start_matches([' ', '|']);
+            if line.starts_with("\"vendor-id\"") {
+                vendor = bytes(line)
+                    .filter(|b| b.len() >= 2)
+                    .map(|b| format!("{:02x}{:02x}", b[1], b[0]));
+            } else if line.starts_with("\"class-code\"") {
+                display = bytes(line).is_some_and(|b| b.len() >= 3 && b[2] == 0x03);
+            }
+        }
+        if let (Some(vendor), true) = (vendor, display) {
+            vendors.push(vendor);
+        }
+    }
+    vendors
+}
+
+/// The maker word of the kernel drivers of chips with no PCI vendor: Apple silicon under
+/// Asahi Linux is `apple`, the chips of ARM boards and laptops (Raspberry Pi, Mali, Adreno)
+/// `arm`, anything else `other`.
+pub fn maker_of_drivers(drivers: &[String]) -> &'static str {
+    let mut makers: Vec<&'static str> = drivers
+        .iter()
+        .filter_map(|d| match d.as_str() {
+            "asahi" | "apple" | "apple-drm" | "adpdrm" => Some(CARDS[3]),
+            "vc4" | "vc4-drm" | "v3d" | "panfrost" | "panthor" | "lima" | "msm" | "msm_drm"
+            | "freedreno" | "etnaviv" | "mali-dp" | "rockchip-drm" | "sun4i-drm" | "meson-drm"
+            | "mediatek-drm" | "tegra" | "nouveau-tegra" => Some(CARDS[7]),
+            _ => None,
+        })
+        .collect();
+    makers.sort_unstable();
+    makers.dedup();
+    match makers.as_slice() {
+        [] => CARDS[6],
+        [one] => one,
+        _ => CARDS[4],
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_intel_macs_display_devices() {
+        let text = r#"+-o IGPU@2  <class IOPCIDevice, id 0x100000200, registered>
+    {
+      "vendor-id" = <86800000>
+      "class-code" = <00000300>
+    }
++-o GFX0@0  <class IOPCIDevice, id 0x100000300, registered>
+    {
+      "class-code" = <00000300>
+      "vendor-id" = <02100000>
+    }
++-o XHC1@14  <class IOPCIDevice, id 0x100000400, registered>
+    {
+      "vendor-id" = <86800000>
+      "class-code" = <30030c00>
+    }
+"#;
+        let vendors = mac_display_vendors(text);
+        assert_eq!(vendors, ["8086", "1002"]);
+        assert_eq!(maker_of(&vendors), CARDS[4]);
+        assert!(mac_display_vendors("+-o X\n \"vendor-id\" = <zz>\n").is_empty());
+    }
 
     fn sample(fps: u32, stutters: u32, seconds: u32) -> FrameSample {
         FrameSample {
@@ -161,6 +268,17 @@ mod tests {
             smooth: false,
             behind: 0,
         }
+    }
+
+    #[test]
+    fn arm_chips_are_known_by_their_drivers() {
+        let words = |list: &[&str]| list.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        assert_eq!(maker_of_drivers(&words(&["vc4", "v3d"])), "arm");
+        assert_eq!(maker_of_drivers(&words(&["panfrost"])), "arm");
+        assert_eq!(maker_of_drivers(&words(&["asahi"])), "apple");
+        assert_eq!(maker_of_drivers(&words(&["asahi", "msm"])), "two");
+        assert_eq!(maker_of_drivers(&words(&["simpledrm"])), "other");
+        assert_eq!(maker_of_drivers(&[]), "other");
     }
 
     #[test]

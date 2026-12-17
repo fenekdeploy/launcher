@@ -1,4 +1,8 @@
 {
+  "link.missing": "You’re missing some mods: {mods}. Join with one click through Fenek and it sets everything up for you: {link}",
+  "link.missingOne": "You’re missing a mod: {mods}. Join with one click through Fenek and it sets everything up for you: {link}",
+  "link.more": "{first} and {count} more",
+  "link.two": "{first} and {last}",
   "parental.fiveMinutesLeft": "5 minutes left",
   "parental.linkHidden": "[link hidden]",
   "parental.oneMinuteLeft": "1 minute left",

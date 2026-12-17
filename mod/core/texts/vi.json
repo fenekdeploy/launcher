@@ -1,4 +1,8 @@
 {
+  "link.missing": "Bạn còn thiếu các mod: {mods}. Chỉ cần nhấn một nút để tham gia qua Fenek, mọi thứ sẽ được tự động cài đặt: {link}",
+  "link.missingOne": "Bạn còn thiếu một mod: {mods}. Chỉ cần nhấn một nút để tham gia qua Fenek, mọi thứ sẽ được tự động cài đặt: {link}",
+  "link.more": "{first} và {count} mod khác",
+  "link.two": "{first} và {last}",
   "parental.fiveMinutesLeft": "Còn 5 phút",
   "parental.linkHidden": "[liên kết đã ẩn]",
   "parental.oneMinuteLeft": "Còn 1 phút",

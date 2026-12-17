@@ -1,4 +1,8 @@
 {
+  "link.missing": "Tev trūkst modu: {mods}. Pievienojies ar vienu klikšķi caur Fenek, un viss instalēsies automātiski: {link}",
+  "link.missingOne": "Tev trūkst moda: {mods}. Pievienojies ar vienu klikšķi caur Fenek, un viss instalēsies automātiski: {link}",
+  "link.more": "{first} un vēl {count}",
+  "link.two": "{first} un {last}",
   "parental.fiveMinutesLeft": "Atlikušas 5 minūtes",
   "parental.linkHidden": "[saite paslēpta]",
   "parental.oneMinuteLeft": "Atlikusi 1 minūte",

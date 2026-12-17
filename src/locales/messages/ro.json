@@ -48,7 +48,8 @@
       "back": "Înapoi",
       "discord": "Discord",
       "discordLine": "Chat și ajutor",
-      "update": "Actualizează"
+      "update": "Actualizează",
+      "starting": "Se lansează…"
     },
     "earn": {
       "title": "Câștigă",
@@ -3649,7 +3650,6 @@
       "colours": "Culori: {name}.",
       "openThemes": "Deschide teme",
       "duringGame": "În timpul jocului",
-      "inBackground": "Când launcherul e în fundal",
       "closeWindow": "Când închizi fereastra",
       "askWhenHosting": "Cere confirmare dacă lumea mea e deschisă prietenilor",
       "startWithSystem": "Pornește odată cu sistemul, în zona de notificare",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Închide fereastra Launcherului și redeschide-o după ieșirea din joc",
         "keep_open": "Lasă fereastra Launcherului deschisă",
         "close_launcher": "Închide Launcherul când se deschide fereastra jocului (jocul continuă să ruleze)"
-      },
-      "inBackgrounds": {
-        "tray": "Rămâi conectat: primești în continuare mesaje și lumile prietenilor, iar pictograma apare în zona de notificare",
-        "quit": "Deconectează-te cât timp Launcherul este minimizat"
       },
       "closeWindows": {
         "tray": "Păstrează Launcher-ul în bara de sistem ca să primești în continuare mesaje și invitații în lumile prietenilor",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "Serviciul de autentificare a refuzat cererea.",
       "AUTH_PROTOCOL_ERROR": "Serviciul de autentificare a trimis un răspuns pe care Launcherul nu îl înțelege.",
       "AUTH_NOT_CONFIGURED": "Autentificarea nu este disponibilă în această versiune a Launcherului.",
-      "NO_GAME_ACCESS": "Acest cont nu are acces la Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "Acest cont nu deține Minecraft: Java Edition. Minecraft pe telefon sau consolă (Bedrock Edition) este un joc separat.",
       "NOTOKEN_UNAVAILABLE": "Această versiune nu are mod demonstrativ.",
       "PROFILE_SETUP_REQUIRED": "Acest cont nu are încă un profil Minecraft: Java Edition.",
       "SERVICE_UNAVAILABLE": "Serviciul este temporar indisponibil. Încearcă din nou mai târziu.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "Codul QR al serverului",
           "qrSave": "Salvează imaginea",
           "qrSaved": "Salvat: {name}",
-          "qrFailed": "Nu s-a putut salva imaginea."
+          "qrFailed": "Nu s-a putut salva imaginea.",
+          "link": {
+            "source": "De pe server",
+            "row": "De pe server · Fenek Link",
+            "connect": "Conectează Fenek Link",
+            "help": "Fenek Link este un mod pentru servere Fabric sau NeoForge. Ne trimite automat lista de moduri a serverului, iar modpack-ul jucătorilor tăi se actualizează imediat ce apar schimbări pe server. În modpack intră doar moduri din catalogul nostru.",
+            "connected": "Conectat",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# mod} few {# moduri} other {# de moduri}} · listă primită {when}",
+            "waitingList": "Se așteaptă lista de pe server…",
+            "notInCatalog": "Lipsesc din catalog: {mods}",
+            "serverOnly": "Jucătorii nu au nevoie de {count, plural, one {# mod de server} few {# moduri de server} other {# de moduri de server}}",
+            "problemLimit": "Modpack-ul nu s-a actualizat: prea multe schimbări azi. Vom încerca din nou la repornirea serverului.",
+            "problemOther": "Modpack-ul nu s-a actualizat. Vom încerca din nou la repornirea serverului.",
+            "noPack": "Niciun mod de pe server nu se află încă în catalogul nostru.",
+            "again": "Reconectează",
+            "title": "Conectează Fenek Link",
+            "stepMod": "Pune modul în folderul mods al serverului",
+            "download": "Descarcă Fenek Link",
+            "downloaded": "Salvat: {name}",
+            "downloadFailed": "Nu s-a putut descărca modul. Verifică-ți conexiunea la internet și încearcă din nou.",
+            "saveTitle": "Salvează Fenek Link",
+            "stepKey": "Adaugă aceste rânduri în config/fenek-link.properties",
+            "keyHint": "Fișierul apare după prima pornire a serverului cu modul instalat. Nu arăta cheia nimănui: oricine o are poate schimba modpack-ul serverului tău.",
+            "keyMade": "Cheia a fost creată {when}. Dacă creezi una nouă, cea veche nu va mai funcționa.",
+            "newKey": "Creează o cheie nouă",
+            "makingKey": "Se creează cheia…",
+            "stepRestart": "Repornește serverul",
+            "listCame": "Listă primită: {count, plural, one {# mod} few {# moduri} other {# de moduri}}",
+            "done": "Gata",
+            "upload": "Încarcă fișier",
+            "uploadAnother": "Alt fișier",
+            "uploadDrop": "Elimină",
+            "uploadHelp": "Poți încărca un fișier .mrpack, o arhivă zip din CurseForge sau o arhivă zip a folderului serverului. Modurile din catalog sunt adăugate ca linkuri, modurile tale sunt verificate mai întâi, iar fișierele de configurare sunt incluse în modpack. Acest modpack nu se actualizează automat: încarcă un fișier nou când faci schimbări pe server sau conectează Fenek Link.",
+            "pickFile": "Alege un fișier modpack",
+            "uploadName": "Modpackul serverului",
+            "uploadNone": "Nu s-a găsit niciun modpack în acest fișier. Încearcă un fișier .mrpack, o arhivă zip din CurseForge sau o arhivă zip a folderului serverului.",
+            "uploadMissing": "Aceste moduri nu pot fi incluse în modpack: {mods}",
+            "uploadRefused": "Catalogul nu a acceptat acest modpack. Deschide-l în „Instalări” și distribuie-l de acolo ca să vezi de ce.",
+            "uploadSlow": "Copierea modpackului a durat prea mult. Încearcă din nou.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {# mod din catalog} few {# moduri din catalog} other {# de moduri din catalog}}",
+            "uploadOwn": "{count, plural, one {# mod propriu va fi verificat mai întâi} few {# moduri proprii vor fi verificate mai întâi} other {# de moduri proprii vor fi verificate mai întâi}}",
+            "uploadBundled": "{count, plural, one {# fișier de configurare} few {# fișiere de configurare} other {# de fișiere de configurare}}",
+            "uploadSteps": {
+              "reading": "Se citește fișierul…",
+              "copying": "Se copiază modpackul…",
+              "checking": "Se verifică modurile…",
+              "sending": "Se trimite modpackul…"
+            },
+            "uploadMods": "{count, plural, one {Încarcă # mod} few {Încarcă # moduri} other {Încarcă # de moduri}}",
+            "uploadModsHelp": "Alege, pe rând, câte un fișier direct de pe server pentru fiecare mod care lipsește din catalog. Fiecare este mai întâi verificat, apoi este inclus în modpack în aproximativ zece minute.",
+            "uploadModTitle": "Alege un mod de pe server",
+            "modChecking": "Modul este în verificare. Va fi inclus în modpack după ce trece verificarea.",
+            "modTaken": "Modul a fost încărcat. Va fi inclus în modpack în aproximativ zece minute.",
+            "modInCatalog": "Acest fișier există deja în catalog ca {title}. Este încă în verificare, așa că va fi inclus în modpack mai târziu.",
+            "modRefused": "Catalogul nu a acceptat acest fișier. Asigură-te că este un mod pentru Fabric sau NeoForge din folderul mods al serverului."
+          }
         },
         "month": "Jucători în 30 de zile",
         "monthRange": "În 30 de zile: de la {min, number} la {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Actualizarea nu a putut fi descărcată. Launcherul va încerca din nou mai târziu.",
         "signature": "Semnătura actualizării nu a trecut verificarea, așa că actualizarea nu a fost instalată.",
-        "install": "Actualizarea nu a putut fi instalată. Descarc-o folosind linkul."
+        "install": "Actualizarea nu a putut fi instalată. Descarc-o folosind linkul.",
+        "storage": "Nu ai suficient spațiu liber pe telefon pentru actualizare. Eliberează puțin spațiu și apasă din nou „Actualizează”.",
+        "blocked": "Telefonul nu a permis Launcherului să instaleze actualizarea. Instalarea poate fi blocată de un profil de serviciu, de controlul parental sau de Play Protect. Descarcă noua versiune de pe fenek.to.",
+        "conflict": "Launcherul de pe telefon provine din altă sursă, așa că această actualizare nu îl poate înlocui. Actualizează-l din sursa de unde l-ai descărcat sau dezinstalează-l și instalează Launcherul de pe fenek.to."
       },
       "rolledBack": "Versiunea {failed} nu a pornit corect, așa că Launcherul a revenit la versiunea {version}. Setările tale sunt aceleași ca înainte de actualizare. Versiunea {failed} nu va mai fi instalată, dar se va instala o versiune cu problema remediată.",
       "notesLead": "Noutăți:",
@@ -7464,7 +7519,8 @@
       "copy": "Copiază",
       "copied": "Copiat",
       "downloadManually": "Descarcă pachetul manual",
-      "noticeStore": "Această copie a fost instalată dintr-un magazin de aplicații. Actualizează Launcherul de acolo la versiunea {version}."
+      "noticeStore": "Această copie a fost instalată dintr-un magazin de aplicații. Actualizează Launcherul de acolo la versiunea {version}.",
+      "noticeZypper": "Această copie a fost instalată dintr-un pachet .rpm cu depozitul nostru pentru zypper. Actualizeaz-o din terminal:"
     },
     "downloads": {
       "title": "Descărcări",
@@ -8693,7 +8749,8 @@
       "busy": "Se actualizează…",
       "done": "Actualizat",
       "checking": "Se verifică…",
-      "checked": "Verificat"
+      "checked": "Verificat",
+      "retry": "Încearcă din nou"
     },
     "welcome": {
       "label": "Bun venit",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "Prieteni, chat, lumi cu prietenii fără configurarea porturilor și un skin HD cu acest nick. Poți adăuga contul și mai târziu, în „Conturi”.",
       "add": "Adaugă",
       "noGameTitle": "Te-ai conectat, dar nu ai cumpărat jocul",
-      "noGameText": "Ai cumpărat jocul cu altă adresă de e-mail? Conectează-te cu acel cont. Sau joacă demo cu nickul tău.",
+      "noGameText": "Ai cumpărat jocul cu altă adresă de e-mail? Conectează-te cu acel cont. Minecraft pe telefon sau consolă (Bedrock Edition) este un joc separat și nu include Java Edition. Sau joacă demo cu nickul tău.",
       "noGameOther": "Conectare cu alt cont",
       "noGameName": "Joacă cu un nick",
       "laDoneLead": "Acesta este nickul contului tău de Launcher. Skinul HD și prietenii sunt deja asociați cu el.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Invitație pe un server",
         "askWorld": "Cere o invitație într-o lume",
         "askOpenWorld": "Vă cere să deschideți o lume",
-        "catalogProject": "Din catalogul de moduri"
+        "catalogProject": "Din catalogul de moduri",
+        "pushMessage": "Un prieten ți-a trimis un mesaj",
+        "pushCall": "Te sună un prieten",
+        "pushChannel": "Mesaje de la prieteni"
       },
       "worlds": {
         "open": "Lumea este deschisă",
@@ -9593,12 +9653,25 @@
         "stop": "Opriți",
         "filesDamaged": "Fișierele jocului din aplicație sunt deteriorate sau lipsesc. Reinstalați aplicația.",
         "javaStartFailed": "Java nu a putut porni în procesul jocului.",
-        "toolJavaStartFailed": "Java nu a putut porni în procesul programului de instalare."
+        "toolJavaStartFailed": "Java nu a putut porni în procesul programului de instalare.",
+        "keysMouse": "Mouse",
+        "keysKeys": "Taste",
+        "mouseLeft": "Clic stânga",
+        "mouseRight": "Clic dreapta",
+        "mouseMiddle": "Clic mijloc",
+        "wheelUp": "Rotiță în sus",
+        "wheelDown": "Rotiță în jos",
+        "keySpace": "Spațiu",
+        "keyMode": "Cum funcționează",
+        "modeHold": "Ține apăsat",
+        "modeToggle": "Pornit/oprit",
+        "modeOnce": "O singură dată",
+        "keyLabel": "Etichetă"
       },
       "phoneControls": {
         "pause": "Pauză",
         "chat": "Chat",
-        "view": "Cameră",
+        "view": "Perspectivă",
         "more": "Mai multe",
         "pad": "Mișcare",
         "sneak": "Furișare",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Launcherul folosește microfonul doar în apelurile vocale cu prietenii și la testarea microfonului.",
         "macosLocalNetwork": "Launcherul caută lumi Minecraft în rețeaua dumneavoastră de acasă și se conectează direct la ele pentru joc și apeluri vocale cu prietenii. Internetul funcționează și fără această permisiune.",
-        "desktopComment": "Launcher independent pentru Minecraft: Java Edition"
+        "desktopComment": "Launcher independent pentru Minecraft: Java Edition",
+        "storePlay": "Fenek Launcher pregătește Minecraft: Java Edition pentru joc. Alege o versiune, adaugă Forge, NeoForge, Fabric sau Quilt dacă vrei și apasă „Joacă”. Launcherul descarcă singur versiunea potrivită de Java.",
+        "storeCatalog": "Moduri, modpackuri, shadere și pachete de resurse, toate într-un singur catalog. Fișierele sunt verificate înainte să ajungă la tine, iar modurile populare au recenzii scrise de noi.",
+        "storeFriends": "Joacă-te în lumile tale cu prietenii fără să configurezi porturi, vorbiți pe chat și poartă un skin HD. Lumile au backupuri, iar „Joc fluid” te ajută pe calculatoarele mai slabe.",
+        "storeNotOfficial": "Nu este un produs oficial Minecraft. Nu este aprobat de Mojang sau Microsoft și nu este asociat cu aceste companii."
       },
       "files": {
         "portableMarker": "Acest Launcher își păstrează datele în folderul launcher-data de lângă el.\nȘtergeți acest fișier pentru a folosi din nou folderul de date al utilizatorului.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "Discul {disk} este aproape plin. Pe {other} ai {free} liberi. Muți jocurile acolo?",
       "hintMoveButton": "Mută pe {other}",
       "hintLow": "{where, select, phone {În memoria telefonului} none {Pe disc} other {Pe discul {disk}}} aproape că nu mai ai spațiu: doar {free} liberi."
+    },
+    "startup": {
+      "title": "Pornire",
+      "steps": "Progresul pornirii",
+      "check": "Se verifică instalarea",
+      "checkDone": "Instalare verificată",
+      "java": "Se pornește Java",
+      "javaDone": "Java a pornit",
+      "loader": "Se încarcă {loader}",
+      "loaderDone": "{loader} s-a încărcat",
+      "game": "Se încarcă jocul",
+      "mods": "Se încarcă modurile",
+      "modsCount": "{count, plural, one {# mod} few {# moduri} other {# de moduri}}",
+      "window": "Se deschide fereastra jocului",
+      "thinking": "Jocul se gândește…",
+      "usually": "de obicei {time}",
+      "first": "prima pornire durează mai mult",
+      "firstFiles": "{loader} pregătește modurile pentru prima pornire",
+      "lastTime": "Data trecută: {time}",
+      "quiet": "Jocul nu a mai afișat mesaje de ceva timp. La modpackurile mari se mai întâmplă, așa că mai așteaptă puțin.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Oprește",
+      "stopping": "Se oprește…"
+    },
+    "oldSafari": {
+      "title": "Actualizează Safari",
+      "lead": "Launcherul folosește Safari pentru a-și afișa ferestrele. Versiunea Safari de pe acest Mac este prea veche, așa că unele ecrane nu se vor afișa. Actualizarea este gratuită.",
+      "password": "Mac-ul îți poate cere parola. Dacă nu o știi, cere ajutorul unui adult.",
+      "now": "Acum: Safari {version} · necesită 16.4 sau mai nou",
+      "needs": "Necesită Safari 16.4 sau mai nou",
+      "open": "Deschide Actualizare software",
+      "anyway": "Deschide oricum",
+      "notOpened": "Actualizare software nu s-a deschis. Deschide Preferințe sistem, apoi Actualizare software.",
+      "helpTitle": "Cum actualizezi",
+      "help1": "Apasă pe „Deschide Actualizare software”.",
+      "help2": "Instalează actualizarea macOS sau Safari disponibilă acolo.",
+      "help3": "Deschide din nou launcherul.",
+      "helpKeep": "Fișierele, lumile și setările tale nu se vor pierde."
     }
   },
   "errors": {
@@ -10646,7 +10761,7 @@
     "The server pack would have too many files.": "Modpackul serverului ar avea prea multe fișiere.",
     "The server started but isn’t responding.": "Serverul a pornit, dar nu răspunde.",
     "The server stopped while it was starting.": "Serverul s-a oprit în timpul pornirii.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Modpackul serverului s-a schimbat sau nu este încă pregătit. Încearcă din nou peste puțin timp.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Modpackul serverului s-a schimbat sau nu este încă pregătit. Încearcă din nou peste puțin timp.",
     "Couldn’t save the server’s files.": "Nu s-au putut salva fișierele serverului.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Setările au fost salvate de o versiune mai nouă a Launcherului, așa că au fost lăsate neschimbate.",
     "The shared server list for the game is turned off.": "Lista comună de servere a jocului este dezactivată.",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "Răspunsul nu a putut fi trimis. Încercați din nou când aveți conexiune la internet.",
     "The installation record names a runtime package the launcher cannot use.": "În datele instalării este specificată o versiune Java pe care Launcherul nu o poate folosi.",
     "The log link service": "Serviciul de linkuri către jurnale",
-    "The public mirror is resting.": "Serverul oglindă public este în pauză pentru moment.",
+    "The public mirror is paused for now.": "Serverul oglindă public este în pauză pentru moment.",
     "The review service could not be reached. Try again later.": "Nu s-a putut stabili conexiunea cu serviciul de recenzii. Încercați din nou mai târziu.",
     "The room's installation no longer exists.": "Instalarea acestei camere nu mai există.",
     "This computer has no graphics driver to install.": "Nu există un driver video potrivit pentru acest computer.",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "Adresa pentru transferul găzduirii este incorectă.",
     "Only worlds hosted by the launcher can be handed off.": "Poți transfera găzduirea doar pentru lumile pornite prin Launcher.",
     "Reading the world folder": "Citirea folderului lumii",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Conexiunea cu gazda s-a întrerupt în timpul transferului lumii. Apasă din nou pe „Acceptă și descarcă” pentru a continua.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Conexiunea cu gazda s-a întrerupt în timpul transferului lumii. Încearcă să accepți din nou pentru a continua.",
     "The current host didn’t recognize this transfer.": "Gazda actuală nu a recunoscut acest transfer.",
     "The current host refused the world handoff.": "Gazda actuală a refuzat transferul lumii.",
     "The transferred world files failed verification.": "Fișierele lumii transferate nu au trecut verificarea integrității.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "Nu ai nimic de reîncercat aici.",
     "Saving the pending setup": "Salvarea instalării în așteptare",
     "The data folder isn’t ready yet.": "Folderul de date nu este încă pregătit.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Launcherul a repornit înainte să se termine copierea fișierelor acestui modpack. Importă-l din nou.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Launcherul a repornit înainte să se termine copierea fișierelor acestui modpack. Importă-l din nou.",
     "The update was cancelled.": "Actualizarea a fost anulată.",
     "There is no pending modpack update to retry.": "Nu există nicio actualizare de modpack în așteptare pe care să o reîncerci.",
     "There is nothing to update.": "Nu este nimic de actualizat.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "Launcherul poate goli coșul de reciclare doar în Windows.",
     "A backup can’t hold this many files.": "Un Backup nu poate conține atât de multe fișiere.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Un fișier din această Instalare are un nume care nu poate fi restaurat din Backup, așa că Instalarea nu a fost ștearsă.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "O încercare anterioară de a șterge această Instalare nu s-a încheiat, iar fișierele ei sunt încă în uz. Repornește Launcherul și încearcă din nou."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "O încercare anterioară de a șterge această Instalare nu s-a încheiat, iar fișierele ei sunt încă în uz. Repornește Launcherul și încearcă din nou.",
+    "This file is too large to share.": "Fișierul este prea mare pentru a fi distribuit.",
+    "This server's game version isn't known yet.": "Versiunea jocului de pe acest server nu este cunoscută încă.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Această versiune Java este pentru Mac cu Apple silicon și nu poate rula pe acest Mac. Alege altă versiune Java în setările jocului sau lasă Launcherul să aleagă."
   }
 }

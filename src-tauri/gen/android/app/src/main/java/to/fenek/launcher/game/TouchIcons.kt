@@ -10,21 +10,23 @@ internal object TouchIcons {
 
   private val RUNS: Map<String, String> =
     mapOf(
+      // The library's tile for the movement pad: a stick in its ring.
+      "pad" to "fbgdckcdekdececmecbfdgfemfdbgcfggngcbhcfhgnhcbicfignicbjcfjgnjcbkdgkemkdclcmlccmekmednkfog",
       "jump" to "hccgdefegefidgdhgckgddhchhclhchichjchkcdnkdok",
-      "sneak" to "hcchdchecdfchfclfcdgdhgckgdehifiggjehkcdnkdok",
+      "sneak" to "jbejcejdejeefgfdhlcidgiibjdfjdbkcekdelidmjcndknecodkoe",
       "sprint" to "bdcidcbediedcfdjfddgdkgdehdlhdeidliddjdkjdckdjkdbldildbmcimc",
-      "inventory" to "bdobeobfcnfcbgcggengcbhgjhgbicgibjibnicbjcgjenjcbkcgkenkcblcnlcbmobno",
+      "inventory" to "bbobcobdcfdcjdcndcbecfecjecnecbfobgobhcfhgnhcbicfignicbjobkoblcflcjlcnlcbmcfmcjmcnmcbnoboo",
       "pause" to "ecdkcdeddkddeedkedefdkfdegdkgdehdkhdeidkidejdkjdekdkkdeldkldemdkmdendknd",
       "chat" to "ccmcdmbecnecbfcnfcbgcegbhgbkgbngcbhcehbhhbkhbnhcbicnicbjcnjcbkodlkdmednc",
       "view" to "fdgdekdfclfcbgcggengcahdghenhdaidgienidbjcgjenjcdkclkcdlkfmg",
       "more" to "chchhcmhccichicmic",
       "attack" to "nacmbdlcekdejeeifehgedhcghedigejeekedlgcmdhmdbndincboc",
       "use" to "ibcfcciccfdcidcldcfecieclecffcifclfefgcigclgechcfhcihclhecicfikcjndkmdlmgmigniioe",
-      "drop" to "kcebdckdbndbbeckebnebbfcefekfebgcegebhilhccihlicljcjkgjlgkmelnc",
-      "swap" to "mbcmccbdckdebeejefdfdifdmfcegdigcmgcfhdfiemicejgmjcdkdikgblejlfbmckmemnc",
-      "pick" to "kbejcgjdgkeeifdhgeghbihdfibhidejbgjddkfclfcmebncboc",
-      "players" to "ccekcecdekdeceekeecfekfebigjigbjgjjgakcgkeokcalcgleolcamcgmeomcanqbogjog",
-      "screenshot" to "fcgfdgfegbfobgobhcghfnhcbicgibkibnicbjcgjbkjbnjcbkcgkbkkbnkcblcglfnlcbmobno",
+      "drop" to "ldcleccfhlfccghlgcchhlhccihliccjhljdckhlkdclhmlbbnoboo",
+      "swap" to "lbclcdbdobeolfdlgcdjcckdblobmocnddoc",
+      "pick" to "mbbcchlcdcdhlddcehleccfhlfccghlgcchhlhccihlicljcbnoboo",
+      "players" to "kbekcekdedefkeedffdgfkgedhfjhgdifjigckhbljbmjbnjboj",
+      "screenshot" to "gbefcgcdmbeobfcnfcbgcggengcbhcfhgnhcbicficjicnicbjcfjcjjcnjcbkcfkgnkcblcglenlcbmcnmcbnocom",
       "hide-hud" to
         "bacbbdbcobdbdddodbbebeedoebbfbdffofbbgbggdogbbhbhhdohbbibiidoibbjbjjdojbbkbdkekkdokb" +
           "blbllebmbmmdbnpooc",

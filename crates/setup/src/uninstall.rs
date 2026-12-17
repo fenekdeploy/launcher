@@ -154,14 +154,18 @@ const LEAVE_WAIT: Duration = Duration::from_secs(60);
 /// goes: it takes away its start with Windows, its graphics card choices, its shortcuts
 /// and its Steam tiles, in every mode. What it says stayed; nothing for a launcher that
 /// is not there or does not answer in time.
-pub fn leave_computer(program: &str) -> remove::Left {
+pub fn leave_computer(program: &str, quiet: bool) -> remove::Left {
     use std::io::Read as _;
     let exe = Path::new(program).join(LAUNCHER_EXE);
     if !exe.is_file() {
         return remove::Left::default();
     }
-    let Ok(mut child) = Command::new(&exe)
-        .arg(remove::LEAVE_ARG)
+    let mut command = Command::new(&exe);
+    command.arg(remove::LEAVE_ARG);
+    if quiet {
+        command.arg(remove::LEAVE_QUIET_ARG);
+    }
+    let Ok(mut child) = command
         .current_dir(program)
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
@@ -213,10 +217,11 @@ pub fn leave_note(target: &Target, lang: crate::ui::text::Lang) {
 }
 
 /// Erases the folders; whether all of them are gone. A file another program still
-/// holds gets a second try.
+/// holds (an antivirus scan, WebView2 closing its profile) gets a few more tries.
 pub fn erase(list: &[String]) -> bool {
+    const TRIES: u32 = 5;
     let gone = |d: &String| std::fs::symlink_metadata(d).is_err();
-    for attempt in 0..2 {
+    for attempt in 0..TRIES {
         for dir in list {
             // remove_dir_all removes a link or junction, never what it points to.
             let _ = std::fs::remove_dir_all(dir);
@@ -224,8 +229,8 @@ pub fn erase(list: &[String]) -> bool {
         if list.iter().all(gone) {
             return true;
         }
-        if attempt == 0 {
-            std::thread::sleep(Duration::from_secs(1));
+        if attempt + 1 < TRIES {
+            std::thread::sleep(Duration::from_secs(1 + u64::from(attempt)));
         }
     }
     false
@@ -329,8 +334,12 @@ pub fn silent() -> u8 {
     let Some(target) = Target::find() else {
         return 2;
     };
-    // The launcher takes its own things away while it is still there.
-    let _ = leave_computer(&target.program);
+    // A game that runs keeps its files: nothing is removed under it.
+    if game_running(&target.data) {
+        return 15;
+    }
+    // The launcher takes its own things away while it is still there, asking nothing.
+    let _ = leave_computer(&target.program, true);
     match remove_program(&target.program) {
         Ok(()) => {
             leave_note(&target, crate::win::shell::system_lang());

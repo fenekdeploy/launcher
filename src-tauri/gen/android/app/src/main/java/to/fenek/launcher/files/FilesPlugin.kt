@@ -1,6 +1,7 @@
 package to.fenek.launcher.files
 
 import android.app.Activity
+import to.fenek.launcher.MainActivity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -192,7 +193,15 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
     }
     Thread {
       try {
-        val out = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException()
+        // "wt" empties a document that had bytes; some cloud providers (Drive, OneDrive)
+        // take only "w", which is the same for the new, empty one the picker made.
+        val out =
+          try {
+            context.contentResolver.openOutputStream(uri, "wt")
+          } catch (e: Exception) {
+            if (e !is IllegalArgumentException && e !is UnsupportedOperationException && e !is java.io.FileNotFoundException) throw e
+            context.contentResolver.openOutputStream(uri, "w")
+          } ?: throw IOException()
         out.use { sink -> file.inputStream().use { it.copyTo(sink, BUFFER) } }
         invoke.resolve(JSObject())
       } catch (e: IOException) {
@@ -259,7 +268,7 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
         screens.any { screen ->
           try {
             screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            activity.startActivity(screen)
+            MainActivity.screen(activity).startActivity(screen)
             true
           } catch (_: Exception) {
             false
@@ -313,7 +322,14 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
       send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
       val chooser = Intent.createChooser(send, null)
       chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-      activity.runOnUiThread { activity.startActivity(chooser) }
+      // Started on the UI thread after this answer: a failure there would end the app.
+      activity.runOnUiThread {
+        try {
+          MainActivity.screen(activity).startActivity(chooser)
+        } catch (_: Exception) {
+          // Nothing on the phone shares (a work profile, a kiosk): nothing opens.
+        }
+      }
       invoke.resolve(JSObject())
     } catch (_: Exception) {
       invoke.resolve(JSObject().put("problem", "failed"))
@@ -443,7 +459,7 @@ class FilesPlugin(private val activity: Activity) : Plugin(activity) {
           .map(::buildIntent)
       for (intent in candidates) {
         try {
-          activity.startActivity(intent)
+          MainActivity.screen(activity).startActivity(intent)
           invoke.resolve(JSObject().put("status", "opened"))
           return@runOnUiThread
         } catch (_: Exception) {

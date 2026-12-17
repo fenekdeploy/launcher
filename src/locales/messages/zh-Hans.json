@@ -48,7 +48,8 @@
       "back": "返回",
       "discord": "Discord",
       "discordLine": "聊天与帮助",
-      "update": "更新"
+      "update": "更新",
+      "starting": "启动中…"
     },
     "earn": {
       "title": "赚收益",
@@ -3649,7 +3650,6 @@
       "colours": "配色：{name}。",
       "openThemes": "打开主题",
       "duringGame": "游戏运行时",
-      "inBackground": "启动器在后台时",
       "closeWindow": "关闭窗口时",
       "askWhenHosting": "世界向好友开放时先询问",
       "startWithSystem": "开机启动并显示在托盘中",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "关闭启动器窗口，退出游戏后重新打开",
         "keep_open": "保持启动器窗口打开",
         "close_launcher": "游戏窗口打开后关闭启动器（游戏继续运行）"
-      },
-      "inBackgrounds": {
-        "tray": "保持在线：仍可收到消息和好友分享的世界，通知区域会显示启动器图标",
-        "quit": "启动器最小化时断开连接"
       },
       "closeWindows": {
         "tray": "将启动器保留在系统托盘，以便继续接收消息和加入好友世界的邀请",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "登录服务拒绝了此请求。",
       "AUTH_PROTOCOL_ERROR": "登录服务返回了启动器无法识别的响应。",
       "AUTH_NOT_CONFIGURED": "此版本的启动器不支持登录。",
-      "NO_GAME_ACCESS": "此账户无权游玩 Minecraft: Java Edition。",
+      "NO_GAME_ACCESS": "此账户未购买 Minecraft: Java Edition。手机或游戏主机上的 Minecraft（基岩版）是另一款游戏。",
       "NOTOKEN_UNAVAILABLE": "此版本没有演示模式。",
       "PROFILE_SETUP_REQUIRED": "此账户尚未创建 Minecraft: Java Edition 个人资料。",
       "SERVICE_UNAVAILABLE": "服务暂时不可用，请稍后重试。",
@@ -7222,7 +7218,63 @@
           "qrTitle": "服务器二维码",
           "qrSave": "保存图片",
           "qrSaved": "已保存：{name}",
-          "qrFailed": "无法保存图片。"
+          "qrFailed": "无法保存图片。",
+          "link": {
+            "source": "来自服务器",
+            "row": "来自服务器 · Fenek Link",
+            "connect": "连接 Fenek Link",
+            "help": "Fenek Link 是适用于 Fabric 或 NeoForge 服务器的模组。它会自动向我们发送服务器的模组列表，服务器一有变化，玩家的整合包就会随之更新。只有我们模组库中的模组才会加入整合包。",
+            "connected": "已连接",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, other {# 个模组}} · 列表接收时间：{when}",
+            "waitingList": "正在等待服务器发送列表…",
+            "notInCatalog": "模组库中未收录：{mods}",
+            "serverOnly": "玩家无需安装的服务端模组：{count, plural, other {# 个}}",
+            "problemLimit": "整合包未更新：今天的更改次数过多。服务器重启后会再次尝试。",
+            "problemOther": "整合包未更新。服务器重启后会再次尝试。",
+            "noPack": "服务器上的模组目前都未收录在我们的模组库中。",
+            "again": "重新连接",
+            "title": "连接 Fenek Link",
+            "stepMod": "将模组放入服务器的 mods 文件夹",
+            "download": "下载 Fenek Link",
+            "downloaded": "已保存：{name}",
+            "downloadFailed": "无法下载模组。请检查网络连接后重试。",
+            "saveTitle": "保存 Fenek Link",
+            "stepKey": "将以下内容写入 config/fenek-link.properties",
+            "keyHint": "安装模组后首次启动服务器时会生成此文件。请勿泄露密钥：任何拿到密钥的人都能更改你的服务器整合包。",
+            "keyMade": "密钥创建时间：{when}。创建新密钥后，旧密钥将失效。",
+            "newKey": "创建新密钥",
+            "makingKey": "正在创建密钥…",
+            "stepRestart": "重启服务器",
+            "listCame": "已收到列表：{count, plural, other {# 个模组}}",
+            "done": "完成",
+            "upload": "上传文件",
+            "uploadAnother": "更换文件",
+            "uploadDrop": "移除",
+            "uploadHelp": "支持 .mrpack、CurseForge 导出的 zip，或服务器文件夹的 zip 压缩包。模组库中的模组会以链接形式添加，你自己的模组需要先审核，配置文件会随整合包一起打包。此整合包不会自动更新：服务器有变化时，请上传新文件，或连接 Fenek Link。",
+            "pickFile": "选择整合包文件",
+            "uploadName": "服务器整合包",
+            "uploadNone": "此文件中未找到整合包。请尝试 .mrpack、CurseForge 导出的 zip，或服务器文件夹的 zip 压缩包。",
+            "uploadMissing": "以下模组无法加入整合包：{mods}",
+            "uploadRefused": "整合包库未接受此整合包。请在“实例”中打开它并从那里分享，即可查看原因。",
+            "uploadSlow": "复制整合包耗时过长，请重试。",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, other {# 个来自模组库的模组}}",
+            "uploadOwn": "{count, plural, other {# 个你自己的模组需要先审核}}",
+            "uploadBundled": "{count, plural, other {# 个配置文件}}",
+            "uploadSteps": {
+              "reading": "正在读取文件…",
+              "copying": "正在复制整合包…",
+              "checking": "正在检查模组…",
+              "sending": "正在发送整合包…"
+            },
+            "uploadMods": "{count, plural, other {上传 # 个模组}}",
+            "uploadModsHelp": "从服务器中选择模组库里没有的模组文件，每次上传一个。每个文件都会先经过检查，通过后约十分钟内会加入整合包。",
+            "uploadModTitle": "选择服务器的一个模组",
+            "modChecking": "模组正在检查中，通过后会加入整合包。",
+            "modTaken": "模组已上传，约十分钟内会加入整合包。",
+            "modInCatalog": "模组库中已有此文件：{title}。文件仍在检查中，稍后会加入整合包。",
+            "modRefused": "模组库未接受此文件。请确认这是服务器 mods 文件夹中的 Fabric 或 NeoForge 模组。"
+          }
         },
         "month": "近 30 天玩家人数",
         "monthRange": "近 30 天：{min, number} 至 {max, number} 人",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "无法下载更新，启动器稍后会重试。",
         "signature": "更新的签名未通过验证，因此未安装。",
-        "install": "无法安装更新，请通过链接下载。"
+        "install": "无法安装更新，请通过链接下载。",
+        "storage": "手机存储空间不足，无法更新。请腾出一些空间，再次点击“更新”。",
+        "blocked": "手机阻止了启动器安装更新，可能是工作资料、家长控制或 Google Play 保护机制所致。请前往 fenek.to 下载新版本。",
+        "conflict": "手机上的启动器来自其他渠道，无法用此更新覆盖安装。请通过原渠道更新，或卸载后从 fenek.to 重新下载安装。"
       },
       "rolledBack": "版本 {failed} 未能正常启动，启动器已恢复到版本 {version}。你的设置与更新前保持一致。版本 {failed} 不会再次安装，后续将安装修复后的版本。",
       "notesLead": "更新内容：",
@@ -7464,7 +7519,8 @@
       "copy": "复制",
       "copied": "已复制",
       "downloadManually": "手动下载软件包",
-      "noticeStore": "此启动器通过应用商店安装。请前往该商店更新至版本 {version}。"
+      "noticeStore": "此启动器通过应用商店安装。请前往该商店更新至版本 {version}。",
+      "noticeZypper": "此启动器通过 .rpm 软件包安装，已配置我们的 zypper 软件源。请在终端中运行以下命令更新："
     },
     "downloads": {
       "title": "下载",
@@ -8693,7 +8749,8 @@
       "busy": "正在刷新…",
       "done": "已刷新",
       "checking": "正在检查…",
-      "checked": "已检查"
+      "checked": "已检查",
+      "retry": "重试"
     },
     "welcome": {
       "label": "欢迎",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "用这个玩家名添加好友、聊天、与好友共享世界，无需设置端口，还能使用高清皮肤。之后也可以在“账户”中添加。",
       "add": "添加",
       "noGameTitle": "已登录，但未购买游戏",
-      "noGameText": "用其他邮箱购买了游戏？请登录对应账户。也可以用自己的玩家名体验试玩版。",
+      "noGameText": "用其他邮箱购买了游戏？请登录对应账户。手机或主机上的 Minecraft（基岩版）是另一款游戏，不包含 Java 版。也可以用自己的玩家名体验试玩版。",
       "noGameOther": "使用其他账户登录",
       "noGameName": "使用玩家名游玩",
       "laDoneLead": "这是你的启动器账户玩家名，已关联你的高清皮肤和好友。",
@@ -9510,7 +9567,10 @@
         "inviteServer": "服务器邀请",
         "askWorld": "请求获得世界邀请",
         "askOpenWorld": "请求您开放世界",
-        "catalogProject": "来自模组目录"
+        "catalogProject": "来自模组目录",
+        "pushMessage": "好友给您发来了一条消息",
+        "pushCall": "好友正在呼叫您",
+        "pushChannel": "好友消息"
       },
       "worlds": {
         "open": "世界已开放",
@@ -9593,7 +9653,20 @@
         "stop": "停止",
         "filesDamaged": "应用内的游戏文件已损坏或缺失。请重新安装应用。",
         "javaStartFailed": "无法在游戏进程中启动 Java。",
-        "toolJavaStartFailed": "无法在安装程序进程中启动 Java。"
+        "toolJavaStartFailed": "无法在安装程序进程中启动 Java。",
+        "keysMouse": "鼠标",
+        "keysKeys": "按键",
+        "mouseLeft": "左键单击",
+        "mouseRight": "右键单击",
+        "mouseMiddle": "中键单击",
+        "wheelUp": "滚轮向上",
+        "wheelDown": "滚轮向下",
+        "keySpace": "空格",
+        "keyMode": "触发方式",
+        "modeHold": "按住",
+        "modeToggle": "切换",
+        "modeOnce": "单次",
+        "keyLabel": "标签"
       },
       "phoneControls": {
         "pause": "暂停",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "启动器仅在你与好友语音通话或测试麦克风时使用麦克风。",
         "macosLocalNetwork": "启动器会查找您家庭网络中的 Minecraft 世界并直接连接，以便与好友一起游戏和语音通话。即使不授予此权限，也能正常连接互联网。",
-        "desktopComment": "独立的 Minecraft：Java 版启动器"
+        "desktopComment": "独立的 Minecraft：Java 版启动器",
+        "storePlay": "Fenek Launcher 帮您轻松玩上 Minecraft：Java 版。选择版本，按需添加 Forge、NeoForge、Fabric 或 Quilt，再点击“开始游戏”即可。启动器会自动下载所需的 Java。",
+        "storeCatalog": "模组、整合包、光影和资源包，都能在同一个资源库中找到。所有文件都会经过检查后再提供给您，热门模组还有我们撰写的评测。",
+        "storeFriends": "无需设置端口，就能和好友一起玩自己的世界、聊天，还能使用高清皮肤。世界会进行备份，“流畅游戏”功能也能帮助配置较低的电脑更流畅地运行游戏。",
+        "storeNotOfficial": "本产品并非 Minecraft 官方产品，未经 Mojang 或 Microsoft 批准，也与其无关。"
       },
       "files": {
         "portableMarker": "此启动器将数据保存在启动器所在目录下的 launcher-data 文件夹中。\n删除此文件即可恢复使用当前用户的数据文件夹。\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "磁盘 {disk} 空间即将用尽。{other} 还有 {free} 可用空间。要将游戏迁移到那里吗？",
       "hintMoveButton": "迁移到 {other}",
       "hintLow": "{where, select, phone {手机} none {磁盘} other {磁盘 {disk}}}空间即将用尽：仅剩 {free} 可用空间。"
+    },
+    "startup": {
+      "title": "正在启动",
+      "steps": "启动进度",
+      "check": "正在检查实例",
+      "checkDone": "实例检查完成",
+      "java": "正在启动 Java",
+      "javaDone": "Java 已启动",
+      "loader": "正在加载 {loader}",
+      "loaderDone": "{loader} 已加载",
+      "game": "正在加载游戏",
+      "mods": "正在加载模组",
+      "modsCount": "{count, plural, other {# 个模组}}",
+      "window": "正在打开游戏窗口",
+      "thinking": "游戏正在思考…",
+      "usually": "通常需要 {time}",
+      "first": "首次启动需要更长时间",
+      "firstFiles": "{loader} 正在为模组的首次启动做准备",
+      "lastTime": "上次用时：{time}",
+      "quiet": "游戏已经有一段时间没有输出信息了。大型整合包有时需要这么久，请再稍等一会儿。",
+      "seconds": "{seconds, number, ::.#} 秒",
+      "stop": "停止",
+      "stopping": "正在停止…"
+    },
+    "oldSafari": {
+      "title": "更新 Safari",
+      "lead": "启动器需要通过 Safari 显示窗口。这台 Mac 上的 Safari 版本太旧，部分页面无法显示。更新是免费的。",
+      "password": "Mac 可能会要求输入密码。如果您不知道密码，请找大人帮忙。",
+      "now": "当前 Safari {version} · 需要 16.4 或更高版本",
+      "needs": "需要 Safari 16.4 或更高版本",
+      "open": "打开软件更新",
+      "anyway": "仍要打开",
+      "notOpened": "未能打开“软件更新”。请打开“系统偏好设置”，再选择“软件更新”。",
+      "helpTitle": "如何更新",
+      "help1": "点击“打开软件更新”。",
+      "help2": "安装其中提供的 macOS 或 Safari 更新。",
+      "help3": "重新打开启动器。",
+      "helpKeep": "您的文件、世界和设置都不会丢失。"
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "生成的服务端整合包将包含过多文件。",
     "The server started but isn’t responding.": "服务器已启动，但没有响应。",
     "The server stopped while it was starting.": "服务器在启动过程中停止了。",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "服务端整合包已更改或尚未准备就绪。请稍后重试。",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "服务端整合包已更改或尚未准备就绪。请稍后重试。",
     "Couldn’t save the server’s files.": "无法保存服务器文件。",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "这些设置由较新版本的启动器保存，因此未作更改。",
     "The shared server list for the game is turned off.": "游戏的共享服务器列表已关闭。",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "无法发送回复。请在联网后重试。",
     "The installation record names a runtime package the launcher cannot use.": "实例记录中指定的 Java 运行时包无法供启动器使用。",
     "The log link service": "日志链接服务",
-    "The public mirror is resting.": "公共镜像站暂时停用。",
+    "The public mirror is paused for now.": "公共镜像站暂时停用。",
     "The review service could not be reached. Try again later.": "无法连接到评价服务。请稍后重试。",
     "The room's installation no longer exists.": "此房间的实例已不存在。",
     "This computer has no graphics driver to install.": "没有适用于此电脑的显卡驱动程序可供安装。",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "主机托管移交地址无效。",
     "Only worlds hosted by the launcher can be handed off.": "只有通过启动器托管的世界才能转交托管。",
     "Reading the world folder": "读取世界文件夹",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "传输世界时与房主的连接中断。请再次点击“接受并下载”以继续。",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "传输世界时与房主的连接中断。请尝试再次接受世界以继续传输。",
     "The current host didn’t recognize this transfer.": "当前房主未能识别此次传输。",
     "The current host refused the world handoff.": "当前房主拒绝了世界传输。",
     "The transferred world files failed verification.": "传输的世界文件未通过完整性校验。",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "这里没有可重试的内容。",
     "Saving the pending setup": "保存待完成的安装",
     "The data folder isn’t ready yet.": "数据文件夹尚未准备就绪。",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "此整合包的文件尚未复制完成，启动器就重启了。请重新导入。",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "此整合包的文件尚未复制完成，启动器就重启了。请重新导入。",
     "The update was cancelled.": "更新已取消。",
     "There is no pending modpack update to retry.": "没有可重试的待处理整合包更新。",
     "There is nothing to update.": "没有需要更新的内容。",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "启动器只能在 Windows 上清空回收站。",
     "A backup can’t hold this many files.": "备份无法容纳这么多文件。",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "此实例中有文件的名称无法从备份中恢复，因此未删除该实例。",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "上次删除此实例的操作尚未完成，相关文件仍被占用。请重启启动器后重试。"
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "上次删除此实例的操作尚未完成，相关文件仍被占用。请重启启动器后重试。",
+    "This file is too large to share.": "文件太大，无法分享。",
+    "This server's game version isn't known yet.": "暂时无法确定此服务器的游戏版本。",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "此 Java 适用于搭载 Apple 芯片的 Mac，无法在这台 Mac 上运行。请在游戏设置中选择其他 Java，或让启动器自动选择。"
   }
 }

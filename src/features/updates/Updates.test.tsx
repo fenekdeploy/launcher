@@ -416,6 +416,21 @@ describe('launcher updates', () => {
     expect(screen.getByText('sudo dnf upgrade --refresh fenek-launcher')).toBeVisible();
     rpm.unmount();
 
+    const zypper = render(
+      <UpdateBadge
+        update={view({
+          phase: 'notice',
+          installKind: 'zypper',
+          downloadUrl: 'https://upd.lapi.sh/releases/0.2.0/x.rpm',
+        })}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Version 0.2.0 is available' }));
+    expect(
+      screen.getByText('sudo zypper refresh && sudo zypper update fenek-launcher'),
+    ).toBeVisible();
+    zypper.unmount();
+
     render(
       <UpdateBadge
         update={view({

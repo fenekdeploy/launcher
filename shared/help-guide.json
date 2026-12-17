@@ -1520,6 +1520,279 @@
         "bedtime": { "heading": "parental.bedtimeTitle", "up": "panel" },
         "players": { "heading": "parental.playersTitle", "up": "panel" }
       }
+    },
+    "servers-own": {
+      "about": "My servers with a modded server of one's own in the catalog (scene own-server); the demo signs in first.",
+      "launcher": "servers",
+      "open": [
+        {
+          "scene": "own-server"
+        },
+        {
+          "nav": "home"
+        },
+        {
+          "nav": "servers"
+        },
+        {
+          "button": "servers.more"
+        },
+        {
+          "button": "monitor.mineOpen"
+        },
+        {
+          "button": "accounts.launcherSignIn",
+          "within": "signInHere",
+          "optional": true
+        }
+      ],
+      "rings": {
+        "server": {
+          "part": "mineCard"
+        }
+      }
+    },
+    "servers-own-builds": {
+      "launcher": "servers",
+      "open": [
+        {
+          "scene": "own-server"
+        },
+        {
+          "nav": "home"
+        },
+        {
+          "nav": "servers"
+        },
+        {
+          "button": "servers.more"
+        },
+        {
+          "button": "monitor.mineOpen"
+        },
+        {
+          "button": "accounts.launcherSignIn",
+          "within": "signInHere",
+          "optional": true
+        },
+        {
+          "press": "cardOpen"
+        },
+        {
+          "tab": "monitor.mine.builds.tab"
+        }
+      ],
+      "rings": {
+        "tab": {
+          "tab": "monitor.mine.builds.tab"
+        },
+        "add": {
+          "button": "monitor.mine.builds.add",
+          "starts": true
+        }
+      }
+    },
+    "servers-own-source": {
+      "launcher": "servers",
+      "open": [
+        {
+          "scene": "own-server"
+        },
+        {
+          "nav": "home"
+        },
+        {
+          "nav": "servers"
+        },
+        {
+          "button": "servers.more"
+        },
+        {
+          "button": "monitor.mineOpen"
+        },
+        {
+          "button": "accounts.launcherSignIn",
+          "within": "signInHere",
+          "optional": true
+        },
+        {
+          "press": "cardOpen"
+        },
+        {
+          "tab": "monitor.mine.builds.tab"
+        },
+        {
+          "button": "monitor.mine.builds.add",
+          "starts": true
+        },
+        {
+          "tab": "monitor.mine.builds.link.source"
+        }
+      ],
+      "rings": {
+        "source": {
+          "text": "monitor.mine.builds.link.source"
+        },
+        "connect": {
+          "button": "monitor.mine.builds.link.connect"
+        },
+        "upload": {
+          "button": "monitor.mine.builds.link.upload"
+        }
+      }
+    },
+    "servers-own-link": {
+      "about": "Fenek Link's three steps; the demo's server sends its list at once.",
+      "launcher": "servers",
+      "open": [
+        {
+          "scene": "own-server"
+        },
+        {
+          "nav": "home"
+        },
+        {
+          "nav": "servers"
+        },
+        {
+          "button": "servers.more"
+        },
+        {
+          "button": "monitor.mineOpen"
+        },
+        {
+          "button": "accounts.launcherSignIn",
+          "within": "signInHere",
+          "optional": true
+        },
+        {
+          "press": "cardOpen"
+        },
+        {
+          "tab": "monitor.mine.builds.tab"
+        },
+        {
+          "button": "monitor.mine.builds.add",
+          "starts": true
+        },
+        {
+          "tab": "monitor.mine.builds.link.source"
+        },
+        {
+          "button": "monitor.mine.builds.link.connect"
+        }
+      ],
+      "rings": {
+        "mod": {
+          "button": "monitor.mine.builds.link.download"
+        },
+        "key": {
+          "part": "copyLines"
+        },
+        "restart": {
+          "text": "monitor.mine.builds.link.stepRestart"
+        }
+      }
+    },
+    "servers-own-join": {
+      "about": "The build saved: its row, and the link and QR code players get.",
+      "launcher": "servers",
+      "open": [
+        {
+          "scene": "own-server"
+        },
+        {
+          "nav": "home"
+        },
+        {
+          "nav": "servers"
+        },
+        {
+          "button": "servers.more"
+        },
+        {
+          "button": "monitor.mineOpen"
+        },
+        {
+          "button": "accounts.launcherSignIn",
+          "within": "signInHere",
+          "optional": true
+        },
+        {
+          "press": "cardOpen"
+        },
+        {
+          "tab": "monitor.mine.builds.tab"
+        },
+        {
+          "button": "monitor.mine.builds.add",
+          "starts": true
+        },
+        {
+          "tab": "monitor.mine.builds.link.source"
+        },
+        {
+          "button": "monitor.mine.builds.link.connect",
+          "optional": true
+        },
+        {
+          "button": "monitor.mine.builds.link.done",
+          "optional": true
+        },
+        {
+          "fill": "monitor.mine.builds.name",
+          "value": "Server"
+        },
+        {
+          "button": "monitor.mine.builds.save"
+        }
+      ],
+      "scroll": "join",
+      "rings": {
+        "row": {
+          "text": "monitor.mine.builds.link.row"
+        },
+        "join": {
+          "text": "monitor.mine.builds.join"
+        },
+        "qr": {
+          "button": "monitor.mine.builds.qr"
+        }
+      }
+    },
+    "servers-own-listed": {
+      "about": "The switch that keeps the server out of the catalog's lists, found by its link only.",
+      "launcher": "servers",
+      "open": [
+        {
+          "scene": "own-server"
+        },
+        {
+          "nav": "home"
+        },
+        {
+          "nav": "servers"
+        },
+        {
+          "button": "servers.more"
+        },
+        {
+          "button": "monitor.mineOpen"
+        },
+        {
+          "button": "accounts.launcherSignIn",
+          "within": "signInHere",
+          "optional": true
+        },
+        {
+          "press": "cardOpen"
+        }
+      ],
+      "rings": {
+        "listed": {
+          "label": "monitor.mine.listed"
+        }
+      }
     }
   }
 }

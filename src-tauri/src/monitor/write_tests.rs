@@ -528,6 +528,45 @@ fn my_servers_are_read_through_the_rules() {
         assert_eq!(found3.servers[0].short, None, "{junk}");
     }
 
+    // Fenek Link: read within bounds; junk reads as nothing.
+    assert_eq!(s.link, super::ServerLink::default());
+    let mut linked = my_server();
+    linked["link"] = json!({
+        "key": 1_800_000_000, "at": 1_800_000_100,
+        "list": { "game": "1.21.1", "loader": "fabric", "loaderVersion": "0.16.0",
+                  "mods": [{ "id": "a" }, { "id": "b" }] },
+        "pack": { "code": "K7QM3XRP", "kept": 1,
+                  "missing": [{ "id": "lesnoe_core", "version": "2.3" }, { "id": "bad\u{0007}", "version": "1" }],
+                  "serverOnly": [], "problem": "limit", "at": 1_800_000_100 },
+    });
+    let (found4, _) = mine(&json!({ "servers": [linked], "claims": [] }), ME).unwrap();
+    let link = &found4.servers[0].link;
+    assert_eq!(link.key_at, Some(1_800_000_000));
+    assert_eq!(link.loader.as_deref(), Some("fabric"));
+    assert_eq!(link.mods, 2);
+    let pack = link.pack.as_ref().unwrap();
+    assert_eq!(pack.code.as_deref(), Some("K7QM3XRP"));
+    assert_eq!(
+        pack.missing.len(),
+        1,
+        "a name with a control character is left out"
+    );
+    assert_eq!(pack.problem.as_deref(), Some("limit"));
+    let mut odd = my_server();
+    odd["link"] = json!({ "key": -1, "list": { "loader": "forge" },
+                          "pack": { "code": "../evil", "problem": "boom", "kept": 99999 } });
+    let (found5, _) = mine(&json!({ "servers": [odd], "claims": [] }), ME).unwrap();
+    let link = &found5.servers[0].link;
+    assert_eq!((link.key_at, link.loader.as_deref()), (None, None));
+    let pack = link.pack.as_ref().unwrap();
+    assert_eq!(
+        (pack.code.as_deref(), pack.problem.as_deref(), pack.kept),
+        (None, None, 512)
+    );
+    assert!(super::link_key_ok(&format!("fl_{}", "A".repeat(43))));
+    assert!(!super::link_key_ok(&format!("fl_{}", "A".repeat(42))));
+    assert!(!super::link_key_ok(&format!("fl_{}=", "A".repeat(42))));
+
     for (key, junk) in [
         ("address", json!("--server evil")),
         ("name", json!("a\u{202E}b")),

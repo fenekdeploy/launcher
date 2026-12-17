@@ -1,4 +1,8 @@
 {
+  "link.missing": "필요한 모드가 없어: {mods}. Fenek에서 버튼 한 번만 눌러 접속해 봐. 전부 자동으로 설치돼: {link}",
+  "link.missingOne": "필요한 모드가 없어: {mods}. Fenek에서 버튼 한 번만 눌러 접속해 봐. 전부 자동으로 설치돼: {link}",
+  "link.more": "{first} 외 {count}개",
+  "link.two": "{first}, {last}",
   "parental.fiveMinutesLeft": "5분 남음",
   "parental.linkHidden": "[링크 숨김]",
   "parental.oneMinuteLeft": "1분 남음",

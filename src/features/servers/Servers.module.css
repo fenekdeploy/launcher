@@ -434,6 +434,27 @@
   padding: 0;
 }
 
+/* A phone: Copy, Share and Bookmark take a finger (44 px, icons stay 16), and the head
+   gives them the room by a closer gap. */
+:root[data-android] .cardHead {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* A narrow phone (320 px) keeps the name whole: the buttons go under it, not into it. */
+:root[data-android] .cardHead .cardTitle {
+  flex-basis: 6rem;
+}
+
+:root[data-android] .cardHead .iconPair {
+  margin-inline-start: auto;
+}
+
+:root[data-android] .cardHead .iconPair .iconButton {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+}
+
 /* Says «Copied» where it is read; takes no room. */
 .copied:empty {
   display: none;

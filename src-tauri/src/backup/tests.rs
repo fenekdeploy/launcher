@@ -913,6 +913,43 @@ fn an_unreadable_manifest_stops_a_cleanup() {
 }
 
 #[test]
+fn a_damaged_manifest_keeps_its_objects_through_every_cleanup() {
+    let (_dir, state, id) = setup();
+    world(&state, id, "W", "shared");
+    let scope = Scope::World { name: "W".into() };
+    let first = create(&state, id, scope.clone(), Reason::Manual).unwrap();
+    let second = create(&state, id, scope.clone(), Reason::Manual).unwrap();
+    let third = create(&state, id, scope, Reason::Manual).unwrap();
+    let root = state.data_root().unwrap();
+    let manifest = root
+        .path()
+        .join("backups/snapshots")
+        .join(format!("{}.json", first.id));
+    std::fs::write(&manifest, b"{ cut off").unwrap();
+    // The first cleanup must not move it aside, or the second would not see it.
+    delete(&state, &second.id).unwrap();
+    assert!(manifest.is_file());
+    delete(&state, &third.id).unwrap();
+    assert!(manifest.is_file());
+    assert!(object_of(&state, &sha_of("shared")).is_file());
+    // One an older launcher moved aside stops a cleanup too.
+    std::fs::rename(
+        &manifest,
+        manifest.with_file_name(format!("{}.json.corrupt-1", first.id)),
+    )
+    .unwrap();
+    let fourth = create(
+        &state,
+        id,
+        Scope::World { name: "W".into() },
+        Reason::Manual,
+    )
+    .unwrap();
+    delete(&state, &fourth.id).unwrap();
+    assert!(object_of(&state, &sha_of("shared")).is_file());
+}
+
+#[test]
 fn a_damaged_object_is_repaired_before_an_installation_is_deleted() {
     let (_dir, state, id) = setup();
     world(&state, id, "W", "level");

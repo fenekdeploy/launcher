@@ -24,6 +24,6 @@ config = "fenekskins.guard.mixins.json"
 [[dependencies.fenekskins]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.1,26.3]"
+versionRange = "${minecraft}"
 ordering = "NONE"
 side = "CLIENT"

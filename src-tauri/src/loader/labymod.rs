@@ -495,21 +495,16 @@ fn build_in(list: &List, game: &str, version: &str) -> LauncherResult<Build> {
             "LabyMod isn’t available on this system yet.",
         ));
     }
+    // The build the installation was made with, while the list still pins it;
+    // otherwise the newest pinned build for its game (the list is newest first): an
+    // installation moves on with the list, as LabyMod updates itself, instead of
+    // failing once its build is no longer pinned.
     list.builds
         .iter()
         .find(|b| b.version == version && b.game(game).is_some())
+        .or_else(|| list.builds.iter().find(|b| b.game(game).is_some()))
         .cloned()
         .ok_or_else(|| not_for_game(LoaderKind::LabyMod))
-}
-
-/// The newest pinned build with `game`, which an installation moves to before it
-/// starts: LabyMod updates itself the same way.
-pub fn newest(game: &str) -> Option<Build> {
-    let list = list();
-    if !runs_here(&list) {
-        return None;
-    }
-    list.builds.iter().find(|b| b.game(game).is_some()).cloned()
 }
 
 /// Whether the launcher's own mod (its agent) was seen working inside LabyMod on

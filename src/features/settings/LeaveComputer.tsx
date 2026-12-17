@@ -13,9 +13,6 @@ import styles from './SettingsView.module.css';
 
 const t = strings.settings.leave;
 
-/** The terminal command that removes our package. */
-export const REMOVE_PACKAGE = 'sudo apt remove fenek-launcher';
-
 /** Stands for the path while the sentence is formatted. */
 const MARK = '\uE000';
 
@@ -43,13 +40,13 @@ function AppStep({ place }: { place: LeaveAppPlace }) {
           <p>{t.app.package}</p>
           <p className={styles.actions}>
             <code className={styles.path} dir="ltr">
-              {REMOVE_PACKAGE}
+              {place.command}
             </code>
             <Button
               size="small"
               onClick={() => {
                 void navigator.clipboard
-                  .writeText(REMOVE_PACKAGE)
+                  .writeText(place.command)
                   .then(() => {
                     setCopied(true);
                   })

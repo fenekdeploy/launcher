@@ -1,4 +1,8 @@
 {
+  "link.missing": "சில மோட்கள் உன்னிடம் இல்லை: {mods}. Fenek வழியாக ஒரே கிளிக்கில் இணைந்துவிடு, எல்லாம் தானாக நிறுவப்படும்: {link}",
+  "link.missingOne": "ஒரு மோட் உன்னிடம் இல்லை: {mods}. Fenek வழியாக ஒரே கிளிக்கில் இணைந்துவிடு, எல்லாம் தானாக நிறுவப்படும்: {link}",
+  "link.more": "{first} மற்றும் மேலும் {count}",
+  "link.two": "{first} மற்றும் {last}",
   "parental.fiveMinutesLeft": "இன்னும் 5 நிமிடங்கள் உள்ளன",
   "parental.linkHidden": "[இணைப்பு மறைக்கப்பட்டது]",
   "parental.oneMinuteLeft": "இன்னும் 1 நிமிடம் உள்ளது",

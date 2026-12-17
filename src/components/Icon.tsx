@@ -95,6 +95,12 @@ const paths = {
       <path d="M7 4.5v15l12-7.5Z" />
     </>
   ),
+  /** Play of the launch bar alone: a stepped triangle, filled. */
+  playStep: (
+    <>
+      <path d="M4 2h4v2h3v2h3v2h3v2h3v4h-3v2h-3v2h-3v2H8v2H4z" fill="currentColor" stroke="none" />
+    </>
+  ),
   check: (
     <>
       <path d="M4.5 12 9.5 17 19.5 7" />

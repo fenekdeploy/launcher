@@ -21,7 +21,11 @@ const s = t.sheet;
 export function PhoneUpdate({ update, onClose }: { update: UpdateView; onClose: () => void }) {
   const download = useCommand(() => ipc.downloadUpdate());
   const install = useCommand(() => ipc.restartToUpdate());
-  const error = download.error ?? install.error;
+  // Android's installer refused the update (no room, blocked, another signature): said
+  // where the press's own errors go.
+  const refused =
+    update.phase === 'failed' && update.error !== null ? t.errors[update.error] : null;
+  const error = download.error ?? install.error ?? refused;
   const version = update.version ?? '';
 
   if (update.phase === 'ready' && update.needsPermission) {

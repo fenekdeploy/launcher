@@ -1,4 +1,8 @@
 {
+  "link.missing": "ខ្វះម៉ូដមួយចំនួន៖ {mods}។ ចុចតែម្តងដើម្បីចូលលេងតាម Fenek វានឹងដំឡើងអ្វីៗឱ្យដោយស្វ័យប្រវត្តិ៖ {link}",
+  "link.missingOne": "ខ្វះម៉ូដមួយ៖ {mods}។ ចុចតែម្តងដើម្បីចូលលេងតាម Fenek វានឹងដំឡើងអ្វីៗឱ្យដោយស្វ័យប្រវត្តិ៖ {link}",
+  "link.more": "{first} និង {count} ទៀត",
+  "link.two": "{first} និង {last}",
   "parental.fiveMinutesLeft": "នៅសល់ 5 នាទី",
   "parental.linkHidden": "[តំណត្រូវបានលាក់]",
   "parental.oneMinuteLeft": "នៅសល់ 1 នាទី",

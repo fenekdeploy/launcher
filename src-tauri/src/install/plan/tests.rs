@@ -502,16 +502,184 @@ fn identical_digest_is_reused_and_conflicting_size_is_rejected() {
     );
 }
 
+/// Linux on ARM: the x64 natives give way to LWJGL's arm64 builds from Maven
+/// Central, LWJGL 2's from our own build on the update server, Java from Adoptium.
 #[test]
-fn unsupported_targets_are_explicit() {
-    let linux_arm = RuleContext::with_default_features(MetaOs::Linux, "arm64", None);
+fn linux_on_arm_runs_lwjgl_3_games_with_lwjgls_arm_natives() {
+    // A phone brings its own natives.
+    if crate::smooth::PHONE {
+        return;
+    }
+    let p = plan(V1_21_1, "1.21.1", SHA_1_21_1, MetaOs::Linux, "arm64");
+    assert_eq!(p.runtime.os, TargetOs::Linux);
+    assert_eq!(p.runtime.arch, TargetArch::Aarch64);
+    let named = |name: &str| {
+        p.libraries
+            .iter()
+            .find(|l| l.provenance.as_deref() == Some(name))
+    };
+    let core = named("org.lwjgl:lwjgl:3.3.3:natives-linux-arm64").expect("arm64 core natives");
+    assert_eq!(
+        core.url,
+        "https://repo.maven.apache.org/maven2/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux-arm64.jar"
+    );
+    assert!(p.classpath.contains(&core.path));
+    assert!(
+        named("org.lwjgl:lwjgl:3.3.3").is_some(),
+        "the game's own LWJGL jar stays"
+    );
+    // Nothing of x64 is left, and Tracy's natives have no ARM build.
+    assert!(!p.libraries.iter().any(|l| {
+        l.provenance.as_deref().is_some_and(|n| {
+            n.ends_with(":natives-linux") || n.contains("jtracy:") && n.contains("natives")
+        })
+    }));
+    assert!(p.natives.is_empty());
+    let x64 = plan(V1_21_1, "1.21.1", SHA_1_21_1, MetaOs::Linux, "x86_64");
+    assert_eq!(
+        p.libraries.len(),
+        x64.libraries.len(),
+        "one stand-in for each native"
+    );
+
+    // LWJGL 3.2 (1.14 to 1.18) runs on LWJGL 3.3.3, jar and natives.
+    let old = mutate(|v| {
+        let libraries = v["libraries"].as_array_mut().unwrap();
+        libraries.retain(|l| !l["name"].as_str().unwrap().starts_with("org.lwjgl:lwjgl:"));
+        libraries.push(json!({
+            "name": "org.lwjgl:lwjgl:3.2.2",
+            "downloads": {
+                "artifact": {
+                    "path": "org/lwjgl/lwjgl/3.2.2/lwjgl-3.2.2.jar",
+                    "sha1": "8ad6294407e15780b43e84929c40e4c5e997972e",
+                    "size": 321900,
+                    "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/3.2.2/lwjgl-3.2.2.jar"
+                },
+                "classifiers": {
+                    "natives-linux": {
+                        "path": "org/lwjgl/lwjgl/3.2.2/lwjgl-3.2.2-natives-linux.jar",
+                        "sha1": "ae7976827ca2a3741f6b9a843a89bacd637af350",
+                        "size": 124776,
+                        "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/3.2.2/lwjgl-3.2.2-natives-linux.jar"
+                    }
+                }
+            },
+            "natives": {"linux": "natives-linux"}
+        }));
+    });
+    let p = plan_game(
+        &old,
+        "https://piston-meta.mojang.com/x.json",
+        &Sha1::parse(SHA_1_21_1).unwrap(),
+        "1.21.1",
+        &ctx(MetaOs::Linux, "arm64"),
+    )
+    .unwrap();
+    let names: Vec<&str> = p
+        .libraries
+        .iter()
+        .filter_map(|l| l.provenance.as_deref())
+        .collect();
+    assert!(names.contains(&"org.lwjgl:lwjgl:3.3.3"));
+    assert!(names.contains(&"org.lwjgl:lwjgl:3.3.3:natives-linux-arm64"));
+    assert!(!names.iter().any(|n| n.contains("3.2.2")));
+    assert!(
+        p.natives.is_empty(),
+        "LWJGL 3.3 finds its natives on the class path"
+    );
+
+    // 1.19 to 1.19.4 name LWJGL 3.3.1 in the split layout: the jar moves to 3.3.3 (as the
+    // 22w16a-22w19a snapshots' old layout does), and its natives must follow it.
+    let split = mutate(|v| {
+        for library in v["libraries"].as_array_mut().unwrap() {
+            let name = library["name"].as_str().unwrap().to_owned();
+            if let Some(rest) = name.strip_prefix("org.lwjgl:lwjgl:3.3.3") {
+                library["name"] = json!(format!("org.lwjgl:lwjgl:3.3.1{rest}"));
+            }
+        }
+    });
+    let p = plan_game(
+        &split,
+        "https://piston-meta.mojang.com/x.json",
+        &Sha1::parse(SHA_1_21_1).unwrap(),
+        "1.21.1",
+        &ctx(MetaOs::Linux, "arm64"),
+    )
+    .unwrap();
+    let names: Vec<&str> = p
+        .libraries
+        .iter()
+        .filter_map(|l| l.provenance.as_deref())
+        .filter(|n| n.starts_with("org.lwjgl:lwjgl:"))
+        .collect();
+    assert!(names.contains(&"org.lwjgl:lwjgl:3.3.3"), "{names:?}");
+    assert!(
+        names.contains(&"org.lwjgl:lwjgl:3.3.3:natives-linux-arm64"),
+        "{names:?}"
+    );
+    assert!(!names.iter().any(|n| n.contains("3.3.1")), "{names:?}");
+
+    // LWJGL 2 (1.12.2 and older): our build, unpacked into the natives folder.
+    let lwjgl2 = mutate(|v| {
+        let libraries = v["libraries"].as_array_mut().unwrap();
+        libraries.retain(|l| !l["name"].as_str().unwrap().starts_with("org.lwjgl:"));
+        libraries.push(json!({
+            "name": "org.lwjgl.lwjgl:lwjgl-platform:2.9.4-nightly-20150209",
+            "downloads": {
+                "classifiers": {
+                    "natives-linux": {
+                        "path": "org/lwjgl/lwjgl/lwjgl-platform/2.9.4-nightly-20150209/lwjgl-platform-2.9.4-nightly-20150209-natives-linux.jar",
+                        "sha1": "931074f46c795d2f7b30ed6395df5715cfd7675b",
+                        "size": 578680,
+                        "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl-platform/2.9.4-nightly-20150209/lwjgl-platform-2.9.4-nightly-20150209-natives-linux.jar"
+                    }
+                }
+            },
+            "extract": {"exclude": ["META-INF/"]},
+            "natives": {"linux": "natives-linux"}
+        }));
+    });
+    let p = plan_game(
+        &lwjgl2,
+        "https://piston-meta.mojang.com/x.json",
+        &Sha1::parse(SHA_1_21_1).unwrap(),
+        "1.21.1",
+        &ctx(MetaOs::Linux, "arm64"),
+    )
+    .unwrap();
+    let ours = p
+        .libraries
+        .iter()
+        .find(|l| {
+            l.provenance.as_deref() == Some("to.fenek:lwjgl2-natives:2.9.4-1:natives-linux-arm64")
+        })
+        .expect("our LWJGL 2 build");
+    assert_eq!(
+        ours.url,
+        "https://upd.lapi.sh/linux-arm/2.9.4-1/lwjgl2-natives-linux-arm64.jar"
+    );
+    assert!(!p.classpath.contains(&ours.path));
+    assert_eq!(p.natives.len(), 1);
+    assert_eq!(p.natives[0].path, ours.path);
+    assert_eq!(p.natives[0].exclude, vec!["META-INF/".to_owned()]);
+    assert!(!p.libraries.iter().any(|l| l.url.contains("lwjgl-platform")));
+
+    // A native the list does not know cannot run on Linux on ARM.
+    let unknown = mutate(|v| {
+        let libraries = v["libraries"].as_array_mut().unwrap();
+        let native = libraries
+            .iter_mut()
+            .find(|l| l["name"] == "org.lwjgl:lwjgl:3.3.3:natives-linux")
+            .unwrap();
+        native["name"] = json!("org.lwjgl:lwjgl:9.9.9:natives-linux");
+    });
     assert_eq!(
         plan_game(
-            V1_21_1,
-            "u",
+            &unknown,
+            "https://piston-meta.mojang.com/x.json",
             &Sha1::parse(SHA_1_21_1).unwrap(),
             "1.21.1",
-            &linux_arm
+            &ctx(MetaOs::Linux, "arm64"),
         )
         .unwrap_err()
         .code,
@@ -1009,6 +1177,123 @@ fn legacy_fabric_replaces_the_game_s_lwjgl_and_its_natives() {
             .iter()
             .any(|l| l.sha1.as_str().starts_with("6666"))
     );
+}
+
+/// Linux on ARM: a loader's own LWJGL 2 natives (Legacy Fabric, Babric) give way
+/// to our arm64 build, as the game's do, and its controller natives are left out.
+#[test]
+fn loaders_lwjgl_2_natives_give_way_to_our_arm_build() {
+    use crate::loader::manifest::LoaderManifest;
+    if crate::smooth::PHONE {
+        return;
+    }
+    let ours = "to.fenek:lwjgl2-natives:2.9.4-1:natives-linux-arm64";
+    let descriptor = String::from_utf8(legacy_descriptor())
+        .unwrap()
+        .replace(
+            "lwjgl-platform:2.9.4\"",
+            "lwjgl-platform:2.9.4-nightly-20150209\"",
+        )
+        .into_bytes();
+    for (kind, build) in [
+        (LoaderKind::LegacyFabric, "2.9.4+legacyfabric.17"),
+        (LoaderKind::Babric, "2.9.4-babric.1"),
+    ] {
+        let native = |name: &str, os: &str| {
+            let mut library = loader_library(name, "https://maven.legacyfabric.net/");
+            library.rules = Some(json!([{ "action": "allow", "os": { "name": os } }]));
+            library.natives = Some(vec!["META-INF/".into()]);
+            library
+        };
+        let manifest = |libraries| LoaderManifest {
+            schema_version: 1,
+            kind,
+            version: "0.16.14".into(),
+            game_version: "1.12.2".into(),
+            source: "https://meta.legacyfabric.net/v2/x".into(),
+            profile_id: "fabric-loader-0.16.14-1.12.2".into(),
+            main_class: "net.fabricmc.loader.impl.launch.knot.KnotClient".into(),
+            libraries,
+            jvm_arguments: vec![],
+            game_arguments: vec![],
+            minecraft_arguments: None,
+            installer: None,
+            server_arguments: None,
+            whole_profile: false,
+            java: None,
+            jar_mods: Vec::new(),
+            game_files: Vec::new(),
+        };
+        let loader = manifest(vec![
+            loader_library(
+                &format!("org.lwjgl.lwjgl:lwjgl:{build}"),
+                "https://maven.legacyfabric.net/",
+            ),
+            native(
+                &format!("org.lwjgl.lwjgl:lwjgl-platform:{build}:natives-linux"),
+                "linux",
+            ),
+            native(
+                &format!("org.lwjgl.lwjgl:lwjgl-platform:{build}:natives-windows"),
+                "windows",
+            ),
+            native(
+                "net.java.jinput:jinput-platform:2.0.5:natives-linux",
+                "linux",
+            ),
+        ]);
+        let sha = Sha1::parse(&"d".repeat(40)).unwrap();
+        let at = ctx(MetaOs::Linux, "arm64");
+        for layout in [LibraryLayout::Maven, LibraryLayout::Shared] {
+            let base = plan_game_in(
+                &descriptor,
+                "https://piston-meta.mojang.com/1.12.2.json",
+                &Sha1::parse(SHA_1_21_1).unwrap(),
+                "1.12.2",
+                &at,
+                layout,
+            )
+            .unwrap();
+            let merged = apply_loader(base, &loader, &sha, &at).unwrap();
+            assert_eq!(merged.natives.len(), 1, "{kind:?}: {:?}", merged.natives);
+            let jar = merged
+                .libraries
+                .iter()
+                .find(|l| l.path == merged.natives[0].path)
+                .unwrap();
+            assert_eq!(jar.provenance.as_deref(), Some(ours));
+            assert_eq!(
+                jar.url,
+                "https://upd.lapi.sh/linux-arm/2.9.4-1/lwjgl2-natives-linux-arm64.jar"
+            );
+            assert!(
+                !merged
+                    .libraries
+                    .iter()
+                    .any(|l| l.url.contains("lwjgl-platform") || l.url.contains("jinput")),
+                "{kind:?}: the x64 natives are gone"
+            );
+            assert!(!merged.classpath.contains(&jar.path));
+        }
+        // A native the list does not know cannot run here.
+        let unknown = manifest(vec![native(
+            "com.example:evil-platform:1:natives-linux",
+            "linux",
+        )]);
+        let base = plan_game_in(
+            &descriptor,
+            "https://piston-meta.mojang.com/1.12.2.json",
+            &Sha1::parse(SHA_1_21_1).unwrap(),
+            "1.12.2",
+            &at,
+            LibraryLayout::Maven,
+        )
+        .unwrap();
+        assert_eq!(
+            apply_loader(base, &unknown, &sha, &at).unwrap_err().code,
+            ErrorCode::UnsupportedPlatform
+        );
+    }
 }
 
 #[test]

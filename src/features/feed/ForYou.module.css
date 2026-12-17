@@ -113,3 +113,8 @@
   justify-items: start;
   gap: var(--space-3);
 }
+
+/* No status dots on a phone: the words say the state. */
+:root[data-android] .online::before {
+  content: none;
+}

@@ -10,6 +10,10 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 public final class ForgeEntry {
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
+        // A server has none of the game's client classes FenekSkins uses.
+        if (!event.getSide().isClient()) {
+            return;
+        }
         FenekSkins.start(event.getModConfigurationDirectory().toPath().getParent(),
                 event.getModMetadata().version);
     }

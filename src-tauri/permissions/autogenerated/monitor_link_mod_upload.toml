@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-monitor-link-mod-upload"
+description = "Enables the monitor_link_mod_upload command without any pre-configured scope."
+commands.allow = ["monitor_link_mod_upload"]
+
+[[permission]]
+identifier = "deny-monitor-link-mod-upload"
+description = "Denies the monitor_link_mod_upload command without any pre-configured scope."
+commands.deny = ["monitor_link_mod_upload"]

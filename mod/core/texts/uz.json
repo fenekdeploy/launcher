@@ -1,4 +1,8 @@
 {
+  "link.missing": "Modlar yetishmayapti: {mods}. Fenek orqali bir bosishda kir, hammasi o‘zi o‘rnatiladi: {link}",
+  "link.missingOne": "Bitta mod yetishmayapti: {mods}. Fenek orqali bir bosishda kir, hammasi o‘zi o‘rnatiladi: {link}",
+  "link.more": "{first} va yana {count} ta",
+  "link.two": "{first} va {last}",
   "parental.fiveMinutesLeft": "5 daqiqa qoldi",
   "parental.linkHidden": "[havola yashirilgan]",
   "parental.oneMinuteLeft": "1 daqiqa qoldi",

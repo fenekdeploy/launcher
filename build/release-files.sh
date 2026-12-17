@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Gives one target's packages their names in the version's release (the Build workflow):
 # its SHA256SUMS and build-info.json get the target's name, the Mac's DMG and updater's
-# bundle and the phone's APK get "unsigned-" in front (the release also gets their signed
-# copies, under the names players see), and the debug information goes in
+# bundle, the Windows installer and updater's package and the phone's APK get "unsigned-"
+# in front (the release also gets their signed copies, under the names players see), and
+# the debug information goes in
 # symbols-<target>.tar.gz.
 #   build/release-files.sh <target> <dir> [<symbols dir>]
 set -euo pipefail
@@ -17,11 +18,11 @@ cd "$dir"
 mv SHA256SUMS "$target.SHA256SUMS"
 [ ! -f build-info.json ] || mv build-info.json "$target.build-info.json"
 case "$target" in
-  macos-* | android-*)
-    for file in *.dmg *.app.tar.gz *.apk; do
+  macos-* | android-* | windows-*)
+    for file in *.dmg *.app.tar.gz *.apk *.exe; do
       [ -f "$file" ] && mv "$file" "unsigned-$file"
     done
-    sed -i.bak -E 's/  ([^ ]+\.(dmg|apk))$/  unsigned-\1/' "$target.SHA256SUMS" && rm -f "$target.SHA256SUMS.bak"
+    sed -i.bak -E 's/  ([^ ]+\.(dmg|apk|exe))$/  unsigned-\1/' "$target.SHA256SUMS" && rm -f "$target.SHA256SUMS.bak"
     ;;
 esac
 cd - >/dev/null

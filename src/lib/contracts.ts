@@ -1224,7 +1224,7 @@ export type AddedToAppMenu = 'added' | 'notOurs' | 'failed';
 /** How the application itself goes after "Remove the launcher" (`leave::AppPlace`). */
 export type LeaveAppPlace =
   | { kind: 'macApp'; path: string }
-  | { kind: 'package' }
+  | { kind: 'package'; command: string }
   | { kind: 'appImage'; path: string }
   | { kind: 'uninstaller' }
   | { kind: 'folder'; path: string };
@@ -1276,7 +1276,8 @@ export type SteamOutcome = 'done' | 'steamOpen' | 'notFound' | 'unreadable' | 'f
 export type UpdatePhase = 'idle' | 'available' | 'downloading' | 'ready' | 'notice' | 'failed';
 
 /** How this copy of the launcher receives updates (`update::InstallKind`). */
-export type UpdateInstallKind = 'self' | 'deb' | 'rpm' | 'flatpak' | 'external' | 'store';
+export type UpdateInstallKind =
+  'self' | 'deb' | 'rpm' | 'zypper' | 'flatpak' | 'external' | 'store';
 
 export interface UpdateView {
   /** This build has the update key and looks for updates. */
@@ -1291,7 +1292,7 @@ export interface UpdateView {
   downloaded: number;
   total: number | null;
   /** Why the last step failed. */
-  error: 'network' | 'signature' | 'install' | null;
+  error: 'network' | 'signature' | 'install' | 'storage' | 'blocked' | 'conflict' | null;
   /** Notes of the version now running, shown once after an update. */
   whatsNew: { version: string; notes: Record<string, string> } | null;
   /** The launcher went back to `version`: `failed` did not start. */
@@ -2807,6 +2808,29 @@ export interface RunSummary {
   windowRestarted?: boolean;
   /** True once the game's window has appeared on screen. */
   windowOpened?: boolean;
+  /** How the start goes until the window opens. */
+  startup?: StartupProgress;
+}
+
+/**
+ * A start until its window opens, from the launcher's own steps and the game's
+ * output. Times are milliseconds since Play (`RunSummary.startedAt`).
+ */
+export interface StartupProgress {
+  /** The checks were done and the game's process started. */
+  spawnedMs?: number;
+  /** The game's first line: Java runs. */
+  firstLineMs?: number;
+  /** The mods the loader said it loads ("Loading 150 mods"), and when. */
+  mods?: number;
+  modsMs?: number;
+  /** The loader prepares its files on the installation's first start (Fabric). */
+  firstStart?: boolean;
+  /** Lines the game printed so far, and when the last came. */
+  lines: number;
+  lastLineMs?: number;
+  /** The installation's last start that opened its window. */
+  before?: { ms: number; lines: number };
 }
 
 /** "Advanced launch": the game's priority, on Windows. */
@@ -6707,6 +6731,37 @@ export interface MyServer {
   listed: boolean;
   /** The name of its short link (`fenek.to/play/<name>`), or null. */
   short: string | null;
+  /** Fenek Link. */
+  link: ServerLink;
+}
+
+/** A Fenek Link server: its key, the list its mod sent and the pack made of it. */
+export interface ServerLink {
+  /** When the key was made; null without one. */
+  keyAt: number | null;
+  /** When the mod last sent its list; null before. */
+  listAt: number | null;
+  game: string | null;
+  loader: 'fabric' | 'neoforge' | null;
+  loaderVersion: string | null;
+  /** How many mods the list named. */
+  mods: number;
+  pack: LinkPack | null;
+}
+
+/** The pack the catalog made of a server's list; `code` is what a build names. */
+export interface LinkPack {
+  code: string | null;
+  kept: number;
+  missing: LinkMod[];
+  serverOnly: LinkMod[];
+  problem: 'limit' | 'refused' | 'unreachable' | null;
+  at: number | null;
+}
+
+export interface LinkMod {
+  id: string;
+  version: string;
 }
 
 export interface ServerAlerts {

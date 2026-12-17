@@ -300,7 +300,16 @@ pub fn blocked_by_antivirus(error: &std::io::Error) -> bool {
 /// security settings (a folder without execute permission, AppLocker).
 pub fn java_blocked(error: &std::io::Error) -> Option<LauncherError> {
     if crate::runtime::rosetta::is_bad_arch(error) {
-        return Some(crate::runtime::rosetta::required_error());
+        // Rosetta 2 runs Intel programs on Apple silicon; an Intel Mac has no way to
+        // run a Java made for Apple silicon.
+        return Some(if cfg!(target_arch = "aarch64") {
+            crate::runtime::rosetta::required_error()
+        } else {
+            LauncherError::new(
+                ErrorCode::RuntimeUnavailable,
+                "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.",
+            )
+        });
     }
     let antivirus = blocked_by_antivirus(error);
     (antivirus || error.kind() == std::io::ErrorKind::PermissionDenied).then(|| {

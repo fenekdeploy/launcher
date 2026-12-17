@@ -1,0 +1,188 @@
+/* The launch bar while the game starts: the strip, and the steps above it. */
+.bar {
+  position: sticky;
+}
+
+.strip {
+  display: grid;
+  flex: 1 1 14rem;
+  gap: 6px;
+  min-width: 8rem;
+  padding: var(--space-1) var(--space-2);
+  margin-inline-start: calc(-1 * var(--space-2));
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.strip:hover {
+  background: var(--color-hover);
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.name {
+  flex: none;
+  max-inline-size: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+}
+
+.phase {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.details {
+  flex: 0 100 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Up to the buttons, cut to whole blocks so the bar ends on a block, not a part of one
+   (a block is 11 px and 2 px of gap, as in ProgressBar). */
+.progress {
+  inline-size: 100%;
+  inline-size: calc(round(down, 100% + 2px, 13px) - 2px);
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.square {
+  inline-size: 3rem;
+  block-size: 3rem;
+  min-inline-size: 0;
+  padding: 0;
+  justify-content: center;
+}
+
+/* The steps, above the strip they open from. */
+.card {
+  position: absolute;
+  inset-block-end: calc(100% + var(--space-2));
+  inset-inline-start: calc(var(--space-6) + 2.5rem + var(--space-2));
+  inline-size: min(24rem, calc(100% - 2 * var(--space-6)));
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.head h3 {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.steps {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2rem;
+  font-size: var(--font-size-sm);
+}
+
+.done {
+  color: var(--color-accent);
+}
+
+.now {
+  font-weight: 600;
+}
+
+.later {
+  color: var(--color-text-muted);
+}
+
+.count {
+  font-weight: 400;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.time {
+  color: var(--color-text-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A phone: the name is in the tile, the time at the line's end, the steps a
+   sheet the bar's width. */
+.phone .details {
+  flex: none;
+  margin-inline-start: auto;
+  font-size: var(--font-size-sm);
+}
+
+.phone .phase {
+  font-weight: 600;
+}
+
+.phone .card {
+  inset-inline: var(--space-4);
+  inline-size: auto;
+}

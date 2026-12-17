@@ -1,4 +1,8 @@
 {
+  "link.missing": "Липсват ти модове: {mods}. Влез с един клик през Fenek и всичко ще се настрои автоматично: {link}",
+  "link.missingOne": "Липсва ти мод: {mods}. Влез с един клик през Fenek и всичко ще се настрои автоматично: {link}",
+  "link.more": "{first} и още {count}",
+  "link.two": "{first} и {last}",
   "parental.fiveMinutesLeft": "Остават 5 минути",
   "parental.linkHidden": "[скрита връзка]",
   "parental.oneMinuteLeft": "Остава 1 минута",

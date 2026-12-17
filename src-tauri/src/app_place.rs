@@ -121,6 +121,31 @@ pub fn plan(existing: Option<(Option<&str>, Option<&str>)>, id: &str, version: &
     }
 }
 
+/// Whether a Mach-O program's header (`head`, its first bytes) holds code for Apple
+/// silicon (arm64); `None` when it is no Mach-O program.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub fn macho_arm64(head: &[u8]) -> Option<bool> {
+    const ARM64: u32 = 0x0100_000c;
+    let word = |at: usize, big: bool| -> Option<u32> {
+        let b: [u8; 4] = head.get(at..at + 4)?.try_into().ok()?;
+        Some(if big {
+            u32::from_be_bytes(b)
+        } else {
+            u32::from_le_bytes(b)
+        })
+    };
+    match word(0, true)? {
+        // A thin 64-bit program, little-endian: its CPU type follows.
+        0xcffa_edfe => Some(word(4, false)? == ARM64),
+        // Universal: a count, then 20 bytes for each architecture.
+        0xcafe_babe => {
+            let count = word(4, true)?.min(16) as usize;
+            Some((0..count).any(|i| word(8 + i * 20, true) == Some(ARM64)))
+        }
+        _ => None,
+    }
+}
+
 /// The team from `codesign -d --verbose=2`'s report; none when it is "not set".
 pub fn team_in(report: &str) -> Option<&str> {
     report
@@ -230,6 +255,18 @@ mod mac {
     pub fn place() -> Option<Place> {
         let bundle = bundle()?;
         super::misplaced(&bundle, read_only(&bundle))
+    }
+
+    /// The first bytes of a program: its Mach-O header, or a universal one's list.
+    fn read_head(path: &Path) -> Option<Vec<u8>> {
+        use std::io::Read;
+        let mut head = Vec::new();
+        std::fs::File::open(path)
+            .ok()?
+            .take(4096)
+            .read_to_end(&mut head)
+            .ok()?;
+        Some(head)
     }
 
     fn plist_value(bundle: &Path, key: &str) -> Option<String> {
@@ -370,6 +407,17 @@ mod mac {
             &id,
             &version,
         );
+        // The same version built for Intel, on an Apple silicon Mac (a copy moved over
+        // from an Intel Mac): ours, which runs without Rosetta 2, takes its place.
+        if plan == Plan::OpenExisting
+            && cfg!(target_arch = "aarch64")
+            && existing.as_ref().and_then(|(_, v)| v.as_deref()) == Some(version.as_str())
+            && plist_value(&dest, "CFBundleExecutable")
+                .and_then(|exe| read_head(&dest.join("Contents/MacOS").join(exe)))
+                .is_some_and(|head| super::macho_arm64(&head) == Some(false))
+        {
+            plan = Plan::Replace;
+        }
         // Signed by our team, the launcher takes only one signed by the same team for
         // itself: another bundle with our id is another app.
         if matches!(plan, Plan::OpenExisting | Plan::Replace)
@@ -528,6 +576,26 @@ mod tests {
             Plan::OtherApp
         );
         assert_eq!(plan(Some((None, None)), id, "1.4.0"), Plan::OtherApp);
+    }
+
+    #[test]
+    fn the_programs_architecture_from_its_header() {
+        let thin = |cpu: u32| {
+            let mut h = vec![0xcf, 0xfa, 0xed, 0xfe];
+            h.extend(cpu.to_le_bytes());
+            h
+        };
+        assert_eq!(macho_arm64(&thin(0x0100_000c)), Some(true));
+        assert_eq!(macho_arm64(&thin(0x0100_0007)), Some(false));
+        let mut fat = vec![0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 2];
+        for cpu in [0x0100_0007u32, 0x0100_000c] {
+            fat.extend(cpu.to_be_bytes());
+            fat.extend([0u8; 16]);
+        }
+        assert_eq!(macho_arm64(&fat), Some(true));
+        assert_eq!(macho_arm64(&fat[..28]), Some(false));
+        assert_eq!(macho_arm64(b"#!/bin/sh\n"), None);
+        assert_eq!(macho_arm64(&[]), None);
     }
 
     #[test]

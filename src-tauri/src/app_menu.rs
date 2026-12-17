@@ -114,8 +114,9 @@ pub fn is_flatpak() -> bool {
     flatpak_id().is_some()
 }
 
-/// Reads the host distribution's `os-release` text on Linux (`/run/host/etc/os-release`
-/// inside Flatpak, else `/etc/os-release`).
+/// Reads the host distribution's `os-release` text on Linux (`/run/host/os-release`
+/// inside Flatpak, where Flatpak puts the host's copy, else `/etc/os-release`). The
+/// sandbox's own `/etc/os-release` names the runtime, not the computer's system.
 #[cfg(target_os = "linux")]
 pub fn host_os_release() -> Option<String> {
     let read = |path: &Path| {
@@ -128,7 +129,7 @@ pub fn host_os_release() -> Option<String> {
         (text.len() as u64 <= MAX_ENTRY).then_some(text)
     };
     if is_flatpak() {
-        read(Path::new("/run/host/etc/os-release")).or_else(|| read(Path::new("/etc/os-release")))
+        read(Path::new("/run/host/os-release")).or_else(|| read(Path::new("/etc/os-release")))
     } else {
         read(Path::new("/etc/os-release"))
     }
@@ -141,6 +142,58 @@ pub fn os_release_id(text: &str) -> Option<String> {
         .map(|id| id.trim_matches('"').trim_matches('\''))
         .find(|id| !id.is_empty())
         .map(str::to_owned)
+}
+
+/// Which package tools a Linux system updates and removes programs with, read from
+/// `os-release`'s `ID` and `ID_LIKE`: the command the launcher shows for its own package.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PackageTools {
+    /// Debian, Ubuntu, Mint and the rest of their family.
+    Apt,
+    /// Fedora, RHEL and their family.
+    Dnf,
+    /// openSUSE and SUSE.
+    Zypper,
+    /// Arch and its family, where our package comes from the AUR.
+    Pacman,
+    /// Anything else, or no `os-release`.
+    Unknown,
+}
+
+/// [`PackageTools`] for an `os-release` text: `ID` first, then each `ID_LIKE` word.
+pub fn package_tools(text: &str) -> PackageTools {
+    let value = |key: &str| {
+        text.lines()
+            .filter_map(|l| l.trim().strip_prefix(key))
+            .map(|v| v.trim_matches('"').trim_matches('\''))
+            .find(|v| !v.is_empty())
+            .unwrap_or_default()
+    };
+    let words = std::iter::once(value("ID=")).chain(value("ID_LIKE=").split_whitespace());
+    for word in words {
+        let tools = match word {
+            "debian" | "ubuntu" => PackageTools::Apt,
+            "fedora" | "rhel" | "centos" => PackageTools::Dnf,
+            "suse" | "opensuse" => PackageTools::Zypper,
+            w if w.starts_with("opensuse") || w.starts_with("sles") => PackageTools::Zypper,
+            "arch" => PackageTools::Pacman,
+            _ => continue,
+        };
+        return tools;
+    }
+    PackageTools::Unknown
+}
+
+/// The package tools of the system the launcher runs on.
+pub fn host_package_tools() -> PackageTools {
+    #[cfg(target_os = "linux")]
+    {
+        host_os_release().map_or(PackageTools::Unknown, |text| package_tools(&text))
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        PackageTools::Unknown
+    }
 }
 
 /// The entry for `image`, with `icon` when there is one.
@@ -164,7 +217,7 @@ pub fn entry_text(image: &Path, icon: Option<&Path>, name: &str, comment: &str) 
          Icon={icon}\n\
          Terminal=false\n\
          Categories=Game;\n\
-         StartupWMClass=launcher\n\
+         StartupWMClass=fenek-launcher\n\
          {LINKS}\n\
          {MARK}\n",
         line(name)?,
@@ -558,6 +611,34 @@ mod tests {
         ] {
             assert_eq!(valid_flatpak_id(junk), None, "{junk:?}");
         }
+    }
+
+    #[test]
+    fn package_tools_follow_id_then_id_like() {
+        assert_eq!(package_tools("ID=debian\n"), PackageTools::Apt);
+        assert_eq!(
+            package_tools("ID=linuxmint\nID_LIKE=\"ubuntu debian\"\n"),
+            PackageTools::Apt
+        );
+        assert_eq!(package_tools("ID=\"fedora\"\n"), PackageTools::Dnf);
+        assert_eq!(
+            package_tools("ID=\"rocky\"\nID_LIKE=\"rhel centos fedora\"\n"),
+            PackageTools::Dnf
+        );
+        assert_eq!(
+            package_tools("ID=\"opensuse-tumbleweed\"\nID_LIKE=\"opensuse suse\"\n"),
+            PackageTools::Zypper
+        );
+        assert_eq!(
+            package_tools("ID=cachyos\nID_LIKE=arch\n"),
+            PackageTools::Pacman
+        );
+        assert_eq!(
+            package_tools("ID=steamos\nID_LIKE=arch\n"),
+            PackageTools::Pacman
+        );
+        assert_eq!(package_tools("ID=nixos\n"), PackageTools::Unknown);
+        assert_eq!(package_tools(""), PackageTools::Unknown);
     }
 
     #[test]

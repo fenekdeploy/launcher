@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../components/Button';
 import { Icon } from '../components/Icon';
+import { LoadingGrid } from '../components/Loading';
 import { InstanceTile } from '../components/InstanceTile';
 import { ProgressBar } from '../components/ProgressBar';
 import type { ActiveActivity, AppSnapshot, InstanceSummary, ParentalView } from '../lib/contracts';
@@ -31,6 +32,8 @@ import { isolate } from '../features/mods/helpers';
 import styles from './LaunchBar.module.css';
 import type { QuickPlay } from './useQuickPlay';
 import { onPhone } from '../features/instances/onPhone';
+import { LaunchProgress } from './LaunchProgress';
+import { startingRun } from './startView';
 
 /** A phone: Play is a square icon, so the installation's name keeps the room. */
 const phone = onPhone();
@@ -57,6 +60,8 @@ interface LaunchBarProps {
   /** With no installation at all: the latest release, offered with Play. */
   latest?: string | null | undefined;
   quickPlay?: QuickPlay | undefined;
+  /** Opens the console: a window on a computer, a screen of the main window on a phone. */
+  onOpenConsole?: (() => void) | undefined;
 }
 
 /**
@@ -71,6 +76,7 @@ export function LaunchBar({
   request,
   latest,
   quickPlay,
+  onOpenConsole,
 }: LaunchBarProps) {
   // The last request taken, kept here: the chosen bar below remounts with every choice.
   const [handledAt, setHandledAt] = useState<number | null>(null);
@@ -112,11 +118,11 @@ export function LaunchBar({
               onClick={() => {
                 quickPlay.play(latest);
               }}
-              className={phone ? styles.playSquare : undefined}
+              className={[styles.launch, phone && styles.playSquare].filter(Boolean).join(' ')}
               aria-label={phone ? ts.play : undefined}
               title={phone ? ts.play : undefined}
             >
-              <Icon name="play" size={phone ? 22 : 18} className={styles.playIcon} />
+              <Icon name="playStep" size={phone ? 22 : 18} className={styles.playIcon} />
               {!phone && ts.play}
             </Button>
           </div>
@@ -147,6 +153,7 @@ export function LaunchBar({
       instance={instance}
       snapshot={snapshot}
       onOpenInstallations={onOpenInstallations}
+      onOpenConsole={onOpenConsole}
       request={
         request !== undefined && request.instanceId === instance.id && request.at !== handledAt
           ? request
@@ -161,6 +168,7 @@ function ChosenBar({
   instance,
   snapshot,
   onOpenInstallations,
+  onOpenConsole,
   request,
   onRequestHandled,
 }: LaunchBarProps & {
@@ -236,6 +244,11 @@ function ChosenBar({
     return <OperationStrip snapshot={snapshot} operation={operation} error={error} />;
   }
 
+  // The game starting, until its window opens.
+  const run = snapshot.currentRun;
+  if (startingRun(run, instance.id))
+    return <LaunchProgress run={run} instance={instance} onOpenConsole={onOpenConsole} />;
+
   // Parental control: play closed for today or for the night.
   const closed = main.kind === 'play' ? snapshot.parental.closed : null;
   const left = snapshot.parental.leftMinutes;
@@ -299,19 +312,29 @@ function ChosenBar({
       </div>
     );
   } else if (main.kind === 'play') {
+    // While the launch is asked: the crafting grid and «Starting…», and a second press does
+    // nothing; the focus stays on the button.
+    const starting = play.pending;
+    const name = starting ? strings.nav.starting : main.label;
     action = (
       <Button
         variant="primary"
         size="large"
         data-pad-play=""
-        disabled={!main.enabled}
-        onClick={pressMain}
-        className={phone ? styles.playSquare : undefined}
-        aria-label={phone ? main.label : undefined}
-        title={phone ? main.label : undefined}
+        disabled={!main.enabled && !starting}
+        aria-disabled={starting || undefined}
+        aria-busy={starting || undefined}
+        onClick={starting ? undefined : pressMain}
+        className={[styles.launch, phone && styles.playSquare].filter(Boolean).join(' ')}
+        aria-label={phone ? name : undefined}
+        title={phone ? name : undefined}
       >
-        <Icon name="play" size={phone ? 22 : 18} className={styles.playIcon} />
-        {!phone && main.label}
+        {starting ? (
+          <LoadingGrid />
+        ) : (
+          <Icon name="playStep" size={phone ? 22 : 18} className={styles.playIcon} />
+        )}
+        {!phone && name}
       </Button>
     );
   } else if (main.kind !== 'none') {
@@ -322,6 +345,7 @@ function ChosenBar({
         data-pad-play=""
         disabled={!main.enabled}
         onClick={pressMain}
+        className={styles.launch}
       >
         {main.label}
       </Button>

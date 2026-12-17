@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "fenek_link",
+  "version": "${version}",
+  "name": "Fenek Link",
+  "description": "Sends the server's mod list to the Fenek server catalog, so Fenek Launcher players get the same modpack in one click.",
+  "authors": ["Fenek Launcher Contributors"],
+  "contact": { "homepage": "https://fenek.to/" },
+  "license": "AGPL-3.0-only",
+  "icon": "fenek-link.png",
+  "environment": "server",
+  "entrypoints": { "server": ["to.fenek.link.FabricEntry"] },
+  "depends": { "fabricloader": ">=0.14.0" }
+}

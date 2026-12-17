@@ -96,8 +96,12 @@ pub fn check(
 ) -> LauncherResult<JavaCheck> {
     validate_path(path, game_folders)?;
     let probe = probe::run(path, CHECK_TIMEOUT).map_err(|e| {
-        // Blocked by antivirus software or the system says more than "not Java".
-        if e.code == ErrorCode::PermissionDenied {
+        // Blocked by antivirus software, or the system says more than "not Java" (an
+        // Intel Java on a Mac without Rosetta 2 opens the Rosetta window).
+        if matches!(
+            e.code,
+            ErrorCode::PermissionDenied | ErrorCode::UnsupportedPlatform
+        ) {
             return e;
         }
         let mut error = LauncherError::new(

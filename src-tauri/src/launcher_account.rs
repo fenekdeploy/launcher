@@ -973,11 +973,16 @@ impl LauncherAccount {
         let _opening = crate::watchdog::busy(crate::watchdog::Work::Window(WINDOW));
         let opened = std::sync::atomic::AtomicBool::new(false);
         let handed_off = Arc::new(std::sync::atomic::AtomicBool::new(false));
-        let mut builder = tauri::WebviewWindowBuilder::new(
-            app,
-            WINDOW,
-            tauri::WebviewUrl::App(LOADING_PAGE.into()),
-        );
+        // WebKitGTK cannot show the app's own pages in a private window: the
+        // loading page would read "The URL can't be shown" until the server's
+        // page replaced it. There the window opens on the server's page at once,
+        // over the launcher's ground colour.
+        let first = if cfg!(target_os = "linux") {
+            tauri::WebviewUrl::External(url.clone())
+        } else {
+            tauri::WebviewUrl::App(LOADING_PAGE.into())
+        };
+        let mut builder = tauri::WebviewWindowBuilder::new(app, WINDOW, first);
         // The full test's own build keeps this window's pages in the test's folder.
         #[cfg(all(windows, feature = "fulltest"))]
         if let Some(folder) = crate::lifecycle::fulltest::data_folder("account") {

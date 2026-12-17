@@ -86,16 +86,16 @@ public final class RestartScreen extends Screen {
         super.extractRenderState(graphics);
         int x = width / 2;
         int y = height / 2 - 52;
-        graphics.centeredText(font, closed ? text.closedTitle : text.title, x, y, 0xFFFFFF);
+        graphics.centeredText(font, closed ? text.closedTitle : text.title, x, y, 0xFFFFFFFF);
         if (closed) {
-            graphics.centeredText(font, text.closed, x, y + 24, 0xAAAAAA);
+            graphics.centeredText(font, text.closed, x, y + 24, 0xFFAAAAAA);
             return;
         }
-        graphics.centeredText(font, text.why, x, y + 24, 0xAAAAAA);
-        graphics.centeredText(font, text.back, x, y + 36, 0xAAAAAA);
+        graphics.centeredText(font, text.why, x, y + 24, 0xFFAAAAAA);
+        graphics.centeredText(font, text.back, x, y + 36, 0xFFAAAAAA);
         int seconds = ticks / 20;
         graphics.centeredText(font, String.format(text.waited, seconds / 60, seconds % 60), x, y + 60,
-                0xFFFFFF);
+                0xFFFFFFFF);
     }
 
     @Override

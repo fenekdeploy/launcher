@@ -93,9 +93,12 @@ pub(crate) fn tested_releases(kind: LoaderKind) -> Option<&'static [String]> {
     tested_file().tested.get(&kind).map(Vec::as_slice)
 }
 
-/// Whether worlds with this loader are offered for this release.
+/// Whether worlds with this loader are offered for this release. A debug build (the
+/// live test, never a release) may be told with `LAUNCHER_WORLDS_ANY_RELEASE=1` to take
+/// any release: that is the nightly check of a release before it joins `tested.json`.
 pub fn tested(kind: LoaderKind, minecraft: &str) -> bool {
-    tested_releases(kind).is_some_and(|releases| releases.iter().any(|r| r == minecraft))
+    (cfg!(debug_assertions) && std::env::var("LAUNCHER_WORLDS_ANY_RELEASE").is_ok_and(|v| v == "1"))
+        || tested_releases(kind).is_some_and(|releases| releases.iter().any(|r| r == minecraft))
 }
 
 /// Refuses a loader or release worlds with mods do not support yet.

@@ -258,14 +258,14 @@ public final class FenekSkins implements Skins.Sink {
 
     /** The frames of a texture, registered once however many players wear it. */
     private ResourceLocation[] take(Texture texture, byte[] png) {
-        Registered known = registered.get(texture.hash);
+        Registered known = registered.get(texture.key());
         if (known == null) {
             ResourceLocation[][] made = register(texture, png);
             if (made == null) {
                 return null;
             }
             known = new Registered(made[0], made[1]);
-            registered.put(texture.hash, known);
+            registered.put(texture.key(), known);
             for (int f = 0; f < made[0].length; f++) {
                 if (made[1][f] != null) {
                     glows.put(made[0][f], made[1][f]);
@@ -285,9 +285,9 @@ public final class FenekSkins implements Skins.Sink {
     }
 
     private void release(Texture texture) {
-        Registered known = texture == null ? null : registered.get(texture.hash);
+        Registered known = texture == null ? null : registered.get(texture.key());
         if (known != null && --known.users <= 0) {
-            registered.remove(texture.hash);
+            registered.remove(texture.key());
             for (ResourceLocation frame : known.frames) {
                 glows.remove(frame);
                 Minecraft.getInstance().getTextureManager().release(frame);
@@ -306,6 +306,8 @@ public final class FenekSkins implements Skins.Sink {
      * Null if it cannot be.
      */
     private static ResourceLocation[][] register(Texture texture, byte[] png) {
+        ResourceLocation[] frames = new ResourceLocation[texture.frames];
+        ResourceLocation[] glows = new ResourceLocation[texture.frames];
         try (NativeImage image = NativeImage.read(png)) {
             if (image.getWidth() != texture.width || image.getHeight() != texture.height) {
                 return null;
@@ -313,8 +315,6 @@ public final class FenekSkins implements Skins.Sink {
             int width = texture.width;
             int height = texture.frameHeight();
             byte[] mask = Glow.mask(png, texture.width, texture.height);
-            ResourceLocation[] frames = new ResourceLocation[texture.frames];
-            ResourceLocation[] glows = new ResourceLocation[texture.frames];
             for (int f = 0; f < texture.frames; f++) {
                 int[] argb = new int[width * height];
                 for (int y = 0; y < height; y++) {
@@ -344,6 +344,15 @@ public final class FenekSkins implements Skins.Sink {
             return new ResourceLocation[][] {frames, glows};
         } catch (IOException | RuntimeException e) {
             LOG.warn("A texture could not be used: {}", e.getClass().getSimpleName());
+            // The frames registered before it failed go too.
+            for (int f = 0; f < frames.length; f++) {
+                if (frames[f] != null) {
+                    Minecraft.getInstance().getTextureManager().release(frames[f]);
+                }
+                if (glows[f] != null) {
+                    Minecraft.getInstance().getTextureManager().release(glows[f]);
+                }
+            }
             return null;
         }
     }

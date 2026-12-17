@@ -147,35 +147,36 @@
       "deb": {
         "section": "games",
         "desktopTemplate": "linux/launcher.desktop",
-        "depends": [
-          "ca-certificates",
-          "libdbus-1-3",
-          "libasound2 (>= 1.1.0)",
-          "libayatana-appindicator3-1 | libappindicator3-1"
-        ],
+        "depends": ["ca-certificates", "libdbus-1-3", "libasound2t64 | libasound2 (>= 1.1.0)"],
         "files": {
           "/usr/share/keyrings/launcher-archive-keyring.asc": "linux/launcher-archive-keyring.asc",
-          "/etc/apt/sources.list.d/launcher.sources": "linux/launcher.sources"
-        }
+          "/etc/apt/sources.list.d/launcher.sources": "linux/launcher.sources",
+          "/usr/share/metainfo/to.fenek.launcher.metainfo.xml": "linux/to.fenek.launcher.metainfo.xml",
+          "/etc/apparmor.d/fenek-launcher": "linux/fenek-launcher.apparmor"
+        },
+        "postInstallScript": "linux/deb/postinst.sh",
+        "preRemoveScript": "linux/deb/prerm.sh"
       },
       "rpm": {
         "desktopTemplate": "linux/launcher.desktop",
         "depends": [
           "ca-certificates",
-          "libwebkit2gtk-4.1.so.0()(64bit)",
-          "libgtk-3.so.0()(64bit)",
           "libgdk-3.so.0()(64bit)",
           "libdbus-1.so.3()(64bit)",
           "libasound.so.2()(64bit)"
         ],
-        "recommends": ["libayatana-appindicator3.so.1()(64bit)"],
         "files": {
           "/etc/pki/rpm-gpg/launcher-archive-keyring.asc": "linux/launcher-archive-keyring.asc",
-          "/etc/yum.repos.d/fenek-launcher.repo": "linux/fenek-launcher.repo"
+          "/etc/yum.repos.d/fenek-launcher.repo": "linux/fenek-launcher.repo",
+          "/etc/zypp/repos.d/fenek-launcher.repo": "linux/fenek-launcher.zypp.repo",
+          "/usr/share/metainfo/to.fenek.launcher.metainfo.xml": "linux/to.fenek.launcher.metainfo.xml"
         }
       },
       "appimage": {
-        "bundleMediaFramework": false
+        "bundleMediaFramework": false,
+        "files": {
+          "/usr/share/metainfo/to.fenek.launcher.metainfo.xml": "linux/to.fenek.launcher.metainfo.xml"
+        }
       }
     }
   },

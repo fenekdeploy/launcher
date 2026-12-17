@@ -1234,6 +1234,8 @@ describe('FeedView', () => {
     const refresh = screen.getByRole('button', { name: 'Refresh' });
     fireEvent.click(refresh);
     expect(await screen.findByText('The feed is up to date: nothing new.')).toBeVisible();
+    // Nothing new is still a success.
+    expect(await screen.findByRole('button', { name: 'Refreshed' })).toBeVisible();
     expect(titles('All')).toEqual([NEWEST, 'Building a castle', 'A long video']);
     // The arrows turn for a moment at least; then it takes a press again.
     await waitFor(() => {
@@ -1256,6 +1258,34 @@ describe('FeedView', () => {
     const cell = (title: string) => screen.getByRole('article', { name: title }).parentElement;
     expect(cell('A fresh video')).toHaveClass('arrived');
     expect(cell('A long video')).not.toHaveClass('arrived');
+  });
+
+  it('says Try again, not Refreshed, when the service fails, and refreshes on the next press', async () => {
+    let down = false;
+    backend({
+      feed_page: (args) => {
+        if (down) {
+          // eslint-disable-next-line @typescript-eslint/only-throw-error
+          throw 'offline';
+        }
+        return pager()(args);
+      },
+    });
+    show();
+    await listed('All');
+    down = true;
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(await screen.findByText('Couldn’t refresh the feed.')).toBeVisible();
+    const retry = await screen.findByRole('button', { name: 'Try again' });
+    expect(screen.queryByRole('button', { name: 'Refreshed' })).toBeNull();
+    expect(screen.queryByText('Refreshed')).toBeNull();
+    // The cards stay.
+    expect(titles('All')).toEqual([NEWEST, 'Building a castle', 'A long video']);
+
+    down = false;
+    fireEvent.click(retry);
+    expect(await screen.findByText('The feed is up to date: nothing new.')).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Refreshed' })).toBeVisible();
   });
 
   it('says why there is no feed, and asks again on Refresh', async () => {

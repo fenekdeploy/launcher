@@ -1,4 +1,8 @@
 {
+  "link.missing": "Chýbajú ti mody: {mods}. Pripoj sa jedným kliknutím cez Fenek a všetko sa nainštaluje samo: {link}",
+  "link.missingOne": "Chýba ti mod: {mods}. Pripoj sa jedným kliknutím cez Fenek a všetko sa nainštaluje samo: {link}",
+  "link.more": "{first} a ešte {count}",
+  "link.two": "{first} a {last}",
   "parental.fiveMinutesLeft": "Zostáva 5 minút",
   "parental.linkHidden": "[odkaz skrytý]",
   "parental.oneMinuteLeft": "Zostáva 1 minúta",

@@ -1,4 +1,8 @@
 {
+  "link.missing": "必要なModが足りないよ：{mods}。Fenekからワンクリックで参加すれば、自動で全部インストールされるよ：{link}",
+  "link.missingOne": "必要なModが足りないよ：{mods}。Fenekからワンクリックで参加すれば、自動で全部インストールされるよ：{link}",
+  "link.more": "{first}、ほか{count}個",
+  "link.two": "{first}と{last}",
   "parental.fiveMinutesLeft": "残り5分",
   "parental.linkHidden": "[リンク非表示]",
   "parental.oneMinuteLeft": "残り1分",

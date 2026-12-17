@@ -102,6 +102,10 @@ pub enum SourcePolicy {
     /// builds, under `/phone-natives/` on the update server only, checked against the
     /// sums of `shared/phone-natives.json`. Not on the mirror.
     PhoneNatives,
+    /// LWJGL 2 for desktop Linux on ARM: our own build, under `/linux-arm/` on
+    /// the update server only, checked against the sums of
+    /// `shared/linux-arm-natives.json`. Not on the mirror.
+    LinuxArm,
 }
 
 // `launchermeta` is Mojang's previous metadata host; older descriptors still
@@ -295,6 +299,9 @@ pub const PHONE_MESA_PATH: &str = "/phone-mesa/";
 const PHONE_NATIVES_HOSTS: &[&str] = &["upd.lapi.sh"];
 /// The only path [`SourcePolicy::PhoneNatives`] reaches there.
 pub const PHONE_NATIVES_PATH: &str = "/phone-natives/";
+const LINUX_ARM_HOSTS: &[&str] = &["upd.lapi.sh"];
+/// The only path [`SourcePolicy::LinuxArm`] reaches there.
+pub const LINUX_ARM_PATH: &str = "/linux-arm/";
 /// The only path [`SourcePolicy::PhoneJava`] reaches there.
 pub const PHONE_JAVA_PATH: &str = "/phone-java/";
 /// The only path [`SourcePolicy::ExtraVersions`] reaches there.
@@ -330,6 +337,7 @@ impl SourcePolicy {
             Self::PhoneJava => PHONE_JAVA_HOSTS,
             Self::PhoneMesa => PHONE_MESA_HOSTS,
             Self::PhoneNatives => PHONE_NATIVES_HOSTS,
+            Self::LinuxArm => LINUX_ARM_HOSTS,
         }
     }
 
@@ -351,7 +359,8 @@ impl SourcePolicy {
             | Self::Routes
             | Self::PhoneJava
             | Self::PhoneMesa
-            | Self::PhoneNatives => Some(Service::Upd),
+            | Self::PhoneNatives
+            | Self::LinuxArm => Some(Service::Upd),
             _ => None,
         }
     }
@@ -380,6 +389,7 @@ impl SourcePolicy {
                 | Self::PhoneJava
                 | Self::PhoneMesa
                 | Self::PhoneNatives
+                | Self::LinuxArm
         )
     }
 
@@ -433,6 +443,7 @@ impl SourcePolicy {
             && (self != Self::PhoneJava || url.path().starts_with(PHONE_JAVA_PATH))
             && (self != Self::PhoneMesa || url.path().starts_with(PHONE_MESA_PATH))
             && (self != Self::PhoneNatives || url.path().starts_with(PHONE_NATIVES_PATH))
+            && (self != Self::LinuxArm || url.path().starts_with(LINUX_ARM_PATH))
             // Our mirror as a loader source: ModLoader's copies only.
             && (self != Self::ModLoaders
                 || url.host_str() != Some(crate::mirror::MIRROR_HOST)
@@ -477,6 +488,7 @@ pub(crate) fn untrusted_url() -> LauncherError {
         ErrorCode::UnsupportedVersionMetadata,
         "The version data points to a download address the launcher does not trust.",
     )
+    .with_detail("metadata", "untrusted_host")
 }
 
 /// True for globally routable unicast addresses.
@@ -1246,6 +1258,7 @@ fn too_large() -> LauncherError {
         ErrorCode::UnsupportedVersionMetadata,
         "A metadata file is larger than the launcher allows.",
     )
+    .with_detail("metadata", "too_large")
 }
 
 /// Maps an HTTP error status from a public source.
@@ -1772,6 +1785,7 @@ mod tests {
             SourcePolicy::PhoneJava,
             SourcePolicy::PhoneMesa,
             SourcePolicy::PhoneNatives,
+            SourcePolicy::LinuxArm,
         ];
         // Exhaustive match so adding a new SourcePolicy without adding it above fails to compile.
         for policy in all {
@@ -1800,7 +1814,8 @@ mod tests {
                 | SourcePolicy::Routes
                 | SourcePolicy::PhoneJava
                 | SourcePolicy::PhoneMesa
-                | SourcePolicy::PhoneNatives => {}
+                | SourcePolicy::PhoneNatives
+                | SourcePolicy::LinuxArm => {}
             }
             for host in policy.hosts() {
                 assert!(ALL_SOURCE_HOSTS.contains(host), "{host}");

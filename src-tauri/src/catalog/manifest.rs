@@ -56,6 +56,7 @@ fn malformed() -> LauncherError {
         ErrorCode::UnsupportedVersionMetadata,
         "Couldn’t read the Minecraft version catalog.",
     )
+    .with_detail("metadata", "catalog")
 }
 
 /// Parses catalog bytes. Entries with unusable fields are skipped (they cannot be

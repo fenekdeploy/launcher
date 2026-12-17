@@ -13,6 +13,11 @@ type Answer = (args: Record<string, unknown>) => unknown;
 const VERSION = '0f8fad5b-d9cb-469f-a165-70867728950e';
 const SHARED = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
 
+/** A string the core answers with, where a bare string is a problem's word. */
+class Text {
+  constructor(readonly text: string) {}
+}
+
 /** The core: each command answers with what `answers` gives, a string rejects. */
 function backend(answers: Record<string, Answer>): Calls {
   const calls: Calls = [];
@@ -31,6 +36,7 @@ function backend(answers: Record<string, Answer>): Calls {
     const answer = answers[cmd];
     if (answer === undefined) return null;
     const found = answer(given);
+    if (found instanceof Text) return found.text;
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- the core rejects with the problem's word
     if (typeof found === 'string') throw found;
     return found;
@@ -95,6 +101,15 @@ function server(overrides: Partial<MyServer> = {}): MyServer {
     alerts: { enabled: false, masked: null },
     listed: true,
     short: null,
+    link: {
+      keyAt: null,
+      listAt: null,
+      game: null,
+      loader: null,
+      loaderVersion: null,
+      mods: 0,
+      pack: null,
+    },
     ...overrides,
   };
 }
@@ -163,6 +178,153 @@ afterEach(() => {
 });
 
 describe('BuildsTab', () => {
+  it('connects Fenek Link and builds from the server’s pack, never pinned', async () => {
+    const noKey = server();
+    const linked = server({
+      link: {
+        keyAt: 1_800_000_000,
+        listAt: 1_800_000_100,
+        game: '1.20.1',
+        loader: 'fabric',
+        loaderVersion: '0.16.0',
+        mods: 3,
+        pack: {
+          code: 'K7QM3XRP',
+          kept: 1,
+          missing: [{ id: 'lesnoe_core', version: '2.3' }],
+          serverOnly: [{ id: 'luckperms', version: '5' }],
+          problem: null,
+          at: 1_800_000_100,
+        },
+      },
+    });
+    let now = noKey;
+    const calls = await openBuilds(
+      {
+        monitor_mine: () => ({ servers: [now], claims: [] }),
+        monitor_link_key: () => {
+          now = linked;
+          return new Text('fl_' + 'A'.repeat(43));
+        },
+        monitor_builds_save: () => ({ waiting: ['build1'] }),
+        monitor_link_mod_upload: () => ({
+          outcome: 'shared',
+          projectId: 'own1',
+          versionId: 'v1',
+          code: 'Q7MKX3RP',
+          checking: true,
+        }),
+      },
+      noKey,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Add a modpack/ }));
+    let dialog = screen.getByRole('dialog', { name: 'New modpack' });
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'From the server' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Connect Fenek Link' }));
+    // A server without a key gets one at once, shown with its number for the config.
+    const connect = await screen.findByRole('dialog', { name: 'Connect Fenek Link' });
+    expect(await within(connect).findByText('key=fl_' + 'A'.repeat(43))).toBeTruthy();
+    expect(within(connect).getByText('listing=7')).toBeTruthy();
+    expect(sent(calls, 'monitor_link_key')).toEqual([
+      { cmd: 'monitor_link_key', args: { id: '7' } },
+    ]);
+    fireEvent.click(within(connect).getByRole('button', { name: 'Done' }));
+
+    dialog = await screen.findByRole('dialog', { name: 'New modpack' });
+    expect(await within(dialog).findByText('Connected')).toBeTruthy();
+    expect(within(dialog).getByText('Not in the catalog: lesnoe_core 2.3')).toBeTruthy();
+    // The owner uploads the mod the catalog lacks, for the server's game and loader.
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Upload 1 mod' }));
+    expect(
+      await within(dialog).findByText(
+        'The mod is being checked. The pack picks it up once the check passes.',
+      ),
+    ).toBeTruthy();
+    expect(sent(calls, 'monitor_link_mod_upload')[0]?.args).toMatchObject({
+      game: '1.20.1',
+      loader: 'fabric',
+    });
+    expect(within(dialog).queryByRole('radio', { name: 'Latest' })).toBeNull();
+    fireEvent.change(within(dialog).getByLabelText('Name'), { target: { value: 'Season 4' } });
+    const save = within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Save' });
+    await waitFor(() => {
+      expect(save.disabled).toBe(false);
+    });
+    fireEvent.click(save);
+    await waitFor(() => {
+      expect(sent(calls, 'monitor_builds_save')).toHaveLength(1);
+    });
+    const [saved] = sent(calls, 'monitor_builds_save');
+    expect(JSON.stringify(saved?.args)).toContain(
+      '"kind":"code","source":"K7QM3XRP","version":null',
+    );
+  });
+
+  it('uploads a pack file and builds from the code it was shared by', async () => {
+    const calls = await openBuilds(
+      {
+        mods_import_pick: () => ({
+          found: [
+            { key: 1, format: 'mrpack', name: 'lesnoe-season4', game: '1.20.1', loader: 'fabric' },
+          ],
+          skipped: 0,
+          freeBytes: null,
+        }),
+        mods_enqueue_import: () => ({ instances: [{ id: 'up1' }], operations: [] }),
+        get_app_snapshot: () => ({ instances: [{ id: 'up1', busy: false }], queue: [] }),
+        mods_publish_check: () => ({
+          check: {
+            linked: 139,
+            linkedPaths: [],
+            own: ['mods/a.jar', 'mods/b.jar', 'mods/c.jar'],
+            bundled: 48,
+            bytes: 1,
+            missing: [],
+            refused: [],
+            tooBig: [],
+            published: null,
+          },
+          pack: null,
+          code: null,
+          who: null,
+          nextForAll: '1',
+          nextForCode: '1',
+          name: 'lesnoe-season4',
+        }),
+        mods_publish: () => ({
+          outcome: 'published',
+          projectId: 'p',
+          slug: 's',
+          versionId: 'v',
+          code: 'K7QM3XRP',
+        }),
+        monitor_builds_save: () => ({ waiting: ['build1'] }),
+      },
+      server(),
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Add a modpack/ }));
+    const dialog = screen.getByRole('dialog', { name: 'New modpack' });
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'From the server' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Upload file' }));
+    expect(await within(dialog).findByText('139 mods from the catalog')).toBeTruthy();
+    expect(within(dialog).getByText('3 of your own mods will be checked first')).toBeTruthy();
+    expect(within(dialog).getByText('48 settings files')).toBeTruthy();
+    // It goes by link, never to everyone.
+    const [published] = sent(calls, 'mods_publish');
+    expect(JSON.stringify(published?.args)).toContain('"who":"link"');
+    fireEvent.change(within(dialog).getByLabelText('Name'), { target: { value: 'Season 4' } });
+    const save = within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Save' });
+    await waitFor(() => {
+      expect(save.disabled).toBe(false);
+    });
+    fireEvent.click(save);
+    await waitFor(() => {
+      expect(sent(calls, 'monitor_builds_save')).toHaveLength(1);
+    });
+    const [saved] = sent(calls, 'monitor_builds_save');
+    expect(JSON.stringify(saved?.args)).toContain('"kind":"code","source":"K7QM3XRP"');
+  });
+
   it('adds a build from the catalog with the pack’s own version and loader', async () => {
     const calls = await openBuilds(
       { monitor_builds_save: () => ({ waiting: ['build1'] }) },

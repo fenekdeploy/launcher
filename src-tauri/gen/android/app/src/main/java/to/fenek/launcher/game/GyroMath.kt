@@ -116,12 +116,15 @@ object GyroMath {
 
   // The phone's turn rates (rad/s about its own x, y and z, as Android gives them) as the
   // screen's: x to the screen's right, y to its top, z out of it, for the display's
-  // rotation (Surface.ROTATION_0 to _270 as 0 to 3).
+  // rotation (Surface.ROTATION_0 to _270 as 0 to 3). At ROTATION_90 the phone lies turned
+  // a quarter to the left (its top to the screen's left): its x points up the screen and
+  // its y to the screen's left, so the screen's x is the phone's -y and its y the phone's
+  // x; ROTATION_270 is the other way round. Android's own sensor samples map them so.
   fun screenRates(gx: Float, gy: Float, gz: Float, rotation: Int): FloatArray =
     when (rotation) {
-      1 -> floatArrayOf(gy, -gx, gz)
+      1 -> floatArrayOf(-gy, gx, gz)
       2 -> floatArrayOf(-gx, -gy, gz)
-      3 -> floatArrayOf(-gy, gx, gz)
+      3 -> floatArrayOf(gy, -gx, gz)
       else -> floatArrayOf(gx, gy, gz)
     }
 }

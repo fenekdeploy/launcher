@@ -48,7 +48,8 @@
       "back": "Takaisin",
       "discord": "Discord",
       "discordLine": "Keskustelu ja apu",
-      "update": "Päivitä"
+      "update": "Päivitä",
+      "starting": "Käynnistetään…"
     },
     "earn": {
       "title": "Ansaitse",
@@ -3649,7 +3650,6 @@
       "colours": "Värit: {name}.",
       "openThemes": "Avaa teemat",
       "duringGame": "Pelin ollessa käynnissä",
-      "inBackground": "Käynnistimen ollessa taustalla",
       "closeWindow": "Kun suljet ikkunan",
       "askWhenHosting": "Kysy ensin, jos maailmani on avoinna kavereille",
       "startWithSystem": "Käynnistä järjestelmän mukana ilmaisinalueelle",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Sulje käynnistimen ikkuna ja avaa se uudelleen pelin sulkeuduttua",
         "keep_open": "Pidä käynnistimen ikkuna auki",
         "close_launcher": "Sulje käynnistin peli-ikkunan avauduttua (peli pysyy käynnissä)"
-      },
-      "inBackgrounds": {
-        "tray": "Pysy yhteydessä: saat yhä viestit ja kavereiden maailmat, ja kuvake näkyy ilmoitusalueella",
-        "quit": "Katkaise yhteys, kun käynnistin on pienennetty"
       },
       "closeWindows": {
         "tray": "Jätä käynnistin ilmaisinalueelle, jotta saat yhä viestit ja kutsut kavereiden maailmoihin",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "Kirjautumispalvelu hylkäsi pyynnön.",
       "AUTH_PROTOCOL_ERROR": "Kirjautumispalvelu lähetti vastauksen, jota käynnistin ei ymmärrä.",
       "AUTH_NOT_CONFIGURED": "Kirjautuminen ei ole käytettävissä tässä käynnistimen versiossa.",
-      "NO_GAME_ACCESS": "Tällä tilillä ei ole käyttöoikeutta Minecraft: Java Editioniin.",
+      "NO_GAME_ACCESS": "Tällä tilillä ei ole käyttöoikeutta Minecraft: Java Editioniin. Puhelimen tai konsolin Minecraft (Bedrock Edition) on eri peli.",
       "NOTOKEN_UNAVAILABLE": "Tässä versiossa ei ole demotilaa.",
       "PROFILE_SETUP_REQUIRED": "Tällä tilillä ei vielä ole Minecraft: Java Edition -profiilia.",
       "SERVICE_UNAVAILABLE": "Palvelu on tilapäisesti poissa käytöstä. Yritä myöhemmin uudelleen.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "Palvelimen QR-koodi",
           "qrSave": "Tallenna kuva",
           "qrSaved": "Tallennettu: {name}",
-          "qrFailed": "Kuvan tallentaminen epäonnistui."
+          "qrFailed": "Kuvan tallentaminen epäonnistui.",
+          "link": {
+            "source": "Palvelimelta",
+            "row": "Palvelimelta · Fenek Link",
+            "connect": "Yhdistä Fenek Link",
+            "help": "Fenek Link on modi Fabric- tai NeoForge-palvelimelle. Se lähettää meille automaattisesti palvelimen modilistan, ja pelaajienne modipaketti päivittyy heti, kun palvelimeen tulee muutoksia. Modipakettiin lisätään vain luettelostamme löytyvät modit.",
+            "connected": "Yhdistetty",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# modi} other {# modia}} · lista saatu {when}",
+            "waitingList": "Odotetaan palvelimen modilistaa…",
+            "notInCatalog": "Puuttuvat luettelosta: {mods}",
+            "serverOnly": "{count, plural, one {# palvelinmodi, jota pelaajat eivät tarvitse} other {# palvelinmodia, joita pelaajat eivät tarvitse}}",
+            "problemLimit": "Modipaketti ei päivittynyt: tänään on tehty liikaa muutoksia. Päivitystä yritetään uudelleen, kun palvelin käynnistyy uudelleen.",
+            "problemOther": "Modipaketti ei päivittynyt. Päivitystä yritetään uudelleen, kun palvelin käynnistyy uudelleen.",
+            "noPack": "Yhtäkään palvelimen modia ei vielä ole luettelossamme.",
+            "again": "Yhdistä uudelleen",
+            "title": "Yhdistä Fenek Link",
+            "stepMod": "Laittakaa modi palvelimen mods-kansioon",
+            "download": "Lataa Fenek Link",
+            "downloaded": "Tallennettu: {name}",
+            "downloadFailed": "Modin lataaminen epäonnistui. Tarkistakaa internetyhteys ja yrittäkää uudelleen.",
+            "saveTitle": "Tallenna Fenek Link",
+            "stepKey": "Lisätkää nämä rivit tiedostoon config/fenek-link.properties",
+            "keyHint": "Tiedosto luodaan, kun palvelin käynnistetään ensimmäisen kerran modin kanssa. Pitäkää avain salassa: kuka tahansa voi sen avulla muuttaa palvelimenne modipakettia.",
+            "keyMade": "Avain luotu {when}. Uuden avaimen luominen poistaa vanhan käytöstä.",
+            "newKey": "Luo uusi avain",
+            "makingKey": "Luodaan avainta…",
+            "stepRestart": "Käynnistäkää palvelin uudelleen",
+            "listCame": "Lista vastaanotettu: {count, plural, one {# modi} other {# modia}}",
+            "done": "Valmis",
+            "upload": "Lähetä tiedosto",
+            "uploadAnother": "Toinen tiedosto",
+            "uploadDrop": "Poista",
+            "uploadHelp": "Voit lähettää .mrpack-tiedoston, CurseForgen zip-tiedoston tai zip-pakatun palvelinkansion. Luettelon modit lisätään linkkeinä, omat modisi tarkistetaan ensin ja asetustiedostot tulevat mukaan. Tämä modipaketti ei päivity automaattisesti: lähetä uusi tiedosto, kun palvelin muuttuu, tai yhdistä Fenek Link.",
+            "pickFile": "Valitse modipaketin tiedosto",
+            "uploadName": "Palvelimen modipaketti",
+            "uploadNone": "Tiedostosta ei löytynyt modipakettia. Kokeile .mrpack-tiedostoa, CurseForgen zip-tiedostoa tai zip-pakattua palvelinkansiota.",
+            "uploadMissing": "Näitä modeja ei voi lisätä modipakettiin: {mods}",
+            "uploadRefused": "Luettelo ei hyväksynyt modipakettia. Avaa se Asennukset-osiossa ja jaa se sieltä, niin näet syyn.",
+            "uploadSlow": "Modipaketin kopiointi kesti liian kauan. Yritä uudelleen.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {# modi luettelosta} other {# modia luettelosta}}",
+            "uploadOwn": "{count, plural, one {# oma modisi tarkistetaan ensin} other {# omaa modiasi tarkistetaan ensin}}",
+            "uploadBundled": "{count, plural, one {# asetustiedosto} other {# asetustiedostoa}}",
+            "uploadSteps": {
+              "reading": "Luetaan tiedostoa…",
+              "copying": "Kopioidaan modipakettia…",
+              "checking": "Tarkistetaan modeja…",
+              "sending": "Lähetetään modipakettia…"
+            },
+            "uploadMods": "{count, plural, one {Lähetä # modi} other {Lähetä # modia}}",
+            "uploadModsHelp": "Valitse suoraan palvelimelta kopio jokaisesta modista, jota ei ole luettelossa, yksi tiedosto kerrallaan. Jokainen tarkistetaan ensin ja lisätään sitten modipakettiin noin kymmenen minuutin kuluessa.",
+            "uploadModTitle": "Valitse yksi palvelimen modeista",
+            "modChecking": "Modia tarkistetaan. Se lisätään modipakettiin, kun tarkistus on hyväksytty.",
+            "modTaken": "Modi on lähetetty. Se lisätään modipakettiin noin kymmenen minuutin kuluessa.",
+            "modInCatalog": "Tämä tiedosto on jo luettelossa nimellä {title}. Sitä tarkistetaan vielä, joten se lisätään modipakettiin myöhemmin.",
+            "modRefused": "Luettelo ei hyväksynyt tätä tiedostoa. Tarkista, että se on Fabric- tai NeoForge-modi palvelimen mods-kansiosta."
+          }
         },
         "month": "Pelaajat 30 päivältä",
         "monthRange": "30 päivää: {min, number}–{max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Päivitystä ei voitu ladata. Käynnistin yrittää myöhemmin uudelleen.",
         "signature": "Päivityksen allekirjoitus ei täsmännyt, joten päivitystä ei asennettu.",
-        "install": "Päivitystä ei voitu asentaa. Lataa se linkistä."
+        "install": "Päivitystä ei voitu asentaa. Lataa se linkistä.",
+        "blocked": "Puhelin ei antanut käynnistimen asentaa päivitystä. Syynä voi olla työprofiili, lapsilukko tai Play Protect. Lataa uusi versio osoitteesta fenek.to.",
+        "conflict": "Puhelimessa oleva käynnistin on asennettu muualta, joten tämä päivitys ei voi korvata sitä. Päivitä se alkuperäisestä latauspaikasta tai poista se ja asenna käynnistin osoitteesta fenek.to.",
+        "storage": "Puhelimessa ei ole tarpeeksi vapaata tilaa päivitykselle. Vapauttakaa hieman tilaa ja painakaa ”Päivitä” uudelleen."
       },
       "rolledBack": "Versio {failed} ei käynnistynyt oikein, joten käynnistin palasi versioon {version}. Asetuksesi ovat samat kuin ennen päivitystä. Versiota {failed} ei asenneta uudelleen, mutta korjattu versio asennetaan.",
       "notesLead": "Uutta:",
@@ -7464,7 +7519,8 @@
       "copy": "Kopioi",
       "copied": "Kopioitu",
       "downloadManually": "Lataa paketti käsin",
-      "noticeStore": "Tämä käynnistin on asennettu sovelluskaupasta. Päivitä se siellä versioon {version}."
+      "noticeStore": "Tämä käynnistin on asennettu sovelluskaupasta. Päivitä se siellä versioon {version}.",
+      "noticeZypper": "Tämä käynnistin on asennettu .rpm-paketista, joka sisältää zypper-pakettivarastomme. Päivittäkää se päätteessä:"
     },
     "downloads": {
       "title": "Lataukset",
@@ -8693,7 +8749,8 @@
       "busy": "Päivitetään…",
       "done": "Päivitetty",
       "checking": "Tarkistetaan…",
-      "checked": "Tarkistettu"
+      "checked": "Tarkistettu",
+      "retry": "Yritä uudelleen"
     },
     "welcome": {
       "label": "Tervetuloa",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "Kaverit, chat, yhteiset maailmat ilman porttien avaamista ja HD-skini tällä nimimerkillä. Voit lisätä tilin myöhemminkin Tilit-osiossa.",
       "add": "Lisää",
       "noGameTitle": "Kirjauduit sisään, mutta peliä ei ole ostettu",
-      "noGameText": "Ostitko pelin toisella sähköpostiosoitteella? Kirjaudu sillä tilillä. Voit myös pelata kokeiluversiota omalla nimimerkilläsi.",
+      "noGameText": "Ostitteko pelin toisella sähköpostiosoitteella? Kirjautukaa sisään sillä tilillä. Puhelimen tai konsolin Minecraft (Bedrock Edition) on erillinen peli, johon Java Edition ei sisälly. Voitte myös pelata kokeiluversiota omalla nimimerkillänne.",
       "noGameOther": "Kirjaudu toisella tilillä",
       "noGameName": "Pelaa nimimerkillä",
       "laDoneLead": "Tämä on käynnistimen tilisi nimimerkki. HD-skinisi ja kaverisi on jo liitetty siihen.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Kutsu palvelimelle",
         "askWorld": "Pyytää kutsua maailmaan",
         "askOpenWorld": "Pyytää avaamaan maailman",
-        "catalogProject": "Modiluettelosta"
+        "catalogProject": "Modiluettelosta",
+        "pushMessage": "Kaveri lähetti teille viestin",
+        "pushCall": "Kaveri soittaa teille",
+        "pushChannel": "Kaverien viestit"
       },
       "worlds": {
         "open": "Maailma on auki",
@@ -9593,12 +9653,25 @@
         "stop": "Pysäytä",
         "filesDamaged": "Sovelluksen pelitiedostot ovat vioittuneet tai puuttuvat. Asentakaa sovellus uudelleen.",
         "javaStartFailed": "Javan käynnistäminen pelin prosessissa epäonnistui.",
-        "toolJavaStartFailed": "Javan käynnistäminen asennusohjelman prosessissa epäonnistui."
+        "toolJavaStartFailed": "Javan käynnistäminen asennusohjelman prosessissa epäonnistui.",
+        "keysMouse": "Hiiri",
+        "keysKeys": "Näppäimet",
+        "mouseLeft": "Vasen napsautus",
+        "mouseRight": "Oikea napsautus",
+        "mouseMiddle": "Keskinapsautus",
+        "wheelUp": "Rulla ylös",
+        "wheelDown": "Rulla alas",
+        "keySpace": "Välilyönti",
+        "keyMode": "Toimintatapa",
+        "modeHold": "Pidä pohjassa",
+        "modeToggle": "Päälle ja pois",
+        "modeOnce": "Kerran",
+        "keyLabel": "Teksti"
       },
       "phoneControls": {
         "pause": "Tauko",
         "chat": "Chat",
-        "view": "Kamera",
+        "view": "Näkymä",
         "more": "Lisää",
         "pad": "Liiku",
         "sneak": "Hiivi",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Käynnistin käyttää mikrofonia vain äänipuheluihin ystävien kanssa ja mikrofonin testaukseen.",
         "macosLocalNetwork": "Käynnistin etsii Minecraft-maailmoja kotiverkosta ja muodostaa niihin suoran yhteyden pelaamista ja ystävien välisiä äänipuheluita varten. Internet toimii myös ilman tätä lupaa.",
-        "desktopComment": "Riippumaton Minecraft: Java Edition -käynnistin"
+        "desktopComment": "Riippumaton Minecraft: Java Edition -käynnistin",
+        "storePlay": "Fenek Launcher valmistelee Minecraft: Java Editionin pelaamista varten. Valitkaa versio, lisätkää halutessanne Forge, NeoForge, Fabric tai Quilt ja painakaa Pelaa. Käynnistin lataa tarvittavan Javan automaattisesti.",
+        "storeCatalog": "Modit, modipaketit, shaderit ja resurssipaketit löytyvät samasta luettelosta. Tiedostot tarkistetaan ennen kuin ne päätyvät teille, ja suosituista modeista on omat arvostelumme.",
+        "storeFriends": "Pelatkaa omissa maailmoissanne ystävienne kanssa ilman porttiasetusten säätämistä, jutelkaa chatissa ja käyttäkää HD-skiniä. Maailmoista tehdään varmuuskopiot, ja Sujuva pelaaminen auttaa tehottomammilla tietokoneilla.",
+        "storeNotOfficial": "Tämä ei ole virallinen Minecraft-tuote. Mojang tai Microsoft ei ole hyväksynyt sitä, eikä se liity kumpaankaan yritykseen."
       },
       "files": {
         "portableMarker": "Tämä käynnistin tallentaa tietonsa vieressään olevaan launcher-data-kansioon.\nPoista tämä tiedosto, jos haluat taas käyttää käyttäjäkohtaista datakansiota.\n",
@@ -10067,6 +10144,43 @@
       "hintMove": "Levy {disk} on melkein täynnä. Levyllä {other} on vapaana {free}. Siirretäänkö pelit sinne?",
       "hintMoveButton": "Siirrä levylle {other}",
       "hintLow": "{where, select, phone {Puhelimen muisti} none {Levy} other {Levy {disk}}} on melkein täynnä: vapaana {free}."
+    },
+    "startup": {
+      "title": "Käynnistys",
+      "steps": "Käynnistyksen eteneminen",
+      "check": "Tarkistetaan asennusta",
+      "checkDone": "Asennus tarkistettu",
+      "java": "Käynnistetään Javaa",
+      "javaDone": "Java käynnistetty",
+      "loader": "Ladataan: {loader}",
+      "loaderDone": "{loader} ladattu",
+      "game": "Ladataan peliä",
+      "mods": "Ladataan modeja",
+      "modsCount": "{count, plural, one {# modi} other {# modia}}",
+      "window": "Avataan peli-ikkunaa",
+      "thinking": "Peli miettii…",
+      "usually": "yleensä {time}",
+      "first": "ensimmäinen käynnistys kestää kauemmin",
+      "firstFiles": "{loader} valmistelee modeja ensimmäistä käynnistystä varten",
+      "lastTime": "Viimeksi: {time}",
+      "quiet": "Peli ei ole tulostanut mitään vähään aikaan. Suurilla modipaketeilla voi kestää näin kauan, joten odottakaa vielä hetki.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Pysäytä",
+      "stopping": "Pysäytetään…"
+    },
+    "oldSafari": {
+      "lead": "Käynnistin näyttää ikkunansa Safarin avulla. Tämän Macin Safari on liian vanha, joten osa näkymistä ei näy. Päivitys on ilmainen.",
+      "now": "Nyt Safari {version} · vaatii version 16.4 tai uudemman",
+      "needs": "Vaatii Safarin version 16.4 tai uudemman",
+      "open": "Avaa Ohjelmiston päivitys",
+      "anyway": "Avaa silti",
+      "helpTitle": "Päivitysohjeet",
+      "helpKeep": "Tiedostot, maailmat ja asetukset säilyvät.",
+      "password": "Mac saattaa pyytää salasanaa. Jos ette tiedä sitä, pyytäkää apua aikuiselta.",
+      "notOpened": "Ohjelmiston päivitys ei avautunut. Avatkaa Järjestelmäasetukset ja valitkaa Ohjelmiston päivitys.",
+      "help1": "Klikatkaa ”Avaa Ohjelmiston päivitys”.",
+      "help2": "Asentakaa tarjolla oleva macOS- tai Safari-päivitys.",
+      "help3": "Avatkaa käynnistin uudelleen."
     }
   },
   "errors": {
@@ -10647,7 +10761,7 @@
     "The server pack would have too many files.": "Palvelinpakettiin tulisi liikaa tiedostoja.",
     "The server started but isn’t responding.": "Palvelin käynnistyi, mutta ei vastaa.",
     "The server stopped while it was starting.": "Palvelin sammui käynnistyksen aikana.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Palvelimen paketti on muuttunut tai ei ole vielä valmis. Yritä hetken kuluttua uudelleen.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Palvelimen paketti on muuttunut tai ei ole vielä valmis. Yritä hetken kuluttua uudelleen.",
     "Couldn’t save the server’s files.": "Palvelimen tiedostoja ei voitu tallentaa.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Asetukset on tallennettu käynnistimen uudemmalla versiolla, joten niitä ei muutettu.",
     "The shared server list for the game is turned off.": "Pelin yhteinen palvelinluettelo on poistettu käytöstä.",
@@ -11045,7 +11159,7 @@
     "The answer could not be sent. Try again when you are online.": "Vastausta ei voitu lähettää. Yritä uudelleen, kun internetyhteys toimii.",
     "The installation record names a runtime package the launcher cannot use.": "Asennuksen tietoihin on merkitty Java-versio, jota käynnistin ei voi käyttää.",
     "The log link service": "Lokilinkkipalvelu",
-    "The public mirror is resting.": "Julkinen peilipalvelin on tilapäisesti tauolla.",
+    "The public mirror is paused for now.": "Julkinen peilipalvelin on tilapäisesti tauolla.",
     "The review service could not be reached. Try again later.": "Arvostelupalveluun ei saatu yhteyttä. Yritä myöhemmin uudelleen.",
     "The room's installation no longer exists.": "Tämän huoneen asennusta ei ole enää olemassa.",
     "This computer has no graphics driver to install.": "Tälle tietokoneelle ei ole sopivaa näytönohjaimen ajuria.",
@@ -11078,7 +11192,7 @@
     "Invalid host handoff endpoint.": "Virheellinen osoite isännöinnin siirtoa varten.",
     "Only worlds hosted by the launcher can be handed off.": "Vain käynnistimen kautta käynnistettyjen maailmojen isännöinnin voi siirtää toiselle.",
     "Reading the world folder": "Luetaan maailman kansiota",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Yhteys isäntään katkesi maailman siirron aikana. Jatka painamalla uudelleen ”Hyväksy ja lataa”.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Yhteys isäntään katkesi maailman siirron aikana. Yritä hyväksyä siirto uudelleen jatkaaksesi.",
     "The current host didn’t recognize this transfer.": "Nykyinen isäntä ei tunnistanut tätä siirtoa.",
     "The current host refused the world handoff.": "Nykyinen isäntä hylkäsi maailman siirron.",
     "The transferred world files failed verification.": "Siirretyt maailman tiedostot eivät läpäisseet eheystarkistusta.",
@@ -11097,7 +11211,7 @@
     "Nothing is waiting to be tried again.": "Täällä ei ole mitään uudelleen yritettävää.",
     "Saving the pending setup": "Odottavan asennuksen tallennus",
     "The data folder isn’t ready yet.": "Datakansio ei ole vielä valmis.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Käynnistin käynnistyi uudelleen ennen kuin tämän modipaketin tiedostot ehdittiin kopioida. Tuo se uudelleen.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Käynnistin käynnistyi uudelleen ennen kuin tämän modipaketin tiedostot ehdittiin kopioida. Tuo se uudelleen.",
     "The update was cancelled.": "Päivitys peruttiin.",
     "There is no pending modpack update to retry.": "Yksikään modipaketin päivitys ei odota uudelleenyritystä.",
     "There is nothing to update.": "Ei päivitettävää.",
@@ -11157,6 +11271,9 @@
     "Only Windows lets the launcher empty its bin.": "Käynnistin voi tyhjentää roskakorin vain Windowsissa.",
     "A backup can’t hold this many files.": "Varmuuskopioon ei mahdu näin monta tiedostoa.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Asennuksessa on tiedosto, jonka nimeä ei voi palauttaa varmuuskopiosta. Siksi asennusta ei poistettu.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Tämän asennuksen aiempi poisto on kesken, ja sen tiedostot ovat yhä käytössä. Käynnistä käynnistin uudelleen ja yritä sitten uudelleen."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Tämän asennuksen aiempi poisto on kesken, ja sen tiedostot ovat yhä käytössä. Käynnistä käynnistin uudelleen ja yritä sitten uudelleen.",
+    "This file is too large to share.": "Tiedosto on liian suuri jaettavaksi.",
+    "This server's game version isn't known yet.": "Tämän palvelimen peliversio ei ole vielä tiedossa.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Tämä Java on tehty Applen sirulla varustetuille Maceille, eikä se toimi tässä Macissa. Valitse toinen Java pelin asetuksista tai anna käynnistimen valita."
   }
 }

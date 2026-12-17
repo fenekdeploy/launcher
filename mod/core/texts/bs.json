@@ -1,4 +1,8 @@
 {
+  "link.missing": "Nedostaju ti modovi: {mods}. Pridruži se jednim klikom preko Feneka i sve će se samo instalirati: {link}",
+  "link.missingOne": "Nedostaje ti mod: {mods}. Pridruži se jednim klikom preko Feneka i sve će se samo instalirati: {link}",
+  "link.more": "{first} i još {count}",
+  "link.two": "{first} i {last}",
   "parental.fiveMinutesLeft": "Još 5 minuta",
   "parental.linkHidden": "[link skriven]",
   "parental.oneMinuteLeft": "Još 1 minuta",

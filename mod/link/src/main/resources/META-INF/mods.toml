@@ -1,0 +1,20 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "AGPL-3.0-only"
+
+[[mods]]
+modId = "fenek_link"
+version = "${version}"
+displayName = "Fenek Link"
+authors = "Fenek Launcher Contributors"
+displayURL = "https://fenek.to/"
+logoFile = "fenek-link.png"
+description = "Sends the server's mod list to the Fenek server catalog, so Fenek Launcher players get the same modpack in one click."
+
+[[dependencies.fenek_link]]
+modId = "neoforge"
+type = "required"
+mandatory = true
+versionRange = "[20.2,)"
+ordering = "NONE"
+side = "BOTH"

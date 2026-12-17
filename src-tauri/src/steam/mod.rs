@@ -222,7 +222,7 @@ fn place_in(root: &Path) -> Option<Place> {
     })
 }
 
-/// Whether this computer runs SteamOS (`/run/host/etc/os-release` in Flatpak, else `/etc/os-release`).
+/// Whether this computer runs SteamOS (`/run/host/os-release` in Flatpak, else `/etc/os-release`).
 pub fn steamos() -> bool {
     #[cfg(target_os = "linux")]
     {

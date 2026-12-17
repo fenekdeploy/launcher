@@ -48,7 +48,8 @@
       "discord": "Discord",
       "discordLine": "Sembang dan bantuan",
       "skins": "Skin",
-      "update": "Kemas kini"
+      "update": "Kemas kini",
+      "starting": "Melancarkan…"
     },
     "earn": {
       "title": "Jana Wang",
@@ -3649,7 +3650,6 @@
       "colours": "Warna: {name}.",
       "openThemes": "Buka Tema",
       "duringGame": "Semasa permainan berjalan",
-      "inBackground": "Apabila pelancar di latar belakang",
       "closeWindow": "Apabila tetingkap ditutup",
       "askWhenHosting": "Tanya dahulu jika dunia saya terbuka kepada rakan",
       "startWithSystem": "Mula bersama sistem dalam dulang sistem",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Tutup tetingkap Pelancar dan buka semula apabila keluar dari permainan",
         "keep_open": "Biarkan tetingkap Pelancar terbuka",
         "close_launcher": "Tutup Pelancar apabila tetingkap permainan dibuka (permainan terus berjalan)"
-      },
-      "inBackgrounds": {
-        "tray": "Kekal berhubung: mesej dan dunia rakan masih diterima, dengan ikon di kawasan pemberitahuan",
-        "quit": "Putuskan sambungan semasa pelancar diminimumkan"
       },
       "closeWindows": {
         "tray": "Kekalkan Pelancar dalam dulang sistem supaya anda masih menerima mesej dan jemputan ke Dunia rakan",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "Perkhidmatan log masuk menolak permintaan ini.",
       "AUTH_PROTOCOL_ERROR": "Perkhidmatan log masuk memberikan respons yang tidak difahami oleh pelancar.",
       "AUTH_NOT_CONFIGURED": "Log masuk tidak tersedia dalam versi pelancar ini.",
-      "NO_GAME_ACCESS": "Akaun ini tiada akses kepada Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "Akaun ini tidak memiliki Minecraft: Java Edition. Minecraft di telefon atau konsol (Bedrock Edition) ialah permainan yang berasingan.",
       "NOTOKEN_UNAVAILABLE": "Versi ini tiada mod demo.",
       "PROFILE_SETUP_REQUIRED": "Akaun ini belum mempunyai profil Minecraft: Java Edition.",
       "SERVICE_UNAVAILABLE": "Perkhidmatan tidak tersedia buat sementara waktu. Cuba lagi kemudian.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "Kod QR pelayan",
           "qrSave": "Simpan gambar",
           "qrSaved": "Disimpan: {name}",
-          "qrFailed": "Gambar tidak dapat disimpan."
+          "qrFailed": "Gambar tidak dapat disimpan.",
+          "link": {
+            "source": "Dari pelayan",
+            "row": "Dari pelayan · Fenek Link",
+            "connect": "Sambungkan Fenek Link",
+            "help": "Fenek Link ialah mod untuk pelayan Fabric atau NeoForge. Mod ini menghantar senarai mod pelayan kepada kami secara automatik. Pek Mod pemain anda akan dikemas kini sebaik sahaja pelayan berubah. Hanya mod daripada katalog kami dimasukkan ke dalam Pek Mod.",
+            "connected": "Disambungkan",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, other {# mod}} · senarai diterima {when}",
+            "waitingList": "Menunggu senarai daripada pelayan…",
+            "notInCatalog": "Tiada dalam katalog: {mods}",
+            "serverOnly": "Pemain tidak memerlukan {count, plural, other {# mod pelayan}}",
+            "problemLimit": "Pek Mod tidak dikemas kini: terlalu banyak perubahan hari ini. Kami akan cuba lagi apabila pelayan dimulakan semula.",
+            "problemOther": "Pek Mod tidak dikemas kini. Kami akan cuba lagi apabila pelayan dimulakan semula.",
+            "noPack": "Belum ada satu pun mod pelayan dalam katalog kami.",
+            "again": "Sambung semula",
+            "title": "Sambungkan Fenek Link",
+            "stepMod": "Letakkan mod dalam folder mods pelayan",
+            "download": "Muat turun Fenek Link",
+            "downloaded": "Disimpan: {name}",
+            "downloadFailed": "Tidak dapat memuat turun mod. Semak sambungan internet anda dan cuba lagi.",
+            "saveTitle": "Simpan Fenek Link",
+            "stepKey": "Masukkan baris ini ke dalam config/fenek-link.properties",
+            "keyHint": "Fail ini akan muncul selepas pelayan dimulakan buat kali pertama dengan mod ini. Rahsiakan kunci ini: sesiapa yang memilikinya boleh mengubah Pek Mod pelayan anda.",
+            "keyMade": "Kunci dicipta {when}. Mencipta kunci baharu akan menyahaktifkan kunci lama.",
+            "newKey": "Cipta kunci baharu",
+            "makingKey": "Mencipta kunci…",
+            "stepRestart": "Mulakan semula pelayan",
+            "listCame": "Senarai diterima: {count, plural, other {# mod}}",
+            "done": "Selesai",
+            "upload": "Muat naik fail",
+            "uploadAnother": "Fail lain",
+            "uploadDrop": "Buang",
+            "uploadHelp": "Gunakan fail .mrpack, zip daripada CurseForge atau zip folder pelayan. Mod daripada katalog ditambah sebagai pautan, mod anda sendiri akan disemak dahulu, dan fail tetapan disertakan bersama pek mod. Pek mod ini tidak dikemas kini secara automatik: muat naik fail baharu apabila pelayan berubah, atau sambungkan Fenek Link.",
+            "pickFile": "Pilih fail pek mod",
+            "uploadName": "Pek mod pelayan",
+            "uploadNone": "Tiada pek mod ditemukan dalam fail ini. Cuba fail .mrpack, zip daripada CurseForge atau zip folder pelayan.",
+            "uploadMissing": "Mod berikut tidak dapat disertakan dalam pek mod: {mods}",
+            "uploadRefused": "Katalog tidak menerima pek mod ini. Buka pek mod ini dalam Pemasangan dan kongsikannya dari situ untuk melihat sebabnya.",
+            "uploadSlow": "Proses menyalin pek mod mengambil masa terlalu lama. Cuba lagi.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, other {# mod}} daripada katalog",
+            "uploadOwn": "{count, plural, other {# mod anda sendiri akan disemak dahulu}}",
+            "uploadBundled": "{count, plural, other {# fail tetapan}}",
+            "uploadSteps": {
+              "reading": "Membaca fail…",
+              "copying": "Menyalin pek mod…",
+              "checking": "Menyemak mod…",
+              "sending": "Menghantar pek mod…"
+            },
+            "uploadMods": "{count, plural, other {Muat naik # mod}}",
+            "uploadModsHelp": "Pilih salinan setiap mod yang belum ada dalam katalog terus dari pelayan, satu fail pada satu masa. Setiap mod akan disemak dahulu, kemudian ditambahkan ke pek mod dalam masa kira-kira sepuluh minit.",
+            "uploadModTitle": "Pilih satu mod pelayan",
+            "modChecking": "Mod sedang disemak. Mod akan ditambahkan ke pek mod selepas lulus semakan.",
+            "modTaken": "Mod telah dimuat naik. Mod akan ditambahkan ke pek mod dalam masa kira-kira sepuluh minit.",
+            "modInCatalog": "Fail ini sudah ada dalam katalog sebagai {title}. Fail masih disemak, jadi mod akan ditambahkan ke pek mod kemudian.",
+            "modRefused": "Katalog tidak menerima fail ini. Pastikan fail ini ialah mod Fabric atau NeoForge daripada folder mods pelayan."
+          }
         },
         "month": "Pemain sepanjang 30 hari",
         "monthRange": "30 hari: {min, number} hingga {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Kemas kini tidak dapat dimuat turun. Pelancar akan mencuba lagi nanti.",
         "signature": "Tandatangan kemas kini tidak sepadan, jadi ia tidak dipasang.",
-        "install": "Kemas kini tidak dapat dipasang. Sila muat turunnya melalui pautan."
+        "install": "Kemas kini tidak dapat dipasang. Sila muat turunnya melalui pautan.",
+        "storage": "Ruang kosong pada telefon anda tidak mencukupi untuk kemas kini ini. Kosongkan sedikit ruang dan tekan “Kemas kini” sekali lagi.",
+        "blocked": "Telefon anda tidak membenarkan Pelancar memasang kemas kini. Ini mungkin disebabkan oleh profil kerja, kawalan ibu bapa atau Play Protect. Muat turun versi baharu di fenek.to.",
+        "conflict": "Pelancar pada telefon anda dipasang daripada sumber lain, jadi kemas kini ini tidak dapat menggantikannya. Kemas kini Pelancar melalui sumber asalnya, atau nyahpasangnya dan pasang Pelancar dari fenek.to."
       },
       "rolledBack": "Versi {failed} tidak dapat dimulakan dengan betul, jadi Pelancar kembali ke versi {version}. Tetapan anda kekal seperti sebelum kemas kini. Versi {failed} tidak akan dipasang lagi, tetapi versi yang telah dibaiki akan dipasang.",
       "notesLead": "Apa yang baharu:",
@@ -7464,7 +7519,8 @@
       "copy": "Salin",
       "copied": "Disalin",
       "downloadManually": "Muat turun pakej secara manual",
-      "noticeStore": "Salinan Pelancar ini dipasang daripada gedung aplikasi. Kemas kini di sana untuk mendapatkan versi {version}."
+      "noticeStore": "Salinan Pelancar ini dipasang daripada gedung aplikasi. Kemas kini di sana untuk mendapatkan versi {version}.",
+      "noticeZypper": "Salinan ini dipasang daripada pakej .rpm dengan repositori kami untuk zypper. Kemas kini salinan ini melalui terminal:"
     },
     "downloads": {
       "title": "Muat Turun",
@@ -8693,7 +8749,8 @@
       "busy": "Memuat semula…",
       "done": "Dimuat semula",
       "checking": "Menyemak…",
-      "checked": "Disemak"
+      "checked": "Disemak",
+      "retry": "Cuba lagi"
     },
     "welcome": {
       "label": "Selamat Datang",
@@ -8724,7 +8781,7 @@
       "addLauncherTitle": "Akaun pelancar (pilihan)",
       "add": "Tambah",
       "noGameTitle": "Sudah log masuk, tetapi belum beli permainan",
-      "noGameText": "Beli permainan dengan e-mel lain? Log masuk dengan akaun itu. Atau main demo dengan nama panggilan sendiri.",
+      "noGameText": "Sudah beli permainan ini dengan e-mel lain? Log masuk dengan akaun itu. Minecraft pada telefon atau konsol (Bedrock Edition) ialah permainan berasingan dan tidak merangkumi Java. Atau main demo dengan nama panggilan sendiri.",
       "noGameOther": "Log masuk dengan akaun lain",
       "noGameName": "Main dengan nama panggilan",
       "playMode": "Cara menjalankan permainan",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Jemputan ke Pelayan",
         "askWorld": "Meminta jemputan ke Dunia",
         "askOpenWorld": "Meminta anda membuka Dunia",
-        "catalogProject": "Dari katalog Mod"
+        "catalogProject": "Dari katalog Mod",
+        "pushMessage": "Rakan menghantar mesej kepada anda",
+        "pushCall": "Rakan sedang menghubungi anda",
+        "pushChannel": "Mesej daripada rakan"
       },
       "worlds": {
         "open": "Dunia sudah dibuka",
@@ -9593,12 +9653,25 @@
         "stop": "Hentikan",
         "filesDamaged": "Fail permainan dalam aplikasi rosak atau tiada. Pasang semula aplikasi.",
         "javaStartFailed": "Java gagal dimulakan dalam proses permainan.",
-        "toolJavaStartFailed": "Java gagal dimulakan dalam proses pemasang."
+        "toolJavaStartFailed": "Java gagal dimulakan dalam proses pemasang.",
+        "keysMouse": "Tetikus",
+        "keysKeys": "Kekunci",
+        "mouseLeft": "Klik kiri",
+        "mouseRight": "Klik kanan",
+        "mouseMiddle": "Klik tengah",
+        "wheelUp": "Tatal ke atas",
+        "wheelDown": "Tatal ke bawah",
+        "keySpace": "Bar ruang",
+        "keyMode": "Cara berfungsi",
+        "modeHold": "Tahan",
+        "modeToggle": "Hidup/mati",
+        "modeOnce": "Sekali",
+        "keyLabel": "Label"
       },
       "phoneControls": {
         "pause": "Jeda",
         "chat": "Sembang",
-        "view": "Kamera",
+        "view": "Pandangan",
         "more": "Lagi",
         "pad": "Gerak",
         "sneak": "Menyelinap",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Pelancar hanya menggunakan mikrofon untuk panggilan suara dengan rakan anda dan semasa ujian mikrofon.",
         "macosLocalNetwork": "Pelancar mencari Dunia Minecraft dalam rangkaian rumah anda dan menyambung terus ke Dunia tersebut untuk bermain dan membuat panggilan suara dengan rakan. Internet tetap berfungsi tanpa kebenaran ini.",
-        "desktopComment": "Pelancar bebas untuk Minecraft: Java Edition"
+        "desktopComment": "Pelancar bebas untuk Minecraft: Java Edition",
+        "storePlay": "Fenek Launcher menyediakan Minecraft: Java Edition untuk anda mainkan. Pilih versi, tambah Forge, NeoForge, Fabric atau Quilt jika mahu, kemudian tekan Main. Pelancar akan memuat turun Java yang sesuai secara automatik.",
+        "storeCatalog": "Mod, Pek Mod, Shader dan Pek Sumber dikumpulkan dalam satu katalog. Fail diperiksa sebelum sampai kepada anda, dan Mod popular turut disertakan dengan ulasan kami sendiri.",
+        "storeFriends": "Main di Dunia anda bersama rakan tanpa perlu menetapkan port, berbual dalam sembang dan pakai Skin HD. Sandaran dunia dibuat, dan Permainan Lancar membantu pada komputer yang kurang berkuasa.",
+        "storeNotOfficial": "Bukan produk rasmi Minecraft. Tidak diluluskan oleh Mojang atau Microsoft dan tidak berkaitan dengannya."
       },
       "files": {
         "portableMarker": "Pelancar ini menyimpan datanya dalam folder launcher-data di sebelahnya.\nPadamkan fail ini untuk menggunakan semula folder data pengguna.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "Cakera {disk} hampir penuh. Ruang kosong pada {other} ialah {free}. Pindahkan permainan ke sana?",
       "hintMoveButton": "Pindah ke {other}",
       "hintLow": "{where, select, phone {Storan telefon} none {Cakera} other {Cakera {disk}}} hampir penuh: ruang kosong hanya {free}."
+    },
+    "startup": {
+      "title": "Memulakan",
+      "steps": "Kemajuan pelancaran",
+      "check": "Menyemak pemasangan",
+      "checkDone": "Pemasangan disemak",
+      "java": "Memulakan Java",
+      "javaDone": "Java dimulakan",
+      "loader": "Memuatkan {loader}",
+      "loaderDone": "{loader} dimuatkan",
+      "game": "Memuatkan permainan",
+      "mods": "Memuatkan mod",
+      "modsCount": "{count, plural, other {# mod}}",
+      "window": "Membuka tetingkap permainan",
+      "thinking": "Permainan sedang berfikir…",
+      "usually": "biasanya {time}",
+      "first": "pelancaran pertama mengambil masa lebih lama",
+      "firstFiles": "{loader} sedang menyediakan mod untuk pelancaran pertama",
+      "lastTime": "Kali terakhir: {time}",
+      "quiet": "Permainan sudah lama tidak memaparkan mesej. Pek mod yang besar kadangkala mengambil masa begini lama. Sila tunggu sebentar lagi.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Hentikan",
+      "stopping": "Menghentikan…"
+    },
+    "oldSafari": {
+      "title": "Kemas Kini Safari",
+      "lead": "Pelancar menggunakan Safari untuk memaparkan tetingkapnya. Safari pada Mac ini terlalu lama, jadi sesetengah skrin tidak dapat dipaparkan. Kemas kini ini percuma.",
+      "password": "Mac mungkin meminta kata laluan. Jika anda tidak tahu kata laluannya, minta bantuan orang dewasa.",
+      "now": "Safari {version} sekarang · perlu 16.4 atau lebih baharu",
+      "needs": "Perlu Safari 16.4 atau lebih baharu",
+      "open": "Buka Kemas Kini Perisian",
+      "anyway": "Buka juga",
+      "notOpened": "Kemas Kini Perisian tidak dapat dibuka. Buka Keutamaan Sistem, kemudian Kemas Kini Perisian.",
+      "helpTitle": "Cara mengemas kini",
+      "help1": "Klik “Buka Kemas Kini Perisian”.",
+      "help2": "Pasang kemas kini macOS atau Safari yang ditawarkan.",
+      "help3": "Buka semula Pelancar.",
+      "helpKeep": "Fail, dunia dan tetapan anda tidak akan hilang."
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "Pek pelayan akan mengandungi terlalu banyak fail.",
     "The server started but isn’t responding.": "Pelayan telah dimulakan tetapi tidak memberikan respons.",
     "The server stopped while it was starting.": "Pelayan terhenti semasa sedang dimulakan.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Binaan pelayan telah berubah atau belum sedia. Cuba lagi sebentar nanti.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Binaan pelayan telah berubah atau belum sedia. Cuba lagi sebentar nanti.",
     "Couldn’t save the server’s files.": "Fail pelayan tidak dapat disimpan.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Tetapan disimpan oleh versi pelancar yang lebih baharu, jadi tetapan itu dibiarkan tanpa perubahan.",
     "The shared server list for the game is turned off.": "Senarai pelayan bersama untuk permainan dimatikan.",
@@ -11044,7 +11159,7 @@
     "The answer could not be sent. Try again when you are online.": "Jawapan tidak dapat dihantar. Cuba lagi apabila ada sambungan internet.",
     "The installation record names a runtime package the launcher cannot use.": "Rekod pemasangan menyatakan versi Java yang tidak dapat digunakan oleh pelancar.",
     "The log link service": "Perkhidmatan pautan log",
-    "The public mirror is resting.": "Pelayan cermin awam dihentikan sementara.",
+    "The public mirror is paused for now.": "Pelayan cermin awam dihentikan sementara.",
     "The review service could not be reached. Try again later.": "Perkhidmatan ulasan tidak dapat dihubungi. Cuba lagi kemudian.",
     "The room's installation no longer exists.": "Pemasangan untuk bilik ini sudah tiada.",
     "This computer has no graphics driver to install.": "Tiada pemacu grafik yang sesuai untuk dipasang pada komputer ini.",
@@ -11077,7 +11192,7 @@
     "Invalid host handoff endpoint.": "Alamat pemindahan pengehosan tidak sah.",
     "Only worlds hosted by the launcher can be handed off.": "Hanya Dunia yang dihoskan melalui Pelancar boleh dipindahkan kepada hos lain.",
     "Reading the world folder": "Membaca folder Dunia",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Sambungan ke hos terputus semasa pemindahan dunia. Tekan “Terima dan muat turun” sekali lagi untuk menyambung semula.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Sambungan ke hos terputus semasa pemindahan dunia. Cuba terima sekali lagi untuk menyambung semula.",
     "The current host didn’t recognize this transfer.": "Hos semasa tidak mengenali pemindahan ini.",
     "The current host refused the world handoff.": "Hos semasa menolak pemindahan dunia.",
     "The transferred world files failed verification.": "Fail dunia yang dipindahkan gagal dalam semakan integriti.",
@@ -11096,7 +11211,7 @@
     "Nothing is waiting to be tried again.": "Tiada apa-apa untuk dicuba semula.",
     "Saving the pending setup": "Menyimpan pemasangan yang ditangguhkan",
     "The data folder isn’t ready yet.": "Folder data belum sedia.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Pelancar dimulakan semula sebelum fail pek mod ini sempat disalin. Import sekali lagi.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Pelancar dimulakan semula sebelum fail pek mod ini sempat disalin. Import sekali lagi.",
     "The update was cancelled.": "Kemas kini dibatalkan.",
     "There is no pending modpack update to retry.": "Tiada kemas kini pek mod tertangguh untuk dicuba semula.",
     "There is nothing to update.": "Tiada apa-apa untuk dikemas kini.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "Pelancar hanya boleh mengosongkan Tong Kitar Semula dalam Windows.",
     "A backup can’t hold this many files.": "Sandaran tidak dapat memuatkan fail sebanyak ini.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Ada fail dalam Pemasangan ini yang namanya tidak dapat dipulihkan daripada Sandaran, jadi Pemasangan tidak dipadamkan.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Proses memadam Pemasangan ini sebelum ini belum selesai, dan failnya masih digunakan. Mulakan semula Pelancar, kemudian cuba lagi."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Proses memadam Pemasangan ini sebelum ini belum selesai, dan failnya masih digunakan. Mulakan semula Pelancar, kemudian cuba lagi.",
+    "This file is too large to share.": "Fail ini terlalu besar untuk dikongsi.",
+    "This server's game version isn't known yet.": "Versi permainan pelayan ini belum diketahui.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Java ini dibuat untuk Mac dengan Apple silicon dan tidak boleh dijalankan pada Mac ini. Pilih Java lain dalam tetapan permainan atau biarkan pelancar memilihnya."
   }
 }

@@ -162,17 +162,15 @@ const MANIFEST_LIMIT: u64 = crate::storage::document::MAX_LARGE_DOCUMENT_BYTES;
 
 /// A manifest: `Ok(None)` when it went between the listing and the read, an error when
 /// it is there but not one this launcher can use (unreadable, damaged or newer).
+/// Read without touching the file: a damaged manifest stays where it is, so the next
+/// collection still sees it and keeps its objects (find-bugs 2026-12-16 H-3).
 fn read_manifest_as(path: &Path, limit: u64) -> Result<Option<Snapshot>, ()> {
-    use crate::storage::document::{self, Loaded};
-    match document::load_limited::<Snapshot>(path, None, limit) {
+    use crate::storage::document::{self, Peeked};
+    match document::peek_limited::<Snapshot>(path, limit) {
         // A hash also names the object's file: anything but 64 hex digits
         // (a damaged or edited manifest) would point elsewhere.
-        Ok(Loaded::Valid(s) | Loaded::RecoveredFromBackup { value: s, .. })
-            if s.files.iter().all(|f| is_sha256(&f.sha256)) =>
-        {
-            Ok(Some(s))
-        }
-        Ok(Loaded::Missing) => Ok(None),
+        Peeked::Valid(s) if s.files.iter().all(|f| is_sha256(&f.sha256)) => Ok(Some(s)),
+        Peeked::Missing => Ok(None),
         _ => Err(()),
     }
 }
@@ -194,6 +192,15 @@ fn every_manifest(dir: &Path, limit: u64) -> Option<Vec<Snapshot>> {
     let mut found = Vec::new();
     for entry in entries {
         let path = entry.ok()?.path();
+        // A manifest an older launcher moved aside as damaged may still name objects:
+        // nothing is collected while one is there.
+        if path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .is_some_and(|n| n.contains(".json.corrupt-"))
+        {
+            return None;
+        }
         if path.extension().is_none_or(|x| x != "json") {
             continue;
         }

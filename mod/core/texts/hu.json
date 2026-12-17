@@ -1,4 +1,8 @@
 {
+  "link.missing": "Hiányoznak ezek a modok: {mods}. Csatlakozz egy kattintással a Feneken keresztül, és minden automatikusan települ: {link}",
+  "link.missingOne": "Hiányzik egy mod: {mods}. Csatlakozz egy kattintással a Feneken keresztül, és minden automatikusan települ: {link}",
+  "link.more": "{first} és még {count}",
+  "link.two": "{first} és {last}",
   "parental.fiveMinutesLeft": "Még 5 perc",
   "parental.linkHidden": "[hivatkozás elrejtve]",
   "parental.oneMinuteLeft": "Még 1 perc",

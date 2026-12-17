@@ -7,6 +7,9 @@
 //! and new messages in `friends://message`; it asks for history with
 //! commands. Everything people wrote is shown as plain text.
 
+#[cfg(target_os = "android")]
+pub mod push;
+
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -18,6 +21,10 @@ use tauri::{AppHandle, Emitter, Manager, Runtime};
 use crate::launcher_account::{AccountProblem, LauncherAccount};
 use crate::state::AppState;
 use crate::sync::lock;
+
+/// The longest the friends' connection waits for the phone's push token.
+#[cfg(target_os = "android")]
+const PUSH_WAIT_SECS: u64 = 8;
 
 pub const STATE_EVENT: &str = "friends://state";
 pub const MESSAGE_EVENT: &str = "friends://message";
@@ -485,6 +492,10 @@ impl Friends {
             }
             view.clone()
         };
+        #[cfg(target_os = "android")]
+        if !view.friends.is_empty() {
+            push::ask(app.state::<AppState>().settings().chat_notifications);
+        }
         let _ = app.emit(STATE_EVENT, view);
     }
 
@@ -645,6 +656,8 @@ impl Friends {
             let signed_in = state.accounts_file().launcher_account.is_some();
             let offline = state.network() == crate::state::dto::NetworkStatus::Offline;
             if !signed_in {
+                #[cfg(target_os = "android")]
+                push::drop_token();
                 self.set(&app, |view| *view = FriendsView::default());
                 lock(&self.calls).clear();
                 if let Some(voice) = app.try_state::<Arc<crate::voice::call::Voice>>() {
@@ -660,7 +673,17 @@ impl Friends {
                 continue;
             }
             let outcome = match self.refresh(&app).await {
-                Ok(()) => self.live(&app).await,
+                Ok(()) => {
+                    // Firebase may not answer for long (no Google services, a network
+                    // that blocks it): the chat and calls do not wait for it.
+                    #[cfg(target_os = "android")]
+                    let _ = tokio::time::timeout(
+                        Duration::from_secs(PUSH_WAIT_SECS),
+                        push::follow(&self, &app),
+                    )
+                    .await;
+                    self.live(&app).await
+                }
                 Err(problem) => Err(problem),
             };
             self.set(&app, |view| view.connected = false);

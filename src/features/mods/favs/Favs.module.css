@@ -987,3 +987,8 @@
 .rowDraggable[data-drag='after'] {
   box-shadow: inset 0 -2px 0 var(--color-accent);
 }
+
+/* No status dots on a phone: the words say the state. */
+:root[data-android] .state::before {
+  content: none;
+}

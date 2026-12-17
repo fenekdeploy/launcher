@@ -1,4 +1,8 @@
 {
+  "link.missing": "تنقصك بعض التعديلات: {mods}. انضم بنقرة واحدة عبر Fenek، وسيتولى تثبيت كل ما تحتاجه تلقائيًا: {link}",
+  "link.missingOne": "ينقصك تعديل: {mods}. انضم بنقرة واحدة عبر Fenek، وسيتولى تثبيت كل ما تحتاجه تلقائيًا: {link}",
+  "link.more": "{first} و{count} غيره",
+  "link.two": "{first} و{last}",
   "parental.fiveMinutesLeft": "بقيت 5 دقائق",
   "parental.linkHidden": "[رابط مخفي]",
   "parental.oneMinuteLeft": "بقيت دقيقة واحدة",

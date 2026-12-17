@@ -279,6 +279,18 @@
   flex-basis: 100%;
 }
 
+/* Delete: a square with the danger color, apart from the actions that keep the shot. */
+.deleteShot {
+  inline-size: 2rem;
+  padding: 0;
+}
+
+/* A phone's finger needs 44 px. */
+:root[data-android] .deleteShot {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+}
+
 /* ---------------------------------------------------------------- Shots as tiles */
 
 .days {

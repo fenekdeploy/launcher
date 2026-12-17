@@ -48,7 +48,8 @@
       "back": "بازگشت",
       "discord": "Discord",
       "discordLine": "گفتگو و راهنمایی",
-      "update": "به‌روزرسانی"
+      "update": "به‌روزرسانی",
+      "starting": "در حال اجرا…"
     },
     "earn": {
       "title": "کسب درآمد",
@@ -3649,7 +3650,6 @@
       "colours": "رنگ‌ها: {name}.",
       "openThemes": "باز کردن پوسته‌های ظاهری",
       "duringGame": "هنگام اجرای بازی",
-      "inBackground": "وقتی لانچر در پس‌زمینه است",
       "closeWindow": "هنگام بستن پنجره",
       "askWhenHosting": "اگر دنیای من برای دوستان باز است، قبل از بستن بپرس",
       "startWithSystem": "اجرا با روشن شدن سیستم، در سینی سیستم",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "بستن پنجره لانچر و باز کردن دوباره آن پس از خروج از بازی",
         "keep_open": "باز نگه داشتن پنجره لانچر",
         "close_launcher": "بستن لانچر با باز شدن پنجره بازی (بازی همچنان اجرا می‌شود)"
-      },
-      "inBackgrounds": {
-        "tray": "متصل بماند: پیام‌ها و دنیاهای دوستان همچنان می‌رسند و نماد لانچر در ناحیه اعلان‌ها می‌ماند",
-        "quit": "وقتی لانچر کوچک شده، اتصال قطع شود"
       },
       "closeWindows": {
         "tray": "نگه داشتن لانچر در سینی سیستم برای دریافت پیام‌ها و دعوت به دنیاهای دوستان",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "سرویس ورود این درخواست را رد کرد.",
       "AUTH_PROTOCOL_ERROR": "سرویس ورود پاسخی فرستاد که لانچر نمی‌تواند آن را بخواند.",
       "AUTH_NOT_CONFIGURED": "ورود در این نسخه از لانچر در دسترس نیست.",
-      "NO_GAME_ACCESS": "این حساب به Minecraft: Java Edition دسترسی ندارد.",
+      "NO_GAME_ACCESS": "این حساب Minecraft: Java Edition را ندارد. Minecraft روی گوشی یا کنسول (Bedrock Edition) بازی جداگانه‌ای است.",
       "NOTOKEN_UNAVAILABLE": "این نسخه حالت دمو ندارد.",
       "PROFILE_SETUP_REQUIRED": "این حساب هنوز نمایه‌ای در Minecraft: Java Edition ندارد.",
       "SERVICE_UNAVAILABLE": "سرویس موقتاً در دسترس نیست. بعداً دوباره تلاش کنید.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "کد QR سرور",
           "qrSave": "ذخیره تصویر",
           "qrSaved": "ذخیره شد: {name}",
-          "qrFailed": "تصویر ذخیره نشد."
+          "qrFailed": "تصویر ذخیره نشد.",
+          "link": {
+            "source": "از سرور",
+            "row": "از سرور · Fenek Link",
+            "connect": "اتصال Fenek Link",
+            "help": "Fenek Link مادی برای سرورهای Fabric یا NeoForge است. این ماد فهرست مادهای سرور را خودکار برای ما می‌فرستد و به‌محض تغییر سرور، مادپک بازیکن‌ها به‌روز می‌شود. فقط مادهای موجود در فهرست ما به مادپک اضافه می‌شوند.",
+            "connected": "متصل",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# ماد} other {# ماد}} · دریافت فهرست: {when}",
+            "waitingList": "در انتظار فهرست سرور…",
+            "notInCatalog": "در فهرست نیست: {mods}",
+            "serverOnly": "بازیکن‌ها به {count, plural, one {# ماد سمت سرور} other {# ماد سمت سرور}} نیازی ندارند",
+            "problemLimit": "مادپک به‌روز نشد: تعداد تغییرات امروز بیش از حد بود. پس از راه‌اندازی مجدد سرور، دوباره تلاش می‌کنیم.",
+            "problemOther": "مادپک به‌روز نشد. پس از راه‌اندازی مجدد سرور، دوباره تلاش می‌کنیم.",
+            "noPack": "هنوز هیچ‌کدام از مادهای سرور در فهرست ما نیستند.",
+            "again": "اتصال دوباره",
+            "title": "اتصال Fenek Link",
+            "stepMod": "ماد را در پوشه mods سرور قرار دهید",
+            "download": "دانلود Fenek Link",
+            "downloaded": "ذخیره شد: {name}",
+            "downloadFailed": "دانلود ماد انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.",
+            "saveTitle": "ذخیره Fenek Link",
+            "stepKey": "این خط‌ها را در config/fenek-link.properties وارد کنید",
+            "keyHint": "این فایل پس از اولین اجرای سرور با این ماد ساخته می‌شود. کلید را به کسی نشان ندهید: هر کسی آن را داشته باشد می‌تواند مادپک سرورتان را تغییر دهد.",
+            "keyMade": "زمان ساخت کلید: {when}. با ساخت کلید جدید، کلید قبلی از کار می‌افتد.",
+            "newKey": "ساخت کلید جدید",
+            "makingKey": "در حال ساخت کلید…",
+            "stepRestart": "سرور را دوباره راه‌اندازی کنید",
+            "listCame": "فهرست دریافت شد: {count, plural, one {# ماد} other {# ماد}}",
+            "done": "تمام",
+            "upload": "آپلود فایل",
+            "uploadAnother": "فایل دیگر",
+            "uploadDrop": "حذف",
+            "uploadHelp": "فایل .mrpack، فایل zip از CurseForge یا فایل zip پوشهٔ سرور را آپلود کن. مادهای موجود در فهرست به‌صورت لینک اضافه می‌شوند، مادهای خودت اول بررسی می‌شوند و فایل‌های تنظیمات هم همراه مادپک می‌آیند. این مادپک خودکار به‌روز نمی‌شود: وقتی سرور تغییر کرد، فایل جدیدی آپلود کن یا Fenek Link را وصل کن.",
+            "pickFile": "انتخاب فایل مادپک",
+            "uploadName": "مادپک سرور",
+            "uploadNone": "در این فایل مادپکی پیدا نشد. فایل .mrpack، فایل zip از CurseForge یا فایل zip پوشهٔ سرور را امتحان کن.",
+            "uploadMissing": "این مادها را نمی‌شود به مادپک اضافه کرد: {mods}",
+            "uploadRefused": "فهرست، این مادپک را نپذیرفت. آن را در «نمونه‌های بازی» باز کن و از همان‌جا به اشتراک بگذار تا دلیلش را ببینی.",
+            "uploadSlow": "کپی کردن مادپک بیش از حد طول کشید. دوباره امتحان کن.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {# ماد از فهرست} other {# ماد از فهرست}}",
+            "uploadOwn": "{count, plural, one {# ماد از مادهای خودت ابتدا بررسی می‌شود} other {# ماد از مادهای خودت ابتدا بررسی می‌شوند}}",
+            "uploadBundled": "{count, plural, one {# فایل تنظیمات} other {# فایل تنظیمات}}",
+            "uploadSteps": {
+              "reading": "در حال خواندن فایل…",
+              "copying": "در حال کپی کردن مادپک…",
+              "checking": "در حال بررسی مادها…",
+              "sending": "در حال ارسال مادپک…"
+            },
+            "uploadMods": "{count, plural, one {آپلود # ماد} other {آپلود # ماد}}",
+            "uploadModsHelp": "از هر مادی که در فهرست نیست، فایل خود سرور را انتخاب کن؛ هر بار یک فایل. هر فایل اول بررسی می‌شود، بعد مادپک آن را ظرف حدود ده دقیقه دریافت می‌کند.",
+            "uploadModTitle": "انتخاب یکی از مادهای سرور",
+            "modChecking": "ماد در حال بررسی است. وقتی تأیید شود، مادپک آن را دریافت می‌کند.",
+            "modTaken": "ماد آپلود شد. مادپک آن را ظرف حدود ده دقیقه دریافت می‌کند.",
+            "modInCatalog": "این فایل از قبل با نام {title} در فهرست هست. هنوز در حال بررسی است، پس مادپک آن را بعداً دریافت می‌کند.",
+            "modRefused": "این فایل در فهرست پذیرفته نشد. مطمئن شو که فایل، ماد Fabric یا NeoForge از پوشه mods سرور است."
+          }
         },
         "month": "بازیکن‌ها در ۳۰ روز",
         "monthRange": "در ۳۰ روز: از {min, number} تا {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "دانلود به‌روزرسانی انجام نشد. لانچر بعداً دوباره تلاش می‌کند.",
         "signature": "امضای به‌روزرسانی تأیید نشد، برای همین نصب نشد.",
-        "install": "نصب به‌روزرسانی انجام نشد. لطفاً آن را از طریق لینک دانلود کنید."
+        "install": "نصب به‌روزرسانی انجام نشد. لطفاً آن را از طریق لینک دانلود کنید.",
+        "storage": "گوشی‌تان فضای خالی کافی برای به‌روزرسانی ندارد. کمی فضا خالی کنید و دوباره «به‌روزرسانی» را بزنید.",
+        "blocked": "گوشی اجازه نداد لانچر به‌روزرسانی را نصب کند. نمایه کاری، کنترل والدین یا «سپر ایمنی Play» ممکن است جلوی نصب را گرفته باشد. نسخه جدید را از fenek.to دانلود کنید.",
+        "conflict": "لانچر روی گوشی‌تان از جای دیگری نصب شده و این به‌روزرسانی نمی‌تواند جایگزین آن شود. آن را از همان جایی که دانلود کرده‌اید به‌روزرسانی کنید، یا حذفش کنید و لانچر را از fenek.to نصب کنید."
       },
       "rolledBack": "نسخه {failed} درست اجرا نشد، برای همین لانچر به نسخه {version} برگشت. تنظیمات شما مثل قبل از به‌روزرسانی است. نسخه {failed} دیگر نصب نمی‌شود، اما نسخه اصلاح‌شده نصب خواهد شد.",
       "notesLead": "تازه‌ها:",
@@ -7464,7 +7519,8 @@
       "copy": "کپی",
       "copied": "کپی شد",
       "downloadManually": "دانلود دستی بسته",
-      "noticeStore": "این نسخه از فروشگاه برنامه‌ها نصب شده است. لانچر را از همان‌جا به نسخه {version} به‌روزرسانی کنید."
+      "noticeStore": "این نسخه از فروشگاه برنامه‌ها نصب شده است. لانچر را از همان‌جا به نسخه {version} به‌روزرسانی کنید.",
+      "noticeZypper": "این نسخه از بستهٔ .rpm همراه با مخزن ما برای zypper نصب شده است. برای به‌روزرسانی، این دستور را در ترمینال اجرا کنید:"
     },
     "downloads": {
       "title": "دانلودها",
@@ -8693,7 +8749,8 @@
       "busy": "در حال تازه‌سازی…",
       "done": "تازه‌سازی شد",
       "checking": "در حال بررسی…",
-      "checked": "بررسی شد"
+      "checked": "بررسی شد",
+      "retry": "تلاش دوباره"
     },
     "welcome": {
       "label": "خوش آمدید",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "دوستان، چت، دنیاهای مشترک بدون تنظیم پورت و پوسته HD با همین نام بازیکن. بعداً هم می‌توانی در بخش «حساب‌ها» اضافه‌اش کنی.",
       "add": "افزودن",
       "noGameTitle": "وارد شدی، اما بازی را نخریده‌ای",
-      "noGameText": "بازی را با ایمیل دیگری خریده‌ای؟ با همان حساب وارد شو. یا با نام بازیکن خودت دمو را بازی کن.",
+      "noGameText": "بازی را با ایمیل دیگری خریده‌اید؟ با همان حساب وارد شوید. Minecraft روی گوشی یا کنسول (Bedrock Edition) بازی جداگانه‌ای است و شامل Java نمی‌شود. یا با نام بازیکن خودتان دمو را بازی کنید.",
       "noGameOther": "ورود با حساب دیگر",
       "noGameName": "بازی با نام بازیکن",
       "laDoneLead": "این نام بازیکنِ حساب لانچر توست. پوسته HD و دوستانت از قبل به آن وصل‌اند.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "دعوت به سرور",
         "askWorld": "درخواست دعوت به دنیا دارد",
         "askOpenWorld": "می‌خواهد دنیایی را باز کنید",
-        "catalogProject": "از فهرست مادها"
+        "catalogProject": "از فهرست مادها",
+        "pushMessage": "یکی از دوستانتان برای شما پیام فرستاده",
+        "pushCall": "یکی از دوستانتان با شما تماس می‌گیرد",
+        "pushChannel": "پیام‌های دوستان"
       },
       "worlds": {
         "open": "دنیا باز است",
@@ -9593,12 +9653,25 @@
         "stop": "توقف",
         "filesDamaged": "فایل‌های بازی در برنامه خراب شده‌اند یا وجود ندارند. برنامه را دوباره نصب کنید.",
         "javaStartFailed": "Java در فرایند بازی اجرا نشد.",
-        "toolJavaStartFailed": "Java در فرایند نصب‌کننده اجرا نشد."
+        "toolJavaStartFailed": "Java در فرایند نصب‌کننده اجرا نشد.",
+        "keysMouse": "ماوس",
+        "keysKeys": "کلیدها",
+        "mouseLeft": "کلیک چپ",
+        "mouseRight": "کلیک راست",
+        "mouseMiddle": "کلیک وسط",
+        "wheelUp": "چرخ ماوس به بالا",
+        "wheelDown": "چرخ ماوس به پایین",
+        "keySpace": "فاصله",
+        "keyMode": "نحوه کار",
+        "modeHold": "نگه داشتن",
+        "modeToggle": "روشن و خاموش",
+        "modeOnce": "یک بار",
+        "keyLabel": "برچسب"
       },
       "phoneControls": {
         "pause": "مکث",
         "chat": "گفتگو",
-        "view": "دوربین",
+        "view": "نما",
         "more": "بیشتر",
         "pad": "حرکت",
         "sneak": "آهسته رفتن",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "لانچر فقط هنگام تماس صوتی با دوستانتان و آزمایش میکروفون، از میکروفون استفاده می‌کند.",
         "macosLocalNetwork": "لانچر دنیاهای Minecraft را در شبکه خانگی شما پیدا می‌کند و برای بازی و تماس صوتی با دوستانتان، مستقیم به آن‌ها وصل می‌شود. اینترنت بدون این مجوز هم کار می‌کند.",
-        "desktopComment": "لانچر مستقل برای Minecraft: Java Edition"
+        "desktopComment": "لانچر مستقل برای Minecraft: Java Edition",
+        "storePlay": "Fenek Launcher بازی Minecraft: Java Edition را برای اجرا آماده می‌کند. نسخه‌ای را انتخاب کنید، اگر خواستید Forge، NeoForge، Fabric یا Quilt را اضافه کنید و «بازی» را بزنید. لانچر خودش نسخه مناسب Java را دانلود می‌کند.",
+        "storeCatalog": "مادها، مادپک‌ها، شیدرها و بسته‌های منابع همگی در یک فهرست جمع شده‌اند. فایل‌ها پیش از رسیدن به دست شما بررسی می‌شوند و برای مادهای پرطرفدار هم نقد و بررسی خودمان را نوشته‌ایم.",
+        "storeFriends": "بدون تنظیم پورت‌ها، در دنیاهای خود با دوستانتان بازی کنید، با آن‌ها گپ بزنید و پوسته HD بپوشید. از دنیاها نسخه پشتیبان گرفته می‌شود و «بازی روان» هم به اجرای بهتر بازی روی کامپیوترهای ضعیف‌تر کمک می‌کند.",
+        "storeNotOfficial": "این محصول رسمی Minecraft نیست. Mojang یا Microsoft آن را تأیید نکرده‌اند و ارتباطی با آن ندارند."
       },
       "files": {
         "portableMarker": "این لانچر داده‌هایش را در پوشهٔ launcher-data کنار خود ذخیره می‌کند.\nبرای استفادهٔ دوباره از پوشهٔ داده‌های کاربر، این فایل را حذف کنید.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "دیسک {disk} تقریباً پر شده است. روی {other}، {free} فضای خالی هست. بازی‌ها به آنجا منتقل شوند؟",
       "hintMoveButton": "انتقال به {other}",
       "hintLow": "{where, select, phone {حافظهٔ گوشی} none {دیسک} other {دیسک {disk}}} تقریباً پر شده است: {free} فضای خالی باقی مانده است."
+    },
+    "startup": {
+      "title": "در حال اجرا",
+      "steps": "روند اجرا",
+      "check": "در حال بررسی نمونه بازی",
+      "checkDone": "نمونه بازی بررسی شد",
+      "java": "در حال اجرای Java",
+      "javaDone": "Java اجرا شد",
+      "loader": "در حال بارگذاری {loader}",
+      "loaderDone": "{loader} بارگذاری شد",
+      "game": "در حال بارگذاری بازی",
+      "mods": "در حال بارگذاری مادها",
+      "modsCount": "{count, plural, one {# ماد} other {# ماد}}",
+      "window": "در حال باز کردن پنجره بازی",
+      "thinking": "بازی دارد فکر می‌کند…",
+      "usually": "معمولاً {time}",
+      "first": "اجرای اول همیشه بیشتر طول می‌کشد",
+      "firstFiles": "{loader} دارد مادها را برای اجرای اول آماده می‌کند",
+      "lastTime": "دفعه قبل: {time}",
+      "quiet": "مدتی است بازی پیامی نداده. این اتفاق برای مادپک‌های بزرگ پیش می‌آید، کمی بیشتر صبر کنید.",
+      "seconds": "{seconds, number, ::.#} ثانیه",
+      "stop": "توقف",
+      "stopping": "در حال توقف…"
+    },
+    "oldSafari": {
+      "title": "Safari را به‌روز کنید",
+      "lead": "لانچر برای نمایش پنجره‌هایش از Safari استفاده می‌کند. نسخه Safari این Mac خیلی قدیمی است و بعضی صفحه‌ها نمایش داده نمی‌شوند. به‌روزرسانی رایگان است.",
+      "password": "ممکن است Mac رمز عبورش را بخواهد. اگر آن را نمی‌دانید، از یک بزرگ‌تر کمک بگیرید.",
+      "now": "نسخه فعلی Safari: {version} · نسخه موردنیاز: 16.4 یا جدیدتر",
+      "needs": "به Safari نسخه 16.4 یا جدیدتر نیاز است",
+      "open": "باز کردن به‌روزرسانی نرم‌افزار",
+      "anyway": "به هر حال باز شود",
+      "notOpened": "بخش به‌روزرسانی نرم‌افزار باز نشد. «تنظیمات سیستم» و سپس «به‌روزرسانی نرم‌افزار» را باز کنید.",
+      "helpTitle": "روش به‌روزرسانی",
+      "help1": "روی «باز کردن به‌روزرسانی نرم‌افزار» کلیک کنید.",
+      "help2": "به‌روزرسانی پیشنهادی macOS یا Safari را نصب کنید.",
+      "help3": "لانچر را دوباره باز کنید.",
+      "helpKeep": "فایل‌ها، دنیاها و تنظیمات شما از بین نمی‌روند."
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "تعداد فایل‌های مادپک سرور از حد مجاز بیشتر می‌شود.",
     "The server started but isn’t responding.": "سرور اجرا شد، اما پاسخ نمی‌دهد.",
     "The server stopped while it was starting.": "سرور هنگام راه‌اندازی متوقف شد.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "مادپک سرور تغییر کرده یا هنوز آماده نیست. کمی بعد دوباره تلاش کنید.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "مادپک سرور تغییر کرده یا هنوز آماده نیست. کمی بعد دوباره تلاش کنید.",
     "Couldn’t save the server’s files.": "فایل‌های سرور ذخیره نشدند.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "تنظیمات با نسخه جدیدتری از لانچر ذخیره شده‌اند؛ به همین دلیل بدون تغییر باقی ماندند.",
     "The shared server list for the game is turned off.": "فهرست مشترک سرورهای بازی خاموش است.",
@@ -11039,7 +11154,7 @@
     "The answer could not be sent. Try again when you are online.": "پاسخ ارسال نشد. وقتی به اینترنت وصل شدید، دوباره تلاش کنید.",
     "The installation record names a runtime package the launcher cannot use.": "در اطلاعات ثبت‌شده برای نمونه بازی، نسخه‌ای از Java مشخص شده که لانچر نمی‌تواند از آن استفاده کند.",
     "The log link service": "سرویس پیوند گزارش‌ها",
-    "The public mirror is resting.": "سرور آینه عمومی موقتاً غیرفعال است.",
+    "The public mirror is paused for now.": "سرور آینه عمومی موقتاً غیرفعال است.",
     "The review service could not be reached. Try again later.": "ارتباط با سرویس نظرات برقرار نشد. بعداً دوباره تلاش کنید.",
     "The room's installation no longer exists.": "نمونه بازی این اتاق دیگر وجود ندارد.",
     "This computer has no graphics driver to install.": "درایور گرافیک مناسبی برای نصب روی این رایانه وجود ندارد.",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "آدرس انتقال میزبانی نامعتبر است.",
     "Only worlds hosted by the launcher can be handed off.": "فقط میزبانی دنیاهایی را می‌توان واگذار کرد که از طریق لانچر اجرا شده‌اند.",
     "Reading the world folder": "خواندن پوشه دنیا",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "هنگام انتقال دنیا، ارتباط با میزبان قطع شد. برای ادامه، دوباره روی «پذیرش و دانلود» بزنید.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "هنگام انتقال دنیا، ارتباط با میزبان قطع شد. برای ادامه، دوباره آن را بپذیرید.",
     "The current host didn’t recognize this transfer.": "میزبان فعلی این انتقال را نشناخت.",
     "The current host refused the world handoff.": "میزبان فعلی انتقال دنیا را نپذیرفت.",
     "The transferred world files failed verification.": "فایل‌های منتقل‌شده دنیا از بررسی صحت عبور نکردند.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "چیزی برای تلاش دوباره وجود ندارد.",
     "Saving the pending setup": "ذخیره نصب در انتظار",
     "The data folder isn’t ready yet.": "پوشه داده‌ها هنوز آماده نیست.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "لانچر پیش از کپی شدن فایل‌های این مادپک دوباره راه‌اندازی شد. آن را دوباره وارد کنید.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "لانچر پیش از کپی شدن فایل‌های این مادپک دوباره راه‌اندازی شد. آن را دوباره وارد کنید.",
     "The update was cancelled.": "به‌روزرسانی لغو شد.",
     "There is no pending modpack update to retry.": "هیچ به‌روزرسانی معلقی برای مادپک وجود ندارد که دوباره امتحان شود.",
     "There is nothing to update.": "چیزی برای به‌روزرسانی وجود ندارد.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "لانچر فقط در Windows می‌تواند سطل بازیافت را خالی کند.",
     "A backup can’t hold this many files.": "این تعداد فایل در یک نسخه پشتیبان جا نمی‌شود.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "نام یکی از فایل‌های این نمونه بازی از نسخه پشتیبان قابل بازیابی نیست؛ به همین دلیل نمونه بازی حذف نشد.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "حذف قبلی این نمونه بازی تمام نشده و فایل‌هایش هنوز در حال استفاده‌اند. لانچر را ببندید و دوباره باز کنید، سپس دوباره تلاش کنید."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "حذف قبلی این نمونه بازی تمام نشده و فایل‌هایش هنوز در حال استفاده‌اند. لانچر را ببندید و دوباره باز کنید، سپس دوباره تلاش کنید.",
+    "This file is too large to share.": "حجم این فایل برای اشتراک‌گذاری بیش از حد زیاد است.",
+    "This server's game version isn't known yet.": "نسخه بازی این سرور هنوز مشخص نیست.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "این Java برای مک‌های مجهز به Apple silicon ساخته شده و روی این مک اجرا نمی‌شود. در تنظیمات بازی، Java دیگری انتخاب کنید یا انتخاب را به لانچر بسپارید."
   }
 }

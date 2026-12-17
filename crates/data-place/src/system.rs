@@ -113,6 +113,33 @@ fn gather(places: &mut Places) {
         }
     }
     places.cloud_roots.push((mobile, Cloud::ICloud));
+    // Network shares (SMB, NFS, AFP, WebDAV) mounted under /Volumes, as `mount` lists them.
+    if let Ok(out) = std::process::Command::new("/sbin/mount")
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .output()
+    {
+        let text = String::from_utf8_lossy(&out.stdout);
+        places.network_roots.extend(network_mounts(&text));
+    }
+}
+
+/// The network shares in `mount`'s list ("//me@nas/share on /Volumes/share (smbfs, …)"):
+/// their mount points under /Volumes.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub(crate) fn network_mounts(text: &str) -> Vec<PathBuf> {
+    const NETWORK: &[&str] = &["smbfs", "nfs", "afpfs", "webdav", "cifs", "ftp"];
+    text.lines()
+        .take(4 * MAX_ENTRIES)
+        .filter_map(|line| {
+            let (_, rest) = line.split_once(" on ")?;
+            let (mount, kind) = rest.rsplit_once(" (")?;
+            let kind = kind.split([',', ')']).next()?.trim();
+            (NETWORK.contains(&kind) && mount.starts_with("/Volumes/"))
+                .then(|| PathBuf::from(mount))
+        })
+        .take(MAX_ENTRIES)
+        .collect()
 }
 
 #[cfg(not(any(windows, target_os = "macos")))]
@@ -125,4 +152,27 @@ fn bounded(raw: &str) -> Option<PathBuf> {
     (!raw.is_empty() && raw.len() <= 1024 && !raw.chars().any(char::is_control))
         .then(|| PathBuf::from(raw))
         .filter(|p| p.is_absolute())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn network_shares_from_the_mount_list() {
+        let text = "/dev/disk3s1s1 on / (apfs, sealed, local, read-only, journaled)\n\
+                    //me@nas._smb._tcp.local/Games on /Volumes/Games (smbfs, nodev, nosuid, mounted by me)\n\
+                    nas:/export/mc on /Volumes/My Share (nfs, asynchronous)\n\
+                    /dev/disk5s1 on /Volumes/USB SSD (apfs, local, nodev, nosuid, journaled)\n\
+                    map auto_home on /System/Volumes/Data/home (autofs, automounted, nobrowse)\n\
+                    //me@nas/x on /private/tmp/x (smbfs)\n\
+                    junk";
+        assert_eq!(
+            network_mounts(text),
+            [
+                PathBuf::from("/Volumes/Games"),
+                PathBuf::from("/Volumes/My Share")
+            ]
+        );
+    }
 }

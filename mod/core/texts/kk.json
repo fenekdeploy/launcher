@@ -1,4 +1,8 @@
 {
+  "link.missing": "Мына модтар жетіспейді: {mods}. Fenek арқылы бір батырмамен кір, бәрі өздігінен орнатылады: {link}",
+  "link.missingOne": "Мына мод жетіспейді: {mods}. Fenek арқылы бір батырмамен кір, бәрі өздігінен орнатылады: {link}",
+  "link.more": "{first} және тағы {count}",
+  "link.two": "{first} және {last}",
   "parental.fiveMinutesLeft": "5 минут қалды",
   "parental.linkHidden": "[сілтеме жасырылған]",
   "parental.oneMinuteLeft": "1 минут қалды",

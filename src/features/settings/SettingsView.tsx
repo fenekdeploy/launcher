@@ -373,27 +373,6 @@ function GeneralSettings({
             ))}
           </fieldset>
         )}
-        {onPhone && (
-          // A phone keeps the launcher with a notification instead of a tray
-          // (stage 6); a choice never made counts as staying.
-          <fieldset className={forms.choices} disabled={disabled} aria-busy={pending || undefined}>
-            <legend>{t.inBackground}</legend>
-            {closes.map((close) => (
-              <label key={close} className={forms.choice}>
-                <input
-                  type="radio"
-                  name="inBackground"
-                  value={close}
-                  checked={(settings.closeWindow === 'quit' ? 'quit' : 'tray') === close}
-                  onChange={() => {
-                    save({ closeWindow: close });
-                  }}
-                />
-                {t.inBackgrounds[close]}
-              </label>
-            ))}
-          </fieldset>
-        )}
         {settings.tray && (
           <fieldset className={forms.choices} disabled={disabled} aria-busy={pending || undefined}>
             <legend>{t.closeWindow}</legend>

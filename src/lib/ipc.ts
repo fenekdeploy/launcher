@@ -2078,6 +2078,21 @@ export const ipc = {
   monitorBuildPictureRemove: (id: string, n: number): Promise<{ waiting: string[] }> =>
     invoke<{ waiting: string[] }>('monitor_build_picture_remove', { id, n }),
   monitorRemove: (id: string): Promise<void> => invoke('monitor_remove', { id }),
+  /** A new Fenek Link key for the server, shown this once. */
+  monitorLinkKey: (id: string): Promise<string> => invoke<string>('monitor_link_key', { id }),
+  /** Takes the server's Fenek Link key away, with its list. */
+  monitorLinkKeyDrop: (id: string): Promise<void> => invoke('monitor_link_key_drop', { id }),
+  /** Saves the Fenek Link server mod; null when the dialog was closed. */
+  monitorLinkModSave: (title?: string, share = false): Promise<string | null> =>
+    invoke<string | null>('monitor_link_mod_save', { title, share }),
+  /** One of a server's mods the catalog lacks, shared by link as the owner's own;
+   * null when the dialog was closed. */
+  monitorLinkModUpload: (
+    title: string,
+    game: string,
+    loader: string,
+  ): Promise<ModsOwnFileShared | null> =>
+    invoke<ModsOwnFileShared | null>('monitor_link_mod_upload', { title, game, loader }),
   monitorSetAlerts: (id: string, webhook: string): Promise<ServerAlerts> =>
     invoke<ServerAlerts>('monitor_set_alerts', { id, webhook }),
   monitorDeleteAlerts: (id: string): Promise<ServerAlerts> =>
@@ -2363,6 +2378,8 @@ export const ipc = {
     invoke<MovedToApplications>('move_to_applications'),
   /** macOS: opens Apple Terminal so an Apple silicon player can install Rosetta 2. */
   installRosetta: (): Promise<void> => invoke('install_rosetta'),
+  openSoftwareUpdate: (): Promise<boolean> => invoke('open_software_update'),
+  safariVersion: (): Promise<string | null> => invoke('safari_version'),
   /** Linux AppImage: 'ask' when the application menu entry should be offered. */
   appMenu: (): Promise<AppMenuOffer | null> => invoke<AppMenuOffer | null>('app_menu'),
   /** The website link the launcher was opened with, once; null when none waits. */

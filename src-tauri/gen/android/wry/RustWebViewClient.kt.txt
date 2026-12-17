@@ -1,0 +1,12 @@
+    // The launcher's web view lives in a renderer process of its own. When Android ends that
+    // process (low memory) or it crashes, a client that does not answer has Android end the
+    // whole app: a game, a call and a world open to friends with it. The page goes with its
+    // renderer, so the screen is made again, as after a turn of the phone, and the window
+    // library makes the page again on it.
+    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+        val screen = view.context as? android.app.Activity
+        (view.parent as? android.view.ViewGroup)?.removeView(view)
+        view.destroy()
+        if (screen != null && !screen.isFinishing && !screen.isDestroyed) screen.recreate()
+        return true
+    }

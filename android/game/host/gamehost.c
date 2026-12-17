@@ -787,6 +787,9 @@ static void JNICALL vm_abort(void) { finish(134); }
 // so a player's report says where the game stood.
 
 static char *stacks_path;
+// `<run>/game.render`: the debug build's look at where the drawing threads are, every few
+// seconds (GameActivity), printed like the game screen's short answer.
+static char *render_path;
 // The game screen asked (1), and how many times its answer was printed.
 static atomic_int stacks_asked;
 static atomic_int stacks_printed;
@@ -869,6 +872,10 @@ static void *stacks_watch(void *arg) {
     nanosleep(&pause, NULL);
     int screen = atomic_exchange(&stacks_asked, 0);
     int lab = !screen && stacks_path != NULL && access(stacks_path, F_OK) == 0;
+    if (!screen && !lab && render_path != NULL && access(render_path, F_OK) == 0) {
+      unlink(render_path);
+      screen = 2;
+    }
     if (!screen && !lab) continue;
     if (lab) unlink(stacks_path);
     JNIEnv *env = NULL;
@@ -878,7 +885,7 @@ static void *stacks_watch(void *arg) {
       print_stacks(env, lab);
       (*env)->PopLocalFrame(env, NULL);
     }
-    if (screen) atomic_fetch_add(&stacks_printed, 1);
+    if (screen == 1) atomic_fetch_add(&stacks_printed, 1);
   }
   return NULL;
 }
@@ -889,6 +896,10 @@ static void watch_stacks(JavaVM *vm) {
   if (log_output && length >= 5 &&
       asprintf(&stacks_path, "%.*s.stacks", (int)(length - 5), exit_path) < 0) {
     stacks_path = NULL;
+  }
+  if (log_output && length >= 5 &&
+      asprintf(&render_path, "%.*s.render", (int)(length - 5), exit_path) < 0) {
+    render_path = NULL;
   }
   pthread_t watch;
   if (pthread_create(&watch, NULL, stacks_watch, vm) == 0) pthread_detach(watch);

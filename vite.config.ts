@@ -133,6 +133,11 @@ export default defineConfig({
         : process.env.TAURI_ENV_PLATFORM === 'android'
           ? 'chrome87'
           : 'safari13',
+    // No module preload polyfill: on a webview without `modulepreload` (Safari before 17,
+    // macOS 11 and 12) it fetches each preloaded script, which the CSP's `connect-src`
+    // refuses, and every start reported "Not allowed by ContentSecurityPolicy" as an
+    // error in the window. Such a webview loads the same scripts by their imports.
+    modulePreload: { polyfill: false },
     // A debug build points at its maps; a Package build keeps hidden ones apart.
     sourcemap: debug ? true : symbols ? 'hidden' : false,
     minify: !debug,

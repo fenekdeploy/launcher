@@ -40,6 +40,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -151,7 +152,7 @@ public final class FenekSkins implements Skins.Sink {
 
                 @Override
                 public int[] slots(Object container) {
-                    List<Slot> slots = ((AbstractContainerScreen<?>) container).getMenu().slots;
+                    List<Slot> slots = menuSlots(((AbstractContainerScreen<?>) container).getMenu());
                     int[] out = new int[slots.size() * 2];
                     int n = 0;
                     for (Slot slot : slots) {
@@ -167,6 +168,35 @@ public final class FenekSkins implements Skins.Sink {
     }
 
     private static Field abilities;
+    private static Field slotsField;
+
+    /**
+     * A menu's slots, by what its fields hold: the field is a List before 1.17 and a
+     * NonNullList after, so naming it fails on half of the releases this jar runs on.
+     */
+    @SuppressWarnings("unchecked")
+    static List<Slot> menuSlots(AbstractContainerMenu menu) {
+        try {
+            if (slotsField != null) {
+                return (List<Slot>) slotsField.get(menu);
+            }
+            for (Field field : AbstractContainerMenu.class.getDeclaredFields()) {
+                if (!List.class.isAssignableFrom(field.getType())
+                        || java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+                    continue;
+                }
+                field.setAccessible(true);
+                List<?> list = (List<?>) field.get(menu);
+                if (list != null && !list.isEmpty() && list.get(0) instanceof Slot) {
+                    slotsField = field;
+                    return (List<Slot>) list;
+                }
+            }
+            return java.util.Collections.emptyList();
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
+    }
 
     /**
      * The player's abilities, by the field's type: a method before 1.17 and a field after
@@ -301,14 +331,14 @@ public final class FenekSkins implements Skins.Sink {
 
     /** The frames of a texture, registered once however many players wear it. */
     private ResourceLocation[] take(Texture texture, byte[] png) {
-        Registered known = registered.get(texture.hash);
+        Registered known = registered.get(texture.key());
         if (known == null) {
             ResourceLocation[][] made = register(texture, png);
             if (made == null) {
                 return null;
             }
             known = new Registered(made[0], made[1]);
-            registered.put(texture.hash, known);
+            registered.put(texture.key(), known);
             for (int f = 0; f < made[0].length; f++) {
                 if (made[1][f] != null) {
                     glows.put(made[0][f], made[1][f]);
@@ -328,9 +358,9 @@ public final class FenekSkins implements Skins.Sink {
     }
 
     private void release(Texture texture) {
-        Registered known = texture == null ? null : registered.get(texture.hash);
+        Registered known = texture == null ? null : registered.get(texture.key());
         if (known != null && --known.users <= 0) {
-            registered.remove(texture.hash);
+            registered.remove(texture.key());
             for (ResourceLocation frame : known.frames) {
                 glows.remove(frame);
                 Minecraft.getInstance().getTextureManager().release(frame);
@@ -349,6 +379,8 @@ public final class FenekSkins implements Skins.Sink {
      * Null if it cannot be.
      */
     private static ResourceLocation[][] register(Texture texture, byte[] png) {
+        ResourceLocation[] frames = new ResourceLocation[texture.frames];
+        ResourceLocation[] glows = new ResourceLocation[texture.frames];
         try (NativeImage image = NativeImage.read(new ByteArrayInputStream(png))) {
             if (image.getWidth() != texture.width || image.getHeight() != texture.height) {
                 return null;
@@ -356,8 +388,6 @@ public final class FenekSkins implements Skins.Sink {
             int width = texture.width;
             int height = texture.frameHeight();
             byte[] mask = Glow.mask(png, texture.width, texture.height);
-            ResourceLocation[] frames = new ResourceLocation[texture.frames];
-            ResourceLocation[] glows = new ResourceLocation[texture.frames];
             for (int f = 0; f < texture.frames; f++) {
                 int[] argb = new int[width * height];
                 for (int y = 0; y < height; y++) {
@@ -387,6 +417,15 @@ public final class FenekSkins implements Skins.Sink {
             return new ResourceLocation[][] {frames, glows};
         } catch (IOException | RuntimeException e) {
             LOG.warn("A texture could not be used: {}", e.getClass().getSimpleName());
+            // The frames registered before it failed go too.
+            for (int f = 0; f < frames.length; f++) {
+                if (frames[f] != null) {
+                    Minecraft.getInstance().getTextureManager().release(frames[f]);
+                }
+                if (glows[f] != null) {
+                    Minecraft.getInstance().getTextureManager().release(glows[f]);
+                }
+            }
             return null;
         }
     }

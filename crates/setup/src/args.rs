@@ -33,11 +33,18 @@ const MAX_VALUE: usize = 1024;
 /// More arguments than switches exist is not a command line of ours.
 const MAX_ARGS: usize = 16;
 
-/// Read-only updating splash shown while NSIS silently replaces the launcher on Windows.
+/// The updating splash on Windows: it runs the verified update package silently once
+/// the launcher (`pid`) has closed, and shows the Workbench card until the updated
+/// launcher opens.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Updating {
     pub pid: u32,
     pub version: String,
+    /// The package the launcher verified and wrote: `<temp>\fenek-update-<pid>.exe`.
+    pub package: String,
+    /// The launcher that handed the update over, started again if the package fails;
+    /// passed because its process may be gone before the card can ask for its path.
+    pub launcher: Option<String>,
     /// `Some(true)` = dark, `Some(false)` = light, `None` = system theme.
     pub dark: Option<bool>,
 }
@@ -49,6 +56,34 @@ fn valid_version(v: &str) -> bool {
         && v.bytes()
             .all(|b| b.is_ascii_alphanumeric() || b".+-".contains(&b))
         && !v.contains("..")
+}
+
+/// The package's name as the launcher writes it: `fenek-update-<pid>.exe`, in a
+/// folder given by a plain absolute path (`C:\...`), with no `..` in it. The splash
+/// also checks that the folder is the temporary folder before it runs the package.
+fn valid_package(path: &str, pid: u32) -> bool {
+    let name = path.rsplit('\\').next().unwrap_or_default();
+    plain_absolute(path) && name.eq_ignore_ascii_case(&format!("fenek-update-{pid}.exe"))
+}
+
+/// A plain absolute path (`C:\...`, no `/`, no `.` or `..`) ending in the launcher's
+/// program name.
+fn valid_launcher(path: &str) -> bool {
+    plain_absolute(path)
+        && path
+            .rsplit('\\')
+            .next()
+            .is_some_and(|name| name.eq_ignore_ascii_case(crate::plan::LAUNCHER_EXE))
+}
+
+fn plain_absolute(path: &str) -> bool {
+    let bytes = path.as_bytes();
+    bytes.len() > 3
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && bytes[2] == b'\\'
+        && !path.contains('/')
+        && !path.split('\\').any(|part| part == ".." || part == ".")
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -68,7 +103,7 @@ pub struct Args {
     pub uninstall: bool,
     /// The elevated run that makes folders for the player.
     pub prepare: Option<Prepare>,
-    /// Branded updating splash shown while NSIS installs an update silently.
+    /// Branded updating splash that runs the update package silently.
     pub updating: Option<Updating>,
     /// The creator's code from this program's file name, never from the
     /// command line (`creator`).
@@ -113,6 +148,9 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
     let mut updating_pid: Option<u32> = None;
     let mut updating_version: Option<String> = None;
     let mut updating_dark: Option<bool> = None;
+    let mut updating_package: Option<String> = None;
+    let mut updating_launcher: Option<String> = None;
+    let mut unknown_lang: Option<String> = None;
     for (count, arg) in args.into_iter().enumerate() {
         if count >= MAX_ARGS {
             return Err(ArgsError("Too many arguments.".into()));
@@ -169,6 +207,7 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
                 }
                 updating_version = Some(version);
             }
+            "--package" => updating_package = Some(text()?),
             "--theme" => {
                 let theme = text()?;
                 updating_dark = match theme.as_str() {
@@ -189,12 +228,15 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
             "--data-dir" => out.data_dir = Some(text()?),
             "--lang" => {
                 let tag = text()?;
-                out.language = Some(
-                    crate::ui::text::Lang::from_tag(&tag)
-                        .map(crate::ui::text::Lang::tag)
-                        .ok_or_else(|| ArgsError(format!("Unknown language: {tag}.")))?,
-                );
+                // The launcher's language may be one the installer has no words for
+                // (`pt-BR`, `es-419`): the updating card then speaks the system's, as
+                // refusing it would drop the update (checked below for the rest).
+                match crate::ui::text::Lang::from_tag(&tag) {
+                    Some(lang) => out.language = Some(lang.tag()),
+                    None => unknown_lang = Some(tag),
+                }
             }
+            "--launcher" => updating_launcher = Some(text()?),
             _ => return Err(ArgsError(format!("Unknown argument: {name}."))),
         }
     }
@@ -210,7 +252,14 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
     let any_updating = updating_flag
         || updating_pid.is_some()
         || updating_version.is_some()
-        || updating_dark.is_some();
+        || updating_dark.is_some()
+        || updating_package.is_some()
+        || updating_launcher.is_some();
+    if let Some(tag) = unknown_lang
+        && !any_updating
+    {
+        return Err(ArgsError(format!("Unknown language: {tag}.")));
+    }
     if !out.shortcuts {
         out.desktop_icon = false;
     }
@@ -230,15 +279,34 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
     if any_updating {
         if !updating_flag || out.uninstall || out.silent || install_only {
             return Err(ArgsError(
-                "--updating takes only --pid, --version, --lang and --theme.".into(),
+                "--updating takes only --pid, --version, --package, --launcher, --lang and --theme.".into(),
             ));
         }
-        let (Some(pid), Some(version)) = (updating_pid, updating_version) else {
-            return Err(ArgsError("--updating needs --pid and --version.".into()));
+        let (Some(pid), Some(version), Some(package)) =
+            (updating_pid, updating_version, updating_package)
+        else {
+            return Err(ArgsError(
+                "--updating needs --pid, --version and --package.".into(),
+            ));
         };
+        if !valid_package(&package, pid) {
+            return Err(ArgsError(
+                "--package is not the launcher's update package.".into(),
+            ));
+        }
+        if updating_launcher
+            .as_deref()
+            .is_some_and(|path| !valid_launcher(path))
+        {
+            return Err(ArgsError(
+                "--launcher is not the launcher's program.".into(),
+            ));
+        }
         out.updating = Some(Updating {
             pid,
             version,
+            package,
+            launcher: updating_launcher,
             dark: updating_dark,
         });
         return Ok(out);
@@ -310,6 +378,18 @@ mod tests {
         let a = args(&["--uninstall", "--silent", "--lang=ru"]).unwrap();
         assert!(a.uninstall && a.silent);
         assert_eq!(a.language, Some("ru"));
+        // A language the installer has no words for: the card speaks the system's.
+        let a = args(&[
+            "--updating",
+            "--pid=42",
+            "--version=1.0.0",
+            r"--package=C:\Temp\fenek-update-42.exe",
+            "--lang=es-419",
+        ])
+        .unwrap();
+        assert_eq!(a.language, None);
+        assert!(a.updating.is_some_and(|u| u.launcher.is_none()));
+        assert!(args(&["--lang=es-419"]).is_err());
         for bad in [
             &["--uninstall", r"--dir=D:\x"][..],
             &["--uninstall", "--no-stats"],
@@ -379,11 +459,13 @@ mod tests {
     }
 
     #[test]
-    fn updating_mode_takes_pid_version_and_optional_lang_and_theme() {
+    fn updating_mode_takes_pid_version_package_and_optional_lang_and_theme() {
         let a = args(&[
             "--updating",
             "--pid=4242",
             "--version=1.2.3-beta.1",
+            r"--package=C:\Users\Kid\AppData\Local\Temp\fenek-update-4242.exe",
+            r"--launcher=C:\Games\Fenek\launcher.exe",
             "--lang=ru",
             "--theme=dark",
         ])
@@ -393,18 +475,89 @@ mod tests {
             Some(Updating {
                 pid: 4242,
                 version: "1.2.3-beta.1".into(),
+                package: r"C:\Users\Kid\AppData\Local\Temp\fenek-update-4242.exe".into(),
+                launcher: Some(r"C:\Games\Fenek\launcher.exe".into()),
                 dark: Some(true),
             })
         );
         assert_eq!(a.language, Some("ru"));
+        let pkg = r"--package=C:\Temp\fenek-update-42.exe";
         for bad in [
             &["--updating"][..],
-            &["--updating", "--pid=0", "--version=1.0.0"],
-            &["--updating", "--pid=42", "--version=../1.0"],
-            &["--updating", "--pid=42", "--version=1.0.0", "--theme=blue"],
-            &["--updating", "--pid=42", "--version=1.0.0", "--uninstall"],
-            &["--updating", "--pid=42", "--version=1.0.0", "--silent"],
-            &["--pid=42", "--version=1.0.0"],
+            &["--updating", "--pid=42", "--version=1.0.0"],
+            &["--updating", "--pid=0", "--version=1.0.0", pkg],
+            &["--updating", "--pid=42", "--version=../1.0", pkg],
+            &[
+                "--updating",
+                "--pid=42",
+                "--version=1.0.0",
+                pkg,
+                "--theme=blue",
+            ],
+            &[
+                "--updating",
+                "--pid=42",
+                "--version=1.0.0",
+                pkg,
+                "--uninstall",
+            ],
+            &["--updating", "--pid=42", "--version=1.0.0", pkg, "--silent"],
+            &["--pid=42", "--version=1.0.0", pkg],
+            &[pkg],
+            // Another process's package, another name, a relative path, a way out.
+            &["--updating", "--pid=43", "--version=1.0.0", pkg],
+            &[
+                "--updating",
+                "--pid=42",
+                "--version=1.0.0",
+                r"--package=C:\Temp\evil.exe",
+            ],
+            &[
+                "--updating",
+                "--pid=42",
+                "--version=1.0.0",
+                r"--package=fenek-update-42.exe",
+            ],
+            &[
+                "--updating",
+                "--pid=42",
+                "--version=1.0.0",
+                r"--package=C:\Temp\..\fenek-update-42.exe",
+            ],
+            &[
+                "--updating",
+                "--pid=42",
+                "--version=1.0.0",
+                r"--package=\\host\share\fenek-update-42.exe",
+            ],
+            &[
+                "--updating",
+                "--pid=42",
+                "--version=1.0.0",
+                r"--package=C:/Temp/fenek-update-42.exe",
+            ],
+            &[
+                "--updating",
+                "--pid=42",
+                "--version=1.0.0",
+                pkg,
+                r"--launcher=C:\Temp\evil.exe",
+            ],
+            &[
+                "--updating",
+                "--pid=42",
+                "--version=1.0.0",
+                pkg,
+                r"--launcher=launcher.exe",
+            ],
+            &[
+                "--updating",
+                "--pid=42",
+                "--version=1.0.0",
+                pkg,
+                r"--launcher=C:\a\..\launcher.exe",
+            ],
+            &[r"--launcher=C:\Games\launcher.exe"],
         ] {
             assert!(args(bad).is_err(), "{bad:?}");
         }

@@ -109,6 +109,15 @@ function mine(overrides: Partial<MyServer> = {}): MyServer {
     alerts: { enabled: false, masked: null },
     listed: true,
     short: null,
+    link: {
+      keyAt: null,
+      listAt: null,
+      game: null,
+      loader: null,
+      loaderVersion: null,
+      mods: 0,
+      pack: null,
+    },
     ...overrides,
   };
 }

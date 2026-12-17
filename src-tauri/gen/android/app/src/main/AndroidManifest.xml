@@ -20,6 +20,9 @@
     <!-- Voice communication mode and speakerphone/headset routing during calls
          (voice/VoicePlugin.kt). Granted at install, no prompt. -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Android 8 to 11: a call over a Bluetooth headset's SCO link (VoicePlugin.kt).
+         Granted at install, no prompt; Android 12 routes calls without it. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <!-- Launcher updates (stage 8, update/UpdatePlugin.kt): the checked APK goes to
          Android's installer, which asks the player each time; the first time Android also
          asks the player to allow installs from the launcher. -->
@@ -45,6 +48,8 @@
         <!-- System Files / DocumentsUI apps for opening exposed game folders via SAF. -->
         <package android:name="com.google.android.documentsui" />
         <package android:name="com.android.documentsui" />
+        <!-- Google Play, to offer an update of an old WebView there (OldWebView.kt). -->
+        <package android:name="com.android.vending" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:mimeType="vnd.android.document/directory" />
@@ -61,8 +66,11 @@
     <!-- allowNativeHeapPointerTagging off: Android 11+ tags heap pointers in their top byte,
          and the game's Java runtime drops that byte on some phones; the next free() then
          aborts the game with "Pointer tag for 0x... was truncated" (Motorola G20, Test Lab). -->
+    <!-- appCategory game: Android 16 and later keep the game screen's landscape on tablets
+         and unfolded phones only for a game. -->
     <application
         android:allowNativeHeapPointerTagging="false"
+        android:appCategory="game"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -71,8 +79,13 @@
         android:theme="@style/Theme.launcher"
         android:usesCleartextTraffic="${usesCleartextTraffic}"
         android:networkSecurityConfig="@xml/network_security_config">
+        <!-- The launcher's screen takes every usual change itself (a turn, a folding
+             phone, the font size or display size, a keyboard or mouse plugged in): made
+             again, its page would load from the start. adjustResize: Android 8 to 10 tell
+             the keyboard's height (MainActivity.kt) only to a window that resizes. -->
         <activity
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+            android:configChanges="orientation|keyboardHidden|keyboard|navigation|screenSize|locale|smallestScreenSize|screenLayout|uiMode|density|layoutDirection|fontScale"
+            android:windowSoftInputMode="adjustResize"
             android:launchMode="singleTask"
             android:label="@string/main_activity_title"
             android:name=".MainActivity"
@@ -138,7 +151,6 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
-                <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="content" />
                 <data android:mimeType="application/zip" />
@@ -151,9 +163,21 @@
             <!-- Telegram and many browsers name a .mrpack or .jar only «some bytes». -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
-                <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="content" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+            <!-- Share: the document comes in EXTRA_STREAM, with no address of the intent's
+                 own, so these filters name types only (a scheme would match no share). -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="application/x-modrinth-modpack+zip" />
+                <data android:mimeType="application/java-archive" />
+                <data android:mimeType="application/x-java-archive" />
+                <data android:mimeType="image/png" />
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
         </activity>
@@ -194,11 +218,42 @@
         <activity
             android:name=".account.AccountActivity"
             android:exported="false"
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode|locale|layoutDirection|fontScale"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|keyboardHidden|keyboard|navigation|screenSize|smallestScreenSize|screenLayout|uiMode|locale|layoutDirection|fontScale|density"
             android:theme="@style/Theme.launcher" />
 
+        <!-- The feed's videos and streams (player/PlayerActivity.kt): only the app
+             opens it. -->
+        <activity
+            android:name=".player.PlayerActivity"
+            android:exported="false"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode|locale|layoutDirection|fontScale|navigation|density"
+            android:theme="@style/Theme.launcher" />
+
+        <!-- Pushes from the friends service while the launcher is closed: a friend wrote
+             or called (push/PushService.kt). Firebase starts it; nothing else can. -->
+        <service
+            android:name=".push.PushService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <!-- No token before the core asks for one (signed in, notifications on). -->
+        <meta-data
+            android:name="firebase_messaging_auto_init_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
+        <!-- Delivery numbers stay with Google's console, never exported (the default,
+             said here in case a later version changes it). -->
+        <meta-data
+            android:name="firebase_messaging_delivery_metrics_exported_to_big_query_enabled"
+            android:value="false" />
+
         <!-- Keeps the launcher's process while the game plays, a world is open to friends,
-             the launcher installs or the player stays with friends (stage 6,
+             the launcher installs, signs in or is in a call (stage 6,
              stay/StayService.kt): only the app starts it. -->
         <service
             android:name=".stay.StayService"

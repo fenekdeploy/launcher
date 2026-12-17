@@ -22,6 +22,7 @@ pub mod phone;
 pub mod redact;
 pub mod server;
 pub mod service;
+pub mod startup;
 pub mod stop;
 pub mod trust;
 pub mod vulkan;

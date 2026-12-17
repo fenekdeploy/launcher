@@ -30,6 +30,9 @@ use crate::storage::paths::DataRoot;
 
 /// The only argument that starts the leaving.
 pub const ARG: &str = "--leave-computer";
+/// After [`ARG`], from a silent uninstall: nothing that asks the player (the sandbox's
+/// accounts need an administrator's yes, and stay).
+pub const QUIET_ARG: &str = "--quiet";
 /// The note the Windows uninstaller leaves in a data folder it kept, so that a player who
 /// finds the folder later knows what it is and that it may be deleted; the launcher
 /// removes it when it starts there again.
@@ -69,6 +72,9 @@ pub struct Places {
     pub menu: Option<PathBuf>,
     /// The launcher's data folder now, for the graphics card choices' list.
     pub data: Option<PathBuf>,
+    /// Nothing may ask the player: the sandbox's accounts, which need Windows to ask
+    /// for an administrator, stay.
+    pub quiet: bool,
     /// `$XDG_DATA_HOME`, else `~/.local/share` (Linux).
     pub data_home: Option<PathBuf>,
 }
@@ -97,7 +103,7 @@ pub fn leave(places: &Places) -> Report {
         report.menu_entry = crate::app_menu::remove_ours(data_home);
     }
     // Not from tests: Windows would ask for an administrator.
-    if places.program.is_some() && !cfg!(test) {
+    if places.program.is_some() && !places.quiet && !cfg!(test) {
         report.game_accounts = crate::sandbox::leave(places.data.as_deref());
     }
     report
@@ -106,10 +112,14 @@ pub fn leave(places: &Places) -> Report {
 /// `launcher --leave-computer`: leaves, writes the report as one line, and says to stop.
 /// `None` for any other command line, which starts the launcher as usual.
 pub fn from_command_line(args: &[String]) -> Option<i32> {
-    if args.len() != 2 || args[1] != ARG {
-        return None;
-    }
-    let report = leave(&system_places());
+    let quiet = match args {
+        [_, arg] if arg == ARG => false,
+        [_, arg, quiet] if arg == ARG && quiet == QUIET_ARG => true,
+        _ => return None,
+    };
+    let mut places = system_places();
+    places.quiet = quiet;
+    let report = leave(&places);
     let line = serde_json::to_string(&report).unwrap_or_default();
     // The uninstaller reads it; started by hand without a console, it goes nowhere.
     let _ = writeln!(std::io::stdout(), "{line}");
@@ -144,6 +154,7 @@ pub fn system_places() -> Places {
         menu: menu_dir(),
         data,
         data_home: data_home(),
+        quiet: false,
     }
 }
 
@@ -290,8 +301,9 @@ pub struct Preview {
 pub enum AppPlace {
     /// macOS: the application, to drag to the Bin.
     MacApp { path: String },
-    /// Linux, installed from our package: `sudo apt remove launcher`.
-    Package,
+    /// Linux, installed from our package or Flatpak: the terminal command that removes it,
+    /// for the system's own package tools ([`remove_command`]).
+    Package { command: String },
     /// Linux: the AppImage file to delete.
     AppImage { path: String },
     /// Windows: our uninstaller beside the launcher does it all.
@@ -321,6 +333,11 @@ pub fn app_place() -> AppPlace {
     {
         return AppPlace::AppImage { path: text(&image) };
     }
+    if cfg!(target_os = "linux") && crate::app_menu::is_flatpak() {
+        return AppPlace::Package {
+            command: remove_command(true, crate::app_menu::host_package_tools()).to_owned(),
+        };
+    }
     let Some(exe) = exe else {
         return AppPlace::Folder {
             path: String::new(),
@@ -338,9 +355,27 @@ pub fn app_place() -> AppPlace {
         return AppPlace::MacApp { path: text(bundle) };
     }
     if cfg!(target_os = "linux") && exe.starts_with("/usr") {
-        return AppPlace::Package;
+        return AppPlace::Package {
+            command: remove_command(false, crate::app_menu::host_package_tools()).to_owned(),
+        };
     }
     AppPlace::Folder { path: text(dir) }
+}
+
+/// The terminal command that removes the launcher's package: Flatpak's, else the one of
+/// the system's package tools (the AUR's package has its own name). A system we do not
+/// know got the .deb or the .rpm; apt is the likelier.
+pub fn remove_command(flatpak: bool, tools: crate::app_menu::PackageTools) -> &'static str {
+    use crate::app_menu::PackageTools;
+    if flatpak {
+        return "flatpak uninstall to.fenek.launcher";
+    }
+    match tools {
+        PackageTools::Apt | PackageTools::Unknown => "sudo apt remove fenek-launcher",
+        PackageTools::Dnf => "sudo dnf remove fenek-launcher",
+        PackageTools::Zypper => "sudo zypper remove fenek-launcher",
+        PackageTools::Pacman => "sudo pacman -R fenek-launcher-bin",
+    }
 }
 
 /// Whether `data` may be erased as the launcher's data folder: it holds the launcher's
@@ -481,6 +516,31 @@ fn forget_in(store: &dyn crate::auth::vault::SecretStore, profiles: &[String]) -
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_remove_command_fits_the_system() {
+        use crate::app_menu::PackageTools;
+        assert_eq!(
+            super::remove_command(true, PackageTools::Apt),
+            "flatpak uninstall to.fenek.launcher"
+        );
+        assert_eq!(
+            super::remove_command(false, PackageTools::Apt),
+            "sudo apt remove fenek-launcher"
+        );
+        assert_eq!(
+            super::remove_command(false, PackageTools::Dnf),
+            "sudo dnf remove fenek-launcher"
+        );
+        assert_eq!(
+            super::remove_command(false, PackageTools::Zypper),
+            "sudo zypper remove fenek-launcher"
+        );
+        assert_eq!(
+            super::remove_command(false, PackageTools::Pacman),
+            "sudo pacman -R fenek-launcher-bin"
+        );
+    }
+
     use super::*;
 
     #[test]
@@ -515,6 +575,8 @@ mod tests {
             args(&["launcher", "--leave-computer", "x"]),
             args(&["launcher", "--background", "--leave-computer"]),
             args(&["launcher", "--LEAVE-COMPUTER"]),
+            args(&["launcher", "--quiet", "--leave-computer"]),
+            args(&["launcher", "--leave-computer", "--quiet", "x"]),
         ] {
             assert_eq!(from_command_line(&other), None, "{other:?}");
         }

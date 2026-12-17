@@ -48,7 +48,8 @@
       "back": "Nazaj",
       "discord": "Discord",
       "discordLine": "Klepet in pomoč",
-      "update": "Posodobi"
+      "update": "Posodobi",
+      "starting": "Zaganjanje…"
     },
     "earn": {
       "title": "Zasluži",
@@ -3649,7 +3650,6 @@
       "colours": "Barve: {name}.",
       "openThemes": "Odpri Teme",
       "duringGame": "Med igranjem",
-      "inBackground": "Ko je zaganjalnik v ozadju",
       "closeWindow": "Ob zapiranju okna",
       "askWhenHosting": "Najprej vprašaj, če je moj svet odprt za prijatelje",
       "startWithSystem": "Zaženi s sistemom v območju za obvestila",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Zapri okno zaganjalnika in ga znova odpri po izhodu iz igre",
         "keep_open": "Pusti okno zaganjalnika odprto",
         "close_launcher": "Zapri zaganjalnik, ko se odpre okno igre (igra bo tekla naprej)"
-      },
-      "inBackgrounds": {
-        "tray": "Ostani povezan: še naprej prejemaj sporočila in svetove prijateljev, v območju za obvestila pa bo prikazana ikona",
-        "quit": "Prekini povezavo, ko je zaganjalnik minimiziran"
       },
       "closeWindows": {
         "tray": "Ohrani zaganjalnik v sistemski vrstici, da še naprej prejemaš sporočila in povabila v svetove prijateljev",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "Storitev za prijavo je zavrnila zahtevo.",
       "AUTH_PROTOCOL_ERROR": "Storitev za prijavo je vrnila odgovor, ki ga zaganjalnik ne razume.",
       "AUTH_NOT_CONFIGURED": "V tej različici zaganjalnika prijava ni na voljo.",
-      "NO_GAME_ACCESS": "Ta račun nima dostopa do igre Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "Ta račun nima igre Minecraft: Java Edition. Minecraft na telefonu ali konzoli (Bedrock Edition) je ločena igra.",
       "NOTOKEN_UNAVAILABLE": "Ta različica nima preizkusnega načina.",
       "PROFILE_SETUP_REQUIRED": "Ta račun še nima profila za Minecraft: Java Edition.",
       "SERVICE_UNAVAILABLE": "Storitev trenutno ni na voljo. Poskusi znova pozneje.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "Koda QR strežnika",
           "qrSave": "Shrani sliko",
           "qrSaved": "Shranjeno: {name}",
-          "qrFailed": "Slike ni bilo mogoče shraniti."
+          "qrFailed": "Slike ni bilo mogoče shraniti.",
+          "link": {
+            "source": "S strežnika",
+            "row": "S strežnika · Fenek Link",
+            "connect": "Poveži Fenek Link",
+            "help": "Fenek Link je mod za strežnik s Fabric ali NeoForge. Samodejno nam pošlje seznam modov na strežniku in paket modov se igralcem posodobi takoj, ko se strežnik spremeni. V paket so vključeni le modi iz našega kataloga.",
+            "connected": "Povezan",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# mod} two {# moda} few {# modi} other {# modov}} · seznam prejet {when}",
+            "waitingList": "Čakamo na seznam s strežnika…",
+            "notInCatalog": "Ni v katalogu: {mods}",
+            "serverOnly": "Igralci ne potrebujejo {count, plural, one {# strežniškega moda} two {# strežniških modov} few {# strežniških modov} other {# strežniških modov}}",
+            "problemLimit": "Paket modov se ni posodobil: danes je bilo preveč sprememb. Ob ponovnem zagonu strežnika bomo poskusili znova.",
+            "problemOther": "Paket modov se ni posodobil. Ob ponovnem zagonu strežnika bomo poskusili znova.",
+            "noPack": "V našem katalogu še ni nobenega moda s tega strežnika.",
+            "again": "Poveži znova",
+            "title": "Poveži Fenek Link",
+            "stepMod": "Dodajte mod v mapo mods na strežniku",
+            "download": "Prenesi Fenek Link",
+            "downloaded": "Shranjeno: {name}",
+            "downloadFailed": "Moda ni bilo mogoče prenesti. Preverite internetno povezavo in poskusite znova.",
+            "saveTitle": "Shrani Fenek Link",
+            "stepKey": "Vpišite te vrstice v config/fenek-link.properties",
+            "keyHint": "Datoteka se ustvari ob prvem zagonu strežnika s tem modom. Ključa ne razkrivajte nikomur: kdor ga ima, lahko spremeni paket modov vašega strežnika.",
+            "keyMade": "Ključ je bil ustvarjen {when}. Ko ustvarite novega, stari ne bo več deloval.",
+            "newKey": "Ustvari nov ključ",
+            "makingKey": "Ustvarjanje ključa…",
+            "stepRestart": "Znova zaženite strežnik",
+            "listCame": "Seznam prejet: {count, plural, one {# mod} two {# moda} few {# modi} other {# modov}}",
+            "done": "Končano",
+            "upload": "Naloži datoteko",
+            "uploadAnother": "Druga datoteka",
+            "uploadDrop": "Odstrani",
+            "uploadHelp": "Uporabi datoteko .mrpack, zip iz CurseForge ali mapo strežnika v obliki zip. Modi iz kataloga bodo dodani kot povezave, tvoji modi bodo najprej pregledani, datoteke z nastavitvami pa bodo vključene v paket. Paket modov se ne posodablja samodejno: ko se strežnik spremeni, naloži novo datoteko ali poveži Fenek Link.",
+            "pickFile": "Izberi datoteko paketa modov",
+            "uploadName": "Paket modov strežnika",
+            "uploadNone": "V tej datoteki ni paketa modov. Poskusi z datoteko .mrpack, zip iz CurseForge ali mapo strežnika v obliki zip.",
+            "uploadMissing": "Teh modov ni mogoče vključiti v paket: {mods}",
+            "uploadRefused": "Katalog ni sprejel paketa modov. Odpri ga v razdelku »Namestitve« in ga deli od tam, da vidiš razlog.",
+            "uploadSlow": "Kopiranje paketa modov je trajalo predolgo. Poskusi znova.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {# mod iz kataloga} two {# moda iz kataloga} few {# modi iz kataloga} other {# modov iz kataloga}}",
+            "uploadOwn": "{count, plural, one {# tvoj mod bo najprej pregledan} two {# tvoja moda bosta najprej pregledana} few {# tvoji modi bodo najprej pregledani} other {# tvojih modov bo najprej pregledanih}}",
+            "uploadBundled": "{count, plural, one {# datoteka z nastavitvami} two {# datoteki z nastavitvami} few {# datoteke z nastavitvami} other {# datotek z nastavitvami}}",
+            "uploadSteps": {
+              "reading": "Branje datoteke…",
+              "copying": "Kopiranje paketa…",
+              "checking": "Preverjanje modov…",
+              "sending": "Pošiljanje paketa…"
+            },
+            "uploadMods": "{count, plural, one {Naloži # mod} two {Naloži # moda} few {Naloži # mode} other {Naloži # modov}}",
+            "uploadModsHelp": "Za vsak mod, ki ga ni v katalogu, izberi njegovo datoteko neposredno s strežnika, eno naenkrat. Vsako najprej preverimo, nato pa se mod v približno desetih minutah doda v paket modov.",
+            "uploadModTitle": "Izberi enega od modov strežnika",
+            "modChecking": "Mod je v preverjanju. Ko uspešno prestane preverjanje, se doda v paket modov.",
+            "modTaken": "Mod je naložen. V paket modov se doda v približno desetih minutah.",
+            "modInCatalog": "Ta datoteka je že v katalogu pod imenom {title}. Še vedno je v preverjanju, zato se bo v paket modov dodala pozneje.",
+            "modRefused": "Katalog ni sprejel te datoteke. Preveri, ali je to mod za Fabric ali NeoForge iz strežniške mape mods."
+          }
         },
         "month": "Igralci v 30 dneh",
         "monthRange": "V 30 dneh: od {min, number} do {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Posodobitve ni bilo mogoče prenesti. Zaganjalnik bo poskusil znova pozneje.",
         "signature": "Podpis posodobitve se ni ujemal, zato posodobitev ni bila nameščena.",
-        "install": "Posodobitve ni bilo mogoče namestiti. Prenesi jo prek povezave."
+        "install": "Posodobitve ni bilo mogoče namestiti. Prenesi jo prek povezave.",
+        "storage": "Na telefonu ni dovolj prostora za posodobitev. Sprostite nekaj prostora in znova pritisnite »Posodobi«.",
+        "blocked": "Telefon zaganjalniku ni dovolil namestiti posodobitve. To lahko preprečijo službeni profil, starševski nadzor ali Google Play Protect. Prenesite novo različico s fenek.to.",
+        "conflict": "Zaganjalnik na telefonu je bil nameščen iz drugega vira, zato ga ta posodobitev ne more zamenjati. Posodobite ga tam, kjer ste ga prenesli, ali pa ga odstranite in namestite zaganjalnik s fenek.to."
       },
       "rolledBack": "Različica {failed} se ni pravilno zagnala, zato se je zaganjalnik vrnil na različico {version}. Tvoje nastavitve so enake kot pred posodobitvijo. Različica {failed} se ne bo več namestila, popravljena različica pa se bo.",
       "notesLead": "Novosti:",
@@ -7464,7 +7519,8 @@
       "copy": "Kopiraj",
       "copied": "Kopirano",
       "downloadManually": "Ročno prenesi paket",
-      "noticeStore": "Ta kopija je nameščena iz trgovine z aplikacijami. Tam posodobite zaganjalnik na različico {version}."
+      "noticeStore": "Ta kopija je nameščena iz trgovine z aplikacijami. Tam posodobite zaganjalnik na različico {version}.",
+      "noticeZypper": "Ta kopija je bila nameščena iz paketa .rpm z našim repozitorijem za zypper. Posodobite jo v terminalu:"
     },
     "downloads": {
       "title": "Prenosi",
@@ -8693,7 +8749,8 @@
       "busy": "Osveževanje…",
       "done": "Osveženo",
       "checking": "Preverjanje…",
-      "checked": "Preverjeno"
+      "checked": "Preverjeno",
+      "retry": "Poskusi znova"
     },
     "welcome": {
       "label": "Dobrodošli",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "Prijatelji, klepet, skupni svetovi brez odpiranja vrat in izgled HD s tem vzdevkom. Račun lahko dodaš tudi pozneje v razdelku Računi.",
       "add": "Dodaj",
       "noGameTitle": "Prijava uspela, igra ni kupljena",
-      "noGameText": "Je bila igra kupljena z drugim e-poštnim naslovom? Prijavi se s tistim računom. Lahko pa igraš predstavitveno različico s svojim vzdevkom.",
+      "noGameText": "Je bila igra kupljena z drugim e-poštnim naslovom? Prijavite se s tistim računom. Minecraft na telefonu ali konzoli (Bedrock Edition) je ločena igra in ne vključuje različice Java. Lahko pa igrate predstavitveno različico s svojim vzdevkom.",
       "noGameOther": "Prijava z drugim računom",
       "noGameName": "Igraj z vzdevkom",
       "laDoneLead": "To je vzdevek tvojega računa zaganjalnika. Tvoj izgled HD in prijatelji so že povezani z njim.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Povabilo na strežnik",
         "askWorld": "Prosi za povabilo v svet",
         "askOpenWorld": "Prosi vas, da odprete svet",
-        "catalogProject": "Iz kataloga modov"
+        "catalogProject": "Iz kataloga modov",
+        "pushMessage": "Prijatelj vam je poslal sporočilo",
+        "pushCall": "Prijatelj vas kliče",
+        "pushChannel": "Sporočila prijateljev"
       },
       "worlds": {
         "open": "Svet je odprt",
@@ -9593,12 +9653,25 @@
         "stop": "Ustavi",
         "filesDamaged": "Datoteke igre v aplikaciji so poškodovane ali manjkajo. Znova namestite aplikacijo.",
         "javaStartFailed": "Jave ni bilo mogoče zagnati v procesu igre.",
-        "toolJavaStartFailed": "Jave ni bilo mogoče zagnati v procesu namestitvenega programa."
+        "toolJavaStartFailed": "Jave ni bilo mogoče zagnati v procesu namestitvenega programa.",
+        "keysMouse": "Miška",
+        "keysKeys": "Tipke",
+        "mouseLeft": "Levi klik",
+        "mouseRight": "Desni klik",
+        "mouseMiddle": "Srednji klik",
+        "wheelUp": "Kolešček gor",
+        "wheelDown": "Kolešček dol",
+        "keySpace": "Preslednica",
+        "keyMode": "Način delovanja",
+        "modeHold": "Držanje",
+        "modeToggle": "Vklop in izklop",
+        "modeOnce": "Enkrat",
+        "keyLabel": "Oznaka"
       },
       "phoneControls": {
         "pause": "Premor",
         "chat": "Klepet",
-        "view": "Kamera",
+        "view": "Pogled",
         "more": "Več",
         "pad": "Premikanje",
         "sneak": "Plazenje",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Zaganjalnik uporablja mikrofon samo za glasovne klice s prijatelji in pri preverjanju mikrofona.",
         "macosLocalNetwork": "Zaganjalnik poišče svetove Minecraft v vašem domačem omrežju in se z njimi neposredno poveže za igranje in glasovne klice s prijatelji. Internet deluje tudi brez tega dovoljenja.",
-        "desktopComment": "Neodvisni zaganjalnik za Minecraft: Java Edition"
+        "desktopComment": "Neodvisni zaganjalnik za Minecraft: Java Edition",
+        "storePlay": "Fenek Launcher pripravi Minecraft: Java Edition za igranje. Izberite različico, po želji dodajte Forge, NeoForge, Fabric ali Quilt in pritisnite »Igraj«. Zaganjalnik sam prenese ustrezno različico Jave.",
+        "storeCatalog": "Modi, paketi modov, senčilniki in paketi sredstev so zbrani v enem katalogu. Datoteke preverimo, preden pridejo do vas, za priljubljene mode pa pripravimo tudi svoje ocene.",
+        "storeFriends": "Igrajte v svojih svetovih s prijatelji brez nastavljanja vrat, klepetajte z njimi in uporabljajte izgled HD. Za svetove se ustvarjajo varnostne kopije, Tekoče igranje pa pomaga na šibkejših računalnikih.",
+        "storeNotOfficial": "To ni uradni izdelek Minecraft. Mojang in Microsoft ga ne odobravata in z njim nista povezana."
       },
       "files": {
         "portableMarker": "Ta zaganjalnik hrani podatke v mapi launcher-data ob zaganjalniku.\nIzbrišite to datoteko, da znova uporabite uporabniško mapo s podatki.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "Disk {disk} je skoraj poln. Na disku {other} je prostega {free}. Želite igre premakniti tja?",
       "hintMoveButton": "Premakni na {other}",
       "hintLow": "{where, select, phone {V pomnilniku telefona} none {Na disku} other {Na disku {disk}}} skoraj ni več prostora: prostega je {free}."
+    },
+    "startup": {
+      "title": "Zagon",
+      "steps": "Potek zagona",
+      "check": "Preverjanje namestitve",
+      "checkDone": "Namestitev preverjena",
+      "java": "Zaganjanje Jave",
+      "javaDone": "Java zagnana",
+      "loader": "Nalaganje: {loader}",
+      "loaderDone": "Naloženo: {loader}",
+      "game": "Nalaganje igre",
+      "mods": "Nalaganje modov",
+      "modsCount": "{count, plural, one {# mod} two {# moda} few {# modi} other {# modov}}",
+      "window": "Odpiranje okna igre",
+      "thinking": "Igra razmišlja…",
+      "usually": "običajno {time}",
+      "first": "prvi zagon traja dlje",
+      "firstFiles": "{loader} pripravlja mode na prvi zagon",
+      "lastTime": "Nazadnje: {time}",
+      "quiet": "Igra že nekaj časa ni ničesar izpisala. Pri velikih paketih modov se to včasih zgodi, zato počakajte še malo.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Ustavi",
+      "stopping": "Ustavljanje…"
+    },
+    "oldSafari": {
+      "title": "Posodobite Safari",
+      "lead": "Zaganjalnik za prikaz svojih oken uporablja Safari. Na tem Macu je Safari prestar, zato se nekateri zasloni ne bodo prikazali. Posodobitev je brezplačna.",
+      "password": "Mac vas lahko vpraša za geslo. Če ga ne poznate, prosite za pomoč odraslo osebo.",
+      "now": "Trenutno Safari {version} · potrebna je različica 16.4 ali novejša",
+      "needs": "Potreben je Safari 16.4 ali novejši",
+      "open": "Odpri posodobitev programske opreme",
+      "anyway": "Vseeno odpri",
+      "notOpened": "Posodobitev programske opreme se ni odprla. Odprite Sistemske nastavitve in nato Posodobitev programske opreme.",
+      "helpTitle": "Kako posodobiti",
+      "help1": "Kliknite »Odpri posodobitev programske opreme«.",
+      "help2": "Namestite ponujeno posodobitev za macOS ali Safari.",
+      "help3": "Znova odprite zaganjalnik.",
+      "helpKeep": "Vaše datoteke, svetovi in nastavitve se bodo ohranili."
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "Paket strežnika bi vseboval preveč datotek.",
     "The server started but isn’t responding.": "Strežnik se je zagnal, vendar se ne odziva.",
     "The server stopped while it was starting.": "Strežnik se je med zagonom ustavil.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Paket strežnika se je spremenil ali še ni pripravljen. Poskusi znova čez nekaj trenutkov.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Paket strežnika se je spremenil ali še ni pripravljen. Poskusi znova čez nekaj trenutkov.",
     "Couldn’t save the server’s files.": "Datotek strežnika ni bilo mogoče shraniti.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Nastavitve je shranila novejša različica zaganjalnika, zato so ostale nespremenjene.",
     "The shared server list for the game is turned off.": "Skupni seznam strežnikov za igro je izklopljen.",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "Odgovora ni bilo mogoče poslati. Poskusite znova, ko boste povezani z internetom.",
     "The installation record names a runtime package the launcher cannot use.": "V zapisu namestitve je navedena različica Jave, ki je zaganjalnik ne more uporabiti.",
     "The log link service": "Storitev za povezave do dnevnikov",
-    "The public mirror is resting.": "Javni zrcalni strežnik začasno ne deluje.",
+    "The public mirror is paused for now.": "Javni zrcalni strežnik začasno ne deluje.",
     "The review service could not be reached. Try again later.": "Povezave s storitvijo za ocene ni bilo mogoče vzpostaviti. Poskusite znova pozneje.",
     "The room's installation no longer exists.": "Namestitev te sobe ne obstaja več.",
     "This computer has no graphics driver to install.": "Za ta računalnik ni ustreznega grafičnega gonilnika.",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "Neveljaven naslov za prenos gostovanja.",
     "Only worlds hosted by the launcher can be handed off.": "Gostovanje lahko predaš le za svetove, zagnane prek zaganjalnika.",
     "Reading the world folder": "Branje mape sveta",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Povezava z gostiteljem se je med predajo sveta prekinila. Za nadaljevanje znova kliknite »Sprejmi in prenesi«.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Povezava z gostiteljem se je med predajo sveta prekinila. Za nadaljevanje poskusite svet znova sprejeti.",
     "The current host didn’t recognize this transfer.": "Trenutni gostitelj ni prepoznal te predaje.",
     "The current host refused the world handoff.": "Trenutni gostitelj je zavrnil predajo sveta.",
     "The transferred world files failed verification.": "Prenesene datoteke sveta niso prestale preverjanja celovitosti.",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "Tukaj ni ničesar za ponovni poskus.",
     "Saving the pending setup": "Shranjevanje odložene namestitve",
     "The data folder isn’t ready yet.": "Podatkovna mapa še ni pripravljena.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Zaganjalnik se je znova zagnal, še preden so se datoteke tega paketa modov kopirale. Znova ga uvozite.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Zaganjalnik se je znova zagnal, še preden so se datoteke tega paketa modov kopirale. Znova ga uvozite.",
     "The update was cancelled.": "Posodobitev je bila preklicana.",
     "There is no pending modpack update to retry.": "Ni čakajoče posodobitve paketa modov, ki bi jo bilo mogoče znova poskusiti.",
     "There is nothing to update.": "Ničesar ni za posodobitev.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "Zaganjalnik lahko izprazni koš samo v sistemu Windows.",
     "A backup can’t hold this many files.": "V varnostni kopiji ni prostora za toliko datotek.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Namestitev vsebuje datoteko, katere imena ni mogoče obnoviti iz varnostne kopije, zato namestitev ni bila izbrisana.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Prejšnje brisanje te namestitve se še ni končalo, njene datoteke pa so še vedno v uporabi. Znova zaženite zaganjalnik in poskusite znova."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Prejšnje brisanje te namestitve se še ni končalo, njene datoteke pa so še vedno v uporabi. Znova zaženite zaganjalnik in poskusite znova.",
+    "This file is too large to share.": "Ta datoteka je prevelika za deljenje.",
+    "This server's game version isn't known yet.": "Različica igre na tem strežniku še ni znana.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Ta Java je namenjena računalnikom Mac s čipi Apple silicon in je na tem Macu ni mogoče zagnati. V nastavitvah igre izberite drugo Javo ali izbiro prepustite zaganjalniku."
   }
 }

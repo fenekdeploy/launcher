@@ -94,6 +94,137 @@ internal class FpsMeter(context: Context) {
       "game $game MB, heat $heat, low ${if (lowMemory) "yes" else "no"}"
   }
 
+  // Each thread's CPU ticks at the last look, for [busyThreads].
+  private var ticksBefore = HashMap<Int, Long>()
+  private var kernelBefore = HashMap<Int, Long>()
+
+  /**
+   * For the debug build's log (the phone lab): the game's busiest threads over the time
+   * since the last call, as `name percent/system percent` of one core, busiest first (the
+   * system part is time in the kernel, such as the graphics driver's calls). Thread names are the
+   * game's and Java's own (Render thread, Server thread, C2 CompilerThre…), kept to plain
+   * characters.
+   */
+  // The render thread's minor page faults at the last look, for [renderCalls].
+  private var faultsBefore = -1L
+
+  /**
+   * For the debug build's log (the phone lab): where the game's render thread is, looked at
+   * `looks` times `gapMs` apart: `user` when it runs its own code, else the system call it is
+   * in (an ioctl by its request, the graphics driver's way in), most often first; then its
+   * minor page faults since the last call.
+   */
+  fun renderCalls(looks: Int, gapMs: Long): String {
+    val task =
+      (File("/proc/self/task").listFiles() ?: return "none").take(512).firstOrNull { task ->
+        try {
+          File(task, "comm").readText().trim() == "Render thread"
+        } catch (e: Exception) {
+          false
+        }
+      } ?: return "none"
+    val seen = HashMap<String, Int>()
+    repeat(looks.coerceIn(1, 200)) {
+      val line =
+        try {
+          File(task, "syscall").bufferedReader().use { it.readLine() }?.take(200)
+        } catch (e: Exception) {
+          null
+        }
+      val where = callOf(line)
+      seen[where] = (seen[where] ?: 0) + 1
+      try {
+        Thread.sleep(gapMs.coerceIn(1L, 1000L))
+      } catch (e: InterruptedException) {
+        return "none"
+      }
+    }
+    val faults =
+      try {
+        File(task, "stat").bufferedReader().use { it.readLine() }?.take(1024)?.let { minorFaults(it) }
+      } catch (e: Exception) {
+        null
+      } ?: -1L
+    val newFaults = if (faults >= 0 && faultsBefore >= 0) faults - faultsBefore else -1L
+    faultsBefore = faults
+    val calls = seen.entries.sortedByDescending { it.value }.take(6).joinToString(", ") { "${it.key} ${it.value}" }
+    return "$calls; faults $newFaults"
+  }
+
+  // Each kind's mapping starts at the last look, for [memoryMaps].
+  private var mapsBefore = HashMap<String, HashSet<Long>>()
+
+  /**
+   * For the debug build's log (the phone lab): the process's mappings by kind, `gpu` (the
+   * graphics driver's, /dev/kgsl or /dev/mali), `malloc` (the C heap) and `anon` (other
+   * nameless memory), each as `count MB new`, where new counts mappings that were not there
+   * at the last look: memory taken and given back again and again shows there.
+   */
+  fun memoryMaps(): String {
+    val starts = HashMap<String, HashSet<Long>>()
+    val kb = HashMap<String, Long>()
+    try {
+      File("/proc/self/maps").bufferedReader().useLines { lines ->
+        for (line in lines.take(65_536)) {
+          val kind = mapKind(line) ?: continue
+          val range = line.substringBefore(' ').split('-')
+          val start = range.getOrNull(0)?.takeIf { it.length <= 16 }?.toLongOrNull(16) ?: continue
+          val end = range.getOrNull(1)?.takeIf { it.length <= 16 }?.toLongOrNull(16) ?: continue
+          starts.getOrPut(kind) { HashSet() }.add(start)
+          kb[kind] = (kb[kind] ?: 0L) + (end - start) / 1024
+        }
+      }
+    } catch (e: Exception) {
+      return "none"
+    }
+    val said =
+      listOf("gpu", "malloc", "anon").joinToString(", ") { kind ->
+        val now = starts[kind] ?: HashSet()
+        val before = mapsBefore[kind]
+        val new = if (before == null) -1 else now.count { it !in before }
+        "$kind ${now.size} ${(kb[kind] ?: 0L) / 1024} $new"
+      }
+    mapsBefore = starts
+    return said
+  }
+
+  fun busyThreads(seconds: Int): String {
+    val now = HashMap<Int, Long>()
+    val kernel = HashMap<Int, Long>()
+    val names = HashMap<Int, String>()
+    val tasks = File("/proc/self/task").listFiles() ?: return "none"
+    for (task in tasks.take(512)) {
+      val tid = task.name.toIntOrNull() ?: continue
+      val line =
+        try {
+          File(task, "stat").bufferedReader().use { it.readLine() }?.take(1024)
+        } catch (e: Exception) {
+          null
+        } ?: continue
+      val (name, ticks, system) = threadTicks(line) ?: continue
+      now[tid] = ticks
+      kernel[tid] = system
+      names[tid] = name
+    }
+    val tick = maxOf(1L, CLOCK_TICKS * seconds)
+    val busy =
+      now.entries
+        .map { (tid, ticks) ->
+          Triple(
+            names.getValue(tid),
+            ticks - (ticksBefore[tid] ?: ticks),
+            kernel.getValue(tid) - (kernelBefore[tid] ?: kernel.getValue(tid)),
+          )
+        }
+        .filter { it.second > 0 }
+        .sortedByDescending { it.second }
+        .take(5)
+    ticksBefore = now
+    kernelBefore = kernel
+    return if (busy.isEmpty()) "none"
+    else busy.joinToString(", ") { (name, ticks, system) -> "$name ${ticks * 100 / tick}/${system * 100 / tick}" }
+  }
+
   /** Why the game lags now, if it does: the heat first, then the memory, then the game. */
   fun cause(): Int = causeOf(heat, lowMemory, bars)
 
@@ -124,6 +255,70 @@ internal class FpsMeter(context: Context) {
       } catch (e: Exception) {
         4096L
       }
+
+    private val CLOCK_TICKS: Long =
+      try {
+        Os.sysconf(OsConstants._SC_CLK_TCK).takeIf { it in 1L..10_000L } ?: 100L
+      } catch (e: Exception) {
+        100L
+      }
+
+    /**
+     * A thread's `syscall` line as a short word: `user` when it runs its own code, `ioctl`
+     * and the request in hex, or `call` and the number; `unknown` for anything else.
+     */
+    fun callOf(line: String?): String {
+      val parts = line?.trim()?.split(' ') ?: return "unknown"
+      val first = parts.firstOrNull() ?: return "unknown"
+      if (first == "running") return "user"
+      val number = first.takeIf { it.length <= 4 }?.toIntOrNull() ?: return "unknown"
+      if (number < 0) return "user"
+      // 29 is ioctl on arm64; its second argument is the request.
+      if (number == 29) {
+        val request = parts.getOrNull(2)?.removePrefix("0x")?.takeIf { it.length in 1..16 && it.all { c -> c in "0123456789abcdef" } }
+        return if (request == null) "ioctl" else "ioctl $request"
+      }
+      return "call $number"
+    }
+
+    private val SPACES = Regex("\\s+")
+
+    /** A `/proc/self/maps` line's kind for [memoryMaps], or null for one it does not count. */
+    fun mapKind(line: String): String? {
+      val parts = line.trim().split(SPACES, limit = 6)
+      val path = parts.getOrNull(5)?.trim() ?: ""
+      return when {
+        path.startsWith("/dev/kgsl") || path.startsWith("/dev/mali") -> "gpu"
+        path.startsWith("[anon:libc_malloc") || path.startsWith("[anon:scudo") -> "malloc"
+        path.isEmpty() || path.startsWith("[anon:") -> "anon"
+        else -> null
+      }
+    }
+
+    /** A thread's `stat` line's minor page faults (field 10), or null. */
+    fun minorFaults(line: String): Long? {
+      val close = line.lastIndexOf(')')
+      if (close < 0) return null
+      return line.substring(close + 1).trim().split(' ').getOrNull(7)?.takeIf { it.length <= 15 }?.toLongOrNull()
+    }
+
+    /**
+     * A thread's `stat` line as its name (plain characters only), its user plus system CPU
+     * ticks and its system ticks alone, or null for a line that is not one.
+     */
+    fun threadTicks(line: String): Triple<String, Long, Long>? {
+      val open = line.indexOf('(')
+      val close = line.lastIndexOf(')')
+      if (open < 0 || close <= open) return null
+      val name =
+        line.substring(open + 1, close).filter { it.isLetterOrDigit() && it.code < 128 || it in " _-" }
+          .trim().take(16).ifEmpty { "thread" }
+      // After the name: state is field 3, utime 14 and stime 15 (proc(5)).
+      val fields = line.substring(close + 1).trim().split(' ')
+      val user = fields.getOrNull(11)?.takeIf { it.length <= 15 }?.toLongOrNull() ?: return null
+      val system = fields.getOrNull(12)?.takeIf { it.length <= 15 }?.toLongOrNull() ?: return null
+      return Triple(name, user + system, system)
+    }
 
     /**
      * The host's slices (`filled` of them, two ints each: frames, longest frame in 0.1 ms,

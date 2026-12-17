@@ -20,8 +20,18 @@ class TouchLayout {
   // screen's safe area, its size against the usual one, and its own opacity (format 2).
   class Place(var x: Float, var y: Float, var size: Float, var hidden: Boolean, var opacity: Float = 1f)
 
-  // A button of the player's own for one key.
-  class Key(val code: Int, var x: Float, var y: Float, var size: Float, var opacity: Float = 1f)
+  // A button of the player's own for one key or mouse button: held while pressed, switched
+  // on and off, or pressed once (MODES), and the short word it shows in place of the key's
+  // name, when the player gave one.
+  class Key(
+    val code: Int,
+    var x: Float,
+    var y: Float,
+    var size: Float,
+    var opacity: Float = 1f,
+    var mode: Int = HOLD,
+    var label: String? = null,
+  )
 
   // How see-through the controls are: 1 is the usual, lower is fainter.
   var opacity = 1f
@@ -57,7 +67,7 @@ class TouchLayout {
       other.sneakHold = sneakHold
       other.leftHanded = leftHanded
       for ((id, p) in places) other.places[id] = Place(p.x, p.y, p.size, p.hidden, p.opacity)
-      for (k in keys) other.keys.add(Key(k.code, k.x, k.y, k.size, k.opacity))
+      for (k in keys) other.keys.add(Key(k.code, k.x, k.y, k.size, k.opacity, k.mode, k.label))
     }
 
   // The scheme and the ready layout's name, `own` once changed: what the launcher counts
@@ -77,6 +87,8 @@ class TouchLayout {
     for (k in keys) {
       val one = JSONObject().put("key", k.code).put("x", k.x.toDouble()).put("y", k.y.toDouble()).put("size", k.size.toDouble())
       if (k.opacity != 1f) one.put("opacity", k.opacity.toDouble())
+      if (k.mode != HOLD) one.put("mode", MODES[k.mode])
+      k.label?.let { one.put("label", it) }
       list.put(one)
     }
     val json = JSONObject().put("version", FORMAT)
@@ -127,17 +139,46 @@ class TouchLayout {
     const val MIN_HOLD_MS = 150
     const val MAX_HOLD_MS = 600
 
-    // The keys a button of the player's own may send, with the name it shows: the letters,
-    // the digits, F1 to F12 and the keys mods most often take.
+    // How a key of the player's own works: held while the finger is on it, switched on and
+    // off by taps, or pressed once by a tap. The mouse wheel only goes once.
+    const val HOLD = 0
+    const val TOGGLE = 1
+    const val ONCE = 2
+    val MODES = listOf("hold", "toggle", "once")
+    const val MAX_LABEL = 10
+
+    // The mouse's buttons and wheel as keys of the player's own: numbers no key of Android
+    // takes. Their names come from the player's language (TouchWords).
+    const val MOUSE_LEFT = 10_000
+    const val MOUSE_RIGHT = 10_001
+    const val MOUSE_MIDDLE = 10_002
+    const val WHEEL_UP = 10_003
+    const val WHEEL_DOWN = 10_004
+    val MOUSE = listOf(MOUSE_LEFT, MOUSE_RIGHT, MOUSE_MIDDLE, WHEEL_UP, WHEEL_DOWN)
+    val WHEELS = setOf(WHEEL_UP, WHEEL_DOWN)
+
+    // The keys a button of the player's own may send, with the name it shows, in the order
+    // the editor offers them: the keys games most often take, the letters, the digits, F1
+    // to F12 and the rest. Space's name comes from the player's language.
     val KEYS: List<Pair<Int, String>> =
-      ('A'..'Z').map { KeyEvent.KEYCODE_A + (it - 'A') to it.toString() } +
+      listOf(
+        KeyEvent.KEYCODE_SPACE to "Space",
+        KeyEvent.KEYCODE_ENTER to "Enter",
+        KeyEvent.KEYCODE_ESCAPE to "Esc",
+        KeyEvent.KEYCODE_DEL to "Backspace",
+        KeyEvent.KEYCODE_TAB to "Tab",
+        KeyEvent.KEYCODE_SHIFT_LEFT to "Shift",
+        KeyEvent.KEYCODE_CTRL_LEFT to "Ctrl",
+        KeyEvent.KEYCODE_ALT_LEFT to "Alt",
+        KeyEvent.KEYCODE_DPAD_UP to "↑",
+        KeyEvent.KEYCODE_DPAD_DOWN to "↓",
+        KeyEvent.KEYCODE_DPAD_LEFT to "←",
+        KeyEvent.KEYCODE_DPAD_RIGHT to "→",
+      ) +
+        ('A'..'Z').map { KeyEvent.KEYCODE_A + (it - 'A') to it.toString() } +
         ('0'..'9').map { KeyEvent.KEYCODE_0 + (it - '0') to it.toString() } +
         (1..12).map { KeyEvent.KEYCODE_F1 + (it - 1) to "F$it" } +
         listOf(
-          KeyEvent.KEYCODE_TAB to "Tab",
-          KeyEvent.KEYCODE_SHIFT_LEFT to "Shift",
-          KeyEvent.KEYCODE_CTRL_LEFT to "Ctrl",
-          KeyEvent.KEYCODE_ALT_LEFT to "Alt",
           KeyEvent.KEYCODE_GRAVE to "`",
           KeyEvent.KEYCODE_MINUS to "-",
           KeyEvent.KEYCODE_EQUALS to "=",
@@ -149,14 +190,17 @@ class TouchLayout {
           KeyEvent.KEYCODE_PERIOD to ".",
           KeyEvent.KEYCODE_SLASH to "/",
           KeyEvent.KEYCODE_BACKSLASH to "\\",
-          KeyEvent.KEYCODE_DPAD_UP to "↑",
-          KeyEvent.KEYCODE_DPAD_DOWN to "↓",
-          KeyEvent.KEYCODE_DPAD_LEFT to "←",
-          KeyEvent.KEYCODE_DPAD_RIGHT to "→",
         )
-    private val NAMES = KEYS.toMap()
+    private val NAMES = KEYS.toMap() + MOUSE.associateWith { "?" }
 
     fun name(code: Int): String = NAMES[code] ?: "?"
+
+    // A player's word for a key: trimmed, without control characters, at most MAX_LABEL
+    // letters; none when nothing is left.
+    fun label(text: String): String? {
+      val points = text.trim().codePoints().filter { !Character.isISOControl(it) && Character.getType(it) != Character.FORMAT.toInt() }.limit(MAX_LABEL.toLong()).toArray()
+      return String(points, 0, points.size).trim().takeIf { it.isNotEmpty() }
+    }
 
     // The layouts the editor offers (stage 3), in the order of TouchWords.presets:
     // the usual one, as in Bedrock, for fights, for building, large buttons, the fewest
@@ -281,7 +325,8 @@ class TouchLayout {
         val x = share(one.optDouble("x", Double.NaN))
         val y = share(one.optDouble("y", Double.NaN))
         if (x.isNaN() || y.isNaN()) continue
-        layout.keys.add(Key(code, x, y, size(one), fade(one)))
+        val mode = if (code in WHEELS) ONCE else MODES.indexOf(one.optString("mode", MODES[HOLD])).takeIf { it >= 0 } ?: HOLD
+        layout.keys.add(Key(code, x, y, size(one), fade(one), mode, label(one.optString("label", ""))))
       }
       return layout
     }
@@ -372,6 +417,16 @@ class TouchWords(
   val blocked: String = "This spot is blocked: the button will go back",
   val libraryHint: String = "Tap a button to put it on the screen. Green ones are there already",
   val addKey: String = "Add a key",
+  // «Add a key»: its two groups, the mouse's buttons and wheel (in the order of
+  // TouchLayout.MOUSE) and Space; a key's card: how it works (TouchLayout.MODES) and its own
+  // word.
+  val keysMouse: String = "Mouse",
+  val keysKeys: String = "Keys",
+  val mouseKeys: List<String> = listOf("Left click", "Right click", "Middle click", "Wheel up", "Wheel down"),
+  val keySpace: String = "Space",
+  val keyMode: String = "How it works",
+  val keyModes: List<String> = listOf("Hold", "On and off", "Once"),
+  val keyLabel: String = "Label",
   val layouts: String = "Layouts",
   val reset: String = "Reset",
   val hint: String = "Drag a button with a finger. Tap it to change it",
@@ -502,7 +557,7 @@ class TouchWords(
       mapOf(
         "pause" to "Pause",
         "chat" to "Chat",
-        "view" to "Camera",
+        "view" to "View",
         "more" to "More",
         "pad" to "Move",
         "sneak" to "Sneak",
@@ -559,6 +614,13 @@ class TouchWords(
         blocked = long("blocked", usual.blocked),
         libraryHint = long("libraryHint", usual.libraryHint),
         addKey = word("addKey", usual.addKey),
+        keysMouse = word("keysMouse", usual.keysMouse),
+        keysKeys = word("keysKeys", usual.keysKeys),
+        mouseKeys = list("mouseKeys", usual.mouseKeys),
+        keySpace = word("keySpace", usual.keySpace),
+        keyMode = word("keyMode", usual.keyMode),
+        keyModes = list("keyModes", usual.keyModes),
+        keyLabel = word("keyLabel", usual.keyLabel),
         layouts = word("layouts", usual.layouts),
         reset = word("reset", usual.reset),
         copyCode = word("copyCode", usual.copyCode),

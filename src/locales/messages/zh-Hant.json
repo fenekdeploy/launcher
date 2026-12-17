@@ -48,7 +48,8 @@
       "back": "返回",
       "discord": "Discord",
       "discordLine": "聊天與求助",
-      "update": "更新"
+      "update": "更新",
+      "starting": "啟動中…"
     },
     "earn": {
       "title": "賺錢",
@@ -3649,7 +3650,6 @@
       "colours": "配色：{name}。",
       "openThemes": "開啟主題",
       "duringGame": "遊戲執行時",
-      "inBackground": "啟動器在背景執行時",
       "closeWindow": "關閉視窗時",
       "askWhenHosting": "世界對好友開放時，關閉前先詢問",
       "startWithSystem": "開機時啟動，顯示於系統匣",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "關閉啟動器視窗，結束遊戲後重新開啟",
         "keep_open": "保持啟動器視窗開啟",
         "close_launcher": "遊戲視窗開啟後關閉啟動器（遊戲會繼續執行）"
-      },
-      "inBackgrounds": {
-        "tray": "保持連線：仍可收到訊息和好友的世界通知，通知區域也會顯示圖示",
-        "quit": "啟動器最小化時中斷連線"
       },
       "closeWindows": {
         "tray": "將啟動器保留在系統匣，繼續接收訊息和加入好友世界的邀請",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "登入服務拒絕了這項要求。",
       "AUTH_PROTOCOL_ERROR": "登入服務傳回了啟動器無法辨識的回應。",
       "AUTH_NOT_CONFIGURED": "此版本的啟動器無法使用登入功能。",
-      "NO_GAME_ACCESS": "此帳號沒有 Minecraft: Java Edition 的存取權。",
+      "NO_GAME_ACCESS": "此帳號未擁有 Minecraft: Java Edition。手機或遊戲主機上的 Minecraft（Bedrock Edition）是另一款遊戲。",
       "NOTOKEN_UNAVAILABLE": "此版本沒有試玩模式。",
       "PROFILE_SETUP_REQUIRED": "此帳號尚未建立 Minecraft: Java Edition 個人檔案。",
       "SERVICE_UNAVAILABLE": "服務暫時無法使用，請稍後再試。",
@@ -7222,7 +7218,63 @@
           "qrTitle": "伺服器 QR 碼",
           "qrSave": "儲存圖片",
           "qrSaved": "已儲存：{name}",
-          "qrFailed": "無法儲存圖片。"
+          "qrFailed": "無法儲存圖片。",
+          "link": {
+            "source": "來自伺服器",
+            "row": "來自伺服器 · Fenek Link",
+            "connect": "連結 Fenek Link",
+            "help": "Fenek Link 是適用於 Fabric 或 NeoForge 伺服器的模組。它會自動將伺服器的模組清單傳給我們，伺服器一有變動，玩家的模組包就會立即更新。只有我們模組列表中的模組才會加入模組包。",
+            "connected": "已連結",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, other {# 個模組}} · 清單接收時間：{when}",
+            "waitingList": "正在等待伺服器傳送清單…",
+            "notInCatalog": "不在模組列表中：{mods}",
+            "serverOnly": "玩家不需要安裝的伺服器端模組：{count, plural, other {# 個}}",
+            "problemLimit": "模組包未更新：今天的變更次數過多。伺服器重新啟動時會再試一次。",
+            "problemOther": "模組包未更新。伺服器重新啟動時會再試一次。",
+            "noPack": "伺服器使用的模組目前都不在我們的模組列表中。",
+            "again": "重新連結",
+            "title": "連結 Fenek Link",
+            "stepMod": "請將模組放入伺服器的 mods 資料夾",
+            "download": "下載 Fenek Link",
+            "downloaded": "已儲存：{name}",
+            "downloadFailed": "無法下載模組。請檢查網路連線後再試一次。",
+            "saveTitle": "儲存 Fenek Link",
+            "stepKey": "請將以下內容寫入 config/fenek-link.properties",
+            "keyHint": "安裝模組並首次啟動伺服器後，就會產生這個檔案。請勿洩漏金鑰：任何取得金鑰的人都能更改您的伺服器模組包。",
+            "keyMade": "金鑰建立時間：{when}。建立新金鑰後，舊金鑰就會失效。",
+            "newKey": "建立新金鑰",
+            "makingKey": "正在建立金鑰…",
+            "stepRestart": "請重新啟動伺服器",
+            "listCame": "已收到清單：{count, plural, other {# 個模組}}",
+            "done": "完成",
+            "upload": "上傳檔案",
+            "uploadAnother": "其他檔案",
+            "uploadDrop": "移除",
+            "uploadHelp": "支援 .mrpack、CurseForge 的 zip 檔，或伺服器資料夾的 zip 壓縮檔。來自模組列表的模組會以連結加入，你自己的模組會先送審，設定檔則會一併打包。這個模組包不會自動更新：伺服器有變更時，請上傳新檔案，或連接 Fenek Link。",
+            "pickFile": "選擇模組包檔案",
+            "uploadName": "伺服器模組包",
+            "uploadNone": "這個檔案裡找不到模組包。試試 .mrpack、CurseForge 的 zip 檔，或伺服器資料夾的 zip 壓縮檔。",
+            "uploadMissing": "無法將這些模組加入模組包：{mods}",
+            "uploadRefused": "模組包未獲列表接受。到「實例」開啟這個模組包，再從那裡分享，就能查看原因。",
+            "uploadSlow": "複製模組包耗時過久。再試一次。",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, other {# 個來自模組列表的模組}}",
+            "uploadOwn": "{count, plural, other {# 個你自己的模組會先送審}}",
+            "uploadBundled": "{count, plural, other {# 個設定檔}}",
+            "uploadSteps": {
+              "reading": "正在讀取檔案…",
+              "copying": "正在複製模組包…",
+              "checking": "正在檢查模組…",
+              "sending": "正在傳送模組包…"
+            },
+            "uploadMods": "{count, plural, other {上傳 # 個模組}}",
+            "uploadModsHelp": "請直接從伺服器中選取模組目錄裡沒有的模組檔案，一次上傳一個。每個檔案都會先經過檢查，之後約十分鐘內就會加入模組包。",
+            "uploadModTitle": "選擇伺服器的一個模組",
+            "modChecking": "模組正在檢查中，通過後就會加入模組包。",
+            "modTaken": "模組已上傳，約十分鐘內就會加入模組包。",
+            "modInCatalog": "模組目錄中已有這個檔案，名稱為 {title}。目前仍在檢查中，稍後才會加入模組包。",
+            "modRefused": "模組目錄未接受這個檔案。請確認這是伺服器 mods 資料夾中的 Fabric 或 NeoForge 模組。"
+          }
         },
         "month": "30 天玩家人數",
         "monthRange": "30 天內：{min, number} 至 {max, number} 人",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "無法下載更新，啟動器稍後會再試一次。",
         "signature": "更新的簽章不符，因此未安裝。",
-        "install": "無法安裝更新，請透過連結下載。"
+        "install": "無法安裝更新，請透過連結下載。",
+        "storage": "手機空間不足，無法更新。請清出一些空間，再按一次「更新」。",
+        "blocked": "手機不允許啟動器安裝更新，可能是工作設定檔、家長監護或 Play 安全防護阻擋了安裝。請到 fenek.to 下載新版本。",
+        "conflict": "手機上的啟動器是從其他來源安裝的，因此無法套用這次更新。請從原本的來源更新，或先解除安裝，再到 fenek.to 下載並安裝啟動器。"
       },
       "rolledBack": "版本 {failed} 無法正常啟動，因此啟動器已還原到版本 {version}。設定與更新前相同。版本 {failed} 不會再次安裝，之後會安裝修正後的版本。",
       "notesLead": "更新內容：",
@@ -7464,7 +7519,8 @@
       "copy": "複製",
       "copied": "已複製",
       "downloadManually": "手動下載套件",
-      "noticeStore": "這份啟動器是從應用程式商店安裝的。請到該商店更新至版本 {version}。"
+      "noticeStore": "這份啟動器是從應用程式商店安裝的。請到該商店更新至版本 {version}。",
+      "noticeZypper": "這份啟動器是透過包含我們 zypper 套件庫的 .rpm 套件安裝的。請在終端機中更新："
     },
     "downloads": {
       "title": "下載",
@@ -8693,7 +8749,8 @@
       "busy": "重新整理中…",
       "done": "已重新整理",
       "checking": "檢查中…",
-      "checked": "已檢查"
+      "checked": "已檢查",
+      "retry": "重試"
     },
     "welcome": {
       "label": "歡迎",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "用這個玩家名稱享有 HD 外觀、好友和聊天功能，還能免設定連接埠，和朋友一起玩世界。也可以之後再到「帳號」新增。",
       "add": "新增",
       "noGameTitle": "已登入，但尚未購買遊戲",
-      "noGameText": "用其他電子郵件購買了遊戲？請登入購買時使用的帳號。也可以用自己的玩家名稱玩試玩版。",
+      "noGameText": "用其他電子郵件購買了遊戲？請登入購買時使用的帳號。手機或遊戲主機上的 Minecraft（Bedrock Edition）是另一款遊戲，不包含 Java Edition。也可以用自己的玩家名稱玩試玩版。",
       "noGameOther": "登入其他帳號",
       "noGameName": "使用玩家名稱遊玩",
       "laDoneLead": "這是你的啟動器帳號玩家名稱，HD 外觀和好友都已連結到這個名稱。",
@@ -9510,7 +9567,10 @@
         "inviteServer": "伺服器邀請",
         "askWorld": "請求世界邀請",
         "askOpenWorld": "請您開放世界",
-        "catalogProject": "來自模組目錄"
+        "catalogProject": "來自模組目錄",
+        "pushMessage": "好友傳送了訊息給您",
+        "pushCall": "好友正在打電話給您",
+        "pushChannel": "好友訊息"
       },
       "worlds": {
         "open": "世界已開放",
@@ -9593,7 +9653,20 @@
         "stop": "停止",
         "filesDamaged": "應用程式內的遊戲檔案已損毀或遺失。請重新安裝應用程式。",
         "javaStartFailed": "無法在遊戲處理程序中啟動 Java。",
-        "toolJavaStartFailed": "無法在安裝程式的處理程序中啟動 Java。"
+        "toolJavaStartFailed": "無法在安裝程式的處理程序中啟動 Java。",
+        "keysMouse": "滑鼠",
+        "keysKeys": "按鍵",
+        "mouseLeft": "左鍵點擊",
+        "mouseRight": "右鍵點擊",
+        "mouseMiddle": "中鍵點擊",
+        "wheelUp": "滾輪向上",
+        "wheelDown": "滾輪向下",
+        "keySpace": "空白鍵",
+        "keyMode": "操作方式",
+        "modeHold": "按住",
+        "modeToggle": "切換開關",
+        "modeOnce": "單次",
+        "keyLabel": "標籤"
       },
       "phoneControls": {
         "pause": "暫停",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "啟動器只會在你和朋友語音通話或測試麥克風時使用麥克風。",
         "macosLocalNetwork": "啟動器會尋找您家用網路中的 Minecraft 世界，並直接連線，讓您與朋友一起遊玩和語音通話。即使不授予此權限，仍可使用網際網路。",
-        "desktopComment": "獨立的 Minecraft: Java Edition 啟動器"
+        "desktopComment": "獨立的 Minecraft: Java Edition 啟動器",
+        "storePlay": "Fenek Launcher 幫您準備好 Minecraft: Java Edition，隨時開始遊玩。選擇版本，依喜好加入 Forge、NeoForge、Fabric 或 Quilt，再按下「開始遊戲」。啟動器會自動下載所需的 Java。",
+        "storeCatalog": "模組、模組包、光影和資源包都集中在同一個目錄中。所有檔案都會先經過檢查，再提供給您下載，熱門模組還有我們撰寫的介紹與評測。",
+        "storeFriends": "不必設定連接埠，就能邀朋友一起玩您的世界、聊天，還能換上 HD 外觀。世界會自動備份，「流暢遊玩」也能讓效能較弱的電腦玩得更順。",
+        "storeNotOfficial": "本產品並非 Minecraft 官方產品，未經 Mojang 或 Microsoft 認可，也與兩者無關。"
       },
       "files": {
         "portableMarker": "此啟動器會將資料儲存在與啟動器同一位置的 launcher-data 資料夾中。\n刪除此檔案，即可恢復使用個別使用者的資料資料夾。\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "磁碟 {disk} 快滿了。{other} 還有 {free} 可用空間。要將遊戲移到那裡嗎？",
       "hintMoveButton": "移到 {other}",
       "hintLow": "{where, select, phone {手機} none {磁碟} other {磁碟 {disk}}}快滿了：只剩 {free} 可用空間。"
+    },
+    "startup": {
+      "title": "啟動中",
+      "steps": "啟動進度",
+      "check": "正在檢查實例",
+      "checkDone": "實例檢查完成",
+      "java": "正在啟動 Java",
+      "javaDone": "Java 已啟動",
+      "loader": "正在載入 {loader}",
+      "loaderDone": "{loader} 已載入",
+      "game": "正在載入遊戲",
+      "mods": "正在載入模組",
+      "modsCount": "{count, plural, other {# 個模組}}",
+      "window": "正在開啟遊戲視窗",
+      "thinking": "遊戲正在思考中…",
+      "usually": "通常需要 {time}",
+      "first": "首次啟動需要較長時間",
+      "firstFiles": "{loader} 正在為模組的首次啟動做準備",
+      "lastTime": "上次耗時：{time}",
+      "quiet": "遊戲已經有一陣子沒有輸出訊息。大型模組包有時會這樣，請再稍等一下。",
+      "seconds": "{seconds, number, ::.#} 秒",
+      "stop": "停止",
+      "stopping": "正在停止…"
+    },
+    "oldSafari": {
+      "title": "更新 Safari",
+      "lead": "啟動器需要透過 Safari 顯示視窗。這台 Mac 的 Safari 版本太舊，部分畫面會無法顯示。更新完全免費。",
+      "password": "Mac 可能會要求輸入密碼。如果您不知道密碼，請找大人幫忙。",
+      "now": "目前為 Safari {version} · 需要 16.4 或以上版本",
+      "needs": "需要 Safari 16.4 或以上版本",
+      "open": "開啟軟體更新",
+      "anyway": "仍要開啟",
+      "notOpened": "無法開啟「軟體更新」。請開啟「系統偏好設定」，再選擇「軟體更新」。",
+      "helpTitle": "如何更新",
+      "help1": "按一下「開啟軟體更新」。",
+      "help2": "安裝畫面上提供的 macOS 或 Safari 更新。",
+      "help3": "重新開啟啟動器。",
+      "helpKeep": "您的檔案、世界和設定都會保留。"
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "產生的伺服器模組包會包含過多檔案。",
     "The server started but isn’t responding.": "伺服器已啟動，但沒有回應。",
     "The server stopped while it was starting.": "伺服器在啟動過程中停止了。",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "伺服器的組合包已變更或尚未準備就緒。請稍後再試。",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "伺服器的組合包已變更或尚未準備就緒。請稍後再試。",
     "Couldn’t save the server’s files.": "無法儲存伺服器檔案。",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "這些設定是由較新版本的啟動器儲存，因此未作變更。",
     "The shared server list for the game is turned off.": "遊戲的共用伺服器清單已關閉。",
@@ -11039,7 +11154,7 @@
     "The answer could not be sent. Try again when you are online.": "無法傳送回覆。請在連上網路後再試一次。",
     "The installation record names a runtime package the launcher cannot use.": "實例記錄中指定的 Java 執行環境套件無法由啟動器使用。",
     "The log link service": "記錄連結服務",
-    "The public mirror is resting.": "公開鏡像站暫時停止服務。",
+    "The public mirror is paused for now.": "公開鏡像站暫時停止服務。",
     "The review service could not be reached. Try again later.": "無法連上評論服務。請稍後再試。",
     "The room's installation no longer exists.": "這個房間的實例已不存在。",
     "This computer has no graphics driver to install.": "沒有適合這台電腦安裝的顯示卡驅動程式。",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "主機移交位址不正確。",
     "Only worlds hosted by the launcher can be handed off.": "只有透過啟動器架設的世界才能移交主機。",
     "Reading the world folder": "讀取世界資料夾",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "傳送世界時與房主的連線中斷。請再次按下「接受並下載」以繼續。",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "傳送世界時與房主的連線中斷。請再次接受世界以繼續傳送。",
     "The current host didn’t recognize this transfer.": "目前的房主無法識別這次傳送。",
     "The current host refused the world handoff.": "目前的房主拒絕傳送世界。",
     "The transferred world files failed verification.": "傳送的世界檔案未通過完整性驗證。",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "這裡沒有可重試的項目。",
     "Saving the pending setup": "儲存待完成的安裝作業",
     "The data folder isn’t ready yet.": "資料資料夾尚未準備就緒。",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "模組包的檔案尚未複製完成，啟動器就重新啟動了。請重新匯入。",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "模組包的檔案尚未複製完成，啟動器就重新啟動了。請重新匯入。",
     "The update was cancelled.": "更新已取消。",
     "There is no pending modpack update to retry.": "目前沒有可重試的模組包更新。",
     "There is nothing to update.": "沒有需要更新的內容。",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "啟動器只有在 Windows 上才能清空資源回收筒。",
     "A backup can’t hold this many files.": "備份無法容納這麼多檔案。",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "此實例中有檔案的名稱無法從備份還原，因此未刪除此實例。",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "上次刪除此實例的作業尚未完成，檔案仍在使用中。請重新啟動啟動器後再試一次。"
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "上次刪除此實例的作業尚未完成，檔案仍在使用中。請重新啟動啟動器後再試一次。",
+    "This file is too large to share.": "這個檔案太大，無法分享。",
+    "This server's game version isn't known yet.": "目前還不知道這個伺服器的遊戲版本。",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "這個 Java 適用於搭載 Apple 晶片的 Mac，無法在這台 Mac 上執行。請在遊戲設定中選擇其他 Java，或讓啟動器自動選擇。"
   }
 }

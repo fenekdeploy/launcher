@@ -322,7 +322,10 @@ fn sync_stay_blocking<R: Runtime>(handle: &AppHandle<R>) -> bool {
     let line = keeping(handle, in_call).map(|keep| keep_line(language.as_str(), &keep));
     let has_keep = line.is_some();
     let next = (line.clone(), has_keep && in_call);
-    if shown.as_ref() != Some(&next) {
+    // A call whose microphone type Android refused (the launcher was out of sight) asks
+    // again on every tick, until the launcher is in front and Android gives it.
+    let microphone_missing = next.1 && crate::stay::microphone_missing();
+    if shown.as_ref() != Some(&next) || microphone_missing {
         let ok = crate::stay::tell(line.as_deref(), channel_name(language.as_str()), next.1);
         // Refused (nothing of the app's in front): asked again next time.
         if ok {
@@ -401,8 +404,9 @@ enum Keep {
     /// cached app freezer from pausing the loopback listener while the player
     /// completes Microsoft or cloud sign-in in the browser.
     SignIn,
-    /// The player stays with friends: signed in (and did not choose to leave when the
-    /// launcher is out of sight), or currently sitting in a voice call.
+    /// The player sits in a voice call with friends. Being signed in alone keeps
+    /// nothing: a process kept for nothing but that showed a notification
+    /// for ever and outlived its screen.
     Friends,
 }
 
@@ -414,10 +418,8 @@ fn keep_of(
     hosting: bool,
     signing_in: bool,
     in_call: bool,
-    signed_in: bool,
-    close: crate::storage::models::CloseWindow,
 ) -> Option<Keep> {
-    use crate::storage::models::{CloseWindow, OperationKind};
+    use crate::storage::models::OperationKind;
     if let Some(open) = open {
         return Some(Keep::World(open));
     }
@@ -430,7 +432,7 @@ fn keep_of(
     if signing_in {
         return Some(Keep::SignIn);
     }
-    (in_call || (signed_in && close != CloseWindow::Quit)).then_some(Keep::Friends)
+    in_call.then_some(Keep::Friends)
 }
 
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
@@ -454,8 +456,6 @@ fn keeping<R: Runtime>(app: &AppHandle<R>, in_call: bool) -> Option<Keep> {
         activity.hosting().is_some(),
         signing_in,
         in_call,
-        state.accounts_file().launcher_account.is_some(),
-        state.settings().close_window,
     )
 }
 
@@ -932,39 +932,24 @@ mod tests {
 
     #[test]
     fn a_phone_is_kept_for_the_most_telling_reason() {
-        use crate::storage::models::{CloseWindow, OperationKind};
+        use crate::storage::models::OperationKind;
         let open = Open {
             name: "Дом".to_owned(),
             players: 2,
             sleeping: false,
         };
-        let keep = |open: Option<Open>, current, hosting, signing_in, in_call, signed_in, close| {
-            keep_of(
-                open, current, hosting, signing_in, in_call, signed_in, close,
-            )
-        };
         assert_eq!(
-            keep(
+            keep_of(
                 Some(open.clone()),
                 Some(OperationKind::Launch),
                 true,
                 true,
-                true,
-                true,
-                CloseWindow::Quit
+                true
             ),
-            Some(Keep::World(open.clone()))
+            Some(Keep::World(open))
         );
         assert_eq!(
-            keep(
-                None,
-                Some(OperationKind::Launch),
-                false,
-                true,
-                false,
-                false,
-                CloseWindow::Quit
-            ),
+            keep_of(None, Some(OperationKind::Launch), false, true, false),
             Some(Keep::Game)
         );
         for work in [
@@ -973,50 +958,17 @@ mod tests {
             OperationKind::Relocate,
         ] {
             assert_eq!(
-                keep(
-                    None,
-                    Some(work),
-                    false,
-                    true,
-                    false,
-                    true,
-                    CloseWindow::Tray
-                ),
+                keep_of(None, Some(work), false, true, false),
                 Some(Keep::Work)
             );
         }
-        assert_eq!(
-            keep(None, None, true, true, false, false, CloseWindow::Quit),
-            Some(Keep::Work)
-        );
-        // An in-browser OAuth sign-in keeps the launcher alive even without a
-        // launcher account or when the player chose to quit out of sight.
-        assert_eq!(
-            keep(None, None, false, true, false, false, CloseWindow::Quit),
-            Some(Keep::SignIn)
-        );
-        // An active voice call keeps the launcher even when the player chose to leave
-        // friends out of sight.
-        assert_eq!(
-            keep(None, None, false, false, true, true, CloseWindow::Quit),
-            Some(Keep::Friends)
-        );
-        // With friends unless the player chose to leave them out of sight; a phone
-        // never asked counts as staying.
-        for close in [CloseWindow::Ask, CloseWindow::Tray] {
-            assert_eq!(
-                keep(None, None, false, false, false, true, close),
-                Some(Keep::Friends)
-            );
-        }
-        assert_eq!(
-            keep(None, None, false, false, false, true, CloseWindow::Quit),
-            None
-        );
-        assert_eq!(
-            keep(None, None, false, false, false, false, CloseWindow::Tray),
-            None
-        );
+        assert_eq!(keep_of(None, None, true, true, false), Some(Keep::Work));
+        // An in-browser OAuth sign-in keeps the launcher alive.
+        assert_eq!(keep_of(None, None, false, true, false), Some(Keep::SignIn));
+        // A voice call keeps it.
+        assert_eq!(keep_of(None, None, false, false, true), Some(Keep::Friends));
+        // Nothing going on keeps nothing, signed in or not.
+        assert_eq!(keep_of(None, None, false, false, false), None);
     }
 
     #[test]

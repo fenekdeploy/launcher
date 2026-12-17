@@ -443,7 +443,8 @@ pub mod count {
     }
 
     /// The chip's model: "Adreno (TM) 642L" is `adreno-642l`, "Mali-G52 MC2" `mali-g52`,
-    /// "Mali-G720-Immortalis MC12" `mali-g720`; anything else as a plain word.
+    /// "Mali-G720-Immortalis MC12" and "Immortalis-G715 MC11" `mali-g720` and `mali-g715`;
+    /// anything else as a plain word.
     pub fn chip(name: &str) -> String {
         let lower = name.to_ascii_lowercase();
         let word_after = |key: &str| -> Option<String> {
@@ -457,14 +458,14 @@ pub mod count {
             (!word.is_empty()).then_some(word)
         };
         if lower.contains("adreno") {
-            let rest = lower.replace("(tm)", "");
+            let rest = lower.replace("(tm)", "").replace("(r)", "");
             let digits = rest
                 .split_once("adreno")
                 .map(|(_, r)| r.split_whitespace().next().unwrap_or("").to_owned())
                 .unwrap_or_default();
             return plain(&format!("adreno-{digits}"));
         }
-        if let Some(word) = word_after("mali") {
+        if let Some(word) = word_after("mali").or_else(|| word_after("immortalis")) {
             return plain(&format!("mali-{word}"));
         }
         plain(name.split(" MC").next().unwrap_or(name))
@@ -622,7 +623,11 @@ pub fn graphics_crash(kind: Option<crate::launch::crash::CrashKind>) -> bool {
         None => true,
         Some(kind) => matches!(
             kind,
-            CrashKind::OpenglUnsupported | CrashKind::GraphicsDriver | CrashKind::NativeCrash
+            CrashKind::OpenglUnsupported
+                | CrashKind::GraphicsDriver
+                | CrashKind::NativeCrash
+                | CrashKind::PhoneGraphics
+                | CrashKind::PhoneCrash
         ),
     }
 }
@@ -829,6 +834,10 @@ mod tests {
         assert!(graphics_crash(None));
         assert!(graphics_crash(Some(CrashKind::NativeCrash)));
         assert!(graphics_crash(Some(CrashKind::GraphicsDriver)));
+        // The phone's names for them (crash::on_phone), which a phone's run is given.
+        assert!(graphics_crash(Some(CrashKind::PhoneGraphics)));
+        assert!(graphics_crash(Some(CrashKind::PhoneCrash)));
+        assert!(!graphics_crash(Some(CrashKind::PhoneMemory)));
         assert!(!graphics_crash(Some(CrashKind::MixinFailed)));
         assert!(!graphics_crash(Some(CrashKind::OutOfMemory)));
     }
@@ -885,6 +894,9 @@ mod tests {
         assert_eq!(count::chip("Mali-G52 MC2"), "mali-g52");
         assert_eq!(count::chip("Mali-G720-Immortalis MC12"), "mali-g720");
         assert_eq!(count::chip("Adreno (TM) 642L"), "adreno-642l");
+        assert_eq!(count::chip("Adreno (R) 750"), "adreno-750");
+        assert_eq!(count::chip("Immortalis-G715 MC11"), "mali-g715");
+        assert_eq!(count::chip("Immortalis-G925 MC12"), "mali-g925");
         assert_eq!(count::chip("PowerVR Rogue GE8320"), "powervr-rogue-ge8320");
         assert_eq!(count::chip("../../etc/passwd"), "etc-passwd");
         assert_eq!(count::chip(""), "other");

@@ -63,7 +63,13 @@ object LauncherExit {
   }
 
   fun of(context: Context, pid: Int): Found? {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || pid <= 1) return null
+    if (pid <= 1) return null
+    // Before Android 11 there is no record of why a process ended: only the crash the
+    // handler kept tells it, as a crash in the app's own code.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+      val kept = keptCrash(File(context.filesDir, CRASH_FILE), pid) ?: return null
+      return Found(GameExit.Found("crash", 0, listOf()), kept.second, kept.first)
+    }
     val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
     val info =
       manager.getHistoricalProcessExitReasons(context.packageName, pid, 16).firstOrNull {

@@ -911,11 +911,13 @@ impl InstanceSummary {
             graphics: instance.graphics,
             compat: crate::compat::OFFERED.then_some(instance.compat),
             sandbox: crate::sandbox::view(instance.sandbox),
-            zink: crate::phone_mesa::shown(
+            zink: (crate::phone_mesa::shown(
                 instance
                     .java_major
                     .or(instance.java.as_ref().map(|java| java.major)),
-            )
+            ) && !crate::launch::phone::through_sdl(
+                instance.loader.as_ref().map(|loader| loader.kind),
+            ))
             .then_some(
                 instance.effective_phone_renderer()
                     == crate::launch::phone::PhoneRendererChoice::Zink,
@@ -1244,6 +1246,9 @@ pub struct RunSummary {
     /// True once the game's window has appeared (by OS window detection or log marker).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub window_opened: bool,
+    /// How the start goes until the window opens: the launch bar's steps.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub startup: Option<crate::launch::startup::Startup>,
 }
 
 /// What a run of a crash search showed besides its end.

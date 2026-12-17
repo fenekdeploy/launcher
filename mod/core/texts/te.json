@@ -1,4 +1,8 @@
 {
+  "link.missing": "కొన్ని మోడ్‌లు లేవు: {mods}. Fenek ద్వారా ఒక్క క్లిక్‌తో చేరుకో, అన్నీ వాటంతటవే ఇన్‌స్టాల్ అవుతాయి: {link}",
+  "link.missingOne": "ఒక మోడ్ లేదు: {mods}. Fenek ద్వారా ఒక్క క్లిక్‌తో చేరుకో, అన్నీ వాటంతటవే ఇన్‌స్టాల్ అవుతాయి: {link}",
+  "link.more": "{first}, ఇంకా {count}",
+  "link.two": "{first}, {last}",
   "parental.fiveMinutesLeft": "ఇంకా 5 నిమిషాలు ఉన్నాయి",
   "parental.linkHidden": "[లింక్ దాచబడింది]",
   "parental.oneMinuteLeft": "ఇంకా 1 నిమిషం ఉంది",

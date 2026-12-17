@@ -21,7 +21,8 @@
 //! With `--uninstall` it removes the launcher instead (`remove`, `uninstall`): 0
 //! removed, 1 bad command line, 2 the folders cannot be found, 7 the window could not
 //! open, 10 the player closed the window, 11 the NSIS package's uninstaller failed,
-//! 12 no launcher in this program's folder, 14 another installer is already running.
+//! 12 no launcher in this program's folder, 14 another installer is already running,
+//! 15 the game the launcher started still runs (`--silent`: nothing was removed).
 #![cfg_attr(windows, windows_subsystem = "windows")]
 // Off Windows only the tests use the install code.
 #![cfg_attr(not(windows), allow(dead_code))]
@@ -63,10 +64,11 @@ use std::process::ExitCode;
 #[cfg(windows)]
 fn run(args: &args::Args) -> u8 {
     // The elevated run the window started for folders only an administrator makes.
+    // It writes no log: the log is in the player's own temporary folder, and an
+    // administrator's run must not write a file there that anyone could have swapped
+    // for a link. The window logs its exit code.
     if let Some(prepare) = &args.prepare {
-        let code = elevate::prepare(prepare);
-        log::line(&format!("prepare exit={code}"));
-        return code;
+        return elevate::prepare(prepare);
     }
     if let Some(updating) = &args.updating {
         return win::updating::run(args, updating);
@@ -104,11 +106,16 @@ fn run_inner(args: &args::Args) -> u8 {
         }
         return 3;
     }
-    if args.uninstall && args.silent {
-        return uninstall::silent();
-    }
     if !args.silent {
         return win::run(args);
+    }
+    // One installer at a time, with a window or without.
+    let Some(_held) = win::hold_silent() else {
+        log::line("already_running silent");
+        return 14;
+    };
+    if args.uninstall {
+        return uninstall::silent();
     }
     let Some(env) = engine::environment() else {
         log::line("env missing");

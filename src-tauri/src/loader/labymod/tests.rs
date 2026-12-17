@@ -423,3 +423,24 @@ fn labymod_is_offered_only_on_the_systems_the_list_names() {
     ];
     assert!(build_in(&elsewhere, "1.21.4", &version).is_err());
 }
+
+#[test]
+fn an_installation_moves_on_when_its_build_is_no_longer_pinned() {
+    let list = built_in();
+    if !list.systems.iter().any(|s| s == std::env::consts::OS) {
+        return;
+    }
+    let game = "26.3";
+    let newest = list
+        .builds
+        .iter()
+        .find(|b| b.game(game).is_some())
+        .expect("a build for 26.3")
+        .version
+        .clone();
+    // An installation made with a build the list dropped since (51.2 before 51.5).
+    let moved = build_in(&list, game, "51.2").expect("the newest build for its game");
+    assert_eq!(moved.version, newest);
+    // A game no pinned build has still says so.
+    assert!(build_in(&list, "1.2.5", "51.2").is_err());
+}

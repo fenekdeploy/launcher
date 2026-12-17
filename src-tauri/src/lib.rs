@@ -124,6 +124,7 @@ pub mod update;
 pub mod validation;
 pub mod voice;
 pub mod watchdog;
+pub mod webkit_env;
 pub mod worlds;
 
 use std::path::PathBuf;
@@ -827,11 +828,12 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     }
     // What the Windows installer chose, before the window's first look
     // and before the statistics start.
-    let installer_turned_stats_off = app
-        .path()
-        .app_config_dir()
-        .ok()
-        .and_then(|config| setup_choices::take(&config))
+    // A portable launcher's choices lie beside it (crates/setup `write_choices`).
+    let portable_dir = crate::location::launcher_folder()
+        .filter(|dir| dir.join(crate::location::PORTABLE_MARKER).is_file());
+    let installer_turned_stats_off = portable_dir
+        .or_else(|| app.path().app_config_dir().ok())
+        .and_then(|dir| setup_choices::take(&dir))
         .is_some_and(|choices| setup_choices::apply(&state, &choices));
     // Debug builds only: Firebase Test Lab (`LabPlay.kt`) leaves `files/lab-play`
     // alongside `install-choices.json`; keep statistics off even if config dir differs.
@@ -890,6 +892,8 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let version = app.package_info().version.to_string();
     journal::set_alert(state.settings().language.as_str(), &app.package_info().name);
     // The launcher's own log and failure records.
+    // Counted once the statistics are up (below); an event before them is lost.
+    let mut failed_install = false;
     if let Some(root) = state.data_root() {
         // Parental control's rules and lock.
         crate::parental::shared().load(&root);
@@ -928,9 +932,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         }
         if let Some(note) = going_back {
             state.console().warn(note.line);
-            if note.not_installed {
-                stats::event(&state, stats::Area::Update, "failed_install");
-            }
+            failed_install = note.not_installed;
         }
         state.console().info(format!(
             "Launcher {version} started ({} {})",
@@ -1022,7 +1024,22 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             app.package_info().version.to_string().as_str(),
         )
     });
-    let want_background = tray_restart || autostart::in_background(args.iter().cloned());
+    // A restart the player asked for passes `--background` on from a start with the
+    // system; its window shows.
+    let shown_restart = app
+        .state::<AppState>()
+        .data_root()
+        .is_some_and(|root| update::staged::take_start_shown(root.path()));
+    let want_background =
+        tray_restart || (!shown_restart && autostart::in_background(args.iter().cloned()));
+    // A restart after an update carries the first start's arguments (Tauri starts the
+    // new version with them): a link, a shortcut or a Steam tile did its work then, and
+    // a tile's game must not start again.
+    let args = if tray_restart || shown_restart {
+        args[..args.len().min(1)].to_vec()
+    } else {
+        args
+    };
     if site_link::from_link(&args) {
         site_link::arrive(app.handle(), site_link::in_args(&args));
     } else if let Some(play) = site_link::play_in_args(&args) {
@@ -1054,19 +1071,16 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         app.state::<LifecycleController>()
             .show_main_window(app.handle());
     }
-    // A start on SteamOS counts; nothing of the computer goes with it.
-    {
-        let handle = app.handle().clone();
-        std::thread::spawn(move || {
-            if steam::steamos() {
-                stats::deck(&handle.state::<AppState>(), stats::DeckStep::SteamOs);
-            }
-        });
-    }
-    // A launcher moved since points its start with the system at its new place.
-    if app.state::<AppState>().settings().start_with_system {
+    // A launcher moved since points its start with the system at its new place; one
+    // run from where it does not belong (a disk image, a quarantined copy) leaves the
+    // start of the installed one alone.
+    // Inside Flatpak the Background portal keeps the start itself: asking it again on
+    // every start could ask the player again.
+    if app.state::<AppState>().settings().start_with_system && !app_menu::is_flatpak() {
         tauri::async_runtime::spawn_blocking(|| {
-            let _ = autostart::set(true);
+            if app_place::place().is_none() {
+                let _ = autostart::set(true);
+            }
         });
     }
     // Downloads fall back to the mirror; its hosts show in the interface.
@@ -1137,6 +1151,22 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             reports::forget_stats(&app.state::<AppState>());
         }
         stats::set_global(&stats);
+        if failed_install {
+            stats::event(
+                &app.state::<AppState>(),
+                stats::Area::Update,
+                "failed_install",
+            );
+        }
+        // A start on SteamOS counts; nothing of the computer goes with it.
+        {
+            let handle = app.handle().clone();
+            std::thread::spawn(move || {
+                if steam::steamos() {
+                    stats::deck(&handle.state::<AppState>(), stats::DeckStep::SteamOs);
+                }
+            });
+        }
         // Achievements count some of the same words, on this computer only.
         let handle = app.handle().clone();
         achievements::start(
@@ -1260,6 +1290,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             if let Some(root) = handle.state::<AppState>().data_root() {
                 let state = handle.state::<AppState>();
                 let logs = root.logs_dir();
+                let mut counted = Vec::new();
                 for failure in journal::failures(&logs).into_iter().filter(|f| !f.counted) {
                     if failure.quiet {
                         let _ = journal::update(&logs, &failure.id, |f| f.counted = true);
@@ -1281,7 +1312,15 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
                         },
                     );
                     if state.settings().stats {
-                        let _ = journal::update(&logs, &failure.id, |f| f.counted = true);
+                        counted.push(failure.id.clone());
+                    }
+                }
+                // Marked counted only once the counts are on disk: a launcher that ends
+                // again before its next send counts them at the next start.
+                if !counted.is_empty() {
+                    stats::keep(&state);
+                    for id in &counted {
+                        let _ = journal::update(&logs, id, |f| f.counted = true);
                     }
                 }
             }
@@ -1742,6 +1781,12 @@ pub fn run() {
     // (`file_dialog`); only the core reaches it.
     #[cfg(target_os = "android")]
     let app = app.plugin(file_dialog::phone::plugin());
+    // The feed's player on a phone: a screen of the app's own; only the core
+    // reaches it.
+    #[cfg(target_os = "android")]
+    let app = app.plugin(feed::phone::plugin());
+    #[cfg(target_os = "android")]
+    let app = app.plugin(friends::push::plugin());
     // Moving over from another phone launcher (`mods::import::phone`): its folder,
     // read once the player allows it; only the core reaches it.
     #[cfg(target_os = "android")]
@@ -2475,6 +2520,10 @@ fn every_command<R: tauri::Runtime>()
         commands::monitor_banner_pick,
         commands::monitor_banner_remove,
         commands::monitor_save_qr,
+        commands::monitor_link_key,
+        commands::monitor_link_key_drop,
+        commands::monitor_link_mod_save,
+        commands::monitor_link_mod_upload,
         commands::monitor_builds_save,
         commands::monitor_build_picture_pick,
         commands::monitor_build_picture_remove,
@@ -2583,6 +2632,8 @@ fn every_command<R: tauri::Runtime>()
         commands::server_pack_export,
         commands::server_pack_cancel,
         commands::install_rosetta,
+        commands::open_software_update,
+        commands::safari_version,
         #[cfg(debug_assertions)]
         commands::start_lifecycle_test,
         #[cfg(debug_assertions)]

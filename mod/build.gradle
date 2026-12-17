@@ -37,3 +37,34 @@ subprojects {
         }
     }
 }
+
+// Every mixin class a jar's *.mixins.json names is in that jar. A missing one in a
+// required config stops the game at start, and only that game version shows it (1.21.11
+// took the shared 26.x config that named ModListMixin, which it had no class for).
+subprojects {
+    pluginManager.withPlugin('java') {
+        tasks.named('jar') {
+            doLast {
+                def jar = archiveFile.get().asFile
+                def zip = new java.util.zip.ZipFile(jar)
+                try {
+                    def names = zip.entries().collect { it.name } as Set
+                    names.findAll { it.endsWith('.mixins.json') && !it.contains('/') }.each { config ->
+                        def json = new groovy.json.JsonSlurper().parse(zip.getInputStream(zip.getEntry(config)))
+                        def pkg = (json.package ?: '').replace('.', '/')
+                        ['mixins', 'client', 'server'].each { side ->
+                            (json[side] ?: []).each { name ->
+                                String path = "${pkg}/${name.replace('.', '/')}.class"
+                                if (!names.contains(path)) {
+                                    throw new GradleException("${jar.name}: ${config} names ${name}, which the jar does not have")
+                                }
+                            }
+                        }
+                    }
+                } finally {
+                    zip.close()
+                }
+            }
+        }
+    }
+}

@@ -8,6 +8,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
+import android.webkit.RenderProcessGoneDetail
+import android.widget.FrameLayout
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -76,10 +79,21 @@ class AccountActivity : Activity() {
           // A redirect the check above did not see (a server's 30x) stops here too.
           if (!take(Uri.parse(url))) view.stopLoading()
         }
+
+        // Android ended the pages' renderer (low memory) or it crashed: the screen closes
+        // as if left, instead of Android ending the whole app with it.
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+          finish()
+          return true
+        }
       }
-    setContentView(web)
+    // In a frame that keeps clear of the bars: a web view draws its page under its own
+    // padding, so the frame takes it.
+    val frame = FrameLayout(this)
+    frame.addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+    setContentView(frame)
     // Clear of the status bar, the navigation bar and the keyboard, as the launcher.
-    ViewCompat.setOnApplyWindowInsetsListener(web) { view, insets ->
+    ViewCompat.setOnApplyWindowInsetsListener(frame) { view, insets ->
       val clear =
         insets.getInsets(
           WindowInsetsCompat.Type.systemBars() or
@@ -156,6 +170,7 @@ class AccountActivity : Activity() {
     web.clearCache(false)
     web.clearFormData()
     web.visibility = View.GONE
+    (web.parent as? ViewGroup)?.removeView(web)
     web.destroy()
   }
 

@@ -48,10 +48,19 @@ class StayService : Service() {
     val type = if (mic) base or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else base
     try {
       ServiceCompat.startForeground(this, NOTE_ID, note, type)
+      StayService.microphone = mic
     } catch (e: SecurityException) {
+      // Android takes the microphone's type only from an app in front: the call keeps the
+      // service without it, and the core asks again (src-tauri/src/tray.rs) until it is.
       if (!mic) throw e
       ServiceCompat.startForeground(this, NOTE_ID, note, base)
+      StayService.microphone = false
     }
+  }
+
+  override fun onDestroy() {
+    microphone = false
+    super.onDestroy()
   }
 
   private fun note(line: String, channel: String): Notification {
@@ -89,6 +98,9 @@ class StayService : Service() {
   }
 
   companion object {
+    // Whether the service holds the microphone's type now: without it Android 14 and
+    // later give the launcher silence from the microphone while it is out of sight.
+    @Volatile var microphone = false
     const val EXTRA_LINE = "line"
     const val EXTRA_CHANNEL = "channel"
     const val EXTRA_MICROPHONE = "microphone"

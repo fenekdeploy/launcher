@@ -1,4 +1,8 @@
 {
+  "link.missing": "Bəzi modlar çatışmır: {mods}. Fenek vasitəsilə bir kliklə qoşul, hər şey avtomatik quraşdırılacaq: {link}",
+  "link.missingOne": "Bir mod çatışmır: {mods}. Fenek vasitəsilə bir kliklə qoşul, hər şey avtomatik quraşdırılacaq: {link}",
+  "link.more": "{first} və daha {count} mod",
+  "link.two": "{first} və {last}",
   "parental.fiveMinutesLeft": "5 dəqiqə qalıb",
   "parental.linkHidden": "[keçid gizlədilib]",
   "parental.oneMinuteLeft": "1 dəqiqə qalıb",

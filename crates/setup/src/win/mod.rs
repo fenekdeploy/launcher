@@ -11,4 +11,4 @@ pub mod updating;
 mod window;
 mod work;
 
-pub use window::run;
+pub use window::{hold_silent, run};

@@ -2,8 +2,9 @@
 
 Every version is built here, from its tag, by the [Build](.github/workflows/build.yml)
 workflow on GitHub's own machines, and GitHub attests each file: which workflow made it,
-from which commit. The launcher's developers then sign the Mac and Android files (an
-Apple Developer ID and Android's release key) and publish them on https://fenek.to. The
+from which commit. The launcher's developers then sign the Mac, Windows and Android files
+(an Apple Developer ID, a code signing certificate for Windows and Android's release key)
+and publish them on https://fenek.to. The
 signing keys are never in this repository.
 
 You need the [GitHub CLI](https://cli.github.com) for the attestation and `sha256sum`
@@ -11,15 +12,36 @@ You need the [GitHub CLI](https://cli.github.com) for the attestation and `sha25
 this repository's release of the version: the site's files, their unsigned builds (named
 `unsigned-…`), and `SHA256SUMS`, which is also https://fenek.to/sha256sums.txt.
 
-## Windows and Linux
+## Linux
 
 The file you downloaded is the one built here, byte for byte:
 
 ```sh
 v=1.0.1   # the version you downloaded
-sha256sum Fenek-Launcher_${v}_Windows-x64.exe   # the same as in SHA256SUMS
-gh attestation verify Fenek-Launcher_${v}_Windows-x64.exe --repo fenekdeploy/launcher
+sha256sum Fenek-Launcher_${v}_amd64.deb   # the same as in SHA256SUMS
+gh attestation verify Fenek-Launcher_${v}_amd64.deb --repo fenekdeploy/launcher
 ```
+
+## Windows
+
+Each program is signed, so the packages are made again around the signed launcher: the
+NSIS package (`…-update.exe`, which the updater installs) and the installer that holds it.
+The launcher inside is the one built here with a signature added and nothing else. With
+[7-Zip](https://www.7-zip.org) and Node 18 or later:
+
+```sh
+v=1.0.1   # the version you downloaded
+gh attestation verify symbols-windows-x64.tar.gz --repo fenekdeploy/launcher
+tar -xzf symbols-windows-x64.tar.gz rust/launcher.exe          # the launcher built here
+7z e -osigned Fenek-Launcher_${v}_Windows-x64-update.exe launcher.exe
+node build/verify-windows.mjs same signed/launcher.exe rust/launcher.exe
+node build/verify-windows.mjs holds Fenek-Launcher_${v}_Windows-x64.exe Fenek-Launcher_${v}_Windows-x64-update.exe
+```
+
+[`build/verify-windows.mjs`](build/verify-windows.mjs) checks that the signed launcher is
+the same bytes as the unsigned one but for the header's checksum and the signature, and
+that the installer carries the updater's package. The NSIS script and our installer are
+this tag's `src-tauri/nsis/` and `crates/setup/` (`build/windows.sh`).
 
 ## Android
 

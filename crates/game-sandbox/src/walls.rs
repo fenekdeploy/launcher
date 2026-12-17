@@ -5,7 +5,9 @@
 //! SSH and GPG agents, Docker's socket. So the child takes a user and mount namespace of
 //! its own before Landlock, with an empty `/run` and `/tmp` (tmpfs), and only what a game
 //! needs put back in them: the display's and the sound's sockets, the system's resolver
-//! and, where they live there, the X11 cookie and NixOS' graphics drivers.
+//! and the file `/etc/resolv.conf` leads to, the device database and, where they live
+//! there, the X11 cookie and NixOS' graphics drivers. `/dev/shm` becomes a folder of the
+//! run's own too, so the game makes its shared memory where no other program's lies.
 //!
 //! Without the network ([`Walls::offline`]) the child also takes a network namespace of
 //! its own, where nothing is up, and the resolver is not kept: Landlock closes TCP only,
@@ -63,12 +65,53 @@ pub struct Walls {
     /// The folder that becomes `/tmp` (the run's own, which Landlock lets the game
     /// write), or `None` for an empty tmpfs.
     tmp: Option<CString>,
+    /// The folder that becomes the shared memory, as `tmp` does `/tmp`; `None` keeps
+    /// the system's.
+    shm: Option<Shm>,
     /// The folder to stand in again inside the walls: the one taken before them is
     /// out of the new root's reach (Java's `user.dir` would be unreachable).
     cwd: Option<CString>,
     /// A network namespace of its own too, with no way out: not even its loopback is up,
     /// so no TCP, UDP or DNS leaves (Landlock closes only TCP).
     offline: bool,
+}
+
+/// The run's own shared memory ([`Walls::own_shm`]).
+#[derive(Debug)]
+struct Shm {
+    /// The run's folder.
+    from: CString,
+    /// Where the system's shared memory really is: `/dev/shm`, or the folder under
+    /// `/run` it links to (older Debian and Devuan).
+    at: CString,
+    /// Folders to make in the new, empty `/run` before it goes there, parents first.
+    make: Vec<CString>,
+}
+
+/// Where the shared memory goes inside the walls, for `/dev/shm` resolved to `real`:
+/// `/dev/shm` itself, or a folder under `/run`, which the walls empty, with the folders
+/// to make for it. Anything else keeps the system's.
+fn shm_place(real: &Path) -> Option<(PathBuf, Vec<PathBuf>)> {
+    if real == Path::new("/dev/shm") {
+        return Some((real.to_path_buf(), Vec::new()));
+    }
+    let rest = real.strip_prefix("/run").ok()?;
+    if rest.as_os_str().is_empty()
+        || rest
+            .components()
+            .any(|c| !matches!(c, std::path::Component::Normal(_)))
+    {
+        return None;
+    }
+    let mut at = PathBuf::from("/run");
+    let make = rest
+        .components()
+        .map(|c| {
+            at.push(c);
+            at.clone()
+        })
+        .collect();
+    Some((real.to_path_buf(), make))
 }
 
 const SETGROUPS: &[u8] = b"/proc/self/setgroups\0";
@@ -101,11 +144,17 @@ pub fn places(uid: u32) -> Vec<PathBuf> {
         "/run/opengl-driver",
         "/run/opengl-driver-32",
         "/run/current-system",
+        "/run/host/fonts",
+        "/run/host/user-fonts",
         "/tmp/.X11-unix",
     ]
     .iter()
     .map(PathBuf::from)
     .collect();
+    // Names without systemd's resolver: `/etc/resolv.conf` leads to a file another
+    // program writes under /run (NetworkManager's, resolvconf's, a Flatpak's). The file
+    // alone, never its folder, which may hold that program's sockets.
+    out.extend(resolv_conf());
     let runtime = std::env::var_os("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(format!("/run/user/{uid}")));
@@ -117,13 +166,52 @@ pub fn places(uid: u32) -> Vec<PathBuf> {
             runtime.join(display)
         });
     }
-    out.push(runtime.join("pulse/native"));
-    out.push(runtime.join("pipewire-0"));
+    // Sound: its usual sockets, a link's target there, and the sockets the session names
+    // itself (`PULSE_SERVER=unix:/path`, an absolute `PIPEWIRE_REMOTE`).
+    for socket in [runtime.join("pulse/native"), runtime.join("pipewire-0")] {
+        if std::fs::symlink_metadata(&socket).is_ok_and(|m| m.file_type().is_symlink())
+            && let Ok(target) = std::fs::canonicalize(&socket)
+        {
+            out.push(target);
+        }
+        out.push(socket);
+    }
+    if let Some(server) = std::env::var_os("PULSE_SERVER") {
+        out.extend(pulse_sockets(&server.to_string_lossy()));
+    }
+    if let Some(remote) = std::env::var_os("PIPEWIRE_REMOTE").map(PathBuf::from)
+        && remote.is_absolute()
+    {
+        out.push(remote);
+    }
     if let Some(cookie) = std::env::var_os("XAUTHORITY") {
         out.push(PathBuf::from(cookie));
     }
     out.retain(|p| p.starts_with("/run") || p.starts_with("/tmp"));
     out
+}
+
+/// The file `/etc/resolv.conf` leads to, where it lies under `/run`.
+pub fn resolv_conf() -> Option<PathBuf> {
+    std::fs::canonicalize("/etc/resolv.conf")
+        .ok()
+        .filter(|p| p.starts_with("/run") && p.is_file())
+}
+
+/// The local sockets of a `PULSE_SERVER` list: `unix:/path` and bare absolute paths,
+/// each entry maybe after a `{machine}` prefix; network servers are none.
+fn pulse_sockets(list: &str) -> Vec<PathBuf> {
+    list.split_whitespace()
+        .take(8)
+        .filter_map(|entry| {
+            let entry = match entry.strip_prefix('{') {
+                Some(rest) => rest.split_once('}')?.1,
+                None => entry,
+            };
+            let path = entry.strip_prefix("unix:").unwrap_or(entry);
+            path.starts_with('/').then(|| PathBuf::from(path))
+        })
+        .collect()
 }
 
 /// Prepares the walls for user `uid` and group `gid`, keeping `places` that exist. `tmp`,
@@ -196,6 +284,7 @@ pub fn prepare(uid: u32, gid: u32, places: &[PathBuf], tmp: Option<&Path>) -> io
         folders,
         kept,
         tmp,
+        shm: None,
         cwd: None,
         offline: false,
     })
@@ -510,6 +599,10 @@ impl Walls {
                 Some(tmp) => Some(clone_tree(tmp)?),
                 None => None,
             };
+            let shm_clone = match &self.shm {
+                Some(shm) => Some(clone_tree(&shm.from)?),
+                None => None,
+            };
             for (dir, mode) in [(RUN, RUN_MODE), (TMP, TMP_MODE)] {
                 check(libc::mount(
                     TMPFS.as_ptr().cast(),
@@ -523,8 +616,25 @@ impl Walls {
             if let Some(clone) = tmp_clone {
                 move_onto(clone, TMP.as_ptr().cast())?;
             }
+            // And over the system's shared memory, where other programs' lies. Where
+            // /dev/shm links into /run, its folder is made again in the empty /run.
+            if let (Some(clone), Some(shm)) = (shm_clone, &self.shm) {
+                for folder in &shm.make {
+                    if libc::mkdir(folder.as_ptr(), 0o755) != 0
+                        && io::Error::last_os_error().raw_os_error() != Some(libc::EEXIST)
+                    {
+                        return Err(io::Error::last_os_error());
+                    }
+                }
+                move_onto(clone, shm.at.as_ptr())?;
+            }
+            // A kept place's folder may be one the shared memory's already made.
             for folder in &self.folders {
-                check(libc::mkdir(folder.as_ptr(), 0o755))?;
+                if libc::mkdir(folder.as_ptr(), 0o755) != 0
+                    && io::Error::last_os_error().raw_os_error() != Some(libc::EEXIST)
+                {
+                    return Err(io::Error::last_os_error());
+                }
             }
             for (kept, clone) in self.kept.iter().zip(clones) {
                 match &kept.kind {
@@ -562,6 +672,29 @@ impl Walls {
     /// takes it before them).
     pub fn stand_in(mut self, folder: &Path) -> io::Result<Self> {
         self.cwd = Some(c_path(folder)?);
+        Ok(self)
+    }
+
+    /// `folder` becomes the game's `/dev/shm`. Landlock's rules name the system's, so
+    /// the ruleset needs a rule on `folder` itself, as on `tmp` in [`prepare`].
+    pub fn own_shm(mut self, folder: &Path) -> io::Result<Self> {
+        if !std::fs::symlink_metadata(folder)?.is_dir() {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
+        // A system without one gets none; one in a place the walls do not rebuild
+        // keeps the system's.
+        let Some((at, make)) = std::fs::canonicalize("/dev/shm")
+            .ok()
+            .filter(|real| real.is_dir())
+            .and_then(|real| shm_place(&real))
+        else {
+            return Ok(self);
+        };
+        self.shm = Some(Shm {
+            from: c_path(folder)?,
+            at: c_path(&at)?,
+            make: make.iter().map(|p| c_path(p)).collect::<io::Result<_>>()?,
+        });
         Ok(self)
     }
 
@@ -635,6 +768,28 @@ pub fn install(command: &mut std::process::Command, walls: std::sync::Arc<Walls>
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn shared_memory_linked_into_run_is_made_there_again() {
+        assert_eq!(
+            super::shm_place(Path::new("/dev/shm")),
+            Some((PathBuf::from("/dev/shm"), Vec::new()))
+        );
+        assert_eq!(
+            super::shm_place(Path::new("/run/shm")),
+            Some((PathBuf::from("/run/shm"), vec![PathBuf::from("/run/shm")]))
+        );
+        assert_eq!(
+            super::shm_place(Path::new("/run/a/shm")),
+            Some((
+                PathBuf::from("/run/a/shm"),
+                vec![PathBuf::from("/run/a"), PathBuf::from("/run/a/shm")]
+            ))
+        );
+        assert_eq!(super::shm_place(Path::new("/run")), None);
+        assert_eq!(super::shm_place(Path::new("/var/shm")), None);
+        assert_eq!(super::shm_place(Path::new("/run/../etc")), None);
+    }
+
     use super::*;
 
     #[test]
@@ -691,6 +846,69 @@ mod tests {
         let made = own.join("made-inside").is_file();
         let _ = std::fs::remove_dir_all(&own);
         assert!(ok && made);
+    }
+
+    #[test]
+    fn the_runs_own_folder_is_the_shared_memory() {
+        if !work() || !Path::new("/dev/shm").is_dir() {
+            eprintln!("no user namespaces or no /dev/shm here: skipped");
+            return;
+        }
+        let (uid, gid) = ids();
+        let own = std::env::temp_dir().join(format!("launcher-walls-shm-{}", std::process::id()));
+        std::fs::create_dir_all(&own).expect("folder");
+        // The system's shared memory is out of sight inside.
+        let outside = Path::new("/dev/shm").join(format!("launcher-walls-{}", std::process::id()));
+        std::fs::write(&outside, "x").expect("marker");
+        let walls = std::sync::Arc::new(
+            prepare(uid, gid, &places(uid), None)
+                .and_then(|w| w.own_shm(&own))
+                .expect("walls"),
+        );
+        let mut command = std::process::Command::new("/bin/sh");
+        command.args([
+            "-c",
+            &format!(
+                "! test -e {} && echo x > /dev/shm/made-inside",
+                outside.display()
+            ),
+        ]);
+        install(&mut command, walls);
+        let ok = command.status().expect("sh").success();
+        let made = own.join("made-inside").is_file();
+        let _ = std::fs::remove_dir_all(&own);
+        let _ = std::fs::remove_file(&outside);
+        assert!(ok && made);
+    }
+
+    #[test]
+    fn the_resolvers_file_stays_readable() {
+        let Some(target) = resolv_conf() else {
+            eprintln!("/etc/resolv.conf leads nowhere under /run here: skipped");
+            return;
+        };
+        assert!(places(ids().0).contains(&target));
+        let Some(mut command) = walled("read -r x < /etc/resolv.conf || test -s /etc/resolv.conf")
+        else {
+            return;
+        };
+        assert!(command.status().expect("sh").success());
+    }
+
+    #[test]
+    fn only_local_pulse_servers_are_kept() {
+        assert_eq!(
+            pulse_sockets(
+                "unix:/run/user/1/pulse/native {abc}unix:/tmp/p tcp:host:4713 /run/x host"
+            ),
+            vec![
+                PathBuf::from("/run/user/1/pulse/native"),
+                PathBuf::from("/tmp/p"),
+                PathBuf::from("/run/x"),
+            ]
+        );
+        assert!(pulse_sockets("{machine-without-end unix").is_empty());
+        assert!(pulse_sockets("").is_empty());
     }
 
     /// A shell inside the walls running `script`.

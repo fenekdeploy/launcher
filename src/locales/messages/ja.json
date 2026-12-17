@@ -48,7 +48,8 @@
       "back": "戻る",
       "discord": "Discord",
       "discordLine": "チャット・サポート",
-      "update": "更新"
+      "update": "更新",
+      "starting": "起動中…"
     },
     "earn": {
       "title": "稼ぐ",
@@ -3439,7 +3440,7 @@
       "offerTitle": "ランチャーをSteamに追加しますか？",
       "offerBody": "ゲーミングモードのライブラリにあるタイルから開いて、Steam Deckのボタンで操作できるようになります。",
       "fixTitle": "Steamのタイルをランチャーに再接続しますか？",
-      "fixBody": "ランチャーのファイルが移動したため、{count, plural, other {Steamの#個のタイルからランチャーが見つかりません}}。",
+      "fixBody": "ランチャーのファイルが移動したため、{count, plural, other {Steamのタイル#個でランチャーのファイルが見つかりません}}。",
       "fix": "タイルを修復",
       "fixed": "Steamのタイルから再びランチャーを開けるようになりました。",
       "settingsTitle": "Steam",
@@ -3649,7 +3650,6 @@
       "colours": "配色：{name}。",
       "openThemes": "テーマを開く",
       "duringGame": "ゲームの実行中",
-      "inBackground": "ランチャーがバックグラウンドにあるとき",
       "closeWindow": "ウィンドウを閉じたとき",
       "askWhenHosting": "ワールドをフレンドに公開中は事前に確認する",
       "startWithSystem": "システム起動時に通知領域で起動",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "ランチャーのウィンドウを閉じ、ゲーム終了後に開き直す",
         "keep_open": "ランチャーのウィンドウを開いたままにする",
         "close_launcher": "ゲームのウィンドウが開いたらランチャーを終了する（ゲームはそのまま続行）"
-      },
-      "inBackgrounds": {
-        "tray": "接続を維持：引き続きメッセージやフレンドのワールドの通知を受け取り、通知領域にアイコンを表示します",
-        "quit": "ランチャーを最小化している間は接続を切る"
       },
       "closeWindows": {
         "tray": "ランチャーをトレイに常駐させ、メッセージやフレンドのワールドへの招待を受信",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "サインインサービスがリクエストを拒否しました。",
       "AUTH_PROTOCOL_ERROR": "サインインサービスから、ランチャーで読み取れない応答が返されました。",
       "AUTH_NOT_CONFIGURED": "このバージョンのランチャーではサインインできません。",
-      "NO_GAME_ACCESS": "このアカウントではMinecraft: Java Editionを利用できません。",
+      "NO_GAME_ACCESS": "このアカウントではMinecraft: Java Editionを所有していません。スマートフォンやゲーム機のMinecraft（Bedrock Edition）とは別のゲームです。",
       "NOTOKEN_UNAVAILABLE": "このバージョンにはデモモードがありません。",
       "PROFILE_SETUP_REQUIRED": "このアカウントには、まだMinecraft: Java Editionのプロフィールがありません。",
       "SERVICE_UNAVAILABLE": "サービスを一時的に利用できません。しばらくしてからもう一度お試しください。",
@@ -7222,7 +7218,63 @@
           "qrTitle": "サーバーのQRコード",
           "qrSave": "画像を保存",
           "qrSaved": "保存しました: {name}",
-          "qrFailed": "画像を保存できませんでした。"
+          "qrFailed": "画像を保存できませんでした。",
+          "link": {
+            "source": "サーバーから取得",
+            "row": "サーバーから取得 · Fenek Link",
+            "connect": "Fenek Linkを接続",
+            "help": "Fenek Linkは、FabricまたはNeoForgeのサーバー用Modです。サーバーのMod一覧が自動でこちらに送られ、サーバーに変更があると、プレイヤーのModパックもすぐに更新されます。Modパックに入るのは、カタログにあるModだけです。",
+            "connected": "接続済み",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, other {Mod #個}} · 一覧の受信：{when}",
+            "waitingList": "サーバーからの一覧を待っています…",
+            "notInCatalog": "カタログにないMod：{mods}",
+            "serverOnly": "{count, plural, other {プレイヤーには不要なサーバー用Mod：#個}}",
+            "problemLimit": "本日の変更回数が多すぎるため、Modパックを更新できませんでした。サーバーの再起動時にもう一度試します。",
+            "problemOther": "Modパックを更新できませんでした。サーバーの再起動時にもう一度試します。",
+            "noPack": "サーバーのModは、まだどれもカタログにありません。",
+            "again": "接続し直す",
+            "title": "Fenek Linkを接続",
+            "stepMod": "サーバーのmodsフォルダーにModを入れてください",
+            "download": "Fenek Linkをダウンロード",
+            "downloaded": "保存しました：{name}",
+            "downloadFailed": "Modをダウンロードできませんでした。インターネット接続を確認して、もう一度お試しください。",
+            "saveTitle": "Fenek Linkを保存",
+            "stepKey": "config/fenek-link.propertiesに以下の行を書き込んでください",
+            "keyHint": "このファイルは、Modを入れてサーバーを初めて起動した後に作成されます。キーは誰にも見せないでください。キーを知っている人は、あなたのサーバーのModパックを変更できます。",
+            "keyMade": "キーの作成日時：{when}。新しいキーを作ると、古いキーは使えなくなります。",
+            "newKey": "新しいキーを作成",
+            "makingKey": "キーを作成中…",
+            "stepRestart": "サーバーを再起動してください",
+            "listCame": "一覧を受信しました：{count, plural, other {Mod #個}}",
+            "done": "完了",
+            "upload": "ファイルをアップロード",
+            "uploadAnother": "別のファイル",
+            "uploadDrop": "削除",
+            "uploadHelp": ".mrpack、CurseForgeのzip、サーバーフォルダーのzipが使えるよ。カタログにあるModはリンクとして追加され、独自のModは先に審査されるよ。設定ファイルもModパックに含まれるよ。自動更新はされないので、サーバーを変更したら新しいファイルをアップロードするか、Fenek Linkを接続してね。",
+            "pickFile": "Modパックのファイルを選択",
+            "uploadName": "サーバーのModパック",
+            "uploadNone": "このファイルにはModパックが見つからなかったよ。.mrpack、CurseForgeのzip、サーバーフォルダーのzipを試してね。",
+            "uploadMissing": "次のModはModパックに含められないよ：{mods}",
+            "uploadRefused": "Modパックがカタログに受け付けられなかったよ。「インスタンス」で開いて、そこから共有すると理由を確認できるよ。",
+            "uploadSlow": "Modパックのコピーに時間がかかりすぎたよ。もう一度試してね。",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, other {カタログのMod #個}}",
+            "uploadOwn": "{count, plural, other {独自のMod #個は先に審査されるよ}}",
+            "uploadBundled": "{count, plural, other {設定ファイル #個}}",
+            "uploadSteps": {
+              "reading": "ファイルを読み込み中…",
+              "copying": "Modパックをコピー中…",
+              "checking": "Modを確認中…",
+              "sending": "Modパックを送信中…"
+            },
+            "uploadMods": "{count, plural, other {Modを#個アップロード}}",
+            "uploadModsHelp": "カタログにないModは、サーバーで使っているファイルを1つずつ選んでね。それぞれチェックが済むと、約10分でModパックに取り込まれるよ。",
+            "uploadModTitle": "サーバーのModを1つ選んでね",
+            "modChecking": "Modをチェック中だよ。問題がなければModパックに取り込まれるよ。",
+            "modTaken": "Modをアップロードしたよ。約10分でModパックに取り込まれるよ。",
+            "modInCatalog": "このファイルは、すでにカタログに{title}として登録されているよ。まだチェック中なので、Modパックに取り込まれるまでもう少し待ってね。",
+            "modRefused": "このファイルはカタログに登録できなかったよ。サーバーのmodsフォルダーにある、FabricまたはNeoForge用のModか確認してね。"
+          }
         },
         "month": "30日間のプレイヤー数",
         "monthRange": "30日間：{min, number}～{max, number}人",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "更新をダウンロードできませんでした。ランチャーは後で再試行します。",
         "signature": "更新の署名が一致しなかったため、インストールしませんでした。",
-        "install": "更新をインストールできませんでした。リンクからダウンロードしてください。"
+        "install": "更新をインストールできませんでした。リンクからダウンロードしてください。",
+        "storage": "更新に必要な空き容量がスマートフォンにありません。空き容量を増やして、もう一度「更新」を押してください。",
+        "blocked": "スマートフォンでランチャーの更新のインストールがブロックされました。仕事用プロファイル、ペアレンタルコントロール、Google Play プロテクトが原因の場合があります。fenek.to から新バージョンをダウンロードしてください。",
+        "conflict": "スマートフォンのランチャーは別の場所からインストールされているため、この更新では上書きできません。入手元で更新するか、アンインストールして fenek.to からランチャーをインストールしてください。"
       },
       "rolledBack": "バージョン {failed} が正常に起動しなかったため、ランチャーをバージョン {version} に戻しました。設定は更新前のままです。バージョン {failed} は再インストールせず、修正版が公開されたらインストールします。",
       "notesLead": "更新内容：",
@@ -7464,7 +7519,8 @@
       "copy": "コピー",
       "copied": "コピーしました",
       "downloadManually": "パッケージを手動ダウンロード",
-      "noticeStore": "このランチャーはアプリストアからインストールされています。同じストアでバージョン {version} に更新してください。"
+      "noticeStore": "このランチャーはアプリストアからインストールされています。同じストアでバージョン {version} に更新してください。",
+      "noticeZypper": "このランチャーは、zypper用の公式リポジトリを含む.rpmパッケージからインストールされています。ターミナルで更新してください："
     },
     "downloads": {
       "title": "ダウンロード",
@@ -8693,7 +8749,8 @@
       "busy": "更新中…",
       "done": "更新完了",
       "checking": "確認中…",
-      "checked": "確認完了"
+      "checked": "確認完了",
+      "retry": "再試行"
     },
     "welcome": {
       "label": "ようこそ",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "このプレイヤー名で、フレンド、チャット、ポート開放なしのワールド共有、HDスキンが使えます。あとで「アカウント」から追加することもできます。",
       "add": "追加",
       "noGameTitle": "ログイン済み・ゲーム未購入",
-      "noGameText": "別のメールアドレスでゲームを購入しましたか？そのアカウントでログインしてください。または、好きなプレイヤー名でデモを遊べます。",
+      "noGameText": "別のメールアドレスでゲームを購入しましたか？そのアカウントでログインしてください。スマートフォンやゲーム機のMinecraft（Bedrock Edition）は別のゲームで、Java Editionは含まれていません。または、好きなプレイヤー名でデモを遊べます。",
       "noGameOther": "別のアカウントでログイン",
       "noGameName": "プレイヤー名で遊ぶ",
       "laDoneLead": "ランチャーアカウントのプレイヤー名です。HDスキンとフレンドはすでにこの名前に紐づいています。",
@@ -9510,7 +9567,10 @@
         "inviteServer": "サーバーへの招待",
         "askWorld": "ワールドへの招待リクエスト",
         "askOpenWorld": "ワールドの公開リクエスト",
-        "catalogProject": "Modカタログから"
+        "catalogProject": "Modカタログから",
+        "pushMessage": "フレンドからメッセージが届きました",
+        "pushCall": "フレンドから着信中",
+        "pushChannel": "フレンドからのメッセージ"
       },
       "worlds": {
         "open": "ワールドを公開しました",
@@ -9593,7 +9653,20 @@
         "stop": "停止",
         "filesDamaged": "アプリ内のゲームファイルが破損しているか、見つかりません。アプリを再インストールしてください。",
         "javaStartFailed": "ゲームのプロセスでJavaを起動できませんでした。",
-        "toolJavaStartFailed": "インストーラーのプロセスでJavaを起動できませんでした。"
+        "toolJavaStartFailed": "インストーラーのプロセスでJavaを起動できませんでした。",
+        "keysMouse": "マウス",
+        "keysKeys": "キー",
+        "mouseLeft": "左クリック",
+        "mouseRight": "右クリック",
+        "mouseMiddle": "中クリック",
+        "wheelUp": "ホイール上",
+        "wheelDown": "ホイール下",
+        "keySpace": "スペース",
+        "keyMode": "動作",
+        "modeHold": "押している間",
+        "modeToggle": "切り替え",
+        "modeOnce": "1回だけ",
+        "keyLabel": "ラベル"
       },
       "phoneControls": {
         "pause": "ポーズ",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "ランチャーがマイクを使うのは、フレンドとの音声通話中とマイクのテスト時だけです。",
         "macosLocalNetwork": "ランチャーは自宅のネットワーク内でMinecraftのワールドを探し、直接接続してフレンドと一緒にプレイしたり、音声通話をしたりします。この許可がなくてもインターネットは利用できます。",
-        "desktopComment": "Minecraft: Java Edition用の非公式ランチャー"
+        "desktopComment": "Minecraft: Java Edition用の非公式ランチャー",
+        "storePlay": "Fenek LauncherがMinecraft: Java Editionを遊べる状態に整えます。バージョンを選び、必要ならForge、NeoForge、Fabric、Quiltを追加して、「プレイ」を押してください。必要なJavaはランチャーが自動でダウンロードします。",
+        "storeCatalog": "Mod、Modパック、シェーダー、リソースパックを1つのカタログにまとめました。ファイルはダウンロードされる前にチェックされ、人気のModには独自のレビューも付いています。",
+        "storeFriends": "ポートの設定なしで、自分のワールドでフレンドと一緒に遊べます。チャットで話したり、HDスキンを使ったりすることもできます。ワールドはバックアップされ、性能が低いパソコンでも「スムーズプレイ」が快適なプレイをサポートします。",
+        "storeNotOfficial": "Minecraftの公式製品ではありません。MojangまたはMicrosoftの承認を受けたものではなく、両社との関係もありません。"
       },
       "files": {
         "portableMarker": "このランチャーは、ランチャーと同じ場所にある launcher-data フォルダーにデータを保存します。\nユーザーごとのデータフォルダーを再び使うには、このファイルを削除してください。\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "ディスク{disk}の空き容量が残りわずかです。{other}には{free}の空き容量があります。ゲームをそちらに移動しますか？",
       "hintMoveButton": "{other}に移動",
       "hintLow": "{where, select, phone {スマートフォン} none {ディスク} other {ディスク{disk}}}の空き容量が残りわずかです：空き{free}。"
+    },
+    "startup": {
+      "title": "起動中",
+      "steps": "起動の進行状況",
+      "check": "インスタンスを確認中",
+      "checkDone": "インスタンスの確認完了",
+      "java": "Javaを起動中",
+      "javaDone": "Javaの起動完了",
+      "loader": "{loader}を読み込み中",
+      "loaderDone": "{loader}の読み込み完了",
+      "game": "ゲームを読み込み中",
+      "mods": "Modを読み込み中",
+      "modsCount": "{count, plural, other {#個のMod}}",
+      "window": "ゲームウィンドウを開いています",
+      "thinking": "ゲームが考え中…",
+      "usually": "通常は{time}",
+      "first": "初回の起動には時間がかかります",
+      "firstFiles": "{loader}がModの初回起動を準備しています",
+      "lastTime": "前回：{time}",
+      "quiet": "しばらくゲームからの出力がありません。大きなModパックでは時間がかかることがあるので、もう少しお待ちください。",
+      "seconds": "{seconds, number, ::.#} 秒",
+      "stop": "停止",
+      "stopping": "停止中…"
+    },
+    "oldSafari": {
+      "title": "Safariをアップデート",
+      "lead": "ランチャーのウインドウ表示にはSafariを使っています。このMacのSafariは古いため、一部の画面が表示されません。アップデートは無料です。",
+      "password": "Macのパスワードを求められることがあります。わからない場合は、大人の方に聞いてください。",
+      "now": "現在 Safari {version} · 16.4以降が必要です",
+      "needs": "Safari 16.4以降が必要です",
+      "open": "ソフトウェアアップデートを開く",
+      "anyway": "このまま開く",
+      "notOpened": "ソフトウェアアップデートを開けませんでした。「システム環境設定」から「ソフトウェアアップデート」を開いてください。",
+      "helpTitle": "アップデート方法",
+      "help1": "「ソフトウェアアップデートを開く」をクリックしてください。",
+      "help2": "表示されたmacOSまたはSafariのアップデートをインストールしてください。",
+      "help3": "ランチャーをもう一度開いてください。",
+      "helpKeep": "ファイル、ワールド、設定が消えることはありません。"
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "サーバーパックのファイル数が上限を超えてしまいます。",
     "The server started but isn’t responding.": "サーバーは起動しましたが、応答がありません。",
     "The server stopped while it was starting.": "サーバーが起動中に停止しました。",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "サーバーの構成が変更されたか、まだ準備ができていません。少し待ってからもう一度お試しください。",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "サーバーの構成が変更されたか、まだ準備ができていません。少し待ってからもう一度お試しください。",
     "Couldn’t save the server’s files.": "サーバーのファイルを保存できませんでした。",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "設定は新しいバージョンのランチャーで保存されているため、変更せずに残しました。",
     "The shared server list for the game is turned off.": "ゲームの共有サーバーリストがオフになっています。",
@@ -10840,7 +10955,7 @@
     "This is not a room.": "これはルームではありません。",
     "This is not a server address.": "これはサーバーアドレスではありません。",
     "This is not a server from the catalog.": "このサーバーはサーバーカタログにありません。",
-    "This is not a server pack from the catalog.": "これはサーバーカタログのサーバーパックではありません。",
+    "This is not a server pack from the catalog.": "これはサーバーカタログのサーバーのModパックではありません。",
     "This is not a sound device.": "これはサウンドデバイスではありません。",
     "This isn’t a step in joining a server.": "これはサーバー参加の手順ではありません。",
     "This is not a valid Minecraft version.": "有効なMinecraftのバージョンではありません。",
@@ -10968,7 +11083,7 @@
     "You can use up to {max} JVM options.": "JVMオプションは{max}個以内にしてください。",
     "You can use up to {max} Minecraft arguments.": "Minecraftの引数は{max}個以内にしてください。",
     "You can use up to {max} environment variables.": "環境変数は{max}個以内にしてください。",
-    "A check found damaged game files. Repair the installation.": "検証済みのゲームファイルが破損しています。インスタンスを修復してください。",
+    "A check found damaged game files. Repair the installation.": "検証の結果、ゲームファイルの破損が見つかりました。インスタンスを修復してください。",
     "version metadata": "バージョン情報",
     "Wait for the game or the current task to finish.": "ゲームまたは現在の処理が終わるまでお待ちください。",
     "Wait for the game or the download to finish, then remove Java.": "ゲームまたはダウンロードが終わってから、Javaを削除してください。",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "回答を送信できませんでした。インターネットに接続してから、もう一度お試しください。",
     "The installation record names a runtime package the launcher cannot use.": "インスタンスの記録に、ランチャーで使用できないJavaが指定されています。",
     "The log link service": "ログ共有リンクサービス",
-    "The public mirror is resting.": "公開ミラーは一時的に停止中です。",
+    "The public mirror is paused for now.": "公開ミラーは一時的に停止中です。",
     "The review service could not be reached. Try again later.": "レビューサービスに接続できませんでした。後でもう一度お試しください。",
     "The room's installation no longer exists.": "このルームのインスタンスはもう存在しません。",
     "This computer has no graphics driver to install.": "このパソコンに対応するグラフィックスドライバーはありません。",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "ホストの引き継ぎ先アドレスが正しくありません。",
     "Only worlds hosted by the launcher can be handed off.": "ホストを引き継げるのは、ランチャーから起動したワールドだけです。",
     "Reading the world folder": "ワールドフォルダーの読み取り",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "ワールドの転送中にホストとの接続が切れました。「承認してダウンロード」をもう一度押すと再開できます。",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "ワールドの転送中にホストとの接続が切れました。再開するには、もう一度受け入れてください。",
     "The current host didn’t recognize this transfer.": "現在のホストがこの転送を認識できませんでした。",
     "The current host refused the world handoff.": "現在のホストがワールドの転送を拒否しました。",
     "The transferred world files failed verification.": "転送されたワールドのファイルの整合性を確認できませんでした。",
@@ -11097,7 +11212,7 @@
     "Nothing is waiting to be tried again.": "再試行するものはありません。",
     "Saving the pending setup": "保留中のセットアップを保存中",
     "The data folder isn’t ready yet.": "データフォルダーはまだ準備ができていません。",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "このModパックのファイルのコピーが終わる前に、ランチャーが再起動されました。もう一度インポートしてください。",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "このModパックのファイルのコピーが終わる前に、ランチャーが再起動されました。もう一度インポートしてください。",
     "The update was cancelled.": "更新はキャンセルされました。",
     "There is no pending modpack update to retry.": "再試行できる保留中のModパックの更新はありません。",
     "There is nothing to update.": "更新するものはありません。",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "ランチャーからごみ箱を空にできるのはWindowsだけです。",
     "A backup can’t hold this many files.": "ファイル数が多すぎるため、バックアップに収まりません。",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "このインスタンスには、バックアップから名前を復元できないファイルがあるため、インスタンスを削除しませんでした。",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "このインスタンスの前回の削除が完了しておらず、ファイルがまだ使用中です。ランチャーを再起動してから、もう一度お試しください。"
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "このインスタンスの前回の削除が完了しておらず、ファイルがまだ使用中です。ランチャーを再起動してから、もう一度お試しください。",
+    "This file is too large to share.": "ファイルが大きすぎるため、共有できません。",
+    "This server's game version isn't known yet.": "このサーバーのゲームバージョンはまだ不明です。",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "このJavaはAppleシリコン搭載Mac用のため、このMacでは起動できません。ゲームの設定で別のJavaを選ぶか、ランチャーに選択を任せてください。"
   }
 }

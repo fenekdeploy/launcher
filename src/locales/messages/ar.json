@@ -49,7 +49,8 @@
       "back": "رجوع",
       "discord": "Discord",
       "discordLine": "الدردشة والمساعدة",
-      "update": "تحديث"
+      "update": "تحديث",
+      "starting": "جارٍ التشغيل…"
     },
     "earn": {
       "title": "اكسب",
@@ -3785,11 +3786,6 @@
         "keep_open": "إبقاء نافذة المشغّل مفتوحة",
         "close_launcher": "إغلاق المشغّل عند فتح نافذة اللعبة (تستمر اللعبة في العمل)"
       },
-      "inBackground": "عندما يكون المشغّل في الخلفية",
-      "inBackgrounds": {
-        "tray": "البقاء متصلًا: ستظل تتلقى الرسائل وعوالم الأصدقاء، مع أيقونة في منطقة الإعلام",
-        "quit": "قطع الاتصال أثناء تصغير المشغّل"
-      },
       "closeWindow": "عند إغلاق النافذة",
       "closeWindows": {
         "tray": "إبقاء المشغّل في شريط النظام لتلقّي الرسائل والدعوات إلى عوالم الأصدقاء",
@@ -4343,7 +4339,7 @@
       "AUTH_FORBIDDEN": "رفضت خدمة تسجيل الدخول هذا الطلب.",
       "AUTH_PROTOCOL_ERROR": "أعادت خدمة تسجيل الدخول استجابة لا يفهمها المشغّل.",
       "AUTH_NOT_CONFIGURED": "تسجيل الدخول غير متاح في هذا الإصدار من المشغّل.",
-      "NO_GAME_ACCESS": "لا يملك هذا الحساب وصولًا إلى Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "لا يملك هذا الحساب Minecraft: Java Edition. أما Minecraft على الهاتف أو جهاز الألعاب (Bedrock Edition) فهي لعبة منفصلة.",
       "NOTOKEN_UNAVAILABLE": "ليس لهذا الإصدار وضع تجريبي.",
       "PROFILE_SETUP_REQUIRED": "لا يملك هذا الحساب ملفًا شخصيًا في Minecraft: Java Edition بعد.",
       "SERVICE_UNAVAILABLE": "الخدمة غير متاحة مؤقتًا. حاول لاحقًا.",
@@ -7239,7 +7235,63 @@
           "qrTitle": "رمز QR للخادم",
           "qrSave": "حفظ الصورة",
           "qrSaved": "حُفظ: {name}",
-          "qrFailed": "تعذّر حفظ الصورة."
+          "qrFailed": "تعذّر حفظ الصورة.",
+          "link": {
+            "source": "من الخادم",
+            "row": "من الخادم · Fenek Link",
+            "connect": "ربط Fenek Link",
+            "help": "Fenek Link تعديل لخوادم Fabric أو NeoForge. يرسل إلينا قائمة تعديلات الخادم تلقائيًا، فتتحدّث حزمة التعديلات لدى لاعبيك فور تغيّر الخادم. لا تُضاف إلى الحزمة إلا التعديلات الموجودة في دليلنا.",
+            "connected": "متصل",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, zero {لا تعديلات} one {تعديل واحد} two {تعديلان} few {# تعديلات} many {# تعديلًا} other {# تعديل}} · وصلت القائمة {when}",
+            "waitingList": "بانتظار قائمة الخادم…",
+            "notInCatalog": "غير موجودة في الدليل: {mods}",
+            "serverOnly": "{count, plural, zero {لا توجد تعديلات خاصة بالخادم لا يحتاجها اللاعبون} one {تعديل واحد خاص بالخادم لا يحتاجه اللاعبون} two {تعديلان خاصان بالخادم لا يحتاجهما اللاعبون} few {# تعديلات خاصة بالخادم لا يحتاجها اللاعبون} many {# تعديلًا خاصًا بالخادم لا يحتاجها اللاعبون} other {# تعديل خاص بالخادم لا يحتاجها اللاعبون}}",
+            "problemLimit": "لم تُحدَّث حزمة التعديلات لكثرة التغييرات اليوم. سنحاول مجددًا عند إعادة تشغيل الخادم.",
+            "problemOther": "لم تُحدَّث حزمة التعديلات. سنحاول مجددًا عند إعادة تشغيل الخادم.",
+            "noPack": "لا يوجد أي تعديل من تعديلات الخادم في دليلنا بعد.",
+            "again": "إعادة الربط",
+            "title": "ربط Fenek Link",
+            "stepMod": "ضع التعديل في مجلد mods على الخادم",
+            "download": "تنزيل Fenek Link",
+            "downloaded": "حُفظ: {name}",
+            "downloadFailed": "تعذّر تنزيل التعديل. تحقّق من اتصالك بالإنترنت وحاول مجددًا.",
+            "saveTitle": "حفظ Fenek Link",
+            "stepKey": "أضف هذه الأسطر إلى config/fenek-link.properties",
+            "keyHint": "يظهر الملف بعد تشغيل الخادم بالتعديل لأول مرة. لا تشارك المفتاح مع أحد: كل من يملكه يستطيع تغيير حزمة تعديلات خادمك.",
+            "keyMade": "أُنشئ المفتاح {when}. إنشاء مفتاح جديد يعطّل القديم.",
+            "newKey": "إنشاء مفتاح جديد",
+            "makingKey": "جارٍ إنشاء مفتاح…",
+            "stepRestart": "أعد تشغيل الخادم",
+            "listCame": "وصلت القائمة: {count, plural, zero {لا تعديلات} one {تعديل واحد} two {تعديلان} few {# تعديلات} many {# تعديلًا} other {# تعديل}}",
+            "done": "تم",
+            "upload": "رفع ملف",
+            "uploadAnother": "ملف آخر",
+            "uploadDrop": "إزالة",
+            "uploadHelp": "اختر ملف .mrpack أو ملف zip من CurseForge أو ملف zip لمجلد الخادم. تُضاف التعديلات الموجودة في الدليل كروابط، وتُراجع تعديلاتك الخاصة أولًا، وتُرفق ملفات الإعدادات بالحزمة. لا تتحدث الحزمة تلقائيًا: ارفع ملفًا جديدًا عندما يتغير الخادم، أو اربط Fenek Link.",
+            "pickFile": "اختر ملف حزمة تعديلات",
+            "uploadName": "حزمة تعديلات الخادم",
+            "uploadNone": "لم نعثر على حزمة تعديلات في هذا الملف. جرّب ملف .mrpack أو ملف zip من CurseForge أو ملف zip لمجلد الخادم.",
+            "uploadMissing": "لا يمكن تضمين هذه التعديلات في الحزمة: {mods}",
+            "uploadRefused": "لم يقبل الدليل حزمة التعديلات. افتحها في «التثبيتات» وشاركها من هناك لمعرفة السبب.",
+            "uploadSlow": "استغرق نسخ حزمة التعديلات وقتًا أطول من اللازم. حاول مجددًا.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, zero {لا تعديلات من الدليل} one {تعديل واحد من الدليل} two {تعديلان من الدليل} few {# تعديلات من الدليل} many {# تعديلًا من الدليل} other {# تعديل من الدليل}}",
+            "uploadOwn": "{count, plural, zero {لا تعديلات خاصة بك تحتاج إلى مراجعة} one {سيُراجع تعديل واحد خاص بك أولًا} two {سيُراجع تعديلان خاصان بك أولًا} few {ستُراجع # تعديلات خاصة بك أولًا} many {سيُراجع # تعديلًا خاصًا بك أولًا} other {سيُراجع # تعديل خاص بك أولًا}}",
+            "uploadBundled": "{count, plural, zero {لا ملفات إعدادات} one {ملف إعدادات واحد} two {ملفا إعدادات} few {# ملفات إعدادات} many {# ملف إعدادات} other {# ملف إعدادات}}",
+            "uploadSteps": {
+              "reading": "جارٍ قراءة الملف…",
+              "copying": "جارٍ نسخ الحزمة…",
+              "checking": "جارٍ فحص التعديلات…",
+              "sending": "جارٍ إرسال الحزمة…"
+            },
+            "uploadMods": "{count, plural, zero {ارفع # تعديلات} one {ارفع تعديلًا واحدًا} two {ارفع تعديلين} few {ارفع # تعديلات} many {ارفع # تعديلًا} other {ارفع # تعديل}}",
+            "uploadModsHelp": "اختر من الخادم نفسه نسخة من كل تعديل غير موجود في الدليل، ملفًا واحدًا في كل مرة. نفحص كل ملف أولًا، ثم يُضاف إلى حزمة التعديلات خلال نحو عشر دقائق.",
+            "uploadModTitle": "اختر أحد تعديلات الخادم",
+            "modChecking": "التعديل قيد الفحص. سيُضاف إلى حزمة التعديلات بعد اجتياز الفحص.",
+            "modTaken": "رُفع التعديل. سيُضاف إلى حزمة التعديلات خلال نحو عشر دقائق.",
+            "modInCatalog": "هذا الملف موجود بالفعل في الدليل باسم {title}. لا يزال قيد الفحص، لذا سيُضاف إلى حزمة التعديلات لاحقًا.",
+            "modRefused": "لم يقبل الدليل هذا الملف. تأكد من أنه تعديل لـ Fabric أو NeoForge من مجلد mods الخاص بالخادم."
+          }
         },
         "listed": "إظهار في دليل الخوادم",
         "listedHint": "إذا عطّلت هذا الخيار، فلن يجد الخادم إلا من لديه الرابط أو رمز QR. ستظل حزم التعديلات والانضمام بضغطة واحدة تعمل كالمعتاد.",
@@ -7430,7 +7482,10 @@
       "errors": {
         "network": "تعذّر تنزيل التحديث. سيحاول المشغّل مجددًا لاحقًا.",
         "signature": "لم يتطابق توقيع التحديث، لذا لم يُثبَّت.",
-        "install": "تعذّر تثبيت التحديث. نزّله من الرابط."
+        "install": "تعذّر تثبيت التحديث. نزّله من الرابط.",
+        "storage": "لا توجد مساحة كافية على هاتفك للتحديث. أفرغ بعض المساحة واضغط على «تحديث» مجددًا.",
+        "blocked": "لم يسمح هاتفك للمشغّل بتثبيت التحديث. قد يكون السبب ملف العمل أو الرقابة الأبوية أو «Google Play للحماية». نزّل الإصدار الجديد من fenek.to.",
+        "conflict": "المشغّل على هاتفك مثبّت من مصدر آخر، لذا لا يمكن لهذا التحديث أن يحلّ محلّه. حدّثه من المصدر الذي نزّلته منه، أو احذفه وثبّت المشغّل من fenek.to."
       },
       "rolledBack": "لم يعمل الإصدار {failed} بشكل صحيح، لذلك عاد المشغّل إلى الإصدار {version}. بقيت إعداداتك كما كانت قبل التحديث. لن يُثبَّت الإصدار {failed} مرة أخرى، أما الإصدار المُصحَّح فسيُثبَّت.",
       "notesLead": "ما الجديد:",
@@ -7465,7 +7520,8 @@
       "copy": "نسخ",
       "copied": "تم النسخ",
       "downloadManually": "تنزيل الحزمة يدويًا",
-      "noticeStore": "ثُبِّتت هذه النسخة من متجر تطبيقات. حدّث المشغّل من المتجر نفسه للحصول على الإصدار {version}."
+      "noticeStore": "ثُبِّتت هذه النسخة من متجر تطبيقات. حدّث المشغّل من المتجر نفسه للحصول على الإصدار {version}.",
+      "noticeZypper": "ثُبِّتت هذه النسخة من حزمة .rpm مع مستودعنا المخصّص لـ zypper. حدّثها من الطرفية:"
     },
     "downloads": {
       "title": "التنزيلات",
@@ -8694,7 +8750,8 @@
       "busy": "جارٍ التحديث…",
       "done": "تم التحديث",
       "checking": "جارٍ التحقق…",
-      "checked": "تم التحقق"
+      "checked": "تم التحقق",
+      "retry": "حاول مجددًا"
     },
     "welcome": {
       "label": "أهلًا بك",
@@ -8728,7 +8785,7 @@
       "addLauncherText": "أصدقاء ودردشة وعوالم مع الأصدقاء دون فتح منافذ ومظهر HD بهذا الاسم المستعار. يمكنك إضافته لاحقًا أيضًا في «الحسابات».",
       "add": "إضافة",
       "noGameTitle": "سجّلت الدخول، لكن لا تملك اللعبة",
-      "noGameText": "اشتريت اللعبة ببريد آخر؟ سجّل الدخول بذلك الحساب. أو العب النسخة التجريبية باسم مستعار من اختيارك.",
+      "noGameText": "اشتريت اللعبة ببريد آخر؟ سجّل الدخول بذلك الحساب. Minecraft على الهاتف أو جهاز الألعاب (Bedrock Edition) لعبة منفصلة لا تشمل Java. أو العب النسخة التجريبية باسم مستعار من اختيارك.",
       "noGameOther": "الدخول بحساب آخر",
       "noGameName": "اللعب باسم",
       "laDoneLead": "هذا اسمك المستعار في حساب المشغّل. مظهر HD وأصدقاؤك مرتبطون به بالفعل.",
@@ -9511,7 +9568,10 @@
         "inviteServer": "دعوة إلى خادم",
         "askWorld": "يطلب دعوة إلى عالم",
         "askOpenWorld": "يطلب فتح عالم",
-        "catalogProject": "من كتالوج التعديلات"
+        "catalogProject": "من كتالوج التعديلات",
+        "pushMessage": "أرسل لك صديق رسالة",
+        "pushCall": "يتصل بك صديق",
+        "pushChannel": "رسائل من الأصدقاء"
       },
       "worlds": {
         "open": "العالم مفتوح",
@@ -9594,12 +9654,25 @@
         "stop": "إيقاف",
         "filesDamaged": "ملفات اللعبة في التطبيق تالفة أو مفقودة. أعد تثبيت التطبيق.",
         "javaStartFailed": "لم يبدأ تشغيل Java في عملية اللعبة.",
-        "toolJavaStartFailed": "لم يبدأ تشغيل Java في عملية المثبّت."
+        "toolJavaStartFailed": "لم يبدأ تشغيل Java في عملية المثبّت.",
+        "keysMouse": "الفأرة",
+        "keysKeys": "المفاتيح",
+        "mouseLeft": "نقرة يسرى",
+        "mouseRight": "نقرة يمنى",
+        "mouseMiddle": "نقرة وسطى",
+        "wheelUp": "العجلة لأعلى",
+        "wheelDown": "العجلة لأسفل",
+        "keySpace": "مسافة",
+        "keyMode": "طريقة العمل",
+        "modeHold": "الاستمرار بالضغط",
+        "modeToggle": "تشغيل وإيقاف",
+        "modeOnce": "مرة واحدة",
+        "keyLabel": "التسمية"
       },
       "phoneControls": {
         "pause": "إيقاف مؤقت",
         "chat": "الدردشة",
-        "view": "الكاميرا",
+        "view": "المنظور",
         "more": "المزيد",
         "pad": "الحركة",
         "sneak": "تسلل",
@@ -9724,7 +9797,11 @@
       "packaging": {
         "macosMicrophone": "يستخدم المشغّل الميكروفون فقط في المكالمات الصوتية مع أصدقائك وعند فحص الميكروفون.",
         "macosLocalNetwork": "يبحث المشغّل عن عوالم Minecraft في شبكتك المنزلية ويتصل بها مباشرة للعب والمكالمات الصوتية مع الأصدقاء. يعمل الإنترنت حتى بدون هذا الإذن.",
-        "desktopComment": "مشغّل مستقل لـ Minecraft: Java Edition"
+        "desktopComment": "مشغّل مستقل لـ Minecraft: Java Edition",
+        "storePlay": "يجهّز Fenek Launcher لعبة Minecraft: Java Edition للعب. اختر إصدارًا، وأضف Forge أو NeoForge أو Fabric أو Quilt إن أردت، ثم اضغط على «العب». سينزّل المشغّل نسخة Java المناسبة تلقائيًا.",
+        "storeCatalog": "تجد التعديلات وحزم التعديلات والمظللات وحزم الموارد في دليل واحد. تُفحص الملفات قبل أن تصلك، ونقدّم مراجعاتنا الخاصة للتعديلات الشائعة.",
+        "storeFriends": "العب في عوالمك مع أصدقائك دون إعداد المنافذ، وتحدّث معهم في الدردشة واستخدم مظهرًا بدقة HD. تُحفَظ نسخ احتياطية من عوالمك، ويساعدك «لعب سلس» على الأجهزة الضعيفة.",
+        "storeNotOfficial": "هذا ليس منتجًا رسميًا من Minecraft. لم توافق عليه Mojang أو Microsoft، ولا يرتبط بأيٍّ منهما."
       },
       "files": {
         "portableMarker": "يحتفظ هذا المشغّل ببياناته في مجلد launcher-data بجانبه.\nاحذف هذا الملف للعودة إلى استخدام مجلد بيانات المستخدم.\n",
@@ -10068,6 +10145,44 @@
       "hintMove": "القرص {disk} ممتلئ تقريبًا. المساحة المتاحة على {other} هي {free}. هل تريد نقل الألعاب إليه؟",
       "hintMoveButton": "نقل إلى {other}",
       "hintLow": "لم تبقَ مساحة كافية {where, select, phone {في ذاكرة الهاتف} none {على القرص} other {على القرص {disk}}}: المتاح {free} فقط."
+    },
+    "startup": {
+      "title": "بدء التشغيل",
+      "steps": "تقدّم التشغيل",
+      "check": "جارٍ فحص التثبيت",
+      "checkDone": "تم فحص التثبيت",
+      "java": "جارٍ تشغيل Java",
+      "javaDone": "تم تشغيل Java",
+      "loader": "جارٍ تحميل {loader}",
+      "loaderDone": "تم تحميل {loader}",
+      "game": "جارٍ تحميل اللعبة",
+      "mods": "جارٍ تحميل التعديلات",
+      "modsCount": "{count, plural, zero {لا تعديلات} one {تعديل واحد} two {تعديلان} few {# تعديلات} many {# تعديلًا} other {# تعديل}}",
+      "window": "جارٍ فتح نافذة اللعبة",
+      "thinking": "اللعبة تفكّر…",
+      "usually": "عادةً {time}",
+      "first": "التشغيل الأول يستغرق وقتًا أطول",
+      "firstFiles": "يجهّز {loader} التعديلات لتشغيلها لأول مرة",
+      "lastTime": "في المرة السابقة: {time}",
+      "quiet": "لم تُظهر اللعبة أي رسائل منذ فترة. قد يحدث هذا مع حزم التعديلات الكبيرة، لذا يُرجى الانتظار قليلًا.",
+      "seconds": "{seconds, number, ::.#} ث",
+      "stop": "إيقاف",
+      "stopping": "جارٍ الإيقاف…"
+    },
+    "oldSafari": {
+      "title": "تحديث Safari",
+      "lead": "يستخدم المشغّل Safari لعرض نوافذه. إصدار Safari على جهاز Mac هذا قديم جدًا، لذا لن تظهر بعض الشاشات. التحديث مجاني.",
+      "password": "قد يطلب جهاز Mac كلمة مروره. إذا كنت لا تعرفها، فاطلب المساعدة من شخص بالغ.",
+      "now": "إصدار Safari الحالي {version} · المطلوب 16.4 أو أحدث",
+      "needs": "يلزم Safari 16.4 أو أحدث",
+      "open": "فتح تحديث البرامج",
+      "anyway": "فتح على أي حال",
+      "notOpened": "لم تُفتح نافذة «تحديث البرامج». افتح «تفضيلات النظام»، ثم «تحديث البرامج».",
+      "helpTitle": "كيفية التحديث",
+      "help1": "اضغط على «فتح تحديث البرامج».",
+      "help2": "ثبّت تحديث macOS أو Safari المتاح هناك.",
+      "help3": "افتح المشغّل من جديد.",
+      "helpKeep": "لن تفقد ملفاتك أو عوالمك أو إعداداتك."
     }
   },
   "errors": {
@@ -10561,7 +10676,7 @@
     "This modpack can’t be installed because the launcher doesn’t accept its files.": "لا يمكن تثبيت هذه الحزمة: ملفاتها ليست مما يقبله المشغّل.",
     "This modpack needs a different Minecraft version or mod loader than this installation has.": "تحتاج هذه الحزمة إصدار Minecraft أو محمّل تعديلات غير الذي في هذا التثبيت.",
     "Unpacking stopped unexpectedly.": "توقف فك الحزمة على نحو غير متوقع.",
-    "The export was cancelled.": "تم إلغاء الحفظ.",
+    "The export was cancelled.": "أُلغي التصدير.",
     "Couldn’t save the modpack.": "تعذّرت كتابة الحزمة.",
     "This installation is too large to export as a modpack.": "هذا التثبيت أكبر من أن يُحفظ كحزمة.",
     "This installation was not made from a modpack.": "لم يُصنع هذا التثبيت من حزمة.",
@@ -10697,7 +10812,7 @@
     "Sending the request to the game": "إرسال الطلب إلى اللعبة",
     "This world can’t be opened to friends.": "لا يمكن فتح هذا العالم للأصدقاء.",
     "The launcher’s data folder isn’t ready yet.": "مجلد بيانات المشغّل ليس جاهزًا بعد.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "تغيّرت حزمة الخادم أو لم تجهز بعد. حاول بعد قليل.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "تغيّرت حزمة الخادم أو لم تجهز بعد. حاول بعد قليل.",
     "This is not a server pack from the catalog.": "هذه ليست حزمة تعديلات لخادم من دليل الخوادم.",
     "There’s no gamepad mod for this version of the game yet.": "لا يوجد تعديل لذراع التحكم لهذا الإصدار من اللعبة بعد.",
     "A gamepad mod needs Fabric, Quilt, Forge or NeoForge. It won’t work with OptiFine alone.": "يحتاج تعديل ذراع التحكم إلى Fabric أو Quilt أو Forge أو NeoForge، لا OptiFine وحده.",
@@ -11046,7 +11161,7 @@
     "The answer could not be sent. Try again when you are online.": "تعذّر إرسال الإجابة. حاول مجددًا عند الاتصال بالإنترنت.",
     "The installation record names a runtime package the launcher cannot use.": "يشير سجل التثبيت إلى بيئة Java لا يستطيع المشغّل استخدامها.",
     "The log link service": "خدمة روابط السجلات",
-    "The public mirror is resting.": "مرآة التنزيل العامة متوقفة مؤقتًا.",
+    "The public mirror is paused for now.": "مرآة التنزيل العامة متوقفة مؤقتًا.",
     "The review service could not be reached. Try again later.": "تعذّر الاتصال بخدمة التقييمات. حاول لاحقًا.",
     "The room's installation no longer exists.": "لم يعد تثبيت هذه الغرفة موجودًا.",
     "This computer has no graphics driver to install.": "لا يتوفر برنامج تشغيل رسومات مناسب لهذا الحاسوب.",
@@ -11080,7 +11195,7 @@
     "Invalid host handoff endpoint.": "عنوان نقل الاستضافة غير صالح.",
     "Only worlds hosted by the launcher can be handed off.": "لا يمكن نقل الاستضافة إلا للعوالم المشغّلة عبر المشغّل.",
     "Reading the world folder": "قراءة مجلد العالم",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "انقطع الاتصال بالمضيف أثناء نقل العالم. اضغط «قبول وتنزيل» مرة أخرى لاستئناف النقل.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "انقطع الاتصال بالمضيف أثناء نقل العالم. حاول القبول مرة أخرى لاستئناف النقل.",
     "The current host didn’t recognize this transfer.": "لم يتعرّف المضيف الحالي على عملية النقل هذه.",
     "The current host refused the world handoff.": "رفض المضيف الحالي نقل العالم.",
     "The transferred world files failed verification.": "لم تجتز ملفات العالم المنقولة فحص السلامة.",
@@ -11098,7 +11213,7 @@
     "Nothing is waiting to be tried again.": "لا يوجد ما يمكن إعادة محاولته هنا.",
     "Saving the pending setup": "حفظ التثبيت المؤجّل",
     "The data folder isn’t ready yet.": "مجلد البيانات غير جاهز بعد.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "أُعيد تشغيل المشغّل قبل اكتمال نسخ ملفات حزمة التعديلات هذه. استوردها مرة أخرى.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "أُعيد تشغيل المشغّل قبل اكتمال نسخ ملفات حزمة التعديلات هذه. استوردها مرة أخرى.",
     "The update was cancelled.": "أُلغي التحديث.",
     "There is no pending modpack update to retry.": "لا يوجد تحديث مؤجّل لحزمة التعديلات لإعادة محاولته.",
     "There is nothing to update.": "لا يوجد ما يحتاج إلى تحديث.",
@@ -11158,6 +11273,9 @@
     "Only Windows lets the launcher empty its bin.": "لا يستطيع المشغّل إفراغ سلة المحذوفات إلا في Windows.",
     "A backup can’t hold this many files.": "لا تتسع النسخة الاحتياطية لهذا العدد من الملفات.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "يحتوي هذا التثبيت على ملف لا يمكن استعادة اسمه من النسخة الاحتياطية، لذلك لم يُحذف التثبيت.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "لم تكتمل عملية حذف سابقة لهذا التثبيت، ولا تزال ملفاته قيد الاستخدام. أعد تشغيل المشغّل ثم حاول مرة أخرى."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "لم تكتمل عملية حذف سابقة لهذا التثبيت، ولا تزال ملفاته قيد الاستخدام. أعد تشغيل المشغّل ثم حاول مرة أخرى.",
+    "This file is too large to share.": "هذا الملف أكبر من أن تتم مشاركته.",
+    "This server's game version isn't known yet.": "إصدار اللعبة على هذا الخادم غير معروف بعد.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "بيئة Java هذه مخصّصة لأجهزة Mac بمعالجات Apple silicon ولا تعمل على هذا الحاسوب. اختر بيئة Java أخرى من إعدادات اللعبة، أو اترك الاختيار للمشغّل."
   }
 }

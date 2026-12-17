@@ -14,6 +14,21 @@ use crate::winpath::PathProblem;
 pub const WIDTH: f32 = 640.0;
 pub const HEIGHT: f32 = 608.0;
 
+/// The smallest scale the window shrinks to (three quarters of 96).
+pub const MIN_DPI: u32 = 72;
+
+/// The scale the window draws at: the monitor's own, made smaller when the window
+/// with its frame would not fit the monitor's work area (a 1366 × 768 screen at 125 %,
+/// 1080p at 200 %), so the buttons at the bottom always stay on the screen.
+/// `work` is the work area and `frame` the frame's width and height, in pixels.
+pub fn fitted_dpi(dpi: u32, work: (i32, i32), frame: (i32, i32)) -> u32 {
+    let room_w = (work.0 - frame.0).max(1) as f32;
+    let room_h = (work.1 - frame.1).max(1) as f32;
+    let fit = ((room_w / WIDTH).min(room_h / HEIGHT) * 96.0).floor();
+    let fit = if fit.is_finite() { fit as u32 } else { dpi };
+    dpi.min(fit).max(MIN_DPI.min(dpi))
+}
+
 const SIDE: f32 = 24.0;
 const CARD: Rect = Rect::new(SIDE, 58.0, WIDTH - 2.0 * SIDE, 506.0);
 const X: f32 = CARD.x + 24.0;

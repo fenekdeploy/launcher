@@ -1,4 +1,8 @@
 {
+  "link.missing": "මොඩ් කිහිපයක් අඩුයි: {mods}. Fenek හරහා එක ක්ලික් එකකින් එක්වෙන්න. ඕනෑ කරන හැමදේම ඉබේම ස්ථාපනය වෙයි: {link}",
+  "link.missingOne": "මොඩ් එකක් අඩුයි: {mods}. Fenek හරහා එක ක්ලික් එකකින් එක්වෙන්න. ඕනෑ කරන හැමදේම ඉබේම ස්ථාපනය වෙයි: {link}",
+  "link.more": "{first} සහ තවත් {count}ක්",
+  "link.two": "{first} සහ {last}",
   "parental.fiveMinutesLeft": "තව විනාඩි 5යි",
   "parental.linkHidden": "[සබැඳිය සඟවා ඇත]",
   "parental.oneMinuteLeft": "තව විනාඩි 1යි",

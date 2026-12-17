@@ -562,4 +562,19 @@ Caused by: org.spongepowered.asm.mixin.injection.throwables.InvalidInjectionExce
         assert_eq!(d.kind, "mixin_failed");
         assert_eq!(d.details.get("modId").map(String::as_str), Some("wthit"));
     }
+
+    #[test]
+    fn unreadable_mixin_config_names_its_mod() {
+        // A mod made for another game version: its mixin config cannot be read.
+        let log = "\
+[12:00:00] [main/INFO]: Mixin config othermod.mixins.json from jar loaded
+[12:00:01] [main/ERROR]: org.spongepowered.asm.mixin.transformer.throwables.MixinInitialisationError: Error initialising mixin config somemod.mixins.json
+Caused by: java.lang.IllegalArgumentException: The specified resource 'somemod.mixins.json' was invalid or could not be read
+";
+        let d = analyze_log(log)
+            .diagnosis
+            .expect("should diagnose mixin_failed");
+        assert_eq!(d.kind, "mixin_failed");
+        assert_eq!(d.details.get("modId").map(String::as_str), Some("somemod"));
+    }
 }

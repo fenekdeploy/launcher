@@ -1,7 +1,8 @@
 //! What the Windows installer chose for the launcher.
 //!
 //! The installer writes [`FILE`] into the per-user configuration directory, beside
-//! the data folder's pointer. The launcher reads it once at start, before
+//! the data folder's pointer; for a portable launcher, beside the launcher and
+//! its marker, so the choices travel with it. The launcher reads it once at start, before
 //! the main window takes its first look, and removes it whatever it holds.
 //!
 //! The file may only carry the interface language for the first start, the

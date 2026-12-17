@@ -13,6 +13,7 @@
     "RestartMixin",
     "AvatarRendererMixin",
     "CapeLayerMixin",
+    "ModListMixin",
     "LayersAccess"
   ],
   "injectors": {

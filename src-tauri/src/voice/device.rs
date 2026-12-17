@@ -4,6 +4,7 @@
 //! threads; samples pass through two queues in the call's 48 kHz mono.
 
 use std::collections::VecDeque;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 
@@ -126,6 +127,10 @@ pub struct Queues {
     pub output: Arc<Mutex<VecDeque<f32>>>,
     /// What went wrong with a device while it ran.
     pub problem: Arc<Mutex<Option<DeviceProblem>>>,
+    /// Set when the system moved or ended a stream (headphones plugged in or out, a
+    /// Bluetooth headset switching to its call mode): the device thread opens both
+    /// streams again on what the system uses now.
+    reopen: Arc<AtomicBool>,
 }
 
 impl Queues {
@@ -160,6 +165,14 @@ impl Drop for Audio {
     }
 }
 
+/// How often the device thread looks for streams the system moved or ended, how long it
+/// lets the new device settle, and how many times a call opens them again.
+const REOPEN_LOOK: std::time::Duration = std::time::Duration::from_millis(250);
+const REOPEN_PAUSE: std::time::Duration = std::time::Duration::from_millis(300);
+const MAX_REOPENS: u32 = 20;
+/// Opens tried for one change of device, the pause doubling after each refusal.
+const OPEN_TRIES: u32 = 3;
+
 #[cfg(target_os = "android")]
 struct CallAudioGuard;
 
@@ -192,9 +205,12 @@ fn open_android(
     queues: &Queues,
 ) -> Result<AndroidOpened, DeviceProblem> {
     let slot = Arc::clone(&queues.problem);
+    let again = Arc::clone(&queues.reopen);
     let on_error: Arc<dyn Fn(bool) + Send + Sync> = Arc::new(move |disconnected| {
+        // Headphones plugged in or out end Android's streams: the device thread opens
+        // them again on what the phone plays and records through now (`open`).
         if disconnected {
-            *lock(&slot) = Some(DeviceProblem::Gone);
+            again.store(true, Ordering::SeqCst);
         } else {
             *lock(&slot) = Some(DeviceProblem::Failed);
         }
@@ -211,6 +227,58 @@ fn open_android(
         .map(|(in_stream, out_stream)| AndroidOpened::Cpal(in_stream, out_stream))
 }
 
+/// Reads macOS's microphone permission (`AVCaptureDevice`'s status for audio, "soun").
+/// JavaScript for Automation leaves `$.AVCaptureDevice` and `$.AVMediaTypeAudio` undefined
+/// even after the import, so the class is looked up by name; on our Mac this gave the
+/// same answer as Swift (workflow "macOS microphone permission").
+#[cfg(target_os = "macos")]
+const MAC_MICROPHONE_STATUS: &str = "ObjC.import('AVFoundation'); Number($.NSClassFromString('AVCaptureDevice').authorizationStatusForMediaType('soun'))";
+
+/// Whether macOS said no to the launcher's microphone (Privacy & Security, Microphone).
+/// CoreAudio then starts the stream anyway and hands it silence, so the call would sit
+/// quiet with no word why. The answer comes through `osascript`, which macOS asks for
+/// the program that started it: the launcher. Not asked yet is no refusal, as the first
+/// stream makes macOS ask the player.
+#[cfg(target_os = "macos")]
+fn mac_microphone_refused() -> bool {
+    use std::io::Read;
+    use std::process::{Command, Stdio};
+    let Ok(mut child) = Command::new("/usr/bin/osascript")
+        .args(["-l", "JavaScript", "-e", MAC_MICROPHONE_STATUS])
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+    else {
+        return false;
+    };
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    loop {
+        match child.try_wait() {
+            Ok(Some(_)) => break,
+            Ok(None) if std::time::Instant::now() < until => {
+                std::thread::sleep(std::time::Duration::from_millis(25));
+            }
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return false;
+            }
+        }
+    }
+    let mut answer = String::new();
+    if let Some(mut out) = child.stdout.take() {
+        let _ = out.by_ref().take(64).read_to_string(&mut answer);
+    }
+    refused_status(&answer)
+}
+
+/// `AVAuthorizationStatus` restricted (1) or denied (2).
+#[cfg(any(target_os = "macos", test))]
+fn refused_status(answer: &str) -> bool {
+    matches!(answer.trim(), "1" | "2")
+}
+
 /// Opens the microphone and the speakers into `queues`.
 pub fn open(
     input: Option<String>,
@@ -223,6 +291,10 @@ pub fn open(
     if !super::phone::microphone_allowed() {
         return Err(DeviceProblem::MicrophoneDenied);
     }
+    #[cfg(target_os = "macos")]
+    if mac_microphone_refused() {
+        return Err(DeviceProblem::MicrophoneDenied);
+    }
     let (ready_tx, ready) = mpsc::channel();
     let (stop, stopped) = mpsc::channel::<()>();
     let thread = std::thread::Builder::new()
@@ -231,16 +303,14 @@ pub fn open(
             #[cfg(target_os = "android")]
             let _call_audio = CallAudioGuard::enter();
             #[cfg(target_os = "android")]
-            let opened = open_android(input.as_deref(), output.as_deref(), &queues);
+            let open_now = || open_android(input.as_deref(), output.as_deref(), &queues);
             #[cfg(not(target_os = "android"))]
-            let opened = streams(input.as_deref(), output.as_deref(), &queues);
-            let ok = opened.is_ok();
+            let open_now = || streams(input.as_deref(), output.as_deref(), &queues);
+            let opened = open_now();
             let _ = ready_tx.send(opened.as_ref().map(|_| ()).map_err(|p| *p));
-            if ok {
-                // Until the call drops its `Audio`.
-                let _ = stopped.recv();
+            if let Ok(opened) = opened {
+                keep_open(opened, open_now, &stopped, &queues);
             }
-            drop(opened);
         })
         .map_err(|_| DeviceProblem::Failed)?;
     match ready.recv() {
@@ -253,6 +323,61 @@ pub fn open(
             Err(problem)
         }
         Err(_) => Err(DeviceProblem::Failed),
+    }
+}
+
+/// Holds the streams until the call drops its `Audio`, opening them again whenever the
+/// system moved or ended them for a change of device, at most [`MAX_REOPENS`] times.
+///
+/// The old streams' own errors as they end, and the device's settling, belong to the
+/// change being handled: the flag is cleared after the pause, not before the drop, so they
+/// do not ask for a second reopen. A device still settling (a Bluetooth profile switch)
+/// can refuse the first open, so each change tries [`OPEN_TRIES`] times, waiting longer
+/// each time, before the call shows the problem.
+fn keep_open<T>(
+    opened: T,
+    mut open_now: impl FnMut() -> Result<T, DeviceProblem>,
+    stopped: &mpsc::Receiver<()>,
+    queues: &Queues,
+) {
+    // False once the call has ended during a pause.
+    let wait = |pause| {
+        matches!(
+            stopped.recv_timeout(pause),
+            Err(mpsc::RecvTimeoutError::Timeout)
+        )
+    };
+    let mut current = Some(opened);
+    let mut reopened = 0;
+    while wait(REOPEN_LOOK) {
+        if !queues.reopen.load(Ordering::SeqCst) {
+            continue;
+        }
+        drop(current.take());
+        if !wait(REOPEN_PAUSE) {
+            return;
+        }
+        queues.reopen.store(false, Ordering::SeqCst);
+        if reopened >= MAX_REOPENS {
+            *lock(&queues.problem) = Some(DeviceProblem::Gone);
+            continue;
+        }
+        reopened += 1;
+        let mut failed = None;
+        for attempt in 0..OPEN_TRIES {
+            if attempt > 0 && !wait(REOPEN_PAUSE * (1 << attempt)) {
+                return;
+            }
+            match open_now() {
+                Ok(again) => {
+                    current = Some(again);
+                    failed = None;
+                    break;
+                }
+                Err(problem) => failed = Some(problem),
+            }
+        }
+        *lock(&queues.problem) = failed;
     }
 }
 
@@ -275,23 +400,36 @@ fn streams(
     Ok((input, output))
 }
 
-/// Maps a running stream's error to a problem to show, or `None` when the
-/// stream keeps running (buffer glitches, rerouting, scheduling priority).
-fn stream_problem(error: &cpal::Error) -> Option<DeviceProblem> {
+/// What a running stream's error asks for.
+#[derive(Debug, PartialEq, Eq)]
+enum StreamEvent {
+    /// The stream keeps running (a buffer glitch, no real-time priority).
+    Keep,
+    /// The system moved the stream to another device, ended it for one (Windows ends
+    /// it when the default changes) or changed the device's rate (a Bluetooth headset
+    /// switching to its call mode on macOS): open both streams again on what the system
+    /// uses now, so the microphone and the speakers follow it together.
+    Reopen,
+    Problem(DeviceProblem),
+}
+
+fn stream_event(error: &cpal::Error) -> StreamEvent {
     match error.kind() {
+        cpal::ErrorKind::Xrun | cpal::ErrorKind::RealtimeDenied => StreamEvent::Keep,
         cpal::ErrorKind::DeviceChanged
-        | cpal::ErrorKind::Xrun
-        | cpal::ErrorKind::RealtimeDenied => None,
-        _ => Some(problem(error, DeviceProblem::Gone)),
+        | cpal::ErrorKind::DeviceNotAvailable
+        | cpal::ErrorKind::StreamInvalidated => StreamEvent::Reopen,
+        _ => StreamEvent::Problem(problem(error, DeviceProblem::Gone)),
     }
 }
 
 fn on_error(queues: &Queues) -> impl FnMut(cpal::Error) + Send + 'static {
     let slot = Arc::clone(&queues.problem);
-    move |error| {
-        if let Some(found) = stream_problem(&error) {
-            *lock(&slot) = Some(found);
-        }
+    let reopen = Arc::clone(&queues.reopen);
+    move |error| match stream_event(&error) {
+        StreamEvent::Keep => {}
+        StreamEvent::Reopen => reopen.store(true, Ordering::SeqCst),
+        StreamEvent::Problem(found) => *lock(&slot) = Some(found),
     }
 }
 
@@ -416,37 +554,181 @@ mod tests {
     use super::*;
 
     #[test]
-    fn non_fatal_stream_notifications_leave_no_problem() {
+    fn only_restricted_and_denied_refuse_the_microphone() {
+        for (answer, refused) in [
+            ("0\n", false),
+            ("1\n", true),
+            ("2\n", true),
+            ("3\n", false),
+            ("", false),
+            ("error", false),
+            ("22", false),
+        ] {
+            assert_eq!(refused_status(answer), refused, "{answer:?}");
+        }
+    }
+
+    #[test]
+    fn glitches_leave_the_streams_alone() {
         let queues = Queues::default();
         let mut handle = on_error(&queues);
-        for kind in [
-            cpal::ErrorKind::Xrun,
-            cpal::ErrorKind::DeviceChanged,
-            cpal::ErrorKind::RealtimeDenied,
-        ] {
+        for kind in [cpal::ErrorKind::Xrun, cpal::ErrorKind::RealtimeDenied] {
             handle(cpal::Error::new(kind));
             assert_eq!(*lock(&queues.problem), None, "{kind:?}");
+            assert!(!queues.reopen.load(Ordering::SeqCst), "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn a_change_of_device_opens_the_streams_again_without_a_problem() {
+        for kind in [
+            cpal::ErrorKind::DeviceChanged,
+            cpal::ErrorKind::DeviceNotAvailable,
+            cpal::ErrorKind::StreamInvalidated,
+        ] {
+            let queues = Queues::default();
+            on_error(&queues)(cpal::Error::new(kind));
+            assert_eq!(*lock(&queues.problem), None, "{kind:?}");
+            assert!(queues.reopen.load(Ordering::SeqCst), "{kind:?}");
         }
     }
 
     #[test]
     fn fatal_stream_errors_record_their_problem() {
         for (kind, expected) in [
-            (cpal::ErrorKind::DeviceNotAvailable, DeviceProblem::Gone),
             (cpal::ErrorKind::HostUnavailable, DeviceProblem::Gone),
             (cpal::ErrorKind::DeviceBusy, DeviceProblem::Busy),
             (
                 cpal::ErrorKind::PermissionDenied,
                 DeviceProblem::MicrophoneDenied,
             ),
-            (cpal::ErrorKind::StreamInvalidated, DeviceProblem::Failed),
             (cpal::ErrorKind::BackendError, DeviceProblem::Failed),
         ] {
             assert_eq!(
-                stream_problem(&cpal::Error::new(kind)),
-                Some(expected),
+                stream_event(&cpal::Error::new(kind)),
+                StreamEvent::Problem(expected),
                 "{kind:?}"
             );
         }
+    }
+
+    #[test]
+    fn keep_open_opens_again_and_clears_the_shown_problem() {
+        let queues = Queues::default();
+        let (stop, stopped) = mpsc::channel::<()>();
+        let opens = Arc::new(std::sync::atomic::AtomicU32::new(0));
+        let counted = Arc::clone(&opens);
+        let watched = queues.clone();
+        let thread = std::thread::spawn(move || {
+            keep_open(
+                (),
+                || {
+                    counted.fetch_add(1, Ordering::SeqCst);
+                    Ok(())
+                },
+                &stopped,
+                &watched,
+            );
+        });
+        *lock(&queues.problem) = Some(DeviceProblem::Gone);
+        queues.reopen.store(true, Ordering::SeqCst);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while opens.load(Ordering::SeqCst) == 0 && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        drop(stop);
+        thread.join().unwrap();
+        assert_eq!(opens.load(Ordering::SeqCst), 1);
+        assert_eq!(*lock(&queues.problem), None);
+    }
+
+    #[test]
+    fn keep_open_tries_again_when_the_device_is_still_settling() {
+        let queues = Queues::default();
+        let (stop, stopped) = mpsc::channel::<()>();
+        let opens = Arc::new(std::sync::atomic::AtomicU32::new(0));
+        let counted = Arc::clone(&opens);
+        let watched = queues.clone();
+        let thread = std::thread::spawn(move || {
+            keep_open(
+                (),
+                || match counted.fetch_add(1, Ordering::SeqCst) {
+                    0 => Err(DeviceProblem::NoSpeakers),
+                    _ => Ok(()),
+                },
+                &stopped,
+                &watched,
+            );
+        });
+        queues.reopen.store(true, Ordering::SeqCst);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while opens.load(Ordering::SeqCst) < 2 && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        // Long enough for a wrongly shown problem to be seen.
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        drop(stop);
+        thread.join().unwrap();
+        assert_eq!(opens.load(Ordering::SeqCst), 2);
+        assert_eq!(*lock(&queues.problem), None);
+    }
+
+    /// Streams whose end reports an error, as a device switch does.
+    struct Noisy(Queues);
+    impl Drop for Noisy {
+        fn drop(&mut self) {
+            self.0.reopen.store(true, Ordering::SeqCst);
+        }
+    }
+
+    #[test]
+    fn keep_open_reopens_once_for_one_change() {
+        let queues = Queues::default();
+        let (stop, stopped) = mpsc::channel::<()>();
+        let opens = Arc::new(std::sync::atomic::AtomicU32::new(0));
+        let counted = Arc::clone(&opens);
+        let watched = queues.clone();
+        let made = queues.clone();
+        let thread = std::thread::spawn(move || {
+            keep_open(
+                Noisy(made.clone()),
+                || {
+                    counted.fetch_add(1, Ordering::SeqCst);
+                    Ok(Noisy(made.clone()))
+                },
+                &stopped,
+                &watched,
+            );
+        });
+        queues.reopen.store(true, Ordering::SeqCst);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while opens.load(Ordering::SeqCst) == 0 && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        // A few more looks, in which a second reopen would show.
+        std::thread::sleep(REOPEN_LOOK * 4);
+        drop(stop);
+        thread.join().unwrap();
+        assert_eq!(opens.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn keep_open_stops_after_too_many_changes() {
+        let queues = Queues::default();
+        let (stop, stopped) = mpsc::channel::<()>();
+        let watched = queues.clone();
+        let thread = std::thread::spawn(move || {
+            keep_open((), || Err(DeviceProblem::NoMicrophone), &stopped, &watched);
+        });
+        queues.reopen.store(true, Ordering::SeqCst);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while *lock(&queues.problem) != Some(DeviceProblem::NoMicrophone)
+            && std::time::Instant::now() < deadline
+        {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        drop(stop);
+        thread.join().unwrap();
+        assert_eq!(*lock(&queues.problem), Some(DeviceProblem::NoMicrophone));
     }
 }

@@ -261,7 +261,22 @@ pub type SpaceProbe = fn(&Path) -> Option<u64>;
 #[cfg(unix)]
 pub fn available_space(path: &Path) -> Option<u64> {
     let stat = rustix::fs::statvfs(path).ok()?;
-    Some(stat.f_bavail.saturating_mul(stat.f_frsize))
+    let free = stat.f_bavail.saturating_mul(stat.f_frsize);
+    // macOS frees "purgeable" space (snapshots, caches) when it is needed; `statvfs`
+    // leaves it out, Finder and sysinfo (the volume's capacity for important use) count it.
+    #[cfg(target_os = "macos")]
+    let free = std::fs::canonicalize(path)
+        .ok()
+        .and_then(|path| {
+            sysinfo::Disks::new_with_refreshed_list()
+                .list()
+                .iter()
+                .filter(|d| path.starts_with(d.mount_point()))
+                .max_by_key(|d| d.mount_point().as_os_str().len())
+                .map(sysinfo::Disk::available_space)
+        })
+        .map_or(free, |important| important.max(free));
+    Some(free)
 }
 
 /// Windows lists every volume, so the longest matching mount point is the one.

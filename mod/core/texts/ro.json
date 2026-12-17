@@ -1,4 +1,8 @@
 {
+  "link.missing": "Îți lipsesc câteva moduri: {mods}. Intră cu un clic prin Fenek și totul se instalează automat: {link}",
+  "link.missingOne": "Îți lipsește un mod: {mods}. Intră cu un clic prin Fenek și totul se instalează automat: {link}",
+  "link.more": "{first} și încă {count}",
+  "link.two": "{first} și {last}",
   "parental.fiveMinutesLeft": "Au mai rămas 5 minute",
   "parental.linkHidden": "[link ascuns]",
   "parental.oneMinuteLeft": "A mai rămas 1 minut",

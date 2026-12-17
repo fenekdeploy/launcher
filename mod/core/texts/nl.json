@@ -1,4 +1,8 @@
 {
+  "link.missing": "Je mist nog mods: {mods}. Doe met één klik mee via Fenek en alles wordt vanzelf geïnstalleerd: {link}",
+  "link.missingOne": "Je mist een mod: {mods}. Doe met één klik mee via Fenek en alles wordt vanzelf geïnstalleerd: {link}",
+  "link.more": "{first} en nog {count}",
+  "link.two": "{first} en {last}",
   "parental.fiveMinutesLeft": "Nog 5 minuten",
   "parental.linkHidden": "[link verborgen]",
   "parental.oneMinuteLeft": "Nog 1 minuut",

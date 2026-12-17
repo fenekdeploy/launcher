@@ -14,6 +14,8 @@
 pub mod ads;
 pub mod live;
 pub mod model;
+#[cfg(target_os = "android")]
+pub mod phone;
 pub mod player;
 pub mod reminders;
 

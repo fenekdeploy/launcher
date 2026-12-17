@@ -33,6 +33,39 @@ val launcherVersion: String = run {
     error("src-tauri/Cargo.toml has no package version")
 }
 
+// The Firebase project that carries the friends service's pushes to a closed launcher
+// (push/PushService.kt): the four settings Google's google-services.json holds for this
+// app, read from the build's FCM_GOOGLE_SERVICES (an Actions variable, not a file in the
+// repository) and written as the string resources Firebase starts from. They are public
+// by Google's design (every APK carries them); a build without them has no Firebase and
+// no pushes. Each value is checked for its shape before it reaches the resources.
+val firebaseSettings: Map<String, String> = run {
+    val text = System.getenv("FCM_GOOGLE_SERVICES")?.trim().orEmpty()
+    if (text.isEmpty()) return@run emptyMap()
+    @Suppress("UNCHECKED_CAST")
+    val file = groovy.json.JsonSlurper().parseText(text) as Map<String, Any?>
+    val project = file["project_info"] as Map<String, Any?>
+    val clients = file["client"] as List<Map<String, Any?>>
+    val client = clients.single {
+        val info = it["client_info"] as Map<String, Any?>
+        (info["android_client_info"] as Map<String, Any?>)["package_name"] == "to.fenek.launcher"
+    }
+    val keys = client["api_key"] as List<Map<String, Any?>>
+    val settings = mapOf(
+        "google_app_id" to (client["client_info"] as Map<String, Any?>)["mobilesdk_app_id"],
+        "gcm_defaultSenderId" to project["project_number"],
+        "project_id" to project["project_id"],
+        "google_api_key" to keys.first()["current_key"],
+    ).mapValues { (name, value) ->
+        val plain = value?.toString().orEmpty()
+        require(Regex("""[A-Za-z0-9:_.-]{1,100}""").matches(plain)) {
+            "FCM_GOOGLE_SERVICES has a $name of another shape"
+        }
+        plain
+    }
+    settings
+}
+
 // A version code that grows with every version, a test version below its release:
 // 1.1.0-beta is 100100000, 1.1.0 is 100100099.
 fun versionCodeOf(version: String): Int {
@@ -58,6 +91,7 @@ android {
         versionCode = tauriProperties.getProperty("tauri.android.versionCode")?.toInt()
             ?: versionCodeOf(launcherVersion)
         versionName = tauriProperties.getProperty("tauri.android.versionName") ?: launcherVersion
+        firebaseSettings.forEach { (name, value) -> resValue("string", name, value) }
     }
     buildTypes {
         getByName("debug") {
@@ -87,6 +121,8 @@ android {
     }
     buildFeatures {
         buildConfig = true
+        // The Firebase settings above.
+        resValues = true
     }
     // The game's libraries (the engine's and the game host's, stage 3c) are loaded
     // by path from nativeLibraryDir, so they are unpacked at install.
@@ -118,6 +154,9 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.10.1")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.lifecycle:lifecycle-process:2.10.0")
+    // Pushes for a closed launcher (push/PushService.kt); without the build's Firebase
+    // settings it stays unstarted.
+    implementation("com.google.firebase:firebase-messaging:26.0.3")
 }
 
 apply(from = file("tauri.build.gradle.kts"))

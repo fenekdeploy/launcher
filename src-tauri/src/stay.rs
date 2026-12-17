@@ -20,7 +20,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use tauri::plugin::mobile::PluginInvokeError;
 use tauri::plugin::{Builder, PluginHandle, TauriPlugin};
-use tauri::{Runtime, Wry};
+use tauri::{AppHandle, Manager, Runtime, Wry};
 
 static STAY: OnceLock<PluginHandle<Wry>> = OnceLock::new();
 
@@ -68,12 +68,25 @@ struct Told {
 /// Gives the Kotlin side the channel it tells the screen's coming and going through.
 /// The channel's call comes straight from Android's own thread, before the window
 /// library forgets the screen. Off the main thread: the answer comes on it.
-fn follow_screen(stay: PluginHandle<Wry>) {
-    let channel = tauri::ipc::Channel::<serde_json::Value>::new(|body| {
+///
+/// A screen that comes back to a kept process is a new activity with no page in it: the
+/// window library made the launcher's page for the old one and forgot it with it, so
+/// the new screen showed only its dark green ground. The core makes the
+/// main window again on it, as the tray does on a computer.
+fn follow_screen(app: AppHandle<Wry>, stay: PluginHandle<Wry>) {
+    let channel = tauri::ipc::Channel::<serde_json::Value>::new(move |body| {
         if let tauri::ipc::InvokeResponseBody::Json(text) = body
             && let Ok(told) = serde_json::from_str::<Told>(&text)
         {
-            SCREEN.store(told.here, Ordering::SeqCst);
+            let was = SCREEN.swap(told.here, Ordering::SeqCst);
+            if comes_back(was, told.here) {
+                app.state::<crate::lifecycle::LifecycleController>()
+                    .show_main_window(&app);
+                // Off this callback: the Kotlin side answers on the thread this runs on.
+                let _ = std::thread::Builder::new()
+                    .name("stay-secrets".to_owned())
+                    .spawn(crate::auth::phone::write_waiting);
+            }
         }
         Ok(())
     });
@@ -85,12 +98,18 @@ fn follow_screen(stay: PluginHandle<Wry>) {
         });
 }
 
+/// Whether the screen came back after it had gone: a turn of the phone keeps its screen
+/// (no "gone" is told) and needs nothing.
+fn comes_back(was: bool, here: bool) -> bool {
+    here && !was
+}
+
 /// The Kotlin side. No capability names it, so only the core reaches it.
 pub fn plugin() -> TauriPlugin<Wry> {
     Builder::<Wry>::new("stay")
-        .setup(|_app, api| {
+        .setup(|app, api| {
             let handle = api.register_android_plugin("to.fenek.launcher.stay", "StayPlugin")?;
-            follow_screen(handle.clone());
+            follow_screen(app.clone(), handle.clone());
             let _ = STAY.set(handle);
             Ok(())
         })
@@ -121,4 +140,20 @@ pub fn in_front() -> bool {
     STAY.get()
         .and_then(|stay| stay.ask::<Front>("front", serde_json::json!({})).ok())
         .is_some_and(|answer| answer.front)
+}
+
+/// Whether the service could hold the microphone's foreground type for a call and does
+/// not (Android refuses it to an app out of sight). False when the Kotlin side does not
+/// answer.
+pub fn microphone_missing() -> bool {
+    #[derive(serde::Deserialize)]
+    struct Missing {
+        missing: bool,
+    }
+    STAY.get()
+        .and_then(|stay| {
+            stay.ask::<Missing>("microphone", serde_json::json!({}))
+                .ok()
+        })
+        .is_some_and(|answer| answer.missing)
 }

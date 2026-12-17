@@ -159,6 +159,7 @@ pub fn start<R: Runtime>(app: &AppHandle<R>, scenario: Scenario) -> LauncherResu
         window_restarted: false,
         mac_lwjgl2: false,
         window_opened: false,
+        startup: None,
     };
     state.begin_run(run);
 

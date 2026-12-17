@@ -58,6 +58,8 @@ public final class Skins {
         final AtomicBoolean busy = new AtomicBoolean();
         volatile long next;
         volatile Profile profile;
+        /** A cosmetic of the profile was left out: it is worn again at the next ask. */
+        volatile boolean partial;
     }
 
     private static final class Wanted {
@@ -169,7 +171,7 @@ public final class Skins {
                     sink.gone(wanted.key);
                 }
                 done(entry, now + MISS_MS);
-            } else if (profile.sameAs(entry.profile)) {
+            } else if (profile.sameAs(entry.profile) && !entry.partial) {
                 done(entry, now + FRESH_MS);
             } else {
                 Runnable load = () -> wear(wanted.key, entry, profile);
@@ -187,25 +189,38 @@ public final class Skins {
         try {
             byte[] skin = profile.skin == null ? null : fetch(profile.skin);
             byte[] cape = profile.cape == null ? null : fetch(profile.cape);
+            // The skin and cape first: a cosmetic that cannot be had takes only itself away.
+            sink.ready(key, profile, skin, cape);
+            List<Decor> worn = new ArrayList<>(profile.decor.size());
             List<DecorModel> models = new ArrayList<>(profile.decor.size());
             List<byte[]> textures = new ArrayList<>(profile.decor.size());
             for (Decor decor : profile.decor) {
-                if (decor.trophy != null) {
-                    DecorModel model = Trophies.model(decor);
-                    if (model == null) {
-                        throw new IOException("trophy");
+                try {
+                    DecorModel model;
+                    byte[] png;
+                    if (decor.trophy != null) {
+                        model = Trophies.model(decor);
+                        if (model == null) {
+                            throw new IOException("trophy");
+                        }
+                        png = Trophies.png(decor);
+                    } else {
+                        model = model(decor.model);
+                        png = fetch(decor.texture);
                     }
+                    worn.add(decor);
                     models.add(model);
-                    textures.add(Trophies.png(decor));
-                    continue;
+                    textures.add(png);
+                } catch (IOException | RuntimeException e) {
+                    // Left out; the profile is asked again soon.
                 }
-                models.add(model(decor.model));
-                textures.add(fetch(decor.texture));
             }
-            sink.ready(key, profile, skin, cape);
-            sink.decor(key, profile, models, textures);
+            boolean whole = worn.size() == profile.decor.size();
+            sink.decor(key, whole ? profile : new Profile(profile.nick, profile.skin, profile.cape, worn), models,
+                    textures);
             entry.profile = profile;
-            done(entry, now + FRESH_MS);
+            entry.partial = !whole;
+            done(entry, now + (whole ? FRESH_MS : FAIL_MS));
         } catch (IOException | RuntimeException e) {
             done(entry, now + FAIL_MS);
         }

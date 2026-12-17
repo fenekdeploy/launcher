@@ -48,7 +48,8 @@
       "back": "Atgal",
       "discord": "Discord",
       "discordLine": "Pokalbiai ir pagalba",
-      "update": "Atnaujinti"
+      "update": "Atnaujinti",
+      "starting": "Paleidžiama…"
     },
     "earn": {
       "title": "Užsidirbk",
@@ -3649,7 +3650,6 @@
       "colours": "Spalvos: {name}.",
       "openThemes": "Atverti temas",
       "duringGame": "Kol veikia žaidimas",
-      "inBackground": "Kai paleidiklis veikia fone",
       "closeWindow": "Uždarant langą",
       "askWhenHosting": "Pirma klausti, jei mano pasaulis atvertas draugams",
       "startWithSystem": "Paleisti su sistema pranešimų srityje",
@@ -3799,10 +3799,6 @@
         "unload_and_return": "Uždaryti paleidiklio langą ir vėl atidaryti išėjus iš žaidimo",
         "keep_open": "Palikti paleidiklio langą atidarytą",
         "close_launcher": "Uždaryti paleidiklį atsidarius žaidimo langui (žaidimas veiks toliau)"
-      },
-      "inBackgrounds": {
-        "tray": "Palaikyti ryšį: ir toliau gauti žinutes bei draugų pasaulius, o pranešimų srityje rodyti piktogramą",
-        "quit": "Nepalaikyti ryšio, kai paleidiklis sumažintas"
       },
       "closeWindows": {
         "tray": "Palikti paleidiklį sistemos dėkle, kad ir toliau gautum žinutes ir kvietimus į draugų pasaulius",
@@ -4342,7 +4338,7 @@
       "AUTH_FORBIDDEN": "Prisijungimo tarnyba atmetė užklausą.",
       "AUTH_PROTOCOL_ERROR": "Prisijungimo tarnyba pateikė atsakymą, kurio paleidiklis nesupranta.",
       "AUTH_NOT_CONFIGURED": "Šioje paleidiklio versijoje prisijungti negalima.",
-      "NO_GAME_ACCESS": "Ši paskyra neturi prieigos prie Minecraft: Java Edition.",
+      "NO_GAME_ACCESS": "Šiai paskyrai nenupirkta Minecraft: Java Edition. Minecraft telefone ar žaidimų konsolėje (Bedrock Edition) yra atskiras žaidimas.",
       "NOTOKEN_UNAVAILABLE": "Šioje versijoje nėra demonstracinio režimo.",
       "PROFILE_SETUP_REQUIRED": "Ši paskyra dar neturi Minecraft: Java Edition profilio.",
       "SERVICE_UNAVAILABLE": "Tarnyba laikinai nepasiekiama. Bandykite vėliau.",
@@ -7222,7 +7218,63 @@
           "qrTitle": "Serverio QR kodas",
           "qrSave": "Išsaugoti paveikslėlį",
           "qrSaved": "Išsaugota: {name}",
-          "qrFailed": "Nepavyko išsaugoti paveikslėlio."
+          "qrFailed": "Nepavyko išsaugoti paveikslėlio.",
+          "link": {
+            "source": "Iš serverio",
+            "row": "Iš serverio · Fenek Link",
+            "connect": "Prijungti Fenek Link",
+            "help": "Fenek Link – modas serveriui su Fabric arba NeoForge. Jis automatiškai atsiunčia mums serverio modų sąrašą, o tavo žaidėjų modų paketas atnaujinamas vos pasikeitus serveriui. Į modų paketą patenka tik mūsų kataloge esantys modai.",
+            "connected": "Prijungta",
+            "facts": "Minecraft {game} · {loader} {version} · {count, plural, one {# modas} few {# modai} many {# modo} other {# modų}} · sąrašas gautas {when}",
+            "waitingList": "Laukiama serverio sąrašo…",
+            "notInCatalog": "Kataloge nėra: {mods}",
+            "serverOnly": "Žaidėjams nereikalingi serverio modai: {count, plural, one {# modas} few {# modai} many {# modo} other {# modų}}",
+            "problemLimit": "Modų paketas neatnaujintas: šiandien buvo per daug pakeitimų. Bus bandoma dar kartą, kai serveris bus paleistas iš naujo.",
+            "problemOther": "Modų paketas neatnaujintas. Bus bandoma dar kartą, kai serveris bus paleistas iš naujo.",
+            "noPack": "Mūsų kataloge dar nėra nė vieno šio serverio modo.",
+            "again": "Prijungti iš naujo",
+            "title": "Prijungti Fenek Link",
+            "stepMod": "Įdėk modą į serverio aplanką mods",
+            "download": "Atsisiųsti Fenek Link",
+            "downloaded": "Išsaugota: {name}",
+            "downloadFailed": "Nepavyko atsisiųsti modo. Patikrink interneto ryšį ir bandyk dar kartą.",
+            "saveTitle": "Išsaugoti Fenek Link",
+            "stepKey": "Įrašyk šias eilutes į config/fenek-link.properties",
+            "keyHint": "Failas atsiras pirmą kartą paleidus serverį su modu. Niekam nerodyk rakto: jį turint galima keisti tavo serverio modų paketą.",
+            "keyMade": "Raktas sukurtas {when}. Sukūrus naują raktą, senasis nebeveiks.",
+            "newKey": "Sukurti naują raktą",
+            "makingKey": "Kuriamas raktas…",
+            "stepRestart": "Paleisk serverį iš naujo",
+            "listCame": "Sąrašas gautas: {count, plural, one {# modas} few {# modai} many {# modo} other {# modų}}",
+            "done": "Baigta",
+            "upload": "Įkelti failą",
+            "uploadAnother": "Kitas failas",
+            "uploadDrop": "Pašalinti",
+            "uploadHelp": "Tinka .mrpack, CurseForge ZIP arba serverio aplanko ZIP failas. Modai iš katalogo pridedami kaip nuorodos, tavo modai pirmiausia patikrinami, o nustatymų failai įtraukiami į paketą. Šis modų paketas automatiškai neatnaujinamas: pasikeitus serveriui, įkelk naują failą arba prijunk Fenek Link.",
+            "pickFile": "Pasirink modų paketo failą",
+            "uploadName": "Serverio modų paketas",
+            "uploadNone": "Šiame faile modų paketo nerasta. Pabandyk .mrpack, CurseForge ZIP arba serverio aplanko ZIP failą.",
+            "uploadMissing": "Šių modų negalima įtraukti į modų paketą: {mods}",
+            "uploadRefused": "Katalogas nepriėmė šio modų paketo. Atidaryk jį skiltyje „Įdiegtys“ ir bendrink iš ten, kad sužinotum priežastį.",
+            "uploadSlow": "Modų paketo kopijavimas užtruko per ilgai. Bandyk dar kartą.",
+            "uploadGame": "Minecraft {game} · {loader}",
+            "uploadLinked": "{count, plural, one {# modas} few {# modai} many {# modo} other {# modų}} iš katalogo",
+            "uploadOwn": "{count, plural, one {# tavo modas pirmiausia bus patikrintas} few {# tavo modai pirmiausia bus patikrinti} many {# tavo modo pirmiausia bus patikrinta} other {# tavo modų pirmiausia bus patikrinta}}",
+            "uploadBundled": "{count, plural, one {# nustatymų failas} few {# nustatymų failai} many {# nustatymų failo} other {# nustatymų failų}}",
+            "uploadSteps": {
+              "reading": "Skaitomas failas…",
+              "copying": "Kopijuojamas modų paketas…",
+              "checking": "Tikrinami modai…",
+              "sending": "Siunčiamas modų paketas…"
+            },
+            "uploadMods": "{count, plural, one {Įkelti # modą} few {Įkelti # modus} many {Įkelti # modo} other {Įkelti # modų}}",
+            "uploadModsHelp": "Pasirink kiekvieno kataloge trūkstamo modo failą tiesiai iš serverio, po vieną failą. Pirmiausia kiekvieną patikrinsime, tada jis bus įtrauktas į modų paketą maždaug per dešimt minučių.",
+            "uploadModTitle": "Pasirink vieną iš serverio modų",
+            "modChecking": "Modas tikrinamas. Jei patikrą praeis, bus įtrauktas į modų paketą.",
+            "modTaken": "Modas įkeltas. Į modų paketą jis bus įtrauktas maždaug per dešimt minučių.",
+            "modInCatalog": "Šis failas kataloge jau yra pavadinimu „{title}“. Jis dar tikrinamas, todėl į modų paketą bus įtrauktas vėliau.",
+            "modRefused": "Katalogas šio failo nepriėmė. Patikrink, ar tai „Fabric“ arba „NeoForge“ modas iš serverio aplanko mods."
+          }
         },
         "month": "Žaidėjai per 30 dienų",
         "monthRange": "Per 30 dienų: nuo {min, number} iki {max, number}",
@@ -7429,7 +7481,10 @@
       "errors": {
         "network": "Nepavyko atsisiųsti naujinimo. Paleidiklis vėliau bandys dar kartą.",
         "signature": "Naujinimo parašas nesutapo, todėl jis nebuvo įdiegtas.",
-        "install": "Nepavyko įdiegti naujinimo. Atsisiųsk jį paspaudęs nuorodą."
+        "install": "Nepavyko įdiegti naujinimo. Atsisiųsk jį paspaudęs nuorodą.",
+        "storage": "Telefone nepakanka vietos naujinimui. Atlaisvink šiek tiek vietos ir vėl spausk „Atnaujinti“.",
+        "blocked": "Telefonas neleido paleidikliui įdiegti naujinimo. Taip gali nutikti dėl darbo profilio, tėvų kontrolės ar „Play Protect“. Atsisiųsk naują versiją iš fenek.to.",
+        "conflict": "Telefone esantis paleidiklis įdiegtas iš kito šaltinio, todėl šio naujinimo įdiegti negalima. Atnaujink paleidiklį ten, iš kur jį atsisiuntei, arba pašalink ir įdiek iš fenek.to."
       },
       "rolledBack": "Versija {failed} tinkamai nepasileido, todėl paleidiklis grįžo prie versijos {version}. Nustatymai liko tokie patys kaip prieš naujinimą. Versija {failed} nebebus diegiama, bet pataisyta versija bus įdiegta.",
       "notesLead": "Kas naujo:",
@@ -7464,7 +7519,8 @@
       "copy": "Kopijuoti",
       "copied": "Nukopijuota",
       "downloadManually": "Atsisiųsti paketą rankiniu būdu",
-      "noticeStore": "Ši paleidiklio kopija įdiegta iš programėlių parduotuvės. Atnaujink ją ten iki versijos {version}."
+      "noticeStore": "Ši paleidiklio kopija įdiegta iš programėlių parduotuvės. Atnaujink ją ten iki versijos {version}.",
+      "noticeZypper": "Ši paleidiklio kopija įdiegta iš .rpm paketo su mūsų zypper saugykla. Atnaujink ją terminale:"
     },
     "downloads": {
       "title": "Atsisiuntimai",
@@ -8693,7 +8749,8 @@
       "busy": "Atnaujinama…",
       "done": "Atnaujinta",
       "checking": "Tikrinama…",
-      "checked": "Patikrinta"
+      "checked": "Patikrinta",
+      "retry": "Bandyti dar kartą"
     },
     "welcome": {
       "label": "Sveiki!",
@@ -8727,7 +8784,7 @@
       "addLauncherText": "Draugai, pokalbiai, pasauliai su draugais neatveriant prievadų ir HD išvaizda su šiuo slapyvardžiu. Paskyrą galėsi pridėti ir vėliau skiltyje „Paskyros“.",
       "add": "Pridėti",
       "noGameTitle": "Prisijungei, bet žaidimas neįsigytas",
-      "noGameText": "Žaidimą įsigijai su kitu el. pašto adresu? Prisijunk su ta paskyra. Arba žaisk demonstracinę versiją su savo slapyvardžiu.",
+      "noGameText": "Žaidimą įsigijai su kitu el. pašto adresu? Prisijunk su ta paskyra. Minecraft telefone ar konsolėje (Bedrock Edition) yra atskiras žaidimas, į kurį Java Edition neįeina. Arba žaisk demonstracinę versiją su savo slapyvardžiu.",
       "noGameOther": "Prisijungti su kita paskyra",
       "noGameName": "Žaisti su slapyvardžiu",
       "laDoneLead": "Tai tavo paleidiklio paskyros slapyvardis. Tavo HD išvaizda ir draugai jau susieti su juo.",
@@ -9510,7 +9567,10 @@
         "inviteServer": "Kvietimas į serverį",
         "askWorld": "Prašo pakviesti į pasaulį",
         "askOpenWorld": "Prašo atverti pasaulį",
-        "catalogProject": "Iš modų katalogo"
+        "catalogProject": "Iš modų katalogo",
+        "pushMessage": "Draugas atsiuntė tau žinutę",
+        "pushCall": "Tau skambina draugas",
+        "pushChannel": "Draugų žinutės"
       },
       "worlds": {
         "open": "Pasaulis atvertas",
@@ -9593,12 +9653,25 @@
         "stop": "Stabdyti",
         "filesDamaged": "Programėlėje esantys žaidimo failai sugadinti arba jų trūksta. Įdiekite programėlę iš naujo.",
         "javaStartFailed": "Nepavyko paleisti Java žaidimo procese.",
-        "toolJavaStartFailed": "Nepavyko paleisti Java diegimo programos procese."
+        "toolJavaStartFailed": "Nepavyko paleisti Java diegimo programos procese.",
+        "keysMouse": "Pelė",
+        "keysKeys": "Klavišai",
+        "mouseLeft": "Kairysis spustelėjimas",
+        "mouseRight": "Dešinysis spustelėjimas",
+        "mouseMiddle": "Vidurinis spustelėjimas",
+        "wheelUp": "Ratukas aukštyn",
+        "wheelDown": "Ratukas žemyn",
+        "keySpace": "Tarpas",
+        "keyMode": "Kaip veikia",
+        "modeHold": "Laikyti",
+        "modeToggle": "Įjungti ir išjungti",
+        "modeOnce": "Vieną kartą",
+        "keyLabel": "Užrašas"
       },
       "phoneControls": {
         "pause": "Pauzė",
         "chat": "Pokalbiai",
-        "view": "Kamera",
+        "view": "Vaizdas",
         "more": "Daugiau",
         "pad": "Judėjimas",
         "sneak": "Sėlinti",
@@ -9723,7 +9796,11 @@
       "packaging": {
         "macosMicrophone": "Paleidiklis naudoja mikrofoną tik balso skambučiams su draugais ir mikrofono patikrai.",
         "macosLocalNetwork": "Paleidiklis ieško „Minecraft“ pasaulių jūsų namų tinkle ir tiesiogiai prie jų prisijungia, kad galėtumėte žaisti ir kalbėtis su draugais. Internetas veikia ir be šio leidimo.",
-        "desktopComment": "Nepriklausomas Minecraft: Java Edition paleidiklis"
+        "desktopComment": "Nepriklausomas Minecraft: Java Edition paleidiklis",
+        "storePlay": "Fenek Launcher paruošia Minecraft: Java Edition žaidimui. Pasirink versiją, jei nori, pridėk Forge, NeoForge, Fabric ar Quilt ir spausk „Žaisti“. Reikiamą Java paleidiklis atsisiųs pats.",
+        "storeCatalog": "Modai, modų paketai, šeideriai ir resursų paketai – viename kataloge. Failai patikrinami prieš tau juos atsisiunčiant, o populiariems modams esame parengę savo apžvalgas.",
+        "storeFriends": "Žaisk savo pasauliuose su draugais nenustatinėdamas prievadų, bendrauk pokalbiuose ir naudok HD išvaizdą. Kuriamos pasaulių atsarginės kopijos, o „Sklandus žaidimas“ padeda žaisti silpnesniais kompiuteriais.",
+        "storeNotOfficial": "Tai nėra oficialus Minecraft produktas. Jis nėra patvirtintas Mojang ar Microsoft ir nėra su jomis susijęs."
       },
       "files": {
         "portableMarker": "Šis paleidiklis saugo savo duomenis šalia esančiame aplanke launcher-data.\nIštrinkite šį failą, kad vėl būtų naudojamas naudotojo duomenų aplankas.\n",
@@ -10067,6 +10144,44 @@
       "hintMove": "Diske {disk} beveik nėra vietos. Diske {other} laisva {free}. Perkelti žaidimus ten?",
       "hintMoveButton": "Perkelti į {other}",
       "hintLow": "{where, select, phone {Telefono atmintyje} none {Diske} other {Diske {disk}}} beveik nėra vietos: laisva {free}."
+    },
+    "startup": {
+      "title": "Paleidimas",
+      "steps": "Paleidimo eiga",
+      "check": "Tikrinama įdiegtis",
+      "checkDone": "Įdiegtis patikrinta",
+      "java": "Paleidžiama Java",
+      "javaDone": "Java paleista",
+      "loader": "Įkeliamas {loader}",
+      "loaderDone": "{loader} įkeltas",
+      "game": "Įkeliamas žaidimas",
+      "mods": "Įkeliami modai",
+      "modsCount": "{count, plural, one {# modas} few {# modai} many {# modo} other {# modų}}",
+      "window": "Atveriamas žaidimo langas",
+      "thinking": "Žaidimas galvoja…",
+      "usually": "paprastai {time}",
+      "first": "pirmasis paleidimas užtrunka ilgiau",
+      "firstFiles": "{loader} ruošia modus pirmajam paleidimui",
+      "lastTime": "Praėjusį kartą: {time}",
+      "quiet": "Žaidimas jau kurį laiką nerodo naujų pranešimų. Su dideliais modų paketais taip būna, tad dar šiek tiek palauk.",
+      "seconds": "{seconds, number, ::.#} s",
+      "stop": "Stabdyti",
+      "stopping": "Stabdoma…"
+    },
+    "oldSafari": {
+      "title": "Atnaujink Safari",
+      "lead": "Paleidiklis savo langus rodo naudodamas Safari. Šiame Mac kompiuteryje Safari versija per sena, todėl kai kurie langai nebus rodomi. Atnaujinimas nemokamas.",
+      "password": "Mac gali paprašyti slaptažodžio. Jei jo nežinai, paprašyk suaugusiojo pagalbos.",
+      "now": "Dabar Safari {version} · reikia 16.4 ar naujesnės",
+      "needs": "Reikia Safari 16.4 ar naujesnės",
+      "open": "Atverti programinės įrangos naujinimą",
+      "anyway": "Vis tiek atverti",
+      "notOpened": "„Programinės įrangos naujinimas“ neatsidarė. Atidaryk „Sistemos nuostatas“, o jose – „Programinės įrangos naujinimą“.",
+      "helpTitle": "Kaip atnaujinti",
+      "help1": "Spustelėk „Atverti programinės įrangos naujinimą“.",
+      "help2": "Įdiek siūlomą macOS arba Safari naujinimą.",
+      "help3": "Vėl atverk paleidiklį.",
+      "helpKeep": "Tavo failai, pasauliai ir nustatymai nedings."
     }
   },
   "errors": {
@@ -10647,7 +10762,7 @@
     "The server pack would have too many files.": "Serverio modų pakete būtų per daug failų.",
     "The server started but isn’t responding.": "Serveris pasileido, bet neatsako.",
     "The server stopped while it was starting.": "Serveris sustojo paleidimo metu.",
-    "The server’s build has changed or isn’t ready yet. Try again in a moment.": "Serverio modų paketas pasikeitė arba dar neparuoštas. Netrukus bandykite dar kartą.",
+    "The server’s modpack has changed or isn’t ready yet. Try again in a moment.": "Serverio modų paketas pasikeitė arba dar neparuoštas. Netrukus bandykite dar kartą.",
     "Couldn’t save the server’s files.": "Nepavyko išsaugoti serverio failų.",
     "These settings were saved by a newer version of the launcher, so they weren’t changed.": "Nustatymai išsaugoti naujesne paleidiklio versija, todėl palikti nepakeisti.",
     "The shared server list for the game is turned off.": "Bendras žaidimo serverių sąrašas išjungtas.",
@@ -11045,7 +11160,7 @@
     "The answer could not be sent. Try again when you are online.": "Nepavyko išsiųsti atsakymo. Bandykite dar kartą, kai atsiras interneto ryšys.",
     "The installation record names a runtime package the launcher cannot use.": "Įdiegties įraše nurodyta „Java“ versija, kurios paleidiklis negali naudoti.",
     "The log link service": "Žurnalų nuorodų paslauga",
-    "The public mirror is resting.": "Viešasis veidrodinis serveris laikinai pristabdytas.",
+    "The public mirror is paused for now.": "Viešasis veidrodinis serveris laikinai pristabdytas.",
     "The review service could not be reached. Try again later.": "Nepavyko susisiekti su atsiliepimų paslauga. Bandykite vėliau.",
     "The room's installation no longer exists.": "Šio kambario įdiegties nebėra.",
     "This computer has no graphics driver to install.": "Šiam kompiuteriui nėra tinkamos vaizdo tvarkyklės.",
@@ -11078,7 +11193,7 @@
     "Invalid host handoff endpoint.": "Neteisingas prieglobos perdavimo adresas.",
     "Only worlds hosted by the launcher can be handed off.": "Perduoti prieglobą galima tik per paleidiklį paleistiems pasauliams.",
     "Reading the world folder": "Pasaulio aplanko skaitymas",
-    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Perduodant pasaulį nutrūko ryšys su jo šeimininku. Kad tęstumėte, dar kartą paspauskite „Priimti ir atsisiųsti“.",
+    "The connection to the host dropped during the world handoff. Try accepting again to resume.": "Perduodant pasaulį nutrūko ryšys su jo šeimininku. Kad tęstum, pabandyk priimti pasaulį dar kartą.",
     "The current host didn’t recognize this transfer.": "Dabartinis šeimininkas neatpažino šio perdavimo.",
     "The current host refused the world handoff.": "Dabartinis šeimininkas atmetė pasaulio perdavimą.",
     "The transferred world files failed verification.": "Perduoti pasaulio failai nepraėjo vientisumo patikros.",
@@ -11095,7 +11210,7 @@
     "Nothing is waiting to be tried again.": "Čia nėra ko bandyti iš naujo.",
     "Saving the pending setup": "Išsaugomas atidėtas diegimas",
     "The data folder isn’t ready yet.": "Duomenų aplankas dar neparuoštas.",
-    "The launcher was restarted before this build’s files were copied. Import it again.": "Paleidiklis pasileido iš naujo dar nenukopijavus šio modų paketo failų. Importuokite jį dar kartą.",
+    "The launcher was restarted before this modpack’s files were copied. Import it again.": "Paleidiklis pasileido iš naujo dar nenukopijavus šio modų paketo failų. Importuokite jį dar kartą.",
     "The update was cancelled.": "Atnaujinimas atšauktas.",
     "There is no pending modpack update to retry.": "Nėra atidėto modų paketo atnaujinimo, kurį būtų galima pakartoti.",
     "There is nothing to update.": "Nėra ką atnaujinti.",
@@ -11157,6 +11272,9 @@
     "Only Windows lets the launcher empty its bin.": "Paleidiklis gali ištuštinti šiukšlinę tik Windows sistemoje.",
     "A backup can’t hold this many files.": "Į atsarginę kopiją netelpa tiek failų.",
     "A file in this installation has a name that can’t be restored, so it wasn’t deleted.": "Šioje įdiegtyje yra failas, kurio pavadinimo negalima atkurti iš atsarginės kopijos, todėl įdiegtis nepašalinta.",
-    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Ankstesnis šios įdiegties šalinimas nebaigtas, o jos failai vis dar naudojami. Paleisk paleidiklį iš naujo ir bandyk dar kartą."
+    "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Ankstesnis šios įdiegties šalinimas nebaigtas, o jos failai vis dar naudojami. Paleisk paleidiklį iš naujo ir bandyk dar kartą.",
+    "This file is too large to share.": "Šis failas per didelis, kad galėtum juo pasidalyti.",
+    "This server's game version isn't known yet.": "Šio serverio žaidimo versija dar nežinoma.",
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Ši „Java“ skirta „Mac“ su „Apple silicon“ lustu ir šiame kompiuteryje neveiks. Žaidimo nustatymuose pasirink kitą „Java“ arba leisk ją parinkti paleidikliui."
   }
 }
