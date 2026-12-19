@@ -30,8 +30,10 @@ pub fn owner(peer_port: u16, local_port: u16) -> Owner {
 fn owner_in_proc(table: &str, peer_port: u16, local_port: u16, our_uid: u32) -> Option<Owner> {
     /// 127.0.0.1 as the tables write it, plain and mapped into IPv6.
     const LOOPBACK: [&str; 2] = ["0100007F", "0000000000000000FFFF00000100007F"];
-    /// The state of an established connection.
-    const ESTABLISHED: &str = "01";
+    /// The states of a connection whose program still holds it: established,
+    /// and closing from either end (FIN_WAIT1, FIN_WAIT2, CLOSE_WAIT). One
+    /// half-closed by its program is still that program's.
+    const HELD: [&str; 4] = ["01", "04", "05", "08"];
     let port_at = |field: &str, want: u16| {
         field.rsplit_once(':').is_some_and(|(addr, port)| {
             LOOPBACK.iter().any(|l| addr.eq_ignore_ascii_case(l))
@@ -46,7 +48,7 @@ fn owner_in_proc(table: &str, peer_port: u16, local_port: u16, our_uid: u32) -> 
             fields.get(3)?,
             fields.get(7)?,
         );
-        if !port_at(local, peer_port) || !port_at(remote, local_port) || *state != ESTABLISHED {
+        if !port_at(local, peer_port) || !port_at(remote, local_port) || !HELD.contains(state) {
             return None;
         }
         let uid: u32 = uid.parse().ok()?;
@@ -235,6 +237,13 @@ mod tests {
         let mapped = "  sl  local_address rem_address\n\
            0: 0000000000000000FFFF00000100007F:D431 0000000000000000FFFF00000100007F:63DD 01 0 0 0 1001\n";
         assert_eq!(owner_in_proc(mapped, 54321, 25565, 1001), Some(Owner::Ours));
+        // Another user's program that half-closed its end is still named.
+        let closing = "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n\
+           0: 0100007F:D431 0100007F:63DD 05 00000000:00000000 00:00000000 00000000  1000        0 4 1 0000000000000000 20 4 30 10 -1\n";
+        assert_eq!(
+            owner_in_proc(closing, 54321, 25565, 1001),
+            Some(Owner::Other)
+        );
     }
 
     #[test]

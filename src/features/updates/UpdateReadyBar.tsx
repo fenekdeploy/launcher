@@ -6,8 +6,9 @@ import type { UpdateView } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
 import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
+import { leaveGuarded } from '../../lib/unsaved';
 import { useCommand } from '../../lib/useCommand';
-import { UpdateDialog } from './UpdateDialog';
+import { openUpdate } from './openUpdate';
 import styles from './Updates.module.css';
 
 const t = strings.updates;
@@ -23,7 +24,6 @@ export function UpdateReadyBar({
   inGame?: boolean;
 }) {
   const [dismissedVersion, setDismissedVersion] = useState<string | null>(null);
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const restart = useCommand(() => ipc.restartToUpdate());
 
   if (onPhone() || inGame || update.version === null) return null;
@@ -38,7 +38,13 @@ export function UpdateReadyBar({
     ? t.readyBarMandatory({ version: update.version })
     : t.readyBarTitle({ version: update.version });
   // The title already says a mandatory update is required: no second line repeats it.
-  const subtitle = ready ? t.readyShort : update.misplaced !== null ? t.misplacedNotice : null;
+  const subtitle = ready
+    ? update.restartOnly
+      ? t.readyShortRestart
+      : t.readyShort
+    : update.misplaced !== null
+      ? t.misplacedNotice
+      : null;
 
   return (
     <>
@@ -64,28 +70,18 @@ export function UpdateReadyBar({
                   variant="primary"
                   size="small"
                   disabled={restart.pending}
-                  onClick={() => void restart.run()}
+                  onClick={() => {
+                    leaveGuarded(() => void restart.run());
+                  }}
                 >
                   {restart.pending ? t.installingNow : t.restartNow}
                 </Button>
-                <Button
-                  variant="secondary"
-                  size="small"
-                  onClick={() => {
-                    setDetailsOpen(true);
-                  }}
-                >
+                <Button variant="secondary" size="small" onClick={openUpdate}>
                   {t.readyBarDetails}
                 </Button>
               </>
             ) : (
-              <Button
-                variant="primary"
-                size="small"
-                onClick={() => {
-                  setDetailsOpen(true);
-                }}
-              >
+              <Button variant="primary" size="small" onClick={openUpdate}>
                 {t.readyBarDetails}
               </Button>
             )}
@@ -102,14 +98,6 @@ export function UpdateReadyBar({
         </div>
         {restart.error !== null && <Notice tone="danger">{restart.error}</Notice>}
       </section>
-      {detailsOpen && (
-        <UpdateDialog
-          update={update}
-          onClose={() => {
-            setDetailsOpen(false);
-          }}
-        />
-      )}
     </>
   );
 }

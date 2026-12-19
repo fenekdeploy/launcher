@@ -179,14 +179,24 @@ impl AdRun {
                 return;
             }
             let before = track.joined || track.refused;
+            // Two minutes on a server count as joined before this line is read: a
+            // quiet game's next line may be the one that leaves it.
+            if !before
+                && track
+                    .connected
+                    .is_some_and(|at| now.duration_since(at) >= JOINED_AFTER)
+            {
+                track.joined = true;
+            }
+            let settled = track.joined || track.refused;
             match (seen, track.connected) {
                 (Seen::Connecting, None) => track.connected = Some(now),
                 // Another server: the time on this one ends.
                 (Seen::Connecting, Some(_)) if track.joined && track.left.is_none() => {
                     track.left = Some(now);
                 }
-                (Seen::Inside, Some(_)) if !before => track.joined = true,
-                (Seen::Refused(reason), Some(_)) if !before => {
+                (Seen::Inside, Some(_)) if !settled => track.joined = true,
+                (Seen::Refused(reason), Some(_)) if !settled => {
                     track.refused = true;
                     drop(track);
                     self.tell(state, &Change::Refused(reason));
@@ -196,13 +206,6 @@ impl AdRun {
                     track.left = Some(now);
                 }
                 _ => {}
-            }
-            if !(track.joined || track.refused)
-                && track
-                    .connected
-                    .is_some_and(|at| now.duration_since(at) >= JOINED_AFTER)
-            {
-                track.joined = true;
             }
             track.joined && !before
         };

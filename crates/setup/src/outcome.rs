@@ -249,8 +249,8 @@ pub fn body(batch: &str, day: &str, nonce: &str, o: &Outcome) -> String {
 
 /// Whether the record may go: the installer's switch on, and the launcher's own
 /// settings (an earlier install's) and unread choices not saying off.
-pub fn sends(switch_on: bool, settings: Option<&str>, choices: Option<&str>) -> bool {
-    switch_on && crate::reason::asks(settings, choices)
+pub fn sends(switch_on: bool, saved: &crate::reason::Saved) -> bool {
+    switch_on && crate::reason::asks(saved)
 }
 
 #[cfg(test)]
@@ -341,15 +341,24 @@ mod tests {
 
     #[test]
     fn nothing_goes_while_statistics_are_off_anywhere() {
-        assert!(sends(true, None, None));
-        assert!(!sends(false, None, None));
-        assert!(!sends(true, Some(r#"{"stats":false}"#), None));
+        use crate::reason::Saved;
+        use crate::remove::Read;
+        let saved = |settings: Option<&str>, choices: Option<&str>| {
+            let read = |t: Option<&str>| t.map_or(Read::Missing, |t| Read::Text(t.to_owned()));
+            Saved {
+                settings: read(settings),
+                backup: Read::Missing,
+                choices: vec![read(choices)],
+            }
+        };
+        assert!(sends(true, &saved(None, None)));
+        assert!(!sends(false, &saved(None, None)));
+        assert!(!sends(true, &saved(Some(r#"{"stats":false}"#), None)));
         assert!(!sends(
             true,
-            None,
-            Some(r#"{"schemaVersion":1,"stats":false}"#)
+            &saved(None, Some(r#"{"schemaVersion":1,"stats":false}"#))
         ));
-        assert!(!sends(true, Some("garbage"), None));
-        assert!(sends(true, Some(r#"{"stats":true}"#), None));
+        assert!(!sends(true, &saved(Some("garbage"), None)));
+        assert!(sends(true, &saved(Some(r#"{"stats":true}"#), None)));
     }
 }

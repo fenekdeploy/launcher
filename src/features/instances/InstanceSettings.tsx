@@ -51,7 +51,7 @@ import { onPhone } from './onPhone';
 import { SettingsUpkeep } from './settings/SettingsUpkeep';
 import { useDraftLook } from './settings/useDraftLook';
 import styles from './settings/InstanceSettings.module.css';
-import { NAME_MAX_LENGTH, useSettingsDraft } from './settings/useSettingsDraft';
+import { NAME_MAX_LENGTH, type changedValues, useSettingsDraft } from './settings/useSettingsDraft';
 import { useInstanceData } from './useInstanceData';
 import { gameVersionName } from '../../lib/format';
 
@@ -84,6 +84,33 @@ const t = strings.instanceSettings;
 const td = strings.details;
 const tj = strings.settings.instanceJava;
 const tl = strings.loaders;
+
+/** The fields not saved yet, by the names the screen shows them under. */
+function changedNames(changed: Record<keyof ReturnType<typeof changedValues>, boolean>): string[] {
+  const names: Record<keyof typeof changed, string> = {
+    name: td.name,
+    icon: t.picture,
+    shelf: strings.instances.shelf.group,
+    loader: tl.loader,
+    heap: t.memory,
+    window: t.window,
+    phoneResolution: t.phoneResolution,
+    phoneRenderer: td.phoneRenderer,
+    retina: t.retina,
+    openConsole: td.openConsole,
+    compat: t.compat,
+    java: t.java,
+    sandbox: t.sandbox,
+    offline: t.offline,
+    launcherSkins: td.launcherSkins,
+    liteloader: tl.withLiteloader,
+    jvmArguments: tj.jvmArguments,
+    gameArguments: td.gameArguments,
+  };
+  return (Object.keys(names) as (keyof typeof changed)[])
+    .filter((key) => changed[key])
+    .map((key) => names[key]);
+}
 /** The longest arguments the core takes (`MAX_GAME_ARGUMENTS_CHARS`, `MAX_JVM_ARGUMENTS_CHARS`). */
 const ARGUMENTS_MAX_LENGTH = 4000;
 
@@ -181,7 +208,7 @@ export function InstanceSettings({
     warnings,
     dismissWarnings,
   } = useSettingsDraft(instance, memory, queued);
-  useUnsaved(count > 0, { save: () => save(), discard: undo });
+  useUnsaved(count > 0, { save: () => save(), discard: undo, what: changedNames(changed) });
   const [tried, setTried] = useState<string | null>(null);
   const [askSandbox, setAskSandbox] = useState(false);
   const look = useDraftLook(instance, draft.icon, tried);

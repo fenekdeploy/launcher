@@ -18,6 +18,9 @@
 //! made, 1 bad command line or SID, 2 a folder it does not make, 9 its permissions
 //! could not be set.
 //!
+//! `--check-webview` (`win::check_webview`): 0 the WebView2 installer passes, 2 no
+//! file came, 3 the check refuses the file, 8 no room for it.
+//!
 //! With `--uninstall` it removes the launcher instead (`remove`, `uninstall`): 0
 //! removed, 1 bad command line, 2 the folders cannot be found, 7 the window could not
 //! open, 10 the player closed the window, 11 the NSIS package's uninstaller failed,
@@ -42,6 +45,8 @@ mod found;
 #[cfg(test)]
 mod imports;
 mod log;
+mod moved;
+mod nsis;
 mod outcome;
 mod payload;
 mod place;
@@ -72,6 +77,10 @@ fn run(args: &args::Args) -> u8 {
     }
     if let Some(updating) = &args.updating {
         return win::updating::run(args, updating);
+    }
+    // The daily check of Microsoft's WebView2 download: no log, no statistics.
+    if let Some(which) = args.check_webview {
+        return win::check_webview(which.arm64, which.mirror);
     }
     log::line(&format!(
         "start version={} silent={} uninstall={}",
@@ -173,6 +182,10 @@ fn main() -> ExitCode {
             // itself (a double click in the folder), it removes.
             if args.updating.is_none() {
                 args.uninstall |= payload::PACKAGE.is_empty() && named_uninstaller();
+            }
+            // Refused as `--uninstall` with them would be, before anything is done.
+            if args::uninstall_only(&args).is_err() {
+                return ExitCode::from(1);
             }
             // A creator's link named the file.
             args.creator = creator::of_this_program();

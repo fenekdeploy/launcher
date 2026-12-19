@@ -67,6 +67,45 @@ pub fn choices_json(
     Some(value.to_string())
 }
 
+/// Every place an install leaves its choices for the launcher installed in `program`:
+/// the per-user configuration folder, and beside the program for a portable one. What
+/// is read before an install or a removal reads both, so an earlier install's "off"
+/// counts whichever mode it was.
+pub fn places(program: &str, config: &str) -> [std::path::PathBuf; 2] {
+    [config.into(), program.into()]
+}
+
+/// The choices file to write over `old` (an earlier install's the launcher has not
+/// read yet): the new one's words, and what the old one chose that only ever goes
+/// one way (statistics off, start with Windows on) and that the new one does not say,
+/// and the old one's creator and link when the new one has none. A file that is not
+/// the schema's is replaced.
+pub fn merge(old: Option<&str>, new: &str) -> String {
+    let Some(old) = old
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(t).ok())
+        .filter(|v| v.get("schemaVersion") == Some(&json!(SCHEMA)))
+    else {
+        return new.to_owned();
+    };
+    let Ok(mut value) = serde_json::from_str::<serde_json::Value>(new) else {
+        return new.to_owned();
+    };
+    let keep = [("stats", json!(false)), ("autostart", json!(true))];
+    for (key, one_way) in keep {
+        if old.get(key) == Some(&one_way) {
+            value[key] = one_way;
+        }
+    }
+    for key in ["creator", "link", "language"] {
+        if value.get(key).is_none()
+            && let Some(kept) = old.get(key).filter(|v| v.is_string())
+        {
+            value[key] = kept.clone();
+        }
+    }
+    value.to_string()
+}
+
 /// The pointer naming the data folder.
 pub fn pointer_json(path: &str) -> String {
     json!({ "schemaVersion": SCHEMA, "path": path }).to_string()
@@ -175,6 +214,35 @@ mod tests {
         assert!(launcher.contains(&format!("const RUN_VALUE: &str = \"{RUN_VALUE}\";")));
         assert!(launcher.contains(r#"pub const BACKGROUND: &str = "--background";"#));
         assert!(launcher.contains(r#"format!("\"{text}\" {BACKGROUND}")"#));
+    }
+
+    #[test]
+    fn a_second_install_keeps_what_the_first_chose_one_way() {
+        let first = choices_json(None, true, true, Some("abc2345"), None).unwrap();
+        let second = choices_json(Some("ru"), false, false, None, None).unwrap();
+        let merged: serde_json::Value =
+            serde_json::from_str(&merge(Some(&first), &second)).unwrap();
+        assert_eq!(merged["stats"], false);
+        assert_eq!(merged["autostart"], true);
+        assert_eq!(merged["language"], "ru");
+        assert_eq!(merged["creator"], "abc2345");
+        assert_eq!(merged["schemaVersion"], 1);
+        // The new language wins over the old one.
+        let old = choices_json(Some("de"), false, false, None, None).unwrap();
+        let v: serde_json::Value = serde_json::from_str(&merge(Some(&old), &second)).unwrap();
+        assert_eq!(v["language"], "ru");
+        // Nothing to keep, or not the schema's: the new file as it is.
+        assert_eq!(merge(None, &second), second);
+        assert_eq!(merge(Some("garbage"), &second), second);
+        assert_eq!(
+            merge(Some(r#"{"schemaVersion":2,"stats":false}"#), &second),
+            second
+        );
+        // The old one never turns statistics on.
+        let off = choices_json(None, true, false, None, None).unwrap();
+        let on = r#"{"schemaVersion":1,"stats":true}"#;
+        let v: serde_json::Value = serde_json::from_str(&merge(Some(on), &off)).unwrap();
+        assert_eq!(v["stats"], false);
     }
 
     #[test]

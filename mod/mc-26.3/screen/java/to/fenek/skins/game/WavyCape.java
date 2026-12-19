@@ -67,7 +67,8 @@ public final class WavyCape {
             if (row > 0) {
                 pose.translate(0f, 1f / 16f, 0f);
             }
-            pose.last().rotateDegrees(Axis.XP, bends[row]);
+            // Pose.rotate(Quaternionfc): 26.1 and 26.2 have no rotateDegrees(Axis, float).
+            pose.last().rotate(Axis.XP.rotationDegrees(bends[row]));
             rows[row] = pose.last().copy();
         }
         pose.popPose();

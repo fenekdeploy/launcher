@@ -45,6 +45,13 @@ object GameHost {
   // frame's. How far a finger moves while the game holds the cursor stays as it is.
   @JvmStatic external fun frame(x: Float, y: Float)
 
+  // How far the picture is lifted over the phone's keyboard, in the screen's pixels: the
+  // host moves every place above down by as much (KeyboardLift).
+  @JvmStatic external fun lift(pixels: Int)
+
+  // The bottom of an SDL game's text field in the frame's pixels, or -1 when it gave none.
+  @JvmStatic external fun textArea(): Int
+
   @JvmStatic external fun focus(focused: Boolean)
 
   // The screen's refresh rate the activity asked Android for, in whole hertz, and what the
@@ -78,6 +85,9 @@ object GameHost {
   @JvmStatic external fun copies(): Int
 
   @JvmStatic external fun copied(): ByteArray?
+
+  // The oldest link or folder the game asked to open, or null (GameLinks).
+  @JvmStatic external fun takeLink(): String?
 
   // The last half minute of frames for the FPS counter, oldest first: per quarter
   // second its frames and its longest frame in 0.1 ms, two ints each, the last slice still

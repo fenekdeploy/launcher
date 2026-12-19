@@ -1800,10 +1800,15 @@ pub fn set_app_settings<R: Runtime>(
         );
         tauri::async_runtime::spawn(async move { voice.apply(&setup).await });
     }
-    // Turning the statistics off erases what waits to go.
+    crate::journal::set_stats(view.stats);
+    // Turning the statistics off erases what waits to go, and no failure
+    // recorded so far counts once they are back on.
     if off && !view.stats {
         stats.forget(&state);
         crate::reports::forget_stats(&state);
+        if let Some(root) = state.data_root() {
+            crate::journal::settle_uncounted(&root.logs_dir());
+        }
     }
     Ok(view)
 }
@@ -8486,6 +8491,9 @@ pub struct ModsEnqueuePackPayload {
     pub without_copy: bool,
     #[serde(default)]
     pub launch_after: bool,
+    /// An update's picks for the player's own mods.
+    #[serde(default)]
+    pub yours: Option<Vec<crate::mods::changes::YoursPick>>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -8561,6 +8569,9 @@ pub async fn mods_enqueue_pack_install<R: Runtime>(
         .await?
     };
 
+    if let Some(picks) = &payload.yours {
+        crate::mods::changes::check_picks(picks)?;
+    }
     let setup = crate::mods::pending::PendingSetup::Pack {
         version: payload.version,
         share: payload.share,
@@ -8568,6 +8579,7 @@ pub async fn mods_enqueue_pack_install<R: Runtime>(
         update: payload.update,
         without_copy: payload.without_copy,
         launch_after: payload.launch_after,
+        yours: payload.yours.filter(|_| payload.update),
     };
     // The install queue keeps its own record of requests, apart from the ledger that
     // made the installation, so the same request ID serves both and a retry stays one.
@@ -8783,6 +8795,7 @@ pub async fn mods_queue_preparing_pack<R: Runtime>(
                             update: false,
                             without_copy: false,
                             launch_after: false,
+                            yours: None,
                         };
                         let installer_state = app_bg.state::<Installer>();
                         let installer = installer_state.get()?;
@@ -8945,6 +8958,7 @@ async fn pending_setup<R: Runtime>(
             update,
             without_copy,
             launch_after,
+            yours,
         } => {
             crate::mods::online(&state)?;
             if update {
@@ -8977,6 +8991,28 @@ async fn pending_setup<R: Runtime>(
                     (ctx.phase)(crate::state::dto::InstallState::BackingUp, None);
                 }
                 copy_whole(app, id, without_copy, true).await?;
+                // The player's own mods, after the copy: turned off or taken
+                // out now, updated for the new Minecraft once it is there.
+                let own_updates = {
+                    let picks = match yours {
+                        Some(picks) => picks,
+                        None => default_own_picks(
+                            own_mods_fate(
+                                &mods.client,
+                                &root,
+                                id,
+                                &instance,
+                                &installed,
+                                &info,
+                                &pack_entries(&info),
+                            )
+                            .await
+                            .unwrap_or_default(),
+                        ),
+                    };
+                    let root = root.clone();
+                    blocking(app.clone(), move |_| apply_own_picks(&root, id, &picks)).await?
+                };
                 let before = crate::mods::content::load_lock(&root, id).pack;
                 let removed = match &before {
                     Some(before) => {
@@ -9027,6 +9063,7 @@ async fn pending_setup<R: Runtime>(
                 count_pack(&state, &res, "updated");
                 let (report, downloads) = res?;
                 follow_pack_in_own_install(&state, &instance, info.game.as_deref(), loader)?;
+                update_own_mods(app, id, &own_updates, ctx.cancel).await?;
                 crate::mods::pending::clear(&root, id);
                 if crate::mods::content::load_lock(&root, id)
                     .pack
@@ -10225,6 +10262,82 @@ pub struct ModsPublishCheck {
     pub next_for_code: String,
     /// The installation's name, for the title.
     pub name: String,
+    /// The player is a co-author of the pack this installation came by
+    /// its update goes to the owner's code.
+    pub author: Option<crate::mods::share::AuthorSide>,
+}
+
+/// A co-author's installation: one that came by a code whose owner
+/// made the player a co-author. Its record names the owner's pack and the
+/// version the code led to when this installation last had it; a player who
+/// is no longer a co-author loses the record. `None` for the owner's own
+/// installation, any other, or when the catalog cannot say.
+async fn author_record<R: Runtime>(
+    app: &AppHandle<R>,
+    root: &crate::storage::paths::DataRoot,
+    id: crate::storage::paths::InstanceId,
+    lock: &crate::mods::content::ContentLock,
+) -> Option<(crate::mods::share::Record, crate::mods::share::AuthorSide)> {
+    use crate::mods::share;
+    let record = share::record(root, id);
+    if record.as_ref().is_some_and(|r| !r.author) {
+        return None;
+    }
+    let pack = lock.pack.as_ref().filter(|p| !p.unfollowed)?;
+    let code = pack.share.as_deref().and_then(share::read_code)?;
+    let client = &mods(app).client;
+    let state = app.state::<AppState>();
+    let me = state.accounts_file().launcher_account.map(|a| a.id);
+    let friends = friends_named(app);
+    let authors = match client.authors(app, &code, me.as_deref(), &friends).await {
+        Ok(authors) => Some(authors),
+        // Taken off the pack's authors (or the pack is gone): the installation is
+        // the player's own again, to share as theirs.
+        Err(e) if e.message == share::not_found_message() => {
+            if record.is_some() {
+                share::forget_record(root, id);
+            }
+            return None;
+        }
+        Err(_) => None,
+    };
+    if authors.as_ref().is_some_and(|a| a.me != "author") || authors.is_none() && record.is_none() {
+        if authors.is_some() && record.is_some() {
+            share::forget_record(root, id);
+        }
+        return None;
+    }
+    let mut record = match record.filter(|r| r.code == code && r.project == pack.project_id) {
+        Some(record) => record,
+        None => share::Record::author(
+            &pack.project_id,
+            &code,
+            &pack.version_number,
+            &pack.version_id,
+        ),
+    };
+    let history = client
+        .history(app, &code, me.as_deref(), &friends)
+        .await
+        .ok()?;
+    // The installation took the version the code leads to now: on top of it.
+    if pack.version_id == history.version {
+        record.base.clone_from(&history.version);
+        record.version.clone_from(&pack.version_number);
+    }
+    let _ = share::save_record(root, id, &record);
+    let behind = if record.base == history.version {
+        None
+    } else {
+        history.steps.into_iter().find(|s| s.current)
+    };
+    Some((
+        record,
+        share::AuthorSide {
+            behind,
+            next: history.next,
+        },
+    ))
 }
 
 #[tauri::command]
@@ -10251,7 +10364,11 @@ pub async fn mods_publish_check<R: Runtime>(
             .find(|p| &p.id == id),
         None => None,
     };
-    let record = share::record(&root, instance_id);
+    let author = author_record(&app, &root, instance_id, &lock).await;
+    let record = match &author {
+        Some((record, _)) => Some(record.clone()),
+        None => share::record(&root, instance_id).filter(|r| !r.author),
+    };
     let live = pack.as_ref().filter(|p| p.status != "removed");
     let who = if live.is_some() {
         Some("all".to_owned())
@@ -10261,11 +10378,15 @@ pub async fn mods_publish_check<R: Runtime>(
     Ok(ModsPublishCheck {
         check,
         next_for_all: publish::next_version(live.and_then(|p| p.latest.as_deref())),
-        next_for_code: publish::next_version(record.as_ref().map(|r| r.version.as_str())),
+        next_for_code: match &author {
+            Some((_, side)) => side.next.clone(),
+            None => publish::next_version(record.as_ref().map(|r| r.version.as_str())),
+        },
         code: record.as_ref().map(|r| share::shown(&r.code)),
         who,
         pack,
         name: instance.display_name,
+        author: author.map(|(_, side)| side),
     })
 }
 
@@ -10393,6 +10514,24 @@ async fn share_installation<R: Runtime>(
     let (root, instance) = crate::mods::content::instance_of(&state, id)?;
     let lock = crate::mods::content::load_lock(&root, id);
     let record = share::record(&root, id);
+    // A co-author's update: to the owner's code only, and only on top
+    // of the version it leads to now; checked again when the code moves.
+    let author = record.as_ref().filter(|r| r.author);
+    if let Some(author) = author {
+        if listed || as_new {
+            // The owner chooses who gets the pack; the screen never offers it.
+            return Err(crate::error::LauncherError::invalid_input(
+                "Choose who gets it.",
+            ));
+        }
+        if let Some(lead) = mods.client.lead(&author.code).await?
+            && lead.version != author.base
+        {
+            return Ok(publish::Published::Behind {
+                version: lead.version,
+            });
+        }
+    }
     if form.version.trim().is_empty() {
         form.version = if listed {
             let pack = match &lock.published {
@@ -10554,7 +10693,8 @@ async fn share_installation<R: Runtime>(
         .publish(app, &part, earlier, !listed, &claim.cancel, &sent)
         .await;
     // The earlier pack is gone (removed, or of another account now): a new one.
-    if earlier.is_some() && published.as_ref().is_err_and(share::earlier_gone) {
+    // Never for a co-author, whose update belongs to the owner's pack.
+    if author.is_none() && earlier.is_some() && published.as_ref().is_err_and(share::earlier_gone) {
         published = mods
             .client
             .publish(app, &part, None, !listed, &claim.cancel, &sent)
@@ -10588,6 +10728,38 @@ async fn share_installation<R: Runtime>(
             slug,
             version_id,
             code: None,
+        });
+    }
+    if let Some(author) = author {
+        let moved = mods
+            .client
+            .move_code(app, &version_id, &author.code, &author.base)
+            .await?;
+        let found = match moved {
+            share::Moved::Behind { version } => return Ok(publish::Published::Behind { version }),
+            share::Moved::Moved(found) => found,
+        };
+        let mut saved = share::Record::author(&project_id, &found.code, &form.version, &version_id);
+        saved.digest = digest;
+        saved.print = print;
+        share::save_record(&root, id, &saved)?;
+        // The installation is the version everyone gets now: no update to it.
+        let mut lock = crate::mods::content::load_lock(&root, id);
+        if let Some(pack) = lock.pack.as_mut() {
+            pack.version_id.clone_from(&version_id);
+            pack.version_number.clone_from(&form.version);
+        }
+        crate::mods::content::save_published(&root, id, &lock)?;
+        state
+            .console()
+            .info("Mods: a co-author updated a shared pack");
+        tell_pack_updated(app, found.code.clone());
+        drop(claim);
+        return Ok(publish::Published::Published {
+            project_id,
+            slug,
+            version_id,
+            code: Some(found.code),
         });
     }
     let same_pack = record.as_ref().filter(|r| r.project == project_id);
@@ -11057,7 +11229,149 @@ pub async fn mods_pack_changes<R: Runtime>(
         added.optional =
             !added.paths.is_empty() && added.paths.iter().all(|p| optional.contains(p.as_str()));
     }
+    changes.yours =
+        own_mods_fate(client, &root, instance_id, &instance, &pack, &info, &after).await?;
     Ok(changes)
+}
+
+/// What a pack's update does to the player's own mods in `mods/`,
+/// for the update window and, picked by itself, for an update without asking.
+async fn own_mods_fate<C: crate::mods::Catalog>(
+    catalog: &C,
+    root: &crate::storage::paths::DataRoot,
+    id: crate::storage::paths::InstanceId,
+    instance: &crate::storage::models::InstanceFile,
+    pack: &crate::mods::pack::PackLock,
+    info: &crate::mods::pack::PackInfo,
+    after: &[crate::mods::pack::PackEntry],
+) -> LauncherResult<Vec<crate::mods::changes::Yours>> {
+    let game = root.game_dir(id);
+    let own = {
+        let (game, pack, after) = (game.clone(), pack.clone(), after.to_vec());
+        tokio::task::spawn_blocking(move || {
+            crate::mods::changes::own_jars(&game, Some(&pack), &after)
+        })
+        .await
+        .unwrap_or_default()
+    };
+    // Another Minecraft or loader: the installation as the update leaves it.
+    let loader = info.loader_choice()?;
+    let target = info
+        .game
+        .as_deref()
+        .filter(|game| {
+            *game != instance.version_id
+                || loader.as_ref().map(|l| l.kind) != instance.loader.as_ref().map(|l| l.kind)
+        })
+        .map(|game| crate::mods::content::Target {
+            game: game.to_owned(),
+            loader: loader.as_ref().map(|l| l.kind),
+            loader_version: loader.as_ref().map(|l| l.version.clone()),
+        });
+    let lock = crate::mods::content::load_lock(root, id);
+    crate::mods::changes::yours(catalog, &own, after, &lock, target.as_ref()).await
+}
+
+/// What the update window picks at first, for an update without asking.
+fn default_own_picks(
+    yours: Vec<crate::mods::changes::Yours>,
+) -> Vec<crate::mods::changes::YoursPick> {
+    yours
+        .into_iter()
+        .filter(|y| y.pick != "keep" || y.to.is_some())
+        .map(|y| crate::mods::changes::YoursPick {
+            path: y.path,
+            pick: y.pick.to_owned(),
+            to: y.to,
+        })
+        .collect()
+}
+
+/// Turns off and takes out the own mods the player picked so; the ones to
+/// update for the new Minecraft come back, as (path, version). A file no
+/// longer there is passed over.
+fn apply_own_picks(
+    root: &crate::storage::paths::DataRoot,
+    id: crate::storage::paths::InstanceId,
+    picks: &[crate::mods::changes::YoursPick],
+) -> LauncherResult<Vec<(String, String)>> {
+    crate::mods::changes::check_picks(picks)?;
+    let game = root.game_dir(id);
+    let there = |path: &str| {
+        std::fs::symlink_metadata(game.join(path)).is_ok_and(|m| m.file_type().is_file())
+    };
+    let paths = |word: &str| -> Vec<String> {
+        picks
+            .iter()
+            .filter(|p| p.pick == word && there(&p.path))
+            .map(|p| p.path.clone())
+            .collect()
+    };
+    let (off, out) = (paths("off"), paths("remove"));
+    if !off.is_empty() {
+        crate::mods::content::set_enabled_many(root, id, &off, false)?;
+    }
+    if !out.is_empty() {
+        crate::mods::content::remove_many(root, id, &out)?;
+    }
+    Ok(picks
+        .iter()
+        .filter(|p| p.pick == "keep" && there(&p.path))
+        .filter_map(|p| Some((p.path.clone(), p.to.clone()?)))
+        .collect())
+}
+
+/// Puts in the versions for the new Minecraft of the player's own mods; one
+/// that cannot go in is turned off, so the game still starts. A cancel stops.
+async fn update_own_mods<R: Runtime>(
+    app: &AppHandle<R>,
+    id: crate::storage::paths::InstanceId,
+    updates: &[(String, String)],
+    cancel: &crate::download::CancelToken,
+) -> LauncherResult<()> {
+    if updates.is_empty() {
+        return Ok(());
+    }
+    let mods = mods(app);
+    let claim = mods.content.claim_with_cancel(id, cancel.clone())?;
+    for (path, to) in updates {
+        let payload = ModsInstallPayload {
+            instance_id: id,
+            version: to.clone(),
+            world: None,
+            replaces: Some(path.clone()),
+            without_copy: true,
+        };
+        let plan = match mods_plan_for(app, &payload).await {
+            Ok((_, plan)) if plan.ready() && plan.approval.is_none() => Some(plan),
+            _ => None,
+        };
+        let went = match plan {
+            Some(plan) => {
+                let root = app.state::<AppState>().require_data_root()?;
+                match mods
+                    .content
+                    .install(&mods.client, &root, id, plan, &claim.cancel, &|_| {})
+                    .await
+                {
+                    Ok(_) => true,
+                    Err(e) if e.code == crate::error::ErrorCode::OperationCancelled => {
+                        return Err(e);
+                    }
+                    Err(_) => false,
+                }
+            }
+            None => false,
+        };
+        if !went {
+            let (path, root) = (path.clone(), app.state::<AppState>().require_data_root()?);
+            let _ = blocking(app.clone(), move |_| {
+                crate::mods::content::set_enabled(&root, id, &path, false)
+            })
+            .await;
+        }
+    }
+    Ok(())
 }
 
 /// The files a pack version lists, by their SHA-256.
@@ -11147,6 +11461,146 @@ pub async fn mods_share_members<R: Runtime>(
         })
         .unwrap_or_default();
     mods(&app).client.members(&app, &code, &friends).await
+}
+
+/// The launcher account's friends by id and nick, as this computer has them.
+fn friends_named<R: Runtime>(app: &AppHandle<R>) -> Vec<(String, String)> {
+    app.try_state::<std::sync::Arc<crate::friends::Friends>>()
+        .map(|friends| {
+            friends
+                .view()
+                .friends
+                .into_iter()
+                .map(|p| (p.id, p.nick))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// The last versions of a code's pack, each publisher named by this
+/// computer: the player, a friend, or no one.
+#[tauri::command]
+pub async fn mods_share_history<R: Runtime>(
+    app: AppHandle<R>,
+    code: String,
+) -> LauncherResult<crate::mods::share::History> {
+    let state = app.state::<AppState>();
+    crate::mods::online(&state)?;
+    let me = state.accounts_file().launcher_account.map(|a| a.id);
+    let friends = friends_named(&app);
+    mods(&app)
+        .client
+        .history(&app, &code, me.as_deref(), &friends)
+        .await
+}
+
+/// Brings an earlier version of a code's pack back for everyone: a
+/// new version with its files, numbered after the newest one, which friends
+/// get as an ordinary update. `base` is the version the player saw as current.
+#[tauri::command]
+pub async fn mods_share_restore<R: Runtime>(
+    app: AppHandle<R>,
+    code: String,
+    version: String,
+    base: String,
+) -> LauncherResult<crate::mods::share::Restored> {
+    let state = app.state::<AppState>();
+    crate::mods::online(&state)?;
+    let client = &mods(&app).client;
+    let history = client.history(&app, &code, None, &[]).await?;
+    if history.version != base {
+        return Ok(crate::mods::share::Restored::Behind {
+            version: history.version,
+        });
+    }
+    let restored = client
+        .restore(&app, &code, &version, &history.next, &base)
+        .await?;
+    if matches!(restored, crate::mods::share::Restored::Done { .. }) {
+        let code = crate::mods::share::read_code(&code).unwrap_or(code);
+        tell_pack_updated(&app, code);
+    }
+    Ok(restored)
+}
+
+/// Who changes a code's pack: the owner and the co-authors, named by
+/// this computer.
+#[tauri::command]
+pub async fn mods_share_authors<R: Runtime>(
+    app: AppHandle<R>,
+    code: String,
+) -> LauncherResult<crate::mods::share::Authors> {
+    let state = app.state::<AppState>();
+    crate::mods::online(&state)?;
+    let me = state.accounts_file().launcher_account.map(|a| a.id);
+    let friends = friends_named(&app);
+    mods(&app)
+        .client
+        .authors(&app, &code, me.as_deref(), &friends)
+        .await
+}
+
+/// The owner makes a friend who installed the pack a co-author.
+#[tauri::command]
+pub async fn mods_share_author_add<R: Runtime>(
+    app: AppHandle<R>,
+    code: String,
+    account: String,
+) -> LauncherResult<crate::mods::share::AuthorAdded> {
+    crate::mods::online(&app.state::<AppState>())?;
+    mods(&app).client.add_author(&app, &code, &account).await
+}
+
+/// The owner takes a co-author's right to change the pack away.
+#[tauri::command]
+pub async fn mods_share_author_remove<R: Runtime>(
+    app: AppHandle<R>,
+    code: String,
+    account: String,
+) -> LauncherResult<()> {
+    crate::mods::online(&app.state::<AppState>())?;
+    mods(&app).client.remove_author(&app, &code, &account).await
+}
+
+/// What going from one version of a pack in the catalog to another changes
+/// (a row of a code's history, and bringing a version back).
+#[tauri::command]
+pub async fn mods_versions_changes<R: Runtime>(
+    app: AppHandle<R>,
+    before: String,
+    after: String,
+) -> LauncherResult<crate::mods::changes::Changes> {
+    use crate::mods::Catalog;
+    crate::mods::online(&app.state::<AppState>())?;
+    if !crate::mods::our_id(&before) || !crate::mods::our_id(&after) {
+        return Err(crate::error::LauncherError::invalid_input(
+            "This version is not in the catalog.",
+        ));
+    }
+    let client = &mods(&app).client;
+    let (one, two, old, new) = tokio::try_join!(
+        client.version(&before),
+        client.version(&after),
+        client.pack(&before, false),
+        client.pack(&after, false)
+    )?;
+    if one.project_id != two.project_id {
+        return Err(crate::error::LauncherError::invalid_input(
+            "This is a different modpack, not the one the installation was made from.",
+        ));
+    }
+    let (old_loader, new_loader) = (old.loader_choice()?, new.loader_choice()?);
+    crate::mods::changes::between(
+        client,
+        &pack_entries(&old),
+        &pack_entries(&new),
+        (old.game.as_deref(), new.game.as_deref()),
+        (
+            loader_line(old_loader.as_ref()),
+            loader_line(new_loader.as_ref()),
+        ),
+    )
+    .await
 }
 
 /// Tells the friends of the account who have a code's pack that it was
@@ -13998,7 +14452,9 @@ pub fn feed_play<R: Runtime>(
     id: String,
     title: Option<String>,
 ) -> FeedResult<()> {
-    let (languages, settings) = feed_languages(&app)?;
+    // Also with the feed turned off: a mod's trailer in the catalog plays here too.
+    let all = app.state::<AppState>().settings();
+    let (languages, settings) = (Languages::of(all.language.as_str(), &all.feed), all.feed);
     let target = crate::feed::player::Target::parse(&kind, &id).ok_or(FeedProblem::BadInput)?;
     let feed = |word: &str| {
         crate::stats::event(&app.state::<AppState>(), crate::stats::Area::Feed, word);
@@ -15369,6 +15825,17 @@ pub async fn launcher_account_computer_decide<R: Runtime>(
 #[tauri::command]
 pub async fn phone_wanted_screen() -> Option<&'static str> {
     crate::launch::wanted_screen().await
+}
+
+/// Brings the game screen back to the front after the launcher did what one of its link
+/// windows asked (adding a pack or a mod from the phone:),
+/// only while a game runs; false on a computer and when no game screen is there.
+#[tauri::command]
+pub async fn phone_back_to_game<R: Runtime>(app: AppHandle<R>) -> bool {
+    if app.state::<AppState>().current_run().is_none() {
+        return false;
+    }
+    crate::launch::back_to_game().await
 }
 
 /// Joins a hosted room as a guest.

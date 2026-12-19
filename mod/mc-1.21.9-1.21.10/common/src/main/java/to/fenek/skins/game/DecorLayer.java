@@ -1,5 +1,6 @@
 package to.fenek.skins.game;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
@@ -40,10 +41,11 @@ public final class DecorLayer extends RenderLayer<AvatarRenderState, PlayerModel
     /** The player's cosmetics, on this model as it stands for this state. */
     public static void submit(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state,
             PlayerModel model) {
-        if (state.isInvisible) {
+        // A spectator shows only the head; the agents' body hook runs for them too.
+        if (state.isInvisible || state.isSpectator) {
             return;
         }
-        List<WornDecor> worn = FenekSkins.decorOf(nick(state.id));
+        List<WornDecor> worn = FenekSkins.decorOf(profile(state.id));
         if (worn.isEmpty()) {
             return;
         }
@@ -72,11 +74,11 @@ public final class DecorLayer extends RenderLayer<AvatarRenderState, PlayerModel
         }
     }
 
-    /** The nick of the player with this entity id, or null. */
-    private static String nick(int id) {
+    /** The profile of the player with this entity id, or null. */
+    private static GameProfile profile(int id) {
         ClientLevel level = Minecraft.getInstance().level;
         Entity entity = level == null ? null : level.getEntity(id);
-        return entity instanceof AbstractClientPlayer player ? player.getGameProfile().name() : null;
+        return entity instanceof AbstractClientPlayer player ? player.getGameProfile() : null;
     }
 
     /** Where a part stands this frame, in the item's units: pixels, y up. */

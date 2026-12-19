@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { strings } from '../../lib/strings';
+import { usePhoneBack } from '../../app/useBackCloses';
 import { EmoteGlyph } from './EmoteGlyph';
 import {
   ALLOWED_UNICODE_REACTIONS,
@@ -138,6 +139,14 @@ function PickerPanel({
   const [stickerCat, setStickerCat] = useState(STICKER_CATEGORIES[0]?.id ?? 'fenek');
   const [emojiCat, setEmojiCat] = useState<string>('recent');
   const [recent, setRecent] = useState<string[]>(() => recentEmojis());
+  // The phone's Back closes the panel first, not the chat under it.
+  usePhoneBack(
+    true,
+    () => {
+      onClose(true);
+    },
+    'popup',
+  );
 
   useEffect(() => {
     const outside = (event: PointerEvent) => {

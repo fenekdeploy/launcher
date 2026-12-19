@@ -37,8 +37,10 @@ export function useOwnSkin(owner: string | null): string | null {
         isWardrobe(mine) && mine.skin !== null ? ipc.skinsTexture(mine.skin.hash) : null,
       )
       .then((url) => {
+        // An answer to an older ask (another account, a skin since changed) is dropped.
+        if (!live) return;
         last = { owner, texture: isPngDataUrl(url) ? url : null };
-        if (live) setShown(last);
+        setShown(last);
       })
       // Only a picture: the head this account had stays, or the default one.
       .catch(() => {

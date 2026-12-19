@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { Button } from '../../../components/Button';
 import { Choice } from '../../../components/Choice';
 import { Field } from '../../../components/Field';
+import { HelpTip } from '../../../components/HelpTip';
 import { Icon, type IconName } from '../../../components/Icon';
 import forms from '../../../components/forms.module.css';
 import type { LauncherAccountView, ModsOwnFileWho } from '../../../lib/contracts';
@@ -197,6 +198,7 @@ export function PreviewCard({
 
 /** Who sees it, what the catalog answered, and the one button. */
 export function WhoCard({
+  fixed = null,
   chosen,
   onWho,
   working,
@@ -211,34 +213,45 @@ export function WhoCard({
   nick: string | null;
   account: LauncherAccountView;
   go: { label: string; icon: IconName; disabled: boolean; onClick: () => void };
+  /** A co-author's update: the owner chose who gets it, so only the new
+   * version's number shows. */
+  fixed?: string | null;
   /** Notes, progress and refusals, between the choice and the button. */
   children?: ReactNode;
 }) {
   const t = strings.mods.sharePack;
   return (
     <div className={s.card}>
-      <fieldset className={forms.choices} disabled={working}>
-        <legend>{t.who}</legend>
-        {(
-          [
-            ['friends', t.friends, t.friendsTip],
-            ['link', t.link, t.linkTip],
-            ['all', t.all, t.allTip],
-          ] as const
-        ).map(([value, label, tip]) => (
-          <Choice
-            key={value}
-            type="radio"
-            name="share-who"
-            title={label}
-            tip={tip}
-            checked={chosen === value}
-            onChange={() => {
-              onWho(value);
-            }}
-          />
-        ))}
-      </fieldset>
+      {fixed !== null ? (
+        <p className={s.fixed}>
+          <span className={s.muted}>{strings.mods.packAuthor.newVersion}</span>
+          <bdi dir="ltr">{fixed}</bdi>
+          <HelpTip>{strings.mods.packAuthor.whoFixed}</HelpTip>
+        </p>
+      ) : (
+        <fieldset className={forms.choices} disabled={working}>
+          <legend>{t.who}</legend>
+          {(
+            [
+              ['friends', t.friends, t.friendsTip],
+              ['link', t.link, t.linkTip],
+              ['all', t.all, t.allTip],
+            ] as const
+          ).map(([value, label, tip]) => (
+            <Choice
+              key={value}
+              type="radio"
+              name="share-who"
+              title={label}
+              tip={tip}
+              checked={chosen === value}
+              onChange={() => {
+                onWho(value);
+              }}
+            />
+          ))}
+        </fieldset>
+      )}
       {children}
       {nick === null ? (
         <LauncherSignIn account={account} signInLabel={t.signInToShare} />

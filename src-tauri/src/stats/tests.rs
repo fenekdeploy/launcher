@@ -2959,3 +2959,295 @@ fn a_long_offline_phone_drops_its_oldest_counts_before_a_newcomers_steps() {
             .is_some()
     );
 }
+
+#[test]
+fn a_path_behind_a_quote_or_bracket_is_cut_from_a_signature() {
+    assert_eq!(
+        usage::crash_signature("frontend:Cannot open '/home/SampleUser/Private/Save'"),
+        "frontend:Cannot open <path>"
+    );
+    assert_eq!(
+        usage::crash_signature("frontend:Failed (\"~/worlds/Secret\")"),
+        "frontend:Failed <path>"
+    );
+    assert_eq!(
+        usage::crash_signature("panic:src/state/mod.rs:42"),
+        "panic:src/state/mod.rs:42"
+    );
+}
+
+#[test]
+fn a_crash_under_another_key_naming_the_same_mods_is_not_their_first() {
+    let key = |loader: &str, signature: &str| {
+        format!("game|incompatible_mods|{loader}|linux|1.21.4|{signature}")
+    };
+    let pair = "incompatible_mods:modId=sodium,dependencyId=iris";
+    let mut total = usage::Usage::default();
+    let mut first = usage::Usage::default();
+    first.crashes.insert(key("fabric", pair), 1);
+    assert!(total.take(&first).crashed_before.is_empty());
+    // The same two mods on another loader, in a later batch of the day: marked, so the
+    // service counts the mod and the pair once.
+    let mut again = usage::Usage::default();
+    again.crashes.insert(key("quilt", pair), 1);
+    let added = total.take(&again);
+    assert_eq!(added.crashes[&key("quilt", pair)], 1);
+    assert_eq!(
+        added.crashed_before.iter().collect::<Vec<_>>(),
+        [&key("quilt", pair)]
+    );
+    // The same mod with a pair not seen today: its pair is new, so not marked.
+    let other = "incompatible_mods:modId=sodium,dependencyId=optifabric";
+    let mut new_pair = usage::Usage::default();
+    new_pair.crashes.insert(key("quilt", other), 1);
+    assert!(total.take(&new_pair).crashed_before.is_empty());
+    // A crash naming no mod is never marked by another key.
+    let mut plain = usage::Usage::default();
+    plain
+        .crashes
+        .insert(key("forge", "incompatible_mods:other"), 1);
+    assert!(total.take(&plain).crashed_before.is_empty());
+}
+
+#[test]
+fn phone_graphics_count_twenty_a_day_over_all_their_words() {
+    use crate::graphics::Backend;
+    use crate::phone_vulkan::{Fallback, PhoneCheck, Refusal, count};
+    let check = PhoneCheck {
+        verdict: Err(Refusal::Absent("no_loader")),
+        driver: None,
+        model: Some("HONOR ALI-NX1".to_owned()),
+        android: 34,
+    };
+    let ok = count::key(&check, Backend::Opengl, None, false).unwrap();
+    let crash = count::key(&check, Backend::Opengl, Some(Fallback::Black), true).unwrap();
+    assert_ne!(ok, crash);
+    let batch = |word: &str| {
+        let mut more = usage::Usage::default();
+        for _ in 0..14 {
+            more.note(&Note::Event {
+                area: Area::PhoneVulkan,
+                word,
+            });
+        }
+        more
+    };
+    let sum = |u: &usage::Usage| -> u32 {
+        u.events
+            .iter()
+            .filter(|(k, _)| k.starts_with("phone_vulkan:"))
+            .map(|(_, n)| *n)
+            .sum()
+    };
+    // One batch already stays within the day's twenty.
+    let mut both = batch(&ok);
+    both.note(&Note::Event {
+        area: Area::PhoneVulkan,
+        word: &crash,
+    });
+    for _ in 0..10 {
+        both.note(&Note::Event {
+            area: Area::PhoneVulkan,
+            word: &crash,
+        });
+    }
+    assert_eq!(sum(&both), usage::MAX_PHONE_VULKAN);
+    // Two batches of the same day, each under the cap, together at most twenty.
+    let mut day = usage::Usage::default();
+    let first = day.take(&batch(&ok));
+    let second = day.take(&batch(&crash));
+    assert_eq!(sum(&first), 14);
+    assert_eq!(sum(&second), 6);
+    assert_eq!(sum(&day), usage::MAX_PHONE_VULKAN);
+}
+
+#[tokio::test]
+async fn a_full_queue_keeps_a_newcomers_steps_when_the_game_has_played() {
+    let (_dir, state, stats, _fake, _clock) = setup();
+    stats.init(&state);
+    stats.note(&Note::Installed { repair: false });
+    stats.seal(&state);
+    let root = state.data_root().unwrap();
+    stats.edit(&root, |saved| {
+        for _ in 0..MAX_BATCHES {
+            saved
+                .batches
+                .push(Waiting::new("2026-10-22", Some(json!({ "ui": "en" }))));
+        }
+        (true, ())
+    });
+    stats.note_played(&state);
+    let steps: Vec<Value> = on_disk(&state)
+        .batches
+        .iter()
+        .filter_map(|b| b.counts.as_ref()?.get("newcomer")?.get("steps").cloned())
+        .collect();
+    assert_eq!(on_disk(&state).batches.len(), MAX_BATCHES);
+    assert!(
+        steps
+            .iter()
+            .any(|s| s.as_array().unwrap().iter().any(|w| w == "install")),
+        "{steps:?}"
+    );
+    assert!(
+        steps
+            .iter()
+            .any(|s| s.as_array().unwrap().iter().any(|w| w == "played")),
+        "{steps:?}"
+    );
+}
+
+#[tokio::test]
+async fn a_pass_that_read_the_setting_before_it_was_turned_off_writes_nothing_back() {
+    let (_dir, state, stats, _fake, _clock) = setup();
+    stats.init(&state);
+    stats.note(&Note::Installed { repair: false });
+    let root = state.data_root().unwrap();
+    // A pass takes what waits while the statistics are on...
+    let merge = stats.merge(&state);
+    // ...then the player turns them off and what waited is erased...
+    state.edit_settings(|s| s.stats = false).unwrap();
+    stats.forget(&state);
+    // ...and the pass goes on: nothing comes back.
+    let wrote = stats.edit_on(&state, &root, |saved| {
+        merge(saved, "2026-10-22".parse().unwrap());
+        (true, ())
+    });
+    assert!(wrote.is_none());
+    assert!(on_disk(&state).usage.is_empty());
+    assert!(!stats.keep(&state));
+}
+
+/// Takes every request, and runs `meanwhile` once while the first is on its way.
+type Once = Box<dyn FnOnce() + Send>;
+
+#[derive(Clone, Default)]
+struct Meanwhile(Arc<Mutex<Option<Once>>>);
+
+impl Transport for Meanwhile {
+    fn post<'a>(
+        &'a self,
+        _path: &'a str,
+        _gzip_json: Vec<u8>,
+    ) -> Boxed<'a, Result<(u16, Vec<u8>), String>> {
+        Box::pin(async move {
+            let meanwhile = self.0.lock().unwrap().take();
+            if let Some(meanwhile) = meanwhile {
+                meanwhile();
+            }
+            Ok((204, Vec::new()))
+        })
+    }
+}
+
+#[tokio::test]
+async fn an_answer_for_a_batch_erased_meanwhile_keeps_nothing() {
+    let (_dir, state, setup_stats, _fake, clock) = setup();
+    let meanwhile = Meanwhile::default();
+    let time = clock.clone();
+    let stats = Arc::new(Stats::with_clock(
+        Box::new(meanwhile.clone()),
+        Box::new(move || *time.0.lock().unwrap()),
+    ));
+    drop(setup_stats);
+    stats.init(&state);
+    stats.note(&Note::Installed { repair: false });
+    stats.seal(&state);
+    let root = state.data_root().unwrap();
+    let batch = on_disk(&state).batches[0].batch.clone();
+    // Turned off and erased while the request is on its way; the service then takes it.
+    let (erase, erase_root) = (Arc::clone(&stats), root.clone());
+    *meanwhile.0.lock().unwrap() = Some(Box::new(move || {
+        erase.edit(&erase_root, |saved| {
+            saved.forget();
+            (true, ())
+        });
+    }));
+    let about = about(&state, system::facts());
+    assert!(
+        stats
+            .deliver(&state, &root, Kind::Counts, &batch, &about)
+            .await
+    );
+    let file = on_disk(&state);
+    assert!(file.last_usage.is_none() && file.last_newcomer.is_none());
+    assert!(file.last_counts.is_none());
+}
+
+#[tokio::test]
+async fn keep_says_when_the_file_could_not_be_written() {
+    let (_dir, state, stats, _fake, _clock) = setup();
+    stats.init(&state);
+    let root = state.data_root().unwrap();
+    let dir = state_file(&root).parent().unwrap().to_owned();
+    fs::remove_dir_all(&dir).unwrap();
+    fs::write(&dir, b"not a folder").unwrap();
+    stats.note(&Note::Installed { repair: false });
+    assert!(!stats.keep(&state));
+    fs::remove_file(&dir).unwrap();
+    stats.note(&Note::Installed { repair: false });
+    assert!(stats.keep(&state));
+}
+
+#[tokio::test]
+async fn what_an_erasure_left_on_disk_goes_at_the_next_start_while_off() {
+    let (_dir, state, stats, fake, clock) = setup();
+    stats.init(&state);
+    stats.note(&Note::Installed { repair: false });
+    stats.seal(&state);
+    assert!(!on_disk(&state).batches.is_empty());
+    // Off, but the file still holds the batch (its erasure failed to write).
+    state.edit_settings(|s| s.stats = false).unwrap();
+    let time = clock.clone();
+    let restarted = Stats::with_clock(
+        Box::new(fake.clone()),
+        Box::new(move || *time.0.lock().unwrap()),
+    );
+    restarted.init(&state);
+    let file = on_disk(&state);
+    assert!(file.batches.is_empty() && file.usage.is_empty() && file.pings.is_empty());
+    assert!(file.cohort.is_some());
+}
+
+#[tokio::test]
+async fn the_preview_shows_no_ping_for_a_day_before_the_last_one_sent() {
+    let (_dir, state, stats, _fake, clock) = setup();
+    stats.init(&state);
+    stats.send_ping(&state).await;
+    assert!(stats.sent(&state).next.is_none());
+    // The clock set back a day: no ping goes, and none is shown.
+    clock.set("2026-10-21T12:00:00Z");
+    stats.send_ping(&state).await;
+    assert!(on_disk(&state).pings.is_empty());
+    assert!(stats.sent(&state).next.is_none());
+    // The next day has one.
+    clock.set("2026-10-23T12:00:00Z");
+    assert!(stats.sent(&state).next.is_some());
+}
+
+#[tokio::test]
+async fn a_quiet_game_counts_its_time_up_to_the_line_that_left() {
+    let (_dir, state, stats, _fake, _clock) = setup();
+    let connect = "[12:00:01] [Render thread/INFO]: Connecting to play.example.net, 25565";
+    let minutes = |m: u64| Wait::from_secs(m * 60);
+    let t0 = Instant::now();
+    // Silent after connecting, kicked at minute 12, the game closed at 60: in, 12 minutes.
+    let run = stats.ad_run("8");
+    run.line_at(&state, connect, t0);
+    run.line_at(
+        &state,
+        "[Render thread/WARN]: Client disconnected with reason: Kicked for spamming",
+        t0 + minutes(12),
+    );
+    run.ended_at(&state, t0 + minutes(60));
+    let counted = total(&state, "2026-10-22", "8");
+    assert_eq!((counted.joined, counted.minutes), (1, 12));
+    assert!(counted.refused.is_empty());
+    // Silent, then another server at minute 12: the first one's time ends there.
+    let run = stats.ad_run("9");
+    run.line_at(&state, connect, t0);
+    run.line_at(&state, connect, t0 + minutes(12));
+    run.ended_at(&state, t0 + minutes(60));
+    let counted = total(&state, "2026-10-22", "9");
+    assert_eq!((counted.joined, counted.minutes), (1, 12));
+}

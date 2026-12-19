@@ -181,8 +181,8 @@ export function NewSkin({
           className={styles.newForm}
           aria-label={skin ? t.titleSkin : t.titleCape}
           onSubmit={(event) => {
+            // Enter in the name ends typing: putting the skin on takes its own press.
             event.preventDefault();
-            if (ready && blocked === null && !busy) onKeepAndWear();
           }}
         >
           <section className={styles.box} aria-labelledby={checksId}>
@@ -386,10 +386,12 @@ export function NewSkin({
               />
             )}
             <Button
-              type="submit"
               variant="primary"
               disabled={!ready || blocked !== null}
               aria-disabled={busy || undefined}
+              onClick={() => {
+                if (ready && blocked === null && !busy) onKeepAndWear();
+              }}
             >
               <Icon name="check" size={18} />
               {full ? n.wearOnly : n.keepAndWear}

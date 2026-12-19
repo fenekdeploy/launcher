@@ -71,6 +71,11 @@ void gamehost_set_cursor_shape(int shape);
 // screen). A stand-in multiplies a pointer's place by it, never how far a finger or a
 // captured mouse moved while the game holds the cursor: looking around keeps its speed.
 void gamehost_frame_scale(float *x, float *y);
+// Where the game's text field ends: the bottom of the area an SDL game
+// gave with SDL_SetTextInputArea, in the window's pixels, or -1 when it gave none. The
+// game screen keeps that line above the phone's keyboard; without one it lifts the
+// picture by the whole keyboard, as a chat field sits at the bottom.
+void gamehost_set_text_area(int bottom);
 // A frame went to the screen (`shown` 1), or the game is away and draws nothing (0): the
 // host counts how long frames took, as the computer's frame counter does, for the
 // installation's "How the game ran" (stage 4). A stand-in calls it after each
@@ -109,6 +114,12 @@ void gamehost_clipboard_copy(const char *text);
 // The text the player pasted since `*seen`, as a copy the caller frees, or NULL; `*seen`
 // moves on to it.
 char *gamehost_clipboard_pasted(uint32_t *seen);
+
+// A link or a folder the game asks to open, as
+// UTF-8: the game screen takes it and decides what it may open. 0 when taken, 1 when
+// refused here (empty, too long, too many waiting).
+#define GAMEHOST_LINK_MAX 4096
+int gamehost_open_link(const char *target);
 
 #ifdef __cplusplus
 }

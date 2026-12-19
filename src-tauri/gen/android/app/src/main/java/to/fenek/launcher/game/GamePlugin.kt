@@ -52,20 +52,26 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
   // start, and half a minute after it was kept: it carries the access token.
   override fun load(webView: WebView) {
     GameLaunch.forget(activity)
-    if (activity.intent?.action == ACTION_WORLDS) wanted = WORLDS
+    screenOf(activity.intent)?.let { wanted = it }
     linkCode = codeOf(activity.intent)
     takeLink = takeOf(activity.intent)
     playLink = playOf(activity.intent)
   }
 
-  // The game screen's "Invite friends" (stage 15) brings the launcher back with
-  // ACTION_WORLDS; the interface then asks once which tab to open. Only that tab's name
-  // goes across: the launcher's activity is the app's entry, so any app could send the
-  // action, and all it does is open the Worlds tab.
+  // The game screen's "Invite friends" (stage 15) and its link windows
+  // (GameLinkSheet) bring the launcher back with ACTION_SCREEN; the interface then asks
+  // once which screen to open. Only a word of SCREENS goes across: the launcher's activity
+  // is the app's entry, so any app could send the action, and all it does is open one of
+  // those screens for the game that runs.
   @Volatile private var wanted: String? = null
 
+  private fun screenOf(intent: Intent?): String? {
+    if (intent?.action != ACTION_SCREEN) return null
+    return intent.getStringExtra(EXTRA_SCREEN)?.takeIf { it in SCREENS }
+  }
+
   override fun onNewIntent(intent: Intent) {
-    if (intent.action == ACTION_WORLDS) wanted = WORLDS
+    screenOf(intent)?.let { wanted = it }
     codeOf(intent)?.let { linkCode = it }
     takeOf(intent)?.let { takeLink = it }
     playOf(intent)?.let { playLink = it }
@@ -164,12 +170,31 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
   }
 
 
+  // The launcher did what a link window asked (GameLinkSheet: a pack or a mod added from
+  // the phone): back to the game screen's own task, never a new game screen.
+  @Command
+  fun toGame(invoke: Invoke) {
+    val manager = activity.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+    val task = manager.appTasks.firstOrNull { it.taskInfo?.baseActivity?.className == GameActivity::class.java.name }
+    task?.moveToFront()
+    invoke.resolve(JSObject().put("shown", task != null))
+  }
+
   @Command
   fun start(invoke: Invoke) {
     try {
       val args = invoke.parseArgs(StartArgs::class.java)
       // The core starts one game at a time: a game process still here is a leftover.
       endLeftover(":game")
+      // A class cache's dump still going (GameCds) ends: the new game comes first, and
+      // the dump comes again after it. Said before the pid is read: a dump that has not
+      // written its pid yet sees it and waits.
+      try {
+        GameCds.gameStarts(activity)
+      } catch (e: java.io.IOException) {
+        android.util.Log.w("game", "class cache: the game's start not written")
+      }
+      GameCds.dumpPid(activity)?.let { endLeftover(":tool", it) }
       val keptAt = GameLaunch.keep(activity, args.launch)
       // A new game screen in a task of its own: the task of a game that ended from outside
       // (Stop in the launcher, Android's low-memory killer) is still there, and started
@@ -196,6 +221,23 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
       GameLaunch.keep(activity, args.launch, ToolLaunch.NAME)
       activity.startService(Intent(activity, ToolService::class.java))
       invoke.resolve()
+    } catch (e: Exception) {
+      invoke.reject(e.javaClass.simpleName)
+    }
+  }
+
+  // After a game: the class cache's dump that game left (GameCds), in the `:tool`
+  // process. Answers whether one started: not while that process runs an installer's
+  // step, nor while a new game runs (the core asks for up to a minute after the last
+  // one), whose dump comes after a later game.
+  @Command
+  fun cds(invoke: Invoke) {
+    try {
+      val started = GameCds.pending(activity) && running(":tool").isEmpty() && running(":game").isEmpty() && !GameCds.gameStartedLately(activity)
+      if (started) {
+        activity.startService(Intent(activity, ToolService::class.java).setAction(ToolService.ACTION_CDS))
+      }
+      invoke.resolve(JSObject().put("started", started))
     } catch (e: Exception) {
       invoke.reject(e.javaClass.simpleName)
     }
@@ -412,10 +454,18 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
   }
 
   companion object {
-    const val ACTION_WORLDS = "to.fenek.launcher.action.WORLDS"
+    const val ACTION_SCREEN = "to.fenek.launcher.action.SCREEN"
+    const val EXTRA_SCREEN = "screen"
+    // As SCREENS in src-tauri/src/launch/phone.rs (a test checks both).
+    val SCREENS =
+      setOf(
+        "worlds", "gallery",
+        "catalog-resourcepacks", "catalog-shaderpacks", "catalog-mods",
+        "add-resourcepacks", "add-shaderpacks", "add-mods",
+        "files-resourcepacks", "files-shaderpacks", "files-mods",
+      )
     private const val LINK_HOST = "oauth.lapi.sh"
     private const val TAKE_HOST = "fenek.to"
-    private const val WORLDS = "worlds"
     // Longer than the core waits for the game screen (PID_WAIT_STARTED in launch/android.rs).
     private const val FORGET_AFTER_MS = 75_000L
     private const val GAME_ASSETS = "game"
@@ -425,12 +475,17 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
     private const val MAX_LOCALES = 16
   }
 
-  private fun endLeftover(process: String) {
+  private fun running(process: String): List<ActivityManager.RunningAppProcessInfo> {
     val manager = activity.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
     val name = activity.packageName + process
-    val leftover = manager.runningAppProcesses.orEmpty().filter {
+    return manager.runningAppProcesses.orEmpty().filter {
       it.processName == name && it.uid == Process.myUid()
     }
+  }
+
+  // The app's process `process` (only the one of `pid`, when given) ends.
+  private fun endLeftover(process: String, pid: Int? = null) {
+    val leftover = running(process).filter { pid == null || it.pid == pid }
     for (process in leftover) Process.killProcess(process.pid)
     // Until each is gone (its /proc entry with it), so the new one does not meet the old one
     // still holding its files; a short wait at most, since this runs on the main thread.

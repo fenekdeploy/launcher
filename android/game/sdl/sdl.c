@@ -265,6 +265,9 @@ static struct {
   bool keys[SDL_SCANCODE_COUNT];
   uint16_t mods;
   int text_input;
+  // The game's text field (SDL_SetTextInputArea), all zero for none.
+  sdl_rect text_area;
+  int text_cursor;
   char *clipboard;
   log_output_fn log_output;
   void *log_userdata;
@@ -439,10 +442,11 @@ EXPORT void SDL_SetLogPriorities(int priority) { (void)priority; }
 EXPORT void SDL_SetLogPriority(int category, int priority) { (void)category, (void)priority; }
 EXPORT void SDL_ResetLogPriorities(void) {}
 
-// No browser and no message box from inside the game for now.
+// A link or a folder (26.x opens both as a URL, on an IO thread): the game screen takes
+// it and decides what it may open.
 EXPORT bool SDL_OpenURL(const char *url) {
-  (void)url;
-  return fail("Links do not open from the game on the phone");
+  if (gamehost_open_link(url) != 0) return fail("The phone did not take this link");
+  return true;
 }
 EXPORT bool SDL_ShowMessageBox(const void *data, int *button) {
   (void)data;
@@ -1149,14 +1153,25 @@ EXPORT bool SDL_ClearComposition(void *w) {
   (void)w;
   return true;
 }
+// Where the game's text field is: the game screen keeps it above the phone's keyboard
+// (gamehost_set_text_area). A missing or empty area says none.
 EXPORT bool SDL_SetTextInputArea(void *w, const sdl_rect *rect, int cursor) {
-  (void)w, (void)rect, (void)cursor;
+  (void)w;
+  if (rect && rect->w > 0 && rect->h > 0 && rect->y >= 0 && rect->y <= 1000000 - rect->h) {
+    sdl.text_area = *rect;
+    sdl.text_cursor = cursor;
+    gamehost_set_text_area(rect->y + rect->h);
+  } else {
+    memset(&sdl.text_area, 0, sizeof sdl.text_area);
+    sdl.text_cursor = 0;
+    gamehost_set_text_area(-1);
+  }
   return true;
 }
 EXPORT bool SDL_GetTextInputArea(void *w, sdl_rect *rect, int *cursor) {
   (void)w;
-  if (rect) memset(rect, 0, sizeof *rect);
-  if (cursor) *cursor = 0;
+  if (rect) *rect = sdl.text_area;
+  if (cursor) *cursor = sdl.text_cursor;
   return true;
 }
 EXPORT bool SDL_HasScreenKeyboardSupport(void) { return false; }

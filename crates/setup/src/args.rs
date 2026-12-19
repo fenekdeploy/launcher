@@ -23,6 +23,10 @@
 //!   installer itself starts this, elevated, to make folders an administrator must
 //!   make and give the player the right to change them (`admin`). Nothing else goes
 //!   with them.
+//! - `--check-webview=<x64|arm64|mirror-x64|mirror-arm64>`: downloads the WebView2
+//!   installer for that processor from Microsoft (or our mirror) and runs the window's
+//!   own check on it, nothing installed; the daily check of the downloads
+//!   (`webview2-check.yml`) starts it. Nothing else goes with it.
 //!
 //! There is no switch that turns the statistics on.
 
@@ -47,6 +51,14 @@ pub struct Updating {
     pub launcher: Option<String>,
     /// `Some(true)` = dark, `Some(false)` = light, `None` = system theme.
     pub dark: Option<bool>,
+}
+
+/// One WebView2 download the daily check looks at (`--check-webview`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WebviewCheck {
+    pub arm64: bool,
+    /// Our mirror's copy instead of Microsoft's own link.
+    pub mirror: bool,
 }
 
 /// Plain version text accepted by `--version` on the updating splash.
@@ -105,6 +117,8 @@ pub struct Args {
     pub prepare: Option<Prepare>,
     /// Branded updating splash that runs the update package silently.
     pub updating: Option<Updating>,
+    /// `--check-webview`: which WebView2 download to check.
+    pub check_webview: Option<WebviewCheck>,
     /// The creator's code from this program's file name, never from the
     /// command line (`creator`).
     pub creator: Option<String>,
@@ -128,6 +142,7 @@ impl Default for Args {
             uninstall: false,
             prepare: None,
             updating: None,
+            check_webview: None,
             creator: None,
             link: None,
         }
@@ -175,8 +190,29 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
             Some(v) if !v.trim().is_empty() => Ok(v.trim().to_owned()),
             _ => Err(ArgsError(format!("{name} needs a value: {name}=..."))),
         };
-        others |= !matches!(name, "--prepare-folder" | "--grant");
+        others |= !matches!(name, "--prepare-folder" | "--grant" | "--check-webview");
         match name {
+            "--check-webview" => {
+                let (arm64, mirror) = match text()?.as_str() {
+                    "x64" => (false, false),
+                    "arm64" => (true, false),
+                    "mirror-x64" => (false, true),
+                    "mirror-arm64" => (true, true),
+                    _ => {
+                        return Err(ArgsError(
+                            "--check-webview must be x64, arm64, mirror-x64 or mirror-arm64."
+                                .into(),
+                        ));
+                    }
+                };
+                if out
+                    .check_webview
+                    .replace(WebviewCheck { arm64, mirror })
+                    .is_some()
+                {
+                    return Err(ArgsError("--check-webview goes once.".into()));
+                }
+            }
             "--prepare-folder" => {
                 if folders.len() >= admin::MAX_FOLDERS {
                     return Err(ArgsError("Too many folders to prepare.".into()));
@@ -240,6 +276,12 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
             _ => return Err(ArgsError(format!("Unknown argument: {name}."))),
         }
     }
+    if out.check_webview.is_some() {
+        if others || !folders.is_empty() || grant.is_some() {
+            return Err(ArgsError("--check-webview goes alone.".into()));
+        }
+        return Ok(out);
+    }
     if !folders.is_empty() || grant.is_some() {
         let (Some(grant), false, false) = (grant, folders.is_empty(), others) else {
             return Err(ArgsError(
@@ -268,14 +310,7 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
             "--portable keeps the data beside the program: it takes no --data-dir.".into(),
         ));
     }
-    let install_only = out.dir.is_some()
-        || out.data_dir.is_some()
-        || out.portable
-        || out.autostart
-        || out.no_stats
-        || !out.desktop_icon
-        || !out.shortcuts
-        || out.run;
+    let install_only = install_only(&out);
     if any_updating {
         if !updating_flag || out.uninstall || out.silent || install_only {
             return Err(ArgsError(
@@ -311,12 +346,31 @@ pub fn parse<I: IntoIterator<Item = String>>(args: I) -> Result<Args, ArgsError>
         });
         return Ok(out);
     }
-    if out.uninstall && install_only {
+    uninstall_only(&out)?;
+    Ok(out)
+}
+
+/// Whether the command line asks for something only an install does.
+fn install_only(out: &Args) -> bool {
+    out.dir.is_some()
+        || out.data_dir.is_some()
+        || out.portable
+        || out.autostart
+        || out.no_stats
+        || !out.desktop_icon
+        || !out.shortcuts
+        || out.run
+}
+
+/// A removal takes no install's switches: checked again once the mode is known (the
+/// uninstaller beside the launcher removes without `--uninstall`).
+pub fn uninstall_only(out: &Args) -> Result<(), ArgsError> {
+    if out.uninstall && install_only(out) {
         return Err(ArgsError(
             "--uninstall takes only --silent and --lang.".into(),
         ));
     }
-    Ok(out)
+    Ok(())
 }
 
 #[cfg(test)]
@@ -401,6 +455,13 @@ mod tests {
         ] {
             assert!(args(bad).is_err(), "{bad:?}");
         }
+        // The uninstaller by its name: the same switches refused once the mode is set.
+        let mut named = args(&["--silent", r"--dir=D:\x"]).unwrap();
+        named.uninstall = true;
+        assert!(uninstall_only(&named).is_err());
+        let mut named = args(&["--silent", "--lang=ru"]).unwrap();
+        named.uninstall = true;
+        assert!(uninstall_only(&named).is_ok());
     }
 
     #[test]
@@ -422,6 +483,36 @@ mod tests {
         assert!(args(&[long.as_str()]).is_err());
         let many = vec!["--silent"; MAX_ARGS + 1];
         assert!(args(&many).is_err());
+    }
+
+    #[test]
+    fn the_webview_check_takes_one_processor_alone() {
+        let check = |a: &str| args(&[a]).unwrap().check_webview.unwrap();
+        let w = |arm64, mirror| WebviewCheck { arm64, mirror };
+        assert_eq!(check("--check-webview=x64"), w(false, false));
+        assert_eq!(check("--check-webview=arm64"), w(true, false));
+        assert_eq!(check("--check-webview=mirror-x64"), w(false, true));
+        assert_eq!(check("--check-webview=mirror-arm64"), w(true, true));
+        assert_eq!(args(&[]).unwrap().check_webview, None);
+        for bad in [
+            &["--check-webview"][..],
+            &["--check-webview="],
+            &["--check-webview=x86"],
+            &["--check-webview=X64"],
+            &["--check-webview=mirror"],
+            &["--check-webview=mirror"],
+            &["--check-webview=x64", "--check-webview=arm64"],
+            &["--check-webview=x64", "--silent"],
+            &["--silent", "--check-webview=x64"],
+            &["--check-webview=x64", "--lang=ru"],
+            &[
+                "--check-webview=x64",
+                "--prepare-folder=C:\\x",
+                "--grant=S-1-5-21-1",
+            ],
+        ] {
+            assert!(args(bad).is_err(), "{bad:?}");
+        }
     }
 
     #[test]

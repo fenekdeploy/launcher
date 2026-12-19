@@ -827,7 +827,7 @@ pub fn webview_failed(lang: Lang, code: Option<i32>) -> String {
     lang.say("install_failed", &[("code", Arg::Text(&code))])
 }
 
-/// "Copying the files stopped with error 2."
+/// "Couldn't copy the files. Error code: 2."
 pub fn package_failed(lang: Lang, code: Option<i32>) -> String {
     match code {
         Some(c) => lang.say("failed_package", &[("code", Arg::Text(&c.to_string()))]),
@@ -924,10 +924,18 @@ pub fn no_return(lang: Lang, scan: Option<crate::remove::Scan>) -> Vec<Span> {
 }
 
 /// What the done screen says about the games, mods and worlds.
-pub fn removed(lang: Lang, everything: bool, left: bool, data: &str) -> String {
+pub fn removed(
+    lang: Lang,
+    everything: bool,
+    left: bool,
+    accounts_left: bool,
+    data: &str,
+) -> String {
     let at = path(data);
     if left {
         lang.say("un.left", &[("path", Arg::Text(&at))])
+    } else if everything && accounts_left {
+        lang.say("un.accounts_left", &[])
     } else if everything {
         lang.un().erased.to_owned()
     } else {
@@ -940,7 +948,7 @@ pub fn kept_note(lang: Lang, bytes: u64) -> String {
     lang.say("un.kept_note", &[("size", Arg::Text(&size(lang, bytes)))])
 }
 
-/// "The uninstaller stopped with error 2. Close the launcher…".
+/// "Couldn't finish uninstalling. Error code: 2. Close the launcher…".
 pub fn remove_failed(lang: Lang, code: Option<i32>) -> String {
     match code {
         Some(c) => lang.say("un.failed_code", &[("code", Arg::Text(&c.to_string()))]),
@@ -1029,7 +1037,15 @@ mod tests {
             joined(no_return(Lang::Ru, s(0, 0, 0)))
         );
         assert!(everything(Lang::Ru, Some(13_314_398_618)).ends_with(" — 12 ГБ"));
-        assert!(removed(Lang::En, false, false, r"D:\Games").contains("\u{202a}D:\\Games\u{202c}"));
+        assert!(
+            removed(Lang::En, false, false, false, r"D:\Games")
+                .contains("\u{202a}D:\\Games\u{202c}")
+        );
+        // Sign-ins left in Windows are never told as erased.
+        let accounts = removed(Lang::En, true, false, true, r"D:\Games");
+        assert!(accounts.contains("Credential Manager"), "{accounts}");
+        assert_ne!(accounts, removed(Lang::En, true, false, false, r"D:\Games"));
+        assert!(removed(Lang::Ru, true, false, true, r"D:\Games").contains("диспетчере"));
         assert!(remove_failed(Lang::En, Some(2)).contains(" 2"));
         assert!(!remove_failed(Lang::En, None).contains('{'));
     }

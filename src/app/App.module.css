@@ -242,6 +242,11 @@
   scroll-padding-block: var(--space-3);
 }
 
+/* A Save bar sticks to the bottom: what scrolls into view stops above it. */
+.page:has([data-save-bar]) {
+  scroll-padding-block-end: calc(var(--save-bar-room, 4.5rem) + var(--space-3));
+}
+
 .content {
   flex: 1;
   display: grid;

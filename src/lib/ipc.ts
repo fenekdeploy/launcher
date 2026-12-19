@@ -13,7 +13,9 @@ import { strings } from './strings';
 import {
   type AchievementsCheck,
   type AchievementsView,
-  type PhonePickModResult,
+  type PhonePickFolder,
+  type PhoneScreen,
+  type PhonePickResult,
   type PrelaunchSafetyAction,
   type SafetyConfirmChoice,
   type SafetyConfirmResult,
@@ -95,6 +97,7 @@ import {
   type MutationRequest,
   type ModsImportQueued,
   type ModsPackQueued,
+  type ModsYoursPick,
   type OperationStarted,
   type PreparingPackView,
   type PlanSummary,
@@ -348,6 +351,10 @@ import {
   type ModsShare,
   type ModsShareLook,
   type ModsShareMembers,
+  type ModsShareAuthorAdded,
+  type ModsShareAuthors,
+  type ModsShareHistory,
+  type ModsShareRestored,
   type ModsOwnFileDraft,
   type ModsOwnFileForm,
   type ModsOwnFileWho,
@@ -829,9 +836,13 @@ export const ipc = {
   /** The opened skin's file, for the wardrobe to check as a picked one. */
   phoneOpenedSkin: (sha1: string): Promise<PickedFile> =>
     invoke<PickedFile>('phone_opened_skin', { sha1 }),
-  /** Picks a .jar mod from the phone's file picker through the unified safety gate. */
-  phonePickModFile: (instanceId: string, title?: string): Promise<PhonePickModResult | null> =>
-    invoke<PhonePickModResult | null>('phone_pick_mod_file', { instanceId, title }),
+  /** Picks a mod (through the unified safety gate), resource pack or shader pack from the phone's file picker. */
+  phonePickGameFile: (
+    instanceId: string,
+    folder: PhonePickFolder,
+    title?: string,
+  ): Promise<PhonePickResult | null> =>
+    invoke<PhonePickResult | null>('phone_pick_game_file', { instanceId, folder, title }),
   /** A phone's share sheet for a screenshot. */
   shareScreenshot: (instanceId: string, file: string, requestId?: string): Promise<true> =>
     invoke('share_screenshot', { request: mutation({ instanceId, file }, requestId) }).then(
@@ -1663,6 +1674,8 @@ export const ipc = {
       update?: boolean;
       withoutCopy?: boolean;
       launchAfter?: boolean;
+      /** An update's picks for the player's own mods. */
+      yours?: ModsYoursPick[];
     },
     requestId?: string,
   ): Promise<ModsPackQueued> =>
@@ -1813,6 +1826,24 @@ export const ipc = {
   /** Takes a friend off the code's list "Installed by". */
   modsShareMemberRemove: (code: string, account: string): Promise<void> =>
     invoke('mods_share_member_remove', { code, account }),
+  /** Who changes a code's pack: its owner and co-authors. */
+  modsShareAuthors: (code: string): Promise<ModsShareAuthors> =>
+    invoke<ModsShareAuthors>('mods_share_authors', { code }),
+  /** Makes a friend who installed the pack its co-author. */
+  modsShareAuthorAdd: (code: string, account: string): Promise<ModsShareAuthorAdded> =>
+    invoke<ModsShareAuthorAdded>('mods_share_author_add', { code, account }),
+  /** Takes a co-author off the code's pack. */
+  modsShareAuthorRemove: (code: string, account: string): Promise<void> =>
+    invoke('mods_share_author_remove', { code, account }),
+  /** The last versions of a code's pack, newest first. */
+  modsShareHistory: (code: string): Promise<ModsShareHistory> =>
+    invoke<ModsShareHistory>('mods_share_history', { code }),
+  /** Brings an earlier version back for everyone as a new one. */
+  modsShareRestore: (code: string, version: string, base: string): Promise<ModsShareRestored> =>
+    invoke<ModsShareRestored>('mods_share_restore', { code, version, base }),
+  /** What going from one version of a pack to another changes. */
+  modsVersionsChanges: (before: string, after: string): Promise<ModsChanges> =>
+    invoke<ModsChanges>('mods_versions_changes', { before, after }),
   /** The account's codes: its installations, for another computer. */
   /** The favourites; with `sync`, brought together with the account first. */
   modsFavs: (sync: boolean): Promise<FavsView> => invoke<FavsView>('mods_favs', { sync }),
@@ -2282,7 +2313,9 @@ export const ipc = {
   worldsHandoffState: (): Promise<WorldsHandoffStatus | null> =>
     invoke<WorldsHandoffStatus | null>('worlds_handoff_state'),
   /** The tab the phone's game screen asked for when it brought the launcher back. */
-  phoneWantedScreen: (): Promise<'worlds' | null> => invoke('phone_wanted_screen'),
+  phoneWantedScreen: (): Promise<PhoneScreen | null> => invoke('phone_wanted_screen'),
+  /** Back to the phone's game screen while its game runs; false when there is none. */
+  phoneBackToGame: (): Promise<boolean> => invoke('phone_back_to_game'),
   /** The computer's sign-in code the phone was opened with, once. */
   phoneLinkCode: (): Promise<string | null> => invoke('phone_link_code'),
   /** A computer's QR code for an installation this phone was opened with: what

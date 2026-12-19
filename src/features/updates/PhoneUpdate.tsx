@@ -6,6 +6,7 @@ import type { UpdateView } from '../../lib/contracts';
 import { formatBytes } from '../../lib/format';
 import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
+import { leaveGuarded } from '../../lib/unsaved';
 import { useCommand } from '../../lib/useCommand';
 import { noteLines, notesFor } from './notes';
 import styles from './PhoneUpdate.module.css';
@@ -47,7 +48,13 @@ export function PhoneUpdate({ update, onClose }: { update: UpdateView; onClose: 
         <p>{s.allowBody}</p>
         {error !== null && <Notice tone="danger">{error}</Notice>}
         <div className={styles.actions}>
-          <Button variant="primary" disabled={install.pending} onClick={() => void install.run()}>
+          <Button
+            variant="primary"
+            disabled={install.pending}
+            onClick={() => {
+              leaveGuarded(() => void install.run());
+            }}
+          >
             {s.openSettings}
           </Button>
           <Button onClick={onClose}>{s.later}</Button>
@@ -106,7 +113,13 @@ export function PhoneUpdate({ update, onClose }: { update: UpdateView; onClose: 
             </span>
           </div>
         ) : update.phase === 'ready' ? (
-          <Button variant="primary" disabled={install.pending} onClick={() => void install.run()}>
+          <Button
+            variant="primary"
+            disabled={install.pending}
+            onClick={() => {
+              leaveGuarded(() => void install.run());
+            }}
+          >
             {t.install}
           </Button>
         ) : (

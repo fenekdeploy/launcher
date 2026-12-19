@@ -341,7 +341,9 @@ export function DownloadManager({
               <p className={styles.hint}>
                 {navigator.userAgent.includes('Android')
                   ? strings.updates.readyShortPhone
-                  : strings.updates.readyShort}
+                  : snapshot.update.restartOnly
+                    ? strings.updates.readyShortRestart
+                    : strings.updates.readyShort}
               </p>
             ) : (
               <ProgressBar

@@ -8,7 +8,7 @@
       "name": "Fenek",
       "suffix": "Launcher"
     },
-    "testProfileTag": "Test profile {name} · demo mode",
+    "testProfileTag": "Profile na pang-test na {name} · demo mode",
     "devBuildTag": "Bersiyong pang-developer",
     "independentNotice": "Ang Launcher na ito ay isang independiyenteng proyekto. Hindi ito kaugnay ng Mojang Studios o Microsoft at hindi nila ito ineendorso.",
     "nav": {
@@ -70,8 +70,6 @@
         "leadUpTo": "Hindi kailangang maging content creator. Gumawa ng Short, clip o stream na kita ang Launcher at kumita ng hanggang {rate} sa bawat 1,000 view, kahit wala kang subscriber.",
         "promiseMoneyHead": "Totoong pera.",
         "promiseMoney": "Bayad sa mga coin tulad ng USDT kapag nakaipon ka na ng {threshold}.",
-        "promiseEveryoneHead": "Para sa bawat manlalaro.",
-        "promiseEveryone": "Walang screening o minimum na bilang ng subscriber.",
         "promiseSimpleHead": "Madali lang.",
         "promiseSimple": "Ang Launcher ang magbibigay ng link para sa description.",
         "start": "Magsimulang kumita",
@@ -460,7 +458,7 @@
       "serverAd": {
         "label": "Ad",
         "online": "{online, number} sa {max, number} ang online",
-        "onlineOnly": "{online, number} online",
+        "onlineOnly": "{online, number} ang online",
         "down": "Hindi tumutugon ang Server ngayon",
         "copy": "Kopyahin ang {address}",
         "copied": "Nakopya na",
@@ -2420,7 +2418,6 @@
       },
       "search": "Maghanap ng bersiyon",
       "noMatch": "Walang tugmang bersiyon.",
-      "verified": "Nasuri",
       "latest": "Pinakabago",
       "selected": "Napili: {id}",
       "noneSelected": "Pumili ng bersiyon.",
@@ -2846,13 +2843,13 @@
         },
         "missing_dependency": {
           "title": "May Mod na kailangan ng ibang Mod",
-          "cause": "Kailangan ng {mod} ang {dependency}{required, select, none {} other { ({required})}}, pero hindi ito naka-install.{count, plural, =1 {} one { May # kinakailangan na kulang sa kabuuan.} other { May # kinakailangan na kulang sa kabuuan.}}",
-          "fix": "Idagdag sa mods folder ang {dependency} na para sa bersiyong ito ng Minecraft at Mod Loader, o alisin ang {mod}."
+          "cause": "Kailangan ng {mod} ang {dependency}{required, select, none {} other { ({required})}}, pero hindi ito naka-install.{count, plural, =1 {} one { May # Mod na kulang sa kabuuan.} other { May # Mod na kulang sa kabuuan.}}",
+          "fix": "I-install ang {dependency} mula sa catalog, o i-off ang {mod}."
         },
         "wrong_dependency_version": {
           "title": "Kailangan ng Mod ng ibang bersiyon ng isa pang Mod",
-          "cause": "Kailangan ng {mod} ang {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {, pero {found} ang naka-install}}.{count, plural, =1 {} one { May # kinakailangan na hindi natugunan sa kabuuan.} other { May # kinakailangan na hindi natugunan sa kabuuan.}}",
-          "fix": "I-update ang {dependency} sa mods folder sa bersiyong kailangan ng {mod}, o gumamit ng mas lumang {mod}."
+          "cause": "Kailangan ng {mod} ng ibang bersiyon ng {dependency}{required, select, none {} other {: {required}}}{found, select, none {} other {, pero {found} ang naka-install}}.{count, plural, =1 {} one { Sa kabuuan, # Mod ang nangangailangan ng ibang bersiyon ng isa pang Mod.} other { Sa kabuuan, # Mod ang nangangailangan ng ibang bersiyon ng isa pang Mod.}}",
+          "fix": "I-install ang tamang bersiyon ng {dependency} mula sa catalog, o i-off ang {mod}."
         },
         "wrong_minecraft_version": {
           "title": "Para sa ibang bersiyon ng Minecraft ang Mod",
@@ -2876,8 +2873,8 @@
         },
         "mod_for_other_loader": {
           "title": "Para sa ibang Mod Loader ang Mod",
-          "cause": "{file, select, none {Ang ilang file sa mods folder ay {loader, select, none {para sa ibang Mod Loader} other {mga Mod para sa {loader}}}, kaya nilalaktawan ang mga ito ng Mod Loader ng Instance na ito.} other {Ang {file} ay {loader, select, none {para sa ibang Mod Loader} other {Mod para sa {loader}}}, kaya nilalaktawan ito ng Mod Loader ng Instance na ito.}}",
-          "fix": "Alisin ito, o i-download ang bersiyong para sa Mod Loader ng Instance na ito."
+          "cause": "{file, select, none {Ang ilang file sa mods folder ay {loader, select, none {para sa ibang Mod Loader} other {mga Mod para sa {loader}}}, kaya nilalaktawan ang mga ito ng Mod Loader ng Instance na ito.} other {Ang {file} ay {loader, select, none {Mod para sa ibang Mod Loader} other {Mod para sa {loader}}}, kaya hindi ito mapatakbo ng Mod Loader ng Instance na ito.}}",
+          "fix": "Para sa bawat apektadong Mod, i-install ang bersiyong para sa Mod Loader ng Instance na ito o i-off ang Mod."
         },
         "corrupt_mod_file": {
           "title": "May sirang file",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "Java sa Telepono",
-        "sectionHint": "Mga bersiyon ng Java sa telepono at kung aling mga Instance ang gumagamit sa bawat isa.",
         "hint": "Bawat bersiyon ay may sariling Java, tulad sa computer. Kasama na sa app ang Java 25. Ida-download naman ang Java 8, 17 at 21 kapag unang nangailangan ng isa sa mga ito ang isang Instance.",
         "name": "Java {major}",
         "builtin": "Kasama na sa app",
@@ -3948,8 +3944,8 @@
         "unavailable": "Darating sa update ng app",
         "uses": "{count, plural, =0 {Walang Instance} one {# Instance} other {# mga Instance}}",
         "remove": "Alisin",
-        "removeHint": "Ida-download itong muli ng mga Instance na gumagamit nito sa susunod na pag-aayos sa mga iyon.",
-        "value": "Java {major} para sa telepono"
+        "value": "Java {major} para sa telepono",
+        "removeAgain": "Kapag inayos mo ang isang Instance na nangangailangan ng bersiyong ito ng Java, ida-download itong muli ng Launcher."
       },
       "languages": {
         "title": "Wika ng Interface",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "Ipakita ang huling pagsulong",
       "discordAdvancementHint": "Sa loob ng 10 minuto matapos kang makakuha ng pagsulong, may lilitaw na linyang tulad ng “Huli: Mga Diyamante!” sa ilalim ng laro sa iyong status.",
-      "worldsTitle": "Mga Mundo kasama ang mga kaibigan"
+      "worldsTitle": "Mga Mundo kasama ang mga kaibigan",
+      "whatIsCounted": "Ano ang binibilang"
     },
     "storage": {
       "issuesTitle": "Mga Abiso sa Storage"
@@ -4282,7 +4279,8 @@
       "exported": "Na-save bilang {name}. Suriin ang file bago mo ipadala.",
       "exportCancelled": "Kinansela ang pag-export.",
       "running": "Isinasagawa",
-      "now": "ngayon"
+      "now": "ngayon",
+      "nothingYet": "Wala pang mga gawain o paglulunsad ng laro."
     },
     "about": {
       "title": "Tungkol",
@@ -4506,7 +4504,6 @@
       "installations": "Mga Instance",
       "storage": "{size} ang gamit na espasyo ng lahat ng Screenshot",
       "noShots": "Walang Screenshot",
-      "pressF2": "Pindutin ang F2 sa laro",
       "lastLine": "huling Screenshot noong {date}",
       "folder": "Folder",
       "toInstallation": "Sa Instance",
@@ -4578,7 +4575,6 @@
       "more": "Ipakita pa",
       "notInCatalog": "Hindi mo mahanap? I-paste ang link ng proyekto sa Modrinth o CurseForge para maidagdag ito sa katalogo.",
       "addToCatalog": "Idagdag sa katalogo",
-      "modpacksHint": "Ini-install ang Modpack bilang bagong Instance na may sariling bersiyon ng Minecraft, Mod Loader at mga Mod. Para magdagdag ng packwiz pack, i-paste ang link ng pack.toml nito sa “Idagdag sa katalogo”.",
       "importing": "Idinaragdag…",
       "by": "gawa ni {author}",
       "downloads": "{count} download",
@@ -4635,7 +4631,6 @@
         "notKept": "Wala pa ito sa katalogo. Ida-download ito mula sa pinagmulan nito sa unang pag-install mo.",
         "fetchAsked": "Sine-save ng katalogo ang bersiyong ito.",
         "versionGone": "Wala na ang bersiyong ito sa pinagmulan nito, pero nasa katalogo pa rin.",
-        "onPhone": "Nasubukan sa phone",
         "phoneFact": "Sa phone",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, nakapasok sa Mundo sa {passed} sa {phones, plural, one {# phone} other {# phone}}",
         "phoneHint": "Ang mismong bersiyong ito ang sinubukan sa aming mga pansubok na phone. Hindi pa nasusubukan ang mga mas bagong bersiyon.",
@@ -4666,7 +4661,7 @@
         "anyChannel": "Anumang uri",
         "noneMatch": "Walang bersiyong tugma sa mga napiling filter.",
         "showAll": "Ipakita lahat",
-        "held": "Sinuri ng katalogo ang file ng bersiyong ito para sa malware at pinigil muna ito habang wala pang pasya. Hindi ito mai-install.",
+        "held": "Matapos suriin kung may malware ang file ng bersiyong ito, pansamantala naming nilimitahan ang access dito. Hindi ito mai-install hangga't hindi pa namin napagpapasyahan kung ligtas ang file.",
         "playerPack": "Modpack ng manlalaro",
         "report": "I-report",
         "reportReason": "Dahilan",
@@ -4817,7 +4812,7 @@
           "mixin_crash": "problema sa pag-load ng mga mixin ng Mod Loader",
           "oom": "kulang sa memory",
           "native_crash": "nag-crash ang native code",
-          "timeout": "natigil sa pagbubukas bago lumabas ang title screen",
+          "timeout": "hindi umabot sa pangunahing menu",
           "other": "nag-crash sa pagbubukas"
         },
         "phoneRisk": "Baka hindi gumana sa phone",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "Pinakabagong bersiyon",
         "updatedOn": "Na-update noong {date}",
         "sourceCheckedLabel": "Sinuri ng katalogo",
-        "sourceCheckedTip": "Sinuri ng katalogo: nakaimbak ang file sa aming mga Server at nakapasa ito sa pagsusuri sa kaligtasan."
+        "sourceCheckedTip": "Sinuri ng katalogo: nakaimbak ang file sa aming mga Server at nakapasa ito sa pagsusuri sa kaligtasan.",
+        "trailer": "Trailer",
+        "trailerPlay": "Panoorin ang trailer"
       },
       "add": {
         "title": "Idagdag ang {title} sa {name}",
@@ -4898,7 +4895,15 @@
           "java": "Java"
         },
         "pcOnly": "Para lang sa {platforms} ang mga library ng {title}, kaya hindi gagana ang Mod sa telepono.",
-        "otherPlatform": "Para lang sa {platforms} ang mga native library ng {title}, kaya maaaring hindi gumana ang Mod sa computer na ito."
+        "otherPlatform": "Para lang sa {platforms} ang mga native library ng {title}, kaya maaaring hindi gumana ang Mod sa computer na ito.",
+        "knownIntro": "Nagdudulot ng pag-crash ng laro ang mga bersiyong ito ng mga Mod:",
+        "knownNewer": "Nagka-crash ang laro dahil sa {title} {found}. Naayos na ito sa bersiyon {good}.",
+        "knownOlder": "Nagka-crash ang laro dahil sa {title} {found}. Gumagana ang bersiyon {good}.",
+        "knownOff": "Nagka-crash ang laro dahil sa {title} {found}, at wala pang bersiyong gumagana.",
+        "updateTo": "I-update sa {number}",
+        "rollBack": "Ibalik sa {number}",
+        "turnOff": "I-off",
+        "replace": "Palitan ng bersiyon para sa {loader}"
       },
       "launchCheck": {
         "title": "Baka hindi gumana ang laro",
@@ -4907,7 +4912,13 @@
         "cancel": "Huwag muna",
         "fixedTitle": "Kumpleto na ang lahat",
         "fixed": "Hindi na hadlang sa pagbukas ng laro ang mga file ng Mod.",
-        "play": "Maglaro"
+        "play": "Maglaro",
+        "knownTitle": "Nagka-crash ang laro sa bersiyong ito ng Mod",
+        "knownHelp": "Nag-crash ang laro ng ibang manlalaro sa mismong bersiyong ito, at nakumpirma rin namin ito sa pagsusuri ng mga Modpack at pagsubok sa laro. Sinuri rin sa parehong paraan ang solusyon.",
+        "fixPlay": "Ayusin at maglaro",
+        "playNewer": "I-update sa {n} at maglaro",
+        "playOlder": "Ibalik sa {n} at maglaro",
+        "playOff": "I-off at maglaro"
       },
       "world": {
         "title": "Idagdag ang map na {title} sa {name}",
@@ -5065,7 +5076,8 @@
           "short": "Kulang ang espasyo para sa lahat ng Modpack, kaya ang mga kasya lang ang naka-check.",
           "zone": "Pumili ng folder o zip"
         },
-        "downloading": "Dina-download ang mga Mod"
+        "downloading": "Dina-download ang mga Mod",
+        "fitsLess": "Bawasan ang ipinapakita"
       },
       "pack": {
         "install": "I-install",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "Pangalan o link",
         "curseforgeWay": "Link lang sa pahina ng proyekto",
         "searchModrinth": "Hanapin sa Modrinth",
-        "tryLink": "Mag-paste ng link"
+        "tryLink": "Mag-paste ng link",
+        "packwizWay": "Link sa pack.toml ng Modpack"
       },
       "links": {
         "title": "Ugnayan: {name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "Mga hiling mo sa katalogo",
         "requestsWaiting": "{count, plural, one {# hiling ang naghihintay} other {# hiling ang naghihintay}}",
         "fitsOnly": "Mga tugma lang",
-        "phoneOnly": "Nasubukan sa mga phone",
-        "phoneAll": "Pati hindi pa nasubukan",
         "allOf": {
           "mod": "Lahat ng Mod",
           "resourcepack": "Lahat ng Resource Pack",
@@ -5953,9 +5964,77 @@
         "cancel": "Kanselahin",
         "findingEmbeddedProgram": "Nakapaloob na program o script ({entry})",
         "findingDisguisedExecutable": "Nakatagong program na nagpapanggap na ibang file ({entry})",
-        "findingNativeLibrary": "Native system library ({entry})",
+        "findingNativeLibrary": "Native na library ng system ({entry})",
         "findingUnreadableNested": "Hindi mabasang archive sa loob ng archive ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Mga Mod mo",
+        "yourModsHelp": "Ikaw ang nagdagdag ng mga Mod na ito, at wala ang mga ito sa Modpack. Hindi sila gagalawin ng update maliban kung iba ang piliin mo.",
+        "keep": "Panatilihin",
+        "off": "I-off",
+        "remove": "Alisin",
+        "inPack": "Kasama na rin ito ngayon sa Modpack. Hindi magsisimula ang laro kung may dalawang kopya.",
+        "noVersion": "Walang bersiyon para sa Minecraft {game}",
+        "newer": "Maa-update sa {version} para sa Minecraft {game}"
+      },
+      "packHistory": {
+        "title": "Kasaysayan",
+        "help": "Naka-save ang huling 10 bersiyon. Puwede mong ibalik ang alinman sa mga ito: matatanggap ito ng mga kaibigan mo bilang karaniwang update, at walang mawawala.",
+        "all": "Lahat ng bersiyon",
+        "pageTitle": "Kasaysayan ng bersiyon",
+        "back": "Ibalik",
+        "now": "gamit na ng lahat",
+        "you": "Ikaw",
+        "someone": "Dating kasamang gumawa",
+        "added": "+{count}",
+        "updated": "{count} na-update",
+        "removed": "{count} inalis",
+        "same": "walang pagbabago",
+        "restored": "ibinalik ang {version}",
+        "restoreTitle": "Ibalik ang {version} para sa lahat?",
+        "restoreText": "Matatanggap ito ng mga kaibigan mo bilang update {number}. Mananatili sa kasaysayan ang bersiyon {version} at lahat ng sumunod dito.",
+        "restoreGo": "Ibalik para sa lahat",
+        "restoring": "Ibinabalik…",
+        "cancel": "Kanselahin",
+        "done": "Naibalik na ang bersiyon {version} para sa lahat bilang {number}.",
+        "behind": "May nag-update lang ng Modpack. Narito ang pinakabagong kasaysayan ng mga bersiyon.",
+        "reading": "Binabasa ang kasaysayan…",
+        "failed": "Hindi ma-load ang kasaysayan. Tingnan ang koneksiyon mo sa internet at buksan itong muli."
+      },
+      "packAuthors": {
+        "title": "Sino ang puwedeng mag-edit",
+        "help": "Puwedeng baguhin ng mga katuwang ang Modpack sa sarili nilang computer at pindutin ang \"I-update para sa lahat\", gaya mo. Ikaw lang ang puwedeng mag-delete ng Modpack, magpawalang-bisa ng code nito, o pumili ng mga katuwang. Puwede mong gawing katuwang ang kaibigan mo kapag na-install na niya ang Modpack.",
+        "owner": "Maylikha",
+        "author": "Katuwang",
+        "you": "ikaw",
+        "notFriend": "Wala sa listahan ng kaibigan mo",
+        "add": "Magdagdag ng katuwang",
+        "addTitle": "Magdagdag ng katuwang",
+        "addHint": "Mga kaibigang nag-install ng Modpack",
+        "addNone": "Wala pang kaibigan mong nag-install ng Modpack. Kapag may nag-install na, puwede mo siyang gawing katuwang.",
+        "addGo": "Gawing katuwang",
+        "adding": "Idinadagdag…",
+        "addNote": "Puwede kang magkaroon ng hanggang {most} na katuwang.",
+        "current": "pinakabagong bersiyon",
+        "old": "lumang bersiyon",
+        "more": "Iba pa: {nick}",
+        "remove": "Alisin bilang katuwang",
+        "notInstalled": "Wala na kay {nick} ang Modpack na ito. Mga kaibigan mo lang na nag-install ng Modpack na ito at hindi pa ito inaalis ang puwedeng maging katuwang.",
+        "full": "May {most} na katuwang na ang Modpack. Mag-alis muna ng isa para makapagdagdag ng iba.",
+        "notAFriend": "Wala na si {nick} sa listahan ng kaibigan mo. Kaibigan mo lang ang puwedeng maging katuwang.",
+        "cancel": "Kanselahin"
+      },
+      "packAuthor": {
+        "tag": "Kasamang may-akda",
+        "behind": "Na-update na ni {nick} ang Modpack sa bersiyong {number}.",
+        "behindYou": "Na-update na ang Modpack sa bersiyong {number}.",
+        "behindHelp": "Kailangan mo muna ang pinakabagong bersiyon bago mag-update para walang mawala sa mga binago ng iba. Kunin muna ang bersiyong {number}. Mananatili ang sarili mong mga Mod, at pagkatapos, puwede mo nang i-update ang Modpack para sa lahat.",
+        "take": "Kunin ang {number}",
+        "takeFailed": "Hindi ma-download ang bagong bersiyon. Subukan ulit pagkalipas ng isang minuto.",
+        "newVersion": "Bagong bersiyon",
+        "whoFixed": "Ang gumawa lang ng Modpack ang makakapili kung sino ang makakakuha nito."
+      },
+      "modpackIsInstallation": "Ini-install ang Modpack bilang bagong Instance na may sariling bersiyon ng Minecraft, Mod Loader at mga Mod."
     },
     "worlds": {
       "title": "Mga Mundo Kasama ang Kaibigan",
@@ -7474,7 +7553,8 @@
           "downloading": "Dina-download ang bersiyong {version}…",
           "ready": "Na-download na ang bersiyong {version} at mai-install ito kapag isinara mo ang Launcher.",
           "failed": "Hindi na-install ang huling update.",
-          "readyPhone": "Na-download na ang bersiyong {version}. Pindutin ang “I-install” para i-install ito."
+          "readyPhone": "Na-download na ang bersiyong {version}. Pindutin ninyo ang “I-install” para i-install ito.",
+          "readyRestart": "Na-download na ang bersiyong {version}. I-restart ang Launcher para i-install ito."
         },
         "fromStore": "Mula sa app store kung saan mo kinuha ang Launcher ang mga update."
       },
@@ -7484,7 +7564,7 @@
         "install": "Hindi ma-install ang update. I-download ito gamit ang link.",
         "storage": "Kulang ang bakanteng espasyo sa phone ninyo para sa update. Magbakante ng espasyo at pindutin muli ang “I-update”.",
         "blocked": "Hindi pinayagan ng phone ninyo ang Launcher na i-install ang update. Maaaring dahil ito sa work profile, kontrol ng magulang o Play Protect. I-download ang bagong bersiyon mula sa fenek.to.",
-        "conflict": "Sa ibang lugar galing ang Launcher sa phone ninyo, kaya hindi ito mapapalitan ng update na ito. I-update ito kung saan ninyo ito na-download, o alisin ito at i-install ang Launcher mula sa fenek.to."
+        "conflict": "Sa ibang lugar galing ang Launcher sa phone ninyo, kaya hindi ito mapapalitan ng update na ito. I-update ito kung saan ninyo ito na-download, o alisin ito at i-install muli ang Launcher mula sa fenek.to."
       },
       "rolledBack": "Hindi nagbukas nang maayos ang bersiyong {failed}, kaya bumalik ang Launcher sa bersiyong {version}. Hindi nagbago ang mga setting mo mula bago ang update. Hindi na muling ii-install ang bersiyong {failed}, pero ii-install ang bersiyong naayos na.",
       "notesLead": "Ano'ng bago:",
@@ -7511,8 +7591,8 @@
       "readyBarLater": "Mamaya",
       "misplacedNotice": "Ilipat ang Launcher sa Applications para kusa itong makapag-update.",
       "moveToApplications": "Ilipat sa Applications",
-      "noticeApt": "Na-install ang kopyang ito mula sa .deb package gamit ang aming APT repository. I-update ito sa terminal:",
-      "noticeDnf": "Na-install ang kopyang ito mula sa .rpm package gamit ang aming DNF repository. I-update ito sa terminal:",
+      "noticeApt": "Na-install ang kopyang ito mula sa .deb package at nakakatanggap ito ng mga update mula sa aming APT repository.",
+      "noticeDnf": "Na-install ang kopyang ito mula sa .rpm package at nakakatanggap ito ng mga update mula sa aming DNF repository.",
       "noticeFlatpak": "Na-install ang kopyang ito gamit ang Flatpak. I-update ito sa app store mo o sa terminal:",
       "noticeExternal": "Ang package manager ng system mo ang nag-a-update ng kopyang ito. Doon mo i-update ang Launcher sa bersiyong {version}.",
       "commandLabel": "Command sa terminal para i-update ang Launcher",
@@ -7520,7 +7600,10 @@
       "copied": "Nakopya na",
       "downloadManually": "Manwal na i-download ang package",
       "noticeStore": "Mula sa app store ang kopyang ito. I-update ang Launcher doon para makuha ang bersiyong {version}.",
-      "noticeZypper": "Na-install ang kopyang ito mula sa isang .rpm package na kasama ang aming repository para sa zypper. I-update ito sa terminal:"
+      "noticeZypper": "Na-install ang kopyang ito mula sa isang .rpm package at nakakatanggap ito ng mga update mula sa aming repository para sa zypper.",
+      "availableBodyRestart": "I-download na ang update, saka i-restart ang Launcher para i-install ito.",
+      "readyBodyRestart": "Na-download at nasuri na ang update. Wala sa folder ng pag-install ang kopyang ito ng Launcher, kaya kailangan mong i-restart ang Launcher para ma-install ang update.",
+      "readyShortRestart": "Na-download na. I-restart ang Launcher para i-install ito."
     },
     "downloads": {
       "title": "Mga Download",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "Nagawa na ang Backup ng Mundong {name}",
           "worldMissing": "Walang Mundong {name} sa Instance na ito"
         }
-      }
+      },
+      "safetyTipShort": "Huwag ninyong ibigay kaninuman ang password ninyo o ang mga code mula sa email at text, kahit sa mga kaibigan."
     },
     "voice": {
       "call": "Tumawag",
@@ -9117,7 +9201,8 @@
       "saved": "Na-save",
       "reset": "Ibalik: {value}",
       "auto": "awtomatiko",
-      "empty": "walang laman"
+      "empty": "walang laman",
+      "which": "Hindi na-save:"
     },
     "sharedSettings": {
       "tag": "Pangkalahatan",
@@ -9301,7 +9386,6 @@
           "config": "Folder ng mga setting",
           "crashReports": "Folder ng mga ulat ng crash"
         },
-        "intro": "Hindi pinayagan ng firmware ng telepono ninyo na direktang buksan ang file manager ng system. Puwede ninyong buksan ang folder na ito sa Files o ZArchiver — nakakonekta na ang Launcher sa system storage ng Android.",
         "pathLabel": "Path sa file manager",
         "filesApp": "Files",
         "appName": "Fenek Launcher",
@@ -9317,7 +9401,19 @@
         "retryFull": "Subukang buksan muli",
         "retrying": "Binubuksan…",
         "copyPath": "Kopyahin ang path",
-        "copied": "Nakopya na"
+        "copied": "Nakopya na",
+        "introShort": "Hindi mabuksan ng telepono ninyo ang folder na ito. Magdagdag ng file dito, o kayo mismo ang magbukas ng folder sa Files.",
+        "howManual": "Paano buksan nang mano-mano"
+      },
+      "fromGame": {
+        "title": "Hindi naidagdag ang file",
+        "pick": {
+          "mods": "Pumili ng Mod (.jar)",
+          "resourcepacks": "Pumili ng Resource Pack (.zip)",
+          "shaderpacks": "Pumili ng Shader (.zip)"
+        },
+        "another": "Pumili ng iba",
+        "back": "Bumalik sa laro"
       }
     },
     "parental": {
@@ -9836,6 +9932,48 @@
         "returnButton": "Bumalik sa Fenek",
         "openButton": "Buksan ang Fenek",
         "closeTab": "Maaari na ninyong isara ang tab na ito."
+      },
+      "phoneLinks": {
+        "packs": "Mga Resource Pack",
+        "shaders": "Mga Shader",
+        "mods": "Mga Mod",
+        "datapacks": "Mga Data Pack",
+        "own": "Mga idinagdag mo: {count}",
+        "ownNone": "Wala ka pang idinadagdag",
+        "catalog": "Hanapin sa katalogo",
+        "fromPhone": "Idagdag mula sa phone",
+        "inLauncher": "Buksan sa Launcher",
+        "added": "Naidagdag at nasuri: {name}",
+        "helpCatalog": "Katalogo: mga pack para sa {version} na nasuri na ng Fenek.",
+        "helpPhone": "Mula sa phone: pumili ng file, halimbawa sa Downloads. Susuriin muna ito ng Fenek.",
+        "helpAppears": "Lalabas agad ang bagong pack sa listahan sa laro. Hindi na kailangang i-restart.",
+        "helpOldGame": "Lalabas ang bagong pack kapag binuksan mo ulit ang screen na ito.",
+        "helpRestart": "Gagana ang mga bagong Mod pagkatapos mong i-restart ang laro.",
+        "helpModsCatalog": "Katalogo: mga Mod para sa {version} na nasuri na ng Fenek.",
+        "saveCopy": "Mag-save ng kopya",
+        "copySaved": "Na-save ang kopya",
+        "sendFriend": "Ipadala sa kaibigan",
+        "worldFacts": "{size} · nilaro {when}",
+        "helpSaveCopy": "Mase-save ang kopya sa Mga kopya ng Mundo, at puwede mo itong ibalik anumang oras.",
+        "helpSend": "Matatanggap ng kaibigan mo ang Mundo bilang isang file na mabubuksan sa Fenek o Minecraft.",
+        "copies": "Mga kopya ng Mundo",
+        "copiesFacts": "Mga kopya: {count} · {size}",
+        "copiesNone": "Wala pang kopya",
+        "restore": "Ibalik",
+        "restored": "Naibalik bilang bagong Mundo: {name}",
+        "allCopies": "Lahat ng kopya sa Launcher",
+        "helpRestore": "Ginagawang hiwalay na Mundo ng “Ibalik” ang kopya, kaya walang mapapatungan.",
+        "screenshot": "Screenshot",
+        "share": "Ibahagi",
+        "allShots": "Lahat ng Screenshot",
+        "safeTitle": "Magpabukas ng link sa nakatatanda",
+        "safeText": "Hindi nagbubukas ng mga link mula sa laro ang pambatang mode.",
+        "ok": "Gets ko",
+        "qr": "QR para sa magulang",
+        "qrText": "Ipa-scan sa magulang mo ang code gamit ang camera ng phone niya para mabuksan ang link.",
+        "noBrowser": "Walang browser sa phone na ito para buksan ang link.",
+        "help": "Gabay",
+        "close": "Isara"
       }
     },
     "accountSafety": {
@@ -9930,7 +10068,7 @@
       "stripGame": "Minecraft {game}",
       "open": "Buksan ang mga tagumpay",
       "fresh": "Bago",
-      "tabs": "Aling mga tagumpay",
+      "tabs": "Mga kategorya ng tagumpay",
       "tabLauncher": "Launcher",
       "tabGame": "Minecraft",
       "tabMods": "Mga Mod",
@@ -9947,7 +10085,6 @@
       "failed": "Hindi ma-load ang mga tagumpay.",
       "earned": "Nakamit",
       "place": "“{world}” · {instance} · {date}",
-      "toastNew": "Bago",
       "toastAll": "Lahat ng tagumpay",
       "close": "Isara",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "Suot",
         "wearAll": "Isuot lahat",
         "wearInstead": "Ito ang isuot",
-        "later": "Mamaya",
-        "newOne": "Bagong palamuti",
         "newMany": "{count, plural, one {# bagong palamuti} other {# bagong palamuti}}",
         "newAchievements": "{count, plural, one {# bagong tagumpay} other {# bagong tagumpay}}",
         "moreRewards": "{count, plural, one {# pang gantimpala} other {# pang gantimpala}}",
-        "moreAchievements": "{count, plural, one {At # pang tagumpay} other {At # pang tagumpay}}",
-        "alsoEarned": "Nakamit din: {names}",
         "choose": "Pumili sa Mga Palamuti",
         "signIn": "Mag-sign in sa Fenek Account mo para maisuot ito.",
         "wearFailed": "Hindi maisuot. Subukan ulit pagkalipas ng isang minuto.",
@@ -10083,16 +10216,17 @@
         "modWholeHow": "Kamitin ang lahat ng tagumpay sa Mod na {mod}.",
         "modOneHow": "Kamitin ang tagumpay na ito sa Mod na {mod}.",
         "wholeTabHow": "Kumpletuhin ang lahat ng tagumpay sa tab na “{tab}”.",
-        "viewMode": "View ng preview",
+        "viewMode": "Preview mode",
         "viewClose": "Malapitan",
         "viewFull": "Buong Skin",
         "viewItem": "Item lang",
         "zoomIn": "I-zoom in",
         "zoomOut": "I-zoom out",
         "expand": "Palakihin",
-        "controlsHint": "I-drag para paikutin · i-right-drag para ilipat · mag-scroll para mag-zoom · i-double-click para i-reset"
+        "controlsHint": "I-drag para paikutin · i-right-drag para ilipat · mag-scroll para mag-zoom · i-double-click para i-reset",
+        "signInWear": "Mag-sign in at isuot"
       },
-      "helpTip": "Nasa tatlong tab ang mga tagumpay sa Launcher, Minecraft at mga Mod. I-click ang kahit anong gantimpala o tropeo para isukat ito sa 3D. Puwede kang magsuot ng hanggang 3 tropeo at magpakita ng hanggang 3 badge sa tabi ng Username mo."
+      "helpTip": "Nasa tatlong tab ang mga tagumpay: Launcher, Minecraft at Mga Mod. I-click ang kahit anong gantimpala o tropeo para isukat ito sa 3D. Puwede kayong magsuot ng hanggang 3 tropeo at magpakita ng hanggang 3 badge sa tabi ng Username ninyo."
     },
     "space": {
       "title": "Kulang ang espasyo",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Hindi pa tapos ang naunang pagtanggal sa Instance na ito, at ginagamit pa ang mga file nito. I-restart ang Launcher, saka subukan ulit.",
     "This file is too large to share.": "Masyadong malaki ang file na ito para ibahagi.",
     "This server's game version isn't known yet.": "Hindi pa alam ang bersiyon ng laro sa Server na ito.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Para sa Apple silicon ang Java na ito at hindi ito gagana sa Mac na ito. Pumili ng ibang Java sa mga setting ng laro, o hayaang pumili ang Launcher."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Para sa Apple silicon ang Java na ito at hindi ito gagana sa Mac na ito. Pumili ng ibang Java sa mga setting ng laro, o hayaang pumili ang Launcher.",
+    "Handoff failed: the world’s settings are too big.": "Hindi nailipat sa iba ang pag-host: masyadong malaki ang mga setting ng Mundo.",
+    "Hosting was stopped while the world started.": "Itinigil ang pag-host habang nagsisimula ang Mundo."
   }
 }

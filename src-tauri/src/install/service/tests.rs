@@ -1266,6 +1266,7 @@ async fn pack_install_retry_replays_operation_without_error_or_removal() {
         update: false,
         without_copy: false,
         launch_after: false,
+        yours: None,
     };
 
     let first = crate::commands::enqueue_with_setup(&f.service, &root, &req_id, created.id, &setup)

@@ -258,9 +258,9 @@ function Welcome({
   const rate = isolate(usd(one ?? topRate(rules), { price: true }));
   const threshold = isolate(usd(rules.thresholdMicro));
   const signedIn = view.cabinet !== null;
+  // "No subscribers needed" is the lead's own words, so it is not a promise again.
   const promises: [string, string][] = [
     [t.promiseMoneyHead, t.promiseMoney({ threshold })],
-    [t.promiseEveryoneHead, t.promiseEveryone],
     [t.promiseSimpleHead, t.promiseSimple],
   ];
   const steps: [IconName, string, string][] = [
@@ -305,6 +305,8 @@ function Welcome({
               <p>{strings.earn.signInAgain}</p>
             </Notice>
           )}
+          {/* Who can take part and who is paid, read before the button, not under it. */}
+          <p className={styles.small}>{t.needsAccount}</p>
           <div className={styles.actions}>
             {signedIn ? (
               <Button variant="primary" size="large" onClick={onStart}>
@@ -317,7 +319,6 @@ function Welcome({
             )}
             <Button onClick={onStart}>{strings.earn.rules}</Button>
           </div>
-          <p className={styles.small}>{t.needsAccount}</p>
         </div>
         <Calculator rules={rules} />
       </div>

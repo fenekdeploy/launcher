@@ -15,6 +15,25 @@
   line-height: 1.45;
 }
 
+.titleLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.leadTip {
+  display: none;
+}
+
+:root[data-android] .leadTip {
+  display: inline-flex;
+}
+
+:root[data-android] .lead {
+  display: none;
+}
+
 .problem {
   display: flex;
   flex-wrap: wrap;

@@ -193,8 +193,9 @@ fn same(a: &Nick, b: &Nick) -> bool {
 /// [`MAX_NICKS`], in a stable order.
 pub fn nicks_for(members: &[Nick], host: &Nick) -> Vec<Nick> {
     let mut nicks: Vec<Nick> = members.iter().filter(|n| !same(n, host)).cloned().collect();
-    nicks.sort();
-    nicks.dedup();
+    // The game ignores case, so "Alex" and "alex" are one player, listed once.
+    nicks.sort_by_key(|n| n.as_str().to_ascii_lowercase());
+    nicks.dedup_by(|a, b| same(a, b));
     nicks.truncate(MAX_NICKS);
     nicks
 }
@@ -230,10 +231,15 @@ impl WorldServer for SoloServer {
     fn kick(&self, nick: &Nick) -> LauncherResult<()> {
         // A nick taken off the list disconnects its player.
         let mut current = lock(&self.nicks);
-        if !current.0.contains(nick) {
+        if !current.0.iter().any(|n| same(n, nick)) {
             return Ok(());
         }
-        let nicks: Vec<Nick> = current.0.iter().filter(|n| *n != nick).cloned().collect();
+        let nicks: Vec<Nick> = current
+            .0
+            .iter()
+            .filter(|n| !same(n, nick))
+            .cloned()
+            .collect();
         self.tell_mod(&mut current, nicks)
     }
 

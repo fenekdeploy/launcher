@@ -141,8 +141,10 @@ export function useOwnSkin(): { src: string; slim: boolean } | null | undefined 
 }
 
 /** What the account wears now and may wear; null while it comes or when signed out. */
-export function useDecorMine(): [DecorMine | null, (mine: DecorMine) => void] {
+export function useDecorMine(): [DecorMine | null, (mine: DecorMine) => void, boolean] {
   const [mine, setMine] = useState<DecorMine | null>(null);
+  // Whether the answer came, so "not signed in" is told apart from "still asking".
+  const [asked, setAsked] = useState(false);
   useEffect(() => {
     let live = true;
     ipc
@@ -150,12 +152,15 @@ export function useDecorMine(): [DecorMine | null, (mine: DecorMine) => void] {
       .then((m) => {
         if (live) setMine(m);
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (live) setAsked(true);
+      });
     return () => {
       live = false;
     };
   }, []);
-  return [mine, setMine];
+  return [mine, setMine, asked];
 }
 
 /** Puts these on over what is worn: each takes its slot from what was there. */

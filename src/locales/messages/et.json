@@ -70,8 +70,6 @@
         "leadUpTo": "Sa ei pea olema sisulooja. Tee Short, klipp või striim, kus on näha käivitajat, ja teeni iga 1000 vaatamise eest kuni {rate}, isegi kui sul pole ühtegi tellijat.",
         "promiseMoneyHead": "Päris raha.",
         "promiseMoney": "Väljamaksed krüptorahas, näiteks USDT-s, alates summast {threshold}.",
-        "promiseEveryoneHead": "Igale mängijale.",
-        "promiseEveryone": "Osaleda saavad kõik, tellijate arv pole oluline.",
         "promiseSimpleHead": "Lihtne.",
         "promiseSimple": "Kirjeldusse lisatava lingi saad käivitajast.",
         "start": "Hakka teenima",
@@ -2420,7 +2418,6 @@
       },
       "search": "Otsi versiooni",
       "noMatch": "Sobivaid versioone pole.",
-      "verified": "Kontrollitud",
       "latest": "Uusim",
       "selected": "Valitud: {id}",
       "noneSelected": "Vali versioon.",
@@ -2846,13 +2843,13 @@
         },
         "missing_dependency": {
           "title": "Mod vajab teist modi",
-          "cause": "{mod} vajab modi {dependency}{required, select, none {} other { ({required})}}, kuid see pole paigaldatud.{count, plural, =1 {} one { Kokku on puudu # sõltuvus.} other { Kokku on puudu # sõltuvust.}}",
-          "fix": "Lisa modide kausta selle Minecrafti versiooni ja modilaaduri jaoks mõeldud {dependency} või eemalda {mod}."
+          "cause": "{mod} vajab modi {dependency}{required, select, none {} other { ({required})}}, kuid see pole paigaldatud.{count, plural, =1 {} one { Kokku on puudu # mod.} other { Kokku on puudu # modi.}}",
+          "fix": "Paigaldage kataloogist {dependency} või lülitage {mod} välja."
         },
         "wrong_dependency_version": {
           "title": "Mod vajab teise modi muud versiooni",
-          "cause": "{mod} vajab modi {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {, kuid paigaldatud on {found}}}.{count, plural, =1 {} one { Kokku on täitmata # nõue.} other { Kokku on täitmata # nõuet.}}",
-          "fix": "Uuenda modide kaustas {dependency} versioonile, mida {mod} vajab, või kasuta modi {mod} vanemat versiooni."
+          "cause": "{mod} vajab modi {dependency} teist versiooni{required, select, none {} other {: {required}}}{found, select, none {} other {, kuid paigaldatud on {found}}}.{count, plural, =1 {} one { Kokku vajab # mod teise modi muud versiooni.} other { Kokku vajavad # modi teise modi muud versiooni.}}",
+          "fix": "Paigaldage kataloogist modi {dependency} õige versioon või lülitage {mod} välja."
         },
         "wrong_minecraft_version": {
           "title": "Mod on mõeldud teisele Minecrafti versioonile",
@@ -2876,8 +2873,8 @@
         },
         "mod_for_other_loader": {
           "title": "Mod on mõeldud teisele modilaadurile",
-          "cause": "{file, select, none {Mõned modide kaustas olevad failid on {loader, select, none {mõeldud teisele modilaadurile} other {modilaaduri {loader} modid}}, nii et selle paigalduse modilaadur jätab need vahele.} other {{file} on {loader, select, none {mõeldud teisele modilaadurile} other {modilaaduri {loader} mod}}, nii et selle paigalduse modilaadur jätab selle vahele.}}",
-          "fix": "Eemalda see või laadi alla selle paigalduse modilaadurile mõeldud versioon."
+          "cause": "{file, select, none {Mõned modide kaustas olevad failid on {loader, select, none {mõeldud teisele modilaadurile} other {modilaaduri {loader} modid}}, nii et selle paigalduse modilaadur jätab need vahele.} other {{file} on {loader, select, none {mõeldud teisele modilaadurile} other {modilaaduri {loader} mod}}, nii et selle paigalduse modilaadur ei saa seda käivitada.}}",
+          "fix": "Paigaldage iga sellise modi puhul selle paigalduse modilaaduriga ühilduv versioon või lülitage mod välja."
         },
         "corrupt_mod_file": {
           "title": "Fail on kahjustatud",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "Java telefonis",
-        "sectionHint": "Java versioonid telefonis ja paigaldused, mis neid kasutavad.",
         "hint": "Iga mänguversioon saab oma Java, nagu arvutiski. Java 25 on rakenduses olemas, aga Java 8, 17 ja 21 laaditakse alla siis, kui mõni paigaldus neid esimest korda vajab.",
         "name": "Java {major}",
         "builtin": "Rakenduses olemas",
@@ -3948,8 +3944,8 @@
         "unavailable": "Tuleb rakenduse uuendusega",
         "uses": "{count, plural, =0 {Paigaldusi pole} one {# paigaldus} other {# paigaldust}}",
         "remove": "Eemalda",
-        "removeHint": "Seda kasutavad paigaldused laadivad selle järgmisel parandamisel uuesti alla.",
-        "value": "Java {major} telefonile"
+        "value": "Java {major} telefonile",
+        "removeAgain": "Kui parandad paigaldust, mis vajab seda Java versiooni, laadib käivitaja selle uuesti alla."
       },
       "languages": {
         "title": "Liidese keel",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "Näita viimast edusammu",
       "discordAdvancementHint": "Pärast edusammu saamist ilmub sinu olekus mängu alla 10 minutiks rida, näiteks „Viimane: Teemandid!“.",
-      "worldsTitle": "Maailmad sõpradega"
+      "worldsTitle": "Maailmad sõpradega",
+      "whatIsCounted": "Mida loendame"
     },
     "storage": {
       "issuesTitle": "Salvestusruumi teated"
@@ -4282,7 +4279,8 @@
       "exported": "Salvestatud failina {name}. Enne saatmist vaata fail üle.",
       "exportCancelled": "Eksport tühistatud.",
       "running": "Pooleli",
-      "now": "praegu"
+      "now": "praegu",
+      "nothingYet": "Toiminguid ega mängu käivitamisi pole veel olnud."
     },
     "about": {
       "title": "Teave",
@@ -4506,7 +4504,6 @@
       "installations": "Paigaldused",
       "storage": "Kõik kuvatõmmised võtavad kokku {size} ruumi",
       "noShots": "Pilte pole",
-      "pressF2": "Vajuta mängus F2",
       "lastLine": "viimane pilt {date}",
       "folder": "Kaust",
       "toInstallation": "Ava paigaldus",
@@ -4578,7 +4575,6 @@
       "more": "Näita veel",
       "notInCatalog": "Pole kataloogis? Kleebi Modrinthi või CurseForge'i projekti link ja projekt lisatakse kataloogi.",
       "addToCatalog": "Lisa kataloogi",
-      "modpacksHint": "Modipakk lisatakse uue paigaldusena, millel on oma Minecrafti versioon, modilaadur ja modid. packwizi paki lisamiseks kleebi selle pack.toml-faili link jaotisse „Lisa kataloogi”.",
       "importing": "Lisamine…",
       "by": "autor: {author}",
       "downloads": "Allalaadimisi: {count}",
@@ -4635,7 +4631,6 @@
         "notKept": "Pole veel kataloogis. Esimesel paigaldamisel laaditakse see allikast alla.",
         "fetchAsked": "Kataloog salvestab seda versiooni.",
         "versionGone": "Allikas seda versiooni enam pole, kuid kataloogis on see alles.",
-        "onPhone": "Telefonis kontrollitud",
         "phoneFact": "Telefonis",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, maailma sisenemine õnnestus {passed} telefonis {phones, plural, one {# telefonist} other {# telefonist}}",
         "phoneHint": "Meie testtelefonides kontrolliti just seda versiooni. Uuemaid versioone pole veel kontrollitud.",
@@ -4666,7 +4661,7 @@
         "anyChannel": "Kõik tüübid",
         "noneMatch": "Ükski versioon ei vasta valitud filtritele.",
         "showAll": "Näita kõiki",
-        "held": "Kataloogi pahavarakontroll pani selle versiooni faili otsuse tegemiseni ootele. Seda ei saa paigaldada.",
+        "held": "Kataloogi pahavarakontroll pani selle versiooni faili ootele. Seda versiooni ei saa paigaldada enne, kui oleme otsustanud, kas fail on ohutu.",
         "playerPack": "Mängija modipakk",
         "report": "Teata",
         "reportReason": "Põhjus",
@@ -4817,12 +4812,12 @@
           "mixin_crash": "konflikt miksinite laadimisel",
           "oom": "mälu ei jätku",
           "native_crash": "omakoodi krahh",
-          "timeout": "käivitamine takerdus enne avakuva",
+          "timeout": "ei jõudnud peamenüüsse",
           "other": "krahh käivitamisel"
         },
         "phoneRisk": "Ei pruugi telefonis töötada",
         "phoneRiskFact": "Ei pruugi telefonis käivituda: kasutusel on {reasons}.",
-        "phoneRiskHint": "Leitud faili automaatkontrolliga; telefonis pole veel testitud.",
+        "phoneRiskHint": "Leitud faili automaatkontrolliga. Telefonis pole seda versiooni veel kontrollitud.",
         "phoneRiskHere": "See versioon kasutab arvutile mõeldud funktsioone ({reasons}) ega pruugi selles telefonis töötada. Seda pole veel telefonis testitud.",
         "phoneRiskReasons": {
           "vulkan_only": "Vulkani renderdaja",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "Uusim versioon",
         "updatedOn": "Uuendatud {date}",
         "sourceCheckedLabel": "Kataloogis kontrollitud",
-        "sourceCheckedTip": "Kataloogis kontrollitud: fail on meie serverites ja läbinud turvakontrolli."
+        "sourceCheckedTip": "Kataloogis kontrollitud: fail on meie serverites ja läbinud turvakontrolli.",
+        "trailer": "Treiler",
+        "trailerPlay": "Vaata treilerit"
       },
       "add": {
         "title": "Lisa {title} paigaldusse {name}",
@@ -4898,7 +4895,15 @@
         "pcOnly": "{title} sisaldab teeke ainult platvormidele {platforms}, seega telefonis see mod ei käivitu.",
         "wrongHere": "{title} vajab modi {mod}{versions}, kuid paigalduses on {found}.",
         "breaksHere": "{title} ei tööta koos modiga {mod} {found}.",
-        "otherPlatform": "{title} sisaldab platvormipõhiseid teeke ainult platvormidele {platforms}, seega ei pruugi see mod selles arvutis käivituda."
+        "otherPlatform": "{title} sisaldab platvormipõhiseid teeke ainult platvormidele {platforms}, seega ei pruugi see mod selles arvutis käivituda.",
+        "knownIntro": "On teada, et nende modiversioonidega jookseb mäng kokku:",
+        "knownNewer": "{title} {found} paneb mängu kokku jooksma. Versioonis {good} on see parandatud.",
+        "knownOlder": "{title} {found} paneb mängu kokku jooksma. Versioon {good} töötab.",
+        "knownOff": "{title} {found} paneb mängu kokku jooksma ja töötavat versiooni veel pole.",
+        "updateTo": "Uuenda versioonile {number}",
+        "rollBack": "Taasta versioon {number}",
+        "turnOff": "Lülita välja",
+        "replace": "Asenda {loader} versiooniga"
       },
       "launchCheck": {
         "title": "Mäng ei pruugi käivituda",
@@ -4907,7 +4912,13 @@
         "cancel": "Mitte praegu",
         "fixedTitle": "Kõik on paigas",
         "fixed": "Modide failides ei takista enam miski mängu käivitamist.",
-        "play": "Mängi"
+        "play": "Mängi",
+        "knownTitle": "See modi versioon paneb mängu kokku jooksma",
+        "knownHelp": "Teistel mängijatel jooksis mäng just selle versiooniga kokku ning meie modipakkide kontrollid ja mängutestid kinnitasid seda. Ka lahendust kontrolliti samamoodi.",
+        "fixPlay": "Paranda ja mängi",
+        "playNewer": "Uuenda versioonile {n} ja mängi",
+        "playOlder": "Taasta versioon {n} ja mängi",
+        "playOff": "Lülita välja ja mängi"
       },
       "world": {
         "title": "Lisa kaart {title} paigaldusse {name}",
@@ -5065,7 +5076,8 @@
           "short": "Kõigile modipakkidele ei jätku ruumi. Märgitud on need, mis ära mahuvad.",
           "zone": "Vali kaust või zip"
         },
-        "downloading": "Modide allalaadimine"
+        "downloading": "Modide allalaadimine",
+        "fitsLess": "Näita vähem"
       },
       "pack": {
         "install": "Paigalda",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "Nime või lingi järgi",
         "curseforgeWay": "Ainult projekti lehe lingiga",
         "searchModrinth": "Otsi Modrinthist",
-        "tryLink": "Kleebi link"
+        "tryLink": "Kleebi link",
+        "packwizWay": "Modipaki pack.toml-i link"
       },
       "links": {
         "title": "Seosed: {name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "Sinu kataloogitaotlused",
         "requestsWaiting": "{count, plural, one {# taotlus ootab} other {# taotlust ootavad}}",
         "fitsOnly": "Ainult sobivad",
-        "phoneOnly": "Telefonides testitud",
-        "phoneAll": "Näita ka testimata projekte",
         "allOf": {
           "mod": "Kõik modid",
           "resourcepack": "Kõik ressursipakid",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "Teiseks failiks maskeeritud peidetud programm ({entry})",
         "findingNativeLibrary": "Süsteemi omateek ({entry})",
         "findingUnreadableNested": "Loetamatu arhiiv teise arhiivi sees ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Sinu modid",
+        "yourModsHelp": "Need modid lisasid ise, modipakis neid pole. Uuendus jätab need puutumata, kui sa ei vali teisiti.",
+        "keep": "Jäta alles",
+        "off": "Lülita välja",
+        "remove": "Eemalda",
+        "inPack": "Nüüd on see ka modipakis. Kahe koopiaga mäng ei käivitu.",
+        "noVersion": "Minecraft {game} jaoks pole versiooni",
+        "newer": "Uueneb versioonile {version}, mis on mõeldud Minecraft {game} jaoks"
+      },
+      "packHistory": {
+        "title": "Ajalugu",
+        "help": "Alles hoitakse 10 viimast versiooni. Saad neist igaühe taastada: sõbrad saavad selle tavalise uuendusena ja midagi ei lähe kaotsi.",
+        "all": "Kõik versioonid",
+        "pageTitle": "Versioonide ajalugu",
+        "back": "Taasta",
+        "now": "praegu kõigil",
+        "you": "Sina",
+        "someone": "Endine kaasautor",
+        "added": "+{count}",
+        "updated": "{count} uuendatud",
+        "removed": "{count} eemaldatud",
+        "same": "muudatusteta",
+        "restored": "taastatud {version}",
+        "restoreTitle": "Kas taastada kõigile {version}?",
+        "restoreText": "Sõbrad saavad selle uuendusena {number}. Versioon {version} ja kõik sellele järgnenud versioonid jäävad ajalukku alles.",
+        "restoreGo": "Taasta kõigile",
+        "restoring": "Taastamine…",
+        "cancel": "Loobu",
+        "done": "Versioon {version} on taas kõigil, nüüd numbriga {number}.",
+        "behind": "Modipakki uuendati just. Siin on värske versioonide ajalugu.",
+        "reading": "Ajaloo laadimine…",
+        "failed": "Ajalugu ei õnnestunud laadida. Kontrolli internetiühendust ja ava ajalugu uuesti."
+      },
+      "packAuthors": {
+        "title": "Kes saab modipakki muuta",
+        "help": "Kaasautorid saavad modipakki oma arvutis muuta ja vajutada „Uuenda kõigil“, nagu sinagi. Ainult sina saad modipaki kustutada, selle koodi tühistada ja kaasautoreid valida. Kaasautoriks saad teha sõbra, kes on modipaki juba paigaldanud.",
+        "owner": "Looja",
+        "author": "Kaasautor",
+        "you": "sina",
+        "notFriend": "Pole sinu sõbralistis",
+        "add": "Lisa kaasautor",
+        "addTitle": "Lisa kaasautor",
+        "addHint": "Sõbrad, kes on modipaki paigaldanud",
+        "addNone": "Ükski sinu sõber pole veel modipakki paigaldanud. Kui keegi seda teeb, saad ta kaasautoriks teha.",
+        "addGo": "Tee kaasautoriks",
+        "adding": "Lisamine…",
+        "addNote": "Kaasautoreid saab olla kuni {most}.",
+        "current": "uusim versioon",
+        "old": "vanem versioon",
+        "more": "Veel: {nick}",
+        "remove": "Eemalda kaasautor",
+        "notInstalled": "Mängijal {nick} pole enam seda modipakki. Kaasautoriks saad teha ainult sõbra, kellel on see modipakk paigaldatud.",
+        "full": "Modipakil on juba {most} kaasautorit. Eemalda keegi, et saaksid kellegi teise lisada.",
+        "notAFriend": "{nick} pole enam sinu sõbralistis. Kaasautoriks saad teha ainult sõbra.",
+        "cancel": "Tühista"
+      },
+      "packAuthor": {
+        "tag": "Kaasautor",
+        "behind": "{nick} on modipaki juba versioonile {number} uuendanud.",
+        "behindYou": "Modipakk on juba versioonile {number} uuendatud.",
+        "behindHelp": "Uuendada saab ainult uusimat versiooni, et kellegi muudatused kaotsi ei läheks. Laadi esmalt alla versioon {number}. Sinu modid jäävad alles ja seejärel saad modipakki kõigi jaoks uuendada.",
+        "take": "Laadi alla {number}",
+        "takeFailed": "Uue versiooni allalaadimine ebaõnnestus. Proovi minuti pärast uuesti.",
+        "newVersion": "Uus versioon",
+        "whoFixed": "Ainult modipaki looja otsustab, kes selle saab."
+      },
+      "modpackIsInstallation": "Modipakk paigaldatakse uue paigaldusena, millel on oma Minecrafti versioon, modilaadur ja modid."
     },
     "worlds": {
       "title": "Maailmad sõpradega",
@@ -7474,7 +7553,8 @@
           "downloading": "Versiooni {version} allalaadimine…",
           "ready": "Versioon {version} on alla laaditud ja paigaldatakse käivitaja sulgemisel.",
           "failed": "Viimase uuenduse paigaldamine nurjus.",
-          "readyPhone": "Versioon {version} on alla laaditud. Paigaldamiseks vajutage „Paigalda“."
+          "readyPhone": "Versioon {version} on alla laaditud. Paigaldamiseks vajutage „Paigalda“.",
+          "readyRestart": "Versioon {version} on alla laaditud. Paigaldamiseks taaskäivita käivitaja."
         },
         "fromStore": "Uuendused tulevad rakendusepoest, kust käivitaja on paigaldatud."
       },
@@ -7511,8 +7591,8 @@
       "readyBarLater": "Hiljem",
       "misplacedNotice": "Teisaldage käivitaja kausta „Rakendused“, et see saaks end ise uuendada.",
       "moveToApplications": "Teisalda rakenduste kausta",
-      "noticeApt": "See koopia on paigaldatud .deb-paketist koos meie APT-hoidlaga. Uuendage seda terminalis:",
-      "noticeDnf": "See koopia on paigaldatud .rpm-paketist koos meie DNF-hoidlaga. Uuendage seda terminalis:",
+      "noticeApt": "See koopia on paigaldatud .deb-paketist ja saab uuendusi meie APT-hoidlast.",
+      "noticeDnf": "See koopia on paigaldatud .rpm-paketist ja saab uuendusi meie DNF-hoidlast.",
       "noticeFlatpak": "Seda koopiat haldab Flatpak. Uuendage seda rakendustepoes või terminalis:",
       "noticeExternal": "Seda koopiat haldab süsteemi paketihaldur. Uuendage käivitaja seal versioonile {version}.",
       "commandLabel": "Terminalikäsk käivitaja uuendamiseks",
@@ -7520,7 +7600,10 @@
       "copied": "Kopeeritud",
       "downloadManually": "Laadi pakett käsitsi alla",
       "noticeStore": "See koopia on paigaldatud rakendusepoest. Uuendage seda seal versioonile {version}.",
-      "noticeZypper": "See koopia on paigaldatud .rpm-paketist koos meie zypperi hoidlaga. Uuendage seda terminalis:"
+      "noticeZypper": "See koopia on paigaldatud .rpm-paketist ja saab uuendusi meie zypperi hoidlast.",
+      "availableBodyRestart": "Laadi uuendus alla ja seejärel taaskäivita käivitaja, et uuendus paigaldada.",
+      "readyBodyRestart": "Uuendus on alla laaditud ja kontrollitud. See käivitaja koopia ei asu paigalduskaustas, seega tuleb uuenduse paigaldamiseks käivitaja taaskäivitada.",
+      "readyShortRestart": "Alla laaditud. Paigaldamiseks taaskäivita käivitaja."
     },
     "downloads": {
       "title": "Allalaadimised",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "Maailmast „{name}“ on varukoopia tehtud",
           "worldMissing": "Selles paigalduses pole maailma nimega „{name}“"
         }
-      }
+      },
+      "safetyTipShort": "Ärge jagage kellegagi oma parooli ega e-kirjade ja SMS-ide koode, isegi mitte sõpradega."
     },
     "voice": {
       "call": "Helista",
@@ -9117,7 +9201,8 @@
       "saved": "Salvestatud",
       "reset": "Taasta: {value}",
       "auto": "automaatne",
-      "empty": "tühi"
+      "empty": "tühi",
+      "which": "Salvestamata:"
     },
     "sharedSettings": {
       "tag": "Ühised",
@@ -9301,7 +9386,6 @@
           "config": "Seadete kaust",
           "crashReports": "Krahhiaruannete kaust"
         },
-        "intro": "Telefoni püsivara ei lubanud süsteemi failihaldurit otse avada. Saate selle kausta ise avada rakenduses Failid või ZArchiver — käivitaja on juba Androidi süsteemse salvestusruumiga ühendatud.",
         "pathLabel": "Asukoht failihalduris",
         "filesApp": "Failid",
         "appName": "Fenek Launcher",
@@ -9317,7 +9401,19 @@
         "retryFull": "Proovi uuesti avada",
         "retrying": "Avamine…",
         "copyPath": "Kopeeri asukoht",
-        "copied": "Kopeeritud"
+        "copied": "Kopeeritud",
+        "introShort": "Telefon ei saanud seda kausta avada. Lisage fail siin või avage kaust ise rakenduses Failid.",
+        "howManual": "Kuidas kausta ise avada"
+      },
+      "fromGame": {
+        "title": "Faili lisamine ebaõnnestus",
+        "pick": {
+          "mods": "Valige mod (.jar)",
+          "resourcepacks": "Valige ressursipakk (.zip)",
+          "shaderpacks": "Valige shader’ite pakk (.zip)"
+        },
+        "another": "Valige teine",
+        "back": "Tagasi mängu"
       }
     },
     "parental": {
@@ -9836,6 +9932,48 @@
         "returnButton": "Tagasi Fenekisse",
         "openButton": "Avage Fenek",
         "closeTab": "Võite selle vahekaardi sulgeda."
+      },
+      "phoneLinks": {
+        "packs": "Ressursipakid",
+        "shaders": "Shaderid",
+        "mods": "Modid",
+        "datapacks": "Andmepakid",
+        "own": "Enda omi: {count}",
+        "ownNone": "Enda omi veel pole",
+        "catalog": "Otsi kataloogist",
+        "fromPhone": "Lisa telefonist",
+        "inLauncher": "Ava käivitajas",
+        "added": "Lisatud ja kontrollitud: {name}",
+        "helpCatalog": "Kataloogis on versioonile {version} mõeldud pakid, mida Fenek on juba kontrollinud.",
+        "helpPhone": "Telefonist lisamiseks vali fail, näiteks allalaadimiste hulgast. Fenek kontrollib seda enne lisamist.",
+        "helpAppears": "Uus pakk ilmub kohe mängu loendisse, mängu pole vaja taaskäivitada.",
+        "helpOldGame": "Uus pakk ilmub siis, kui avad selle vaate uuesti.",
+        "helpRestart": "Uued modid hakkavad tööle pärast mängu taaskäivitamist.",
+        "helpModsCatalog": "Kataloogis on versioonile {version} mõeldud modid, mida Fenek on juba kontrollinud.",
+        "saveCopy": "Salvesta koopia",
+        "copySaved": "Koopia salvestatud",
+        "sendFriend": "Saada sõbrale",
+        "worldFacts": "{size} · mängitud {when}",
+        "helpSaveCopy": "Koopia salvestatakse jaotisse „Maailmade koopiad“ ja saad selle igal ajal taastada.",
+        "helpSend": "Sõber saab maailma ühe failina, mille saab avada Fenekis või Minecraftis.",
+        "copies": "Maailmade koopiad",
+        "copiesFacts": "Koopiaid: {count} · {size}",
+        "copiesNone": "Koopiaid veel pole",
+        "restore": "Taasta",
+        "restored": "Taastatud uue maailmana: {name}",
+        "allCopies": "Kõik koopiad käivitajas",
+        "helpRestore": "„Taasta“ loob koopiast eraldi maailma, nii et midagi ei kirjutata üle.",
+        "screenshot": "Kuvatõmmis",
+        "share": "Jaga",
+        "allShots": "Kõik kuvatõmmised",
+        "safeTitle": "Palu täiskasvanul link avada",
+        "safeText": "Lasterežiimis ei saa mängust linke avada.",
+        "ok": "Selge",
+        "qr": "QR-kood vanemale",
+        "qrText": "Palu vanemal suunata oma telefoni kaamera koodile, et link tema telefonis avada.",
+        "noBrowser": "Selles telefonis pole lingi avamiseks brauserit.",
+        "help": "Vihje",
+        "close": "Sulge"
       }
     },
     "accountSafety": {
@@ -9930,7 +10068,7 @@
       "stripGame": "Minecraft {game}",
       "open": "Ava saavutused",
       "fresh": "Uued",
-      "tabs": "Millised saavutused",
+      "tabs": "Saavutuste liigid",
       "tabLauncher": "Käivitaja",
       "tabGame": "Minecraft",
       "tabMods": "Modid",
@@ -9947,7 +10085,6 @@
       "failed": "Saavutusi ei õnnestunud laadida.",
       "earned": "Teenitud",
       "place": "„{world}” · {instance} · {date}",
-      "toastNew": "Uus",
       "toastAll": "Kõik saavutused",
       "close": "Sulge",
       "groups": {
@@ -9989,7 +10126,7 @@
         },
         "old_version": {
           "name": "Ajamasin",
-          "how": "Mängida versioonist 1.8 vanemat versiooni"
+          "how": "Mängi mõnda varasemat versiooni kui 1.8"
         },
         "versions_5": {
           "name": "Iga versioon loeb",
@@ -10065,13 +10202,9 @@
         "worn": "Seljas",
         "wearAll": "Pane kõik selga",
         "wearInstead": "Pange see asemele",
-        "later": "Hiljem",
-        "newOne": "Uus kaunistus",
         "newMany": "{count, plural, one {# uus kaunistus} other {# uut kaunistust}}",
         "newAchievements": "{count, plural, one {# uus saavutus} other {# uut saavutust}}",
         "moreRewards": "{count, plural, one {Veel # auhind} other {Veel # auhinda}}",
-        "moreAchievements": "{count, plural, one {Ja veel # saavutus} other {Ja veel # saavutust}}",
-        "alsoEarned": "Lisaks teenitud: {names}",
         "choose": "Vali kaunistustest",
         "signIn": "Selgapanemiseks logige sisse oma Feneki kontole.",
         "wearFailed": "Selgapanemine ebaõnnestus. Proovige minuti pärast uuesti.",
@@ -10083,16 +10216,17 @@
         "modWholeHow": "Teenige kõik modi {mod} saavutused.",
         "modOneHow": "Teenige see saavutus modis {mod}.",
         "wholeTabHow": "Täitke kõik vahekaardi „{tab}” saavutused.",
-        "viewMode": "Eelvaate vaade",
+        "viewMode": "Eelvaate režiim",
         "viewClose": "Lähivaade",
         "viewFull": "Kogu välimus",
         "viewItem": "Ainult ese",
         "zoomIn": "Suurenda",
         "zoomOut": "Vähenda",
         "expand": "Suurem eelvaade",
-        "controlsHint": "Lohistage pööramiseks · paremklahviga lohistage liigutamiseks · kerige suumimiseks · topeltklõpsake lähtestamiseks"
+        "controlsHint": "Lohistage pööramiseks · paremklahviga lohistage liigutamiseks · kerige suumimiseks · topeltklõpsake lähtestamiseks",
+        "signInWear": "Logi sisse ja kanna"
       },
-      "helpTip": "Kolmel vahekaardil on käivitaja, Minecrafti ja modide saavutused. Klõpsake auhinnal või trofeel, et seda 3D-vaates proovida. Korraga saate kanda kuni 3 trofeed ja näidata kasutajanime kõrval kuni 3 märki."
+      "helpTip": "Saavutused on kolmel vahekaardil: „Käivitaja”, „Minecraft” ja „Modid”. Klõpsake auhinnal või trofeel, et seda 3D-vaates proovida. Korraga saate kanda kuni 3 trofeed ja näidata kasutajanime kõrval kuni 3 märki."
     },
     "space": {
       "title": "Ruumi ei jätku",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Selle paigalduse eelmine kustutamine jäi pooleli ja selle failid on veel kasutuses. Taaskäivitage käivitaja ja proovige uuesti.",
     "This file is too large to share.": "See fail on jagamiseks liiga suur.",
     "This server's game version isn't known yet.": "Selle serveri mänguversioon pole veel teada.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "See Java on mõeldud Apple Siliconi kiibiga Macile ega tööta selles arvutis. Valige mängu seadetest teine Java või laske käivitajal valida."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "See Java on mõeldud Apple Siliconi kiibiga Macile ega tööta selles arvutis. Valige mängu seadetest teine Java või laske käivitajal valida.",
+    "Handoff failed: the world’s settings are too big.": "Majutamise üleandmine ebaõnnestus: maailma seaded on liiga mahukad.",
+    "Hosting was stopped while the world started.": "Majutamine peatati maailma käivitumise ajal."
   }
 }

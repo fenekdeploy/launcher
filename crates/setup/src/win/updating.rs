@@ -7,6 +7,10 @@
 //! did), and closes the moment the updated launcher opens a visible window (or
 //! [`MAX_WAIT`] after the package ended). A package that fails or cannot start
 //! brings the old launcher back, which counts the failed install.
+//!
+//! The package installs where the registry says the launcher is, so it runs only for
+//! that very launcher. A copy elsewhere (moved, or portable) is updated in its own
+//! folder instead, without the package's installer ([`crate::moved`]).
 
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
@@ -86,6 +90,22 @@ fn our_package(path: &Path) -> bool {
     folder == temp && plain_file
 }
 
+/// Whether the launcher `exe` is the one installed, in the folder the registry names.
+fn registered_here(exe: &Path) -> bool {
+    let real = |p: &Path| p.canonicalize().ok();
+    let (Some(folder), Some(installed)) = (
+        exe.parent().and_then(real),
+        sys::installed_dir().and_then(|d| real(Path::new(&d))),
+    ) else {
+        return false;
+    };
+    let text = |p: &Path| p.to_string_lossy().into_owned();
+    crate::winpath::same(
+        text(&folder).trim_start_matches(r"\\?\"),
+        text(&installed).trim_start_matches(r"\\?\"),
+    )
+}
+
 /// Starts the package silently; the caller has checked it with [`our_package`].
 fn start_package(path: &Path) -> Option<Child> {
     Command::new(path)
@@ -93,6 +113,56 @@ fn start_package(path: &Path) -> Option<Child> {
         .creation_flags(NO_WINDOW)
         .spawn()
         .ok()
+}
+
+/// Updates the copy `exe` in its own folder and opens it; `true` once the new launcher
+/// runs. One that ends with a failure before its window shows gets its old programs
+/// back, and the caller opens the old one.
+fn update_in_place(package: &Path, exe: &Path, old_pid: u32) -> bool {
+    let Ok(exe) = exe.canonicalize() else {
+        return false;
+    };
+    let swapped = match crate::moved::update(package, &exe) {
+        Ok(swapped) => swapped,
+        Err(e) => {
+            crate::log::line(&format!("updating in_place failed {e}"));
+            return false;
+        }
+    };
+    let mut command = Command::new(&exe);
+    if let Some(dir) = exe.parent() {
+        command.current_dir(dir);
+    }
+    let Ok(mut child) = command.spawn() else {
+        let back = swapped.undo().is_ok();
+        crate::log::line(&format!("updating in_place start failed back={back}"));
+        return false;
+    };
+    let start = Instant::now();
+    while start.elapsed() < MAX_WAIT {
+        if sys::other_launcher_window_open(&exe, old_pid) {
+            crate::log::line("updating in_place opened");
+            swapped.finish();
+            return true;
+        }
+        match child.try_wait() {
+            Ok(Some(status)) if !status.success() => {
+                let back = swapped.undo().is_ok();
+                crate::log::line(&format!("updating in_place exited back={back}"));
+                return false;
+            }
+            // Ended well with no window: it handed over to a launcher already open.
+            Ok(Some(_)) => {
+                swapped.finish();
+                return true;
+            }
+            _ => {}
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    // Still starting (or in the tray): it stays; the old programs go at the next update.
+    crate::log::line("updating in_place no window yet");
+    true
 }
 
 /// Brings the launcher that was there back when the update did not go in.
@@ -315,10 +385,19 @@ fn install(pid: u32, package: &Path, target: Option<&Path>, done: &OnceLock<Inst
     }
     // A path that fails the check is neither run nor removed: it is not the launcher's.
     let ours = our_package(package);
-    let installed = ours
-        && start_package(package)
+    // The package installs where the registry says the launcher is: run only for that
+    // very launcher. A copy elsewhere (a portable one, moved), or one with no install
+    // recorded, is updated in its own folder.
+    let here = target.is_some_and(registered_here);
+    crate::log::line(&format!("updating registered_here={here}"));
+    let installed = match target {
+        _ if !ours => false,
+        _ if here => start_package(package)
             .and_then(|mut child| child.wait().ok())
-            .is_some_and(|status| status.success());
+            .is_some_and(|status| status.success()),
+        Some(exe) => update_in_place(package, exe, pid),
+        None => false,
+    };
     if ours {
         let _ = std::fs::remove_file(package);
     }

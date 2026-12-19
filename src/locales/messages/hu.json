@@ -70,8 +70,6 @@
         "leadUpTo": "Nem kell tartalomgyártónak lenned. Készíts Short-videót, klipet vagy streamet, amelyben látszik a Launcher, és minden 1 000 megtekintésért akár {rate} is járhat, akkor is, ha nincs egyetlen feliratkozód sem.",
         "promiseMoneyHead": "Valódi pénz.",
         "promiseMoney": "Kriptovalutában, például USDT-ben fizetünk, amint összegyűlt {threshold}.",
-        "promiseEveryoneHead": "Minden játékosnak.",
-        "promiseEveryone": "Nincs válogatás, és nem kell hozzá adott számú feliratkozó.",
         "promiseSimpleHead": "Egyszerű.",
         "promiseSimple": "A leírásba illeszthető linket a Launcher adja.",
         "start": "Pénzkeresés",
@@ -2420,7 +2418,6 @@
       },
       "search": "Verzió keresése",
       "noMatch": "Nincs megfelelő verzió.",
-      "verified": "Ellenőrzött",
       "latest": "Legújabb",
       "selected": "Kiválasztva: {id}",
       "noneSelected": "Válassz verziót.",
@@ -2846,13 +2843,13 @@
         },
         "missing_dependency": {
           "title": "Egy modhoz másik mod is kell",
-          "cause": "A(z) {mod} működéséhez szükséges a(z) {dependency}{required, select, none {} other { ({required})}}, de nincs telepítve.{count, plural, =1 {} one { Összesen # függőség hiányzik.} other { Összesen # függőség hiányzik.}}",
-          "fix": "Tedd a modok mappájába a(z) {dependency} ezen Minecraft-verzióhoz és modbetöltőhöz készült változatát, vagy töröld ezt: {mod}."
+          "cause": "A(z) {mod} működéséhez szükséges a(z) {dependency}{required, select, none {} other { ({required})}}, de nincs telepítve.{count, plural, =1 {} one { Összesen # mod hiányzik.} other { Összesen # mod hiányzik.}}",
+          "fix": "Telepítse a(z) {dependency} modot a katalógusból, vagy kapcsolja ki a(z) {mod} modot."
         },
         "wrong_dependency_version": {
           "title": "Egy modhoz másik modverzió kell",
-          "cause": "A(z) {mod} működéséhez szükséges: {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {, de a telepített verzió: {found}}}.{count, plural, =1 {} one { Összesen # követelmény nem teljesül.} other { Összesen # követelmény nem teljesül.}}",
-          "fix": "Frissítsd a modok mappájában a(z) {dependency} modot a(z) {mod} által kért verzióra, vagy használd a(z) {mod} régebbi verzióját."
+          "cause": "A(z) {mod} működéséhez a(z) {dependency} másik verziója kell{required, select, none {} other {: {required}}}{found, select, none {} other {, de a telepített verzió: {found}}}.{count, plural, =1 {} one { Összesen # modhoz kell egy másik mod eltérő verziója.} other { Összesen # modhoz kell egy másik mod eltérő verziója.}}",
+          "fix": "Telepítse a(z) {dependency} megfelelő verzióját a katalógusból, vagy kapcsolja ki a(z) {mod} modot."
         },
         "wrong_minecraft_version": {
           "title": "Egy mod más Minecraft-verzióhoz készült",
@@ -2876,8 +2873,8 @@
         },
         "mod_for_other_loader": {
           "title": "Egy mod más modbetöltőhöz készült",
-          "cause": "{file, select, none {A modok mappájában néhány fájl {loader, select, none {más modbetöltőhöz} other {a(z) {loader} modbetöltőhöz}} készült, ezért a telepítés modbetöltője kihagyja őket.} other {A(z) {file} {loader, select, none {más modbetöltőhöz} other {a(z) {loader} modbetöltőhöz}} készült mod, ezért a telepítés modbetöltője kihagyja.}}",
-          "fix": "Töröld, vagy töltsd le a telepítés modbetöltőjéhez készült verziót."
+          "cause": "{file, select, none {A modok mappájában néhány fájl {loader, select, none {más modbetöltőhöz} other {a(z) {loader} modbetöltőhöz}} készült, ezért a telepítés modbetöltője kihagyja őket.} other {A(z) {file} {loader, select, none {más modbetöltőhöz} other {a(z) {loader} modbetöltőhöz}} készült mod, ezért a telepítés modbetöltője nem tudja futtatni.}}",
+          "fix": "Minden érintett modból telepítse a telepítés modbetöltőjéhez készült verziót, vagy kapcsolja ki a modot."
         },
         "corrupt_mod_file": {
           "title": "Egy fájl megsérült",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "Java a telefonon",
-        "sectionHint": "A telefonon lévő Java-verziók és az ezeket használó Telepítések.",
         "hint": "Minden Minecraft-verzió a saját Javáját kapja, akárcsak számítógépen. A Java 25 az alkalmazás része, a Java 8, 17 és 21 pedig akkor töltődik le, amikor egy Telepítésnek először van szüksége rá.",
         "name": "Java {major}",
         "builtin": "Az alkalmazás része",
@@ -3948,8 +3944,8 @@
         "unavailable": "Egy alkalmazásfrissítéssel érkezik",
         "uses": "{count, plural, =0 {Nincs Telepítés} one {# Telepítés} other {# Telepítés}}",
         "remove": "Törlés",
-        "removeHint": "Az ezt használó Telepítések a következő javításukkor újra letöltik.",
-        "value": "Java {major} telefonra"
+        "value": "Java {major} telefonra",
+        "removeAgain": "Ha helyreállítasz egy Telepítést, amelynek erre a Java-verzióra van szüksége, a Launcher újra letölti."
       },
       "languages": {
         "title": "Felület nyelve",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "Legutóbbi előrelépés mutatása",
       "discordAdvancementHint": "Egy előrelépés teljesítése után 10 percig egy ilyen sor jelenik meg az állapotodban a játék alatt: „Legutóbb: Gyémántok!”",
-      "worldsTitle": "Világok a barátaiddal"
+      "worldsTitle": "Világok a barátaiddal",
+      "whatIsCounted": "Mit mérünk?"
     },
     "storage": {
       "issuesTitle": "Tárhelyértesítések"
@@ -4282,7 +4279,8 @@
       "exported": "Mentve: {name}. Küldés előtt ellenőrizd a fájlt.",
       "exportCancelled": "Exportálás megszakítva.",
       "running": "Folyamatban",
-      "now": "most"
+      "now": "most",
+      "nothingYet": "Még nem volt művelet vagy játékindítás."
     },
     "about": {
       "title": "Névjegy",
@@ -4506,7 +4504,6 @@
       "installations": "Telepítések",
       "storage": "Az összes képernyőkép helyigénye: {size}",
       "noShots": "Nincs kép",
-      "pressF2": "Nyomd meg az F2-t a játékban",
       "lastLine": "utolsó kép: {date}",
       "folder": "Mappa",
       "toInstallation": "A telepítéshez",
@@ -4578,7 +4575,6 @@
       "more": "Továbbiak",
       "notInCatalog": "Nincs a katalógusban? Illeszd be a projekt Modrinth- vagy CurseForge-linkjét, és bekerül a katalógusba.",
       "addToCatalog": "Katalógushoz adás",
-      "modpacksHint": "A modcsomag új telepítésként kerül a gépedre, saját Minecraft-verzióval, modbetöltővel és modokkal. packwiz-csomag hozzáadásához illeszd be a pack.toml fájl linkjét a „Katalógushoz adás” résznél.",
       "importing": "Hozzáadás…",
       "by": "Szerző: {author}",
       "downloads": "{count} letöltés",
@@ -4635,7 +4631,6 @@
         "notKept": "Még nincs a katalógusban. Az első telepítéskor a forrásból töltjük le.",
         "fetchAsked": "A katalógus épp menti ezt a verziót.",
         "versionGone": "Ez a verzió már nem érhető el a forrásnál, de a katalógusban még megvan.",
-        "onPhone": "Telefonon tesztelve",
         "phoneFact": "Telefonon",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, {phones, plural, one {# telefonból} other {# telefonból}} {passed} esetén sikerült belépni egy világba",
         "phoneHint": "A teszttelefonjainkon pontosan ezt a verziót próbáltuk ki. Az újabb verziókat még nem teszteltük.",
@@ -4666,7 +4661,7 @@
         "anyChannel": "Bármely típus",
         "noneMatch": "Egyetlen verzió sem felel meg a kiválasztott szűrőknek.",
         "showAll": "Összes",
-        "held": "A katalógus kártevőellenőrzése a döntésig zárolta ennek a verziónak a fájlját. Nem telepíthető.",
+        "held": "A kártevőellenőrzés után ideiglenesen zároltuk ennek a verziónak a fájlját. Addig nem telepíthető, amíg el nem döntjük, hogy biztonságos-e.",
         "playerPack": "Játékos modcsomagja",
         "report": "Jelentés",
         "reportReason": "Indok",
@@ -4817,12 +4812,12 @@
           "mixin_crash": "mixinbetöltési hiba",
           "oom": "elfogyott a memória",
           "native_crash": "natív kód összeomlása",
-          "timeout": "elakadt indításkor",
+          "timeout": "nem jutott el a főmenüig",
           "other": "összeomlás indításkor"
         },
         "phoneRisk": "Telefonon nem biztos, hogy működik",
         "phoneRiskFact": "Telefonon nem biztos, hogy elindul. Ezt használja: {reasons}.",
-        "phoneRiskHint": "Automatikus fájlellenőrzés észlelte; telefonon még nem teszteltük.",
+        "phoneRiskHint": "Automatikus fájlellenőrzés észlelte; telefonon még nem teszteltük ezt a verziót.",
         "phoneRiskHere": "Ez a verzió számítógépes funkciókat használ ({reasons}), ezért ezen a telefonon nem biztos, hogy működik. Telefonon még nem teszteltük.",
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan-megjelenítő",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "Legújabb verzió",
         "updatedOn": "Frissítve: {date}",
         "sourceCheckedLabel": "A katalógus ellenőrizte",
-        "sourceCheckedTip": "A katalógus ellenőrizte: a fájlt a szervereinken tároljuk, és megfelelt a biztonsági ellenőrzésen."
+        "sourceCheckedTip": "A katalógus ellenőrizte: a fájlt a szervereinken tároljuk, és megfelelt a biztonsági ellenőrzésen.",
+        "trailer": "Előzetes",
+        "trailerPlay": "Előzetes megnézése"
       },
       "add": {
         "title": "{title} hozzáadása: {name}",
@@ -4898,7 +4895,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} csak ezekhez tartalmaz programkönyvtárakat: {platforms}, így a mod telefonon nem indul el.",
-        "otherPlatform": "{title} csak ezekhez tartalmaz natív programkönyvtárakat: {platforms}, így lehet, hogy a mod ezen a számítógépen nem indul el."
+        "otherPlatform": "{title} csak ezekhez tartalmaz natív programkönyvtárakat: {platforms}, így lehet, hogy a mod ezen a számítógépen nem indul el.",
+        "knownIntro": "Az alábbi modverziókról tudjuk, hogy összeomlik tőlük a játék:",
+        "knownNewer": "{title} {found} miatt a játék összeomlik. A {good} verzióban ezt javították.",
+        "knownOlder": "{title} {found} miatt a játék összeomlik. A {good} verzió működik.",
+        "knownOff": "{title} {found} miatt a játék összeomlik, és még nincs működő verzió.",
+        "updateTo": "Frissítés: {number}",
+        "rollBack": "Visszaállítás: {number}",
+        "turnOff": "Kikapcsolás",
+        "replace": "Csere {loader}-verzióra"
       },
       "launchCheck": {
         "title": "Lehet, hogy a játék nem indul el",
@@ -4907,7 +4912,13 @@
         "cancel": "Most nem",
         "fixedTitle": "Minden a helyén",
         "fixed": "A modok fájljai már nem akadályozzák a játék indítását.",
-        "play": "Játék"
+        "play": "Játék",
+        "knownTitle": "Ettől a modverziótól összeomlik a játék",
+        "knownHelp": "Más játékosoknál ettől a verziótól összeomlott a játék. Ezt a modcsomagok ellenőrzése és a játéktesztjeink is megerősítették. A javítást ugyanígy teszteltük.",
+        "fixPlay": "Javítás és játék",
+        "playNewer": "Frissítés {n} verzióra és játék",
+        "playOlder": "{n} visszaállítása és játék",
+        "playOff": "Kikapcsolás és játék"
       },
       "world": {
         "title": "{title} térkép hozzáadása: {name}",
@@ -5065,7 +5076,8 @@
           "short": "Nem fér el az összes Modcsomag. Azokat jelöltük ki, amelyek elférnek.",
           "zone": "Válassz mappát vagy zipet"
         },
-        "downloading": "Modok letöltése"
+        "downloading": "Modok letöltése",
+        "fitsLess": "Kevesebb"
       },
       "pack": {
         "install": "Telepítés",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "Név vagy link alapján",
         "curseforgeWay": "Csak a projektoldal linkjével",
         "searchModrinth": "Keresés a Modrinthen",
-        "tryLink": "Link beillesztése"
+        "tryLink": "Link beillesztése",
+        "packwizWay": "A modcsomag pack.toml fájljának linkje"
       },
       "links": {
         "title": "Függőségek: {name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "Kéréseid a katalógushoz",
         "requestsWaiting": "{count, plural, one {# kérés várakozik} other {# kérés várakozik}}",
         "fitsOnly": "Csak kompatibilisek",
-        "phoneOnly": "Telefonon tesztelve",
-        "phoneAll": "Nem teszteltek is",
         "allOf": {
           "mod": "Összes mod",
           "resourcepack": "Összes forráscsomag",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "Más fájlnak álcázott rejtett program ({entry})",
         "findingNativeLibrary": "Natív rendszerkönyvtár ({entry})",
         "findingUnreadableNested": "Olvashatatlan beágyazott archívum ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Saját modjaid",
+        "yourModsHelp": "Ezeket a modokat te adtad hozzá, a modcsomagban nincsenek benne. A frissítés nem nyúl hozzájuk, hacsak nem döntesz másképp.",
+        "keep": "Megtartás",
+        "off": "Kikapcsolás",
+        "remove": "Eltávolítás",
+        "inPack": "Most már a modcsomagban is benne van. Két példánnyal nem indul el a játék.",
+        "noVersion": "Nincs a Minecraft {game} verziójával kompatibilis változat",
+        "newer": "A Minecraft {game} verziójához készült {version} verzióra frissül"
+      },
+      "packHistory": {
+        "title": "Előzmények",
+        "help": "Az utolsó 10 verziót őrizzük meg. Bármelyiket visszaállíthatod: a barátaid szokásos frissítésként kapják meg, és semmi sem vész el.",
+        "all": "Összes verzió",
+        "pageTitle": "Verzióelőzmények",
+        "back": "Visszaállítás",
+        "now": "most mindenkinél",
+        "you": "Te",
+        "someone": "Korábbi társszerző",
+        "added": "+{count}",
+        "updated": "{count} frissítve",
+        "removed": "{count} eltávolítva",
+        "same": "nincs változás",
+        "restored": "{version} visszaállítva",
+        "restoreTitle": "Mindenkinél visszaállítod a(z) {version} verziót?",
+        "restoreText": "A barátaid a(z) {number} számú frissítésként kapják meg. A(z) {version} verzió és az összes későbbi verzió is megmarad az előzményekben.",
+        "restoreGo": "Visszaállítás mindenkinél",
+        "restoring": "Visszaállítás…",
+        "cancel": "Mégse",
+        "done": "Ismét mindenkinek a(z) {version} verzió van meg, most már {number} verziószámmal.",
+        "behind": "Valaki épp most frissítette a modcsomagot. Itt vannak a friss verzióelőzmények.",
+        "reading": "Előzmények betöltése…",
+        "failed": "Nem sikerült betölteni az előzményeket. Ellenőrizd az internetkapcsolatodat, és nyisd meg újra."
+      },
+      "packAuthors": {
+        "title": "Ki szerkesztheti a modcsomagot?",
+        "help": "A társszerzők hozzád hasonlóan módosíthatják a modcsomagot a saját gépükön, majd a „Frissítés mindenkinél” gombra kattintva megoszthatják a változtatásokat. A modcsomagot csak te törölheted, a kódját csak te vonhatod vissza, és csak te választhatsz társszerzőket. Olyan barátodat teheted társszerzővé, aki már telepítette a modcsomagot.",
+        "owner": "Készítő",
+        "author": "Társszerző",
+        "you": "te",
+        "notFriend": "Nem a barátod",
+        "add": "Társszerző hozzáadása",
+        "addTitle": "Társszerző hozzáadása",
+        "addHint": "Barátaid, akik telepítették a modcsomagot",
+        "addNone": "Még egy barátod sem telepítette a modcsomagot. Amint valamelyikük telepíti, társszerzővé teheted.",
+        "addGo": "Legyen társszerző",
+        "adding": "Hozzáadás…",
+        "addNote": "Legfeljebb {most} társszerződ lehet.",
+        "current": "legújabb verzió",
+        "old": "régebbi verzió",
+        "more": "Továbbiak: {nick}",
+        "remove": "Társszerző eltávolítása",
+        "notInstalled": "{nick} már nem rendelkezik ezzel a modcsomaggal. Csak olyan barátodat teheted társszerzővé, akinél telepítve van.",
+        "full": "A modcsomagnak már {most} társszerzője van. Távolíts el valakit, hogy mást adhass hozzá.",
+        "notAFriend": "{nick} már nem a barátod. Csak barátot tehetsz társszerzővé.",
+        "cancel": "Mégse"
+      },
+      "packAuthor": {
+        "tag": "Társszerző",
+        "behind": "{nick} már frissítette a modcsomagot a(z) {number} verzióra.",
+        "behindYou": "A modcsomagot már frissítették a(z) {number} verzióra.",
+        "behindHelp": "Csak a legújabb verziót frissítheted, hogy senki módosításai ne vesszenek el. Előbb töltsd le a(z) {number} verziót. A saját modjaid megmaradnak, és utána mindenki számára frissítheted a modcsomagot.",
+        "take": "{number} letöltése",
+        "takeFailed": "Nem sikerült letölteni az új verziót. Próbáld újra egy perc múlva.",
+        "newVersion": "Új verzió",
+        "whoFixed": "Csak a modcsomag készítője döntheti el, ki kapja meg."
+      },
+      "modpackIsInstallation": "A modcsomag új telepítésként kerül fel, saját Minecraft-verzióval, modbetöltővel és modokkal."
     },
     "worlds": {
       "title": "Világok barátokkal",
@@ -7474,7 +7553,8 @@
           "downloading": "A(z) {version} verzió letöltése…",
           "ready": "A(z) {version} verzió letöltve. A Launcher bezárásakor települ.",
           "failed": "A legutóbbi frissítés sikertelen volt.",
-          "readyPhone": "A(z) {version} verzió letöltve. A „Telepítés” gombbal telepítheted."
+          "readyPhone": "A(z) {version} verzió letöltve. A telepítéshez nyomja meg a „Telepítés” gombot.",
+          "readyRestart": "A(z) {version} verzió letöltve. A telepítéshez indítsd újra a Launchert."
         },
         "fromStore": "A frissítések abból az alkalmazásboltból érkeznek, ahonnan a Launchert telepítetted."
       },
@@ -7484,7 +7564,7 @@
         "install": "Nem sikerült telepíteni a frissítést. Töltsd le a hivatkozásról.",
         "storage": "Nincs elég szabad hely a telefonon a frissítéshez. Szabadítson fel egy kis helyet, majd nyomja meg újra a „Frissítés” gombot.",
         "blocked": "A telefon nem engedte, hogy a launcher telepítse a frissítést. Ezt munkahelyi profil, szülői felügyelet vagy a Play Protect is okozhatja. Töltse le az új verziót a fenek.to oldalról.",
-        "conflict": "A telefonon lévő launcher más forrásból származik, ezért ezzel a frissítéssel nem írható felül. Frissítse ott, ahonnan letöltötte, vagy távolítsa el, és telepítse a launchert a fenek.to oldalról."
+        "conflict": "A telefonon lévő Launcher más forrásból származik, ezért ezzel a frissítéssel nem írható felül. Frissítse ott, ahonnan letöltötte, vagy távolítsa el, és telepítse újra a fenek.to oldalról."
       },
       "rolledBack": "A(z) {failed} verzió nem indult el megfelelően, ezért a Launcher visszaállt a(z) {version} verzióra. A beállításaid megegyeznek a frissítés előttiekkel. A(z) {failed} verzió nem fog újra települni, de a javított változata igen.",
       "notesLead": "Újdonságok:",
@@ -7511,8 +7591,8 @@
       "readyBarLater": "Később",
       "misplacedNotice": "Helyezze át a Launchert az Alkalmazások mappába, hogy automatikusan frissülhessen.",
       "moveToApplications": "Áthelyezés az Alkalmazásokba",
-      "noticeApt": "Ez a példány az APT-tárolónkat használó .deb csomagból lett telepítve. Frissítse a terminálban:",
-      "noticeDnf": "Ez a példány a DNF-tárolónkat használó .rpm csomagból lett telepítve. Frissítse a terminálban:",
+      "noticeApt": "Ez a példány .deb csomagból lett telepítve, és az APT-tárolónkból kap frissítéseket.",
+      "noticeDnf": "Ez a példány .rpm csomagból lett telepítve, és a DNF-tárolónkból kap frissítéseket.",
       "noticeFlatpak": "Ezt a példányt a Flatpak kezeli. Frissítse az alkalmazásboltban vagy a terminálban:",
       "noticeExternal": "Ezt a példányt a rendszer csomagkezelője frissíti. Frissítse ott a Launchert a(z) {version} verzióra.",
       "commandLabel": "Terminálparancs a Launcher frissítéséhez",
@@ -7520,7 +7600,10 @@
       "copied": "Másolva",
       "downloadManually": "Csomag kézi letöltése",
       "noticeStore": "Ezt a példányt alkalmazásboltból telepítették. Frissítse ott a Launchert a(z) {version} verzióra.",
-      "noticeZypper": "Ez a példány a zypperhez tartozó tárolónkat használó .rpm csomagból lett telepítve. Frissítse terminálban:"
+      "noticeZypper": "Ez a példány .rpm csomagból lett telepítve, és a zypperhez tartozó tárolónkból kap frissítéseket.",
+      "availableBodyRestart": "Töltsd le a frissítést, majd indítsd újra a Launchert a telepítéshez.",
+      "readyBodyRestart": "A frissítés letöltése és ellenőrzése kész. A Launcher ezen példánya nem a telepítési mappában van, ezért a frissítés csak újraindítás után települ.",
+      "readyShortRestart": "Letöltve. A telepítéshez indítsd újra a Launchert."
     },
     "downloads": {
       "title": "Letöltések",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "Elkészült a(z) „{name}” világ biztonsági mentése",
           "worldMissing": "Ebben a telepítésben nincs „{name}” nevű világ"
         }
-      }
+      },
+      "safetyTipShort": "Soha ne árulja el senkinek a jelszavát vagy az e-mailben és SMS-ben kapott kódokat, még a barátainak sem."
     },
     "voice": {
       "call": "Hívás",
@@ -9117,7 +9201,8 @@
       "saved": "Mentve",
       "reset": "Visszaállítás: {value}",
       "auto": "automatikus",
-      "empty": "üres"
+      "empty": "üres",
+      "which": "Nincs mentve:"
     },
     "sharedSettings": {
       "tag": "Közös",
@@ -9301,7 +9386,6 @@
           "config": "Beállítások mappája",
           "crashReports": "Összeomlási jelentések mappája"
         },
-        "intro": "A telefon rendszere nem engedte közvetlenül megnyitni a rendszer fájlkezelőjét. A mappát kézzel is megnyithatja a Fájlok vagy a ZArchiver alkalmazásban – a Launcher már csatlakozik az Android rendszertárhelyéhez.",
         "pathLabel": "Elérési út a fájlkezelőben",
         "filesApp": "Fájlok",
         "appName": "Fenek Launcher",
@@ -9317,7 +9401,19 @@
         "retryFull": "Megnyitás újra",
         "retrying": "Megnyitás…",
         "copyPath": "Elérési út másolása",
-        "copied": "Másolva"
+        "copied": "Másolva",
+        "introShort": "A telefon nem tudta megnyitni ezt a mappát. Adjon hozzá itt egy fájlt, vagy nyissa meg a mappát a Fájlok alkalmazásban.",
+        "howManual": "Megnyitás kézzel"
+      },
+      "fromGame": {
+        "title": "Nem sikerült hozzáadni a fájlt",
+        "pick": {
+          "mods": "Mod kiválasztása (.jar)",
+          "resourcepacks": "Forráscsomag kiválasztása (.zip)",
+          "shaderpacks": "Shader kiválasztása (.zip)"
+        },
+        "another": "Másik választása",
+        "back": "Vissza a játékba"
       }
     },
     "parental": {
@@ -9836,6 +9932,48 @@
         "returnButton": "Vissza a Fenekhez",
         "openButton": "Fenek megnyitása",
         "closeTab": "Ezt a lapot bezárhatja."
+      },
+      "phoneLinks": {
+        "packs": "Forráscsomagok",
+        "shaders": "Shaderek",
+        "mods": "Modok",
+        "datapacks": "Adatcsomagok",
+        "own": "Saját: {count}",
+        "ownNone": "Még nincs saját",
+        "catalog": "Keresés a katalógusban",
+        "fromPhone": "Hozzáadás telefonról",
+        "inLauncher": "Megnyitás a Launcherben",
+        "added": "Hozzáadva és ellenőrizve: {name}",
+        "helpCatalog": "Katalógus: a Fenek által már ellenőrzött csomagok a(z) {version} verzióhoz.",
+        "helpPhone": "Telefonról: válassz egy fájlt, például a Letöltések mappából. A Fenek előbb ellenőrzi.",
+        "helpAppears": "Az új csomag rögtön megjelenik a játék listájában, nem kell újraindítani.",
+        "helpOldGame": "Az új csomag akkor jelenik meg, ha újra megnyitod ezt a képernyőt.",
+        "helpRestart": "Az új modok a játék újraindítása után működnek.",
+        "helpModsCatalog": "Katalógus: a Fenek által már ellenőrzött modok a(z) {version} verzióhoz.",
+        "saveCopy": "Másolat mentése",
+        "copySaved": "Másolat mentve",
+        "sendFriend": "Küldés egy barátnak",
+        "worldFacts": "{size} · utoljára játszva: {when}",
+        "helpSaveCopy": "A másolat a Világmásolatok közé kerül, és bármikor visszaállíthatod.",
+        "helpSend": "A barátod egyetlen fájlként kapja meg a világot, amelyet a Fenekben vagy a Minecraftban nyithat meg.",
+        "copies": "Világmásolatok",
+        "copiesFacts": "Másolatok: {count} · {size}",
+        "copiesNone": "Még nincs másolat",
+        "restore": "Visszaállítás",
+        "restored": "Új világként visszaállítva: {name}",
+        "allCopies": "Összes másolat a Launcherben",
+        "helpRestore": "A „Visszaállítás” külön világot hoz létre a másolatból, így semmi sem íródik felül.",
+        "screenshot": "Képernyőkép",
+        "share": "Megosztás",
+        "allShots": "Összes képernyőkép",
+        "safeTitle": "Kérj meg egy felnőttet a hivatkozás megnyitására",
+        "safeText": "Gyerek módban nem nyithatók meg a játékból származó hivatkozások.",
+        "ok": "Értem",
+        "qr": "QR-kód szülőknek",
+        "qrText": "Kérd meg az egyik szülődet, hogy olvassa be a kódot a telefonja kamerájával. A hivatkozás az ő telefonján nyílik meg.",
+        "noBrowser": "Ezen a telefonon nincs böngésző a hivatkozás megnyitásához.",
+        "help": "Súgó",
+        "close": "Bezárás"
       }
     },
     "accountSafety": {
@@ -9930,7 +10068,7 @@
       "stripGame": "Minecraft {game}",
       "open": "Teljesítmények megnyitása",
       "fresh": "Újak",
-      "tabs": "Melyik teljesítmények",
+      "tabs": "Teljesítménykategóriák",
       "tabLauncher": "Launcher",
       "tabGame": "Minecraft",
       "tabMods": "Modok",
@@ -9947,7 +10085,6 @@
       "failed": "Nem sikerült betölteni a teljesítményeket.",
       "earned": "Megszerezve",
       "place": "„{world}” · {instance} · {date}",
-      "toastNew": "Új",
       "toastAll": "Összes teljesítmény",
       "close": "Bezárás",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "Viselve",
         "wearAll": "Összes felvétele",
         "wearInstead": "Inkább ezt viselem",
-        "later": "Később",
-        "newOne": "Új dísz",
         "newMany": "{count, plural, one {# új dísz} other {# új dísz}}",
         "newAchievements": "{count, plural, one {# új teljesítmény} other {# új teljesítmény}}",
         "moreRewards": "{count, plural, one {Még # jutalom} other {Még # jutalom}}",
-        "moreAchievements": "{count, plural, one {És még # teljesítmény} other {És még # teljesítmény}}",
-        "alsoEarned": "További megszerzett teljesítmények: {names}",
         "choose": "Választás a díszeknél",
         "signIn": "A viseléséhez jelentkezzen be Fenek-fiókjába.",
         "wearFailed": "Nem sikerült felvenni. Próbálja újra egy perc múlva.",
@@ -10083,14 +10216,15 @@
         "modWholeHow": "Szerezze meg az összes teljesítményt ebben a modban: {mod}.",
         "modOneHow": "Szerezze meg ezt a teljesítményt ebben a modban: {mod}.",
         "wholeTabHow": "Teljesítsd a(z) „{tab}” lap összes teljesítményét.",
-        "viewMode": "Előnézeti nézet",
+        "viewMode": "Előnézet",
         "viewClose": "Közelkép",
         "viewFull": "Teljes kinézet",
         "viewItem": "Csak a tárgy",
         "zoomIn": "Nagyítás",
         "zoomOut": "Kicsinyítés",
         "expand": "Nagyobb előnézet",
-        "controlsHint": "Húzás bal gombbal: forgatás · jobb gombbal: mozgatás · görgetés: nagyítás · dupla kattintás: alaphelyzet"
+        "controlsHint": "Húzás bal gombbal: forgatás · jobb gombbal: mozgatás · görgetés: nagyítás · dupla kattintás: alaphelyzet",
+        "signInWear": "Belépés és felvétel"
       },
       "helpTip": "A három fülön a Launcher, a Minecraft és a modok teljesítményei láthatók. Kattintson bármelyik jutalomra vagy trófeára a 3D-s felpróbáláshoz. Egyszerre legfeljebb 3 trófeát viselhet, és 3 jelvényt jeleníthet meg a játékosneve mellett."
     },
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "A telepítés korábbi törlése nem fejeződött be, és a fájljai még használatban vannak. Indítsd újra a Launchert, majd próbáld újra.",
     "This file is too large to share.": "Ez a fájl túl nagy a megosztáshoz.",
     "This server's game version isn't known yet.": "A szerver játékverziója még nem ismert.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Ez a Java Apple Silicon processzoros Machez készült, ezért ezen a gépen nem fut. Válasszon másik Javát a játék beállításaiban, vagy bízza a választást a Launcherre."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Ez a Java Apple Silicon processzoros Machez készült, ezért ezen a gépen nem fut. Válasszon másik Javát a játék beállításaiban, vagy bízza a választást a Launcherre.",
+    "Handoff failed: the world’s settings are too big.": "Nem sikerült átadni a házigazda szerepét: a világ beállításai túl nagy méretűek.",
+    "Hosting was stopped while the world started.": "A világ indítása közben leállították a megosztást."
   }
 }

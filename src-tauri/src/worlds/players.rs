@@ -114,6 +114,13 @@ pub fn admitted_in(
     if !super::identity::valid_account(account) {
         return Err(LauncherError::invalid_input("This is not an account."));
     }
+    // Two friends let in at once would each read the record, move files and
+    // write it back, the second losing the first's entry: one admission at a
+    // time (they are rare and quick).
+    static ADMITTING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _one = ADMITTING
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let relative = save.strip_prefix(game).map_err(|_| not_plain())?;
     // Every folder of player files is opened before anything moves: a link on
     // the way refuses the whole admission, and nothing moved follows one.

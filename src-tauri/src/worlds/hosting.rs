@@ -26,7 +26,7 @@
 //! cuts the guests off too, and while the server runs a new session is
 //! opened on a fresh endpoint ([`Room`]).
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
@@ -310,6 +310,25 @@ impl WorldServer for Served {
         self.current().protocol()
     }
 
+    /// From the players the server's log shows in the world: a guest cut off
+    /// who stays ends hosting ([`Ending::GuestStayed`]). Nobody plays while the
+    /// server starts again; a server not ready cannot tell.
+    fn has_player(&self, nick: &Nick) -> Option<bool> {
+        if self.restarting.load(Ordering::Acquire) {
+            return Some(false);
+        }
+        let status = self.current().status();
+        if status.phase != super::host::Phase::Ready {
+            return None;
+        }
+        Some(
+            status
+                .players
+                .iter()
+                .any(|p| p.eq_ignore_ascii_case(nick.as_str())),
+        )
+    }
+
     fn running(&self) -> bool {
         if self.restarting.load(Ordering::Acquire) {
             return true;
@@ -496,7 +515,12 @@ struct Shared {
     paths: Mutex<(BTreeMap<String, PathKind>, BTreeMap<String, u32>)>,
     /// The service's estimate from the last renewal.
     best_host: Mutex<Option<BestHost>>,
+    /// The room's members; held while they are written to the world server,
+    /// so two writes never cross and an older list never wins.
     members: Mutex<BTreeSet<Nick>>,
+    /// Admissions the service revoked, for one still being let in as the
+    /// renewal came (bounded: emptied past [`MAX_REVOKED`]).
+    revoked: Mutex<HashSet<String>>,
     ended: Mutex<Option<Ending>>,
     stop: Notify,
     on_change: Arc<dyn Fn() + Send + Sync>,
@@ -608,15 +632,22 @@ impl Shared {
         let changed = {
             let mut current = lock(&self.members);
             let changed = *current != members;
-            *current = members.clone();
+            if changed {
+                *current = members;
+                let list: Vec<Nick> = current.iter().cloned().collect();
+                let _ = self.server.set_members(&list);
+            }
             changed
         };
-        if changed {
-            let list: Vec<Nick> = members.into_iter().collect();
-            let _ = self.server.set_members(&list);
-        }
         let revoked: Vec<(String, Nick)> = {
+            // Under the admissions' lock: one admitted after this look finds
+            // its ID among the revoked ones (`RoomAdmit::admit`).
             let admissions = lock(&self.admissions);
+            let mut known = lock(&self.revoked);
+            if known.len() + renewal.revoked.len() > MAX_REVOKED {
+                known.clear();
+            }
+            known.extend(renewal.revoked.iter().cloned());
             renewal
                 .revoked
                 .iter()
@@ -668,6 +699,33 @@ fn refusal_of(problem: Problem) -> Refusal {
     }
 }
 
+/// Revoked admission IDs a hosting keeps before it forgets the oldest.
+const MAX_REVOKED: usize = 4096;
+
+/// An admission the service gave that is not let in yet: released with the
+/// service when dropped so.
+struct Pending<'a> {
+    shared: &'a Shared,
+    id: Option<String>,
+}
+
+impl Drop for Pending<'_> {
+    fn drop(&mut self) {
+        let Some(id) = self.id.take() else {
+            return;
+        };
+        let (client, session) = (
+            Arc::clone(&self.shared.client),
+            self.shared.session.id.clone(),
+        );
+        if let Ok(runtime) = tokio::runtime::Handle::try_current() {
+            runtime.spawn(async move {
+                let _ = client.release(&session, &id).await;
+            });
+        }
+    }
+}
+
 /// The room's admission check for the tunnel host.
 struct RoomAdmit(Arc<Shared>);
 
@@ -692,23 +750,22 @@ impl Admit for RoomAdmit {
                 .admit(&shared.session.id, &request.ticket, &peer.to_string())
                 .await
                 .map_err(refusal_of)?;
-            let release = || {
-                let (client, session, id) = (
-                    Arc::clone(&shared.client),
-                    shared.session.id.clone(),
-                    admission.id.clone(),
-                );
-                tokio::spawn(async move { client.release(&session, &id).await });
+            // Released unless let in, also when the tunnel gives up waiting
+            // and drops this check.
+            let mut pending = Pending {
+                shared,
+                id: Some(admission.id.clone()),
             };
             let Ok(nick) = Nick::parse(&admission.nick) else {
-                release();
                 return Err(Refusal::NotMember);
             };
             // A member who joined since the last renewal, or under a new nick.
-            let added = lock(&shared.members).insert(nick.clone());
-            if added {
-                let list: Vec<Nick> = lock(&shared.members).iter().cloned().collect();
-                let _ = shared.server.set_members(&list);
+            {
+                let mut members = lock(&shared.members);
+                if members.insert(nick.clone()) {
+                    let list: Vec<Nick> = members.iter().cloned().collect();
+                    let _ = shared.server.set_members(&list);
+                }
             }
             let (server, account, moved) = (
                 Arc::clone(&shared.server),
@@ -720,11 +777,17 @@ impl Admit for RoomAdmit {
                 .ok()
                 .and_then(Result::ok);
             if ready.is_none() {
-                release();
                 return Err(Refusal::HostBusy);
             }
-            lock(&shared.peers).insert(admission.id.clone(), peer);
-            lock(&shared.admissions).insert(admission.id.clone(), nick.clone());
+            {
+                let mut admissions = lock(&shared.admissions);
+                if lock(&shared.revoked).contains(&admission.id) {
+                    return Err(Refusal::NotMember);
+                }
+                lock(&shared.peers).insert(admission.id.clone(), peer);
+                admissions.insert(admission.id.clone(), nick.clone());
+            }
+            pending.id = None;
             (shared.on_change)();
             Ok(Admitted {
                 connection_id: admission.id,
@@ -735,6 +798,10 @@ impl Admit for RoomAdmit {
 
     fn mark(&self, nick: &Nick) -> Option<Vec<u8>> {
         self.0.server.mark(nick)
+    }
+
+    fn revoked(&self, connection_id: &str) -> bool {
+        lock(&self.0.revoked).contains(connection_id)
     }
 
     fn released(&self, connection_id: &str) {
@@ -962,6 +1029,7 @@ async fn open(opening: &Opening, gates: Vec<Gate>) -> Result<(Arc<Shared>, Grant
         paths: Mutex::new(Default::default()),
         best_host: Mutex::new(None),
         members: Mutex::new(BTreeSet::new()),
+        revoked: Mutex::new(HashSet::new()),
         ended: Mutex::new(None),
         stop: Notify::new(),
         on_change: Arc::clone(&opening.on_change),

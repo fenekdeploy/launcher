@@ -24,6 +24,7 @@ pub mod mojang;
 use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::io::{Cursor, Read};
 use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -676,13 +677,11 @@ pub fn is_wardrobe_id(text: &str) -> bool {
 }
 
 /// A wardrobe name as the service keeps it: trimmed, up to 32 characters,
-/// without control, zero-width space or direction characters. Empty is allowed
+/// without control, zero-width or direction characters. Empty is allowed
 /// (the interface then shows its own name).
 pub fn wardrobe_name(text: &str) -> Option<String> {
     let name = text.trim();
-    let plain = name
-        .chars()
-        .all(|c| !c.is_control() && !is_bidi_format(c) && !matches!(c, '\u{200B}' | '\u{FEFF}'));
+    let plain = name.chars().all(|c| !c.is_control() && !is_hidden_mark(c));
     (plain && name.chars().count() <= WARDROBE_NAME_CHARS).then(|| name.to_owned())
 }
 
@@ -797,8 +796,10 @@ pub fn check(kind: Kind, bytes: &[u8]) -> Result<Shape, SkinsProblem> {
     })
 }
 
-/// The image decodes to its end, with the decoder's limits set first.
-fn decodes(bytes: &[u8], width: u32, height: u32) -> Option<()> {
+/// A PNG's reader with the decoder's limits set, giving 8-bit RGBA or grey
+/// with alpha. The limits bound the decoder's own memory only, not the image
+/// the caller makes room for: [`frame_buffer`] bounds that.
+pub(crate) fn png_reader(bytes: &[u8]) -> Option<png::Reader<Cursor<&[u8]>>> {
     let mut decoder = png::Decoder::new_with_limits(
         Cursor::new(bytes),
         png::Limits {
@@ -810,16 +811,59 @@ fn decodes(bytes: &[u8], width: u32, height: u32) -> Option<()> {
     );
     decoder.set_ignore_text_chunk(true);
     decoder.set_ignore_iccp_chunk(true);
-    let mut reader = decoder.read_info().ok()?;
-    if reader.info().width != width || reader.info().height != height {
+    decoder.read_info().ok()
+}
+
+/// Room for a whole frame of the reader's image: none past `MAX_PIXELS`
+/// pixels of four bytes, whatever size its header claims.
+pub(crate) fn frame_buffer(reader: &png::Reader<Cursor<&[u8]>>) -> Option<Vec<u8>> {
+    let info = reader.info();
+    if u64::from(info.width) * u64::from(info.height) > MAX_PIXELS {
         return None;
     }
     let size = reader.output_buffer_size()?;
-    // Four bytes a pixel at most, the pixel count bounded by the rules.
-    if size > (MAX_PIXELS as usize) * 4 {
+    (size <= (MAX_PIXELS as usize) * 4).then(|| vec![0; size])
+}
+
+/// Hands `each` the first `count` rows of the reader's image (their number,
+/// then the row's bytes, at least `row_bytes` of them). Rows are read one by
+/// one; an interlaced PNG spreads every row across its passes, so it is
+/// decoded whole first, within [`frame_buffer`]'s bound.
+pub(crate) fn first_rows(
+    reader: &mut png::Reader<Cursor<&[u8]>>,
+    count: u32,
+    row_bytes: usize,
+    mut each: impl FnMut(u32, &[u8]),
+) -> Option<()> {
+    if reader.info().interlaced {
+        let mut buffer = frame_buffer(reader)?;
+        let line = reader.next_frame(&mut buffer).ok()?.line_size;
+        if line == 0 || line < row_bytes || buffer.len() / line < count as usize {
+            return None;
+        }
+        for (y, row) in (0..count).zip(buffer.chunks_exact(line)) {
+            each(y, row);
+        }
+        return Some(());
+    }
+    for y in 0..count {
+        let row = reader.next_row().ok()??;
+        let row = row.data();
+        if row.len() < row_bytes {
+            return None;
+        }
+        each(y, row);
+    }
+    Some(())
+}
+
+/// The image decodes to its end, with the decoder's limits set first.
+fn decodes(bytes: &[u8], width: u32, height: u32) -> Option<()> {
+    let mut reader = png_reader(bytes)?;
+    if reader.info().width != width || reader.info().height != height {
         return None;
     }
-    let mut buffer = vec![0; size];
+    let mut buffer = frame_buffer(&reader)?;
     reader.next_frame(&mut buffer).ok()?;
     reader.finish().ok()?;
     Some(())
@@ -1095,6 +1139,8 @@ fn change_request(
 
 /// A file the player picked and has not uploaded yet: the PNG to send.
 struct Picked {
+    /// Which pick this is (they count up), so an upload forgets only its own.
+    made: u64,
     bytes: Vec<u8>,
     shape: Shape,
     /// The file's own durations, one per frame; empty for a single frame.
@@ -1102,6 +1148,23 @@ struct Picked {
     /// The catalog entry the editor changed it from (a remix, stage 4).
     based_on: Option<String>,
     /// The recipe "Create" drew it from: kept with it after the upload.
+    recipe: Option<crate::skins_create::OwnRecipe>,
+}
+
+/// What comes with a picked file besides its pixels.
+#[derive(Default)]
+struct Extra {
+    /// The catalog entry the editor changed it from.
+    based_on: Option<String>,
+    /// The recipe "Create" drew it from.
+    recipe: Option<crate::skins_create::OwnRecipe>,
+}
+
+/// A pick as it goes to the service.
+struct Upload {
+    made: u64,
+    bytes: Vec<u8>,
+    query: String,
     recipe: Option<crate::skins_create::OwnRecipe>,
 }
 
@@ -1135,6 +1198,10 @@ pub struct Skins {
     mojang: MojangHttp,
     /// The picked file per kind (skin, cape).
     picked: Mutex<[Option<Picked>; 2]>,
+    /// The picks made so far, to number the next.
+    picks: AtomicU64,
+    /// One upload of a picked file per kind at a time.
+    uploading: [tokio::sync::Mutex<()>; 2],
     /// Recently shown textures as `data:` URLs, by hash; the last used last.
     textures: Mutex<VecDeque<(String, String)>>,
     /// Nicks looked up for heads (in lowercase): when, and their skin's hash.
@@ -1160,6 +1227,8 @@ impl Skins {
             http,
             mojang,
             picked: Mutex::new([None, None]),
+            picks: AtomicU64::new(0),
+            uploading: [tokio::sync::Mutex::new(()), tokio::sync::Mutex::new(())],
             textures: Mutex::new(VecDeque::new()),
             lookups: Mutex::new(HashMap::new()),
             heads: Mutex::new(VecDeque::new()),
@@ -1304,7 +1373,7 @@ impl Skins {
         })
         .await
         .map_err(|_| SkinsProblem::Unreadable)??;
-        Ok(self.keep(kind, name, imported, None))
+        Ok(self.keep(kind, name, imported, None, Extra::default()))
     }
 
     /// Checks a file dropped on the page, by its name and bytes, and keeps
@@ -1331,11 +1400,17 @@ impl Skins {
             tauri::async_runtime::spawn_blocking(move || skins_import::import(kind, &bytes))
                 .await
                 .map_err(|_| SkinsProblem::Unreadable)??;
-        let view = self.keep(kind, name, imported, None);
-        if let Some(picked) = lock(&self.picked)[kind.slot()].as_mut() {
-            picked.based_on = based_on.map(str::to_owned);
-        }
-        Ok(view)
+        let based_on = based_on.map(str::to_owned);
+        Ok(self.keep(
+            kind,
+            name,
+            imported,
+            None,
+            Extra {
+                based_on,
+                recipe: None,
+            },
+        ))
     }
 
     /// The skin or cape another player wears, by nick, kept for upload as a
@@ -1385,7 +1460,7 @@ impl Skins {
             imported.frame_ms = worn.frame_ms;
         }
         let slim = (kind == Kind::Skin).then_some(worn.slim);
-        Ok(self.keep(kind, nick.to_owned(), imported, slim))
+        Ok(self.keep(kind, nick.to_owned(), imported, slim, Extra::default()))
     }
 
     /// A skin drawn from a recipe here (skins_create.rs), kept for upload as
@@ -1397,11 +1472,17 @@ impl Skins {
         slim: bool,
         recipe: crate::skins_create::OwnRecipe,
     ) -> PickedView {
-        let view = self.keep(Kind::Skin, name, imported, Some(slim));
-        if let Some(picked) = lock(&self.picked)[Kind::Skin.slot()].as_mut() {
-            picked.recipe = Some(recipe);
-        }
-        view
+        let recipe = Some(recipe);
+        self.keep(
+            Kind::Skin,
+            name,
+            imported,
+            Some(slim),
+            Extra {
+                based_on: None,
+                recipe,
+            },
+        )
     }
 
     /// A cape drawn from a recipe here (skins_create.rs), kept for upload as
@@ -1412,14 +1493,29 @@ impl Skins {
         imported: Imported,
         recipe: crate::skins_create::OwnRecipe,
     ) -> PickedView {
-        let view = self.keep(Kind::Cape, name, imported, None);
-        if let Some(picked) = lock(&self.picked)[Kind::Cape.slot()].as_mut() {
-            picked.recipe = Some(recipe);
-        }
-        view
+        let recipe = Some(recipe);
+        self.keep(
+            Kind::Cape,
+            name,
+            imported,
+            None,
+            Extra {
+                based_on: None,
+                recipe,
+            },
+        )
     }
 
-    fn keep(&self, kind: Kind, name: String, imported: Imported, slim: Option<bool>) -> PickedView {
+    /// Keeps a picked file with what came with it, in place of the one
+    /// picked before, in one step.
+    fn keep(
+        &self,
+        kind: Kind,
+        name: String,
+        imported: Imported,
+        slim: Option<bool>,
+        extra: Extra,
+    ) -> PickedView {
         let Imported {
             png,
             shape,
@@ -1441,11 +1537,12 @@ impl Skins {
             slim,
         };
         lock(&self.picked)[kind.slot()] = Some(Picked {
+            made: self.picks.fetch_add(1, Ordering::Relaxed),
             bytes: png,
             shape,
             frame_ms,
-            based_on: None,
-            recipe: None,
+            based_on: extra.based_on,
+            recipe: extra.recipe,
         });
         view
     }
@@ -1470,38 +1567,41 @@ impl Skins {
         slim: bool,
         frame_ms: Option<&[u32]>,
     ) -> Result<Wardrobe, SkinsProblem> {
-        let (bytes, query) = self.picked_upload(kind, slim, frame_ms)?;
-        let recipe = self.picked_recipe(kind);
+        let _one = self.uploading[kind.slot()].lock().await;
+        let upload = self.picked_upload(kind, slim, frame_ms)?;
         let answer = self
             .call(
                 token,
                 reqwest::Method::PUT,
-                &format!("/v1/me/{}?{query}", kind.as_str()),
-                Payload::Png(bytes),
+                &format!("/v1/me/{}?{}", kind.as_str(), upload.query),
+                Payload::Png(upload.bytes),
             )
             .await?;
         let wardrobe = wardrobe_of(answer)?;
-        lock(&self.picked)[kind.slot()] = None;
+        self.uploaded(kind, upload.made);
         self.worn_changed();
-        self.keep_recipe(token, recipe).await;
+        self.keep_recipe(token, upload.recipe).await;
         Ok(wardrobe)
     }
 
-    /// The PNG picked for `kind` and the query to upload it with.
+    /// The PNG picked for `kind`, the query to upload it with and its recipe,
+    /// all of the same pick.
     fn picked_upload(
         &self,
         kind: Kind,
         slim: bool,
         frame_ms: Option<&[u32]>,
-    ) -> Result<(Vec<u8>, String), SkinsProblem> {
-        let (bytes, shape, own_ms, based_on) = {
+    ) -> Result<Upload, SkinsProblem> {
+        let (made, bytes, shape, own_ms, based_on, recipe) = {
             let picked = lock(&self.picked);
             let picked = picked[kind.slot()].as_ref().ok_or(SkinsProblem::Invalid)?;
             (
+                picked.made,
                 picked.bytes.clone(),
                 picked.shape,
                 picked.frame_ms.clone(),
                 picked.based_on.clone(),
+                picked.recipe.clone(),
             )
         };
         // No durations from the interface: the file's own, if it has them.
@@ -1512,7 +1612,21 @@ impl Skins {
             query.push_str("&based_on=");
             query.push_str(&id);
         }
-        Ok((bytes, query))
+        Ok(Upload {
+            made,
+            bytes,
+            query,
+            recipe,
+        })
+    }
+
+    /// The pick `made` was uploaded: forgotten, unless another took its place
+    /// in the meantime.
+    fn uploaded(&self, kind: Kind, made: u64) {
+        let mut picked = lock(&self.picked);
+        if picked[kind.slot()].as_ref().is_some_and(|p| p.made == made) {
+            picked[kind.slot()] = None;
+        }
     }
 
     /// The account's wardrobe.
@@ -1553,24 +1667,26 @@ impl Skins {
         name: &str,
     ) -> Result<Closet, SkinsProblem> {
         let name = wardrobe_name(name).ok_or(SkinsProblem::BadName)?;
-        let (bytes, mut query) = self.picked_upload(kind, slim, frame_ms)?;
+        let _one = self.uploading[kind.slot()].lock().await;
+        let mut upload = self.picked_upload(kind, slim, frame_ms)?;
         if !name.is_empty() {
-            query.push_str("&name=");
-            query.extend(url::form_urlencoded::byte_serialize(name.as_bytes()));
+            upload.query.push_str("&name=");
+            upload
+                .query
+                .extend(url::form_urlencoded::byte_serialize(name.as_bytes()));
         }
-        let recipe = self.picked_recipe(kind);
         let answer = self
             .call(
                 token,
                 reqwest::Method::POST,
-                &format!("/v1/me/{}?{query}", kind.as_str()),
-                Payload::Png(bytes),
+                &format!("/v1/me/{}?{}", kind.as_str(), upload.query),
+                Payload::Png(upload.bytes),
             )
             .await?;
         let closet = closet_of(answer)?;
-        lock(&self.picked)[kind.slot()] = None;
+        self.uploaded(kind, upload.made);
         // Kept with its recipe: the wardrobe as it is then shows "Similar".
-        if self.keep_recipe(token, recipe).await
+        if self.keep_recipe(token, upload.recipe).await
             && let Ok(answer) = self
                 .call(
                     token,
@@ -1584,13 +1700,6 @@ impl Skins {
             return Ok(fresh);
         }
         Ok(closet)
-    }
-
-    /// The recipe of what was picked for `kind`, when "Create" drew it.
-    fn picked_recipe(&self, kind: Kind) -> Option<crate::skins_create::OwnRecipe> {
-        lock(&self.picked)[kind.slot()]
-            .as_ref()
-            .and_then(|p| p.recipe.clone())
     }
 
     /// Asks the service to keep the recipe with the skin just uploaded; it
@@ -1634,7 +1743,7 @@ impl Skins {
 
     /// What the account wears changed: the nicks looked up for heads are
     /// asked again, so its own head (the rail's) shows the change at once.
-    fn worn_changed(&self) {
+    pub(crate) fn worn_changed(&self) {
         lock(&self.lookups).clear();
     }
 
@@ -2168,9 +2277,7 @@ fn catalog_text(text: &str) -> Option<String> {
     let text = text.trim();
     (!text.is_empty()
         && text.chars().count() <= CATALOG_TEXT_CHARS
-        && text.chars().all(|c| {
-            !c.is_control() && !is_bidi_format(c) && !matches!(c, '\u{200B}' | '\u{FEFF}')
-        }))
+        && text.chars().all(|c| !c.is_control() && !is_hidden_mark(c)))
     .then(|| text.to_owned())
 }
 
@@ -2242,9 +2349,7 @@ pub fn catalog_query(text: &str) -> Option<String> {
     let text = text.trim();
     (text.chars().count() <= CATALOG_QUERY_CHARS
         && text.split_whitespace().count() <= 8
-        && text.chars().all(|c| {
-            !c.is_control() && !is_bidi_format(c) && !matches!(c, '\u{200B}' | '\u{FEFF}')
-        }))
+        && text.chars().all(|c| !c.is_control() && !is_hidden_mark(c)))
     .then(|| text.to_owned())
 }
 
@@ -2439,6 +2544,89 @@ fn catalog_path(query: &CatalogQuery) -> Result<String, SkinsProblem> {
         }
     }
     Ok(format!("/v1/catalog?{}", url.query().unwrap_or_default()))
+}
+
+/// PNGs the encoder does not write, for tests: interlaced ones, and headers
+/// that claim another size.
+#[cfg(test)]
+pub(crate) mod test_png {
+    use std::io::Write as _;
+
+    fn crc(bytes: &[u8]) -> u32 {
+        let mut crc = !0u32;
+        for &b in bytes {
+            crc ^= u32::from(b);
+            for _ in 0..8 {
+                crc = if crc & 1 == 1 {
+                    (crc >> 1) ^ 0xEDB8_8320
+                } else {
+                    crc >> 1
+                };
+            }
+        }
+        !crc
+    }
+
+    fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
+        out.extend_from_slice(&u32::try_from(data.len()).unwrap().to_be_bytes());
+        let start = out.len();
+        out.extend_from_slice(kind);
+        out.extend_from_slice(data);
+        let sum = crc(&out[start..]);
+        out.extend_from_slice(&sum.to_be_bytes());
+    }
+
+    fn header(width: u32, height: u32, interlace: u8) -> Vec<u8> {
+        let mut ihdr = Vec::new();
+        ihdr.extend_from_slice(&width.to_be_bytes());
+        ihdr.extend_from_slice(&height.to_be_bytes());
+        ihdr.extend_from_slice(&[8, 6, 0, 0, interlace]);
+        ihdr
+    }
+
+    /// RGBA pixels as an Adam7 interlaced PNG.
+    pub fn interlaced(width: u32, height: u32, rgba: &[u8]) -> Vec<u8> {
+        const PASSES: [(u32, u32, u32, u32); 7] = [
+            (0, 0, 8, 8),
+            (4, 0, 8, 8),
+            (0, 4, 4, 8),
+            (2, 0, 4, 4),
+            (0, 2, 2, 4),
+            (1, 0, 2, 2),
+            (0, 1, 1, 2),
+        ];
+        let mut raw = Vec::new();
+        for (x0, y0, dx, dy) in PASSES {
+            if x0 >= width || y0 >= height {
+                continue;
+            }
+            for y in (y0..height).step_by(dy as usize) {
+                raw.push(0);
+                for x in (x0..width).step_by(dx as usize) {
+                    let at = ((y * width + x) * 4) as usize;
+                    raw.extend_from_slice(&rgba[at..at + 4]);
+                }
+            }
+        }
+        let mut z = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::fast());
+        z.write_all(&raw).unwrap();
+        let mut out = super::PNG_SIGNATURE.to_vec();
+        chunk(&mut out, b"IHDR", &header(width, height, 1));
+        chunk(&mut out, b"IDAT", &z.finish().unwrap());
+        chunk(&mut out, b"IEND", &[]);
+        out
+    }
+
+    /// A small PNG whose header claims `width`×`height`, with a sound CRC.
+    pub fn claiming(width: u32, height: u32) -> Vec<u8> {
+        let mut z = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::fast());
+        z.write_all(&[0; 64]).unwrap();
+        let mut out = super::PNG_SIGNATURE.to_vec();
+        chunk(&mut out, b"IHDR", &header(width, height, 0));
+        chunk(&mut out, b"IDAT", &z.finish().unwrap());
+        chunk(&mut out, b"IEND", &[]);
+        out
+    }
 }
 
 #[cfg(test)]
@@ -4374,12 +4562,91 @@ mod tests {
     }
 
     #[test]
-    fn names_and_searches_keep_letters_joiners() {
-        let joined = "a\u{200C}b\u{200D}c";
-        assert_eq!(wardrobe_name(joined).as_deref(), Some(joined));
-        assert_eq!(catalog_text(joined).as_deref(), Some(joined));
-        assert_eq!(catalog_query(joined).as_deref(), Some(joined));
-        assert!(wardrobe_name("a\u{200B}b").is_none());
-        assert!(catalog_query("a\u{200B}b").is_none());
+    fn names_and_searches_refuse_what_the_service_refuses() {
+        // The service and the wardrobe page refuse every zero-width mark,
+        // the joiners too: a name the core passed would only come back 400.
+        for c in [
+            '\u{200B}', '\u{200C}', '\u{200D}', '\u{200E}', '\u{2066}', '\u{FEFF}',
+        ] {
+            let text = format!("a{c}b");
+            assert!(wardrobe_name(&text).is_none(), "{c:?}");
+            assert!(catalog_query(&text).is_none(), "{c:?}");
+            assert!(catalog_text(&text).is_none(), "{c:?}");
+        }
+        assert_eq!(wardrobe_name(" ملابس ").as_deref(), Some("ملابس"));
+        assert_eq!(catalog_query("скин рыцарь").as_deref(), Some("скин рыцарь"));
+    }
+
+    #[test]
+    fn no_room_is_made_past_the_pixel_bound() {
+        let bomb = test_png::claiming(16_384, 1_000_000);
+        let reader = png_reader(&bomb).unwrap();
+        assert!(frame_buffer(&reader).is_none());
+        let fits = test_png::claiming(64, 64);
+        assert_eq!(
+            frame_buffer(&png_reader(&fits).unwrap()).unwrap().len(),
+            64 * 64 * 4
+        );
+    }
+
+    #[test]
+    fn interlaced_rows_read_as_plain_ones() {
+        let rgba: Vec<u8> = (0..64u32 * 64)
+            .flat_map(|i| [(i % 64) as u8, (i / 64) as u8, 7, 255])
+            .collect();
+        for png in [
+            crate::skins_import::encode(64, 64, &rgba).unwrap(),
+            test_png::interlaced(64, 64, &rgba),
+        ] {
+            let mut reader = png_reader(&png).unwrap();
+            let mut rows = Vec::new();
+            first_rows(&mut reader, 10, 64 * 4, |y, row| {
+                rows.push((y, row[..256].to_vec()))
+            })
+            .unwrap();
+            assert_eq!(rows.len(), 10);
+            for (y, row) in rows {
+                assert_eq!(row, rgba[(y * 256) as usize..((y + 1) * 256) as usize]);
+            }
+        }
+        // More rows than the image has: none is handed out half.
+        let png = test_png::interlaced(64, 64, &rgba);
+        let mut reader = png_reader(&png).unwrap();
+        let mut seen = 0;
+        assert!(first_rows(&mut reader, 65, 256, |_, _| seen += 1).is_none());
+        assert_eq!(seen, 0);
+    }
+
+    #[test]
+    fn an_upload_forgets_only_its_own_pick() {
+        let skins = Skins::new("test").unwrap();
+        let pick = |skins: &Skins, based_on: Option<&str>| {
+            let imported = crate::skins_import::import(
+                Kind::Skin,
+                &crate::skins_import::encode(64, 64, &[9; 64 * 64 * 4]).unwrap(),
+            )
+            .unwrap();
+            skins.keep(
+                Kind::Skin,
+                "a.png".into(),
+                imported,
+                None,
+                Extra {
+                    based_on: based_on.map(str::to_owned),
+                    recipe: None,
+                },
+            );
+        };
+        pick(&skins, Some("0123456789ab"));
+        let first = skins.picked_upload(Kind::Skin, false, None).unwrap();
+        assert!(first.query.ends_with("&based_on=0123456789ab"));
+        // Another file picked while the first went up: it stays, with its own word.
+        pick(&skins, None);
+        skins.uploaded(Kind::Skin, first.made);
+        let second = skins.picked_upload(Kind::Skin, false, None).unwrap();
+        assert_ne!(second.made, first.made);
+        assert!(!second.query.contains("based_on"));
+        skins.uploaded(Kind::Skin, second.made);
+        assert!(lock(&skins.picked)[Kind::Skin.slot()].is_none());
     }
 }

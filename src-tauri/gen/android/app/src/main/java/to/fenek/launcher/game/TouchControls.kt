@@ -465,6 +465,7 @@ class TouchControls(
       Log.i(TAG, "touch menu: controls ${controlsButton.rect.centerX().roundToInt()} ${controlsButton.rect.centerY().roundToInt()}")
       Log.i(TAG, "touch controls: menu, edit ${edit.rect.centerX().roundToInt()} ${edit.rect.centerY().roundToInt()}")
       Log.i(TAG, "touch menu: pointer ${pointerKey.rect.centerX().roundToInt()} ${pointerKey.rect.centerY().roundToInt()} ${if (pointer.arrow) "on" else "off"}")
+      Log.i(TAG, "touch menu: keyboard ${keyboard.rect.centerX().roundToInt()} ${keyboard.rect.centerY().roundToInt()}")
       if (invitable) saidInvite()
       return
     }
@@ -1200,6 +1201,7 @@ class TouchControls(
     edit.putBoolean("pointerArrow", next.arrow)
     edit.putInt("pointerSize", next.size)
     edit.putInt("pointerSpeed", next.speed)
+    edit.putBoolean("pointerSnap", next.snap)
     edit.apply()
     pointer = next
     pointerKey.on = next.arrow
@@ -1326,7 +1328,14 @@ class TouchControls(
     sliding = null
     slide?.cancel()
     editing = false
-    if (keep) keepLayout(draft) else Log.i(TAG, "touch controls: editor closed, nothing kept")
+    if (keep && !keepLayout(draft)) {
+      // Not written: the editor stays open with the player's changes and their undos;
+      // "Done" can be pressed again.
+      editing = true
+      invalidate()
+      return
+    }
+    if (!keep) Log.i(TAG, "touch controls: editor closed, nothing kept")
     ownKeys = keysOf(layout)
     chosen = null
     held = null
@@ -1340,21 +1349,26 @@ class TouchControls(
 
   // Keeps a layout as this installation's and writes it: the editor's «Done», the
   // settings' and the layouts' windows.
-  private fun keepLayout(next: TouchLayout) {
-    layout = next
+  // False when it could not be written: the layout in use stays as it was, and the
+  // player is told.
+  private fun keepLayout(next: TouchLayout): Boolean {
     val dir = options?.parentFile
     try {
-      if (dir != null) TouchLayout.save(dir, layout)
-      Log.i(TAG, "touch controls: layout kept, ${layout.places.size} moved, ${layout.keys.size} keys")
+      if (dir != null) TouchLayout.save(dir, next)
     } catch (e: Exception) {
       Log.w(TAG, "touch controls: the layout was not written")
+      android.widget.Toast.makeText(context, words.gamepadNotKept, android.widget.Toast.LENGTH_LONG).show()
+      return false
     }
+    layout = next
+    Log.i(TAG, "touch controls: layout kept, ${layout.places.size} moved, ${layout.keys.size} keys")
     onLayout?.invoke(usedWord())
     if (!editing) {
       ownKeys = keysOf(layout)
       place()
       invalidate()
     }
+    return true
   }
 
   // The control under a finger in the editor: the player's keys first, then the buttons
@@ -1821,7 +1835,10 @@ class TouchControls(
           if (!editing || draft.keys.size >= TouchLayout.MAX_KEYS) return@setOnClickListener
           remember()
           val mode = if (code in TouchLayout.WHEELS) TouchLayout.ONCE else TouchLayout.HOLD
-          draft.keys.add(TouchLayout.Key(code, 0.5f, 0.45f, 1f, mode = mode))
+          // Each new key a little apart from the last ones, so two added in a row never
+          // lie on each other (one drawn on top, the other taking the touch).
+          val n = draft.keys.size
+          draft.keys.add(TouchLayout.Key(code, 0.38f + 0.07f * (n % 6), 0.3f + 0.15f * ((n / 6) % 3), 1f, mode = mode))
           ownKeys = keysOf(draft)
           chosen = "key:${draft.keys.size - 1}"
           place()
@@ -3200,15 +3217,22 @@ class TouchControls(
     color = Color.WHITE
   }
 
-  // Each shown control's name under it (over it at the screen's foot), in small white
-  // letters with a dark shadow; a long name gets smaller letters to stay near its control.
+  // Each shown control's name under it, or over it where another control or the screen's
+  // foot is under it (jump stands right over sneak), in small white letters with a dark
+  // shadow; a long name gets smaller letters to stay near its control.
   private fun drawCaptions(canvas: Canvas) {
     val list = ArrayList<Pair<RectF, String>>()
+    val shown = ArrayList<RectF>()
     for (button in playButtons) {
-      if (!button.visible || button in ownKeys) continue
+      if (!button.visible) continue
+      shown.add(button.rect)
+      if (button in ownKeys) continue
       list.add(button.rect to name(trayIds[button] ?: idOf(button)))
     }
-    if (!padHidden) list.add(pad to name("pad"))
+    if (!padHidden) {
+      list.add(pad to name("pad"))
+      shown.add(pad)
+    }
     val size = 10 * dp
     captionText.setShadowLayer(2 * dp, 0f, dp, Color.argb(220, 0, 0, 0))
     for ((r, word) in list) {
@@ -3219,7 +3243,19 @@ class TouchControls(
       val half = min(wide, most) / 2
       val x = r.centerX().coerceIn(half, max(half, width - half))
       val under = r.bottom + 2 * dp - captionText.ascent()
-      val y = if (under + captionText.descent() <= height) under else r.top - 2 * dp - captionText.descent()
+      val over = r.top - 2 * dp - captionText.descent()
+      val clear = { base: Float ->
+        val box =
+          RectF(x - half, base + captionText.ascent(), x + half, base + captionText.descent())
+        box.top >= 0 && box.bottom <= height && shown.none { it !== r && RectF.intersects(it, box) }
+      }
+      val y =
+        when {
+          clear(under) -> under
+          clear(over) -> over
+          under + captionText.descent() <= height -> under
+          else -> over
+        }
       canvas.drawText(word, x, y, captionText)
     }
   }

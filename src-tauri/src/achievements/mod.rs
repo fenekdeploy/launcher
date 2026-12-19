@@ -292,15 +292,33 @@ pub fn check(state: &AppState, friends: Option<u64>, language: &str, now: i64) -
         let mut fresh = Vec::new();
         for item in book.items().filter(|i| i.rule != book::Rule::Hand) {
             let (fact, need) = item.rule.need();
-            if !s.earned.contains_key(&item.id) && values.get(&fact).copied().unwrap_or(0) >= need {
-                s.earned.insert(item.id.clone(), now);
-                fresh.push(Fresh {
-                    id: item.id.clone(),
-                    icon: item.icon.clone(),
-                    need,
-                    trophy: item.trophy.clone(),
-                });
+            let value = values.get(&fact).copied().unwrap_or(0);
+            if value < need {
+                continue;
             }
+            // Reached with a value the account brought: it goes with the account.
+            // The sets of names are this computer's alone.
+            let own = matches!(fact.as_str(), "versions" | "loaders")
+                || s.own_fact(&fact).unwrap_or(value) >= need;
+            let key = format!("earned/{}", item.id);
+            if s.earned.contains_key(&item.id) {
+                if own {
+                    s.own(&key, serde_json::json!(now), now, true);
+                }
+                continue;
+            }
+            if s.earned.len() >= store::MAX_ENTRIES
+                || (!own && !s.mark_pulled(&key, serde_json::Value::Null))
+            {
+                continue;
+            }
+            s.earned.insert(item.id.clone(), now);
+            fresh.push(Fresh {
+                id: item.id.clone(),
+                icon: item.icon.clone(),
+                need,
+                trophy: item.trophy.clone(),
+            });
         }
         let mut latest: Vec<(i64, &book::Item)> = book
             .items()
@@ -489,8 +507,7 @@ fn facts_value(store: &store::Store, fact: &str) -> u64 {
 pub fn seen(state: &AppState, now: i64) {
     if let Some(root) = state.data_root() {
         store::change(&root, |s| {
-            let changed = s.seen_until < now;
-            s.seen_until = s.seen_until.max(now);
+            let changed = s.look(now);
             (changed, ())
         });
     }

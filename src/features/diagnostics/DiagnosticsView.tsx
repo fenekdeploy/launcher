@@ -78,6 +78,44 @@ export function DiagnosticsView({ snapshot }: { snapshot: AppSnapshot }) {
     );
   };
 
+  // Nothing done and nothing run yet: one line says so, and export comes right after the
+  // console instead of below two empty panels.
+  const empty =
+    running === null &&
+    snapshot.recentOperations.length === 0 &&
+    !hasRuns &&
+    !snapshot.lifecycleHarnessAvailable;
+  const exportPanel = (
+    <Panel title={t.exportTitle} level={3} help={t.exportExplanation}>
+      {/* What never goes into the file stays in sight, as privacy lists do. */}
+      <p className={styles.hint}>{t.exportExcluded}</p>
+      <div className={styles.actions}>
+        <Button
+          variant="primary"
+          aria-disabled={exporter.pending || undefined}
+          onClick={() => void runExport()}
+        >
+          {t.exportButton}
+        </Button>
+        {onPhone() && (
+          <Button
+            aria-disabled={exporter.pending || undefined}
+            onClick={() => void runExport(true)}
+          >
+            <Icon name="share" size={18} />
+            {strings.phoneFiles.share}
+          </Button>
+        )}
+      </div>
+      {message !== null && (
+        <p role="status" className={styles.hint}>
+          {message}
+        </p>
+      )}
+      {exporter.error !== null && <Notice tone="danger">{exporter.error}</Notice>}
+    </Panel>
+  );
+
   return (
     <Screen title={strings.nav.diagnostics}>
       <div className={styles.columns}>
@@ -100,114 +138,101 @@ export function DiagnosticsView({ snapshot }: { snapshot: AppSnapshot }) {
           >
             {opening.error !== null && <Notice tone="danger">{opening.error}</Notice>}
           </Panel>
-          <Panel title={t.recentTitle} level={3} headingId={recentId}>
-            {running === null && snapshot.recentOperations.length === 0 ? (
-              <p className={styles.hint}>{t.none}</p>
-            ) : (
-              // Narrow, the table scrolls sideways, from the keyboard too.
-              <div
-                className={styles.tableBox}
-                tabIndex={0}
-                role="region"
-                aria-labelledby={recentId}
-              >
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th scope="col">{t.columns.operation}</th>
-                      <th scope="col">{t.columns.installation}</th>
-                      <th scope="col">{t.columns.result}</th>
-                      <th scope="col">{t.columns.transferred}</th>
-                      <th scope="col">{t.columns.when}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {running !== null && (
-                      <tr>
-                        <td>{t.kind[running.kind]}</td>
-                        <td>
-                          <bdi>{nameOf(running.instanceId)}</bdi>
-                        </td>
-                        <td>
-                          <StateDot tone="busy" label={t.running} />
-                        </td>
-                        <td className={styles.size}>
-                          {progress !== null && progress.downloadedBytes > 0
-                            ? formatBytes(progress.downloadedBytes)
-                            : ''}
-                        </td>
-                        <td className={styles.when}>{t.now}</td>
-                      </tr>
-                    )}
-                    {snapshot.recentOperations.map((op) => (
-                      <tr key={op.operationId}>
-                        <td>{t.kind[op.kind]}</td>
-                        <td>
-                          <bdi>{nameOf(op.instanceId)}</bdi>
-                        </td>
-                        <td>
-                          <StateDot tone={outcomeTone[op.outcome]} label={t.outcome[op.outcome]} />
-                          {op.error !== null && (
-                            <span className={styles.error}>{localizeError(op.error)}</span>
-                          )}
-                        </td>
-                        <td className={styles.size}>
-                          {op.networkBytes > 0 ? formatBytes(op.networkBytes) : ''}
-                        </td>
-                        <td className={styles.when}>{shortWhen(op.finishedAt)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </Panel>
-          {/* The lifecycle test panel shows the runs itself, with a Stop button. */}
-          {snapshot.lifecycleHarnessAvailable ? (
-            <LifecycleHarnessPanel snapshot={snapshot} />
-          ) : hasRuns ? (
-            <RunStatus
-              current={snapshot.currentRun}
-              last={snapshot.lastRun}
-              level={3}
-              names={names}
-              output="shown"
-            />
+          {empty ? (
+            <>
+              {exportPanel}
+              <Panel title={t.recentTitle} level={3}>
+                <p className={styles.hint}>{t.nothingYet}</p>
+              </Panel>
+            </>
           ) : (
-            <Panel title={strings.runs.lastTitle} level={3}>
-              <p className={styles.hint}>{strings.runs.none}</p>
-            </Panel>
+            <>
+              <Panel title={t.recentTitle} level={3} headingId={recentId}>
+                {running === null && snapshot.recentOperations.length === 0 ? (
+                  <p className={styles.hint}>{t.none}</p>
+                ) : (
+                  // Narrow, the table scrolls sideways, from the keyboard too.
+                  <div
+                    className={styles.tableBox}
+                    tabIndex={0}
+                    role="region"
+                    aria-labelledby={recentId}
+                  >
+                    <table className={styles.table}>
+                      <thead>
+                        <tr>
+                          <th scope="col">{t.columns.operation}</th>
+                          <th scope="col">{t.columns.installation}</th>
+                          <th scope="col">{t.columns.result}</th>
+                          <th scope="col">{t.columns.transferred}</th>
+                          <th scope="col">{t.columns.when}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {running !== null && (
+                          <tr>
+                            <td>{t.kind[running.kind]}</td>
+                            <td>
+                              <bdi>{nameOf(running.instanceId)}</bdi>
+                            </td>
+                            <td>
+                              <StateDot tone="busy" label={t.running} />
+                            </td>
+                            <td className={styles.size}>
+                              {progress !== null && progress.downloadedBytes > 0
+                                ? formatBytes(progress.downloadedBytes)
+                                : ''}
+                            </td>
+                            <td className={styles.when}>{t.now}</td>
+                          </tr>
+                        )}
+                        {snapshot.recentOperations.map((op) => (
+                          <tr key={op.operationId}>
+                            <td>{t.kind[op.kind]}</td>
+                            <td>
+                              <bdi>{nameOf(op.instanceId)}</bdi>
+                            </td>
+                            <td>
+                              <StateDot
+                                tone={outcomeTone[op.outcome]}
+                                label={t.outcome[op.outcome]}
+                              />
+                              {op.error !== null && (
+                                <span className={styles.error}>{localizeError(op.error)}</span>
+                              )}
+                            </td>
+                            <td className={styles.size}>
+                              {op.networkBytes > 0 ? formatBytes(op.networkBytes) : ''}
+                            </td>
+                            <td className={styles.when}>{shortWhen(op.finishedAt)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </Panel>
+              {/* The lifecycle test panel shows the runs itself, with a Stop button. */}
+              {snapshot.lifecycleHarnessAvailable ? (
+                <LifecycleHarnessPanel snapshot={snapshot} />
+              ) : hasRuns ? (
+                <RunStatus
+                  current={snapshot.currentRun}
+                  last={snapshot.lastRun}
+                  level={3}
+                  names={names}
+                  output="shown"
+                />
+              ) : (
+                <Panel title={strings.runs.lastTitle} level={3}>
+                  <p className={styles.hint}>{strings.runs.none}</p>
+                </Panel>
+              )}
+            </>
           )}
         </div>
         <div className={styles.column}>
-          <Panel title={t.exportTitle} level={3} help={t.exportExplanation}>
-            {/* What never goes into the file stays in sight, as privacy lists do. */}
-            <p className={styles.hint}>{t.exportExcluded}</p>
-            <div className={styles.actions}>
-              <Button
-                variant="primary"
-                aria-disabled={exporter.pending || undefined}
-                onClick={() => void runExport()}
-              >
-                {t.exportButton}
-              </Button>
-              {onPhone() && (
-                <Button
-                  aria-disabled={exporter.pending || undefined}
-                  onClick={() => void runExport(true)}
-                >
-                  <Icon name="share" size={18} />
-                  {strings.phoneFiles.share}
-                </Button>
-              )}
-            </div>
-            {message !== null && (
-              <p role="status" className={styles.hint}>
-                {message}
-              </p>
-            )}
-            {exporter.error !== null && <Notice tone="danger">{exporter.error}</Notice>}
-          </Panel>
+          {!empty && exportPanel}
           <SystemInfoPanel
             state={info.state}
             onRetry={info.reload}

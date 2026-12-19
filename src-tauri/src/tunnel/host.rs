@@ -12,7 +12,7 @@
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU16, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use iroh::endpoint::{Connection, RecvStream, SendStream, VarInt};
 use iroh::{Endpoint, EndpointId};
@@ -43,6 +43,14 @@ pub const CONNECTIONS_TOTAL: usize = 128;
 
 /// Stream reset code for a refused or failed admission.
 pub const RESET_REFUSED: u32 = 2;
+/// Close code of a connection that let no one play for [`IDLE_CONNECTION`]:
+/// the guest opens a new one, without telling the player, when it is needed.
+pub const CLOSE_IDLE: u32 = 3;
+/// How long a connection may stay with no admitted stream. Each holds one of
+/// [`CONNECTIONS_TOTAL`], which computers that never play must not keep.
+pub const IDLE_CONNECTION: Duration = Duration::from_secs(10 * 60);
+/// How often an idle connection is looked at.
+const IDLE_CHECK: Duration = Duration::from_secs(30);
 
 /// The member a ticket admits, with the host's own id for this connection.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -61,6 +69,13 @@ pub trait Admit: Send + Sync + 'static {
 
     /// The admitted stream ended, or its login was refused.
     fn released(&self, connection_id: &str);
+
+    /// The admission `connection_id` was revoked after [`Admit::admit`]
+    /// let it in. Asked once its stream can be cut: a revocation that came
+    /// before is found here, one after it cuts the stream.
+    fn revoked(&self, _connection_id: &str) -> bool {
+        false
+    }
 
     /// Bytes sent to the world server ahead of the guest's own on this
     /// member's connection (the mark line of a single-player world).
@@ -198,7 +213,22 @@ async fn serve_connection(
     );
     lock(&shared.connections).insert(peer, (number, connection.clone()));
     let per_connection = Arc::new(Semaphore::new(UNADMITTED_PER_CONNECTION));
-    while let Ok((mut send, mut recv)) = connection.accept_bi().await {
+    let used = Arc::new(Use::default());
+    let mut check = tokio::time::interval(IDLE_CHECK);
+    loop {
+        let accepted = tokio::select! {
+            accepted = connection.accept_bi() => accepted,
+            _ = check.tick() => {
+                if used.idle_for() >= IDLE_CONNECTION {
+                    connection.close(VarInt::from_u32(CLOSE_IDLE), b"idle");
+                    break;
+                }
+                continue;
+            }
+        };
+        let Ok((mut send, mut recv)) = accepted else {
+            break;
+        };
         let permits = (
             Arc::clone(&per_connection).try_acquire_owned(),
             Arc::clone(&shared.unadmitted).try_acquire_owned(),
@@ -207,15 +237,52 @@ async fn serve_connection(
             refuse_stream(&mut send, &mut recv);
             continue;
         };
-        let shared = Arc::clone(&shared);
+        let (shared, used) = (Arc::clone(&shared), Arc::clone(&used));
         tokio::spawn(async move {
-            serve_stream(send, recv, peer, &shared, (local, global)).await;
+            serve_stream(send, recv, peer, &shared, &used, (local, global)).await;
         });
     }
     // A newer connection of the same computer stays.
     let mut connections = lock(&shared.connections);
     if connections.get(&peer).is_some_and(|(n, _)| *n == number) {
         connections.remove(&peer);
+    }
+}
+
+/// The admitted streams a connection carries now, and since when it carries
+/// none.
+struct Use {
+    streams: Mutex<(usize, Instant)>,
+}
+
+impl Default for Use {
+    fn default() -> Self {
+        Self {
+            streams: Mutex::new((0, Instant::now())),
+        }
+    }
+}
+
+impl Use {
+    fn idle_for(&self) -> Duration {
+        let streams = lock(&self.streams);
+        if streams.0 > 0 {
+            Duration::ZERO
+        } else {
+            streams.1.elapsed()
+        }
+    }
+
+    fn began(&self) {
+        lock(&self.streams).0 += 1;
+    }
+
+    fn ended(&self) {
+        let mut streams = lock(&self.streams);
+        streams.0 = streams.0.saturating_sub(1);
+        if streams.0 == 0 {
+            streams.1 = Instant::now();
+        }
     }
 }
 
@@ -258,6 +325,7 @@ async fn serve_stream(
     mut recv: RecvStream,
     peer: EndpointId,
     shared: &Shared,
+    used: &Use,
     unadmitted: (OwnedSemaphorePermit, OwnedSemaphorePermit),
 ) {
     let request = match timeout(
@@ -288,48 +356,74 @@ async fn serve_stream(
             return;
         }
     };
-    let release = || shared.admit.released(&admitted.connection_id);
+    // Registered at once, so a revocation from here on cuts the stream even
+    // before it is bridged, and one before is found just below; the guard
+    // releases the admission however this ends.
+    let cut = Arc::new(Notify::new());
+    lock(&shared.streams).insert(admitted.connection_id.clone(), Arc::clone(&cut));
+    used.began();
+    let _admitted = Bridged {
+        shared,
+        used,
+        connection_id: &admitted.connection_id,
+    };
+    // Revoked between the admission and the line above, its cut found no
+    // stream: refused here instead.
+    if shared.admit.revoked(&admitted.connection_id) {
+        let _ = answer(&mut send, &request.request_id, Some(Refusal::NotMember)).await;
+        let _ = send.finish();
+        return;
+    }
     let Some(budget) = bridge::reserve() else {
         let _ = answer(&mut send, &request.request_id, Some(Refusal::HostBusy)).await;
         let _ = send.finish();
-        release();
         return;
     };
     if !answer(&mut send, &request.request_id, None).await {
-        release();
         return;
     }
-    let login = timeout(
-        LOGIN_DEADLINE,
-        read_login(&mut recv, shared.protocol, &admitted.nick),
-    )
-    .await;
-    let Ok(Some(prefix)) = login else {
+    let login = tokio::select! {
+        login = timeout(
+            LOGIN_DEADLINE,
+            read_login(&mut recv, shared.protocol, &admitted.nick),
+        ) => login.ok().flatten(),
+        () = cut.notified() => None,
+    };
+    let Some(prefix) = login else {
         refuse_stream(&mut send, &mut recv);
-        release();
         return;
     };
     drop(unadmitted);
     let port = shared.server_port.load(Ordering::Acquire);
     if port == 0 {
         refuse_stream(&mut send, &mut recv);
-        release();
         return;
     }
     let Ok(server) = TcpStream::connect(("127.0.0.1", port)).await else {
         refuse_stream(&mut send, &mut recv);
-        release();
         return;
     };
     let mut first = shared.admit.mark(&admitted.nick).unwrap_or_default();
     first.extend_from_slice(&prefix);
     // A revoked admission is cut here, whatever the world server does.
-    let cut = Arc::new(Notify::new());
-    lock(&shared.streams).insert(admitted.connection_id.clone(), Arc::clone(&cut));
     tokio::select! {
         _ = bridge::run(server, send, recv, &first, false, budget) => {}
         () = cut.notified() => {}
     }
-    lock(&shared.streams).remove(&admitted.connection_id);
-    release();
+}
+
+/// An admitted stream while it is served: its cut is forgotten and its
+/// admission released when it ends, also when its task is dropped.
+struct Bridged<'a> {
+    shared: &'a Shared,
+    used: &'a Use,
+    connection_id: &'a str,
+}
+
+impl Drop for Bridged<'_> {
+    fn drop(&mut self) {
+        lock(&self.shared.streams).remove(self.connection_id);
+        self.shared.admit.released(self.connection_id);
+        self.used.ended();
+    }
 }

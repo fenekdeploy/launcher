@@ -14,7 +14,6 @@ function version(
     id,
     versionType,
     releaseTime: RELEASED,
-    verified: false,
     availability: 'available',
     special: null,
     ...extra,
@@ -34,7 +33,7 @@ function catalog(versions: VersionView[]): CatalogView {
 
 const everything = catalog([
   version('26.4-snapshot-4', 'snapshot'),
-  version('1.21.1', 'release', { verified: true }),
+  version('1.21.1', 'release'),
   version('1.12.2', 'release'),
   version('b1.7.3', 'old_beta'),
   version('rd-132211', 'old_alpha', { releaseTime: null }),
@@ -62,7 +61,7 @@ const special = (
 
 const withSpecial = catalog([
   version('26.4-snapshot-4', 'snapshot'),
-  version('1.21.1', 'release', { verified: true }),
+  version('1.21.1', 'release'),
   version('rd-132211', 'old_alpha'),
   special('26w14a', 'snapshot', { title: 'Herdcraft Update' }),
   special('24w14potato-first', 'snapshot', {
@@ -206,7 +205,7 @@ describe('VersionPicker', () => {
     render(<VersionPicker catalog={everything} value="1.21.1" onChange={() => undefined} />);
     const row = screen.getByRole('button', { name: /^1\.21\.1/ });
     expect(within(row).getByText('Latest')).toBeVisible();
-    expect(within(row).getByText('Verified')).toBeVisible();
+    expect(row).not.toHaveTextContent('Verified');
     const date = new Date(RELEASED).toLocaleDateString('en', { dateStyle: 'medium' });
     expect(within(row).getByText(date)).toHaveAttribute('dateTime', RELEASED);
     expect(row).not.toHaveTextContent('2024-08-08');
@@ -346,5 +345,31 @@ describe('VersionPicker', () => {
     ).toBeVisible();
     // Releases need no words of their own.
     expect(screen.queryByText('Stable versions.')).toBeNull();
+  });
+
+  it('takes the one version left by the search on Enter and never sends the form', () => {
+    const onChange = vi.fn();
+    const onSubmit = vi.fn((event: SubmitEvent) => {
+      event.preventDefault();
+    });
+    render(
+      <form
+        onSubmit={(event) => {
+          onSubmit(event.nativeEvent);
+        }}
+      >
+        <VersionPicker catalog={everything} value="1.21.1" onChange={onChange} />
+      </form>,
+    );
+    const search = screen.getByRole('searchbox', { name: 'Find a version' });
+    fireEvent.change(search, { target: { value: '1.12' } });
+    fireEvent.keyDown(search, { key: 'Enter' });
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ id: '1.12.2' }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    // More than one left: Enter chooses nothing.
+    onChange.mockClear();
+    fireEvent.change(search, { target: { value: '1.' } });
+    fireEvent.keyDown(search, { key: 'Enter' });
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

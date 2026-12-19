@@ -101,9 +101,31 @@ impl Worker {
         lock(&self.shared).clone()
     }
 
+    /// Asks the install to stop, while stopping it still takes everything back; the
+    /// worker's end of each stoppable step reads the flag under the same lock, so a
+    /// cancel is either taken whole or refused.
     pub fn cancel(&self) {
-        self.cancel.store(true, Ordering::SeqCst);
+        let s = lock(&self.shared);
+        if s.cancellable {
+            self.cancel.store(true, Ordering::SeqCst);
+        }
     }
+
+    /// Whether the work has ended (done, failed or stopped).
+    pub fn finished(&self) -> bool {
+        self._thread.is_finished()
+    }
+}
+
+/// Ends a stoppable step: `false` when a cancel came first (it is taken), else the
+/// work goes on and can no longer be stopped until a later step says so.
+fn commit(shared: &Mutex<Shared>, cancel: &AtomicBool) -> bool {
+    let mut s = lock(shared);
+    if cancel.load(Ordering::SeqCst) {
+        return false;
+    }
+    s.cancellable = false;
+    true
 }
 
 /// Bytes in a folder, at most a few levels and entries deep: enough to follow the copy.
@@ -154,6 +176,11 @@ fn work(
         s.eta = None;
         s.cancellable = fresh;
     }
+    // Stopped while looking around or while WebView2 was checked: nothing of the
+    // launcher is there yet.
+    if cancel.load(Ordering::SeqCst) {
+        return Stage::Canceled;
+    }
     let webview_missing = sys::webview2_version().is_none();
     let mut running = match engine::start_package(plan) {
         Ok(r) => r,
@@ -202,6 +229,14 @@ fn work(
         std::thread::sleep(Duration::from_millis(150));
     };
     let _ = started;
+    // A cancel taken during the last look at the package: the install is taken back
+    // even though the package ended, never kept half-told.
+    if !commit(shared, cancel) {
+        if fresh {
+            engine::roll_back(plan);
+        }
+        return Stage::Canceled;
+    }
     if let Err(e) = result.and_then(|()| engine::finish(plan)) {
         return failed(shared, e);
     }
@@ -342,11 +377,7 @@ fn put_in_webview(shared: &Mutex<Shared>, cancel: &AtomicBool) -> Result<(), Sta
     // started it: what runs is what was checked.
     let locked = trust::open_locked(&path);
     let Ok(locked) = locked.and_then(|f| {
-        // Microsoft's, and the very installer asked for: a mirror broken into could
-        // otherwise pass on any other program Microsoft signed.
-        if trust::signed_by_microsoft(&path, &f, from_microsoft)
-            && trust::original_name(&path).is_some_and(|n| n.eq_ignore_ascii_case(name))
-        {
+        if webview_passes(&path, &f, from_microsoft) {
             Ok(f)
         } else {
             Err(std::io::Error::other("not Microsoft's"))
@@ -355,11 +386,14 @@ fn put_in_webview(shared: &Mutex<Shared>, cancel: &AtomicBool) -> Result<(), Sta
         webview::discard(&dir, name);
         return Err(Stage::Failed(Failure::Signature));
     };
+    // Stopped while the file was checked: Microsoft's installer is not started.
+    if !commit(shared, cancel) {
+        return Err(Stage::Canceled);
+    }
     {
         let mut s = lock(shared);
         s.phase = Phase::WebView;
         s.phase_started = Instant::now();
-        s.cancellable = false;
         s.value = None;
     }
     let began = Instant::now();
@@ -382,6 +416,57 @@ fn put_in_webview(shared: &Mutex<Shared>, cancel: &AtomicBool) -> Result<(), Sta
         wv.installed_in = Some(began.elapsed().as_secs());
     }
     Ok(())
+}
+
+/// Whether a downloaded WebView2 installer may run: signed by Microsoft, with its
+/// root, and Edge Update's setup that the installer is by the name inside it, whether it
+/// came from Microsoft's link (which follows redirects anywhere and lets revocation lists
+/// be offline) or our mirror: otherwise any other program Microsoft signed would pass.
+/// The download's own name is not in the file: checking for it refused every real
+/// installer (2026-12-19). Its processor is no check: both of Microsoft's files are
+/// 32-bit x86 programs (checked 2026-12-19). A future rename shows the same day in the daily check, which
+/// runs this same test ([`check_webview`]).
+fn webview_passes(path: &Path, file: &fs::File, from_microsoft: bool) -> bool {
+    trust::signed_by_microsoft(path, file, from_microsoft)
+        && trust::original_name(path)
+            .is_some_and(|n| n.eq_ignore_ascii_case(webview::ORIGINAL_NAME))
+}
+
+/// `--check-webview` (webview2-check.yml, every day): the WebView2 installer for that
+/// processor, from Microsoft's link or our mirror, downloaded and checked as an install
+/// does, then deleted; nothing runs. 0 = it passes, 2 = no file came, 3 = the check
+/// refuses it, 8 = no room on the disk. Microsoft may rename, re-sign or move its
+/// installers at any time (2026-12-19: every player without WebView2 failed for days):
+/// this says so the same day instead of in the statistics.
+pub fn check_webview(arm64: bool, mirror: bool) -> u8 {
+    let name = webview::file_name(arm64);
+    let dir = std::env::temp_dir().join(format!("fenek-webview-check-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    if fs::create_dir_all(&dir).is_err() {
+        return 8;
+    }
+    let source = match (arm64, mirror) {
+        (false, false) => webview::X64,
+        (true, false) => webview::ARM64,
+        (false, true) => webview::MIRROR_X64,
+        (true, true) => webview::MIRROR_ARM64,
+    };
+    let code = match WinHttp::new() {
+        None => 2,
+        Some(mut http) => {
+            match webview::fetch_noting(&mut http, &[source], &dir, name, &mut |_, _| {}, &|| false)
+            {
+                Ok((path, _)) => match trust::open_locked(&path) {
+                    Ok(f) if webview_passes(&path, &f, !mirror) => 0,
+                    _ => 3,
+                },
+                Err(NetError::Disk(_)) => 8,
+                Err(_) => 2,
+            }
+        }
+    };
+    let _ = fs::remove_dir_all(&dir);
+    code
 }
 
 /// Ends on an engine's failure, its number kept for the statistics.

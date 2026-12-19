@@ -915,6 +915,13 @@ pub struct SetProblem {
     pub from: Option<String>,
     /// For `other_loader`: the loader the jar is made for.
     pub loader: Option<String>,
+    /// For `known_broken`: what puts it right, `newer`, `older` or `off`;
+    /// `versions` holds the version that works.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fix: Option<String>,
+    /// For `known_broken` and `other_loader`: the jar, as on disk now.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub file: Option<String>,
 }
 
 /// What a jar the launcher did not install says it is: its own mod's name
@@ -1711,7 +1718,22 @@ pub fn check_folder_for(
                 .as_ref()
                 .is_some_and(|ours| between(p).into_iter().all(|f| ours.contains(f)))
         })
-        .map(|p| describe(p, title_of))
+        .map(|p| {
+            let mut out = describe(p, title_of);
+            // A mod made for another loader: its own ID, for the catalog's version for this one.
+            if let mod_meta::Problem::OtherLoader { file, .. } = p {
+                out.file = Some(file.clone());
+            }
+            if let mod_meta::Problem::OtherLoader { file, .. } = p
+                && let Some(id) = local
+                    .iter()
+                    .find(|j| j.path == *file)
+                    .and_then(|j| j.manifests.iter().flat_map(|m| &m.mods).find(|m| !m.nested))
+            {
+                out.id.clone_from(&id.id);
+            }
+            out
+        })
         .collect();
     // Flag turned-on mods whose bundled native libraries cannot load on this machine:
     // strict on Android (`pc_only`, stage 7), and only strong mismatches on desktop
@@ -1737,6 +1759,8 @@ pub fn check_folder_for(
                         found: None,
                         from: None,
                         loader: None,
+                        fix: None,
+                        file: None,
                     })
                 }),
         );
@@ -1757,12 +1781,40 @@ pub fn check_folder_for(
                         found: None,
                         from: None,
                         loader: None,
+                        fix: None,
+                        file: None,
                     }),
                     _ => None,
                 }),
         );
     }
+    // Versions known to break the game, from the signed list.
+    let broken = super::broken::current();
+    problems.extend(known_broken(&broken, &setup, local, title_of));
     problems
+}
+
+/// The jars the list of broken versions names, each as a `known_broken` problem.
+pub fn known_broken(
+    broken: &[super::broken::Entry],
+    setup: &mod_meta::Setup<'_>,
+    local: &[LocalJar],
+    title_of: impl Fn(&str) -> String,
+) -> Vec<SetProblem> {
+    super::broken::find(broken, setup, local)
+        .into_iter()
+        .map(|found| SetProblem {
+            kind: "known_broken".to_owned(),
+            titles: vec![title_of(found.path)],
+            id: found.entry.id.clone(),
+            versions: found.entry.to.iter().cloned().collect(),
+            found: Some(found.version.to_owned()),
+            from: None,
+            loader: None,
+            fix: Some(found.entry.fix.clone()),
+            file: Some(found.path.to_owned()),
+        })
+        .collect()
 }
 
 /// A mod the game said is missing or too old, as the crash window offers to
@@ -1833,6 +1885,14 @@ pub async fn mod_fix<C: Catalog>(
             } if i == id => Some(versions),
             _ => None,
         })
+        // A version known to break the game: the working one, or newer.
+        .or_else(|| {
+            let broken = super::broken::current();
+            super::broken::find(&broken, &setup, local)
+                .into_iter()
+                .find(|f| f.entry.id == id)
+                .and_then(|f| super::broken::wanted(f.entry))
+        })
         .unwrap_or_default();
     let want = Want {
         id,
@@ -1847,7 +1907,19 @@ pub async fn mod_fix<C: Catalog>(
                 .is_some_and(|m| m.mods.iter().any(|p| p.id == id && !p.nested))
         })
         .map(|j| j.path.clone());
-    let (known, now) = match installed.as_deref() {
+    // Else a jar of the mod made for another loader: the fix takes its place.
+    let other = if installed.is_none() {
+        on.iter()
+            .find(|j| {
+                j.manifests
+                    .iter()
+                    .any(|m| m.mods.iter().any(|p| p.id == id && !p.nested))
+            })
+            .map(|j| j.path.clone())
+    } else {
+        None
+    };
+    let (known, now) = match installed.as_deref().or(other.as_deref()) {
         Some(path) => match lock.at(path) {
             Some(ours) => (Some(ours.project_id.clone()), Some(ours.version_id.clone())),
             None => identified
@@ -1862,7 +1934,8 @@ pub async fn mod_fix<C: Catalog>(
     let replaces = installed
         .as_deref()
         .filter(|path| lock.at(path).is_none())
-        .map(str::to_owned);
+        .map(str::to_owned)
+        .or(other);
     let mut projects: Vec<String> = known.into_iter().collect();
     if projects.is_empty() {
         for name in target.mod_loaders() {
@@ -1972,6 +2045,8 @@ pub fn describe(problem: &mod_meta::Problem, title_of: impl Fn(&str) -> String) 
         found: None,
         from: None,
         loader: None,
+        fix: None,
+        file: None,
     };
     match problem {
         P::Missing {

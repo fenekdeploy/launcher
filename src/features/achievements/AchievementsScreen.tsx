@@ -29,12 +29,13 @@ import { ConfirmEmail } from '../accounts/ConfirmEmail';
 import { AdvancementCard, Picture } from '../instances/WorldAdvancements';
 import { useFriends } from '../friends/useFriends';
 import { type Stage3D, type StageFocus, focusForSlot, focusForTrophy } from '../skins/stage3d';
+import { useDecorCatalog } from '../skins/decorData';
 import { closeAchievements } from './achievements';
 import { drawsOwn } from './icons';
 import { MAX_BADGES } from './NickBadges';
 import { learnSent } from './sent';
 import { Badge, Card, CardReward, CardTrophy, Progress } from './parts';
-import { NO_LOOKS, toggleTrophy, useTrophyCatalog } from './trophies';
+import { NO_LOOKS, toggleTrophy } from './trophies';
 import { RewardStage } from './RewardMoment';
 import { type ModRewardEntry, modRewardEntries } from './modRewards';
 import {
@@ -874,7 +875,10 @@ function TrophyPanel({
 }) {
   const src = useTrophyPicture(trophy, useContext(TrophyLooksContext).icons);
   const [mine, setMine] = useDecorMine();
-  const catalog = useTrophyCatalog();
+  // The catalog says where a trophy goes: "Put on" waits for it (once it fails, the
+  // default place is used).
+  const loaded = useDecorCatalog();
+  const catalog = loaded === 'failed' ? null : loaded;
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const entry = { of, item: trophy, name: null, held: earned };
@@ -917,9 +921,9 @@ function TrophyPanel({
       ) : (
         <Button
           variant={worn ? 'secondary' : 'primary'}
-          disabled={busy}
+          disabled={busy || loaded === null}
           onClick={() => {
-            if (worn || busy) return;
+            if (worn || busy || loaded === null) return;
             setBusy(true);
             setFailed(false);
             ipc

@@ -80,8 +80,6 @@
         "leadUpTo": "You don’t need to be a content creator. Make a Short, a clip or a stream that shows the launcher, and get up to {rate} for every 1,000 views, even with zero subscribers.",
         "promiseMoneyHead": "Real money.",
         "promiseMoney": "Paid out in coins like USDT once you reach {threshold}.",
-        "promiseEveryoneHead": "For every player.",
-        "promiseEveryone": "No application process and no minimum subscriber count.",
         "promiseSimpleHead": "Simple.",
         "promiseSimple": "The launcher gives you the link for the description.",
         "start": "Start earning",
@@ -2446,7 +2444,6 @@
       },
       "search": "Find a version",
       "noMatch": "No matching versions.",
-      "verified": "Verified",
       "latest": "Latest",
       "selected": "Selected: {id}",
       "noneSelected": "Choose a version.",
@@ -2856,13 +2853,13 @@
         },
         "missing_dependency": {
           "title": "A mod needs another mod",
-          "cause": "{mod} needs {dependency}{required, select, none {} other { ({required})}}, but it isn’t installed.{count, plural, =1 {} other { # requirements are missing in total.}}",
-          "fix": "Add {dependency} for this Minecraft version and mod loader to the mods folder, or remove {mod}."
+          "cause": "{mod} only works together with {dependency}{required, select, none {} other { ({required})}}, and {dependency} isn’t installed.{count, plural, =1 {} other { # mods are missing in total.}}",
+          "fix": "Install {dependency} from the catalog, or turn {mod} off."
         },
         "wrong_dependency_version": {
           "title": "A mod needs a different version of another mod",
-          "cause": "{mod} needs {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {, but {found} is installed}}.{count, plural, =1 {} other { # requirements aren’t met in total.}}",
-          "fix": "Update {dependency} in the mods folder to the version {mod} asks for, or use an older {mod}."
+          "cause": "{mod} needs a different version of {dependency}{required, select, none {} other {: {required}}}{found, select, none {} other {, but you have {found}}}.{count, plural, =1 {} other { In total, # mods need a different version of another mod.}}",
+          "fix": "Install the right version of {dependency} from the catalog, or turn {mod} off."
         },
         "wrong_minecraft_version": {
           "title": "A mod is made for a different Minecraft version",
@@ -2886,8 +2883,8 @@
         },
         "mod_for_other_loader": {
           "title": "A mod is made for a different loader",
-          "cause": "{file, select, none {Some files in the mods folder are {loader, select, none {made for a different loader} other {{loader} mods}}, so this installation’s loader skips them.} other {{file} is {loader, select, none {made for a different loader} other {a {loader} mod}}, so this installation’s loader skips it.}}",
-          "fix": "Remove it, or download the version made for this installation's loader."
+          "cause": "{file, select, none {Some files in the mods folder are {loader, select, none {made for a different loader} other {{loader} mods}}, so this installation’s loader skips them.} other {{file} is {loader, select, none {made for a different loader} other {a {loader} mod}}, so this installation’s loader can’t run it.}}",
+          "fix": "For each affected mod, install the version for this installation’s loader or turn the mod off."
         },
         "corrupt_mod_file": {
           "title": "A file is damaged",
@@ -3964,7 +3961,6 @@
       "alwaysAsk": "Always ask",
       "phoneJava": {
         "title": "Java on your phone",
-        "sectionHint": "The Java versions on your phone and which installations use each one.",
         "hint": "Each version gets its own Java, just like on a computer. Java 25 comes built into the app. Java 8, 17 and 21 download the first time an installation needs them.",
         "name": "Java {major}",
         "builtin": "Built into the app",
@@ -3974,7 +3970,7 @@
         "unavailable": "Coming in an app update",
         "uses": "{count, plural, =0 {No installations} one {# installation} other {# installations}}",
         "remove": "Remove",
-        "removeHint": "Installations that use it will download it again the next time they’re repaired.",
+        "removeAgain": "When you repair an installation that needs this Java, the launcher downloads it again.",
         "value": "Java {major} for your phone"
       },
       "languages": {
@@ -4102,6 +4098,7 @@
       },
       "totals": "We only send daily totals. Turning statistics off deletes anything that hasn’t been sent yet.",
       "whatIsSent": "What we send",
+      "whatIsCounted": "What we count",
       "sentIntro": "Exactly what we receive, just as it’s sent.",
       "sentNext": "Sending next",
       "sentToday": "Counted today, sending within an hour",
@@ -4286,6 +4283,7 @@
         "when": "When"
       },
       "none": "No operations yet.",
+      "nothingYet": "No operations or game launches yet.",
       "kind": {
         "install": "Install",
         "repair": "Repair",
@@ -4532,7 +4530,6 @@
       "installations": "Installations",
       "storage": "All screenshots take up {size}",
       "noShots": "No shots",
-      "pressF2": "Press F2 in-game",
       "lastLine": "last shot {date}",
       "folder": "Folder",
       "toInstallation": "Go to installation",
@@ -4623,7 +4620,7 @@
       "more": "Show more",
       "notInCatalog": "Can’t find it? Paste a link to the project on Modrinth or CurseForge and it’ll be added to the catalog.",
       "addToCatalog": "Add to the catalog",
-      "modpacksHint": "A modpack installs as a new installation with its own Minecraft version, mod loader and mods. To add a packwiz pack, paste the link to its pack.toml in “Add to the catalog”.",
+      "modpackIsInstallation": "A modpack installs as a new installation with its own Minecraft version, mod loader and mods.",
       "importing": "Adding…",
       "by": "by {author}",
       "downloads": "{count} downloads",
@@ -4660,7 +4657,6 @@
         "notKept": "Not in the catalog yet. We’ll download it from its source the first time you install it.",
         "fetchAsked": "The catalog is saving this version.",
         "versionGone": "The source no longer has this version, but it’s still in the catalog.",
-        "onPhone": "Checked on a phone",
         "phoneFact": "On a phone",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, joined a world on {passed} of {phones, plural, one {# phone} other {# phones}}",
         "phoneHint": "Our test phones checked this exact version. Newer versions haven’t been checked yet.",
@@ -4694,6 +4690,8 @@
         "reviewThingsPlain": "grey rows show the game without mods, for comparison",
         "reviewEnglish": "Our review is in English for now.",
         "gallery": "Pictures",
+        "trailer": "Trailer",
+        "trailerPlay": "Watch the trailer",
         "versions": "Versions",
         "chooseInstallation": "Choose an installation at the top to add a version to it.",
         "noVersions": "No versions yet.",
@@ -4912,6 +4910,7 @@
         "more": "…and {count} more.",
         "install": "Install {title}",
         "update": "Update {title}",
+        "replace": "Replace with the {loader} version",
         "installAll": "Install all missing ({count})",
         "fixAll": "Install and update everything ({count})",
         "names": {
@@ -4923,7 +4922,14 @@
           "java": "Java"
         },
         "pcOnly": "{title} only has libraries for {platforms}, so the mod won’t start on a phone.",
-        "otherPlatform": "{title} only includes native libraries for {platforms}, so it may not start on this computer."
+        "otherPlatform": "{title} only includes native libraries for {platforms}, so it may not start on this computer.",
+        "knownIntro": "The game is known to crash with these mod versions:",
+        "knownNewer": "{title} {found} crashes the game. Version {good} fixes it.",
+        "knownOlder": "{title} {found} crashes the game. Version {good} works.",
+        "knownOff": "{title} {found} crashes the game, and there’s no working version yet.",
+        "updateTo": "Update to {number}",
+        "rollBack": "Go back to {number}",
+        "turnOff": "Turn it off"
       },
       "launchCheck": {
         "title": "The game may not start",
@@ -4932,7 +4938,13 @@
         "cancel": "Not now",
         "fixedTitle": "Everything’s ready",
         "fixed": "Nothing in the mod files is stopping the game from starting anymore.",
-        "play": "Play"
+        "play": "Play",
+        "knownTitle": "This mod version crashes the game",
+        "knownHelp": "Other players’ games crashed with this exact version, and our modpack checks and game tests confirmed it. The fix was checked the same way.",
+        "fixPlay": "Fix and play",
+        "playNewer": "Update to {n} and play",
+        "playOlder": "Go back to {n} and play",
+        "playOff": "Turn it off and play"
       },
       "safety": {
         "fileLine": "{name} · {size}",
@@ -4988,6 +5000,7 @@
         "fits": "Works with:",
         "gameFolder": "Game folder/mods",
         "fitsMore": "{count} more",
+        "fitsLess": "Show fewer",
         "untouched": "Your original files won’t be changed. Everything is copied into a new installation.",
         "pickZip": "Choose a zip or .mrpack…",
         "pickFolder": "Choose a folder…",
@@ -5211,6 +5224,7 @@
         "inputPlaceholder": "Sodium or curseforge.com/minecraft/mc-mods/…",
         "modrinthWay": "By name or link",
         "curseforgeWay": "Link to the project page only",
+        "packwizWay": "Link to the pack’s pack.toml",
         "searchModrinth": "Search on Modrinth",
         "tryLink": "Paste a link",
         "send": "Add",
@@ -5544,8 +5558,6 @@
         "requestsGroup": "Your catalog requests",
         "requestsWaiting": "{count, plural, one {# request is waiting} other {# requests are waiting}}",
         "fitsOnly": "Only compatible ones",
-        "phoneOnly": "Tested on phones",
-        "phoneAll": "Show untested ones too",
         "allOf": {
           "mod": "All mods",
           "resourcepack": "All resource packs",
@@ -5760,6 +5772,73 @@
         "update": "Update and play",
         "playAsIs": "Play as is",
         "unfollow": "Stop getting updates"
+      },
+      "packYours": {
+        "yourMods": "Your mods",
+        "yourModsHelp": "You added these mods yourself, and the modpack doesn’t have them. The update leaves them alone unless you pick something else.",
+        "keep": "Keep",
+        "off": "Turn off",
+        "remove": "Remove",
+        "inPack": "The modpack has it now too. With two copies, the game won’t start.",
+        "noVersion": "There’s no version for Minecraft {game}",
+        "newer": "Updates to {version} for Minecraft {game}"
+      },
+      "packHistory": {
+        "title": "History",
+        "help": "The last 10 versions are kept. You can bring any of them back: friends get it as an ordinary update, and nothing is lost.",
+        "all": "All versions",
+        "pageTitle": "Version history",
+        "back": "Bring back",
+        "now": "everyone has it",
+        "you": "You",
+        "someone": "A former co-author",
+        "added": "+{count}",
+        "updated": "{count} updated",
+        "removed": "{count} removed",
+        "same": "no changes",
+        "restored": "brought back {version}",
+        "restoreTitle": "Bring {version} back for everyone?",
+        "restoreText": "Friends get it as update {number}. Version {version} and everything after it stay in the history.",
+        "restoreGo": "Bring back for everyone",
+        "restoring": "Bringing it back…",
+        "cancel": "Cancel",
+        "done": "Version {version} is back for everyone as {number}.",
+        "behind": "Someone updated the pack a moment ago. Here's the history as it is now.",
+        "reading": "Reading the history…",
+        "failed": "Couldn't read the history. Check your connection and open it again."
+      },
+      "packAuthors": {
+        "title": "Who can edit the pack",
+        "help": "Co-authors can change the pack on their computer and press \"Update for everyone\", just like you. Only you can delete the pack, revoke its code or choose co-authors. You can make a friend a co-author once they've installed the pack.",
+        "owner": "Creator",
+        "author": "Co-author",
+        "you": "you",
+        "notFriend": "Not on your friends list",
+        "add": "Add a co-author",
+        "addTitle": "Add a co-author",
+        "addHint": "Friends who installed the pack",
+        "addNone": "None of your friends has installed the pack yet. Once one does, you can make them a co-author.",
+        "addGo": "Make co-author",
+        "adding": "Adding…",
+        "addNote": "You can have up to {most} co-authors.",
+        "current": "has the latest version",
+        "old": "has an older version",
+        "more": "More: {nick}",
+        "remove": "Remove as co-author",
+        "notInstalled": "{nick} doesn't have the pack anymore. Only friends who have the pack installed can be co-authors.",
+        "full": "The pack already has {most} co-authors. Remove one to add someone else.",
+        "notAFriend": "{nick} isn't your friend anymore. Only a friend can be a co-author.",
+        "cancel": "Cancel"
+      },
+      "packAuthor": {
+        "tag": "Co-author",
+        "behind": "{nick} has already updated the pack to {number}.",
+        "behindYou": "The pack has already been updated to {number}.",
+        "behindHelp": "Start with the latest version so you don't lose anyone's changes. Get version {number} first. You'll keep your own mods, and then you can update the pack for everyone.",
+        "take": "Get {number}",
+        "takeFailed": "Couldn't get the new version. Try again in a minute.",
+        "newVersion": "New version",
+        "whoFixed": "Only the pack's creator chooses who gets it."
       },
       "favs": {
         "button": "Favourites",
@@ -6657,7 +6736,7 @@
       "stripGame": "Minecraft {game}",
       "open": "Open achievements",
       "fresh": "New",
-      "tabs": "Which achievements",
+      "tabs": "Achievement categories",
       "tabLauncher": "Launcher",
       "tabGame": "Minecraft",
       "tabMods": "Mods",
@@ -6674,10 +6753,9 @@
       "failed": "Couldn’t load the achievements.",
       "earned": "Earned",
       "place": "“{world}” · {instance} · {date}",
-      "toastNew": "New",
       "toastAll": "All achievements",
       "close": "Close",
-      "byNick": "Show by my nick",
+      "byNick": "Show next to my nick",
       "byNickHint": "Friends see up to three badges next to your nick in Friends and in chats.",
       "byNickFull": "Three badges are already chosen. Take one off to show this one.",
       "byNickFailed": "Couldn’t save that. Try again in a minute.",
@@ -6694,21 +6772,18 @@
         "worn": "Wearing",
         "wearAll": "Put them all on",
         "wearInstead": "Wear this instead",
-        "later": "Later",
-        "newOne": "New cosmetic",
         "newMany": "{count, plural, one {# new cosmetic} other {# new cosmetics}}",
         "newAchievements": "{count, plural, one {# new achievement} other {# new achievements}}",
         "moreRewards": "{count, plural, one {# more reward} other {# more rewards}}",
-        "moreAchievements": "{count, plural, one {And # more achievement} other {And # more achievements}}",
-        "alsoEarned": "Also earned: {names}",
         "choose": "Pick in Cosmetics",
         "signIn": "Sign in to your Fenek account to wear it.",
+        "signInWear": "Sign in and wear",
         "wearFailed": "Couldn't put it on. Try again in a minute.",
         "trophy": "Trophy",
         "trophiesGot": "{count, plural, one {+# trophy} other {+# trophies}}",
         "wholeTab": "Whole tab",
         "wholeTabHow": "Complete every advancement in “{tab}”.",
-        "viewMode": "Preview view",
+        "viewMode": "Preview mode",
         "viewClose": "Close-up",
         "viewFull": "Full skin",
         "viewItem": "Item only",
@@ -6819,7 +6894,7 @@
           "how": "Given by the Fenek team for art made for Fenek"
         }
       },
-      "helpTip": "Three tabs track Launcher, Minecraft and Mods achievements. Click any reward or trophy to try it on in 3D, wear up to 3 trophies, and show up to 3 badges next to your nick."
+      "helpTip": "Achievements are split into three tabs: Launcher, Minecraft and Mods. Click any reward or trophy to try it on in 3D. You can wear up to 3 trophies and show up to 3 badges next to your nick."
     },
     "advancements": {
       "title": "Advancements",
@@ -7662,11 +7737,14 @@
       "mandatory": "This update is required.",
       "noNotes": "There are no notes for this version.",
       "availableBody": "Download it now and it’ll install when you close the launcher.",
+      "availableBodyRestart": "Download it now, then restart the launcher to install it.",
       "download": "Download",
       "downloading": "Downloading…",
       "downloadingPercent": "Downloading… {percent}%",
       "readyBody": "The update is downloaded and checked. It’ll install when you close the launcher, or you can restart now to install it.",
+      "readyBodyRestart": "The update is downloaded and checked. This copy of the launcher isn’t in its install folder, so restart the launcher to install the update.",
       "readyShort": "Downloaded. Installs when you close the launcher.",
+      "readyShortRestart": "Downloaded. Restart the launcher to install it.",
       "restartNow": "Restart now",
       "installingNow": "Installing update…",
       "readyBarTitle": "Launcher {version} is ready",
@@ -7679,9 +7757,9 @@
       "install": "Install",
       "later": "When I close the launcher",
       "noticeBody": "Your system’s package manager updates this copy of the launcher. Download the new package and install it.",
-      "noticeApt": "This copy was installed from a .deb package with our APT repository. Update it in a terminal:",
-      "noticeDnf": "This copy was installed from an .rpm package with our DNF repository. Update it in a terminal:",
-      "noticeZypper": "This copy was installed from an .rpm package with our repository for zypper. Update it in a terminal:",
+      "noticeApt": "This copy came from a .deb package and gets updates from our APT repository.",
+      "noticeDnf": "This copy came from an .rpm package and gets updates from our DNF repository.",
+      "noticeZypper": "This copy came from an .rpm package and gets updates from our zypper repository.",
       "noticeFlatpak": "This copy is managed by Flatpak. Update it in your app store or in a terminal:",
       "noticeExternal": "This copy is managed by your system’s package manager. Update it there to install version {version}.",
       "noticeStore": "This copy came from an app store. Update it there to get version {version}.",
@@ -7719,8 +7797,9 @@
           "available": "Version {version} is available.",
           "downloading": "Downloading version {version}…",
           "ready": "Version {version} is downloaded and will install when you close the launcher.",
+          "readyRestart": "Version {version} is downloaded. Restart the launcher to install it.",
           "failed": "The last update failed.",
-          "readyPhone": "Version {version} is downloaded. Press Install to put it in."
+          "readyPhone": "Version {version} is downloaded. Press Install to update."
         }
       },
       "errors": {
@@ -7864,6 +7943,7 @@
       "reportWhy": "Reason",
       "reportOther": "Something else",
       "safetyTip": "Keep your account safe: never tell anyone your password or the codes from emails and texts, even friends, and never enter a code at microsoft.com/link because someone asked you to. The launcher and its moderators never write in chats or ask you to \"verify\".",
+      "safetyTipShort": "Never tell anyone your password or the codes from emails and texts, even friends.",
       "safetyTipOk": "Got it",
       "you": "You",
       "readOnly": "You’re no longer friends. You can read this chat, but you can’t write in it.",
@@ -9338,6 +9418,7 @@
     "unsaved": {
       "title": "Save changes?",
       "notSaved": "Unsaved changes",
+      "which": "Not saved:",
       "save": "Save",
       "cancel": "Discard",
       "discard": "Don’t save",
@@ -9529,7 +9610,8 @@
           "config": "Config folder",
           "crashReports": "Crash reports folder"
         },
-        "intro": "Your phone's firmware didn't allow opening the system file manager directly. You can open this folder manually in Files or ZArchiver — the launcher is already connected to Android's system storage.",
+        "introShort": "Your phone couldn’t open this folder. Add a file here, or open the folder yourself in Files.",
+        "howManual": "How to open it yourself",
         "pathLabel": "Path in file manager",
         "filesApp": "Files",
         "appName": "Fenek Launcher",
@@ -9546,6 +9628,16 @@
         "retrying": "Opening…",
         "copyPath": "Copy path",
         "copied": "Copied"
+      },
+      "fromGame": {
+        "title": "Couldn’t add the file",
+        "pick": {
+          "mods": "Choose a mod (.jar)",
+          "resourcepacks": "Choose a resource pack (.zip)",
+          "shaderpacks": "Choose a shader pack (.zip)"
+        },
+        "another": "Choose another",
+        "back": "Back to the game"
       }
     },
     "parental": {
@@ -10064,6 +10156,48 @@
         "returnButton": "Return to Fenek",
         "openButton": "Open Fenek",
         "closeTab": "You can close this tab."
+      },
+      "phoneLinks": {
+        "packs": "Resource packs",
+        "shaders": "Shaders",
+        "mods": "Mods",
+        "datapacks": "Data packs",
+        "own": "Your own: {count}",
+        "ownNone": "None of your own yet",
+        "catalog": "Find in catalog",
+        "fromPhone": "Add from phone",
+        "inLauncher": "Open in launcher",
+        "added": "Added and checked: {name}",
+        "helpCatalog": "Catalog: packs for {version} that Fenek has already checked.",
+        "helpPhone": "From your phone: pick a file, say from Downloads. Fenek checks it first.",
+        "helpAppears": "A new one shows up in the game's list right away, no restart needed.",
+        "helpOldGame": "A new one shows up once you reopen this screen.",
+        "helpRestart": "New mods start working after you restart the game.",
+        "helpModsCatalog": "Catalog: mods for {version} that Fenek has already checked.",
+        "saveCopy": "Save a copy",
+        "copySaved": "Copy saved",
+        "sendFriend": "Send to a friend",
+        "worldFacts": "{size} · played {when}",
+        "helpSaveCopy": "The copy goes to World copies, and you can bring it back any time.",
+        "helpSend": "Your friend gets the world as one file to open in Fenek or Minecraft.",
+        "copies": "World copies",
+        "copiesFacts": "Copies: {count} · {size}",
+        "copiesNone": "No copies yet",
+        "restore": "Restore",
+        "restored": "Restored as a new world: {name}",
+        "allCopies": "All copies in the launcher",
+        "helpRestore": "“Restore” turns the copy into a separate world, so nothing gets overwritten.",
+        "screenshot": "Screenshot",
+        "share": "Share",
+        "allShots": "All screenshots",
+        "safeTitle": "Ask a grown-up to open this link",
+        "safeText": "Kids mode doesn't open links from the game.",
+        "ok": "Got it",
+        "qr": "QR for a parent",
+        "qrText": "Ask a parent to scan this code with their phone to open the link.",
+        "noBrowser": "There's no browser on this phone to open the link.",
+        "help": "Help",
+        "close": "Close"
       }
     },
     "accountSafety": {
@@ -10481,7 +10615,9 @@
     "Give it a name between 2 and 80 characters long.": "Give it a name between 2 and 80 characters long.",
     "Give your modpack a name between 2 and 80 characters long.": "Give your modpack a name between 2 and 80 characters long.",
     "Guests can’t play with the owner’s nick.": "Guests can’t play with the owner’s nick.",
+    "Handoff failed: the world’s settings are too big.": "Handoff failed: the world’s settings are too big.",
     "Host handoff isn’t available on a phone.": "Host handoff isn’t available on a phone.",
+    "Hosting was stopped while the world started.": "Hosting was stopped while the world started.",
     "Importing the world": "Importing the world",
     "In a hardcore world, the difficulty is always Hard and can’t be changed.": "In a hardcore world, the difficulty is always Hard and can’t be changed.",
     "Install this version first, then choose your own Java.": "Install this version first, then choose your own Java.",

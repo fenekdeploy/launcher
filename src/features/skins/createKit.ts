@@ -79,6 +79,9 @@ export interface CreateTrial {
   finish?: SkinFinish;
   /** Drawn larger or moving for a cape; none for a still 64 cape. */
   capeFinish?: CapeFinish;
+  /** The still 64 pictures under a finish, for going back to none. */
+  stillTexture?: Texture;
+  stillCapeTexture?: Texture;
 }
 
 export interface CreateVariant {

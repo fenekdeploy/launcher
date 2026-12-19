@@ -236,6 +236,14 @@ function sitePathOf(trimmed: string): string[] | null {
     return null;
   }
   const parts = url.pathname.replace(/\/$/, '').split('/');
+  // A project with no page of its own opens in the site's search (`/search/?open=mod/x`).
+  const open = url.searchParams.get('open');
+  if (open !== null && parts.at(-1) === 'search' && (parts.length === 2 || parts.length === 3)) {
+    const lang = parts.length === 3 ? (parts[1] ?? '') : 'en';
+    const [kind, slug, ...rest] = open.split('/');
+    if (!LANGS.has(lang) || rest.length > 0) return null;
+    return ['', lang, kind ?? '', slug ?? ''];
+  }
   if (parts.length === 3 && parts[0] === '' && !LANGS.has(parts[1] ?? '')) {
     parts.splice(1, 0, 'en');
   }

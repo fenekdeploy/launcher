@@ -100,6 +100,7 @@
     <p xml:lang="hu">A Fenek Launcher előkészíti a Minecraft: Java Edition játékot. Válasszon verziót, adjon hozzá tetszés szerint Forge, NeoForge, Fabric vagy Quilt modbetöltőt, és kattintson a „Játék” gombra. A Launcher magától letölti a megfelelő Java-verziót.</p>
     <p xml:lang="id">Fenek Launcher menyiapkan Minecraft: Java Edition agar siap dimainkan. Pilih versi, tambahkan Forge, NeoForge, Fabric, atau Quilt kalau mau, lalu tekan Main. Launcher akan mengunduh Java yang sesuai secara otomatis.</p>
     <p xml:lang="is">Fenek Launcher gerir Minecraft: Java Edition tilbúið til spilunar. Veldu útgáfu, bættu við Forge, NeoForge, Fabric eða Quilt ef þú vilt og ýttu á „Spila“. Ræsiforritið sækir sjálft rétta Java-útgáfu.</p>
+    <p xml:lang="it">Fenek Launcher prepara Minecraft: Java Edition per giocare. Scegliete una versione, aggiungete Forge, NeoForge, Fabric o Quilt se volete e premete «Gioca». Il Launcher scarica da solo la versione di Java necessaria.</p>
     <p xml:lang="ja">Fenek LauncherがMinecraft: Java Editionを遊べる状態に整えます。バージョンを選び、必要ならForge、NeoForge、Fabric、Quiltを追加して、「プレイ」を押してください。必要なJavaはランチャーが自動でダウンロードします。</p>
     <p xml:lang="ka">Fenek Launcher Minecraft: Java Edition-ს სათამაშოდ ამზადებს. აირჩიეთ ვერსია, სურვილისამებრ დაამატეთ Forge, NeoForge, Fabric ან Quilt და დააჭირეთ „თამაშს“. საჭირო Java-ს ლაუნჩერი თავად ჩამოტვირთავს.</p>
     <p xml:lang="kk">Fenek Launcher Minecraft: Java Edition ойынын ойнауға дайындайды. Нұсқаны таңдаңыз, қаласаңыз Forge, NeoForge, Fabric не Quilt қосып, «Ойнау» түймесін басыңыз. Қажетті Java нұсқасын лаунчер өзі жүктеп алады.</p>
@@ -227,6 +228,7 @@
     <p xml:lang="hu">Játsszon saját világaiban a barátaival portbeállítás nélkül, csevegjen velük, és használjon HD-kinézetet. A világokról biztonsági mentés készül, a „Gördülékeny játék” pedig a gyengébb gépeken segít.</p>
     <p xml:lang="id">Main di Dunia kamu bersama teman tanpa perlu mengatur port, mengobrol lewat chat, dan pakai Skin HD. Dunia dicadangkan, dan Main Lancar membantu kamu bermain di komputer berspesifikasi rendah.</p>
     <p xml:lang="is">Spilaðu í heimunum þínum með vinum án þess að opna port, spjallaðu við þá og notaðu HD-ásýnd. Tekin eru afrit af heimum og Höktlaus spilun hjálpar á aflminni tölvum.</p>
+    <p xml:lang="it">Giocate nei vostri mondi con gli amici senza configurare le porte, parlate con loro in chat e usate un Aspetto del personaggio in HD. Vengono creati Backup dei mondi e «Gioco fluido» aiuta sui computer meno potenti.</p>
     <p xml:lang="ja">ポートの設定なしで、自分のワールドでフレンドと一緒に遊べます。チャットで話したり、HDスキンを使ったりすることもできます。ワールドはバックアップされ、性能が低いパソコンでも「スムーズプレイ」が快適なプレイをサポートします。</p>
     <p xml:lang="ka">ითამაშეთ თქვენს სამყაროებში მეგობრებთან ერთად პორტების გამართვის გარეშე, ისაუბრეთ ჩატში და გამოიყენეთ HD-სკინი. სამყაროების სარეზერვო ასლები ავტომატურად იქმნება, „შეუფერხებელი თამაში“ კი სუსტ კომპიუტერებს ეხმარება.</p>
     <p xml:lang="kk">Порттарды баптамай-ақ өз әлемдеріңізде достарыңызбен ойнаңыз, чатта сөйлесіңіз және HD-келбет қолданыңыз. Әлемдердің сақтық көшірмелері жасалады, ал «Кідіріссіз ойын» қуаты төмен компьютерлерде көмектеседі.</p>

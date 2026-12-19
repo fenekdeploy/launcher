@@ -262,7 +262,7 @@ describe('achievements', () => {
     if (card === undefined) throw new Error('no card');
     fireEvent.click(card);
     const dialog = await screen.findByRole('dialog');
-    const toggle = await within(dialog).findByRole('switch', { name: 'Show by my nick' });
+    const toggle = await within(dialog).findByRole('switch', { name: 'Show next to my nick' });
     expect(toggle).toBeChecked();
     fireEvent.click(toggle);
     await act(async () => {
@@ -299,7 +299,7 @@ describe('achievements', () => {
     fireEvent.click(card);
     const dialog = await screen.findByRole('dialog');
     expect(await within(dialog).findByText(/once you confirm your email/)).toBeTruthy();
-    expect(within(dialog).queryByRole('switch', { name: 'Show by my nick' })).toBeNull();
+    expect(within(dialog).queryByRole('switch', { name: 'Show next to my nick' })).toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Check again' }));
     expect(await within(dialog).findByText(/Not confirmed yet/)).toBeTruthy();
   });

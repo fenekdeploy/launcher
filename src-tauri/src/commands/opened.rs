@@ -1,7 +1,7 @@
 //! The sheet for a file another app opened in the launcher on a phone
 //! ([`crate::opened`]): what it is, and the one step the player presses.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::{blocking, mods};
@@ -19,7 +19,7 @@ use crate::storage::paths::InstanceId;
 /// or staged behind a unified `ModSafetyDialog` prompt when unverified, risky, or blocked.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct PhonePickModResult {
+pub struct PhonePickResult {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub added: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -204,13 +204,17 @@ pub async fn phone_opened_add<R: Runtime>(
     added
 }
 
-fn add(state: &AppState, id: InstanceId, file: &OpenedFile) -> LauncherResult<String> {
+pub(super) fn add(state: &AppState, id: InstanceId, file: &OpenedFile) -> LauncherResult<String> {
     let root = state.require_data_root()?;
     state.require_instance(id)?;
-    state.activity().ensure_instance_idle(id)?;
     let game = root.game_dir(id);
+    // A new file in mods, resourcepacks or shaderpacks leaves a running game as it is; a
+    // world waits for the game to close.
     let folder = match file.sniffed.kind {
-        Kind::World => return crate::worlds::saves::import_zip(&game, &file.path),
+        Kind::World => {
+            state.activity().ensure_instance_idle(id)?;
+            return crate::worlds::saves::import_zip(&game, &file.path);
+        }
         Kind::Mod => "mods",
         Kind::ShaderPack => "shaderpacks",
         Kind::ResourcePack => "resourcepacks",
@@ -243,39 +247,85 @@ pub async fn phone_opened_skin<R: Runtime>(
         .take_if(&sha1)
         .ok_or_else(nothing_waits)?;
     if file.sniffed.kind != Kind::Skin {
+        // Still waiting for what it is: a press of its own button adds it.
+        app.state::<Opened>().put_back(file);
         return Err(LauncherError::invalid_input("This file isn’t a skin."));
     }
     let path = file.path.clone();
-    let Ok(picked) = crate::skins::read_picked(path).await else {
-        app.state::<Opened>().put_back(file);
-        return Err(LauncherError::new(
-            ErrorCode::StorageError,
-            "Couldn’t read the file.",
-        ));
-    };
-    drop(file);
-    Ok(picked)
+    match crate::skins::read_picked(path).await {
+        Ok(picked) => Ok(picked),
+        // It will not get smaller: nothing to try again.
+        Err(crate::skins::SkinsProblem::TooLarge) => {
+            Err(LauncherError::invalid_input("The file is too large."))
+        }
+        Err(_) => {
+            app.state::<Opened>().put_back(file);
+            Err(LauncherError::new(
+                ErrorCode::StorageError,
+                "Couldn’t read the file.",
+            ))
+        }
+    }
 }
 
-/// Picks a `.jar` mod file from the system file picker, evaluates it through the unified
-/// safety gate, and either copies it immediately (if known safe) or stages it behind a
-/// `ModSafetyDialog` prompt. Returns `Ok(None)` when the picker is cancelled.
+/// The game folder a file picked on the phone goes into (`phone_pick_game_file`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PickFolder {
+    Mods,
+    Resourcepacks,
+    Shaderpacks,
+}
+
+impl PickFolder {
+    fn kind(self) -> Kind {
+        match self {
+            Self::Mods => Kind::Mod,
+            Self::Resourcepacks => Kind::ResourcePack,
+            Self::Shaderpacks => Kind::ShaderPack,
+        }
+    }
+}
+
+/// Picks a mod (`.jar`), resource pack or shader pack (`.zip`) from the system file
+/// picker for `folder`. It must read as that kind, then goes through the unified safety
+/// gate and is either copied at once (if known safe) or staged behind a
+/// `ModSafetyDialog` prompt. A new file only, never over another, so
+/// it may go in while the game runs (the game's link windows):
+/// a pack shows in the game's list, a mod works from the next start.
+/// `Ok(None)` when the picker is cancelled.
 #[tauri::command]
-pub async fn phone_pick_mod_file<R: Runtime>(
+pub async fn phone_pick_game_file<R: Runtime>(
     app: AppHandle<R>,
     instance_id: InstanceId,
+    folder: PickFolder,
     title: Option<String>,
-) -> LauncherResult<Option<PhonePickModResult>> {
-    {
-        let state = app.state::<AppState>();
-        state.require_instance(instance_id)?;
-        state.activity().ensure_instance_idle(instance_id)?;
-    }
-    let title = super::window_title(title, "Choose a mod (.jar)");
-    let filter = crate::file_dialog::Filter {
-        name: "Minecraft Mod (.jar)",
-        extensions: &["jar"],
+) -> LauncherResult<Option<PhonePickResult>> {
+    app.state::<AppState>().require_instance(instance_id)?;
+    let (fallback, filter) = match folder {
+        PickFolder::Mods => (
+            "Choose a mod (.jar)",
+            crate::file_dialog::Filter {
+                name: "Minecraft Mod (.jar)",
+                extensions: &["jar"],
+            },
+        ),
+        PickFolder::Resourcepacks => (
+            "Choose a resource pack (.zip)",
+            crate::file_dialog::Filter {
+                name: "Resource pack (.zip)",
+                extensions: &["zip"],
+            },
+        ),
+        PickFolder::Shaderpacks => (
+            "Choose a shader pack (.zip)",
+            crate::file_dialog::Filter {
+                name: "Shader pack (.zip)",
+                extensions: &["zip"],
+            },
+        ),
     };
+    let title = super::window_title(title, fallback);
     let picked = crate::file_dialog::pick_file(&app, title, filter, super::IMPORT_ZIP_MAX)
         .await
         .map_err(FileProblem::launcher_error)?;
@@ -298,10 +348,13 @@ pub async fn phone_pick_mod_file<R: Runtime>(
             "Couldn’t read the file.",
         ));
     };
-    if sniffed.kind != Kind::Mod {
-        return Err(LauncherError::invalid_input(
-            "This file isn’t a Minecraft mod (.jar).",
-        ));
+    if sniffed.kind != folder.kind() {
+        // The picker's title names the kind; packs share the opened file's refusal.
+        return Err(if folder == PickFolder::Mods {
+            LauncherError::invalid_input("This file isn’t a Minecraft mod (.jar).")
+        } else {
+            LauncherError::invalid_input("This file can’t be added to an installation.")
+        });
     }
     let mods_state = mods(&app);
     let Ok(harmful) = mods_state.harmful().await else {
@@ -320,14 +373,28 @@ pub async fn phone_pick_mod_file<R: Runtime>(
         .file_name()
         .map(|n| crate::file_dialog::clean_name(&n.to_string_lossy()))
         .filter(|n| !n.is_empty())
-        .unwrap_or_else(|| "mod.jar".to_owned());
+        .unwrap_or_else(|| {
+            if folder == PickFolder::Mods {
+                "mod.jar"
+            } else {
+                "pack.zip"
+            }
+            .to_owned()
+        });
 
     let eval_path = path.clone();
     let eval_name = name.clone();
     let eval_sha1 = sha1.clone();
     let verdict = tauri::async_runtime::spawn_blocking(move || {
         evaluate_file(
-            &eval_path, &eval_name, bytes, &eval_sha1, true, &harmful, in_catalog, false,
+            &eval_path,
+            &eval_name,
+            bytes,
+            &eval_sha1,
+            folder == PickFolder::Mods,
+            &harmful,
+            in_catalog,
+            false,
         )
     })
     .await
@@ -338,25 +405,24 @@ pub async fn phone_pick_mod_file<R: Runtime>(
             let file = OpenedFile::new(path, copy, sniffed, sha1);
             let added =
                 blocking(app, move |state: &AppState| add(state, instance_id, &file)).await?;
-            Ok(Some(PhonePickModResult {
+            Ok(Some(PhonePickResult {
                 added: Some(added),
                 pending: None,
             }))
         }
-        SafetyLevel::Blocked => Ok(Some(PhonePickModResult {
+        SafetyLevel::Blocked => Ok(Some(PhonePickResult {
             added: None,
             pending: Some(SafetyPrompt::new(String::new(), instance_id, vec![verdict])),
         })),
         SafetyLevel::Unverified | SafetyLevel::StructuralRisk => {
-            let token = mods_state.safety.stage(StagedBatch::PhonePickMod {
+            let token = mods_state.safety.stage(StagedBatch::PhonePick {
                 instance_id,
                 path,
                 _guard: copy,
-                name,
                 sha1,
                 sniffed,
             });
-            Ok(Some(PhonePickModResult {
+            Ok(Some(PhonePickResult {
                 added: None,
                 pending: Some(SafetyPrompt::new(token, instance_id, vec![verdict])),
             }))

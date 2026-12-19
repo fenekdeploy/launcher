@@ -63,6 +63,18 @@ pub trait Folders {
     fn access(&self, _path: &str) -> Access {
         Access::Own
     }
+    /// A small file's text, if it is a plain one that can be read.
+    fn text(&self, _path: &str) -> Option<String> {
+        None
+    }
+}
+
+/// The data folder a pointer file names (`location::Pointer`: a schema and a full
+/// path), normalized; `None` for anything else.
+pub fn pointer_path(text: &str) -> Option<String> {
+    let v: serde_json::Value = serde_json::from_str(text).ok()?;
+    v.get("schemaVersion")?.as_u64()?;
+    winpath::normalize_up_to(v.get("path")?.as_str()?, crate::remove::MAX_PATH_LEN).ok()
 }
 
 /// Why the install cannot go ahead as asked.
@@ -230,22 +242,30 @@ fn data_dir(
     args: &Args,
     env: &Env,
     program: &str,
+    portable: bool,
     folders: &dyn Folders,
 ) -> Result<Option<String>, PlanError> {
+    let default = env.default_data_dir();
+    let apart = |dir: &str| !(winpath::within(dir, program) || winpath::within(program, dir));
     let Some(asked) = &args.data_dir else {
-        return Ok(None);
+        // The default folder, unless the data goes beside the program.
+        return if portable || apart(&default) {
+            Ok(None)
+        } else {
+            Err(PlanError::Overlap)
+        };
     };
     let mut dir = chosen(asked, PlanError::Data)?;
     if in_windows(env, &dir, folders) {
         return Err(PlanError::Data(PathProblem::SystemFolder));
     }
-    let default = env.default_data_dir();
     if winpath::same(&dir, &default) {
-        return Ok(None);
-    }
-    let pointer = winpath::join(&env.config_dir(), choices::POINTER_FILE);
-    if folders.exists(&pointer) || folders.state(&default) == FolderState::LauncherData {
-        return Err(PlanError::DataAlreadyThere);
+        // No pointer for the default folder, but never the program's own either.
+        return if apart(&dir) {
+            Ok(None)
+        } else {
+            Err(PlanError::Overlap)
+        };
     }
     let usable = |s: FolderState| {
         matches!(
@@ -262,25 +282,43 @@ fn data_dir(
             return Err(PlanError::Data(PathProblem::SystemFolder));
         }
     }
-    if winpath::within(&dir, program) || winpath::within(program, &dir) {
+    // The launcher has its data already: its place is changed in its Settings. A
+    // pointer to this very folder is an earlier try's (one stopped after writing it),
+    // and the try goes on.
+    let pointer = winpath::join(&env.config_dir(), choices::POINTER_FILE);
+    let ours = folders
+        .text(&pointer)
+        .as_deref()
+        .and_then(pointer_path)
+        .is_some_and(|p| winpath::same(&p, &dir));
+    if (folders.exists(&pointer) && !ours) || folders.state(&default) == FolderState::LauncherData {
+        return Err(PlanError::DataAlreadyThere);
+    }
+    if !apart(&dir) {
         return Err(PlanError::Overlap);
     }
     Ok(Some(dir))
 }
 
 /// Portable from now on: refused while the launcher keeps games elsewhere already
-/// (they would stay behind); a launcher that is portable already stays so.
+/// (they would stay behind). A launcher that is portable already stays so, asked or
+/// not: its choices go beside it, where it reads them.
 fn portable(
     args: &Args,
     env: &Env,
     program: &str,
     folders: &dyn Folders,
 ) -> Result<bool, PlanError> {
+    if folders.exists(&winpath::join(program, crate::remove::PORTABLE_MARKER)) {
+        // Its games are beside it: another data folder is not taken.
+        return if args.data_dir.is_some() {
+            Err(PlanError::DataAlreadyThere)
+        } else {
+            Ok(true)
+        };
+    }
     if !args.portable {
         return Ok(false);
-    }
-    if folders.exists(&winpath::join(program, crate::remove::PORTABLE_MARKER)) {
-        return Ok(true);
     }
     let pointer = winpath::join(&env.config_dir(), choices::POINTER_FILE);
     if folders.exists(&pointer)
@@ -295,7 +333,7 @@ fn portable(
 pub fn plan(args: &Args, env: &Env, folders: &dyn Folders) -> Result<Plan, PlanError> {
     let program = program_dir(args, env, folders)?;
     let portable = portable(args, env, &program, folders)?;
-    let data = data_dir(args, env, &program, folders)?;
+    let data = data_dir(args, env, &program, portable, folders)?;
     let mut admin = Vec::new();
     for (dir, is_data) in std::iter::once((&program, false)).chain(data.iter().map(|d| (d, true))) {
         match folders.access(dir) {
@@ -333,12 +371,17 @@ mod tests {
     use super::*;
 
     #[derive(Default)]
-    struct Disk(HashMap<String, FolderState>);
+    struct Disk(HashMap<String, FolderState>, HashMap<String, String>);
 
     impl Disk {
         fn with(mut self, path: &str, state: FolderState) -> Self {
             self.0.insert(path.to_lowercase(), state);
             self
+        }
+
+        fn file(mut self, path: &str, text: &str) -> Self {
+            self.1.insert(path.to_lowercase(), text.to_owned());
+            self.with(path, FolderState::Other)
         }
     }
 
@@ -409,6 +452,9 @@ mod tests {
                 .get(&path.to_lowercase())
                 .copied()
                 .unwrap_or(FolderState::Missing)
+        }
+        fn text(&self, path: &str) -> Option<String> {
+            self.1.get(&path.to_lowercase()).cloned()
         }
         fn exists(&self, path: &str) -> bool {
             self.0.contains_key(&path.to_lowercase())
@@ -760,6 +806,51 @@ mod tests {
             ..Args::default()
         };
         assert!(plan(&again, &e, &portable).unwrap().portable);
+        // Updated without asking again: still portable, its choices beside it.
+        assert!(plan(&Args::default(), &e, &portable).unwrap().portable);
+        assert_eq!(
+            plan(&args(None, Some(r"D:\Games")), &e, &portable),
+            Err(PlanError::DataAlreadyThere)
+        );
+    }
+
+    #[test]
+    fn a_try_stopped_after_its_pointer_goes_on() {
+        let pointer = r"C:\Users\Alex\AppData\Local\FenekData\data-location.json";
+        let ours = Disk::default()
+            .file(pointer, r#"{"schemaVersion":1,"path":"D:\\Games"}"#)
+            .with(r"D:\Games", FolderState::Empty);
+        let p = plan(&args(None, Some(r"D:\Games")), &env(), &ours).unwrap();
+        assert_eq!(p.data_dir.as_deref(), Some(r"D:\Games"));
+        // Another folder's pointer still stops it.
+        let other = Disk::default().file(pointer, r#"{"schemaVersion":1,"path":"E:\\Old"}"#);
+        assert_eq!(
+            plan(&args(None, Some(r"D:\Games")), &env(), &other),
+            Err(PlanError::DataAlreadyThere)
+        );
+        let odd = Disk::default().file(pointer, r#"{"path":"D:\\Games"}"#);
+        assert_eq!(
+            plan(&args(None, Some(r"D:\Games")), &env(), &odd),
+            Err(PlanError::DataAlreadyThere)
+        );
+    }
+
+    #[test]
+    fn the_program_never_goes_into_the_default_data_folder() {
+        let own = r"C:\Users\Alex\AppData\Local\FenekData";
+        assert_eq!(
+            plan(&args(Some(own), None), &env(), &Disk::default()),
+            Err(PlanError::Overlap)
+        );
+        assert_eq!(
+            plan(&args(Some(own), Some(own)), &env(), &Disk::default()),
+            Err(PlanError::Overlap)
+        );
+        let portable = Args {
+            portable: true,
+            ..args(Some(r"E:\L"), None)
+        };
+        assert!(plan(&portable, &env(), &Disk::default()).is_ok());
     }
 
     #[test]

@@ -70,8 +70,6 @@
         "leadUpTo": "Nuk ke nevojë të jesh krijues përmbajtjeje. Bëj një Short, klip ose transmetim ku shfaqet Launcher-i dhe fito deri në {rate} për çdo 1 000 shikime, edhe nëse nuk ke asnjë abonent.",
         "promiseMoneyHead": "Para të vërteta.",
         "promiseMoney": "Pagesa në monedha si USDT, sapo të mbledhësh {threshold}.",
-        "promiseEveryoneHead": "Për çdo lojtar.",
-        "promiseEveryone": "Pa përzgjedhje dhe pa numër minimal abonentësh.",
         "promiseSimpleHead": "Thjesht.",
         "promiseSimple": "Launcher-i të jep lidhjen për përshkrimin.",
         "start": "Fillo të fitosh",
@@ -2420,7 +2418,6 @@
       },
       "search": "Gjej një version",
       "noMatch": "Nuk ka versione që përputhen.",
-      "verified": "I verifikuar",
       "latest": "Më i fundit",
       "selected": "I zgjedhur: {id}",
       "noneSelected": "Zgjidh një version.",
@@ -2846,13 +2843,13 @@
         },
         "missing_dependency": {
           "title": "Një mod ka nevojë për një mod tjetër",
-          "cause": "{mod} ka nevojë për {dependency}{required, select, none {} other { ({required})}}, por ky mod nuk është instaluar.{count, plural, =1 {} one { Gjithsej mungon # varësi.} other { Gjithsej mungojnë # varësi.}}",
-          "fix": "Shto në dosjen e modeve {dependency} për këtë version të Minecraft dhe këtë ngarkues modesh, ose hiq {mod}."
+          "cause": "{mod} ka nevojë për {dependency}{required, select, none {} other { ({required})}}, por ky mod nuk është instaluar.{count, plural, =1 {} one { Gjithsej mungon # mod.} other { Gjithsej mungojnë # mode.}}",
+          "fix": "Instaloni {dependency} nga katalogu ose çaktivizoni {mod}."
         },
         "wrong_dependency_version": {
           "title": "Një mod kërkon version tjetër modi",
-          "cause": "{mod} ka nevojë për {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {, por është instaluar {found}}}.{count, plural, =1 {} one { Gjithsej nuk plotësohet # kërkesë.} other { Gjithsej nuk plotësohen # kërkesa.}}",
-          "fix": "Përditëso {dependency} në dosjen e modeve në versionin që kërkon {mod}, ose përdor një version më të vjetër të {mod}."
+          "cause": "{mod} ka nevojë për një version tjetër të {dependency}{required, select, none {} other {: {required}}}{found, select, none {} other {, por është instaluar {found}}}.{count, plural, =1 {} one { Gjithsej, # mod ka nevojë për një version tjetër të një modi tjetër.} other { Gjithsej, # mode kanë nevojë për një version tjetër të një modi tjetër.}}",
+          "fix": "Instaloni versionin e duhur të {dependency} nga katalogu ose çaktivizoni {mod}."
         },
         "wrong_minecraft_version": {
           "title": "Një mod është për një tjetër version Minecraft",
@@ -2876,8 +2873,8 @@
         },
         "mod_for_other_loader": {
           "title": "Një mod është për një ngarkues tjetër",
-          "cause": "{file, select, none {Disa skedarë në dosjen e modeve janë {loader, select, none {krijuar për një ngarkues tjetër} other {mode për {loader}}}, ndaj ngarkuesi i këtij instalimi i anashkalon.} other {{file} është {loader, select, none {krijuar për një ngarkues tjetër} other {një mod për {loader}}}, ndaj ngarkuesi i këtij instalimi e anashkalon.}}",
-          "fix": "Hiqe ose shkarko versionin për ngarkuesin e këtij instalimi."
+          "cause": "{file, select, none {Disa skedarë në dosjen e modeve janë {loader, select, none {krijuar për një ngarkues tjetër} other {mode për {loader}}}, ndaj ngarkuesi i këtij instalimi i anashkalon.} other {{file} është {loader, select, none {krijuar për një ngarkues tjetër} other {një mod për {loader}}}, ndaj ngarkuesi i këtij instalimi nuk mund ta nisë.}}",
+          "fix": "Për secilin prej këtyre modeve, instaloni versionin për ngarkuesin e këtij instalimi ose çaktivizojeni modin."
         },
         "corrupt_mod_file": {
           "title": "Një skedar është dëmtuar",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "Java në telefon",
-        "sectionHint": "Versionet e Java në telefon dhe instalimet që përdorin secilin.",
         "hint": "Çdo version merr Java-n e vet, si në kompjuter. Java 25 është e integruar në aplikacion, ndërsa Java 8, 17 dhe 21 shkarkohen kur një instalim ka nevojë për to për herë të parë.",
         "name": "Java {major}",
         "builtin": "E integruar në aplikacion",
@@ -3948,8 +3944,8 @@
         "unavailable": "Vjen me një përditësim",
         "uses": "{count, plural, =0 {Asnjë instalim} one {# instalim} other {# instalime}}",
         "remove": "Hiq",
-        "removeHint": "Instalimet që e përdorin do ta shkarkojnë sërish herën tjetër që riparohen.",
-        "value": "Java {major} për telefon"
+        "value": "Java {major} për telefon",
+        "removeAgain": "Kur riparon një instalim që ka nevojë për këtë version të Java-s, Launcher-i do ta shkarkojë sërish."
       },
       "languages": {
         "title": "Gjuha e ndërfaqes",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "Shfaq përparimin e fundit",
       "discordAdvancementHint": "Për 10 minuta pasi arrin një përparim, nën lojën në statusin tënd shfaqet një rresht si «I fundit: Diamante!».",
-      "worldsTitle": "Botë me miqtë"
+      "worldsTitle": "Botë me miqtë",
+      "whatIsCounted": "Çfarë numërojmë"
     },
     "storage": {
       "issuesTitle": "Njoftime për ruajtjen"
@@ -4282,7 +4279,8 @@
       "exported": "U ruajt si {name}. Kontrolloje skedarin para se ta dërgosh.",
       "exportCancelled": "Eksportimi u anulua.",
       "running": "Në vazhdim",
-      "now": "tani"
+      "now": "tani",
+      "nothingYet": "Ende asnjë veprim apo nisje e lojës."
     },
     "about": {
       "title": "Rreth programit",
@@ -4506,7 +4504,6 @@
       "installations": "Instalime",
       "storage": "Të gjitha pamjet e ekranit zënë {size}",
       "noShots": "Asnjë pamje",
-      "pressF2": "Shtyp F2 në lojë",
       "lastLine": "pamja e fundit {date}",
       "folder": "Dosje",
       "toInstallation": "Shko te instalimi",
@@ -4578,7 +4575,6 @@
       "more": "Shfaq më shumë",
       "notInCatalog": "Nuk është në katalog? Ngjit lidhjen e projektit në Modrinth ose CurseForge dhe ai do të shtohet në katalog.",
       "addToCatalog": "Shto në katalog",
-      "modpacksHint": "Një paketë modesh instalohet si instalim i ri me versionin e vet të Minecraft, ngarkuesin e modeve dhe modet e veta. Për të shtuar një paketë packwiz, ngjit lidhjen e skedarit të saj pack.toml te “Shto në katalog”.",
       "importing": "Po shtohet…",
       "by": "nga {author}",
       "downloads": "{count} shkarkime",
@@ -4635,10 +4631,9 @@
         "notKept": "Nuk është ende në katalog. Do të shkarkohet nga burimi kur ta instalosh për herë të parë.",
         "fetchAsked": "Katalogu po e ruan këtë version.",
         "versionGone": "Ky version nuk është më te burimi, por gjendet ende në katalog.",
-        "onPhone": "Testuar në telefon",
         "phoneFact": "Në telefon",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, hyrja në botë pati sukses në {passed} nga {phones, plural, one {# telefon} other {# telefona}}",
-        "phoneHint": "Telefonat tanë të testimit kanë testuar pikërisht këtë version. Versionet më të reja nuk janë testuar ende.",
+        "phoneHint": "Kemi testuar pikërisht këtë version në telefonat tanë të testimit. Versionet më të reja nuk janë testuar ende.",
         "add": "Shto në instalim",
         "cannotAdd": {
           "noInstallation": "Së pari zgjidh një instalim lart.",
@@ -4666,7 +4661,7 @@
         "anyChannel": "Çdo lloj",
         "noneMatch": "Asnjë version nuk përputhet me filtrat e zgjedhur.",
         "showAll": "Shfaq të gjitha",
-        "held": "Pas kontrollit për kod keqdashës, katalogu e ka bllokuar skedarin e këtij versioni deri në marrjen e një vendimi. Nuk mund të instalohet.",
+        "held": "Pas kontrollit për kod keqdashës, katalogu e ka bllokuar përkohësisht skedarin e këtij versioni. Nuk mund ta instalosh derisa të vendosim nëse skedari është i sigurt.",
         "playerPack": "Paketë modesh e lojtarit",
         "report": "Raporto",
         "reportReason": "Arsyeja",
@@ -4817,12 +4812,12 @@
           "mixin_crash": "gabim gjatë ngarkimit të mixin-eve",
           "oom": "mungesë memorieje",
           "native_crash": "ndërprerje në kodin nativ",
-          "timeout": "ngeci gjatë hapjes",
+          "timeout": "nuk arriti te menyja kryesore",
           "other": "ndërprerje gjatë hapjes"
         },
         "phoneRisk": "Mund të mos punojë në telefon",
         "phoneRiskFact": "Mund të mos hapet në telefon: përdor {reasons}.",
-        "phoneRiskHint": "U zbulua nga kontrolli automatik i skedarit; ende nuk është testuar në telefon.",
+        "phoneRiskHint": "U zbulua nga kontrolli automatik i skedarit. Ky version nuk është testuar ende në telefon.",
         "phoneRiskHere": "Ky version përdor veçori për kompjuter ({reasons}) dhe mund të mos punojë në këtë telefon. Ende nuk është testuar në telefon.",
         "phoneRiskReasons": {
           "vulkan_only": "renderuesin Vulkan",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "Versioni më i ri",
         "updatedOn": "Përditësuar më {date}",
         "sourceCheckedLabel": "Kontrolluar nga katalogu",
-        "sourceCheckedTip": "Kontrolluar nga katalogu: skedari ruhet në serverët tanë dhe e ka kaluar kontrollin e sigurisë."
+        "sourceCheckedTip": "Kontrolluar nga katalogu: skedari ruhet në serverët tanë dhe e ka kaluar kontrollin e sigurisë.",
+        "trailer": "Traileri",
+        "trailerPlay": "Shiko trailerin"
       },
       "add": {
         "title": "Shto {title} te {name}",
@@ -4898,7 +4895,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} ka biblioteka vetëm për {platforms}, ndaj modi nuk do të niset në telefon.",
-        "otherPlatform": "{title} ka biblioteka vendëse vetëm për {platforms}, ndaj modi mund të mos niset në këtë kompjuter."
+        "otherPlatform": "{title} ka biblioteka vendëse vetëm për {platforms}, ndaj modi mund të mos niset në këtë kompjuter.",
+        "knownIntro": "Dihet që loja mbyllet papritur me këto versione modesh:",
+        "knownNewer": "Me {title} {found}, loja mbyllet papritur. Versioni {good} e zgjidh këtë problem.",
+        "knownOlder": "Me {title} {found}, loja mbyllet papritur. Versioni {good} punon.",
+        "knownOff": "Me {title} {found}, loja mbyllet papritur dhe ende nuk ka një version që punon.",
+        "updateTo": "Përditëso në {number}",
+        "rollBack": "Kthehu te {number}",
+        "turnOff": "Çaktivizoje",
+        "replace": "Zëvendëso me versionin për {loader}"
       },
       "launchCheck": {
         "title": "Loja mund të mos nisë",
@@ -4907,7 +4912,13 @@
         "cancel": "Jo tani",
         "fixedTitle": "Gjithçka është gati",
         "fixed": "Asgjë në skedarët e modeve nuk e pengon më nisjen e lojës.",
-        "play": "Luaj"
+        "play": "Luaj",
+        "knownTitle": "Ky version i modit e mbyll lojën papritur",
+        "knownHelp": "Pikërisht me këtë version, loja u është mbyllur papritur lojtarëve të tjerë. Këtë e konfirmuan edhe kontrollet tona të paketave të modeve dhe testet në lojë. Edhe zgjidhja është kontrolluar në të njëjtën mënyrë.",
+        "fixPlay": "Rregullo dhe luaj",
+        "playNewer": "Përditëso në {n} dhe luaj",
+        "playOlder": "Kthehu te {n} dhe luaj",
+        "playOff": "Çaktivizoje dhe luaj"
       },
       "world": {
         "title": "Shto hartën {title} te {name}",
@@ -5065,7 +5076,8 @@
           "short": "Nuk ka vend për të gjitha paketat e modeve, ndaj janë shënuar vetëm ato që nxë hapësira e lirë.",
           "zone": "Zgjidh një dosje ose zip"
         },
-        "downloading": "Po shkarkohen modet"
+        "downloading": "Po shkarkohen modet",
+        "fitsLess": "Shfaq më pak"
       },
       "pack": {
         "install": "Instalo",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "Me emër ose lidhje",
         "curseforgeWay": "Vetëm me lidhjen e faqes së projektit",
         "searchModrinth": "Kërko në Modrinth",
-        "tryLink": "Ngjit një lidhje"
+        "tryLink": "Ngjit një lidhje",
+        "packwizWay": "Lidhje për pack.toml të paketës"
       },
       "links": {
         "title": "Varësitë: {name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "Kërkesat e tua për katalogun",
         "requestsWaiting": "{count, plural, one {# kërkesë në pritje} other {# kërkesa në pritje}}",
         "fitsOnly": "Vetëm të përshtatshmet",
-        "phoneOnly": "Të testuara në telefona",
-        "phoneAll": "Shfaq edhe të patestuarat",
         "allOf": {
           "mod": "Të gjitha modet",
           "resourcepack": "Të gjitha paketat e burimeve",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "Program i fshehur që paraqitet si skedar tjetër ({entry})",
         "findingNativeLibrary": "Bibliotekë vendase e sistemit ({entry})",
         "findingUnreadableNested": "Arkiv i palexueshëm brenda arkivit ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Modet e tua",
+        "yourModsHelp": "Këto mode i ke shtuar vetë dhe nuk janë pjesë e paketës së modeve. Përditësimi nuk i prek, përveç nëse zgjedh ndryshe.",
+        "keep": "Mbaj",
+        "off": "Çaktivizo",
+        "remove": "Hiq",
+        "inPack": "Tani është edhe në paketën e modeve. Me dy kopje, loja nuk do të niset.",
+        "noVersion": "Nuk ka version për Minecraft {game}",
+        "newer": "Do të përditësohet në {version} për Minecraft {game}"
+      },
+      "packHistory": {
+        "title": "Historiku",
+        "help": "Ruhen 10 versionet e fundit. Mund të rikthesh cilindo: miqtë do ta marrin si përditësim të zakonshëm dhe asgjë nuk humbet.",
+        "all": "Të gjitha versionet",
+        "pageTitle": "Historiku i versioneve",
+        "back": "Rikthe",
+        "now": "e kanë të gjithë",
+        "you": "Ti",
+        "someone": "Një ish-bashkautor",
+        "added": "+{count}",
+        "updated": "{count, plural, one {# i përditësuar} other {# të përditësuara}}",
+        "removed": "{count, plural, one {# i hequr} other {# të hequra}}",
+        "same": "pa ndryshime",
+        "restored": "u rikthye {version}",
+        "restoreTitle": "Dëshiron ta rikthesh versionin {version} për të gjithë?",
+        "restoreText": "Miqtë do ta marrin si përditësimin {number}. Versioni {version} dhe të gjitha versionet pas tij do të mbeten në historik.",
+        "restoreGo": "Rikthe për të gjithë",
+        "restoring": "Po rikthehet…",
+        "cancel": "Anulo",
+        "done": "Versioni {version} u rikthye për të gjithë, tani me numrin {number}.",
+        "behind": "Paketa e modeve sapo u përditësua. Ja historiku i përditësuar i versioneve.",
+        "reading": "Po lexohet historiku…",
+        "failed": "Historiku nuk u ngarkua. Kontrollo lidhjen me internetin dhe hape sërish."
+      },
+      "packAuthors": {
+        "title": "Kush mund ta ndryshojë paketën",
+        "help": "Bashkautorët mund ta ndryshojnë paketën e modeve në kompjuterin e tyre dhe të shtypin «Përditëso për të gjithë», njësoj si ti. Vetëm ti mund ta fshish paketën, t'ia anulosh kodin ose të zgjedhësh bashkautorët. Mund ta bësh një shok bashkautor pasi ta ketë instaluar paketën.",
+        "owner": "Krijues",
+        "author": "Bashkautor",
+        "you": "ti",
+        "notFriend": "Nuk është në listën e shokëve",
+        "add": "Shto bashkautor",
+        "addTitle": "Shto bashkautor",
+        "addHint": "Shokët që kanë instaluar paketën",
+        "addNone": "Asnjë nga shokët e tu nuk e ka instaluar ende paketën. Sapo ta instalojnë, mund t'i bësh bashkautorë.",
+        "addGo": "Bëje bashkautor",
+        "adding": "Po shtohet…",
+        "addNote": "Mund të kesh deri në {most} bashkautorë.",
+        "current": "ka versionin e fundit",
+        "old": "ka një version më të vjetër",
+        "more": "Më shumë: {nick}",
+        "remove": "Hiqe si bashkautor",
+        "notInstalled": "{nick} nuk e ka më këtë paketë modesh. Mund të bësh bashkautorë vetëm shokët që e kanë të instaluar.",
+        "full": "Paketa ka tashmë {most} bashkautorë. Hiq njërin për të shtuar dikë tjetër.",
+        "notAFriend": "{nick} nuk është më në listën e shokëve të tu. Vetëm një shok mund të bëhet bashkautor.",
+        "cancel": "Anulo"
+      },
+      "packAuthor": {
+        "tag": "Bashkautor",
+        "behind": "{nick} e ka përditësuar tashmë paketën e modeve në versionin {number}.",
+        "behindYou": "Paketa e modeve është përditësuar tashmë në versionin {number}.",
+        "behindHelp": "Përditëso nga versioni më i fundit që të mos humbasin ndryshimet e askujt. Merr fillimisht versionin {number}. Modet e tua do të ruhen dhe pastaj mund ta përditësosh paketën e modeve për të gjithë.",
+        "take": "Merr {number}",
+        "takeFailed": "Versioni i ri nuk u shkarkua dot. Provo sërish pas një minute.",
+        "newVersion": "Version i ri",
+        "whoFixed": "Vetëm krijuesi i paketës së modeve vendos se kush e merr."
+      },
+      "modpackIsInstallation": "Paketa e modeve instalohet si një instalim i ri me versionin e vet të Minecraft, ngarkuesin e modeve dhe modet e veta."
     },
     "worlds": {
       "title": "Botë me miqtë",
@@ -7474,7 +7553,8 @@
           "downloading": "Po shkarkohet versioni {version}…",
           "ready": "Versioni {version} u shkarkua dhe do të instalohet kur të mbyllësh Launcher-in.",
           "failed": "Përditësimi i fundit nuk u instalua.",
-          "readyPhone": "Versioni {version} u shkarkua. Shtypni “Instalo” për ta instaluar."
+          "readyPhone": "Versioni {version} u shkarkua. Shtypni “Instalo” për ta instaluar.",
+          "readyRestart": "Versioni {version} u shkarkua. Rinis Launcher-in për ta instaluar."
         },
         "fromStore": "Përditësimet vijnë nga dyqani i aplikacioneve nga ku është instaluar Launcher-i."
       },
@@ -7511,8 +7591,8 @@
       "readyBarLater": "Më vonë",
       "misplacedNotice": "Zhvendoseni Launcher-in te dosja “Applications” që të përditësohet vetë.",
       "moveToApplications": "Zhvendos te Applications",
-      "noticeApt": "Kjo kopje është instaluar nga një paketë .deb me depon tonë APT. Përditësojeni në terminal:",
-      "noticeDnf": "Kjo kopje është instaluar nga një paketë .rpm me depon tonë DNF. Përditësojeni në terminal:",
+      "noticeApt": "Kjo kopje është instaluar nga një paketë .deb dhe merr përditësime nga depoja jonë APT.",
+      "noticeDnf": "Kjo kopje është instaluar nga një paketë .rpm dhe merr përditësime nga depoja jonë DNF.",
       "noticeFlatpak": "Kjo kopje është instaluar përmes Flatpak. Përditësojeni në qendrën e aplikacioneve ose në terminal:",
       "noticeExternal": "Kjo kopje përditësohet nga menaxhuesi i paketave të sistemit. Përditësojeni aty në versionin {version}.",
       "commandLabel": "Komanda në terminal për të përditësuar Launcher-in",
@@ -7520,7 +7600,10 @@
       "copied": "U kopjua",
       "downloadManually": "Shkarko paketën manualisht",
       "noticeStore": "Kjo kopje është instaluar nga një dyqan aplikacionesh. Përditësojeni Launcher-in aty në versionin {version}.",
-      "noticeZypper": "Kjo kopje është instaluar nga një paketë .rpm me depon tonë për zypper. Përditësojeni në terminal:"
+      "noticeZypper": "Kjo kopje është instaluar nga një paketë .rpm dhe merr përditësime nga depoja jonë për zypper.",
+      "availableBodyRestart": "Shkarko përditësimin, pastaj rinis Launcher-in për ta instaluar.",
+      "readyBodyRestart": "Përditësimi u shkarkua dhe u kontrollua. Kjo kopje e Launcher-it nuk ndodhet në dosjen e instalimit, ndaj duhet ta rinisësh Launcher-in që të instalohet përditësimi.",
+      "readyShortRestart": "U shkarkua. Rinis Launcher-in për ta instaluar."
     },
     "downloads": {
       "title": "Shkarkime",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "U krijua kopja rezervë e botës {name}",
           "worldMissing": "Në këtë instalim nuk ka botë me emrin {name}"
         }
-      }
+      },
+      "safetyTipShort": "Mos ia jepni askujt fjalëkalimin apo kodet nga email-et dhe SMS-të, as miqve."
     },
     "voice": {
       "call": "Telefono",
@@ -9117,7 +9201,8 @@
       "saved": "U ruajt",
       "reset": "Rikthe: {value}",
       "auto": "automatikisht",
-      "empty": "bosh"
+      "empty": "bosh",
+      "which": "Të paruajtura:"
     },
     "sharedSettings": {
       "tag": "Të përbashkëta",
@@ -9301,7 +9386,6 @@
           "config": "Dosja e cilësimeve",
           "crashReports": "Dosja e raporteve të ndërprerjeve"
         },
-        "intro": "Sistemi i telefonit nuk lejoi hapjen e drejtpërdrejtë të menaxherit të skedarëve të sistemit. Mund ta hapni këtë dosje manualisht përmes aplikacionit Skedarët ose ZArchiver — Launcher-i është tashmë i lidhur me hapësirën ruajtëse të sistemit Android.",
         "pathLabel": "Shtegu në menaxherin e skedarëve",
         "filesApp": "Skedarët",
         "appName": "Fenek Launcher",
@@ -9317,7 +9401,19 @@
         "retryFull": "Provo ta hapësh sërish",
         "retrying": "Po hapet…",
         "copyPath": "Kopjo shtegun",
-        "copied": "U kopjua"
+        "copied": "U kopjua",
+        "introShort": "Telefoni nuk mundi ta hapte këtë dosje. Shtoni një skedar këtu ose hapeni vetë dosjen te Skedarët.",
+        "howManual": "Si ta hapni vetë"
+      },
+      "fromGame": {
+        "title": "Skedari nuk u shtua",
+        "pick": {
+          "mods": "Zgjidhni një mod (.jar)",
+          "resourcepacks": "Zgjidhni një paketë burimesh (.zip)",
+          "shaderpacks": "Zgjidhni një paketë shader-ash (.zip)"
+        },
+        "another": "Zgjidh një tjetër",
+        "back": "Kthehu në lojë"
       }
     },
     "parental": {
@@ -9836,6 +9932,48 @@
         "returnButton": "Kthehuni në Fenek",
         "openButton": "Hapni Fenek",
         "closeTab": "Mund ta mbyllni këtë skedë."
+      },
+      "phoneLinks": {
+        "packs": "Paketa burimesh",
+        "shaders": "Shader-a",
+        "mods": "Mode",
+        "datapacks": "Datapack-e",
+        "own": "Ke shtuar: {count}",
+        "ownNone": "Nuk ke shtuar ende asgjë",
+        "catalog": "Gjej në katalog",
+        "fromPhone": "Shto nga telefoni",
+        "inLauncher": "Hap në Launcher",
+        "added": "U shtua dhe u kontrollua: {name}",
+        "helpCatalog": "Katalogu: paketa për {version} që Fenek i ka kontrolluar tashmë.",
+        "helpPhone": "Nga telefoni: zgjidh një skedar, për shembull nga «Shkarkimet». Fenek do ta kontrollojë më parë.",
+        "helpAppears": "Paketa e re shfaqet menjëherë në listën e lojës, pa pasur nevojë ta rinisësh lojën.",
+        "helpOldGame": "Paketa e re do të shfaqet kur ta hapësh sërish këtë ekran.",
+        "helpRestart": "Modet e reja do të funksionojnë pasi ta rinisësh lojën.",
+        "helpModsCatalog": "Katalogu: mode për {version} që Fenek i ka kontrolluar tashmë.",
+        "saveCopy": "Ruaj një kopje",
+        "copySaved": "Kopja u ruajt",
+        "sendFriend": "Dërgoja një shoku",
+        "worldFacts": "{size} · luajtur {when}",
+        "helpSaveCopy": "Kopja ruhet te «Kopjet e botëve» dhe mund ta rikthesh kur të duash.",
+        "helpSend": "Shoku yt e merr botën si një skedar të vetëm që mund ta hapë në Fenek ose në Minecraft.",
+        "copies": "Kopjet e botëve",
+        "copiesFacts": "Kopje: {count} · {size}",
+        "copiesNone": "Ende asnjë kopje",
+        "restore": "Rikthe",
+        "restored": "U rikthye si botë e re: {name}",
+        "allCopies": "Të gjitha kopjet në Launcher",
+        "helpRestore": "«Rikthe» krijon nga kopja një botë më vete, pa mbishkruar asgjë.",
+        "screenshot": "Pamje e ekranit",
+        "share": "Ndaj",
+        "allShots": "Të gjitha pamjet e ekranit",
+        "safeTitle": "Kërkoji një të rrituri ta hapë këtë lidhje",
+        "safeText": "Modaliteti për fëmijë nuk hap lidhje nga loja.",
+        "ok": "E kuptova",
+        "qr": "QR për prindin",
+        "qrText": "Kërkoji prindit ta skanojë këtë kod me kamerën e telefonit të vet për të hapur lidhjen.",
+        "noBrowser": "Ky telefon nuk ka shfletues për të hapur lidhjen.",
+        "help": "Ndihmë",
+        "close": "Mbyll"
       }
     },
     "accountSafety": {
@@ -9930,7 +10068,7 @@
       "stripGame": "Minecraft {game}",
       "open": "Hapni arritjet",
       "fresh": "Të reja",
-      "tabs": "Cilat arritje",
+      "tabs": "Kategoritë e arritjeve",
       "tabLauncher": "Launcher",
       "tabGame": "Minecraft",
       "tabMods": "Modet",
@@ -9947,7 +10085,6 @@
       "failed": "Arritjet nuk u ngarkuan dot.",
       "earned": "Fituar",
       "place": "«{world}» · {instance} · {date}",
-      "toastNew": "E re",
       "toastAll": "Të gjitha arritjet",
       "close": "Mbyllni",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "Veshur",
         "wearAll": "Vishini të gjitha",
         "wearInstead": "Vishni këtë në vend të tij",
-        "later": "Më vonë",
-        "newOne": "Zbukurim i ri",
         "newMany": "{count, plural, one {# zbukurim i ri} other {# zbukurime të reja}}",
         "newAchievements": "{count, plural, one {# arritje e re} other {# arritje të reja}}",
         "moreRewards": "{count, plural, one {Edhe # shpërblim} other {Edhe # shpërblime}}",
-        "moreAchievements": "{count, plural, one {Dhe # arritje tjetër} other {Dhe # arritje të tjera}}",
-        "alsoEarned": "Gjithashtu fituat: {names}",
         "choose": "Zgjidhni te Zbukurimet",
         "signIn": "Hyni në llogarinë tuaj Fenek për ta veshur.",
         "wearFailed": "Nuk u vesh dot. Provoni sërish pas një minute.",
@@ -10090,9 +10223,10 @@
         "zoomIn": "Afrojeni",
         "zoomOut": "Largojeni",
         "expand": "Zmadhoni pamjen",
-        "controlsHint": "Zvarriteni për ta rrotulluar · zvarriteni me butonin e djathtë për ta lëvizur · përdorni rrotëzën për zmadhim · klikoni dy herë për ta rivendosur"
+        "controlsHint": "Zvarriteni për ta rrotulluar · zvarriteni me butonin e djathtë për ta lëvizur · përdorni rrotëzën për zmadhim · klikoni dy herë për ta rivendosur",
+        "signInWear": "Hyni dhe visheni"
       },
-      "helpTip": "Tri skeda mbledhin arritjet e Launcher-it, Minecraft dhe modeve. Klikoni mbi një shpërblim ose trofe për ta provuar në 3D: mund të mbani deri në 3 trofe dhe të shfaqni deri në 3 distinktivë pranë nofkës suaj."
+      "helpTip": "Arritjet ndahen në tri skeda: «Launcher», «Minecraft» dhe «Modet». Klikoni mbi një shpërblim ose trofe për ta provuar në 3D. Mund të mbani deri në 3 trofe dhe të shfaqni deri në 3 distinktivë pranë nofkës suaj."
     },
     "space": {
       "title": "Nuk ka hapësirë të mjaftueshme",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Fshirja e mëparshme e këtij instalimi nuk ka përfunduar dhe skedarët e tij janë ende në përdorim. Rinisni Launcher-in dhe provoni sërish.",
     "This file is too large to share.": "Ky skedar është tepër i madh për t’u ndarë me të tjerët.",
     "This server's game version isn't known yet.": "Versioni i lojës në këtë server ende nuk dihet.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Kjo Java është krijuar për Mac me Apple silicon dhe nuk mund të niset në këtë Mac. Zgjidhni një Java tjetër te cilësimet e lojës ose lëreni Launcher-in ta zgjedhë."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Kjo Java është krijuar për Mac me Apple silicon dhe nuk mund të niset në këtë Mac. Zgjidhni një Java tjetër te cilësimet e lojës ose lëreni Launcher-in ta zgjedhë.",
+    "Handoff failed: the world’s settings are too big.": "Kalimi i rolit të pritësit dështoi: cilësimet e botës zënë shumë hapësirë.",
+    "Hosting was stopped while the world started.": "Hostimi u ndal ndërsa bota po nisej."
   }
 }

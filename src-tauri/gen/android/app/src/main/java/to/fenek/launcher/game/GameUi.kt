@@ -240,14 +240,21 @@ internal class IconDrawable(private val icon: Path, private val cell: Float, col
 // A key of the windows: the stone face with an icon and a word, or the green one. Pressed
 // it turns green, as the play buttons do; off it is faint.
 @SuppressLint("ViewConstructor")
-internal class GameButton(context: Context, word: CharSequence?, icon: String?, private val ok: Boolean = false) : TextView(context) {
+internal class GameButton(
+  context: Context,
+  word: CharSequence?,
+  icon: String?,
+  private val ok: Boolean = false,
+  // A tile of the link windows (GameLinkSheet): a larger icon over the word.
+  over: Boolean = false,
+) : TextView(context) {
   // Set after TextView's own constructor, which already asks for the drawable state.
   private var face: BlockDrawable? = null
   private var mark: IconDrawable? = null
 
   init {
     val face = BlockDrawable(GameUi.dp(context, 1f), if (ok) BlockDrawable.OK else BlockDrawable.KEY)
-    val mark = icon?.let { IconDrawable(TouchIcons.path(it), IconDrawable.cellFor(context, 16f), GameUi.TEXT) }
+    val mark = icon?.let { IconDrawable(TouchIcons.path(it), IconDrawable.cellFor(context, if (over) 28f else 16f), GameUi.TEXT) }
     this.face = face
     this.mark = mark
     background = face
@@ -262,7 +269,13 @@ internal class GameButton(context: Context, word: CharSequence?, icon: String?, 
     val side = if (word.isNullOrEmpty()) GameUi.px(context, 10f) else GameUi.px(context, 14f)
     setPaddingRelative(side, 0, side, GameUi.px(context, 3f))
     compoundDrawablePadding = if (word.isNullOrEmpty()) 0 else GameUi.px(context, 8f)
-    setCompoundDrawablesRelativeWithIntrinsicBounds(mark, null, null, null)
+    if (over) {
+      setCompoundDrawablesRelativeWithIntrinsicBounds(null, mark, null, null)
+      minHeight = GameUi.px(context, 96f)
+      setPaddingRelative(side, GameUi.px(context, 10f), side, GameUi.px(context, 12f))
+    } else {
+      setCompoundDrawablesRelativeWithIntrinsicBounds(mark, null, null, null)
+    }
     isClickable = true
     isFocusable = true
     paint()

@@ -44,6 +44,9 @@ pub struct Entry {
     /// The mods it gives, for a run that says one is missing.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub ids: Vec<String>,
+    /// The first mod's own version (`0.6.2`), for the known broken versions.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
     /// What the player sees: the catalog's title or the mod's ID.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
@@ -288,6 +291,11 @@ pub fn scan(
                     .filter_map(|n| clean_id(&n.id)),
             );
         }
+        let own_version = manifest
+            .and_then(|m| m.mods.first())
+            .and_then(|p| p.version.as_deref())
+            .filter(|v| crate::mods::broken::version(v))
+            .map(str::to_owned);
         let path_in_lock = format!("mods/{name}");
         let item = lock.items.iter().find(|i| i.path == path_in_lock);
         let title = item
@@ -319,6 +327,7 @@ pub fn scan(
             sha256,
             size,
             ids,
+            version: own_version,
             title,
             project,
         });

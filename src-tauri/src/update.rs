@@ -53,6 +53,10 @@ const WHATS_NEW_DIR: &str = "updates";
 const REFUSAL_WATCH: Duration = Duration::from_secs(600);
 #[cfg(target_os = "android")]
 const REFUSAL_LOOK: Duration = Duration::from_secs(2);
+/// The longest upd.lapi.sh may go without sending a byte, for a manifest or a package:
+/// a stalled answer ends as a network error instead of holding a check, a download or
+/// the start that goes back to the version before.
+const STALL: Duration = Duration::from_secs(30);
 
 /// The update public key built in by the Package workflow; none means this
 /// build does not look for updates.
@@ -477,6 +481,9 @@ pub struct UpdateView {
     /// macOS: set when the launcher runs from a disk image or App Translocation and
     /// needs to move into Applications before it can self-update.
     pub misplaced: Option<crate::app_place::Place>,
+    /// A copy moved out of its installed folder: it installs an update only with
+    /// "Restart now", never when it closes.
+    pub restart_only: bool,
 }
 
 /// What the manifest offers this install.
@@ -485,6 +492,9 @@ pub struct Offer {
     pub version: String,
     pub installable: bool,
     pub mandatory: bool,
+    /// A signed revocation of the running version sends the launcher to it: once there,
+    /// a failed start never goes back to the revoked version.
+    pub revoked: bool,
     pub notes: BTreeMap<String, String>,
     pub download_url: Option<String>,
 }
@@ -597,6 +607,77 @@ fn fits_here(update: &Update) -> bool {
     signed_for(&update.signature, &update.version, &target)
 }
 
+/// The updater with the update key, whose every read waits at most [`STALL`]: its own
+/// limit covers the manifest only, never the package's body.
+fn updater_with<R: Runtime>(app: &AppHandle<R>, key: &str) -> tauri_plugin_updater::UpdaterBuilder {
+    app.updater_builder()
+        .pubkey(key)
+        .configure_client(|client| client.read_timeout(STALL))
+}
+
+/// Whether a silent install would land where this launcher runs. The Windows package
+/// installs into the folder the system has registered for the launcher, whatever folder
+/// it is started from: a copy moved elsewhere, or one on a computer where nothing is
+/// registered, would update another install, or none, and stay as it is. Such a copy
+/// gets the download link instead.
+#[cfg(windows)]
+pub fn installed_here() -> bool {
+    let here = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(Path::to_path_buf));
+    match (here, registered_folder()) {
+        (Some(here), Some(registered)) => same_folder(&here, &registered),
+        _ => false,
+    }
+}
+
+#[cfg(not(windows))]
+pub fn installed_here() -> bool {
+    true
+}
+
+/// Whether this launcher can update itself: in its installed folder through the
+/// package, or, as a copy moved elsewhere, through the updating splash, which puts the
+/// new program files into the copy's own folder and leaves the installed one alone. A
+/// moved copy installs only with "Restart now", the one path through the splash.
+fn updates_here() -> bool {
+    installed_here() || staged::splash_available()
+}
+
+/// The folder the Windows package registered (its own key first, then its uninstall
+/// entry), as the installer's updating helper reads it.
+#[cfg(windows)]
+fn registered_folder() -> Option<PathBuf> {
+    let read = |key: &str, name: &str| {
+        windows_registry::CURRENT_USER
+            .open(key)
+            .ok()?
+            .get_string(name)
+            .ok()
+    };
+    read(r"Software\Fenek Launcher contributors\Fenek Launcher", "")
+        .or_else(|| {
+            read(
+                r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Fenek Launcher",
+                "InstallLocation",
+            )
+        })
+        .map(|folder| folder.trim().trim_matches('"').to_owned())
+        .filter(|folder| !folder.is_empty())
+        .map(PathBuf::from)
+}
+
+/// Whether two paths name the same existing folder; Windows' names ignore case.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn same_folder(a: &Path, b: &Path) -> bool {
+    match (std::fs::canonicalize(a), std::fs::canonicalize(b)) {
+        (Ok(a), Ok(b)) => {
+            a == b || a.to_string_lossy().to_lowercase() == b.to_string_lossy().to_lowercase()
+        }
+        _ => false,
+    }
+}
+
 /// Whether `manifest` offers this install a version: one newer than
 /// `current` when `seed` falls within the rollout percent, or, when a signed
 /// revocation names `current`, another one no older than it allows; never
@@ -653,6 +734,7 @@ pub fn decide(
             .get("installable")
             .and_then(Value::as_bool)
             .unwrap_or(true),
+        revoked,
         mandatory: revoked
             || manifest
                 .get("mandatory")
@@ -683,6 +765,16 @@ pub fn first_start(root: &Path, version: &str) -> std::io::Result<Option<WhatsNe
     Ok(std::fs::read(&notes)
         .ok()
         .and_then(|bytes| serde_json::from_slice(&bytes).ok()))
+}
+
+/// The copy for a new attempt at `version`: one left from an earlier update to the
+/// same version holds what the records were then, not now, and goes first.
+fn back_up_afresh(root: &Path, version: &str) -> std::io::Result<()> {
+    let backup = backup_dir(root, version);
+    if backup.exists() {
+        std::fs::remove_dir_all(&backup)?;
+    }
+    back_up(root, version)
 }
 
 fn back_up(root: &Path, version: &str) -> std::io::Result<()> {
@@ -782,11 +874,23 @@ pub fn at_start<R: Runtime>(app: &AppHandle<R>, root: &Path) -> Option<StartNote
             ),
             not_installed: true,
         }),
-        rollback::Start::First => back_up(root, &current).err().map(|e| {
+        rollback::Start::First { fresh } => if fresh {
+            back_up_afresh(root, &current)
+        } else {
+            back_up(root, &current)
+        }
+        .err()
+        .map(|e| {
             problem(format!(
                 "Update: copying the settings before {current} failed: {e}"
             ))
         }),
+        rollback::Start::NoWayBack { revoked } => Some(problem(format!(
+            "Update: this version did not start before, but {revoked}, the version before, was withdrawn; the launcher stays on {current}"
+        ))),
+        rollback::Start::GoBack { .. } if !installed_here() => Some(problem(
+            "Update: this version did not start before, but this launcher runs outside its installed folder, so it cannot go back by itself".to_owned(),
+        )),
         rollback::Start::GoBack { to, failed } => {
             eprintln!("Version {failed} did not start; going back to {to}");
             let handle = app.clone();
@@ -825,13 +929,13 @@ async fn go_back<R: Runtime>(
         VERSION_ENDPOINT.replace("{version}", to)
     ))
     .map_err(|e| e.to_string())?;
-    let update = app
-        .updater_builder()
-        .pubkey(key)
+    // The window waits for this: a stalled answer ends after STALL, and a package
+    // that keeps coming downloads as long as it takes.
+    let update = updater_with(app, key)
         .endpoints(vec![url])
         .and_then(|b| {
             b.version_comparator(|_, _| true)
-                .timeout(Duration::from_secs(300))
+                .timeout(Duration::from_secs(60))
                 .build()
         })
         .map_err(|e| e.to_string())?
@@ -860,6 +964,7 @@ async fn go_back<R: Runtime>(
 /// only if disk staging failed.
 struct ReadyUpdate {
     update: Update,
+    origin: Origin,
     #[cfg_attr(
         target_os = "android",
         expect(dead_code, reason = "a phone keeps its checked APK in a file")
@@ -867,10 +972,23 @@ struct ReadyUpdate {
     bytes: Option<Vec<u8>>,
 }
 
+/// Where an offer came from: the channel that offered it, which must still be the
+/// player's when it installs, and whether a signed revocation of the running version
+/// sent it.
+#[derive(Clone)]
+struct Origin {
+    channel: String,
+    #[cfg_attr(
+        target_os = "android",
+        expect(dead_code, reason = "a phone does not go back to a version before")
+    )]
+    from_revoked: bool,
+}
+
 /// The downloaded update waiting for the launcher to close.
 #[derive(Default)]
 pub struct Updates {
-    offered: Mutex<Option<Update>>,
+    offered: Mutex<Option<(Update, Origin)>>,
     ready: Mutex<Option<ReadyUpdate>>,
     /// A check or download runs.
     busy: AtomicBool,
@@ -892,13 +1010,38 @@ impl Drop for Busy<'_> {
 
 impl Updates {
     fn start(&self) -> Option<Busy<'_>> {
-        (!self.busy.swap(true, Ordering::SeqCst)).then_some(Busy(&self.busy))
+        // Made only when the flag was free: a `Busy` made and dropped for a refused start
+        // would free the flag of the check that holds it.
+        (!self.busy.swap(true, Ordering::SeqCst)).then(|| Busy(&self.busy))
     }
 
     /// Whether a verified update is downloaded and waiting to be installed.
     pub fn is_ready(&self) -> bool {
         lock(&self.ready).is_some()
     }
+}
+
+/// Removes an APK or staged package kept for an update that will not install.
+fn staged_forget(state: &AppState) {
+    if let Some(root) = state.data_root() {
+        #[cfg(target_os = "android")]
+        phone::forget(root.path());
+        #[cfg(not(target_os = "android"))]
+        staged::forget(root.path());
+    }
+}
+
+/// The version never offered here again: the one the settings keep, or, while they
+/// could not keep it, the one the note about going back names.
+fn skipped_version(
+    state: &AppState,
+    settings: &crate::storage::models::Settings,
+) -> Option<String> {
+    settings.skipped_version.clone().or_else(|| {
+        let root = state.data_root()?;
+        rollback::went_back(&root.path().join(WHATS_NEW_DIR), state.app_version())
+            .map(|back| back.failed)
+    })
 }
 
 /// An install that failed here is counted here: the next start does not count it again
@@ -952,6 +1095,7 @@ impl Updates {
         view.configured = self_update_configured();
         view.install_kind = current_install_kind();
         view.misplaced = crate::app_place::place();
+        view.restart_only = !installed_here();
         view
     }
 
@@ -1002,11 +1146,12 @@ impl Updates {
             return;
         };
         let current = state.app_version().to_owned();
+        let skipped = skipped_version(state, &settings);
         let offer = decide(
             &current,
             &manifest,
             seed,
-            settings.skipped_version.as_deref(),
+            skipped.as_deref(),
             &Trust {
                 channel: settings.update_channel.path(),
                 key: Some(key),
@@ -1051,6 +1196,14 @@ impl Updates {
         let Some(busy) = self.start() else {
             return;
         };
+        // An update downloaded on the channel the player has left is not theirs now.
+        let channel = settings.update_channel.path();
+        let other_channel = lock(&self.ready)
+            .as_ref()
+            .is_some_and(|ready| ready.origin.channel != channel);
+        if other_channel {
+            self.drop_ready(&state, "it came from another channel");
+        }
         if matches!(Self::view(&state).phase, Phase::Downloading | Phase::Ready) {
             return;
         }
@@ -1082,7 +1235,7 @@ impl Updates {
         let built = url::Url::parse(&endpoint)
             .map_err(|_| tauri_plugin_updater::Error::UnsupportedOs)
             .and_then(|url| {
-                let builder = app.updater_builder().pubkey(key);
+                let builder = updater_with(app, key);
                 // The updater names no target on a phone.
                 #[cfg(target_os = "android")]
                 let builder = builder.target(phone::TARGET);
@@ -1098,12 +1251,13 @@ impl Updates {
             Err(e) => Err(e),
         };
         let current = state.app_version().to_owned();
+        let skipped = skipped_version(&state, &settings);
         match found {
             Ok(Some(update)) => match decide(
                 &current,
                 &update.raw_json,
                 seed,
-                settings.skipped_version.as_deref(),
+                skipped.as_deref(),
                 &Trust {
                     channel: settings.update_channel.path(),
                     key: Some(key),
@@ -1117,11 +1271,28 @@ impl Updates {
                         state
                             .console()
                             .warn("Update: the offered file is signed for another install");
-                        self.nothing_offered(&state);
+                        crate::stats::event(&state, crate::stats::Area::Update, "bad_signature");
+                        // A check the player asked for says it found a file it refused,
+                        // never that the launcher is up to date.
+                        if manual {
+                            staged_forget(&state);
+                            Self::set(&state, |v| {
+                                v.phase = Phase::Failed;
+                                v.error = Some(UpdateError::Signature);
+                            });
+                        } else {
+                            self.nothing_offered(&state);
+                        }
                         return;
                     }
                     crate::stats::event(&state, crate::stats::Area::Update, "found");
-                    let installable = offer.installable;
+                    let here = !offer.installable || updates_here();
+                    if !here {
+                        state.console().info(
+                            "Update: this launcher runs outside its installed folder; the update is shown with its download link",
+                        );
+                    }
+                    let installable = offer.installable && here;
                     let misplaced = crate::app_place::place();
                     Self::set(&state, |v| {
                         v.phase = if installable {
@@ -1140,15 +1311,19 @@ impl Updates {
                         .console()
                         .info(format!("Update: version {} is available", offer.version));
                     if installable {
+                        let origin = Origin {
+                            channel: channel.to_owned(),
+                            from_revoked: offer.revoked,
+                        };
                         #[cfg(target_os = "android")]
-                        if self.take_kept(&state, &update) {
+                        if self.take_kept(&state, &update, &origin) {
                             return;
                         }
                         #[cfg(not(target_os = "android"))]
-                        if misplaced.is_none() && self.take_staged(&state, &update) {
+                        if misplaced.is_none() && self.take_staged(&state, &update, &origin) {
                             return;
                         }
-                        *lock(&self.offered) = Some(update);
+                        *lock(&self.offered) = Some((update, origin));
                         // On macOS, wait until the player moves the launcher out of its
                         // disk image / App Translocation before downloading an update
                         // that cannot overwrite the read-only bundle.
@@ -1184,11 +1359,23 @@ impl Updates {
     /// The channel offers no version for this install now.
     fn nothing_offered(&self, state: &AppState) {
         // An APK or staged package kept for a version no longer offered is not installed.
-        if let Some(root) = state.data_root() {
-            #[cfg(target_os = "android")]
-            phone::forget(root.path());
-            #[cfg(not(target_os = "android"))]
-            staged::forget(root.path());
+        staged_forget(state);
+        Self::set(state, |v| {
+            v.phase = Phase::Idle;
+            v.error = None;
+        });
+    }
+
+    /// A downloaded update that may not install any more (`why`): it goes, with its
+    /// file, and the next check starts over.
+    fn drop_ready(&self, state: &AppState, why: &str) {
+        let dropped = lock(&self.ready).take().is_some();
+        *lock(&self.offered) = None;
+        staged_forget(state);
+        if dropped {
+            state
+                .console()
+                .info(format!("Update: the downloaded update was dropped: {why}"));
         }
         Self::set(state, |v| {
             v.phase = Phase::Idle;
@@ -1196,10 +1383,40 @@ impl Updates {
         });
     }
 
+    /// The ready update, when it may still install: offered on the player's channel
+    /// now, and into this launcher's own folder.
+    #[cfg(not(target_os = "android"))]
+    fn take_ready(&self, state: &AppState) -> Option<ReadyUpdate> {
+        let ready = lock(&self.ready).take()?;
+        if ready.origin.channel != state.settings().update_channel.path() {
+            self.drop_ready(state, "it came from another channel");
+            return None;
+        }
+        if !updates_here() {
+            self.drop_ready(state, "this launcher runs outside its installed folder");
+            return None;
+        }
+        Some(ready)
+    }
+
+    /// The ready package could not be read back: it goes, and the player sees a failure
+    /// from which a new check and download start, not a Ready with nothing behind it.
+    #[cfg(not(target_os = "android"))]
+    fn package_lost(state: &AppState, when: &str, error: &str) {
+        state.console().warn(format!(
+            "Update: could not read staged package {when}: {error}"
+        ));
+        staged_forget(state);
+        Self::set(state, |v| {
+            v.phase = Phase::Failed;
+            v.error = Some(UpdateError::Install);
+        });
+    }
+
     /// Desktop equivalent of [`Self::take_kept`]: promotes a previously staged
     /// package for `update.version` directly to `Phase::Ready` without re-downloading.
     #[cfg(not(target_os = "android"))]
-    fn take_staged(&self, state: &AppState, update: &Update) -> bool {
+    fn take_staged(&self, state: &AppState, update: &Update, origin: &Origin) -> bool {
         let Some(root) = state.data_root() else {
             return false;
         };
@@ -1225,6 +1442,7 @@ impl Updates {
         ));
         *lock(&self.ready) = Some(ReadyUpdate {
             update: update.clone(),
+            origin: origin.clone(),
             bytes: None,
         });
         Self::set(state, |v| {
@@ -1238,7 +1456,7 @@ impl Updates {
     /// A phone that kept the checked APK of the offered version, downloaded before a
     /// restart, offers to install it at once; one of another version goes.
     #[cfg(target_os = "android")]
-    fn take_kept(&self, state: &AppState, update: &Update) -> bool {
+    fn take_kept(&self, state: &AppState, update: &Update, origin: &Origin) -> bool {
         let Some(root) = state.data_root() else {
             return false;
         };
@@ -1258,6 +1476,7 @@ impl Updates {
         ));
         *lock(&self.ready) = Some(ReadyUpdate {
             update: update.clone(),
+            origin: origin.clone(),
             bytes: None,
         });
         Self::set(state, |v| {
@@ -1316,12 +1535,17 @@ impl Updates {
     /// game runs; one the user asked for goes at full speed.
     async fn download_with<R: Runtime>(&self, app: &AppHandle<R>, background: bool) {
         let state = app.state::<AppState>();
-        let Some(update) = lock(&self.offered).clone() else {
+        let Some((update, origin)) = lock(&self.offered).clone() else {
             return;
         };
         let Some(_busy) = self.start() else {
             return;
         };
+        if origin.channel != state.settings().update_channel.path() {
+            drop(_busy);
+            self.drop_ready(&state, "it came from another channel");
+            return;
+        }
         Self::set(&state, |v| {
             v.phase = Phase::Downloading;
             v.downloaded = 0;
@@ -1409,6 +1633,7 @@ impl Updates {
                 let version = update.version.clone();
                 *lock(&self.ready) = Some(ReadyUpdate {
                     update,
+                    origin,
                     bytes: ram_bytes,
                 });
                 // Said only once the update is kept and ready: a close between the
@@ -1436,7 +1661,10 @@ impl Updates {
 
     /// Reads the ready package bytes (from RAM fallback or disk staging).
     #[cfg(not(target_os = "android"))]
-    fn take_ready_bytes(state: &AppState, ready: ReadyUpdate) -> Result<(Update, Vec<u8>), String> {
+    fn take_ready_bytes(
+        state: &AppState,
+        ready: ReadyUpdate,
+    ) -> Result<(Update, Vec<u8>, bool), String> {
         let bytes = match ready.bytes {
             Some(bytes) => bytes,
             None => {
@@ -1446,7 +1674,7 @@ impl Updates {
                 staged::read(root.path(), &ready.update.version).map_err(|e| e.to_string())?
             }
         };
-        Ok((ready.update, bytes))
+        Ok((ready.update, bytes, ready.origin.from_revoked))
     }
 
     /// Something runs that an install must not interrupt: a game, an install,
@@ -1465,28 +1693,32 @@ impl Updates {
         }
         #[cfg(not(target_os = "android"))]
         {
-            let Some(ready) = lock(&self.ready).take() else {
-                return;
-            };
             if Self::busy_now(state) {
                 state.console().info(
                     "Update: a game, an install or a world is running; the staged update will be installed at a later close",
                 );
                 return;
             }
-            let (update, bytes) = match Self::take_ready_bytes(state, ready) {
-                Ok(pair) => pair,
+            if !installed_here() {
+                state.console().info(
+                    "Update: this copy runs outside its installed folder; it updates with Restart now",
+                );
+                return;
+            }
+            let Some(ready) = self.take_ready(state) else {
+                return;
+            };
+            let (update, bytes, from_revoked) = match Self::take_ready_bytes(state, ready) {
+                Ok(taken) => taken,
                 Err(e) => {
-                    state.console().warn(format!(
-                        "Update: could not read staged package on close: {e}"
-                    ));
+                    Self::package_lost(state, "on close", &e);
                     return;
                 }
             };
             state
                 .console()
                 .info(format!("Update: installing version {}", update.version));
-            Self::watch(state, &update.version);
+            Self::watch(state, &update.version, from_revoked);
             if let Err(e) = update.restart_after_install(false).install(&bytes) {
                 state
                     .console()
@@ -1509,18 +1741,16 @@ impl Updates {
         #[cfg(not(target_os = "android"))]
         {
             let state = app.state::<AppState>();
-            if Self::busy_now(&state) || voice_in_call(app) {
+            if Self::busy_now(&state) || voice_in_call(app) || !installed_here() {
                 return false;
             }
-            let Some(ready) = lock(&self.ready).take() else {
+            let Some(ready) = self.take_ready(&state) else {
                 return false;
             };
-            let (update, bytes) = match Self::take_ready_bytes(&state, ready) {
-                Ok(pair) => pair,
+            let (update, bytes, from_revoked) = match Self::take_ready_bytes(&state, ready) {
+                Ok(taken) => taken,
                 Err(e) => {
-                    state.console().warn(format!(
-                        "Update: could not read staged package for tray restart: {e}"
-                    ));
+                    Self::package_lost(&state, "for tray restart", &e);
                     return false;
                 }
             };
@@ -1531,7 +1761,7 @@ impl Updates {
                 "Update: installing version {} silently while closing to tray",
                 update.version
             ));
-            Self::watch(&state, &update.version);
+            Self::watch(&state, &update.version, from_revoked);
             match update.restart_after_install(true).install(&bytes) {
                 // Windows exits inside `install` and NSIS `/S /UPDATE /R` relaunches
                 // into the tray using the one-shot `start-in-tray` marker.
@@ -1570,26 +1800,24 @@ impl Updates {
         }
         #[cfg(not(target_os = "android"))]
         {
-            let Some(ready) = lock(&self.ready).take() else {
+            let Some(ready) = self.take_ready(&state) else {
                 return Err(LauncherError::invalid_input(
                     "No update has been downloaded.",
                 ));
             };
-            let (update, bytes) = Self::take_ready_bytes(&state, ready).map_err(|_| {
-                Self::set(&state, |v| {
-                    v.phase = Phase::Failed;
-                    v.error = Some(UpdateError::Install);
-                });
-                LauncherError::new(
-                    ErrorCode::Internal,
-                    "Couldn’t install the update. Download it from the link instead.",
-                )
-            })?;
+            let (update, bytes, from_revoked) =
+                Self::take_ready_bytes(&state, ready).map_err(|e| {
+                    Self::package_lost(&state, "to restart", &e);
+                    LauncherError::new(
+                        ErrorCode::Internal,
+                        "Couldn’t install the update. Download it from the link instead.",
+                    )
+                })?;
             state.console().info(format!(
                 "Update: installing version {} and restarting",
                 update.version
             ));
-            Self::watch(&state, &update.version);
+            Self::watch(&state, &update.version, from_revoked);
             // The splash says the update is going in: only once the package is known
             // to be good, or it would hang over a refused one (find-bugs P12).
             if let Err(e) = update.verify(&bytes) {
@@ -1627,15 +1855,35 @@ impl Updates {
                 // for this process to end before the package replaces its files.
                 std::process::exit(0);
             }
+            // A moved copy has no other way: the updater's own installer would update
+            // the installed folder, not this one.
+            if !installed_here() {
+                not_installing(&state);
+                crate::stats::event(&state, crate::stats::Area::Update, "failed_install");
+                let download = Self::view(&state).download_url;
+                Self::set(&state, |v| {
+                    v.phase = Phase::Failed;
+                    v.error = Some(UpdateError::Install);
+                    v.download_url = download;
+                });
+                return Err(LauncherError::new(
+                    ErrorCode::Internal,
+                    "Couldn’t install the update. Download it from the link instead.",
+                ));
+            }
+            // Marked before: on Windows the updater's installer ends this process inside
+            // `install` and starts the new version with this start's arguments, a
+            // `--background` of a start with the system too.
+            if let Some(root) = state.data_root() {
+                staged::mark_start_shown(root.path());
+            }
             match update.install(&bytes) {
                 // Windows does not get here: its installer restarts the launcher.
-                Ok(()) => {
-                    if let Some(root) = state.data_root() {
-                        staged::mark_start_shown(root.path());
-                    }
-                    app.restart()
-                }
+                Ok(()) => app.restart(),
                 Err(e) => {
+                    if let Some(root) = state.data_root() {
+                        staged::take_start_shown(root.path());
+                    }
                     let message = failure(&state, "installing", &e);
                     let download = Self::view(&state).download_url;
                     Self::set(&state, |v| {
@@ -1755,11 +2003,15 @@ impl Updates {
 
     /// The new version's starts are counted until one goes well.
     #[cfg(not(target_os = "android"))]
-    fn watch(state: &AppState, to: &str) {
+    fn watch(state: &AppState, to: &str, from_revoked: bool) {
         crate::journal::updating_to(to);
         if let Some(root) = state.data_root()
-            && let Err(e) =
-                rollback::before_install(&root.path().join(WHATS_NEW_DIR), state.app_version(), to)
+            && let Err(e) = rollback::before_install(
+                &root.path().join(WHATS_NEW_DIR),
+                state.app_version(),
+                to,
+                from_revoked,
+            )
         {
             state.console().warn(format!(
                 "Update: the launcher could not note the update, so it cannot go back if {to} does not start: {e}"
@@ -1831,8 +2083,17 @@ impl Updates {
             if let Some(seen) = view.whats_new {
                 let _ = std::fs::remove_file(dir.join(format!("notes-{}.json", seen.version)));
             }
-            if view.rolled_back.is_some() {
-                rollback::forget(&dir);
+            // The note is the last word that the failed version must not come back
+            // until the settings keep it.
+            if let Some(back) = &view.rolled_back {
+                let kept = state.settings().skipped_version.as_deref()
+                    == Some(back.failed.as_str())
+                    || state
+                        .edit_settings(|s| s.skipped_version = Some(back.failed.clone()))
+                        .is_ok();
+                if kept {
+                    rollback::forget(&dir);
+                }
             }
         }
         Self::set(state, |v| {
@@ -1862,10 +2123,14 @@ impl Updates {
                 back.failed, back.failed
             ));
             let failed = back.failed.clone();
-            let _ = state.edit_settings(|s| {
+            if let Err(e) = state.edit_settings(|s| {
                 s.skipped_version = Some(failed);
                 s.last_version = Some(version.clone());
-            });
+            }) {
+                state.console().warn(format!(
+                    "Update: the settings could not keep the version that did not start; its note keeps it: {e}"
+                ));
+            }
             Self::set(state, |v| v.rolled_back = rolled_back.clone());
             crate::stats::event(state, crate::stats::Area::Update, "rolled_back");
             return;
@@ -1945,6 +2210,65 @@ mod tests {
         assert!(Updates::busy_now(&state), "a world server runs");
         drop(permit);
         assert!(!Updates::busy_now(&state));
+    }
+
+    #[test]
+    fn a_refused_start_never_frees_the_check_that_runs() {
+        let updates = Updates::default();
+        let running = updates.start().expect("free at first");
+        assert!(updates.start().is_none());
+        assert!(updates.start().is_none(), "still held after a refusal");
+        drop(running);
+        assert!(updates.start().is_some());
+    }
+
+    #[test]
+    fn a_new_attempt_at_a_version_copies_the_records_afresh() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let backed = || std::fs::read(backup_dir(root, "0.2.0").join("settings.json")).unwrap();
+        std::fs::write(root.join("settings.json"), b"then").unwrap();
+        back_up(root, "0.2.0").unwrap();
+        std::fs::write(root.join("settings.json"), b"now").unwrap();
+        back_up(root, "0.2.0").unwrap();
+        assert_eq!(backed(), b"then", "a copy of this attempt stays");
+        back_up_afresh(root, "0.2.0").unwrap();
+        assert_eq!(
+            backed(),
+            b"now",
+            "a later attempt never restores the earlier one"
+        );
+    }
+
+    #[test]
+    fn only_the_same_folder_is_the_installed_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let here = dir.path().join("Launcher");
+        let other = dir.path().join("Copy");
+        std::fs::create_dir_all(&here).unwrap();
+        std::fs::create_dir_all(&other).unwrap();
+        assert!(same_folder(&here, &here.join(".")));
+        assert!(!same_folder(&here, &other));
+        assert!(!same_folder(&here, &dir.path().join("gone")));
+    }
+
+    #[test]
+    fn the_note_about_going_back_keeps_the_failed_version_away() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = crate::storage::paths::DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let state = AppState::initialize(
+            Ok(root),
+            "0.2.0",
+            crate::validation::MemoryPolicy::from_physical_bytes(16 * 1024 * 1024 * 1024),
+            Box::new(crate::state::NoopSink),
+        );
+        assert_eq!(skipped_version(&state, &state.settings()), None);
+        rollback::record_going_back(&dir.path().join(WHATS_NEW_DIR), "0.3.0", "0.2.0").unwrap();
+        // The settings could not keep it: the note still does.
+        assert_eq!(
+            skipped_version(&state, &state.settings()).as_deref(),
+            Some("0.3.0")
+        );
     }
 
     const STABLE: Trust<'static> = Trust {

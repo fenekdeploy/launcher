@@ -137,9 +137,6 @@ pub struct VersionView {
     /// `release`, `snapshot`, `old_beta` or `old_alpha`.
     pub version_type: String,
     pub release_time: Option<String>,
-    /// On the shipped list with this exact descriptor hash: launched and
-    /// checked by this project (doc 01 "Supported release policy").
-    pub verified: bool,
     pub availability: Availability,
     /// A version of our own list, not Mojang's: shown on a tab of its
     /// own, with its name.
@@ -162,15 +159,6 @@ pub struct CatalogView {
     /// Game versions LabyMod offers right now, from the active
     /// signed list and parental filter.
     pub labymod_games: Vec<String>,
-}
-
-/// The built-in list's, or a descriptor the nightly Game test recorded since this
-/// launcher was built for a version it lists.
-fn verified(id: &str, sha1: &Sha1) -> bool {
-    compatibility::find(id).is_some_and(|v| {
-        v.accepted_descriptor_sha1.contains(&sha1.as_str())
-            || crate::signed_data::verified_versions::has(id, sha1.as_str())
-    })
 }
 
 /// Summary for the UI before installation (P05 demonstration).
@@ -475,7 +463,6 @@ impl<F: Fetch> MetadataService<F> {
                     id: entry.id.clone(),
                     version_type: entry.version_type.clone(),
                     release_time: entry.release_time.clone(),
-                    verified: entry.special.is_none() && verified(&entry.id, &entry.sha1),
                     availability: Availability::Available,
                     special: entry.special.clone(),
                 })
@@ -486,7 +473,6 @@ impl<F: Fetch> MetadataService<F> {
                     id: v.id.to_owned(),
                     version_type: "release".to_owned(),
                     release_time: None,
-                    verified: true,
                     availability: Availability::CatalogUnavailable,
                     special: None,
                 })

@@ -172,7 +172,7 @@ describe('CrashHelp', () => {
     expect(screen.getByRole('tooltip')).toHaveTextContent('4096 MiB is a good start');
     expect(region).toHaveTextContent('Mods the crash report points at: Alex’s Mobs (alexsmobs)');
     expect(region).toHaveTextContent(
-      'sodium-fabric-0.5.13.jar is a Fabric mod, so this installation’s loader skips it.',
+      'sodium-fabric-0.5.13.jar is a Fabric mod, so this installation’s loader can’t run it.',
     );
     expect(region).toHaveTextContent(
       'Exit code -1 · Crash report: crash-2026-10-18_12.21.54-client.txt',
@@ -725,6 +725,30 @@ describe('CrashHelp', () => {
     expect(
       screen.queryByRole('button', { name: 'Send a report to the developers' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('puts the report first for a crash in our own code, with mods too', () => {
+    mockIPC(() => null);
+    const crashed = {
+      ...run,
+      diagnosis: {
+        ...diagnosis,
+        kind: 'ticking_entity' as const,
+        notes: [],
+        ours: true,
+        signature: 'ticking_entity:ours,description=Rendering entity in world',
+      },
+    };
+    render(
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1', loader: { kind: 'fabric', version: '0.16.14' } })}
+        run={crashed}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Send a report to the developers' })).toBeVisible();
   });
 
   it('offers the update when the crash is fixed in it, the fixes waiting in the menu', async () => {

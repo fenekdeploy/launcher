@@ -300,6 +300,9 @@ export function SkinEditor({
   const replace = useCallback(
     (next: Picture | readonly Picture[], ms: readonly number[] | null = null) => {
       const pictures = Array.isArray(next) ? next : [next as Picture];
+      // A stroke under way, and the point a straight line starts from, were on the old.
+      stroke.current = null;
+      lastPoint.current = null;
       setPlaying(false);
       setDoc((d) => docOf(pictures, ms, d.version + 1));
     },
@@ -387,7 +390,7 @@ export function SkinEditor({
       for (const i of checks.holes) shown.setWord(i, pack({ r: 230, g: 40, b: 60, a: 255 }));
     s.show(toCanvas(shown), slim);
     s.setHidden(hidden);
-    s.setLayers(layer !== 'base' || !checks.emptyOuter);
+    s.setLayers(layer !== 'base');
   }, [
     figure,
     doc,
@@ -446,6 +449,34 @@ export function SkinEditor({
     t,
   ]);
 
+  // A change the draft does not hold yet: leaving the editor keeps it at once, so the
+  // last strokes before a quick exit are not lost to the timers below.
+  const unsaved = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (doc.version === 0) {
+      unsaved.current = null;
+      return;
+    }
+    unsaved.current = () => {
+      const times = timesOf(doc.frames.list);
+      saveDraft({
+        id: draftId,
+        name: name.slice(0, 64),
+        slim,
+        size: editorSize,
+        png: framesPng(doc.frames.list),
+        at: Date.now(),
+        ...(times === null ? {} : { frameMs: times }),
+      });
+    };
+  }, [doc, name, slim, draftId, editorSize]);
+  useEffect(
+    () => () => {
+      unsaved.current?.();
+    },
+    [],
+  );
+
   // The draft keeps itself a moment after each change.
   useEffect(() => {
     if (doc.version === 0 || png === null) return;
@@ -462,7 +493,11 @@ export function SkinEditor({
         ...(times === null ? {} : { frameMs: times }),
       });
       setDraftsOff(!ok);
-      if (ok) setSavedAt(at);
+      if (ok) {
+        setSavedAt(at);
+        // Kept: any change since restarted this timer.
+        unsaved.current = null;
+      }
     }, DRAFT_DELAY_MS);
     return () => {
       clearTimeout(timer);
@@ -640,10 +675,15 @@ export function SkinEditor({
     return chosen === null ? null : texel(chosen, p.size);
   };
 
+  // A stroke under way is ended first, so the history keeps it as one step.
   const undo = () => {
+    finish();
+    lastPoint.current = null;
     if (history.undo()) changed();
   };
   const redo = () => {
+    finish();
+    lastPoint.current = null;
     if (history.redo()) changed();
   };
 
@@ -686,8 +726,11 @@ export function SkinEditor({
     };
   }, []);
 
+  /** Counts the pictures asked to open: one read after a newer ask is dropped. */
+  const opening = useRef(0);
   const openFile = async (file: File) => {
     setMenu(false);
+    const asked = (opening.current += 1);
     if (file.size > SKIN_MAX_BYTES * 4) {
       setNotes([t.opened.bad]);
       return;
@@ -697,6 +740,7 @@ export function SkinEditor({
       const imported = kind === null || onImport === undefined ? null : await onImport(file);
       if (imported !== null) {
         const frames = await openPng(imported.png);
+        if (asked !== opening.current) return;
         if (frames === null) {
           setNotes([t.opened.bad]);
           return;
@@ -717,6 +761,7 @@ export function SkinEditor({
       }
       // A data: URL, not a blob: one: the launcher's and the site's CSP allow only data:.
       const opened = await openPng(await readDataUrl(file));
+      if (asked !== opening.current) return;
       if (opened === null) {
         setNotes([t.opened.bad]);
         return;
@@ -739,9 +784,10 @@ export function SkinEditor({
 
   const openDraft = async (draft: EditorDraft) => {
     setMenu(false);
+    const asked = (opening.current += 1);
     try {
       const opened = await openPng(draft.png);
-      if (opened === null) return;
+      if (asked !== opening.current || opened === null) return;
       replace(opened.frames, draft.frameMs ?? null);
       setSlim(draft.slim);
       setName(draft.name);
@@ -755,14 +801,21 @@ export function SkinEditor({
 
   // A new editor goes on with the newest draft, if there is one ("New skin" starts over).
   const resumed = useRef(false);
+  const docVersion = useRef(doc.version);
+  useEffect(() => {
+    docVersion.current = doc.version;
+  }, [doc.version]);
   useEffect(() => {
     if (start !== null || resumed.current) return;
     resumed.current = true;
     const newest = readDrafts()[0];
     if (newest === undefined) return;
+    const asked = (opening.current += 1);
+    const version = doc.version;
     void openPng(newest.png)
       .then((opened) => {
-        if (opened === null) return;
+        // Not over a file opened or anything painted meanwhile.
+        if (opened === null || asked !== opening.current || docVersion.current !== version) return;
         replace(opened.frames, newest.frameMs ?? null);
         setSlim(newest.slim);
         setName(newest.name);
@@ -787,13 +840,13 @@ export function SkinEditor({
     if (onSave === undefined) return;
     if (fix) fixAll();
     setAsking(null);
-    onSave(
-      framesPng(list),
-      name.trim() === '' ? t.defaultName : name.trim(),
-      slim,
-      wear,
-      timesOf(list),
-    );
+    // The size shown comes a moment after the last change: the file itself is measured.
+    const file = framesPng(list);
+    if (dataUrlBytes(file) > SKIN_MAX_BYTES) {
+      setPng(file);
+      return;
+    }
+    onSave(file, name.trim() === '' ? t.defaultName : name.trim(), slim, wear, timesOf(list));
   };
 
   const ask = (what: 'keep' | 'wear') => {
@@ -1491,6 +1544,8 @@ export function SkinEditor({
                           suppressFrameClick.current = false;
                           return;
                         }
+                        finish();
+                        lastPoint.current = null;
                         frames.current = i;
                         setPlaying(false);
                         changed();

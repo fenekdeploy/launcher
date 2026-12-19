@@ -903,13 +903,10 @@ fn builds_are_found_by_version_and_loader() {
     }
     // The newest test build: Fabric and the agent.
     assert_eq!(
-        label("26.4.1-rc-3", Some(Quilt)).as_deref(),
-        Some("fabric-26.4.1-rc-3")
+        label("26.4.1", Some(Quilt)).as_deref(),
+        Some("fabric-26.4.1")
     );
-    assert_eq!(
-        label("26.4.1-rc-3", None).as_deref(),
-        Some("agent-26.4.1-rc-3")
-    );
+    assert_eq!(label("26.4.1", None).as_deref(), Some("agent-26.4.1"));
     // A release the slot held keeps its own builds (mod/mc-kept).
     assert_eq!(label("26.4", Some(Fabric)).as_deref(), Some("fabric-26.4"));
     assert_eq!(label("26.4", None).as_deref(), Some("agent-26.4"));
@@ -917,6 +914,7 @@ fn builds_are_found_by_version_and_loader() {
         label("26.4", Some(NeoForge)).as_deref(),
         Some("neoforge-26.4")
     );
+    assert_eq!(label("26.4", Some(Forge)).as_deref(), Some("forge-26.4"));
     for (game, loader) in [
         // Before 1.14 the mod is Forge and the agent only.
         ("1.12.2", Some(Fabric)),
@@ -928,7 +926,7 @@ fn builds_are_found_by_version_and_loader() {
         // Forge has no stable build for 1.14, 1.14.1 or 1.20.5.
         ("1.14.1", Some(Forge)),
         ("1.20.5", Some(Forge)),
-        ("26.4.1-rc-3", Some(NeoForge)),
+        ("26.4.1", Some(NeoForge)),
         // An older snapshot has no build once a newer one replaced it.
         ("26.4-snapshot-8", None),
         ("26.4-snapshot-8", Some(Fabric)),
@@ -1077,19 +1075,8 @@ fn the_guard_is_in_every_loaders_jar_from_1_16_5() {
     }
     // The game with no loader: the agents from 1.16 on, from their own release.
     for game in [
-        "26.4.1-rc-3",
-        "26.3",
-        "26.1",
-        "1.21.11",
-        "1.21.5",
-        "1.20.1",
-        "1.17",
-        "1.16.5",
-        "1.16",
-        "1.12.2",
-        "1.9.4",
-        "1.8.9",
-        "1.7.10",
+        "26.4.1", "26.3", "26.1", "1.21.11", "1.21.5", "1.20.1", "1.17", "1.16.5", "1.16",
+        "1.12.2", "1.9.4", "1.8.9", "1.7.10",
     ] {
         assert!(agent_guarded_build(game, None), "{game}");
         assert_eq!(
@@ -1160,7 +1147,7 @@ fn the_parental_control_is_in_the_jars_from_1_20_2() {
         "1.21",
         "1.21.11",
         "26.1-26.3",
-        "26.4.1-rc-3",
+        "26.4.1",
     ] {
         assert!(parental_build(label), "{label}");
     }

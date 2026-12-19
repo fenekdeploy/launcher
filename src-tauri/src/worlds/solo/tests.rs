@@ -226,6 +226,15 @@ fn the_mod_lets_in_members_only_never_the_host() {
         ),
         [nick("Guest_Two")]
     );
+    // One player under two cases is listed once.
+    assert_eq!(
+        nicks_for(
+            &[nick("Alex_1"), nick("alex_1"), nick("Guest_Two")],
+            &nick("Host_Player")
+        )
+        .len(),
+        2
+    );
 }
 
 #[tokio::test(flavor = "multi_thread")]

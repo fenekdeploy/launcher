@@ -436,6 +436,43 @@ fn hits_and_projects_from_junk_are_dropped_or_cleaned() {
 }
 
 #[test]
+fn trailers_keep_one_playable_video_per_language_and_our_poster() {
+    let farm = format!("https://cdn-mods.lapi.sh/farm/{}", "d".repeat(64));
+    let project = Project::from(&json!({
+        "id": id(4), "kind": "mod",
+        "trailers": [
+            {"lang": "en", "youtube": "b25gytL76C4", "file": null, "poster": PICTURE},
+            {"lang": "EN", "youtube": "b25gytL76C4", "poster": PICTURE},
+            {"lang": "ru", "youtube": "bad id!", "file": farm, "poster": PICTURE},
+            {"lang": "uk", "file": "https://evil.example/farm/x", "poster": PICTURE},
+            {"lang": "pl", "file": farm, "poster": "https://evil.example/p.jpg"},
+            {"lang": "<b>", "youtube": "b25gytL76C4", "poster": PICTURE},
+            "junk",
+        ],
+    }))
+    .unwrap();
+    assert_eq!(
+        project.trailers,
+        [
+            Trailer {
+                lang: "en".into(),
+                youtube: Some("b25gytL76C4".into()),
+                file: None,
+                poster: PICTURE.into(),
+            },
+            Trailer {
+                lang: "ru".into(),
+                youtube: None,
+                file: Some(farm.clone()),
+                poster: PICTURE.into(),
+            },
+        ]
+    );
+    let none = Project::from(&json!({"id": id(5), "kind": "mod", "trailers": "x"})).unwrap();
+    assert!(none.trailers.is_empty());
+}
+
+#[test]
 fn translations_are_read_like_the_description_they_replace() {
     // A CurseForge project's translation is HTML too, cleaned the same way.
     let project = Project::from(&json!({
@@ -775,13 +812,6 @@ fn searches_are_checked_and_bounded() {
     assert!(
         serde_json::from_value::<SearchQuery>(serde_json::json!({ "noPlayers": false })).is_err()
     );
-    let phone = SearchQuery {
-        phone: true,
-        ..Default::default()
-    }
-    .url()
-    .unwrap();
-    assert!(phone.query_pairs().any(|(k, v)| k == "phone" && v == "1"));
     for bad in [
         SearchQuery {
             kind: Some("plugin".to_owned()),
@@ -7524,6 +7554,141 @@ mod shared_packs {
             .await
             .unwrap();
         assert!(same.none());
+    }
+
+    #[tokio::test]
+    async fn own_mods_are_named_with_what_a_packs_update_does_to_them() {
+        use crate::mods::changes::{Yours, yours};
+        use crate::mods::pack::PackEntry;
+        let mut fake = Fake::default();
+        fake.add_project(1, "mod", "Sodium");
+        fake.add_project(2, "mod", "JourneyMap");
+        fake.add_project(3, "mod", "Sword");
+        fake.add_version(21, 1, "sodium.jar", json!({}));
+        fake.add_version(22, 1, "sodium.jar", json!({"games": ["1.21.4"]}));
+        fake.add_version(31, 2, "jm.jar", json!({}));
+        fake.add_version(32, 2, "jm.jar", json!({"games": ["1.21.4"]}));
+        fake.add_version(41, 3, "sword.jar", json!({}));
+        let entry = |path: &str, sha: String| PackEntry {
+            path: path.to_owned(),
+            sha256: sha,
+        };
+        let own = vec![
+            entry("mods/sodium-mine.jar", hash(21)),
+            entry("mods/jm.jar", hash(31)),
+            entry("mods/sword.jar", hash(41)),
+            entry("mods/mine.jar", hash(95)),
+        ];
+        let after = vec![entry("mods/sodium.jar", hash(22))];
+        let lock = ContentLock::default();
+        let target = Target {
+            game: "1.21.4".into(),
+            loader: Some(LoaderKind::Fabric),
+            loader_version: Some("0.16.9".into()),
+        };
+        let found = yours(&fake, &own, &after, &lock, Some(&target))
+            .await
+            .unwrap();
+        let by = |title: &str| -> &Yours { found.iter().find(|y| y.title == title).unwrap() };
+        // The pack brings Sodium now: two copies would stop the game.
+        assert_eq!(
+            (by("Sodium").note, by("Sodium").pick),
+            (Some("in_pack"), "remove")
+        );
+        // JourneyMap has a version for the new Minecraft: it goes in.
+        let map = by("JourneyMap");
+        assert_eq!((map.note, map.pick), (Some("newer"), "keep"));
+        assert_eq!(map.to.as_deref(), Some(id(32).as_str()));
+        assert_eq!(map.to_number.as_deref(), Some("32.0"));
+        // None for the sword: it is turned off.
+        assert_eq!(
+            (by("Sword").note, by("Sword").pick),
+            (Some("no_version"), "off")
+        );
+        // A jar the catalog does not know keeps its file's name and stays.
+        assert_eq!((by("mine.jar").note, by("mine.jar").pick), (None, "keep"));
+        // The same Minecraft: only the copy is a problem.
+        let same = yours(&fake, &own, &after, &lock, None).await.unwrap();
+        assert_eq!(
+            same.iter().filter(|y| y.note.is_some()).count(),
+            1,
+            "{same:?}"
+        );
+        assert!(
+            yours(&fake, &[], &after, &lock, None)
+                .await
+                .unwrap()
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn own_mods_are_the_turned_on_jars_no_pack_brought() {
+        use crate::mods::changes::own_jars;
+        use crate::mods::pack::PackEntry;
+        let dir = tempfile::tempdir().unwrap();
+        let mods = dir.path().join("mods");
+        fs::create_dir_all(mods.join("folder.jar")).unwrap();
+        for name in [
+            "mine.jar",
+            "off.jar.disabled",
+            "from-pack.jar",
+            "new.jar",
+            "notes.txt",
+        ] {
+            fs::write(mods.join(name), name).unwrap();
+        }
+        let after = vec![PackEntry {
+            path: "mods/new.jar".into(),
+            sha256: hash(1),
+        }];
+        let mut pack = installed(None);
+        pack.files = vec![PackEntry {
+            path: "mods/from-pack.jar".into(),
+            sha256: hash(2),
+        }];
+        let own = own_jars(dir.path(), Some(&pack), &after);
+        assert_eq!(
+            own.iter().map(|e| e.path.as_str()).collect::<Vec<_>>(),
+            ["mods/mine.jar"]
+        );
+        assert_eq!(own[0].sha256.len(), 64);
+        assert!(own_jars(&dir.path().join("none"), None, &[]).is_empty());
+    }
+
+    #[test]
+    fn own_mod_picks_take_only_jars_of_the_mods_folder() {
+        use crate::mods::changes::{YoursPick, check_picks};
+        let pick = |path: &str, word: &str, to: Option<String>| YoursPick {
+            path: path.into(),
+            pick: word.into(),
+            to,
+        };
+        assert!(
+            check_picks(&[
+                pick("mods/a.jar", "keep", Some(id(3))),
+                pick("mods/b.jar", "off", None),
+                pick("mods/c.JAR", "remove", None),
+            ])
+            .is_ok()
+        );
+        for bad in [
+            pick("mods/../options.txt", "remove", None),
+            pick("../mods/a.jar", "remove", None),
+            pick("mods/sub/a.jar", "remove", None),
+            pick("mods/a.jar.disabled", "off", None),
+            pick("mods/a\\b.jar", "remove", None),
+            pick("saves/w/level.dat", "remove", None),
+            pick("mods/a.jar", "delete", None),
+            pick("mods/a.jar", "off", Some(id(3))),
+            pick("mods/a.jar", "keep", Some("../x".into())),
+        ] {
+            assert!(check_picks(std::slice::from_ref(&bad)).is_err(), "{bad:?}");
+        }
+        let many: Vec<YoursPick> = (0..=crate::mods::changes::MAX_YOURS)
+            .map(|n| pick(&format!("mods/{n}.jar"), "keep", None))
+            .collect();
+        assert!(check_picks(&many).is_err());
     }
 }
 

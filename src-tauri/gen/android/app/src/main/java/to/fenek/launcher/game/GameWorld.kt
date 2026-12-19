@@ -17,13 +17,15 @@ object GameWorld {
   private const val MOST = 4096L
   private const val STALE_MS = 30_000L
 
-  /** The launcher in front on its Worlds tab (GamePlugin.ACTION_WORLDS), where the player
-   * opens the world for friends; the game keeps running behind it. */
-  fun toWorlds(activity: Activity) {
+  /** The launcher in front on one of its screens for the game screen's link windows
+   * (GameLinkSheet; GamePlugin.ACTION_SCREEN): only a word of GamePlugin.SCREENS goes. */
+  fun toLauncher(activity: Activity, screen: String) {
+    if (screen !in GamePlugin.SCREENS) return
     try {
       activity.startActivity(
-        Intent(GamePlugin.ACTION_WORLDS)
+        Intent(GamePlugin.ACTION_SCREEN)
           .setClassName(activity.packageName, "to.fenek.launcher.MainActivity")
+          .putExtra(GamePlugin.EXTRA_SCREEN, screen)
           .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
       )
     } catch (e: Exception) {

@@ -257,12 +257,6 @@ export function trophyTexture(icon: Pixels, top: Pixels | null): HTMLCanvasEleme
   return canvas;
 }
 
-/** The cosmetics' catalog for the trophies' shapes; null while it comes or failed. */
-export function useTrophyCatalog(): DecorCatalog | null {
-  const catalog = useDecorCatalog();
-  return catalog === 'failed' ? null : catalog;
-}
-
 /** The card's picture of a trophy: the icon tilted, with its depth below it. */
 export function trophyPicture(p: Pixels): string {
   const canvas = document.createElement('canvas');
@@ -347,11 +341,14 @@ export function useStageTrophies(
   const catalog = useDecorCatalog(trophies.length > 0);
   const known = catalog === 'failed' ? null : catalog;
   const [made, setMade] = useState<readonly StageDecor[]>([]);
+  // A built trophy's look (its icon or block faces) is part of its key: the medal shown
+  // while the looks load is then replaced once they come.
+  const lookOf = (item: string) =>
+    `${looks.icons[item] ?? ''}:${looks.blocks[item]?.[0] ?? ''}:${looks.blocks[item]?.[1] ?? ''}`;
   const keys = trophies
     .map((t) => {
       const own = trophyShape(t.item, known).own;
-      const look =
-        own === null ? `${looks.icons[t.item] ?? ''}:${looks.blocks[t.item]?.[0] ?? ''}` : '';
+      const look = own === null ? lookOf(t.item) : '';
       return `${t.place}:${t.item}:${own === null ? '' : ownModelAt(own, t.place)}:${look}`;
     })
     .join('|');
@@ -359,7 +356,7 @@ export function useStageTrophies(
     let live = true;
     const make = async (t: Trophy): Promise<StageDecor | null> => {
       const own = trophyShape(t.item, known).own;
-      const key = `trophy:${t.place}:${t.item}:${own?.id ?? ''}`;
+      const key = `trophy:${t.place}:${t.item}:${own?.id ?? lookOf(t.item)}`;
       try {
         return own === null
           ? await builtTrophy(t, looks, key)
@@ -453,6 +450,18 @@ export function sameTrophies(a: readonly Trophy[], b: readonly Trophy[]): boolea
   return (
     a.length === b.length && a.every((t) => b.some((w) => w.of === t.of && w.place === t.place))
   );
+}
+
+/** `tried` chosen without knowing which trophies the account wears: the worn ones stay
+ * on every place the tried ones leave free, up to [`MAX_TROPHIES`]. */
+export function withWornTrophies(tried: readonly Trophy[], worn: readonly Trophy[]): Trophy[] {
+  const next = [...tried];
+  for (const w of worn) {
+    if (next.length >= MAX_TROPHIES) break;
+    if (next.some((t) => t.of === w.of || t.place === w.place)) continue;
+    next.push(w);
+  }
+  return next;
 }
 
 /** The trophies to send to the server when wearing `tried`: drops locked trial trophies

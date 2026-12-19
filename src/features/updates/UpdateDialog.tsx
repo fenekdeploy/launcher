@@ -7,6 +7,7 @@ import { ProgressBar } from '../../components/ProgressBar';
 import type { MovedToApplications, UpdateInstallKind, UpdateView } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
+import { leaveGuarded } from '../../lib/unsaved';
 import { useCommand } from '../../lib/useCommand';
 import { notesFor } from './notes';
 import styles from './Updates.module.css';
@@ -128,7 +129,9 @@ export function UpdateDialog({ update, onClose }: { update: UpdateView; onClose:
       onClose={onClose}
     >
       {update.misplaced !== null && <Notice tone="warning">{t.misplacedNotice}</Notice>}
-      {update.phase === 'available' && update.misplaced === null && <p>{t.availableBody}</p>}
+      {update.phase === 'available' && update.misplaced === null && (
+        <p>{update.restartOnly ? t.availableBodyRestart : t.availableBody}</p>
+      )}
       {update.phase === 'downloading' && (
         <>
           <p role="status">
@@ -141,7 +144,7 @@ export function UpdateDialog({ update, onClose }: { update: UpdateView; onClose:
           />
         </>
       )}
-      {update.phase === 'ready' && <p>{t.readyBody}</p>}
+      {update.phase === 'ready' && <p>{update.restartOnly ? t.readyBodyRestart : t.readyBody}</p>}
       {update.phase === 'notice' && (
         <>
           <p>{noticeMessage(update)}</p>
@@ -197,7 +200,9 @@ export function UpdateDialog({ update, onClose }: { update: UpdateView; onClose:
             variant="primary"
             size="small"
             disabled={restart.pending}
-            onClick={() => void restart.run()}
+            onClick={() => {
+              leaveGuarded(() => void restart.run());
+            }}
           >
             {restart.pending ? t.installingNow : t.restartNow}
           </Button>
@@ -223,7 +228,7 @@ export function UpdateDialog({ update, onClose }: { update: UpdateView; onClose:
         )}
         {update.phase === 'ready' && (
           <Button ref={closeRef} size="small" onClick={onClose}>
-            {t.later}
+            {update.restartOnly ? t.readyBarLater : t.later}
           </Button>
         )}
       </div>

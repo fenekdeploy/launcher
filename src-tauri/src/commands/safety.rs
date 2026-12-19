@@ -47,7 +47,7 @@ fn apply_sandbox_choice(
 }
 
 /// Resolves a staged local-file safety prompt (`content_drop`, `instance_jar_mods_add`,
-/// or `phone_pick_mod_file`).
+/// or `phone_pick_game_file`).
 #[tauri::command]
 pub async fn mods_safety_confirm<R: Runtime>(
     app: AppHandle<R>,
@@ -143,32 +143,20 @@ pub async fn mods_safety_confirm<R: Runtime>(
             mods_state.safety.allow_prelaunch(instance_id, [sha1]);
             Ok(SafetyConfirmResult::JarMod { view })
         }
-        StagedBatch::PhonePickMod {
+        StagedBatch::PhonePick {
             instance_id,
             path,
             _guard,
-            name,
             sha1,
             sniffed,
         } => {
             let file = crate::opened::OpenedFile::new(path, _guard, sniffed, sha1.clone());
             let final_name = blocking(app.clone(), move |state: &AppState| {
-                let root = state.require_data_root()?;
-                state.require_instance(instance_id)?;
-                state.activity().ensure_instance_idle(instance_id)?;
-                let game = root.game_dir(instance_id);
-                let target = crate::opened::put_in_game(&game, "mods", &file.path, &name)?;
-                state
-                    .console()
-                    .info("Opened file: a mod was put in an installation");
-                Ok(target
-                    .file_name()
-                    .map(|n| n.to_string_lossy().into_owned())
-                    .unwrap_or(name))
+                super::opened::add(state, instance_id, &file)
             })
             .await?;
             mods_state.safety.allow_prelaunch(instance_id, [sha1]);
-            Ok(SafetyConfirmResult::PhoneMod { name: final_name })
+            Ok(SafetyConfirmResult::PhoneFile { name: final_name })
         }
     }
 }

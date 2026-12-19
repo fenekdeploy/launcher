@@ -9,6 +9,7 @@
 //! checked against the SHA-256 the catalog gives before they are put in place
 //! ([`content`]).
 
+pub mod broken;
 pub mod changes;
 pub mod content;
 pub mod depot;
@@ -512,6 +513,66 @@ pub struct Picture {
     pub description: String,
 }
 
+/// A project's short trailer in one language: its YouTube video where there is one,
+/// else our own file on the catalog's R2 host, with a tall poster.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Trailer {
+    pub lang: String,
+    /// The YouTube video's ID, which the feed's player plays.
+    pub youtube: Option<String>,
+    /// `https://cdn-mods.lapi.sh/farm/<sha256>`.
+    pub file: Option<String>,
+    pub poster: String,
+}
+
+/// Where the catalog keeps trailers' own files.
+const TRAILER_FILES: &str = "https://cdn-mods.lapi.sh/farm/";
+
+fn trailers(value: &Value) -> Vec<Trailer> {
+    let mut out: Vec<Trailer> = Vec::new();
+    for t in value.as_array().into_iter().flatten() {
+        let Some(lang) = t["lang"].as_str().filter(|l| {
+            (2..=12).contains(&l.len())
+                && l.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+                && l.as_bytes()[0].is_ascii_lowercase()
+        }) else {
+            continue;
+        };
+        if out.iter().any(|o| o.lang.eq_ignore_ascii_case(lang)) {
+            continue;
+        }
+        let youtube = t["youtube"]
+            .as_str()
+            .filter(|id| crate::feed::model::video_id(id))
+            .map(str::to_owned);
+        let file = t["file"]
+            .as_str()
+            .filter(|f| {
+                f.strip_prefix(TRAILER_FILES).is_some_and(|sha| {
+                    sha.len() == 64 && sha.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+                })
+            })
+            .map(str::to_owned);
+        let Some(poster) = t["poster"].as_str().and_then(our_picture) else {
+            continue;
+        };
+        if youtube.is_none() && file.is_none() {
+            continue;
+        }
+        out.push(Trailer {
+            lang: lang.to_owned(),
+            youtube,
+            file,
+            poster,
+        });
+        if out.len() >= 80 {
+            break;
+        }
+    }
+    out
+}
+
 /// A project's page.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -540,6 +601,8 @@ pub struct Project {
     pub category_ids: Vec<String>,
     pub sources: Vec<SourceLink>,
     pub gallery: Vec<Picture>,
+    /// Its short trailers, one per language, the source language first.
+    pub trailers: Vec<Trailer>,
     /// In the language asked for, when the catalog has one or is making it.
     pub translation: Option<Translation>,
     /// A modpack's graphics in 26.2+, as its author set them.
@@ -622,6 +685,7 @@ impl Project {
                     })
                 })
                 .collect(),
+            trailers: trailers(&value["trailers"]),
             translation: translation(value),
             graphics: {
                 let g = crate::graphics::PackGraphics::from_catalog(&value["graphics"]);
@@ -1300,10 +1364,6 @@ pub struct SearchQuery {
     pub since: Option<u32>,
     /// One of the catalog's collections, by its key.
     pub collection: Option<String>,
-    /// Only projects with a version the phone lab passed on every phone, for
-    /// the game and loader asked (stage 14): the Mods tab on a phone.
-    #[serde(default)]
-    pub phone: bool,
     /// `relevance`, `downloads`, `updated`, `new`, `title` or `trending`
     /// (the most downloads gained in the last week).
     pub sort: Option<String>,
@@ -1380,9 +1440,6 @@ impl SearchQuery {
                     return Err(bad());
                 }
                 q.append_pair("collection", key);
-            }
-            if self.phone {
-                q.append_pair("phone", "1");
             }
             if let Some(sort) = &self.sort {
                 if !matches!(

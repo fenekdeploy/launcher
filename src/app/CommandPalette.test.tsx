@@ -167,7 +167,6 @@ function backend(initial: AppSnapshot, options: Options = {}) {
               id,
               versionType: 'release',
               releaseTime: null,
-              verified: true,
               availability: 'available',
               special: null,
             })),

@@ -16,6 +16,7 @@
 mod check;
 mod jar;
 pub mod natives;
+mod old_forge;
 pub mod risk;
 mod version;
 
@@ -55,6 +56,13 @@ impl Loader {
             Self::Forge => "forge",
             Self::NeoForge => "neoforge",
         }
+    }
+
+    /// The loader that goes by mod ID `id`.
+    pub fn of_id(id: &str) -> Option<Self> {
+        [Self::Fabric, Self::Quilt, Self::Forge, Self::NeoForge]
+            .into_iter()
+            .find(|l| l.id() == id)
     }
 }
 

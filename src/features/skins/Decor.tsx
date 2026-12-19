@@ -313,7 +313,8 @@ export function DecorStage({
 }: DecorStageProps) {
   const skinOf = (outfit: Outfit | null) => outfit?.skin?.src ?? null;
   const slimOf = (outfit: Outfit | null) => outfit?.skin?.slim ?? false;
-  const shownOutfit = skinOf(stage.trial) === null ? stage.worn : stage.trial;
+  // As the stage shows it: a trial without a skin shows the plain figure, not the worn skin.
+  const shownOutfit = stage.trial ?? stage.worn;
   const items = useStageDecor(catalog, shownIds, skinOf(shownOutfit), slimOf(shownOutfit));
   const wornItems = useStageDecor(catalog, wornIds, skinOf(stage.worn), slimOf(stage.worn));
   const trophies = useStageTrophies(shownTrophies, looks);

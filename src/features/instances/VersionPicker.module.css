@@ -206,17 +206,6 @@
   color: var(--color-success-text);
 }
 
-/* Checked by us, like "Checked on a phone" in a mod's versions: a green check, no box. */
-.verified {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  color: var(--color-success-text);
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-  white-space: nowrap;
-}
-
 .warning {
   background: var(--color-warning-bg);
   color: var(--color-warning-text);

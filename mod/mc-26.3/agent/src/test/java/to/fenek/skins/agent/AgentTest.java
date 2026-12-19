@@ -179,4 +179,32 @@ class AgentTest {
     void junkIsRefused() {
         assertThrows(IllegalArgumentException.class, () -> Agent.hook(new byte[] {1, 2, 3}));
     }
+
+    private static List<Object> constants(byte[] bytes) {
+        return ClassFile.of().parse(bytes).methods().stream()
+                .filter(m -> m.methodName().equalsString("<clinit>"))
+                .flatMap(m -> m.code().orElseThrow().elementStream())
+                .filter(e -> e instanceof java.lang.classfile.instruction.ConstantInstruction)
+                .map(e -> (Object) ((java.lang.classfile.instruction.ConstantInstruction) e).constantValue())
+                .toList();
+    }
+
+    @Test
+    void theWorldHasTimeToSaveWhileTheGameCloses() {
+        ClassDesc duration = ClassDesc.of("java.time.Duration");
+        ClassDesc self = ClassDesc.ofInternalName(Agent.WATCHDOG);
+        byte[] watchdog = ClassFile.of().build(self, cls -> cls
+                .withField("CRASH_REPORT_PRELOAD_LOAD", duration, ClassFile.ACC_STATIC | ClassFile.ACC_FINAL)
+                .withMethodBody("<clinit>", MethodTypeDesc.of(ConstantDescs.CD_void), ClassFile.ACC_STATIC, code -> code
+                        .loadConstant(15L)
+                        .invokestatic(duration, "ofSeconds", MethodTypeDesc.of(duration, ConstantDescs.CD_long))
+                        .putstatic(self, "CRASH_REPORT_PRELOAD_LOAD", duration)
+                        .return_()));
+        assertEquals(List.of(120L), constants(Agent.closing(watchdog)));
+        // A release that waits another time is left as it is.
+        byte[] other = ClassFile.of().build(self, cls -> cls
+                .withMethodBody("<clinit>", MethodTypeDesc.of(ConstantDescs.CD_void), ClassFile.ACC_STATIC, code -> code
+                        .loadConstant(30L).pop2().return_()));
+        assertNull(Agent.closing(other));
+    }
 }

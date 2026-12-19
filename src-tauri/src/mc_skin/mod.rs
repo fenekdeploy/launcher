@@ -381,6 +381,9 @@ impl McSkin {
     /// launcher's.
     pub async fn seen(&self, asked: &str) -> Result<View, Problem> {
         let (accounts, account) = self.account(Some(asked))?;
+        // One change of the history at a time: a wear or a restore going on
+        // would otherwise lose its own write to this one.
+        let _one = self.changing.lock().await;
         let profile = self.profile(&account.id).await?;
         if let Some(dir) = self.folder(&account) {
             let _ = history::set(&dir, profile.skin.as_ref().map(|s| s.texture.as_str()));

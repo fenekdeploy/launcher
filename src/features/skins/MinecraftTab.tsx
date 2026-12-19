@@ -50,6 +50,13 @@ export function MinecraftTab({ account, accounts, onChoose, changes, onDone, onS
   const plain = useMemo(() => plainSkin().toDataURL('image/png'), []);
   /** The skin on the character: 'now', or the key of one it wore before. */
   const [looking, setLooking] = useState('now');
+  // Another account: its own state, not the last one's problem or picked skin.
+  const [stateOf, setStateOf] = useState(account);
+  if (stateOf !== account) {
+    setStateOf(account);
+    setProblem(null);
+    setLooking('now');
+  }
 
   useEffect(() => {
     let live = true;
@@ -243,7 +250,15 @@ export function MinecraftTab({ account, accounts, onChoose, changes, onDone, onS
                     aria-disabled={busy || undefined}
                     aria-label={`${m.putBack}: ${when}`}
                     onClick={() =>
-                      void act(() => ipc.mcSkinRestore(account, kept.key), m.putBackDone)
+                      void act(
+                        () =>
+                          ipc.mcSkinRestore(account, kept.key).then((next) => {
+                            // Put back, it is what is worn now.
+                            setLooking('now');
+                            return next;
+                          }),
+                        m.putBackDone,
+                      )
                     }
                   >
                     <Icon name="undo" size={16} className={styles.mirror} />

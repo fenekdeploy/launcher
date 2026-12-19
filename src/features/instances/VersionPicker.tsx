@@ -188,6 +188,15 @@ export function VersionPicker({
             onChange={(event) => {
               setQuery(event.target.value.slice(0, SEARCH_MAX_LENGTH));
             }}
+            onKeyDown={(event) => {
+              // Enter here never sends the form with the version chosen before: it takes
+              // the one version the search left, if one is left, and ends typing.
+              if (event.key !== 'Enter') return;
+              event.preventDefault();
+              const only = shown.length === 1 ? shown[0] : undefined;
+              if (only !== undefined) onChange(only);
+              event.currentTarget.blur();
+            }}
           />
         </div>
       </div>
@@ -231,12 +240,6 @@ export function VersionPicker({
                 )}
                 {version.id === latest && (
                   <span className={[styles.tag, styles.latest].join(' ')}>{t.latest}</span>
-                )}
-                {version.verified && (
-                  <span className={styles.verified}>
-                    <Icon name="check" size={12} />
-                    {t.verified}
-                  </span>
                 )}
                 {version.special != null && (
                   <>

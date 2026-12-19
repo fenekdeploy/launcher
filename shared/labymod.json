@@ -3752,9 +3752,9 @@
     },
     {
       "namespace": "customnametags",
-      "sha1": "88ceae83c5a175e680e1eb2a81b92698d3d1526e",
-      "sha256": "a13430c4ce711aabedbb33d33c4e9cd0e35c052d20794200ca2f3f8f22a9f2cf",
-      "size": 120353,
+      "sha1": "b17d21bcf282df0a54ae4dd92989eb16597d5d5e",
+      "sha256": "384f5c2a99b7d2984498a34abb7e5312a1b0c4d89708230dec38494fbac87c61",
+      "size": 137808,
       "bundled": true
     },
     {
@@ -4254,9 +4254,9 @@
     },
     {
       "namespace": "optifine",
-      "sha1": "ac31f41bdddb35286e344878d85a8d6158353f33",
-      "sha256": "9422049ad3ea06606bfbe2fd88c4395f6d76014f8b2f16f3a50c95d54592ff79",
-      "size": 203735,
+      "sha1": "87d78dbec6e54c58b2e8a5d6e30be0477ae3fd9e",
+      "sha256": "4639ccd303e92a8ce5bd9a22ebfb4feff2a1f94c88dddcc004d176109717f17b",
+      "size": 206415,
       "libraries": ["com/fasterxml/jackson/core/jackson-core/2.18.0/jackson-core-2.18.0.jar"],
       "flag": "blocked"
     },
@@ -4489,9 +4489,9 @@
     },
     {
       "namespace": "voicechat",
-      "sha1": "178b8d28a25cccc7cf9b1d18c0e3f69bd48282ca",
-      "sha256": "2ba075e6522345ebe87ee4bf9490143ec82485c72a06ffd848f6207598ea6d92",
-      "size": 4786739,
+      "sha1": "cb31c2f9d9de2d3e548a5c07f9f7891d203df85f",
+      "sha256": "e8d58de5ebf748e503aa81fee4b6918602cc657aa0fded66535a50d1b80a67cf",
+      "size": 4790327,
       "bundled": true,
       "libraries": ["net/labymod/serverapi/integration/voicechat/1.0.1/voicechat-1.0.1.jar"],
       "flag": "blocked"
@@ -4504,9 +4504,9 @@
     },
     {
       "namespace": "watchparty",
-      "sha1": "230530d947bdad653536480a1ef98b6ee8d4c914",
-      "sha256": "dffbeb9dfc60d1085e9a99001737a3fb4feb01195c14fb9c3d39651be9721ed9",
-      "size": 121206,
+      "sha1": "363216a3d662b654e8e627c555e5fda4a54b2631",
+      "sha256": "5e567deeb4c58430aab5e463a65a225f45a0dfaa05394afc60e77386bd7eb322",
+      "size": 127761,
       "bundled": true,
       "libraries": ["net/labymod/serverapi/integration/watchparty/1.0.3/watchparty-1.0.3.jar"],
       "flag": "blocked"

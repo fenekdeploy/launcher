@@ -61,6 +61,33 @@ pub fn bounded_file(path: &Path, max: u64) -> Option<String> {
     (text.len() as u64 <= max).then_some(text)
 }
 
+/// A launcher file as read: not there, its text, or unknown (there, but unreadable,
+/// too large or no plain file), which is never taken for "not there".
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Read {
+    Missing,
+    Text(String),
+    Unknown,
+}
+
+impl Read {
+    pub fn text(&self) -> Option<&str> {
+        match self {
+            Self::Text(text) => Some(text),
+            _ => None,
+        }
+    }
+}
+
+/// A file's text as [`Read`]: only a file that is not there is [`Read::Missing`].
+pub fn read_bounded(path: &Path, max: u64) -> Read {
+    match fs::symlink_metadata(path) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Read::Missing,
+        Err(_) => Read::Unknown,
+        Ok(_) => bounded_file(path, max).map_or(Read::Unknown, Read::Text),
+    }
+}
+
 /// A full path on a lettered drive as the launcher wrote it, in its one written form
 /// (`winpath::normalize`: doubled separators collapsed, no `.`, `..`, trailing dot or
 /// space, reserved name, control character or share), at most 1024 characters.
@@ -80,9 +107,10 @@ pub fn data_dir(env: &Env, program: &str, portable: bool, pointer: Option<&str>)
     if portable {
         return winpath::join(program, PORTABLE_DATA);
     }
+    // Read as the launcher reads it (`location::Pointer`): a pointer it would not
+    // take leaves the default folder, here too.
     pointer
-        .and_then(|text| serde_json::from_str::<serde_json::Value>(text).ok())
-        .and_then(|v| v.get("path")?.as_str().and_then(usable_path))
+        .and_then(crate::plan::pointer_path)
         .unwrap_or_else(|| env.default_data_dir())
 }
 

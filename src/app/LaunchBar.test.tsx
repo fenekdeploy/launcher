@@ -4,7 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AppSnapshot, InstanceSummary, OperationResult } from '../lib/contracts';
 import { accountFixture, instanceFixture, snapshotFixture } from '../test/fixtures';
 import { iconPaths } from '../test/icons';
+import { forgetUnsaved, useUnsaved } from '../lib/unsaved';
 import { LaunchBar } from './LaunchBar';
+import { LeaveDialog } from './LeaveDialog';
 
 let launchFails = false;
 /** Launch asks that wait for an answer, until set back. */
@@ -99,6 +101,32 @@ describe('LaunchBar', () => {
     } finally {
       Reflect.deleteProperty(navigator, 'getGamepads');
     }
+  });
+
+  it('asks about settings not saved before Play and starts once they are saved', async () => {
+    const calls = backend();
+    const instance = instanceFixture({ health: 'ready' });
+    const save = vi.fn(() => Promise.resolve(true));
+    function Editing() {
+      useUnsaved(true, { save, discard: vi.fn() });
+      return null;
+    }
+    render(
+      <>
+        <Editing />
+        <LeaveDialog />
+        <LaunchBar snapshot={chosen([instance])} onOpenInstallations={vi.fn()} />
+      </>,
+    );
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Play' }));
+    const ask = await screen.findByRole('dialog');
+    expect(calls.some((c) => c.cmd === 'launch_game')).toBe(false);
+    fireEvent.click(within(ask).getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(calls.some((c) => c.cmd === 'launch_game')).toBe(true);
+    });
+    expect(save).toHaveBeenCalledTimes(1);
+    forgetUnsaved();
   });
 
   it('plays as the default player or the chosen one, always labelled Play', async () => {

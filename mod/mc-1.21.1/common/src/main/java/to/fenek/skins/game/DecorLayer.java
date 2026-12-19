@@ -48,7 +48,11 @@ public final class DecorLayer {
     /** Draws the player's cosmetics, on this model as it stands now. */
     static void render(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
             MultiBufferSource buffers, int light) {
-        List<WornDecor> worn = FenekSkins.decorOf(player.getGameProfile().getName());
+        // A spectator shows only the head; the agents' body hook runs for them too.
+        if (player.isSpectator()) {
+            return;
+        }
+        List<WornDecor> worn = FenekSkins.decorOf(player.getGameProfile());
         if (worn.isEmpty()) {
             return;
         }
@@ -118,11 +122,13 @@ public final class DecorLayer {
                         EnumSet.of(Direction.NORTH));
                 cubes.add(new ModelPart(Collections.singletonList(cube), Collections.emptyMap()));
                 // The north square's texture runs with x and y: its spot (u, v) sits at (0, 0).
+                // A spot of no width or height has no corner past the others there, so the
+                // square is laid along the face as drawn: corner 3 along x, corner 1 along y.
                 float[] at = new float[6];
                 for (int i = 0; i < 3; i++) {
                     int k = i == 2 ? 3 : i;
-                    at[i * 2] = face[13 + k * 2] > umin ? w : 0f;
-                    at[i * 2 + 1] = face[14 + k * 2] > vmin ? h : 0f;
+                    at[i * 2] = umax == umin ? (k == 3 ? w : 0f) : face[13 + k * 2] > umin ? w : 0f;
+                    at[i * 2 + 1] = vmax == vmin ? (k == 1 ? h : 0f) : face[14 + k * 2] > vmin ? h : 0f;
                 }
                 corners.add(at);
             }

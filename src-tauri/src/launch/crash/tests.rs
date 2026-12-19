@@ -2024,3 +2024,28 @@ fn bus_error_is_a_native_crash() {
         assert_eq!(d.kind, CrashKind::NativeCrash);
     }
 }
+
+#[test]
+fn a_mod_that_needs_a_missing_loader_is_made_for_it() {
+    // A NeoForge mod in a Forge installation: Forge reads its `mods.toml` and
+    // stops on NeoForge, which is not there at all.
+    for log in [
+        "Mod skinlayers3d requires neoforge 21.1.0 or above\nCurrently, neoforge is not installed",
+        "Mod ID: 'neoforge', Requested by: 'skinlayers3d', Expected range: '[21.1,)', Actual version: '[MISSING]'",
+    ] {
+        let d = run(1, log);
+        assert_eq!(d.kind, CrashKind::ModForOtherLoader, "{log}");
+        assert_eq!(detail(&d, "loader"), "NeoForge");
+        assert_eq!(detail(&d, "file"), "skinlayers3d");
+        assert_eq!(detail(&d, "modId"), "skinlayers3d");
+        assert!(!d.details.contains_key("dependencyId"));
+        assert_eq!(d.actions.first(), Some(&CrashAction::UpdateMod));
+        assert!(!d.actions.contains(&CrashAction::LoaderSettings));
+    }
+    // An older one of the same loader is still too old.
+    let d = run(
+        1,
+        "Mod geckolib requires neoforge 21.1.200 or above\nCurrently, neoforge is 21.1.77",
+    );
+    assert_eq!(d.kind, CrashKind::LoaderTooOld);
+}

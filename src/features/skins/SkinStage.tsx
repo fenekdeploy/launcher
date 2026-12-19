@@ -382,10 +382,11 @@ export function SkinStage({
 
   const lastFocusBack = useRef(focusBack);
   useEffect(() => {
-    if (focusBack === 0 || focusBack === lastFocusBack.current) return;
+    // Kept until the stage is made, which then turns to the back.
+    if (focusBack === 0 || focusBack === lastFocusBack.current || main.stage === null) return;
     lastFocusBack.current = focusBack;
     setView('back');
-    main.stage?.setView('back');
+    main.stage.setView('back');
   }, [focusBack, main.stage]);
 
   const savePicture = async () => {

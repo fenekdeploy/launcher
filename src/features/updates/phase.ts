@@ -17,7 +17,8 @@ export function phaseText(update: UpdateView): string | null {
       return t.downloading({ version });
     case 'ready':
       // A phone installs on a press, never when the launcher closes.
-      return onPhone() ? t.readyPhone({ version }) : t.ready({ version });
+      if (onPhone()) return t.readyPhone({ version });
+      return update.restartOnly ? t.readyRestart({ version }) : t.ready({ version });
   }
 }
 

@@ -70,8 +70,6 @@
         "leadUpTo": "Tsy voatery ho mpibilaogy ianao. Manaova Short, video fohy na fandefasana mivantana ahitana ny Launcher, dia mahazoa hatramin'ny {rate} isaky ny fijerena 1 000, na tsy manana mpanaraka aza.",
         "promiseMoneyHead": "Vola tena izy.",
         "promiseMoney": "Aloa amin'ny vola nomerika toy ny USDT rehefa mahatratra {threshold} ny volanao.",
-        "promiseEveryoneHead": "Ho an'ny mpilalao rehetra.",
-        "promiseEveryone": "Tsy misy fifantenana na isan'ny mpanaraka takina.",
         "promiseSimpleHead": "Tsotra.",
         "promiseSimple": "Ny Launcher no manome rohy hatao ao amin'ny famaritana.",
         "start": "Hanomboka hahazo vola",
@@ -2257,7 +2255,6 @@
       },
       "search": "Hitady dika",
       "noMatch": "Tsy misy dika mifanaraka.",
-      "verified": "Voamarina",
       "latest": "Farany",
       "selected": "Voafidy: {id}",
       "noneSelected": "Misafidiana dika.",
@@ -2683,13 +2680,13 @@
         },
         "missing_dependency": {
           "title": "Mila Mod hafa ny Mod iray",
-          "cause": "Mila {dependency}{required, select, none {} other { ({required})}} ny {mod}, nefa tsy voapetraka izany.{count, plural, =1 {} one { # ny singa ilaina mbola tsy ampy raha atambatra.} other { # ny singa ilaina mbola tsy ampy raha atambatra.}}",
-          "fix": "Ampidiro ao amin'ny lahatahiry mods ny {dependency} natao ho an'ity kinovan'ny Minecraft sy Mod loader ity, na esory ny {mod}."
+          "cause": "Mila miara-mandeha amin'ny {dependency}{required, select, none {} other { ({required})}} ny {mod}, nefa tsy voapetraka ny {dependency}.{count, plural, =1 {} one { Mod # no tsy ampy raha atambatra.} other { Mod # no tsy ampy raha atambatra.}}",
+          "fix": "Apetraho avy ao amin'ny katalaogy ny {dependency}, na ajanony ny {mod}."
         },
         "wrong_dependency_version": {
           "title": "Mila kinova hafa amin'ny Mod iray ny Mod",
-          "cause": "Mila {dependency}{required, select, none {} other { {required}}} ny {mod}{found, select, none {} other {, nefa {found} no voapetraka}}.{count, plural, =1 {} one { # ny fepetra tsy tanteraka raha atambatra.} other { # ny fepetra tsy tanteraka raha atambatra.}}",
-          "fix": "Havaozy ny {dependency} ao amin'ny lahatahiry mods ho amin'ny kinova angatahin'ny {mod}, na mampiasà {mod} tranainy kokoa."
+          "cause": "Mila kinova hafa amin'ny {dependency} ny {mod}{required, select, none {} other {: {required}}}{found, select, none {} other {, nefa {found} no voapetraka}}.{count, plural, =1 {} one { Mod # no mila kinova hafa amin'ny Mod hafa raha atambatra.} other { Mod # no mila kinova hafa amin'ny Mod hafa raha atambatra.}}",
+          "fix": "Apetraho avy ao amin'ny katalaogy ny kinova ilaina amin'ny {dependency}, na ajanony ny {mod}."
         },
         "wrong_minecraft_version": {
           "title": "Natao ho an'ny kinova Minecraft hafa ny Mod",
@@ -2713,8 +2710,8 @@
         },
         "mod_for_other_loader": {
           "title": "Natao ho an'ny Mod loader hafa ny Mod",
-          "cause": "{file, select, none {Ny rakitra sasany ao amin'ny lahatahiry mods dia {loader, select, none {natao ho an'ny Mod loader hafa} other {Mod ho an'ny {loader}}}, ka tsy raisin'ny Mod loader an'ity Dika lalao ity.} other {Ny {file} dia {loader, select, none {natao ho an'ny Mod loader hafa} other {Mod ho an'ny {loader}}}, ka tsy raisin'ny Mod loader an'ity Dika lalao ity.}}",
-          "fix": "Esory ilay izy, na ampidino ny kinova natao ho an'ny Mod loader an'ity Dika lalao ity."
+          "cause": "{file, select, none {Ny rakitra sasany ao amin'ny lahatahiry mods dia {loader, select, none {natao ho an'ny Mod loader hafa} other {Mod ho an'ny {loader}}}, ka tsy raisin'ny Mod loader an'ity Dika lalao ity.} other {Ny {file} dia {loader, select, none {Mod natao ho an'ny Mod loader hafa} other {Mod ho an'ny {loader}}}, ka tsy afaka mampandeha azy ny Mod loader an'ity Dika lalao ity.}}",
+          "fix": "Ho an'ny Mod tsirairay voakasika, apetraho ny kinova natao ho an'ny Mod loader an'ity Dika lalao ity, na ajanony ilay Mod."
         },
         "corrupt_mod_file": {
           "title": "Misy rakitra simba",
@@ -3725,7 +3722,6 @@
       },
       "phoneJava": {
         "title": "Java amin'ny finday",
-        "sectionHint": "Ireo dikan'ny Java amin'ny finday sy ireo dika lalao mampiasa azy tsirairay.",
         "hint": "Samy mahazo ny Java sahaza azy ny dika tsirairay, toy ny amin'ny solosaina. Efa ao anatin'ny rindranasa ny Java 25, fa ny Java 8, 17 ary 21 kosa dia alaina rehefa misy dika lalao mila azy voalohany.",
         "name": "Java {major}",
         "builtin": "Efa ao anaty rindranasa",
@@ -3735,8 +3731,8 @@
         "unavailable": "Ho avy amin'ny fanavaozana",
         "uses": "{count, plural, =0 {Tsy misy dika lalao} one {Dika lalao #} other {Dika lalao #}}",
         "remove": "Esory",
-        "removeHint": "Hisintona azy indray ireo dika lalao mampiasa azy rehefa amboarina amin'ny manaraka.",
-        "value": "Java {major} ho an'ny finday"
+        "value": "Java {major} ho an'ny finday",
+        "removeAgain": "Rehefa manamboatra dika lalao mila an'ity Java ity ianao, dia halain'ny Launcher indray izy io."
       },
       "languages": {
         "title": "Fitenin'ny seha-pifandraisana",
@@ -3924,7 +3920,8 @@
       },
       "discordAdvancement": "Asehoy ny zava-bita farany",
       "discordAdvancementHint": "Rehefa mahazo zava-bita ianao dia hisy soratra toy ny hoe «Farany: Diamondra!» eo ambanin'ny lalao ao amin'ny satanao mandritra ny 10 minitra.",
-      "worldsTitle": "Tontolo miaraka amin'ny namana"
+      "worldsTitle": "Tontolo miaraka amin'ny namana",
+      "whatIsCounted": "Izay isainay"
     },
     "storage": {
       "issuesTitle": "Filazana momba ny fitahirizana"
@@ -4097,7 +4094,8 @@
       "exported": "Voatahiry ho {name}. Jereo ilay rakitra alohan'ny handefasana azy.",
       "exportCancelled": "Nofoanana ny fanondranana.",
       "running": "Mbola mandeha",
-      "now": "izao"
+      "now": "izao",
+      "nothingYet": "Tsy mbola nisy asa natao na lalao natomboka."
     },
     "about": {
       "title": "Mombamomba",
@@ -4321,7 +4319,6 @@
       "installations": "Dika lalao",
       "storage": "Mandany {size} ny sary efijery rehetra",
       "noShots": "Tsy misy sary",
-      "pressF2": "Tsindrio F2 ao anaty lalao",
       "lastLine": "sary farany: {date}",
       "folder": "Lahatahiry",
       "toInstallation": "Mankanesa amin'ny Dika lalao",
@@ -4393,7 +4390,6 @@
       "more": "Hampiseho hafa",
       "notInCatalog": "Tsy ao anaty katalaogy? Apetaho ny rohin'ilay tetikasa ao amin'ny Modrinth na CurseForge, dia hampidirina ao anaty katalaogy izy.",
       "addToCatalog": "Ampidiro ao anaty katalaogy",
-      "modpacksHint": "Ny Modpack dia apetraka ho dika lalao vaovao manana ny dikan'ny Minecraft, Mod loader ary Mod azy manokana. Raha hampiditra Modpack packwiz, apetaho ao amin'ny “Ampidiro ao anaty katalaogy” ny rohy mankany amin'ny pack.toml-ny.",
       "importing": "Mampiditra…",
       "by": "nataon'i {author}",
       "downloads": "Fampidinana: {count}",
@@ -4450,7 +4446,6 @@
         "notKept": "Mbola tsy ao amin'ny katalaogy ity tetikasa ity. Halaina avy amin'ny loharanony izy amin'ny fametrahana voalohany.",
         "fetchAsked": "Mitahiry ity dika ity ny katalaogy.",
         "versionGone": "Tsy ao amin'ny loharano intsony ity dika ity, fa mbola ao amin'ny katalaogy.",
-        "onPhone": "Voasedra tamin'ny finday",
         "phoneFact": "Amin'ny finday",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, tafiditra tao anaty tontolo tamin'ny finday {passed} tamin'ireo {phones, plural, one {finday #} other {finday #}}",
         "phoneHint": "Ity dika ity mihitsy no nosedraina tamin'ny finday fitsapanay. Mbola tsy nosedraina ireo dika vaovao kokoa.",
@@ -4481,7 +4476,7 @@
         "anyChannel": "Karazany rehetra",
         "noneMatch": "Tsy misy dika mifanaraka amin'ireo sivana nofidina.",
         "showAll": "Asehoy daholo",
-        "held": "Nizaha kaody manimba tao amin'ny rakitr'ity dika ity ny katalaogy, ka nampiato ny fampiasana azy mandra-pandraisana fanapahan-kevitra. Tsy azo apetraka izy.",
+        "held": "Nosakananay vonjimaika ny fidirana amin'ny rakitr'ity dika ity rehefa avy nojerena tao amin'ny katalaogy raha misy kaody manimba ilay rakitra. Tsy azo apetraka ity dika ity raha tsy efa nanapa-kevitra izahay fa azo antoka ilay rakitra.",
         "playerPack": "Modpack an'ny mpilalao",
         "report": "Manaova tatitra",
         "reportReason": "Antony",
@@ -4632,12 +4627,12 @@
           "mixin_crash": "olana amin'ny Mod loader rehefa mampiditra mixin",
           "oom": "tsy ampy fitadidiana",
           "native_crash": "fikatsoan'ny kaody natify",
-          "timeout": "nihitsoka teo am-panombohana fa tsy tonga teo amin'ny efijery fandraisana",
+          "timeout": "tsy tonga teo amin'ny efijery fandraisana",
           "other": "nikatso teo am-panombohana"
         },
         "phoneRisk": "Mety tsy handeha amin'ny finday",
         "phoneRiskFact": "Mety tsy hisokatra amin'ny finday: mampiasa {reasons}.",
-        "phoneRiskHint": "Hita tamin'ny fizahana rakitra mandeha ho azy; mbola tsy nosedraina tamin'ny finday.",
+        "phoneRiskHint": "Hita tamin'ny fizahana rakitra mandeha ho azy; mbola tsy nosedraina tamin'ny finday ity dika ity.",
         "phoneRiskHere": "Mampiasa fiasa natao ho an'ny solosaina ({reasons}) ity dika ity, ka mety tsy handeha amin'ity finday ity. Mbola tsy nosedraina tamin'ny finday izy.",
         "phoneRiskReasons": {
           "vulkan_only": "mpandrafitra sary Vulkan",
@@ -4656,7 +4651,9 @@
         "latestPackTitle": "Dika vaovao indrindra",
         "updatedOn": "Nohavaozina {date}",
         "sourceCheckedLabel": "Nohamarinin'ny katalaogy",
-        "sourceCheckedTip": "Nohamarinin'ny katalaogy: voatahiry ao amin'ny Serveur anay ilay rakitra ary afaka tamin'ny fizahana fiarovana."
+        "sourceCheckedTip": "Nohamarinin'ny katalaogy: voatahiry ao amin'ny Serveur anay ilay rakitra ary afaka tamin'ny fizahana fiarovana.",
+        "trailer": "Horonantsary fampahafantarana",
+        "trailerPlay": "Jereo ny horonantsary fampahafantarana"
       },
       "add": {
         "title": "Ampio {title} ao amin'ny {name}",
@@ -4713,7 +4710,15 @@
           "java": "Java"
         },
         "pcOnly": "Ho an'ny {platforms} ihany ny tranomboky ao amin'ny {title}, ka tsy handeha amin'ny finday io Mod io.",
-        "otherPlatform": "Ho an'ny {platforms} ihany ny tranomboky ao amin'ny {title}, ka mety tsy handeha amin'ity solosaina ity io Mod io."
+        "otherPlatform": "Ho an'ny {platforms} ihany ny tranomboky ao amin'ny {title}, ka mety tsy handeha amin'ity solosaina ity io Mod io.",
+        "knownIntro": "Fantatra fa mampikatona tampoka ny lalao ireto dikan'ny Mod ireto:",
+        "knownNewer": "Mikatona tampoka ny lalao rehefa mampiasa {title} {found} ianao. Efa voavaha ao amin'ny dika {good} izany.",
+        "knownOlder": "Mikatona tampoka ny lalao rehefa mampiasa {title} {found} ianao. Mandeha tsara ny dika {good}.",
+        "knownOff": "Mikatona tampoka ny lalao rehefa mampiasa {title} {found} ianao, ary mbola tsy misy dika mandeha tsara.",
+        "updateTo": "Hanavao ho {number}",
+        "rollBack": "Hamerina ny {number}",
+        "turnOff": "Hamono",
+        "replace": "Soloina dika ho an'ny {loader}"
       },
       "launchCheck": {
         "title": "Mety tsy hisokatra ny lalao",
@@ -4722,7 +4727,13 @@
         "cancel": "Tsy izao aloha",
         "fixedTitle": "Efa vonona daholo",
         "fixed": "Tsy misy manakana ny fisokafan’ny lalao intsony izao ao amin’ny rakitry ny Mod.",
-        "play": "Hilalao"
+        "play": "Hilalao",
+        "knownTitle": "Mampikatona tampoka ny lalao ity dikan’ny Mod ity",
+        "knownHelp": "Nikatona tampoka ny lalaon’ny mpilalao hafa nampiasa io dika io mihitsy. Nanamarina izany koa izahay rehefa nizaha ny Modpack sy nanandrana ny lalao. Nohamarinina tamin’izany fomba izany koa ny fanamboarana.",
+        "fixPlay": "Amboary dia milalaova",
+        "playNewer": "Havaozy ho {n} dia milalaova",
+        "playOlder": "Avereno ho {n} dia milalaova",
+        "playOff": "Vonoy dia milalaova"
       },
       "world": {
         "title": "Ampio ny sarintany {title} ao amin'ny {name}",
@@ -4880,7 +4891,8 @@
           "short": "Tsy ampy ho an'ny Modpack rehetra ny toerana, ka ireo antonona ihany no nasiana marika.",
           "zone": "Hisafidy lahatahiry na zip"
         },
-        "downloading": "Mampidina Mod"
+        "downloading": "Mampidina Mod",
+        "fitsLess": "Hampiseho vitsy kokoa"
       },
       "pack": {
         "install": "Hametraka",
@@ -4971,7 +4983,8 @@
         "modrinthWay": "Amin'ny anarana na rohy",
         "curseforgeWay": "Rohin'ny pejin'ny tetikasa ihany",
         "searchModrinth": "Karohy ao amin'ny Modrinth",
-        "tryLink": "Apetaho ny rohy"
+        "tryLink": "Apetaho ny rohy",
+        "packwizWay": "Rohin'ny pack.toml an'ilay Modpack"
       },
       "links": {
         "title": "Fiankinana: {name}",
@@ -5140,8 +5153,6 @@
         "requestsGroup": "Ny fangatahanao ao amin'ny katalaogy",
         "requestsWaiting": "{count, plural, one {Fangatahana # miandry} other {Fangatahana # miandry}}",
         "fitsOnly": "Izay mifanaraka ihany",
-        "phoneOnly": "Voasedra amin'ny finday",
-        "phoneAll": "Asehoy koa ny tsy voasedra",
         "allOf": {
           "mod": "Mod rehetra",
           "resourcepack": "Resource pack rehetra",
@@ -5770,7 +5781,75 @@
         "findingDisguisedExecutable": "Programa miafina miseho ho rakitra hafa ({entry})",
         "findingNativeLibrary": "Tranombokin'ny rafitra ({entry})",
         "findingUnreadableNested": "Arisiva ao anatin'ny arisiva tsy azo vakina ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Mod-nao",
+        "yourModsHelp": "Ianao ihany no nanampy ireto mod ireto, fa tsy ao amin'ny modpack izy ireo. Tsy hanova azy ireo ny fanavaozana raha tsy safidinao izany.",
+        "keep": "Tazomy",
+        "off": "Vonoy",
+        "remove": "Esory",
+        "inPack": "Efa ao amin'ny modpack koa izy izao. Tsy handeha ny lalao raha misy dika roa.",
+        "noVersion": "Tsy misy dika ho an'ny Minecraft {game}",
+        "newer": "Havaozina ho {version} ho an'ny Minecraft {game}"
+      },
+      "packHistory": {
+        "title": "Tantara",
+        "help": "Tehirizina ny dika 10 farany. Afaka mamerina izay tianao amin'ireo ianao: ho fanavaozana mahazatra no handraisan'ny namanao azy, ary tsy hisy ho very.",
+        "all": "Ny dika rehetra",
+        "pageTitle": "Tantaran'ny dika",
+        "back": "Avereno",
+        "now": "ananan'ny rehetra izao",
+        "you": "Ianao",
+        "someone": "Mpiara-namorona taloha",
+        "added": "+{count}",
+        "updated": "{count} nohavaozina",
+        "removed": "{count} nesorina",
+        "same": "tsy misy fiovana",
+        "restored": "naverina ny {version}",
+        "restoreTitle": "Haverina ho an'ny rehetra ve ny {version}?",
+        "restoreText": "Horaisin'ny namanao ho fanavaozana {number} izy io. Hijanona ao amin'ny tantara ny dika {version} sy izay rehetra taoriany.",
+        "restoreGo": "Avereno ho an'ny rehetra",
+        "restoring": "Mamerina…",
+        "cancel": "Aoka ihany",
+        "done": "Efa naverina ho an'ny rehetra ny dika {version}, ka {number} izao no laharany.",
+        "behind": "Vao avy nohavaozina ilay Modpack. Ity ny tantaran'ny dika rehefa avy nohavaozina.",
+        "reading": "Mamaky ny tantara…",
+        "failed": "Tsy voasokatra ny tantara. Jereo ny fifandraisanao amin'ny Internet dia sokafy indray."
+      },
+      "packAuthors": {
+        "title": "Iza no afaka manova ny Modpack",
+        "help": "Afaka manova ny Modpack ao amin'ny solosainy sy manindry «Havaozy ho an'ny rehetra» toa anao ny mpiara-mamorona. Ianao irery ihany no afaka mamafa ny Modpack, manafoana ny kaody na mifidy mpiara-mamorona. Afaka atao mpiara-mamorona ny namanao rehefa avy nametraka ilay Modpack.",
+        "owner": "Mpamorona",
+        "author": "Mpiara-mamorona",
+        "you": "ianao",
+        "notFriend": "Tsy ao amin'ny lisitry ny namanao",
+        "add": "Hanampy mpiara-mamorona",
+        "addTitle": "Hanampy mpiara-mamorona",
+        "addHint": "Namana nametraka ilay Modpack",
+        "addNone": "Mbola tsy nisy namanao nametraka ilay Modpack. Rehefa misy mametraka azy dia azonao atao mpiara-mamorona izy.",
+        "addGo": "Ataovy mpiara-mamorona",
+        "adding": "Manampy…",
+        "addNote": "Afaka manana mpiara-mamorona hatramin'ny {most} ianao.",
+        "current": "manana ny dika farany",
+        "old": "manana dika taloha",
+        "more": "Safidy hafa: {nick}",
+        "remove": "Esory tsy ho mpiara-mamorona",
+        "notInstalled": "Tsy manana an'io Modpack io intsony i {nick}. Ny namana mbola manana ilay Modpack napetraka ao amin'ny solosainy ihany no azo atao mpiara-mamorona.",
+        "full": "Efa manana mpiara-mamorona {most} ilay Modpack. Esory ny iray raha hanampy olon-kafa ianao.",
+        "notAFriend": "Tsy ao amin'ny lisitry ny namanao intsony i {nick}. Ny namana ihany no azo atao mpiara-mamorona.",
+        "cancel": "Ajanony"
+      },
+      "packAuthor": {
+        "tag": "Mpiara-mamorona",
+        "behind": "Efa nohavaozin'i {nick} ho dika {number} ny Modpack.",
+        "behindYou": "Efa nohavaozina ho dika {number} ny Modpack.",
+        "behindHelp": "Ny dika farany ihany no azo havaozina mba tsy ho very ny fanovana nataon'ny hafa. Alao aloha ny dika {number}. Ho voatazona ny Mod anao, dia afaka manavao ny Modpack ho an'ny rehetra ianao avy eo.",
+        "take": "Alao ny {number}",
+        "takeFailed": "Tsy voasintona ny dika vaovao. Andramo indray afaka iray minitra.",
+        "newVersion": "Dika vaovao",
+        "whoFixed": "Ny mpamorona ny Modpack ihany no mifidy izay hahazo azy."
+      },
+      "modpackIsInstallation": "Apetraka ho dika lalao vaovao manana ny dikan-tenin'ny Minecraft sy ny mod loader ary ny mod manokana ny modpack."
     },
     "worlds": {
       "title": "Tontolo miaraka amin'ny namana",
@@ -7289,7 +7368,8 @@
           "downloading": "Misintona ny dika {version}…",
           "ready": "Voasintona ny dika {version} ary hapetraka rehefa akatonao ny Launcher.",
           "failed": "Tsy nahomby ny fametrahana ny fanavaozana farany.",
-          "readyPhone": "Voasintona ny dika {version}. Tsindrio ny “Hametraka” hametrahana azy."
+          "readyPhone": "Voasintona ny dika {version}. Azafady, tsindrio ny “Hametraka” hametrahana azy.",
+          "readyRestart": "Voasintona ny dika {version}. Avereno alefa ny Launcher hametrahana azy."
         },
         "fromStore": "Avy amin'ilay fivarotana rindranasa nakanao ny Launcher ny fanavaozana."
       },
@@ -7297,7 +7377,7 @@
         "network": "Tsy voasintona ny fanavaozana. Hanandrana indray ny Launcher any aoriana.",
         "signature": "Tsy nifanaraka ny sonia nomerikan'ny fanavaozana, ka tsy napetraka izy io.",
         "install": "Tsy voapetraka ny fanavaozana. Sintomy amin'ny alalan'ilay rohy izy io.",
-        "conflict": "Avy amin'ny loharano hafa ny Launcher ao amin'ny findainao, ka tsy afaka manolo azy ity fanavaozana ity. Havaozy any amin'ny toerana nisintonanao azy, na esory dia apetraho ny Launcher avy ao amin'ny fenek.to.",
+        "conflict": "Avy amin'ny loharano hafa ny Launcher ao amin'ny findainao, ka tsy afaka manolo azy ity fanavaozana ity. Azafady, havaozy any amin'ny toerana nisintonanao azy ny Launcher, na esory dia apetraho indray avy ao amin'ny fenek.to.",
         "storage": "Tsy ampy ny toerana malalaka ao amin'ny finday hametrahana ny fanavaozana. Manalà zavatra hanomezana toerana kely, dia tsindrio indray ny “Hanavao”.",
         "blocked": "Tsy navelan'ny finday hametraka ny fanavaozana ny Launcher. Mety ho ny profil-n'asa, ny fanaraha-maso ataon'ny ray aman-dreny na ny Play Protect no nanakana azy. Sintomy ao amin'ny fenek.to ny dika vaovao."
       },
@@ -7326,8 +7406,8 @@
       "readyBarLater": "Aoriana",
       "misplacedNotice": "Afindrao ao amin'ny Applications ny Launcher mba hahafahany manavao tena.",
       "moveToApplications": "Hamindra ao amin'ny Applications",
-      "noticeApt": "Avy amin'ny fonosana .deb miaraka amin'ny tahiry APT anay no nametrahana ity Launcher ity. Havaozy ao amin'ny terminal izy:",
-      "noticeDnf": "Avy amin'ny fonosana .rpm miaraka amin'ny tahiry DNF anay no nametrahana ity Launcher ity. Havaozy ao amin'ny terminal izy:",
+      "noticeApt": "Napetraka avy amin'ny fonosana .deb ity Launcher ity ary mandray fanavaozana avy amin'ny tahiry APT anay.",
+      "noticeDnf": "Napetraka avy amin'ny fonosana .rpm ity Launcher ity ary mandray fanavaozana avy amin'ny tahiry DNF anay.",
       "noticeFlatpak": "Flatpak no mitantana ity Launcher ity. Havaozy ao amin'ny fivarotana rindranasanao na ao amin'ny terminal izy:",
       "noticeExternal": "Ny mpitantana fonosana ao amin'ny rafitrao no manavao ity Launcher ity. Havaozy ao ho dika {version} izy.",
       "commandLabel": "Baiko ao amin'ny terminal hanavaozana ny Launcher",
@@ -7335,7 +7415,10 @@
       "copied": "Voadika",
       "downloadManually": "Hampidina samirery ny fonosana",
       "noticeStore": "Avy amin'ny fivarotana rindranasa ity Launcher ity. Havaozy ao mba hahazoana ny dika {version}.",
-      "noticeZypper": "Napetraka avy amin'ny fonosana .rpm ity Launcher ity, miaraka amin'ny tahirinay ho an'ny zypper. Havaozy ao amin'ny terminal:"
+      "noticeZypper": "Napetraka avy amin'ny fonosana .rpm ity Launcher ity ary mandray fanavaozana avy amin'ny tahirinay ho an'ny zypper.",
+      "availableBodyRestart": "Sintomy izao ny fanavaozana, dia avereno alefa ny Launcher hametrahana azy.",
+      "readyBodyRestart": "Voasintona sy voamarina ny fanavaozana. Tsy ao amin'ny lahatahiry fametrahana azy ity Launcher ity, ka avereno alefa ny Launcher hametrahana ny fanavaozana.",
+      "readyShortRestart": "Voasintona. Avereno alefa ny Launcher hametrahana azy."
     },
     "downloads": {
       "title": "Fampidinana",
@@ -7967,7 +8050,8 @@
           "backupWorldDone": "Vita ny tahiry fiarovana ny tontolo {name}",
           "worldMissing": "Tsy misy tontolo antsoina hoe {name} ato amin'ity dika lalao ity"
         }
-      }
+      },
+      "safetyTipShort": "Aza omena na iza na iza ny tenimiafinao sy ny kaody voarainao amin'ny mailaka sy SMS, na ny namanao aza."
     },
     "voice": {
       "call": "Hiantso",
@@ -8932,7 +9016,8 @@
       "saved": "Voatahiry",
       "reset": "Avereno: {value}",
       "auto": "mandeha ho azy",
-      "empty": "banga"
+      "empty": "banga",
+      "which": "Tsy voatahiry:"
     },
     "sharedSettings": {
       "tag": "Iombonana",
@@ -9116,7 +9201,6 @@
           "config": "Lahatahirin'ny fikirana",
           "crashReports": "Lahatahirin'ny tatitra fikatsoana"
         },
-        "intro": "Tsy navelan'ny rafitry ny finday hisokatra mivantana ny mpitantana rakitra ao aminy. Azonao sokafana amin'ny alalan'ny Rakitra na ZArchiver ity lahatahiry ity — efa mifandray amin'ny fitahirizan'ny rafitra Android ny Launcher.",
         "pathLabel": "Lalana ao amin'ny mpitantana rakitra",
         "filesApp": "Rakitra",
         "appName": "Fenek Launcher",
@@ -9132,7 +9216,19 @@
         "retryFull": "Andramo sokafana indray",
         "retrying": "Manokatra…",
         "copyPath": "Adikao ny lalana",
-        "copied": "Voadika"
+        "copied": "Voadika",
+        "introShort": "Tsy afaka nanokatra ity lahatahiry ity ny finday. Ampio rakitra eto, na sokafy ao amin'ny Rakitra ilay lahatahiry.",
+        "howManual": "Fomba hanokafana azy"
+      },
+      "fromGame": {
+        "title": "Tsy voampy ny rakitra",
+        "pick": {
+          "mods": "Misafidiana Mod (.jar)",
+          "resourcepacks": "Misafidiana Resource pack (.zip)",
+          "shaderpacks": "Misafidiana Shader (.zip)"
+        },
+        "another": "Misafidiana hafa",
+        "back": "Miverena amin'ny lalao"
       }
     },
     "parental": {
@@ -9836,6 +9932,48 @@
         "returnButton": "Hiverina ao amin'ny Fenek",
         "openButton": "Hanokatra Fenek",
         "closeTab": "Azonao akatona ity kiheba ity."
+      },
+      "phoneLinks": {
+        "packs": "Resource pack",
+        "shaders": "Shader",
+        "mods": "Mod",
+        "datapacks": "Data pack",
+        "own": "Anao: {count}",
+        "ownNone": "Tsy mbola manana ianao",
+        "catalog": "Tadiavo ao amin'ny katalaogy",
+        "fromPhone": "Ampio avy amin'ny finday",
+        "inLauncher": "Sokafy ao amin'ny Launcher",
+        "added": "Nampiana sy nohamarinina: {name}",
+        "helpCatalog": "Katalaogy: fonosana ho an'ny {version} efa nohamarinin'i Fenek.",
+        "helpPhone": "Avy amin'ny findainao: mifidiana rakitra, ohatra ao amin'ny fampidinana. Hamarinin'i Fenek aloha ilay izy.",
+        "helpAppears": "Hiseho avy hatrany ao amin'ny lisitry ny lalao ilay fonosana vaovao, tsy mila averina alefa ny lalao.",
+        "helpOldGame": "Hiseho ilay fonosana vaovao rehefa sokafanao indray ity efijery ity.",
+        "helpRestart": "Hiasa ny Mod vaovao rehefa averinao alefa ny lalao.",
+        "helpModsCatalog": "Katalaogy: Mod ho an'ny {version} efa nohamarinin'i Fenek.",
+        "saveCopy": "Tehirizo ny dika mitovy",
+        "copySaved": "Voatahiry ny dika mitovy",
+        "sendFriend": "Alefaso amin'ny namana",
+        "worldFacts": "{size} · nilalaovana {when}",
+        "helpSaveCopy": "Ho voatahiry ao amin'ny «Dika mitovin'ny tontolo» ilay dika mitovy, ary azonao averina amin'ny fotoana rehetra.",
+        "helpSend": "Halefa amin'ny namanao ho rakitra tokana ilay tontolo, ka azony sokafana ao amin'ny Fenek na Minecraft.",
+        "copies": "Dika mitovin'ny tontolo",
+        "copiesFacts": "Dika mitovy: {count} · {size}",
+        "copiesNone": "Tsy mbola misy dika mitovy",
+        "restore": "Avereno",
+        "restored": "Naverina ho tontolo vaovao: {name}",
+        "allCopies": "Ny dika mitovy rehetra ao amin'ny Launcher",
+        "helpRestore": "Ny «Avereno» dia mamorona tontolo misaraka avy amin'ilay dika mitovy, ka tsy misy tontolo voasolo.",
+        "screenshot": "Sary efijery",
+        "share": "Zarao",
+        "allShots": "Ny sary efijery rehetra",
+        "safeTitle": "Angataho ny olon-dehibe iray hanokatra ity rohy ity",
+        "safeText": "Tsy manokatra rohy avy amin'ny lalao ny fomba ho an'ny ankizy.",
+        "ok": "Mazava",
+        "qr": "QR ho an'ny ray aman-dreny",
+        "qrText": "Angataho ny rainao na ny reninao hampitodika ny fakantsarin'ny findainy amin'ity kaody ity, dia hisokatra amin'ny findainy ilay rohy.",
+        "noBrowser": "Tsy misy mpitety tranonkala hanokafana ilay rohy amin'ity finday ity.",
+        "help": "Fanampiana",
+        "close": "Akatona"
       }
     },
     "accountSafety": {
@@ -9947,7 +10085,6 @@
       "failed": "Tsy afaka naseho ny zava-bita.",
       "earned": "Efa azo",
       "place": "«{world}» · {instance} · {date}",
-      "toastNew": "Vaovao",
       "toastAll": "Zava-bita rehetra",
       "close": "Hidio",
       "groups": {
@@ -9989,7 +10126,7 @@
         },
         "old_version": {
           "name": "Milina mamakivaky fotoana",
-          "how": "Milalao dika tranainy kokoa noho ny 1.8"
+          "how": "Milalao dika nivoaka talohan'ny 1.8"
         },
         "versions_5": {
           "name": "Tsara daholo ny dika",
@@ -10065,13 +10202,9 @@
         "worn": "Efa anaovana",
         "wearAll": "Tafio daholo",
         "wearInstead": "Ity no tafio ho solony",
-        "later": "Aoriana",
-        "newOne": "Haingo vaovao",
         "newMany": "{count, plural, one {Haingo vaovao #} other {Haingo vaovao #}}",
         "newAchievements": "{count, plural, one {Zava-bita vaovao #} other {Zava-bita vaovao #}}",
         "moreRewards": "{count, plural, one {Valisoa # hafa} other {Valisoa # hafa}}",
-        "moreAchievements": "{count, plural, one {Ary zava-bita # hafa} other {Ary zava-bita # hafa}}",
-        "alsoEarned": "Azo koa: {names}",
         "choose": "Misafidiana ao amin'ny Haingo",
         "signIn": "Midira amin'ny Kaonty Fenek-nao mba hitafy azy.",
         "wearFailed": "Tsy afaka natafy ilay izy. Andramo indray afaka iray minitra.",
@@ -10083,14 +10216,15 @@
         "modWholeHow": "Vitao ny zava-bita rehetra ao amin'ny {mod}.",
         "modOneHow": "Raiso ity zava-bita ao amin'ny {mod} ity.",
         "wholeTabHow": "Vitao ny zava-bita rehetra ao amin'ny kiheba «{tab}».",
-        "viewMode": "Fomba fijery",
+        "viewMode": "Fijery andrana",
         "viewClose": "Akaiky",
         "viewFull": "Skin manontolo",
         "viewItem": "Zavatra ihany",
         "zoomIn": "Halehibiazo",
         "zoomOut": "Hakelezo",
         "expand": "Halehibiazo",
-        "controlsHint": "Tariho amin'ny bokotra havia hanodinana · tariho amin'ny bokotra havanana hamindrana · ahodino ny kodiarana hanalehibe na hanakely · tsindrio indroa hamerenana amin'ny voalohany"
+        "controlsHint": "Tariho amin'ny bokotra havia hanodinana · tariho amin'ny bokotra havanana hamindrana · ahodino ny kodiarana hanalehibe na hanakely · tsindrio indroa hamerenana amin'ny voalohany",
+        "signInWear": "Hiditra sy hitafy"
       },
       "helpTip": "Misy kiheba telo ho an'ny zava-bitan'ny Launcher, Minecraft ary Mod. Tsindrio izay valisoa na amboara tianao hanandramana azy amin'ny 3D: afaka mitondra amboara hatramin'ny 3 ianao, ary mampiseho mari-boninahitra hatramin'ny 3 eo akaikin'ny Anaran'ny mpilalao."
     },
@@ -10180,7 +10314,8 @@
       "help1": "Tsindrio ny «Sokafy ny fanavaozana rindrankajy».",
       "help2": "Apetraho ny fanavaozana macOS na Safari atolotra ao.",
       "help3": "Sokafy indray ny Launcher.",
-      "helpKeep": "Tsy ho very ny rakitra, ny tontolo ary ny fikirakirana."
+      "helpKeep": "Tsy ho very ny rakitra, ny tontolo ary ny fikirakirana.",
+      "password": "Mety hangataka tenimiafina ny Mac. Raha tsy fantatrao izany, mangataha fanampiana amin’ny olon-dehibe."
     }
   },
   "errors": {
@@ -11274,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Tsy vita ny famafana ity Dika lalao ity teo aloha, ary mbola ampiasaina ny rakitra ao aminy. Avereno alefa ny Launcher, dia andramo indray.",
     "This file is too large to share.": "Lehibe loatra ity rakitra ity ka tsy azo zaraina.",
     "This server's game version isn't known yet.": "Mbola tsy fantatra ny dikan'ny lalao amin'ity serveur ity.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Natao ho an'ny Mac mampiasa Apple silicon ity Java ity, ka tsy afaka mandeha amin'ity Mac ity. Misafidiana Java hafa ao amin'ny fikirakiran'ny lalao, na avelao ny Launcher hifidy."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Natao ho an'ny Mac mampiasa Apple silicon ity Java ity, ka tsy afaka mandeha amin'ity Mac ity. Misafidiana Java hafa ao amin'ny fikirakiran'ny lalao, na avelao ny Launcher hifidy.",
+    "Handoff failed: the world’s settings are too big.": "Tsy tafafindra ny fampiantranoana: lehibe loatra ny firafitry ny tontolo.",
+    "Hosting was stopped while the world started.": "Najanonina ny fampiantranoana raha mbola natomboka ny tontolo."
   }
 }

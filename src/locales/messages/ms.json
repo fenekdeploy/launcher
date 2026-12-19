@@ -70,8 +70,6 @@
         "leadUpTo": "Tak perlu jadi pencipta kandungan. Buat Short, klip atau siaran langsung yang menunjukkan Pelancar dan dapatkan sehingga {rate} bagi setiap 1,000 tontonan, walaupun anda tiada pengikut.",
         "promiseMoneyHead": "Wang sebenar.",
         "promiseMoney": "Bayaran dalam syiling kripto seperti USDT apabila baki mencapai {threshold}.",
-        "promiseEveryoneHead": "Untuk semua pemain.",
-        "promiseEveryone": "Tiada tapisan atau jumlah minimum pengikut.",
         "promiseSimpleHead": "Mudah.",
         "promiseSimple": "Pelancar menyediakan pautan untuk ruangan penerangan.",
         "start": "Mula menjana wang",
@@ -2420,7 +2418,6 @@
       },
       "search": "Cari versi",
       "noMatch": "Tiada versi yang sepadan.",
-      "verified": "Disahkan",
       "latest": "Terkini",
       "selected": "Dipilih: {id}",
       "noneSelected": "Pilih versi.",
@@ -2845,13 +2842,13 @@
         },
         "missing_dependency": {
           "title": "Mod perlukan mod lain",
-          "cause": "{mod} memerlukan {dependency}{required, select, none {} other { ({required})}}, tetapi ia belum dipasang.{count, plural, =1 {} other { Sebanyak # keperluan belum dipasang.}}",
-          "fix": "Tambahkan {dependency} yang sesuai untuk versi Minecraft dan pemuat mod ini ke folder mods, atau buang {mod}."
+          "cause": "{mod} memerlukan {dependency}{required, select, none {} other { ({required})}}, tetapi ia belum dipasang.{count, plural, =1 {} other { Sebanyak # mod belum dipasang.}}",
+          "fix": "Pasang {dependency} daripada katalog, atau nyahaktifkan {mod}."
         },
         "wrong_dependency_version": {
           "title": "Mod perlukan versi lain bagi mod lain",
-          "cause": "{mod} memerlukan {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {, tetapi versi yang dipasang ialah {found}}}.{count, plural, =1 {} other { Sebanyak # keperluan tidak dipenuhi.}}",
-          "fix": "Kemas kini {dependency} dalam folder mods kepada versi yang diperlukan oleh {mod}, atau gunakan {mod} yang lebih lama."
+          "cause": "{mod} memerlukan versi lain bagi {dependency}{required, select, none {} other {: {required}}}{found, select, none {} other {, tetapi versi yang dipasang ialah {found}}}.{count, plural, =1 {} other { Sebanyak # mod memerlukan versi lain bagi mod lain.}}",
+          "fix": "Pasang versi {dependency} yang sesuai daripada katalog, atau nyahaktifkan {mod}."
         },
         "wrong_minecraft_version": {
           "title": "Mod untuk versi Minecraft lain",
@@ -2875,8 +2872,8 @@
         },
         "mod_for_other_loader": {
           "title": "Mod untuk pemuat lain",
-          "cause": "{file, select, none {Beberapa fail dalam folder mods ialah {loader, select, none {mod untuk pemuat lain} other {mod untuk {loader}}}, jadi pemuat pemasangan ini mengabaikannya.} other {{file} ialah {loader, select, none {mod untuk pemuat lain} other {mod untuk {loader}}}, jadi pemuat pemasangan ini mengabaikannya.}}",
-          "fix": "Buangnya, atau muat turun versi yang dibuat untuk pemuat pemasangan ini."
+          "cause": "{file, select, none {Beberapa fail dalam folder mods ialah {loader, select, none {mod untuk pemuat lain} other {mod untuk {loader}}}, jadi pemuat pemasangan ini mengabaikannya.} other {{file} ialah {loader, select, none {mod untuk pemuat lain} other {mod untuk {loader}}}, jadi pemuat pemasangan ini tidak dapat menjalankannya.}}",
+          "fix": "Untuk setiap mod yang terlibat, pasang versi untuk pemuat pemasangan ini atau nyahaktifkan mod itu."
         },
         "corrupt_mod_file": {
           "title": "Fail rosak",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "Java pada telefon",
-        "sectionHint": "Versi Java pada telefon dan pemasangan yang menggunakan setiap satunya.",
         "hint": "Setiap versi mendapat Java sendiri, sama seperti pada komputer. Java 25 terbina dalam aplikasi, manakala Java 8, 17 dan 21 dimuat turun apabila pemasangan memerlukannya buat kali pertama.",
         "name": "Java {major}",
         "builtin": "Terbina dalam aplikasi",
@@ -3948,8 +3944,8 @@
         "unavailable": "Akan hadir dalam kemas kini aplikasi",
         "uses": "{count, plural, =0 {Tiada pemasangan} other {# pemasangan}}",
         "remove": "Buang",
-        "removeHint": "Pemasangan yang menggunakan Java ini akan memuat turunnya semula apabila dibaiki nanti.",
-        "value": "Java {major} untuk telefon"
+        "value": "Java {major} untuk telefon",
+        "removeAgain": "Apabila kamu membaiki pemasangan yang memerlukan versi Java ini, pelancar akan memuat turunnya semula."
       },
       "languages": {
         "title": "Bahasa antara muka",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "Tunjukkan kemajuan terkini",
       "discordAdvancementHint": "Selama 10 minit selepas anda memperoleh kemajuan, baris seperti “Terkini: Berlian!” akan muncul di bawah permainan dalam status anda.",
-      "worldsTitle": "Dunia bersama rakan"
+      "worldsTitle": "Dunia bersama rakan",
+      "whatIsCounted": "Apa yang kami kira"
     },
     "storage": {
       "issuesTitle": "Notis Storan"
@@ -4282,7 +4279,8 @@
       "exported": "Disimpan sebagai {name}. Semak fail sebelum menghantarnya.",
       "exportCancelled": "Eksport dibatalkan.",
       "running": "Sedang berjalan",
-      "now": "sekarang"
+      "now": "sekarang",
+      "nothingYet": "Belum ada operasi atau pelancaran permainan."
     },
     "about": {
       "title": "Perihal",
@@ -4506,7 +4504,6 @@
       "installations": "Pemasangan",
       "storage": "Semua tangkap layar menggunakan ruang {size}",
       "noShots": "Tiada Gambar",
-      "pressF2": "Tekan F2 dalam permainan",
       "lastLine": "gambar terakhir {date}",
       "folder": "Folder",
       "toInstallation": "Ke Pemasangan",
@@ -4578,7 +4575,6 @@
       "more": "Lihat lagi",
       "notInCatalog": "Tiada dalam katalog? Tampal pautan projek di Modrinth atau CurseForge untuk menambahkannya ke katalog.",
       "addToCatalog": "Tambah ke katalog",
-      "modpacksHint": "Pek Mod dipasang sebagai pemasangan baharu dengan versi Minecraft, Pemuat Mod dan modnya sendiri. Untuk menambah pek packwiz, tampal pautan pack.toml pek itu dalam “Tambah ke katalog”.",
       "importing": "Menambah…",
       "by": "oleh {author}",
       "downloads": "{count} muat turun",
@@ -4635,10 +4631,9 @@
         "notKept": "Belum ada dalam katalog. Akan dimuat turun daripada sumbernya semasa pemasangan pertama.",
         "fetchAsked": "Katalog sedang menyimpan versi ini.",
         "versionGone": "Versi ini tiada lagi di sumber asal, tetapi masih ada dalam katalog.",
-        "onPhone": "Diuji pada telefon",
         "phoneFact": "Pada telefon",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, berjaya memasuki dunia pada {passed} daripada {phones, plural, other {# telefon}}",
-        "phoneHint": "Versi ini telah diuji pada telefon ujian kami. Versi yang lebih baharu belum diuji.",
+        "phoneHint": "Versi inilah yang diuji pada telefon ujian kami. Versi yang lebih baharu belum diuji.",
         "add": "Tambah ke pemasangan",
         "cannotAdd": {
           "noInstallation": "Pilih pemasangan di bahagian atas dahulu.",
@@ -4666,7 +4661,7 @@
         "anyChannel": "Semua jenis",
         "noneMatch": "Tiada versi sepadan dengan penapis yang dipilih.",
         "showAll": "Tunjuk semua",
-        "held": "Fail versi ini ditahan selepas semakan perisian hasad oleh katalog sehingga keputusan dibuat. Versi ini tidak boleh dipasang.",
+        "held": "Kami menyekat akses kepada fail versi ini buat sementara waktu selepas mengimbasnya untuk mengesan perisian hasad. Versi ini tidak boleh dipasang sehingga kami memutuskan sama ada fail ini selamat.",
         "playerPack": "Pek Mod pemain",
         "report": "Laporkan",
         "reportReason": "Sebab",
@@ -4817,12 +4812,12 @@
           "mixin_crash": "ralat pemuatan mixin",
           "oom": "memori tidak mencukupi",
           "native_crash": "ranap dalam kod natif",
-          "timeout": "tersekat sebelum skrin tajuk",
+          "timeout": "tidak sampai ke menu utama",
           "other": "ranap semasa dimulakan"
         },
         "phoneRisk": "Mungkin tidak berfungsi pada telefon",
         "phoneRiskFact": "Mungkin tidak dapat dimulakan pada telefon: menggunakan {reasons}.",
-        "phoneRiskHint": "Dikesan melalui imbasan fail automatik; belum diuji pada telefon.",
+        "phoneRiskHint": "Dikesan melalui imbasan fail automatik; versi ini belum diuji pada telefon.",
         "phoneRiskHere": "Versi ini menggunakan ciri komputer ({reasons}) dan mungkin tidak berfungsi pada telefon ini. Versi ini belum diuji pada telefon.",
         "phoneRiskReasons": {
           "vulkan_only": "Pemapar Vulkan",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "Versi terbaharu",
         "updatedOn": "Dikemas kini {date}",
         "sourceCheckedLabel": "Disemak oleh katalog",
-        "sourceCheckedTip": "Disemak oleh katalog: fail disimpan pada pelayan kami dan telah lulus semakan keselamatan."
+        "sourceCheckedTip": "Disemak oleh katalog: fail disimpan pada pelayan kami dan telah lulus semakan keselamatan.",
+        "trailer": "Treler",
+        "trailerPlay": "Tonton treler"
       },
       "add": {
         "title": "Tambah {title} ke {name}",
@@ -4898,7 +4895,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} hanya mempunyai pustaka untuk {platforms}, jadi mod ini tidak boleh dijalankan pada telefon.",
-        "otherPlatform": "{title} hanya mempunyai pustaka natif untuk {platforms}, jadi mod ini mungkin tidak dapat dijalankan pada komputer ini."
+        "otherPlatform": "{title} hanya mempunyai pustaka natif untuk {platforms}, jadi mod ini mungkin tidak dapat dijalankan pada komputer ini.",
+        "knownIntro": "Permainan diketahui akan ranap dengan versi mod ini:",
+        "knownNewer": "{title} {found} menyebabkan permainan ranap. Masalah ini telah dibaiki dalam versi {good}.",
+        "knownOlder": "{title} {found} menyebabkan permainan ranap. Versi {good} boleh digunakan.",
+        "knownOff": "{title} {found} menyebabkan permainan ranap, dan belum ada versi yang boleh digunakan.",
+        "updateTo": "Kemas kini ke {number}",
+        "rollBack": "Kembali ke {number}",
+        "turnOff": "Nyahaktifkan",
+        "replace": "Ganti dengan versi untuk {loader}"
       },
       "launchCheck": {
         "title": "Permainan mungkin gagal bermula",
@@ -4907,7 +4912,13 @@
         "cancel": "Bukan sekarang",
         "fixedTitle": "Semuanya sudah tersedia",
         "fixed": "Fail Mod tidak lagi menghalang permainan daripada bermula.",
-        "play": "Main"
+        "play": "Main",
+        "knownTitle": "Versi Mod ini menyebabkan permainan ranap",
+        "knownHelp": "Permainan pemain lain ranap apabila menggunakan versi ini. Semakan Pek Mod dan ujian permainan kami turut mengesahkannya. Penyelesaiannya juga telah diuji dengan cara yang sama.",
+        "fixPlay": "Baiki dan main",
+        "playNewer": "Kemas kini ke {n} dan main",
+        "playOlder": "Kembali ke {n} dan main",
+        "playOff": "Nyahaktifkan dan main"
       },
       "world": {
         "title": "Tambah peta {title} ke {name}",
@@ -5065,7 +5076,8 @@
           "zone": "Pilih folder atau zip"
         },
         "downloading": "Memuat turun mod",
-        "latestSnapshot": "Snapshot terkini"
+        "latestSnapshot": "Snapshot terkini",
+        "fitsLess": "Ringkaskan"
       },
       "pack": {
         "install": "Pasang",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "Nama atau pautan",
         "curseforgeWay": "Pautan halaman projek sahaja",
         "searchModrinth": "Cari di Modrinth",
-        "tryLink": "Tampal pautan"
+        "tryLink": "Tampal pautan",
+        "packwizWay": "Pautan ke pack.toml pek mod"
       },
       "links": {
         "title": "Kebergantungan: {name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "Permintaan katalog anda",
         "requestsWaiting": "{count, plural, other {# permintaan menunggu}}",
         "fitsOnly": "Yang serasi sahaja",
-        "phoneOnly": "Diuji pada telefon",
-        "phoneAll": "Tunjuk yang belum diuji juga",
         "allOf": {
           "mod": "Semua Mod",
           "resourcepack": "Semua Pek Sumber",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "Program tersembunyi yang menyamar sebagai fail lain ({entry})",
         "findingNativeLibrary": "Pustaka sistem natif ({entry})",
         "findingUnreadableNested": "Arkib bersarang yang tidak dapat dibaca ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Mod kamu",
+        "yourModsHelp": "Kamu tambah mod ini sendiri dan mod ini tiada dalam pek mod. Kemas kini tidak akan mengubahnya melainkan kamu pilih tindakan lain.",
+        "keep": "Kekalkan",
+        "off": "Nyahaktifkan",
+        "remove": "Buang",
+        "inPack": "Mod ini kini ada dalam pek mod juga. Permainan tidak boleh dimulakan jika ada dua salinan.",
+        "noVersion": "Tiada versi untuk Minecraft {game}",
+        "newer": "Akan dikemas kini ke {version} untuk Minecraft {game}"
+      },
+      "packHistory": {
+        "title": "Sejarah",
+        "help": "10 versi terkini disimpan. Kamu boleh pulihkan mana-mana versi: rakan akan menerimanya sebagai kemas kini biasa, dan tiada apa-apa yang hilang.",
+        "all": "Semua versi",
+        "pageTitle": "Sejarah versi",
+        "back": "Pulihkan",
+        "now": "semua sudah memilikinya",
+        "you": "Kamu",
+        "someone": "Bekas pengarang bersama",
+        "added": "+{count}",
+        "updated": "{count} dikemas kini",
+        "removed": "{count} dibuang",
+        "same": "tiada perubahan",
+        "restored": "{version} dipulihkan",
+        "restoreTitle": "Pulihkan {version} untuk semua?",
+        "restoreText": "Rakan akan menerimanya sebagai kemas kini {number}. Versi {version} dan semua versi selepasnya kekal dalam sejarah.",
+        "restoreGo": "Pulihkan untuk semua",
+        "restoring": "Memulihkan versi…",
+        "cancel": "Batal",
+        "done": "Versi {version} dipulihkan untuk semua, kini dengan nombor {number}.",
+        "behind": "Pek mod baru sahaja dikemas kini. Ini sejarah versi terkini.",
+        "reading": "Membaca sejarah…",
+        "failed": "Sejarah gagal dimuatkan. Semak sambungan internet kamu dan buka semula."
+      },
+      "packAuthors": {
+        "title": "Siapa boleh ubah pek mod",
+        "help": "Pengarang bersama boleh mengubah pek mod di komputer mereka dan menekan \"Kemas kini untuk semua\", sama seperti kamu. Hanya kamu boleh memadam pek mod, membatalkan kodnya atau memilih pengarang bersama. Kamu boleh menjadikan rakan sebagai pengarang bersama selepas mereka memasang pek mod ini.",
+        "owner": "Pencipta",
+        "author": "Pengarang bersama",
+        "you": "kamu",
+        "notFriend": "Tiada dalam senarai rakan",
+        "add": "Tambah pengarang bersama",
+        "addTitle": "Tambah pengarang bersama",
+        "addHint": "Rakan yang memasang pek mod ini",
+        "addNone": "Belum ada rakan kamu yang memasang pek mod ini. Selepas mereka memasangnya, kamu boleh menjadikan mereka pengarang bersama.",
+        "addGo": "Jadikan pengarang bersama",
+        "adding": "Menambah…",
+        "addNote": "Kamu boleh ada sehingga {most} pengarang bersama.",
+        "current": "versi terkini",
+        "old": "versi lama",
+        "more": "Lagi: {nick}",
+        "remove": "Gugurkan pengarang bersama",
+        "notInstalled": "{nick} tidak lagi mempunyai pek mod ini. Hanya rakan yang telah memasang pek mod ini dan belum menyahpasangnya boleh dijadikan pengarang bersama.",
+        "full": "Pek mod ini sudah ada {most} pengarang bersama. Gugurkan seorang untuk menambah orang lain.",
+        "notAFriend": "{nick} bukan lagi rakan kamu. Hanya rakan boleh dijadikan pengarang bersama.",
+        "cancel": "Batal"
+      },
+      "packAuthor": {
+        "tag": "Pengarang bersama",
+        "behind": "{nick} sudah mengemas kini pek mod ke versi {number}.",
+        "behindYou": "Pek mod sudah dikemas kini ke versi {number}.",
+        "behindHelp": "Kemas kini mesti dibuat daripada versi terkini supaya perubahan sesiapa pun tidak hilang. Dapatkan versi {number} dahulu. Mod kamu akan kekal, kemudian kamu boleh mengemas kini pek mod untuk semua orang.",
+        "take": "Dapatkan {number}",
+        "takeFailed": "Tak dapat memuat turun versi baharu. Cuba lagi dalam seminit.",
+        "newVersion": "Versi baharu",
+        "whoFixed": "Hanya pencipta pek mod boleh menentukan siapa yang menerimanya."
+      },
+      "modpackIsInstallation": "Pek mod dipasang sebagai pemasangan baharu dengan versi Minecraft, pemuat mod dan modnya sendiri."
     },
     "worlds": {
       "title": "Dunia bersama rakan",
@@ -7474,7 +7553,8 @@
           "downloading": "Memuat turun versi {version}…",
           "ready": "Versi {version} telah dimuat turun dan akan dipasang apabila anda menutup Pelancar.",
           "failed": "Kemas kini terakhir gagal dipasang.",
-          "readyPhone": "Versi {version} telah dimuat turun. Tekan “Pasang” untuk memasangnya."
+          "readyPhone": "Versi {version} telah dimuat turun. Sila tekan “Pasang” untuk memasangnya.",
+          "readyRestart": "Versi {version} telah dimuat turun. Mulakan semula Pelancar untuk memasangnya."
         },
         "fromStore": "Kemas kini datang daripada gedung aplikasi tempat anda memasang Pelancar."
       },
@@ -7511,8 +7591,8 @@
       "readyBarLater": "Kemudian",
       "misplacedNotice": "Pindahkan Pelancar ke Applications supaya ia boleh dikemas kini secara automatik.",
       "moveToApplications": "Pindah ke Applications",
-      "noticeApt": "Salinan ini dipasang daripada pakej .deb dengan repositori APT kami. Kemas kini melalui terminal:",
-      "noticeDnf": "Salinan ini dipasang daripada pakej .rpm dengan repositori DNF kami. Kemas kini melalui terminal:",
+      "noticeApt": "Salinan ini dipasang daripada pakej .deb dan menerima kemas kini daripada repositori APT kami.",
+      "noticeDnf": "Salinan ini dipasang daripada pakej .rpm dan menerima kemas kini daripada repositori DNF kami.",
       "noticeFlatpak": "Salinan ini diuruskan oleh Flatpak. Kemas kini melalui gedung aplikasi anda atau terminal:",
       "noticeExternal": "Salinan ini diuruskan oleh pengurus pakej sistem anda. Kemas kini Pelancar ke versi {version} melalui pengurus pakej tersebut.",
       "commandLabel": "Perintah terminal untuk mengemas kini Pelancar",
@@ -7520,7 +7600,10 @@
       "copied": "Disalin",
       "downloadManually": "Muat turun pakej secara manual",
       "noticeStore": "Salinan Pelancar ini dipasang daripada gedung aplikasi. Kemas kini di sana untuk mendapatkan versi {version}.",
-      "noticeZypper": "Salinan ini dipasang daripada pakej .rpm dengan repositori kami untuk zypper. Kemas kini salinan ini melalui terminal:"
+      "noticeZypper": "Salinan ini dipasang daripada pakej .rpm dan menerima kemas kini daripada repositori kami untuk zypper.",
+      "availableBodyRestart": "Muat turun kemas kini sekarang, kemudian mulakan semula Pelancar untuk memasangnya.",
+      "readyBodyRestart": "Kemas kini telah dimuat turun dan disemak. Salinan Pelancar ini berada di luar folder pemasangannya, jadi kemas kini hanya akan dipasang selepas Pelancar dimulakan semula.",
+      "readyShortRestart": "Telah dimuat turun. Mulakan semula Pelancar untuk memasangnya."
     },
     "downloads": {
       "title": "Muat Turun",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "Dunia {name} telah disandarkan",
           "worldMissing": "Tiada dunia bernama {name} dalam pemasangan ini"
         }
-      }
+      },
+      "safetyTipShort": "Jangan beritahu sesiapa kata laluan atau kod daripada e-mel dan SMS anda, walaupun rakan sendiri."
     },
     "voice": {
       "call": "Panggil",
@@ -9117,7 +9201,8 @@
       "saved": "Disimpan",
       "reset": "Tetap semula: {value}",
       "auto": "automatik",
-      "empty": "kosong"
+      "empty": "kosong",
+      "which": "Belum disimpan:"
     },
     "sharedSettings": {
       "tag": "Dikongsi",
@@ -9300,7 +9385,6 @@
           "config": "Folder tetapan",
           "crashReports": "Folder laporan ranap"
         },
-        "intro": "Perisian tegar telefon tidak membenarkan pengurus fail sistem dibuka terus. Anda boleh membuka folder ini sendiri melalui Fail atau ZArchiver — pelancar sudah disambungkan ke storan sistem Android.",
         "pathLabel": "Laluan dalam pengurus fail",
         "filesApp": "Fail",
         "appName": "Fenek Launcher",
@@ -9316,9 +9400,21 @@
         "retryFull": "Cuba buka lagi",
         "retrying": "Membuka…",
         "copyPath": "Salin laluan",
-        "copied": "Disalin"
+        "copied": "Disalin",
+        "introShort": "Telefon tidak dapat membuka folder ini. Tambah fail di sini atau buka sendiri folder ini dalam Fail.",
+        "howManual": "Cara buka sendiri"
       },
-      "shareSkinHint": "Hantar fail skin ke aplikasi lain"
+      "shareSkinHint": "Hantar fail skin ke aplikasi lain",
+      "fromGame": {
+        "title": "Gagal menambah fail",
+        "pick": {
+          "mods": "Pilih mod (.jar)",
+          "resourcepacks": "Pilih pek sumber (.zip)",
+          "shaderpacks": "Pilih shader (.zip)"
+        },
+        "another": "Pilih yang lain",
+        "back": "Kembali ke permainan"
+      }
     },
     "parental": {
       "section": "Untuk ibu bapa",
@@ -9836,6 +9932,48 @@
         "returnButton": "Kembali ke Fenek",
         "openButton": "Buka Fenek",
         "closeTab": "Anda boleh menutup tab ini."
+      },
+      "phoneLinks": {
+        "packs": "Pek Sumber",
+        "shaders": "Shader",
+        "mods": "Mod",
+        "datapacks": "Pek Data",
+        "own": "Milik kamu: {count}",
+        "ownNone": "Belum ada milik kamu",
+        "catalog": "Cari dalam katalog",
+        "fromPhone": "Tambah dari telefon",
+        "inLauncher": "Buka dalam Pelancar",
+        "added": "Ditambah dan diperiksa: {name}",
+        "helpCatalog": "Katalog: pek untuk {version} yang sudah diperiksa oleh Fenek.",
+        "helpPhone": "Dari telefon: pilih fail, contohnya daripada folder Muat Turun. Fenek akan memeriksanya dahulu.",
+        "helpAppears": "Pek baharu terus muncul dalam senarai dalam permainan, tanpa perlu memulakan semula permainan.",
+        "helpOldGame": "Pek baharu akan muncul apabila kamu membuka skrin ini semula.",
+        "helpRestart": "Mod baharu akan berfungsi selepas kamu memulakan semula permainan.",
+        "helpModsCatalog": "Katalog: mod untuk {version} yang sudah diperiksa oleh Fenek.",
+        "saveCopy": "Simpan salinan",
+        "copySaved": "Salinan disimpan",
+        "sendFriend": "Hantar kepada kawan",
+        "worldFacts": "{size} · dimainkan {when}",
+        "helpSaveCopy": "Salinan disimpan dalam Salinan Dunia, dan kamu boleh memulihkannya pada bila-bila masa.",
+        "helpSend": "Kawan kamu akan menerima dunia ini sebagai satu fail yang boleh dibuka dalam Fenek atau Minecraft.",
+        "copies": "Salinan Dunia",
+        "copiesFacts": "Salinan: {count} · {size}",
+        "copiesNone": "Belum ada salinan",
+        "restore": "Pulihkan",
+        "restored": "Dipulihkan sebagai dunia baharu: {name}",
+        "allCopies": "Semua salinan dalam Pelancar",
+        "helpRestore": "“Pulihkan” mencipta dunia baharu daripada salinan itu tanpa menulis ganti dunia sedia ada.",
+        "screenshot": "Tangkap Layar",
+        "share": "Kongsi",
+        "allShots": "Semua tangkap layar",
+        "safeTitle": "Minta orang dewasa buka pautan ini",
+        "safeText": "Mod kanak-kanak tidak membuka pautan daripada permainan.",
+        "ok": "Faham",
+        "qr": "QR untuk ibu bapa",
+        "qrText": "Minta ibu atau bapa kamu mengimbas kod ini dengan kamera telefon mereka untuk membuka pautan.",
+        "noBrowser": "Telefon ini tiada pelayar untuk membuka pautan.",
+        "help": "Bantuan",
+        "close": "Tutup"
       }
     },
     "accountSafety": {
@@ -9947,7 +10085,6 @@
       "failed": "Pencapaian tidak dapat dimuatkan.",
       "earned": "Diraih",
       "place": "“{world}” · {instance} · {date}",
-      "toastNew": "Baharu",
       "toastAll": "Semua pencapaian",
       "close": "Tutup",
       "groups": {
@@ -10048,7 +10185,7 @@
           "how": "Diberikan oleh pasukan Fenek untuk lukisan yang dihasilkan untuk Fenek"
         }
       },
-      "byNick": "Papar di sisi nama",
+      "byNick": "Papar di sisi nama panggilan",
       "byNickHint": "Rakan boleh melihat sehingga tiga lencana di sebelah nama panggilan anda dalam Rakan dan sembang.",
       "byNickFull": "Tiga lencana sudah dipilih. Nyahpilih satu untuk memaparkan lencana ini.",
       "byNickFailed": "Tidak dapat disimpan. Cuba lagi sebentar nanti.",
@@ -10065,13 +10202,9 @@
         "worn": "Dipakai",
         "wearAll": "Pakai semua",
         "wearInstead": "Ganti dengan ini",
-        "later": "Nanti",
-        "newOne": "Hiasan baharu",
         "newMany": "{count, plural, other {# hiasan baharu}}",
         "newAchievements": "{count, plural, other {# pencapaian baharu}}",
         "moreRewards": "{count, plural, other {# lagi ganjaran}}",
-        "moreAchievements": "{count, plural, other {Dan # lagi pencapaian}}",
-        "alsoEarned": "Turut diraih: {names}",
         "choose": "Pilih di Hiasan",
         "signIn": "Log masuk ke akaun Fenek anda untuk memakainya.",
         "wearFailed": "Tidak dapat dipakai. Cuba lagi sebentar nanti.",
@@ -10090,9 +10223,10 @@
         "zoomIn": "Zum masuk",
         "zoomOut": "Zum keluar",
         "expand": "Besarkan pratonton",
-        "controlsHint": "Seret untuk putar · seret dengan butang kanan untuk alih · tatal untuk zum · klik dua kali untuk set semula"
+        "controlsHint": "Seret untuk putar · seret dengan butang kanan untuk alih · tatal untuk zum · klik dua kali untuk set semula",
+        "signInWear": "Log masuk dan pakai"
       },
-      "helpTip": "Tiga tab menyenaraikan pencapaian Pelancar, Minecraft dan Mod. Klik mana-mana ganjaran atau trofi untuk mencubanya dalam 3D. Anda boleh memakai sehingga 3 trofi dan memaparkan sehingga 3 lencana di sebelah nama panggilan anda."
+      "helpTip": "Pencapaian dibahagikan kepada tiga tab: Pelancar, Minecraft dan Mod. Klik mana-mana ganjaran atau trofi untuk mencubanya dalam 3D. Anda boleh memakai sehingga 3 trofi dan memaparkan sehingga 3 lencana di sebelah nama panggilan anda."
     },
     "space": {
       "title": "Ruang tidak mencukupi",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Proses memadam Pemasangan ini sebelum ini belum selesai, dan failnya masih digunakan. Mulakan semula Pelancar, kemudian cuba lagi.",
     "This file is too large to share.": "Fail ini terlalu besar untuk dikongsi.",
     "This server's game version isn't known yet.": "Versi permainan pelayan ini belum diketahui.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Java ini dibuat untuk Mac dengan Apple silicon dan tidak boleh dijalankan pada Mac ini. Pilih Java lain dalam tetapan permainan atau biarkan pelancar memilihnya."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Java ini dibuat untuk Mac dengan Apple silicon dan tidak boleh dijalankan pada Mac ini. Pilih Java lain dalam tetapan permainan atau biarkan pelancar memilihnya.",
+    "Handoff failed: the world’s settings are too big.": "Pemindahan gagal: tetapan dunia terlalu besar.",
+    "Hosting was stopped while the world started.": "Pengehosan dihentikan semasa dunia sedang dimulakan."
   }
 }

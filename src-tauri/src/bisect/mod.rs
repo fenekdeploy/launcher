@@ -242,6 +242,9 @@ pub struct Culprit {
     /// The mod's own id (`entityculling`), for the crash report.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub id: Option<String>,
+    /// That mod's own version, for the known broken versions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
 }
 
 /// How a search ended.
@@ -439,6 +442,7 @@ pub async fn drive(
                         title: e.title.clone(),
                         project: e.project.clone(),
                         id: e.ids.first().cloned(),
+                        version: e.version.clone(),
                     })
                     .collect(),
             }

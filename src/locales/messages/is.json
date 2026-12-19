@@ -70,8 +70,6 @@
         "leadUpTo": "Þú þarft ekki að vera efnishöfundur. Gerðu Short, myndskeið eða streymi þar sem ræsiforritið sést og fáðu allt að {rate} fyrir hver 1.000 áhorf, jafnvel þótt þú sért ekki með neina áskrifendur.",
         "promiseMoneyHead": "Alvöru peningur.",
         "promiseMoney": "Greitt í rafmyntum eins og USDT þegar þú hefur safnað {threshold}.",
-        "promiseEveryoneHead": "Fyrir alla spilara.",
-        "promiseEveryone": "Ekkert umsóknarferli og enginn lágmarksfjöldi áskrifenda.",
         "promiseSimpleHead": "Einfalt.",
         "promiseSimple": "Ræsiforritið gefur þér tengil til að setja í lýsinguna.",
         "start": "Byrja að vinna sér inn",
@@ -2420,7 +2418,6 @@
       },
       "search": "Finna útgáfu",
       "noMatch": "Engar útgáfur passa við leitina.",
-      "verified": "Staðfest",
       "latest": "Nýjasta",
       "selected": "Valin: {id}",
       "noneSelected": "Veldu útgáfu.",
@@ -2846,13 +2843,13 @@
         },
         "missing_dependency": {
           "title": "Mod þarf annað mod",
-          "cause": "{mod} þarf {dependency}{required, select, none {} other { ({required})}}, en það er ekki uppsett.{count, plural, =1 {} one { Alls vantar # nauðsynlegt mod.} other { Alls vantar # nauðsynleg mod.}}",
-          "fix": "Bættu {dependency} fyrir þessa útgáfu af Minecraft og þennan modhleðara í mods-möppuna eða fjarlægðu {mod}."
+          "cause": "{mod} virkar aðeins með {dependency}{required, select, none {} other { ({required})}}, en {dependency} er ekki uppsett.{count, plural, =1 {} one { Alls vantar # nauðsynlegt mod.} other { Alls vantar # nauðsynleg mod.}}",
+          "fix": "Setjið upp {dependency} úr safninu eða slökkvið á {mod}."
         },
         "wrong_dependency_version": {
           "title": "Mod þarf aðra útgáfu af modi",
-          "cause": "{mod} þarf {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {, en {found} er uppsett}}.{count, plural, =1 {} one { Alls er # krafa óuppfyllt.} other { Alls eru # kröfur óuppfylltar.}}",
-          "fix": "Uppfærðu {dependency} í mods-möppunni í útgáfuna sem {mod} þarf eða notaðu eldri útgáfu af {mod}."
+          "cause": "{mod} þarf aðra útgáfu af {dependency}{required, select, none {} other {: {required}}}{found, select, none {} other {, en þið eruð með {found}}}.{count, plural, =1 {} one { Alls þarf # mod aðra útgáfu af öðru modi.} other { Alls þurfa # mod aðra útgáfu af öðru modi.}}",
+          "fix": "Setjið upp rétta útgáfu af {dependency} úr safninu eða slökkvið á {mod}."
         },
         "wrong_minecraft_version": {
           "title": "Mod er fyrir aðra Minecraft-útgáfu",
@@ -2876,8 +2873,8 @@
         },
         "mod_for_other_loader": {
           "title": "Mod er fyrir annan modhleðara",
-          "cause": "{file, select, none {Sumar skrár í mods-möppunni eru {loader, select, none {gerðar fyrir annan modhleðara} other {mod fyrir {loader}}}, svo modhleðari þessarar uppsetningar sleppir þeim.} other {{file} er {loader, select, none {mod fyrir annan modhleðara} other {mod fyrir {loader}}}, svo modhleðari þessarar uppsetningar sleppir því.}}",
-          "fix": "Fjarlægðu það eða sæktu útgáfuna fyrir modhleðara þessarar uppsetningar."
+          "cause": "{file, select, none {Sumar skrár í mods-möppunni eru {loader, select, none {gerðar fyrir annan modhleðara} other {mod fyrir {loader}}}, svo modhleðari þessarar uppsetningar sleppir þeim.} other {{file} er {loader, select, none {mod fyrir annan modhleðara} other {mod fyrir {loader}}}, svo modhleðari þessarar uppsetningar getur ekki keyrt það.}}",
+          "fix": "Fyrir hvert slíkt mod þarf annaðhvort að setja upp útgáfuna sem passar við modhleðara þessarar uppsetningar eða slökkva á modinu."
         },
         "corrupt_mod_file": {
           "title": "Skrá er skemmd",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "Java í símanum",
-        "sectionHint": "Java-útgáfur í símanum og hvaða uppsetningar nota hverja þeirra.",
         "hint": "Hver leikjaútgáfa fær sína Java-útgáfu, rétt eins og í tölvu. Java 25 fylgir appinu, en Java 8, 17 og 21 er hlaðið niður þegar uppsetning þarf fyrst á þeim að halda.",
         "name": "Java {major}",
         "builtin": "Fylgir appinu",
@@ -3948,8 +3944,8 @@
         "unavailable": "Kemur með appuppfærslu",
         "uses": "{count, plural, =0 {Engar uppsetningar} one {# uppsetning} other {# uppsetningar}}",
         "remove": "Fjarlægja",
-        "removeHint": "Uppsetningar sem nota þessa Java-útgáfu sækja hana aftur næst þegar gert er við þær.",
-        "value": "Java {major} fyrir símann"
+        "value": "Java {major} fyrir símann",
+        "removeAgain": "Þegar þú gerir við uppsetningu sem þarf þessa Java-útgáfu hleður ræsiforritið henni niður aftur."
       },
       "languages": {
         "title": "Tungumál viðmóts",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "Sýna síðustu framfarir",
       "discordAdvancementHint": "Þegar þú nærð framförum birtist lína eins og „Síðast: Demantar!“ undir leiknum í stöðunni þinni í 10 mínútur.",
-      "worldsTitle": "Heimar með vinum"
+      "worldsTitle": "Heimar með vinum",
+      "whatIsCounted": "Það sem við teljum"
     },
     "storage": {
       "issuesTitle": "Tilkynningar um geymslu"
@@ -4282,7 +4279,8 @@
       "exported": "Vistað sem {name}. Skoðaðu skrána áður en þú sendir hana.",
       "exportCancelled": "Hætt við útflutning.",
       "running": "Í gangi",
-      "now": "núna"
+      "now": "núna",
+      "nothingYet": "Engar aðgerðir eða ræsingar enn."
     },
     "about": {
       "title": "Um forritið",
@@ -4506,7 +4504,6 @@
       "installations": "Uppsetningar",
       "storage": "Öll skjáskot taka samtals {size}",
       "noShots": "Engin skjáskot",
-      "pressF2": "Ýttu á F2 í leiknum",
       "lastLine": "síðasta skjáskot {date}",
       "folder": "Mappa",
       "toInstallation": "Opna uppsetningu",
@@ -4577,7 +4574,6 @@
       "more": "Sýna meira",
       "notInCatalog": "Finnurðu það ekki? Límdu inn tengil á verkefnið á Modrinth eða CurseForge og því verður bætt í skrána.",
       "addToCatalog": "Bæta í skrá",
-      "modpacksHint": "Modpakki er settur upp sem ný uppsetning með eigin Minecraft-útgáfu, modhleðara og modum. Til að bæta við packwiz-pakka skaltu líma tengilinn á pack.toml-skrána hans í „Bæta í skrá“.",
       "importing": "Bæti við…",
       "by": "eftir {author}",
       "downloads": "Niðurhöl: {count}",
@@ -4679,7 +4675,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} inniheldur aðeins hugbúnaðarsöfn fyrir {platforms} og ræsist því ekki í síma.",
-        "otherPlatform": "{title} inniheldur aðeins hugbúnaðarsöfn fyrir {platforms} og ræsist því hugsanlega ekki á þessari tölvu."
+        "otherPlatform": "{title} inniheldur aðeins hugbúnaðarsöfn fyrir {platforms} og ræsist því hugsanlega ekki á þessari tölvu.",
+        "knownIntro": "Vitað er að leikurinn hrynur með þessum útgáfum af modum:",
+        "knownNewer": "{title} {found} lætur leikinn hrynja. Þetta er lagað í útgáfu {good}.",
+        "knownOlder": "{title} {found} lætur leikinn hrynja. Útgáfa {good} virkar.",
+        "knownOff": "{title} {found} lætur leikinn hrynja og engin útgáfa virkar enn.",
+        "updateTo": "Uppfæra í {number}",
+        "rollBack": "Fara aftur í {number}",
+        "turnOff": "Slökkva",
+        "replace": "Skipta út fyrir útgáfu fyrir {loader}"
       },
       "launchCheck": {
         "title": "Leikurinn ræsist kannski ekki",
@@ -4688,7 +4692,13 @@
         "cancel": "Ekki núna",
         "fixedTitle": "Allt tilbúið",
         "fixed": "Ekkert í skrám modanna hindrar lengur að leikurinn ræsist.",
-        "play": "Spila"
+        "play": "Spila",
+        "knownTitle": "Leikurinn hrynur með þessari útgáfu modsins",
+        "knownHelp": "Leikurinn hrundi hjá öðrum spilurum með nákvæmlega þessari útgáfu. Athuganir okkar á modpökkum og prófanir í leiknum staðfestu það. Lausnin var prófuð á sama hátt.",
+        "fixPlay": "Laga og spila",
+        "playNewer": "Uppfæra í {n} og spila",
+        "playOlder": "Fara aftur í {n} og spila",
+        "playOff": "Slökkva og spila"
       },
       "world": {
         "title": "Bæta kortinu {title} við {name}",
@@ -4846,7 +4856,8 @@
           "short": "Ekki er pláss fyrir alla modpakkana, svo merkt er við þá sem komast fyrir.",
           "zone": "Veldu möppu eða zip-skrá"
         },
-        "downloading": "Sæki mod"
+        "downloading": "Sæki mod",
+        "fitsLess": "Sýna færri"
       },
       "pack": {
         "install": "Setja upp",
@@ -4937,7 +4948,8 @@
         "modrinthWay": "Eftir heiti eða tengli",
         "curseforgeWay": "Aðeins tengill á verkefnissíðu",
         "searchModrinth": "Leita á Modrinth",
-        "tryLink": "Líma inn tengil"
+        "tryLink": "Líma inn tengil",
+        "packwizWay": "Tengill á pack.toml modpakkans"
       },
       "links": {
         "title": "Tengsl: {name}",
@@ -5106,8 +5118,6 @@
         "requestsGroup": "Beiðnir þínar í safnið",
         "requestsWaiting": "{count, plural, one {# beiðni bíður} other {# beiðnir bíða}}",
         "fitsOnly": "Aðeins samhæft",
-        "phoneOnly": "Prófað í símum",
-        "phoneAll": "Sýna líka óprófað",
         "allOf": {
           "mod": "Öll mod",
           "resourcepack": "Allir efnispakkar",
@@ -5517,7 +5527,6 @@
         "notKept": "Þetta verkefni er ekki enn í safninu. Það verður sótt frá upprunaveitunni við fyrstu uppsetningu.",
         "fetchAsked": "Verið er að vista þessa útgáfu í safnið.",
         "versionGone": "Þessi útgáfa er ekki lengur hjá upprunaveitunni en er enn í safninu.",
-        "onPhone": "Prófað í síma",
         "phoneFact": "Í síma",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, komst inn í heim í {passed} af {phones, plural, one {# síma} other {# símum}}",
         "phoneHint": "Þessi tiltekna útgáfa var prófuð í prófunarsímunum okkar. Nýrri útgáfur hafa ekki verið prófaðar enn.",
@@ -5548,7 +5557,7 @@
         "anyChannel": "Allar tegundir",
         "noneMatch": "Engar útgáfur passa við valdar síur.",
         "showAll": "Sýna allt",
-        "held": "Skrá þessarar útgáfu var sett í bið eftir leit safnsins að spilliforritum og bíður ákvörðunar. Ekki er hægt að setja hana upp.",
+        "held": "Við lokuðum tímabundið fyrir aðgang að skrá þessarar útgáfu eftir að hafa leitað að spillikóða í henni. Þú getur ekki sett þessa útgáfu upp fyrr en við höfum ákveðið hvort skráin sé örugg.",
         "playerPack": "Modpakki spilara",
         "report": "Tilkynna",
         "reportReason": "Ástæða",
@@ -5699,12 +5708,12 @@
           "mixin_crash": "villa við hleðslu mixina",
           "oom": "ekki nóg minni",
           "native_crash": "hrun í vélkóða",
-          "timeout": "festist við ræsingu",
+          "timeout": "komst ekki í aðalvalmynd",
           "other": "hrun við ræsingu"
         },
         "phoneRisk": "Virkar kannski ekki í síma",
         "phoneRiskFact": "Ræsist kannski ekki í síma: notar {reasons}.",
-        "phoneRiskHint": "Þetta kom í ljós við sjálfvirka skráarskoðun. Ekki enn prófað í síma.",
+        "phoneRiskHint": "Þetta kom í ljós við sjálfvirka skráarskoðun. Þessi útgáfa hefur ekki verið prófuð í síma enn.",
         "phoneRiskHere": "Þessi útgáfa notar eiginleika fyrir tölvur ({reasons}) og virkar kannski ekki í þessum síma. Hún hefur ekki verið prófuð í síma enn.",
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan-myndbirti",
@@ -5723,7 +5732,9 @@
         "latestPackTitle": "Nýjasta útgáfa",
         "updatedOn": "Uppfært {date}",
         "sourceCheckedLabel": "Yfirfarið af safninu",
-        "sourceCheckedTip": "Yfirfarið af safninu: skráin er geymd á netþjónunum okkar og hefur staðist öryggisprófun."
+        "sourceCheckedTip": "Yfirfarið af safninu: skráin er geymd á netþjónunum okkar og hefur staðist öryggisprófun.",
+        "trailer": "Sýnishorn",
+        "trailerPlay": "Horfa á sýnishorn"
       },
       "ownShare": {
         "button": "Deila",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "Falið forrit dulbúið sem önnur skrá ({entry})",
         "findingNativeLibrary": "Kerfisbundið forritasafn ({entry})",
         "findingUnreadableNested": "Ólæsileg safnskrá inni í safnskránni ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Modin þín",
+        "yourModsHelp": "Þú bættir þessum modum við sjálfur og þau eru ekki í modpakkanum. Uppfærslan breytir þeim ekki nema þú veljir annað.",
+        "keep": "Halda",
+        "off": "Slökkva",
+        "remove": "Fjarlægja",
+        "inPack": "Nú er þetta mod líka í modpakkanum. Leikurinn ræsist ekki með tvö eintök af því.",
+        "noVersion": "Engin útgáfa til fyrir Minecraft {game}",
+        "newer": "Uppfærist í {version} fyrir Minecraft {game}"
+      },
+      "packHistory": {
+        "title": "Ferill",
+        "help": "Síðustu 10 útgáfur eru geymdar. Þú getur endurheimt hvaða útgáfu sem er: vinir þínir fá hana sem venjulega uppfærslu og ekkert glatast.",
+        "all": "Allar útgáfur",
+        "pageTitle": "Útgáfuferill",
+        "back": "Endurheimta",
+        "now": "allir með þessa núna",
+        "you": "Þú",
+        "someone": "Fyrrverandi meðhöfundur",
+        "added": "+{count}",
+        "updated": "uppfært: {count}",
+        "removed": "fjarlægt: {count}",
+        "same": "engar breytingar",
+        "restored": "endurheimti {version}",
+        "restoreTitle": "Endurheimta {version} fyrir alla?",
+        "restoreText": "Vinir þínir fá hana sem uppfærslu {number}. Útgáfa {version} og allar síðari útgáfur verða áfram í ferlinum.",
+        "restoreGo": "Endurheimta fyrir alla",
+        "restoring": "Endurheimti…",
+        "cancel": "Hætta við",
+        "done": "Útgáfa {version} er aftur komin til allra, nú sem {number}.",
+        "behind": "Einhver var að uppfæra modpakkann. Hér er nýjasti útgáfuferillinn.",
+        "reading": "Sæki ferilinn…",
+        "failed": "Ekki tókst að sækja ferilinn. Athugaðu nettenginguna og opnaðu hann aftur."
+      },
+      "packAuthors": {
+        "title": "Hver má breyta modpakkanum",
+        "help": "Meðhöfundar geta breytt modpakkanum í sinni tölvu og ýtt á „Uppfæra hjá öllum“, alveg eins og þú. Aðeins þú getur eytt modpakkanum, afturkallað kóðann og valið meðhöfunda. Þú getur gert vin að meðhöfundi þegar hann hefur sett modpakkann upp.",
+        "owner": "Höfundur",
+        "author": "Meðhöfundur",
+        "you": "þú",
+        "notFriend": "Ekki á vinalistanum þínum",
+        "add": "Bæta við meðhöfundi",
+        "addTitle": "Bæta við meðhöfundi",
+        "addHint": "Vinir sem hafa sett modpakkann upp",
+        "addNone": "Enginn vina þinna hefur sett modpakkann upp enn. Þegar þeir gera það geturðu gert þá að meðhöfundum.",
+        "addGo": "Gera að meðhöfundi",
+        "adding": "Bæti við…",
+        "addNote": "Þú getur haft allt að {most} meðhöfunda.",
+        "current": "með nýjustu útgáfuna",
+        "old": "með eldri útgáfu",
+        "more": "Meira: {nick}",
+        "remove": "Fjarlægja sem meðhöfund",
+        "notInstalled": "{nick} er ekki lengur með modpakkann. Aðeins vinir sem eru með modpakkann uppsettan geta orðið meðhöfundar.",
+        "full": "Modpakkinn er þegar með {most} meðhöfunda. Fjarlægðu einn til að bæta öðrum við.",
+        "notAFriend": "{nick} er ekki lengur á vinalistanum þínum. Aðeins vinir geta orðið meðhöfundar.",
+        "cancel": "Hætta við"
+      },
+      "packAuthor": {
+        "tag": "Meðhöfundur",
+        "behind": "{nick} hefur þegar uppfært modpakkann í útgáfu {number}.",
+        "behindYou": "Modpakkinn hefur þegar verið uppfærður í útgáfu {number}.",
+        "behindHelp": "Þú þarft að byggja á nýjustu útgáfunni svo breytingar frá öðrum glatist ekki. Sæktu útgáfu {number} fyrst. Þú heldur þínum eigin modum og getur svo uppfært modpakkann fyrir alla.",
+        "take": "Sækja {number}",
+        "takeFailed": "Ekki tókst að sækja nýju útgáfuna. Reyndu aftur eftir mínútu.",
+        "newVersion": "Ný útgáfa",
+        "whoFixed": "Aðeins höfundur modpakkans ákveður hver fær hann."
+      },
+      "modpackIsInstallation": "Modpakki er settur upp sem ný uppsetning með eigin Minecraft-útgáfu, modhleðara og modum."
     },
     "worlds": {
       "title": "Heimar með vinum",
@@ -7474,7 +7553,8 @@
           "downloading": "Sæki útgáfu {version}…",
           "ready": "Útgáfa {version} hefur verið sótt og verður sett upp þegar þú lokar ræsiforritinu.",
           "failed": "Ekki tókst að setja upp síðustu uppfærslu.",
-          "readyPhone": "Útgáfa {version} hefur verið sótt. Ýttu á „Setja upp“ til að setja hana upp."
+          "readyPhone": "Útgáfa {version} hefur verið sótt. Ýtið á „Setja upp“ til að setja hana upp.",
+          "readyRestart": "Útgáfa {version} hefur verið sótt. Endurræstu ræsiforritið til að setja hana upp."
         },
         "fromStore": "Uppfærslur koma úr forritaversluninni sem þú settir ræsiforritið upp úr."
       },
@@ -7484,7 +7564,7 @@
         "install": "Ekki tókst að setja upp uppfærsluna. Sæktu hana með hlekknum.",
         "storage": "Það er ekki nóg laust pláss á símanum þínum fyrir uppfærsluna. Losaðu um pláss og ýttu aftur á „Uppfæra“.",
         "blocked": "Síminn leyfði ræsiforritinu ekki að setja upp uppfærsluna. Vinnusnið, foreldraeftirlit eða Play Protect getur komið í veg fyrir það. Sæktu nýju útgáfuna á fenek.to.",
-        "conflict": "Ræsiforritið á símanum var sótt annars staðar, svo þessi uppfærsla getur ekki komið í staðinn fyrir það. Uppfærðu það þar sem þú sóttir það eða fjarlægðu það og settu upp ræsiforritið frá fenek.to."
+        "conflict": "Ræsiforritið á símanum var sótt annars staðar, svo þessi uppfærsla getur ekki komið í staðinn fyrir það. Uppfærið það þar sem þið sóttuð það eða fjarlægið það og setjið ræsiforritið upp aftur frá fenek.to."
       },
       "rolledBack": "Útgáfa {failed} ræstist ekki rétt, svo ræsiforritið fór aftur í útgáfu {version}. Stillingarnar þínar eru eins og fyrir uppfærsluna. Útgáfa {failed} verður ekki sett upp aftur, en leiðrétt útgáfa verður sett upp.",
       "notesLead": "Nýtt:",
@@ -7511,8 +7591,8 @@
       "readyBarLater": "Seinna",
       "misplacedNotice": "Færðu ræsiforritið í möppuna „Forrit“ svo það geti uppfært sig sjálft.",
       "moveToApplications": "Færa í „Forrit“",
-      "noticeApt": "Þetta eintak var sett upp úr .deb-pakka með APT-pakkasafninu okkar. Uppfærðu það í skjáhermi:",
-      "noticeDnf": "Þetta eintak var sett upp úr .rpm-pakka með DNF-pakkasafninu okkar. Uppfærðu það í skjáhermi:",
+      "noticeApt": "Þetta eintak var sett upp úr .deb-pakka og fær uppfærslur úr APT-pakkasafninu okkar.",
+      "noticeDnf": "Þetta eintak var sett upp úr .rpm-pakka og fær uppfærslur úr DNF-pakkasafninu okkar.",
       "noticeFlatpak": "Þetta eintak var sett upp með Flatpak. Uppfærðu það í forritaversluninni eða í skjáhermi:",
       "noticeExternal": "Þetta eintak er uppfært með pakkastjóra kerfisins. Notaðu hann til að uppfæra ræsiforritið í útgáfu {version}.",
       "commandLabel": "Skipun til að uppfæra ræsiforritið í skjáhermi",
@@ -7520,7 +7600,10 @@
       "copied": "Afritað",
       "downloadManually": "Sækja pakka handvirkt",
       "noticeStore": "Þetta eintak var sett upp úr forritaverslun. Uppfærðu ræsiforritið þar í útgáfu {version}.",
-      "noticeZypper": "Þetta eintak var sett upp úr .rpm-pakka með hugbúnaðarsafninu okkar fyrir zypper. Uppfærðu það í skipanalínu:"
+      "noticeZypper": "Þetta eintak var sett upp úr .rpm-pakka og fær uppfærslur úr hugbúnaðarsafninu okkar fyrir zypper.",
+      "availableBodyRestart": "Sæktu uppfærsluna núna og endurræstu svo ræsiforritið til að setja hana upp.",
+      "readyBodyRestart": "Uppfærslan hefur verið sótt og yfirfarin. Þetta eintak ræsiforritsins er ekki í uppsetningarmöppunni, svo þú þarft að endurræsa ræsiforritið til að setja upp uppfærsluna.",
+      "readyShortRestart": "Niðurhali lokið. Endurræstu ræsiforritið til að setja upp uppfærsluna."
     },
     "downloads": {
       "title": "Niðurhal",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "Afrit af heiminum „{name}“ er tilbúið",
           "worldMissing": "Enginn heimur heitir „{name}“ í þessari uppsetningu"
         }
-      }
+      },
+      "safetyTipShort": "Aldrei gefa neinum upp lykilorðið þitt eða kóða úr tölvupósti og SMS-skilaboðum, ekki einu sinni vinum."
     },
     "voice": {
       "call": "Hringja",
@@ -9117,7 +9201,8 @@
       "saved": "Vistað",
       "reset": "Endurstilla: {value}",
       "auto": "sjálfvirkt",
-      "empty": "tómt"
+      "empty": "tómt",
+      "which": "Óvistað:"
     },
     "sharedSettings": {
       "tag": "Sameiginlegar",
@@ -9301,7 +9386,6 @@
           "config": "Stillingamappa",
           "crashReports": "Hrunskýrslumappa"
         },
-        "intro": "Kerfi símans leyfði ekki að opna skráastjórann beint. Þú getur opnað þessa möppu handvirkt í Skrám eða ZArchiver — ræsiforritið er þegar tengt við kerfisgeymslu Android.",
         "pathLabel": "Slóð í skráastjóra",
         "filesApp": "Skrár",
         "appName": "Fenek Launcher",
@@ -9317,7 +9401,19 @@
         "retryFull": "Reyna að opna aftur",
         "retrying": "Opna…",
         "copyPath": "Afrita slóð",
-        "copied": "Afritað"
+        "copied": "Afritað",
+        "introShort": "Síminn gat ekki opnað þessa möppu. Bættu við skrá hér eða opnaðu möppuna sjálfur í Skrám.",
+        "howManual": "Svona opnarðu möppuna sjálfur"
+      },
+      "fromGame": {
+        "title": "Ekki tókst að bæta skránni við",
+        "pick": {
+          "mods": "Veljið mod (.jar)",
+          "resourcepacks": "Veljið efnispakka (.zip)",
+          "shaderpacks": "Veljið shader-pakka (.zip)"
+        },
+        "another": "Velja aðra",
+        "back": "Aftur í leikinn"
       }
     },
     "parental": {
@@ -9836,6 +9932,48 @@
         "returnButton": "Aftur í Fenek",
         "openButton": "Opna Fenek",
         "closeTab": "Það má loka þessum flipa."
+      },
+      "phoneLinks": {
+        "packs": "Efnispakkar",
+        "shaders": "Shaderar",
+        "mods": "Mod",
+        "datapacks": "Gagnapakkar",
+        "own": "Frá þér: {count}",
+        "ownNone": "Ekkert frá þér enn",
+        "catalog": "Finna í safni",
+        "fromPhone": "Bæta við úr síma",
+        "inLauncher": "Opna í ræsiforriti",
+        "added": "Bætt við og yfirfarið: {name}",
+        "helpCatalog": "Safn: pakkar fyrir {version} sem Fenek hefur þegar yfirfarið.",
+        "helpPhone": "Úr síma: veldu skrá, til dæmis úr niðurhali. Fenek fer fyrst yfir hana.",
+        "helpAppears": "Nýi pakkinn birtist strax í lista leiksins. Þú þarft ekki að endurræsa leikinn.",
+        "helpOldGame": "Nýi pakkinn birtist þegar þú opnar þennan skjá aftur.",
+        "helpRestart": "Ný mod virka eftir að þú endurræsir leikinn.",
+        "helpModsCatalog": "Safn: mod fyrir {version} sem Fenek hefur þegar yfirfarið.",
+        "saveCopy": "Vista afrit",
+        "copySaved": "Afrit vistað",
+        "sendFriend": "Senda vini",
+        "worldFacts": "{size} · spilað {when}",
+        "helpSaveCopy": "Afritið vistast í „Afrit af heimum“ og þú getur endurheimt það hvenær sem er.",
+        "helpSend": "Vinur þinn fær heiminn í einni skrá sem hægt er að opna í Fenek eða Minecraft.",
+        "copies": "Afrit af heimum",
+        "copiesFacts": "Afrit: {count} · {size}",
+        "copiesNone": "Engin afrit enn",
+        "restore": "Endurheimta",
+        "restored": "Endurheimt sem nýr heimur: {name}",
+        "allCopies": "Öll afrit í ræsiforritinu",
+        "helpRestore": "„Endurheimta“ býr til nýjan heim úr afritinu við hlið þess sem fyrir er. Ekki er skrifað yfir neitt.",
+        "screenshot": "Skjáskot",
+        "share": "Deila",
+        "allShots": "Öll skjáskot",
+        "safeTitle": "Biddu fullorðinn um að opna tengilinn",
+        "safeText": "Í barnaham er ekki hægt að opna tengla úr leiknum.",
+        "ok": "Skilið",
+        "qr": "QR-kóði fyrir foreldri",
+        "qrText": "Biddu foreldri þitt um að beina myndavél símans að kóðanum. Þá opnast tengillinn í símanum.",
+        "noBrowser": "Enginn vafri er í þessum síma til að opna tengilinn.",
+        "help": "Hjálp",
+        "close": "Loka"
       }
     },
     "accountSafety": {
@@ -9930,7 +10068,7 @@
       "stripGame": "Minecraft {game}",
       "open": "Opna afrek",
       "fresh": "Ný",
-      "tabs": "Hvaða afrek",
+      "tabs": "Afrekaflokkar",
       "tabLauncher": "Ræsiforrit",
       "tabGame": "Minecraft",
       "tabMods": "Mod",
@@ -9947,7 +10085,6 @@
       "failed": "Ekki tókst að hlaða afrekunum.",
       "earned": "Áunnið",
       "place": "„{world}“ · {instance} · {date}",
-      "toastNew": "Nýtt",
       "toastAll": "Öll afrek",
       "close": "Loka",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "Á þér",
         "wearAll": "Setja allt á",
         "wearInstead": "Setja þetta á í staðinn",
-        "later": "Seinna",
-        "newOne": "Ný skreyting",
         "newMany": "{count, plural, one {# ný skreyting} other {# nýjar skreytingar}}",
         "newAchievements": "{count, plural, one {# nýtt afrek} other {# ný afrek}}",
         "moreRewards": "{count, plural, one {# verðlaun í viðbót} other {# verðlaun í viðbót}}",
-        "moreAchievements": "{count, plural, one {Og # afrek í viðbót} other {Og # afrek í viðbót}}",
-        "alsoEarned": "Einnig áunnið: {names}",
         "choose": "Velja í skreytingum",
         "signIn": "Skráðu þig inn á Fenek-aðganginn þinn til að setja þetta á þig.",
         "wearFailed": "Ekki tókst að setja þetta á þig. Reyndu aftur eftir mínútu.",
@@ -10090,9 +10223,10 @@
         "zoomIn": "Þysja inn",
         "zoomOut": "Þysja út",
         "expand": "Stækka forskoðun",
-        "controlsHint": "Dragðu til að snúa · dragðu með hægri músarhnappi til að færa · skrunaðu til að þysja · tvísmelltu til að endurstilla"
+        "controlsHint": "Dragðu til að snúa · dragðu með hægri músarhnappi til að færa · skrunaðu til að þysja · tvísmelltu til að endurstilla",
+        "signInWear": "Skrá mig inn og setja á mig"
       },
-      "helpTip": "Þrír flipar sýna afrek úr ræsiforritinu, Minecraft og modum. Smelltu á verðlaun eða verðlaunagrip til að máta í þrívídd. Þú getur borið allt að 3 verðlaunagripi og sýnt allt að 3 merki við notandanafnið þitt."
+      "helpTip": "Afrek skiptast í þrjá flipa: Ræsiforrit, Minecraft og Mod. Smelltu á verðlaun eða verðlaunagrip til að máta í þrívídd. Þú getur borið allt að 3 verðlaunagripi og sýnt allt að 3 merki við notandanafnið þitt."
     },
     "space": {
       "title": "Ekki nóg pláss",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Ekki tókst að ljúka við að eyða þessari uppsetningu áður og skrár hennar eru enn í notkun. Endurræstu ræsiforritið og reyndu aftur.",
     "This file is too large to share.": "Þessi skrá er of stór til að deila henni.",
     "This server's game version isn't known yet.": "Ekki er enn vitað hvaða leikjaútgáfu þessi netþjónn notar.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Þetta Java er gert fyrir Apple silicon og getur ekki keyrt á þessari Mac-tölvu. Veldu annað Java í stillingum leiksins eða láttu ræsiforritið um valið."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Þetta Java er gert fyrir Apple silicon og getur ekki keyrt á þessari Mac-tölvu. Veldu annað Java í stillingum leiksins eða láttu ræsiforritið um valið.",
+    "Handoff failed: the world’s settings are too big.": "Ekki tókst að flytja hýsinguna: stillingar heimsins taka of mikið pláss.",
+    "Hosting was stopped while the world started.": "Hýsingin var stöðvuð á meðan heimurinn var að ræsast."
   }
 }

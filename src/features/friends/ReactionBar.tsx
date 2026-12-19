@@ -2,13 +2,22 @@ import { useCallback, useRef, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import type { MessageReaction } from '../../lib/contracts';
 import { strings } from '../../lib/strings';
+import { onPhone } from '../../lib/phone';
 import { EmoteGlyph } from './EmoteGlyph';
 import { ReactionPicker } from './EmojiPicker';
-import { QUICK_REACTIONS } from './emotes';
+import { QUICK_REACTIONS, isEmoteId } from './emotes';
 import styles from './Friends.module.css';
 
 const t = strings.friends.emotes;
 const ta = strings.friends.actions;
+
+/** Sizes in the quick bar: a Fenek picture has room around its art, so it is drawn larger
+ * than an emoji to look the same size; a phone's bar is larger for a finger. */
+function quickSize(emoji: string): number {
+  const phone = onPhone();
+  if (isEmoteId(emoji)) return phone ? 26 : 22;
+  return phone ? 20 : 17;
+}
 
 /**
  * Floating quick-reaction and message-action bar shown on hover/focus of a chat
@@ -50,7 +59,7 @@ export function QuickReactionBar({
             onReact(emoji);
           }}
         >
-          <EmoteGlyph value={emoji} size={17} />
+          <EmoteGlyph value={emoji} size={quickSize(emoji)} />
         </button>
       ))}
       <span className={styles.quickSep} aria-hidden="true" />

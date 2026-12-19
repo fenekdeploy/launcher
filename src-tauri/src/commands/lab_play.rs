@@ -7,7 +7,7 @@
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicU8, Ordering};
 
 use tauri::{AppHandle, Manager, Runtime, State};
 
@@ -24,9 +24,20 @@ pub const WORLD: &str = "lab";
 const DATA_VERSION: i32 = 4189;
 /// A fixed seed: every phone gets the same land.
 const SEED: i64 = 20_261_206;
-/// Whether Test Lab asked for the nearest view (the file says `play near`, LabPlay):
-/// the game draws 2 chunks and simulates the fewest it can, 5.
-static NEAR: AtomicBool = AtomicBool::new(false);
+/// What Test Lab asked to try, by the words after `play` in the file (LabPlay), one bit a
+/// try: [`NEAR`] and [`TWICE`].
+static TRIES: AtomicU8 = AtomicU8::new(0);
+/// `near`: the game draws 2 chunks and simulates the fewest it can, 5.
+const NEAR: u8 = 1;
+/// `twice`: the page starts the game twice and the second start is measured, as a player's
+/// next game finds what the first one kept (the shaders MobileGlues translated).
+const TWICE: u8 = 2;
+
+/// What the page plays: once, or [`TWICE`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+pub struct LabAsked {
+    pub twice: bool,
+}
 
 fn marker_places<R: Runtime>(app: &AppHandle<R>) -> Vec<PathBuf> {
     let path = app.path();
@@ -43,28 +54,52 @@ pub fn is_pending<R: Runtime>(app: &AppHandle<R>) -> bool {
     marker_places(app).iter().any(|place| place.is_file())
 }
 
-/// Whether Test Lab asked for the real game: the file is taken, so a second start of the
-/// launcher on the same phone plays nothing.
+/// Whether Test Lab asked for the real game, and how: the file is taken, so a second start
+/// of the launcher on the same phone plays nothing.
 #[tauri::command]
-pub fn lab_play_take<R: Runtime>(app: AppHandle<R>) -> bool {
+pub fn lab_play_take<R: Runtime>(app: AppHandle<R>) -> Option<LabAsked> {
     let places = marker_places(&app);
-    let mut near = false;
+    let mut tries = 0;
     let taken = places.iter().any(|place| {
         if !place.is_file() {
             return false;
         }
-        near = std::fs::read(place).is_ok_and(|words| words.starts_with(b"play near"));
+        tries = std::fs::read(place).map_or(0, |words| tries_of(&words));
         std::fs::remove_file(place).is_ok()
     });
-    NEAR.store(taken && near, Ordering::Relaxed);
+    let tries = if taken { tries } else { 0 };
+    TRIES.store(tries, Ordering::Relaxed);
     // Standard error reaches the phone's log (tag RustStdoutStderr) for run.mjs.
     eprintln!(
         "lab play: asked, {} ({} places looked at){}",
         if taken { "mark taken" } else { "no mark" },
         places.len(),
-        if taken && near { ", nearest view" } else { "" }
+        if tries & NEAR != 0 {
+            ", nearest view"
+        } else {
+            ""
+        }
     );
-    taken
+    if tries & TWICE != 0 {
+        eprintln!("lab play: the game starts twice");
+    }
+    taken.then_some(LabAsked {
+        twice: tries & TWICE != 0,
+    })
+}
+
+/// The tries the file's first line asks for: `play`, then any of `near` and `twice`.
+fn tries_of(words: &[u8]) -> u8 {
+    let line = words.split(|b| *b == b'\n').next().unwrap_or_default();
+    let mut parts = line.split(|b| *b == b' ');
+    if parts.next() != Some(b"play".as_slice()) {
+        return 0;
+    }
+    parts.fold(0, |tries, word| match word {
+        b"near" => tries | NEAR,
+        b"twice" => tries | TWICE,
+        _ => tries,
+    })
 }
 
 /// One step of the page's play, in the phone's log: printable words alone, bounded.
@@ -93,7 +128,7 @@ pub fn lab_play_world(state: State<'_, AppState>, instance_id: InstanceId) -> La
     let tier = crate::smooth::device_tier(state.physical_mib(), threads);
     write_world(&game.join("saves").join(WORLD))
         .and_then(|()| crate::smooth::first_options(&game, tier))
-        .and_then(|_| keep_frames(&game, NEAR.load(Ordering::Relaxed)))
+        .and_then(|_| keep_frames(&game, TRIES.load(Ordering::Relaxed)))
         .map_err(|e| LauncherError::from_io(&e, "Opening the world for the game"))
 }
 
@@ -101,12 +136,13 @@ pub fn lab_play_world(state: State<'_, AppState>, instance_id: InstanceId) -> La
 /// input for a minute at 30 frames a second, then 10: the lab never touches the screen, so
 /// every phone measured 30. Only a minimized game is held instead. Nor does the lab's game
 /// pause when the phone takes the focus away (a system dialog): it would measure the menu.
-/// With `near` it also draws the nearest view, a test of where a weak phone's time goes.
-fn keep_frames(game: &Path, near: bool) -> std::io::Result<()> {
+/// The `tries` are tests of where a weak phone's time goes: [`NEAR`] draws the nearest
+/// view.
+fn keep_frames(game: &Path, tries: u8) -> std::io::Result<()> {
     let options = game.join("options.txt");
     let old = std::fs::read_to_string(&options).unwrap_or_default();
     let mut ours = vec!["inactivityFpsLimit:minimized", "pauseOnLostFocus:false"];
-    if near {
+    if tries & NEAR != 0 {
         ours.extend(["renderDistance:2", "simulationDistance:5"]);
     }
     let mut text: String = old
@@ -294,7 +330,7 @@ mod tests {
     #[test]
     fn the_lab_game_is_not_held_at_30_frames_when_left_alone() {
         let dir = tempfile::tempdir().unwrap();
-        keep_frames(dir.path(), false).unwrap();
+        keep_frames(dir.path(), 0).unwrap();
         let options = dir.path().join("options.txt");
         assert_eq!(
             std::fs::read_to_string(&options).unwrap(),
@@ -305,7 +341,7 @@ mod tests {
             "lang:en_us\ninactivityFpsLimit:afk\npauseOnLostFocus:true\nmaxFps:120\n",
         )
         .unwrap();
-        keep_frames(dir.path(), false).unwrap();
+        keep_frames(dir.path(), 0).unwrap();
         assert_eq!(
             std::fs::read_to_string(&options).unwrap(),
             "lang:en_us\nmaxFps:120\ninactivityFpsLimit:minimized\npauseOnLostFocus:false\n"
@@ -321,12 +357,24 @@ mod tests {
             "renderDistance:6\nsimulationDistance:5\nrenderClouds:\"false\"\n",
         )
         .unwrap();
-        keep_frames(dir.path(), true).unwrap();
+        keep_frames(dir.path(), NEAR).unwrap();
         assert_eq!(
             std::fs::read_to_string(&options).unwrap(),
             "renderClouds:\"false\"\ninactivityFpsLimit:minimized\npauseOnLostFocus:false\n\
              renderDistance:2\nsimulationDistance:5\n"
         );
+    }
+
+    #[test]
+    fn the_lab_file_says_what_to_try() {
+        assert_eq!(tries_of(b"play\n"), 0);
+        assert_eq!(tries_of(b"play near\n"), NEAR);
+        assert_eq!(tries_of(b"play twice\n"), TWICE);
+        assert_eq!(tries_of(b"play near twice\n"), NEAR | TWICE);
+        assert_eq!(tries_of(b"play still\n"), 0);
+        assert_eq!(tries_of(b"play loud\n"), 0);
+        assert_eq!(tries_of(b"stay near\n"), 0);
+        assert_eq!(tries_of(b"\xff\x00near"), 0);
     }
 
     #[test]

@@ -274,6 +274,44 @@ impl Client {
         Share::from(&value).ok_or_else(server)
     }
 
+    /// A co-author points the owner's code at a version they published
+    /// only while the code still leads to `base`, else the version
+    /// it leads to now.
+    pub async fn move_code<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        version: &str,
+        code: &str,
+        base: &str,
+    ) -> LauncherResult<Moved> {
+        let code = read_code(code).ok_or_else(unknown)?;
+        if !our_id(version) || !our_id(base) {
+            return Err(not_found());
+        }
+        let token = self.token(app).await?;
+        let (status, value) = Self::answer(
+            self.http
+                .post(Self::url("/v1/shares"))
+                .bearer_auth(token)
+                .json(&json!({ "version": version, "code": code, "base": base })),
+            MAX_ANSWER_BYTES,
+        )
+        .await?;
+        match (status, value["error"].as_str().unwrap_or_default()) {
+            (200..=299, _) => Share::from(&value)
+                .map(|s| Moved::Moved(Box::new(s)))
+                .ok_or_else(server),
+            (409, "behind") => value["version"]
+                .as_str()
+                .filter(|v| our_id(v))
+                .map(|v| Moved::Behind {
+                    version: v.to_owned(),
+                })
+                .ok_or_else(server),
+            _ => Err(super::problem_of(status, &value)),
+        }
+    }
+
     /// Where a code an installation keeps leads now: `None` when it leads
     /// nowhere (taken back, or its pack removed).
     pub async fn lead(&self, code: &str) -> LauncherResult<Option<Share>> {
@@ -557,6 +595,325 @@ impl Client {
     }
 }
 
+/// Versions of a code's history read (services/mods `share_authors::STEPS`).
+pub const MAX_STEPS: usize = 10;
+/// The longest version number believed (services/mods `RestoreBody`).
+const MAX_NUMBER: usize = 64;
+
+/// One version a code led to, newest first in [`History`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Step {
+    pub version: String,
+    pub number: String,
+    /// Who published it: the player themselves, a friend by the nick this
+    /// computer has, or no one named (an account no longer a friend).
+    pub mine: bool,
+    pub nick: Option<String>,
+    /// Unix seconds.
+    pub at: i64,
+    /// The number of the earlier version this one brought back.
+    pub restored_from: Option<String>,
+    /// The code leads to it now.
+    pub current: bool,
+}
+
+/// The last versions of a code's pack, for its owner and co-authors.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct History {
+    /// The version the code leads to now.
+    pub version: String,
+    pub steps: Vec<Step>,
+    /// The number a version brought back gets: after the newest, and none
+    /// of the numbers listed.
+    pub next: String,
+}
+
+/// What bringing an earlier version back did.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase", tag = "outcome")]
+pub enum Restored {
+    /// The code leads to the new version, `number`, with the old one's files.
+    Done { version: String, number: String },
+    /// Someone updated the pack since the player looked: it leads to `version`.
+    Behind { version: String },
+}
+
+fn number_ok(number: &str) -> bool {
+    !number.is_empty() && number.len() <= MAX_NUMBER && !number.chars().any(char::is_control)
+}
+
+/// The catalog's history, with each publisher named by this computer: the
+/// player's own account, or one of `friends` (id, nick); bounded and checked.
+pub(crate) fn read_history(
+    value: &Value,
+    me: Option<&str>,
+    friends: &[(String, String)],
+) -> Option<History> {
+    let version = value["version"].as_str().filter(|v| our_id(v))?;
+    let named: HashMap<&str, &str> = friends
+        .iter()
+        .map(|(id, nick)| (id.as_str(), nick.as_str()))
+        .collect();
+    let steps: Vec<Step> = value["steps"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .take(MAX_STEPS)
+        .filter_map(|s| {
+            let id = s["version"].as_str().filter(|v| our_id(v))?;
+            let number = s["number"].as_str().filter(|n| number_ok(n))?;
+            let account = s["account"].as_str().unwrap_or_default();
+            let mine = me.is_some_and(|me| account_ok(account) && account == me);
+            Some(Step {
+                version: id.to_owned(),
+                number: line(number, MAX_NUMBER),
+                mine,
+                nick: (!mine)
+                    .then(|| named.get(account).map(|n| (*n).to_owned()))
+                    .flatten(),
+                at: s["at"].as_i64().unwrap_or_default().max(0),
+                restored_from: s["restoredFrom"]
+                    .as_str()
+                    .filter(|n| number_ok(n))
+                    .map(|n| line(n, MAX_NUMBER)),
+                current: id == version,
+            })
+        })
+        .collect();
+    let newest = steps.first().map(|s| s.number.as_str());
+    let mut next = super::publish::next_version(newest);
+    while steps.iter().any(|s| s.number == next) {
+        next = super::publish::next_version(Some(&next));
+    }
+    Some(History {
+        version: version.to_owned(),
+        steps,
+        next,
+    })
+}
+
+impl Client {
+    /// The last versions of a code's pack: the owner's and the
+    /// co-authors' view. Accounts never leave the catalog's answer for anything
+    /// but a match with `friends` here.
+    pub async fn history<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        code: &str,
+        me: Option<&str>,
+        friends: &[(String, String)],
+    ) -> LauncherResult<History> {
+        let code = read_code(code).ok_or_else(unknown)?;
+        let value = self
+            .with_token(
+                app,
+                self.http
+                    .get(Self::url(&format!("/v1/shares/{code}/history"))),
+            )
+            .await?;
+        read_history(&value, me, friends).ok_or_else(server)
+    }
+
+    /// Brings `version`, one of the code's last ones, back for everyone as a
+    /// new version `number`; `base` is the version the player saw as current.
+    pub async fn restore<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        code: &str,
+        version: &str,
+        number: &str,
+        base: &str,
+    ) -> LauncherResult<Restored> {
+        let code = read_code(code).ok_or_else(unknown)?;
+        if !our_id(version) || !our_id(base) || !number_ok(number) {
+            return Err(not_found());
+        }
+        let token = self.token(app).await?;
+        let (status, value) = Self::answer(
+            self.http
+                .post(Self::url(&format!("/v1/shares/{code}/restore")))
+                .bearer_auth(token)
+                .json(&json!({ "version": version, "number": number, "base": base })),
+            MAX_ANSWER_BYTES,
+        )
+        .await?;
+        match (status, value["error"].as_str().unwrap_or_default()) {
+            (200..=299, _) => {
+                let version = value["version"]
+                    .as_str()
+                    .filter(|v| our_id(v))
+                    .ok_or_else(server)?;
+                Ok(Restored::Done {
+                    version: version.to_owned(),
+                    number: number.to_owned(),
+                })
+            }
+            (409, "behind") => {
+                let version = value["version"]
+                    .as_str()
+                    .filter(|v| our_id(v))
+                    .ok_or_else(server)?;
+                Ok(Restored::Behind {
+                    version: version.to_owned(),
+                })
+            }
+            _ => Err(super::problem_of(status, &value)),
+        }
+    }
+}
+
+/// Co-authors a code holds at most (services/mods `share_authors::AUTHORS`).
+pub const MAX_AUTHORS: usize = 5;
+
+/// One co-author of a code's pack, named by this computer.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Author {
+    pub id: String,
+    /// The nick this computer has for the friend; none when they are no
+    /// longer a friend here.
+    pub nick: Option<String>,
+    pub mine: bool,
+}
+
+/// Who changes a code's pack: its owner and up to five co-authors.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Authors {
+    /// What the asking account is: `owner` or `author`.
+    pub me: &'static str,
+    /// The owner, named as a co-author is.
+    pub owner: Author,
+    pub authors: Vec<Author>,
+    pub most: u32,
+}
+
+/// What making a friend a co-author did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum AuthorAdded {
+    Added,
+    /// They have not installed the pack by its code.
+    NotInstalled,
+    /// The code has its five co-authors.
+    Full,
+    /// The catalog no longer sees them as the owner's friend.
+    NotFriend,
+}
+
+pub(crate) fn read_authors(
+    value: &Value,
+    me: Option<&str>,
+    friends: &[(String, String)],
+) -> Option<Authors> {
+    let named: HashMap<&str, &str> = friends
+        .iter()
+        .map(|(id, nick)| (id.as_str(), nick.as_str()))
+        .collect();
+    let person = |id: &str| -> Option<Author> {
+        account_ok(id).then(|| Author {
+            id: id.to_owned(),
+            nick: named.get(id).map(|n| (*n).to_owned()),
+            mine: me == Some(id),
+        })
+    };
+    let role = match value["me"].as_str()? {
+        "owner" => "owner",
+        "author" => "author",
+        _ => return None,
+    };
+    let owner = person(value["owner"].as_str()?)?;
+    let mut seen = std::collections::HashSet::new();
+    let authors = value["authors"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|a| a.as_str())
+        .filter(|a| *a != owner.id && seen.insert(*a))
+        .filter_map(person)
+        .take(MAX_AUTHORS)
+        .collect();
+    Some(Authors {
+        me: role,
+        owner,
+        authors,
+        most: value["most"]
+            .as_u64()
+            .map_or(MAX_AUTHORS as u32, |n| n.min(MAX_AUTHORS as u64) as u32),
+    })
+}
+
+impl Client {
+    /// Who changes a code's pack, for its owner and co-authors.
+    pub async fn authors<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        code: &str,
+        me: Option<&str>,
+        friends: &[(String, String)],
+    ) -> LauncherResult<Authors> {
+        let code = read_code(code).ok_or_else(unknown)?;
+        let value = self
+            .with_token(
+                app,
+                self.http
+                    .get(Self::url(&format!("/v1/shares/{code}/authors"))),
+            )
+            .await?;
+        read_authors(&value, me, friends).ok_or_else(server)
+    }
+
+    /// The owner makes a friend who installed the pack a co-author.
+    pub async fn add_author<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        code: &str,
+        account: &str,
+    ) -> LauncherResult<AuthorAdded> {
+        let code = read_code(code).ok_or_else(unknown)?;
+        if !account_ok(account) {
+            return Err(not_found());
+        }
+        let token = self.token(app).await?;
+        let (status, value) = Self::answer(
+            self.http
+                .put(Self::url(&format!("/v1/shares/{code}/authors/{account}")))
+                .bearer_auth(token),
+            MAX_ANSWER_BYTES,
+        )
+        .await?;
+        match (status, value["error"].as_str().unwrap_or_default()) {
+            (200..=299, _) => Ok(AuthorAdded::Added),
+            (409, "not_installed") => Ok(AuthorAdded::NotInstalled),
+            (429, "too_many_authors") => Ok(AuthorAdded::Full),
+            (403, "not_a_friend") => Ok(AuthorAdded::NotFriend),
+            _ => Err(super::problem_of(status, &value)),
+        }
+    }
+
+    /// The owner takes a co-author's right to change the pack away.
+    pub async fn remove_author<R: Runtime>(
+        &self,
+        app: &AppHandle<R>,
+        code: &str,
+        account: &str,
+    ) -> LauncherResult<()> {
+        let code = read_code(code).ok_or_else(unknown)?;
+        if !account_ok(account) {
+            return Err(not_found());
+        }
+        self.with_token(
+            app,
+            self.http
+                .delete(Self::url(&format!("/v1/shares/{code}/authors/{account}"))),
+        )
+        .await
+        .map(|_| ())
+    }
+}
+
 /// The catalog's answer about a code's list: only the friends asked about,
 /// once each, by the nick this computer has; counts bounded.
 fn read_members(value: &Value, named: &HashMap<&str, &str>) -> Members {
@@ -652,6 +1009,26 @@ pub fn say_left<R: Runtime>(app: &AppHandle<R>, code: String) {
     });
 }
 
+/// What pointing a code at a co-author's version did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Moved {
+    Moved(Box<Share>),
+    /// Someone updated the pack first: the version the code leads to now.
+    Behind {
+        version: String,
+    },
+}
+
+/// A co-author's side of the share screen: who updated the pack
+/// since this installation had it, when someone did.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AuthorSide {
+    pub behind: Option<Step>,
+    /// The number the co-author's update gets.
+    pub next: String,
+}
+
 /// What an installation remembers of its last share.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -672,6 +1049,15 @@ pub struct Record {
     /// "Changed" in "Mine".
     #[serde(default)]
     pub print: String,
+    /// A co-author's installation: the pack is its owner's, and the
+    /// code is the one the installation came by.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub author: bool,
+    /// For a co-author, the version the code led to when this installation
+    /// last had the pack: an update goes on top of it only while the code
+    /// still leads there.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub base: String,
 }
 
 fn by_link() -> String {
@@ -688,6 +1074,17 @@ impl Record {
             who: if who == "friends" { "friends" } else { "link" }.to_owned(),
             version: line(version, 48),
             print: String::new(),
+            author: false,
+            base: String::new(),
+        }
+    }
+
+    /// A co-author's record of the installation `pack` came to by `code`.
+    pub fn author(project: &str, code: &str, version: &str, base: &str) -> Self {
+        Self {
+            author: true,
+            base: if our_id(base) { base } else { "" }.to_owned(),
+            ..Self::new(project, code, "", "link", version)
         }
     }
 }
@@ -708,6 +1105,11 @@ pub fn record(root: &DataRoot, id: InstanceId) -> Option<Record> {
         }
         _ => None,
     }
+}
+
+/// Forgets a co-author's record: they are no longer one.
+pub fn forget_record(root: &DataRoot, id: InstanceId) {
+    let _ = std::fs::remove_file(record_path(root, id));
 }
 
 pub fn save_record(root: &DataRoot, id: InstanceId, record: &Record) -> LauncherResult<()> {
@@ -908,6 +1310,101 @@ mod tests {
         )
         .unwrap();
         assert_eq!(record(&root, id), None);
+        // A co-author's record keeps the version it builds on; junk is not one.
+        let version = "0190a000-0000-7000-8000-000000000010";
+        save_record(
+            &root,
+            id,
+            &Record::author(project, "K7QM3XRP", "1.6", version),
+        )
+        .unwrap();
+        let kept = record(&root, id).unwrap();
+        assert!(kept.author);
+        assert_eq!(kept.base, version);
+        assert_eq!(Record::author(project, "K7QM3XRP", "1.6", "../x").base, "");
+        // An owner's record says nothing of either.
+        let owner =
+            serde_json::to_value(Record::new(project, "K7QM3XRP", "d", "link", "1")).unwrap();
+        assert!(owner.get("author").is_none() && owner.get("base").is_none());
+        forget_record(&root, id);
+        assert_eq!(record(&root, id), None);
+    }
+
+    #[test]
+    fn a_history_names_only_the_player_and_friends_and_is_bounded() {
+        let me = "11111111-1111-1111-1111-111111111111";
+        let friend = "22222222-2222-2222-2222-222222222222";
+        let stranger = "33333333-3333-3333-3333-333333333333";
+        let v = |n: u8| format!("{n:08}-0000-0000-0000-000000000000");
+        let mut steps = vec![
+            json!({"version": v(3), "number": "1.3", "account": friend, "at": 30, "restoredFrom": "1.1"}),
+            json!({"version": v(2), "number": "1.2", "account": me, "at": 20}),
+            json!({"version": v(1), "number": "1.1", "account": stranger, "at": -5}),
+            json!({"version": "junk", "number": "1.0", "account": me, "at": 1}),
+            json!({"version": v(9), "number": "", "account": me, "at": 1}),
+            json!({"version": v(8), "number": "1\u{0}", "account": me, "at": 1}),
+        ];
+        steps.extend(
+            (0..20).map(|n| json!({"version": v(50 + n), "number": "2", "account": me, "at": 1})),
+        );
+        let value = json!({ "version": v(3), "steps": steps });
+        let friends = vec![(friend.to_owned(), "Max".to_owned())];
+        let history = read_history(&value, Some(me), &friends).unwrap();
+        assert_eq!(history.version, v(3));
+        assert!(history.steps.len() <= MAX_STEPS);
+        let first = &history.steps[0];
+        assert!(first.current && !first.mine);
+        assert_eq!(first.nick.as_deref(), Some("Max"));
+        assert_eq!(first.restored_from.as_deref(), Some("1.1"));
+        assert_eq!(history.next, "1.4");
+        assert!(history.steps[1].mine && history.steps[1].nick.is_none());
+        let third = &history.steps[2];
+        assert!(!third.mine && third.nick.is_none() && third.at == 0 && !third.current);
+        // A version, number or control character the catalog should not send is dropped.
+        assert!(
+            history
+                .steps
+                .iter()
+                .all(|s| our_id(&s.version) && number_ok(&s.number))
+        );
+        // Signed out, no step is the player's.
+        let history = read_history(&value, None, &[]).unwrap();
+        assert!(history.steps.iter().all(|s| !s.mine && s.nick.is_none()));
+        assert!(read_history(&json!({ "version": "x", "steps": [] }), None, &[]).is_none());
+    }
+
+    #[test]
+    fn co_authors_are_named_only_from_this_computer_and_bounded() {
+        let me = "11111111-1111-1111-1111-111111111111";
+        let max = "22222222-2222-2222-2222-222222222222";
+        let other = "33333333-3333-3333-3333-333333333333";
+        let mut authors: Vec<Value> = vec![json!(max), json!(max), json!(me), json!("junk")];
+        authors.extend((0..10).map(|n| json!(format!("4444444{n}-4444-4444-4444-444444444444"))));
+        let value = json!({ "owner": other, "authors": authors, "me": "author", "most": 99 });
+        let friends = vec![(max.to_owned(), "Max".to_owned())];
+        let found = read_authors(&value, Some(me), &friends).unwrap();
+        assert_eq!(found.me, "author");
+        assert!(found.owner.nick.is_none() && !found.owner.mine);
+        assert_eq!(found.authors.len(), MAX_AUTHORS);
+        assert_eq!(found.authors[0].nick.as_deref(), Some("Max"));
+        assert!(found.authors[1].mine);
+        assert_eq!(found.most, MAX_AUTHORS as u32);
+        assert!(
+            read_authors(
+                &json!({ "owner": other, "authors": [], "me": "boss" }),
+                None,
+                &[]
+            )
+            .is_none()
+        );
+        assert!(
+            read_authors(
+                &json!({ "owner": "x", "authors": [], "me": "owner" }),
+                None,
+                &[]
+            )
+            .is_none()
+        );
     }
 
     #[test]

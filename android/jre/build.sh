@@ -76,6 +76,9 @@ git -c core.hooksPath=/dev/null -C "$src" fetch --quiet --depth 1 origin "refs/t
 git -c core.hooksPath=/dev/null -C "$src" checkout --quiet --force "$commit"
 git -c core.hooksPath=/dev/null -C "$src" clean --quiet -fdx
 git -c core.hooksPath=/dev/null -C "$src" apply --whitespace=nowarn "$here/$major/android.diff"
+# Ours: links and folders the game opens go to the game screen, not to a program the
+# phone would refuse to start (AndroidOpen).
+git -c core.hooksPath=/dev/null -C "$src" apply --whitespace=nowarn "$here/$major/open.diff"
 # OpenJDK asks Linux linkers for DT_RPATH (--disable-new-dtags); Android's linker reads
 # only DT_RUNPATH, so the runtime's programs and libraries ask for that instead.
 m4="$src/make/autoconf/flags-cflags.m4"

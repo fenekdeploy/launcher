@@ -28,10 +28,11 @@ import net.minecraft.network.chat.Style;
  */
 public final class SafeLine {
     /**
-     * Set by the hook of addMessage(Component), whose line then goes on (1.19.1 on) to the
-     * addMessage that a player's line comes to directly: that one leaves it as it is.
+     * The line the hook of addMessage(Component) passed on (1.19.1 on) to the addMessage that a
+     * player's line comes to directly: that one leaves this very line as it is. Kept as the line,
+     * not a flag, so a line another mod stopped there never lets the next player's line through.
      */
-    private static boolean done;
+    private static Component done;
 
     private static volatile Method fromJson;
     private static volatile Method toJson;
@@ -79,13 +80,16 @@ public final class SafeLine {
 
     /** First thing in addMessage(Component): a line from the server or the game. The game's thread. */
     public static Component system(Component message) {
-        done = true;
+        Component out;
         if (message != null && message == kept) {
             // Its file's name and the two words are the game's and ours; its link opens the picture.
             kept = null;
-            return message;
+            out = message;
+        } else {
+            out = filter(message, false);
         }
-        return filter(message, false);
+        done = out;
+        return out;
     }
 
     /**
@@ -93,8 +97,9 @@ public final class SafeLine {
      * player's line comes directly and the others from addMessage(Component), already checked.
      */
     public static Component player(Component message) {
-        if (done) {
-            done = false;
+        Component checked = done;
+        done = null;
+        if (message != null && message == checked) {
             return message;
         }
         return filter(message, true);

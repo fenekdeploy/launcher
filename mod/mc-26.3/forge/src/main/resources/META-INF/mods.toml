@@ -16,6 +16,6 @@ displayTest = "IGNORE_ALL_VERSION"
 [[dependencies.fenekskins]]
 modId = "minecraft"
 mandatory = true
-versionRange = "[26.1,26.3]"
+versionRange = "${minecraft}"
 ordering = "NONE"
 side = "CLIENT"

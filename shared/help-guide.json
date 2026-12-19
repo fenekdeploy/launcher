@@ -64,6 +64,20 @@
         "window": { "text": "instanceSettings.window", "up": "group" }
       }
     },
+    "instance-settings-java": {
+      "about": "The same settings scrolled to Java, which the play bar hides otherwise.",
+      "launcher": "installation-settings",
+      "open": [{ "nav": "home" }, { "button": "details.title" }],
+      "scroll": "java",
+      "rings": { "java": { "text": "instanceSettings.java", "up": "group" } }
+    },
+    "instance-settings-window": {
+      "about": "The same settings scrolled to the window, which the play bar hides otherwise.",
+      "launcher": "installation-settings",
+      "open": [{ "nav": "home" }, { "button": "details.title" }],
+      "scroll": "window",
+      "rings": { "window": { "text": "instanceSettings.window", "up": "group" } }
+    },
     "instance-settings-lower": {
       "about": "The same settings lower down: the launcher's skins and \"Save\".",
       "launcher": "installation-settings",
@@ -332,11 +346,11 @@
       }
     },
     "backups-returned": {
-      "about": "The deleted installation brought back: it is in \"Installations\" again. It comes back last in the list, after the demo's seven: scrolled up to show.",
+      "about": "The deleted installation brought back: it is in \"Installations\" again. In the Recent order it comes back fifth, between \"Classic 1.12.2\" and \"Old beta\": scrolled to show.",
       "launcher": "installations",
       "open": [{ "nav": "backups" }, { "button": "backups.bringBack" }, { "nav": "home" }],
       "scroll": "returned",
-      "rings": { "returned": { "part": "row", "index": 7 } }
+      "rings": { "returned": { "part": "row", "index": 4 } }
     },
     "worlds": {
       "about": "A room opened by the screen before stays open: back to the rooms first.",
@@ -484,6 +498,8 @@
         "tabs": { "role": "tablist" },
         "upload": { "part": "uploadButton" },
         "catalog": { "tab": "accounts.skins.catalog.tab" },
+        "sets": { "button": "accounts.skins.wardrobe.tabs.set", "starts": true },
+        "capes": { "button": "accounts.skins.wardrobe.tabs.cape", "starts": true },
         "byNick": { "button": "accounts.skins.wardrobe.byNick" },
         "editor": { "button": "accounts.skins.editor.open" },
         "saveSet": { "button": "accounts.skins.wardrobe.saveSet" }
@@ -708,7 +724,7 @@
     "settings": {
       "about": "The tab says \"Language\" after its own word in another language.",
       "launcher": "settings",
-      "open": [{ "nav": "settings" }],
+      "open": [{ "nav": "settings" }, { "tab": "settings.sections.general" }],
       "rings": {
         "find": { "button": "palette.find" },
         "language": { "tab": "settings.sections.language", "starts": true },
@@ -733,7 +749,7 @@
     },
     "settings-data": {
       "launcher": "settings",
-      "open": [{ "nav": "settings" }],
+      "open": [{ "nav": "settings" }, { "tab": "settings.sections.general" }],
       "scroll": "move",
       "rings": {
         "data": { "heading": "settings.dataLocation", "up": "panel" },
@@ -743,7 +759,7 @@
     },
     "settings-updates": {
       "launcher": "settings",
-      "open": [{ "nav": "settings" }],
+      "open": [{ "nav": "settings" }, { "tab": "settings.sections.general" }],
       "scroll": "check",
       "rings": {
         "updates": { "heading": "updates.settings.title", "up": "panel" },
@@ -1065,7 +1081,12 @@
     "mods-launch-check": {
       "about": "\"Play\" with a mod that lacks one it needs: the launcher asks first. \"Update …\": the catalog's version for one the jars find too old (FixableProblems).",
       "launcher": "installations",
-      "open": [{ "nav": "home" }, { "button": "install.play" }],
+      "open": [
+        { "nav": "home" },
+        { "scene": "mods" },
+        { "nav": "home" },
+        { "button": "install.play" }
+      ],
       "rings": {
         "check": { "role": "dialog" },
         "fix": { "button": "mods.problems.update", "starts": true }

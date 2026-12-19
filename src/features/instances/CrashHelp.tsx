@@ -90,9 +90,11 @@ export function CrashHelp({
   const [linkError, setLinkError] = useState<string | null>(null);
   const text = crashText(diagnosis);
   const error = openFolder.error ?? repair.error;
-  // The mod the game needs, from the catalog: offered once it is found.
+  // The mod the game needs, from the catalog: offered once it is found. A mod
+  // made for another loader: its own version for this installation's loader.
+  const otherLoader = diagnosis.kind === 'mod_for_other_loader';
   const needed = diagnosis.actions.includes('update_mod')
-    ? (diagnosis.details.dependencyId ?? null)
+    ? ((otherLoader ? diagnosis.details.modId : diagnosis.details.dependencyId) ?? null)
     : null;
   const key = needed === null ? null : `${instance.id} ${needed}`;
   const [found, setFound] = useState<{ key: string; fix: ModsFix | null } | null>(null);
@@ -352,6 +354,12 @@ export function CrashHelp({
     (folders[action] !== undefined && openFolder.pending);
 
   const label = (action: CrashAction): string => {
+    if (action === 'update_mod' && fix !== null && otherLoader && instance.loader !== null)
+      return strings.mods.problems.replace({
+        loader:
+          (strings.mods.loaderNames as Record<string, string | undefined>)[instance.loader.kind] ??
+          instance.loader.kind,
+      });
     if (action === 'update_mod' && fix !== null)
       return (
         fix.installed === null ? t.installMod : fix.pinned === true ? t.unpinAndUpdate : t.updateMod
@@ -371,9 +379,13 @@ export function CrashHelp({
   // So does a game crash without mods: the player has nothing to remove,
   // so the cause is almost always ours or the device's. 26.4 on phones closed at start
   // ("Loading JNA") for days, and with the report in "⋯" nobody sent one.
+  // So does a crash in our own code, whatever the game was running: only we can fix it,
+  // and 1.2.3's crashes drawing an entity through the skins mod came with no report.
   const reportFirst =
     fixedIn === null &&
-    (unexplained || (diagnosis.kind === 'game_crash' && instance.loader === null));
+    (unexplained ||
+      diagnosis.ours === true ||
+      (diagnosis.kind === 'game_crash' && instance.loader === null));
   // A crash in a world: its own fixes (stop the broken thing, the world's copy) come first.
   const worldFirst = diagnosis.inWorld?.world !== undefined;
   const visible = reportFirst || worldFirst || fixedIn !== null ? [] : shown.slice(0, 2);

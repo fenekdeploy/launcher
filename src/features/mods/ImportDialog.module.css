@@ -175,6 +175,27 @@
   gap: calc(var(--space-1) + 0.125rem);
 }
 
+/* "N more": a tag-sized button that opens the rest of the list in place. */
+.fitsToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-block-size: 1.5rem;
+  padding: 0.0625rem 0.45rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fitsToggle:hover {
+  background: var(--color-hover);
+}
+
 .foot {
   display: flex;
   align-self: end;

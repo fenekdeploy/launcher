@@ -10,9 +10,7 @@
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use iroh::endpoint::Connection;
-#[cfg(test)]
-use iroh::endpoint::VarInt;
+use iroh::endpoint::{Connection, VarInt};
 use iroh::{Endpoint, EndpointAddr, EndpointId, RelayUrl};
 use tokio::task::JoinHandle;
 
@@ -691,7 +689,10 @@ async fn watch(
             }
             continue;
         }
-        if !std::mem::replace(&mut *lock(&shared.reconnecting), true) {
+        // The host closes a connection no one played over for a while: a new
+        // one is opened without telling the player, as nothing was lost.
+        let idle = closed_idle(&current);
+        if !idle && !std::mem::replace(&mut *lock(&shared.reconnecting), true) {
             *lock(&shared.path) = None;
             (shared.on_change)();
         }
@@ -702,8 +703,10 @@ async fn watch(
                 *lock(&shared.relay) = relay.clone();
                 // A new connection counts its packets from nothing.
                 lock(&shared.samples).clear();
-                lock(&shared.metrics).on_reconnect(relay.as_deref());
-                count_world("reconnected");
+                if !idle {
+                    lock(&shared.metrics).on_reconnect(relay.as_deref());
+                    count_world("reconnected");
+                }
                 *lock(&connection) = fresh;
                 *lock(&shared.reconnecting) = false;
                 (shared.on_change)();
@@ -725,6 +728,15 @@ async fn watch(
             }
         }
     }
+}
+
+/// Whether the host closed `connection` for carrying no game for a while.
+fn closed_idle(connection: &Connection) -> bool {
+    matches!(
+        connection.close_reason(),
+        Some(iroh::endpoint::ConnectionError::ApplicationClosed(close))
+            if close.error_code == VarInt::from_u32(crate::tunnel::host::CLOSE_IDLE)
+    )
 }
 
 /// A new connection to the room's current host. `Err(Some)` when the room

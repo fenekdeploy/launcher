@@ -103,13 +103,42 @@ function Rows({
 export function PackChanges({
   changes,
   ticks,
+  listed = false,
 }: {
   changes: ModsChanges;
   /** Ticks for the added mods, in the update window. */
   ticks?: AddedTicks | undefined;
+  /** The lists in sight, without the counts line: a history row already says them. */
+  listed?: boolean;
 }) {
   const t = strings.mods.changes;
   const counts = changesCounts(changes);
+  if (listed) {
+    return (
+      <div className={styles.changes}>
+        {changes.game !== null && (
+          <p className={styles.changesGame}>
+            {t.game}{' '}
+            <bdi dir="ltr">
+              {gameVersionName(changes.game.from)} → {gameVersionName(changes.game.to)}
+            </bdi>
+          </p>
+        )}
+        {changes.loader !== null && (
+          <p>
+            {t.loader}{' '}
+            <bdi dir="ltr">
+              {changes.loader.from} → {changes.loader.to}
+            </bdi>
+          </p>
+        )}
+        {changesNone(changes) && <p className={styles.muted}>{t.nothing}</p>}
+        <Rows heading={t.addedTitle} list={changes.added} count={changes.addedCount} />
+        <Rows heading={t.updatedTitle} list={changes.updated} count={changes.updatedCount} />
+        <Rows heading={t.removedTitle} list={changes.removed} count={changes.removedCount} />
+      </div>
+    );
+  }
   return (
     <div className={styles.changes}>
       {changes.game !== null && (

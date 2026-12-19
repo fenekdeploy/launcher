@@ -2238,15 +2238,35 @@ impl LaunchService {
             launch.lwjgl2 = super::phone::lwjgl2(&plan.libraries);
             launch.applet = super::phone::applet(&plan.main_class, &plan.game_arguments);
             let mut launch = launch.on_java(&java, &root.runtimes_dir())?;
+            // Java's class cache (`GameCds.kt`) takes no class of a signed jar: the game's
+            // own jar goes without Mojang's signature where the cache is used.
+            if launch.java >= 17 && launch.module_path.is_empty() {
+                let mut classpath = std::mem::take(&mut launch.classpath);
+                let clients = root.path().join("shared").join("clients");
+                let (classpath, swapped) = tokio::task::spawn_blocking(move || {
+                    let swapped = super::unsigned_client::swap(&mut classpath, &clients);
+                    (classpath, swapped)
+                })
+                .await
+                .map_err(|_| {
+                    LauncherError::new(ErrorCode::GameSpawnFailed, "Preparing the launch")
+                })?;
+                launch.classpath = classpath;
+                if swapped.is_err() {
+                    console.warn("The game's jar could not be copied for the class cache");
+                }
+            }
             let settings = self.host.app_state().settings();
             let language = settings.language;
             launch.touch = Box::new(super::phone::TouchWords::for_language(language.as_str()));
+            launch.links = super::phone::LinkWords::for_language(language.as_str());
             launch.dark = match settings.theme {
                 crate::storage::models::Theme::Dark => Some(true),
                 crate::storage::models::Theme::Light => Some(false),
                 crate::storage::models::Theme::System => None,
             };
             launch.hosts = crate::worlds::solo::guest_limit(self.host.app_state()) > 0;
+            launch.safe_links = parental_view.on && crate::parental::shared().safe_chat();
             launch.resolution = phone_resolution;
             // What the game screen shows while the game starts: the installation's name,
             // its facts and the picture the interface drew for it, if it is still a cover.
@@ -2268,6 +2288,38 @@ impl LaunchService {
                 crate::smooth::this_phone_tier(self.host.app_state().physical_mib()),
                 this_phone,
             );
+            // Animated blocks held still where the phone's driver takes most of a frame for
+            // each new animation frame; taken out again where the rules no longer
+            // name the phone.
+            {
+                let names = crate::phone_pace::still_blocks(this_phone);
+                let game = root.game_dir(instance_id);
+                let data = root.clone();
+                match tokio::task::spawn_blocking(move || {
+                    let format = (!names.is_empty())
+                        .then(|| {
+                            crate::game_settings::data_version::resource_pack_format(
+                                &data,
+                                instance_id,
+                            )
+                        })
+                        .flatten();
+                    crate::still_blocks::place(&game, &names, format)
+                })
+                .await
+                {
+                    Ok(Ok(crate::still_blocks::Done::TurnedOn)) => {
+                        console.info("Animated blocks are held still on this phone");
+                    }
+                    Ok(Ok(crate::still_blocks::Done::TakenOut)) => {
+                        console.info("Animated blocks move again on this phone");
+                    }
+                    Ok(Ok(_)) => {}
+                    _ => console.warn(
+                        "Animated blocks could not be held still: the pack was left as it is",
+                    ),
+                }
+            }
             // Zink (stage 8): our Mesa, checked file by file before every game and
             // downloaded the first time; without it the game draws as it would.
             if phone_renderer.for_game(

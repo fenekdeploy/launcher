@@ -42,8 +42,6 @@ pub const KINDS: &[(&str, u64)] = &[
     ("launcher-jars", 512 * 1024),
     // Mod IDs the launcher knows more of: `shared/mod-knowledge.json`.
     ("mod-knowledge", 32 * 1024),
-    // The "Checked" mark's descriptors, as the nightly Game test records them.
-    ("verified-versions", 16 * 1024),
     // Hardware thresholds the phone lab and players' numbers tune: `shared/tuning.json`.
     ("tuning", 8 * 1024),
     // More patterns for the causes of a crash the launcher knows: `shared/crash-patterns.json`.
@@ -101,6 +99,9 @@ pub const KINDS: &[(&str, u64)] = &[
     // The natives games on desktop Linux on ARM run with:
     // `shared/linux-arm-natives.json`.
     ("linux-arm-natives", 64 * 1024),
+    // Mod versions known to break the game, as the crash service keeps them
+    // once a person confirmed each.
+    ("broken-mods", 256 * 1024),
 ];
 /// The phone's Javas.
 pub const PHONE_RUNTIMES: &str = "phone-runtimes";
@@ -110,8 +111,6 @@ pub const COMPAT_MESA: &str = "compat-mesa";
 pub const LAUNCHER_JARS: &str = "launcher-jars";
 /// Mod IDs the launcher knows more of.
 pub const MOD_KNOWLEDGE: &str = "mod-knowledge";
-/// The "Checked" mark's descriptors.
-pub const VERIFIED_VERSIONS: &str = "verified-versions";
 /// Hardware thresholds.
 pub const TUNING: &str = "tuning";
 /// More crash patterns.
@@ -161,6 +160,8 @@ pub const HELP_GUIDE: &str = "help-guide";
 /// The natives games on desktop Linux on ARM run with.
 pub const LINUX_ARM_NATIVES: &str = "linux-arm-natives";
 /// Where they are on the update server: `<PATH_PREFIX><kind>.json`.
+/// Mod versions known to break the game.
+pub const BROKEN_MODS: &str = "broken-mods";
 pub const PATH_PREFIX: &str = "/v1/signed/";
 /// The serial index on the update server (`{"serials": {"<kind>": <serial>}}`).
 pub const INDEX_PATH: &str = "/v1/signed/index.json";
@@ -716,39 +717,6 @@ pub mod mod_knowledge {
                 .bytes()
                 .all(|b| b.is_ascii_alphanumeric() || b".-_".contains(&b))
             && !["key.", "key.keyboard.", "key.mouse."].contains(&start)
-    }
-}
-
-/// The "Checked" mark (`catalog/compatibility.rs`): `data` is `{"versions": [{"id",
-/// "sha1": [..]}]}` as the nightly Game test recorded them. It only adds descriptors to
-/// versions the launcher lists already; a version of its own stays a person's change.
-pub mod verified_versions {
-    /// The most descriptors a version keeps.
-    const MAX_SUMS: usize = 3;
-
-    /// Whether the signed list names `sha1` for `id`.
-    pub fn has(id: &str, sha1: &str) -> bool {
-        super::current(super::VERIFIED_VERSIONS).is_some_and(|data| has_in(&data, id, sha1))
-    }
-
-    pub(super) fn has_in(data: &serde_json::Value, id: &str, sha1: &str) -> bool {
-        let Some(versions) = data.get("versions").and_then(serde_json::Value::as_array) else {
-            return false;
-        };
-        versions
-            .iter()
-            .filter(|v| v.get("id").and_then(serde_json::Value::as_str) == Some(id))
-            .filter_map(|v| v.get("sha1").and_then(serde_json::Value::as_array))
-            .any(|sums| {
-                sums.iter()
-                    .take(MAX_SUMS)
-                    .filter_map(serde_json::Value::as_str)
-                    .any(|s| {
-                        s.len() == 40
-                            && s.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
-                            && s == sha1
-                    })
-            })
     }
 }
 

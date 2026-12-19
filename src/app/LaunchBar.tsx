@@ -11,6 +11,7 @@ import { againText, minutesText } from '../features/parental/time';
 import { progressPercent } from '../lib/format';
 import { ipc } from '../lib/ipc';
 import { strings } from '../lib/strings';
+import { leaveGuarded } from '../lib/unsaved';
 import { useCommand } from '../lib/useCommand';
 import { detailSentences, percentTail, stateLine } from '../features/downloads/operationText';
 import {
@@ -178,6 +179,11 @@ function ChosenBar({
   const install = useCommand((requestId: string, id: string) => ipc.installInstance(id, requestId));
   const repair = useCommand((requestId: string, id: string) => ipc.repairInstance(id, requestId));
   const play = useCommand((requestId: string, id: string) => ipc.launchGame(id, requestId));
+  // Settings edited and not saved yet would not be in the game: Play asks first, as
+  // leaving the screen does, and starts once they are saved or dropped.
+  const launch = () => {
+    leaveGuarded(() => void play.run(instance.id));
+  };
   // "Gamepad": once per installation, Play with a gamepad connected asks first.
   const pad = useGamepad();
   const [padAsk, setPadAsk] = useState(false);
@@ -214,7 +220,7 @@ function ChosenBar({
     runMain();
   };
   const runMain = () => {
-    if (main.command === 'launch') void play.run(instance.id);
+    if (main.command === 'launch') launch();
     else if (main.command === 'install') void install.run(instance.id);
     else if (main.command === 'repair') void repair.run(instance.id);
     else if (main.command === 'space') openSpaceFor(instance, snapshot, size);
@@ -291,7 +297,7 @@ function ChosenBar({
             if (padOn.pending) return;
             void padOn.run(instance.id).then((done) => {
               setPadAsk(false);
-              if (done?.health === 'ready') void play.run(instance.id);
+              if (done?.health === 'ready') launch();
             });
           }}
         >
@@ -304,7 +310,7 @@ function ChosenBar({
           onClick={() => {
             if (padOn.pending) return;
             setPadAsk(false);
-            void play.run(instance.id);
+            launch();
           }}
         >
           {g.launchSkip}

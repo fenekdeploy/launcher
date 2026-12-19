@@ -15,10 +15,11 @@ import type {
 } from '../../lib/contracts';
 import { describeIpcError, ipc } from '../../lib/ipc';
 import { numberLocale, strings } from '../../lib/strings';
-import { cannotAdd, installKind, isolate, loaderOf } from './helpers';
+import { cannotAdd, installKind, isolate, loaderOf, trailerOf } from './helpers';
 import { InstallationSelect } from '../instances/InstallationSelect';
 import { type Offer, ProjectCard } from './ProjectCard';
 import { ProjectDescription } from './ProjectDescription';
+import { TrailerRow } from './ProjectTrailer';
 import { ProjectDependencies, ProjectSimilar } from './ProjectRelated';
 import { ProjectVersions, type VersionsSummary } from './ProjectVersions';
 import { bestPack, bestVersion, dependenciesOf, gameRange, pageOf, versionsFor } from './versions';
@@ -393,6 +394,7 @@ export function ProjectPage({
   const similarHits = similar?.error === undefined ? (similar?.value ?? []) : [];
   const title = project.title || project.slug;
 
+  const trailer = trailerOf(project);
   return (
     <div className={styles.page}>
       {back}
@@ -416,6 +418,7 @@ export function ProjectPage({
               select.current?.focus();
             }}
           />
+          {trailer !== null && <TrailerRow project={project} trailer={trailer} />}
           {depsOf !== null && dependencies.length > 0 && (
             <ProjectDependencies
               rows={dependencies}
@@ -437,7 +440,7 @@ export function ProjectPage({
           {project.goneAt !== null && <Notice tone="info">{t.gone}</Notice>}
           {kind === 'modpack' && (
             <Notice tone="info" dismissKey="mods.modpacksHint">
-              {strings.mods.modpacksHint}
+              {strings.mods.modpackIsInstallation}
             </Notice>
           )}
           <ProjectDescription key={project.id} project={project} review={review} onLink={onLink} />

@@ -413,6 +413,7 @@ async fn a_search_finds_the_mod_and_puts_every_file_back() {
                 title: Some("mod13".to_owned()),
                 project: None,
                 id: Some("mod13".to_owned()),
+                version: Some("1.0.0".to_owned()),
             }]
         }
     );
@@ -948,17 +949,20 @@ fn the_result_for_the_report_holds_ids_and_numbers_only() {
                 title: Some("Steve's mod".to_owned()),
                 project: Some("AANobbMI".to_owned()),
                 id: Some("Sodium".to_owned()),
+                version: Some("0.6.2".to_owned()),
             },
             Culprit {
                 file: "y.jar".to_owned(),
                 title: None,
                 project: None,
                 id: Some("bad id/../".to_owned()),
+                version: None,
             },
         ],
     }));
     assert_eq!(found.end, "found");
     assert_eq!(found.mods, vec!["sodium".to_owned()]);
+    assert_eq!(found.versions, vec!["0.6.2".to_owned()]);
     assert_eq!(found.runs, 7);
     assert_eq!(found.stats_word(), "found");
     let text = serde_json::to_string(&found).unwrap();

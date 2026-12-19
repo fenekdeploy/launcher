@@ -473,6 +473,52 @@ struct Inner {
     /// Active or recently finished host handoff status and its cancel token.
     handoff: Option<HandoffStatus>,
     handoff_cancel: Option<CancelToken>,
+    /// A world server started and not yet the room's: one opening a room, or
+    /// the new server of a restart. Stopping hosting and quitting stop
+    /// it too, so it never runs on alone, holding the hosting permit.
+    starting: Option<Arc<host::HostedServer>>,
+}
+
+/// Holds `server` as [`Inner::starting`] while it gets ready; lets go of it
+/// when dropped, unless something else already took it.
+struct Starting<'a> {
+    worlds: &'a Worlds,
+    server: Arc<host::HostedServer>,
+}
+
+impl<'a> Starting<'a> {
+    fn hold(worlds: &'a Worlds, server: &Arc<host::HostedServer>) -> Self {
+        lock(&worlds.inner).starting = Some(Arc::clone(server));
+        Self {
+            worlds,
+            server: Arc::clone(server),
+        }
+    }
+
+    /// Whether the server is still this one's: false once hosting was
+    /// stopped (or the launcher quits) while it got ready.
+    fn kept(inner: &Inner, server: &Arc<host::HostedServer>) -> bool {
+        inner
+            .starting
+            .as_ref()
+            .is_some_and(|s| Arc::ptr_eq(s, server))
+    }
+}
+
+impl Drop for Starting<'_> {
+    fn drop(&mut self) {
+        let mut inner = lock(&self.worlds.inner);
+        if Self::kept(&inner, &self.server) {
+            inner.starting = None;
+        }
+    }
+}
+
+fn stopped_while_starting() -> LauncherError {
+    LauncherError::new(
+        ErrorCode::OperationInterrupted,
+        "Hosting was stopped while the world started.",
+    )
 }
 
 type Emit = Box<dyn Fn(&WorldsView) + Send + Sync>;
@@ -836,7 +882,11 @@ impl Worlds {
         }
         {
             let mut inner = lock(&self.inner);
-            if inner.preparing.is_some() || inner.hosting.is_some() || inner.guest.is_some() {
+            if inner.preparing.is_some()
+                || inner.hosting.is_some()
+                || inner.guest.is_some()
+                || inner.handoff_cancel.is_some()
+            {
                 return Err(busy());
             }
             if inner.maintenance {
@@ -874,13 +924,20 @@ impl Worlds {
     fn claim_as(&self, world: Option<WorldId>, quiet: bool) -> LauncherResult<Claim<'_>> {
         {
             let mut inner = lock(&self.inner);
-            if inner.maintenance || inner.preparing.is_some() {
+            // A handoff backs up, reads or writes a world without a claim of
+            // its own, so no other change of a world runs beside it.
+            if inner.maintenance || inner.preparing.is_some() || inner.handoff_cancel.is_some() {
                 return Err(changing());
             }
             if let (Some(world), Some(hosting)) = (world, inner.hosting.as_ref()) {
                 let server = hosting.server().status();
-                // `clean` is set once the exit is written down.
-                if server.world_id == world && server.clean.is_none() {
+                // `clean` is set once the exit is written down. A room still
+                // open waits for a restart, whose server writes the world.
+                if server.world_id == world
+                    && (server.clean.is_none()
+                        || hosting.served.is_restarting()
+                        || hosting.host.ended().is_none())
+                {
                     return Err(hosted());
                 }
             }
@@ -1667,19 +1724,31 @@ impl Worlds {
             operation_id,
         };
         let server = Arc::new(host::start(&launch, permit, self.on_change())?);
+        let _starting = Starting::hold(self, &server);
         let ready = {
             let server = Arc::clone(&server);
-            tokio::task::spawn_blocking(move || server.wait_ready(host::STARTUP_SILENCE))
-                .await
-                .map_err(|_| LauncherError::internal("Stopped waiting for the world to load."))?
+            tokio::task::spawn_blocking(move || server.wait_ready(host::STARTUP_SILENCE)).await
         };
+        let Ok(ready) = ready else {
+            stop_server(Arc::clone(&server)).await;
+            return Err(LauncherError::internal(
+                "Stopped waiting for the world to load.",
+            ));
+        };
+        if cancel.is_cancelled() || !Starting::kept(&lock(&self.inner), &server) {
+            stop_server(Arc::clone(&server)).await;
+            return Err(stopped_while_starting());
+        }
         if let Err(error) = ready {
             stop_server(Arc::clone(&server)).await;
             return Err(self.after_failed_start(&root, world_id, error).await);
         }
         if update::pending(&prepared) {
             let root = root.clone();
-            blocking(move || update::confirm(&root, world_id)).await?;
+            if let Err(error) = blocking(move || update::confirm(&root, world_id)).await {
+                stop_server(Arc::clone(&server)).await;
+                return Err(error);
+            }
         }
 
         self.set_stage(&room.id, Stage::Opening);
@@ -1769,7 +1838,20 @@ impl Worlds {
             host: room_host,
             health: Mutex::new(None),
         });
-        lock(&self.inner).hosting = Some(Arc::clone(&hosting));
+        let kept = {
+            let mut inner = lock(&self.inner);
+            let kept = Starting::kept(&inner, &server);
+            if kept {
+                inner.starting = None;
+                inner.hosting = Some(Arc::clone(&hosting));
+            }
+            kept
+        };
+        if !kept {
+            hosting.host.stop().await;
+            stop_server(Arc::clone(&server)).await;
+            return Err(stopped_while_starting());
+        }
         tokio::spawn(watch_hosting(Arc::downgrade(self), hosting));
         Ok(())
     }
@@ -1781,7 +1863,13 @@ impl Worlds {
     }
 
     async fn stop_hosting_and(&self, back_up: bool) {
-        let hosting = lock(&self.inner).hosting.clone();
+        let (hosting, starting) = {
+            let mut inner = lock(&self.inner);
+            (inner.hosting.clone(), inner.starting.take())
+        };
+        if let Some(starting) = starting {
+            stop_server(starting).await;
+        }
         if let Some(hosting) = hosting {
             hosting.host.stop().await;
             stop_server(hosting.server()).await;
@@ -1854,7 +1942,27 @@ impl Worlds {
         let deadline = tokio::time::Instant::now() + hold;
         match self.start_again(state, &hosting, old, deadline).await {
             Ok(server) => {
-                hosting.served.restarted(server);
+                // Taken on under the same lock as the look: a stop between the two
+                // would stop the old server and leave this one running alone.
+                let current = {
+                    let inner = lock(&self.inner);
+                    let current = inner
+                        .hosting
+                        .as_ref()
+                        .is_some_and(|h| Arc::ptr_eq(h, &hosting))
+                        && hosting.host.ended().is_none();
+                    if current {
+                        hosting.served.restarted(Arc::clone(&server));
+                    }
+                    current
+                };
+                if !current {
+                    // Hosting stopped while the server started again.
+                    stop_server(server).await;
+                    hosting.served.not_restarted();
+                    self.tell();
+                    return Err(stopped_while_starting());
+                }
                 self.tell();
                 Ok(())
             }
@@ -1898,6 +2006,7 @@ impl Worlds {
             operation_id,
         };
         let server = Arc::new(host::start(&launch, permit, self.on_change())?);
+        let _starting = Starting::hold(self, &server);
         let ready = {
             let server = Arc::clone(&server);
             tokio::time::timeout_at(
@@ -1919,6 +2028,10 @@ impl Worlds {
         if let Err(error) = ready {
             stop_server(Arc::clone(&server)).await;
             return Err(error);
+        }
+        if !Starting::kept(&lock(&self.inner), &server) {
+            stop_server(Arc::clone(&server)).await;
+            return Err(stopped_while_starting());
         }
         Ok(server)
     }
@@ -2035,9 +2148,10 @@ impl Worlds {
             .any(|w| w.settings.keep_open && w.eula_accepted_at.is_some())
     }
 
-    /// This computer prepares, hosts or plays in a room, or changes a world.
+    /// This computer prepares, hosts or plays in a room, has the player's own
+    /// world open for friends, or changes a world.
     pub fn busy(&self) -> bool {
-        self.occupied().is_some() || lock(&self.inner).maintenance
+        self.occupied().is_some() || lock(&self.inner).maintenance || self.solo.busy()
     }
 
     /// The mod the hosted server's crash reports blame, by name.
@@ -2182,6 +2296,8 @@ impl Worlds {
             cancel.cancel();
         }
         self.disconnect().await;
+        // The player's own world opened for friends ends its session too.
+        self.solo_close().await;
         // No backup on the way out: the next session's backup covers it.
         self.stop_hosting_and(false).await;
     }
@@ -2213,6 +2329,10 @@ impl Worlds {
         {
             if let Some(err) = self.occupied() {
                 return Err(err);
+            }
+            // The player's own world opened for friends is a room too.
+            if self.solo.busy() {
+                return Err(busy());
             }
             let root = self.root()?.clone();
             let room = self
@@ -2363,6 +2483,10 @@ impl Worlds {
                         total_files: 0,
                         error: Some(failure_name(&err)),
                     });
+                    // Cancelled by the player: nothing to show as failed.
+                    if cancel.is_cancelled() {
+                        inner.handoff = None;
+                    }
                     drop(inner);
                     self.tell();
                     return Err(err);
@@ -2556,6 +2680,10 @@ impl Worlds {
         {
             if let Some(err) = self.occupied() {
                 return Err(err);
+            }
+            // The player's own world opened for friends is a room too.
+            if self.solo.busy() {
+                return Err(busy());
             }
             let root = self.root()?.clone();
             let room = self
@@ -2795,6 +2923,10 @@ impl Worlds {
                     });
                 }
             }
+            // Cancelled by the player: the offer can be accepted again.
+            if work.is_err() && cancel.is_cancelled() {
+                inner.handoff = None;
+            }
             drop(inner);
             self.tell();
             work
@@ -2810,7 +2942,9 @@ impl Worlds {
                 .as_ref()
                 .is_some_and(|h| h.room == room_id && h.handoff_id.as_deref() == Some(handoff_id))
             {
-                if let Some(cancel) = inner.handoff_cancel.take() {
+                // The token stays until the handoff's own work ends, so no
+                // new handoff, room or change of a world starts beside it.
+                if let Some(cancel) = inner.handoff_cancel.as_ref() {
                     cancel.cancel();
                 }
                 inner.handoff = None;

@@ -312,48 +312,68 @@
   inset-block-end: calc(var(--bar-height) + var(--space-4));
   inset-inline-end: var(--space-6);
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-4);
-  inline-size: min(26rem, calc(100vw - 2rem));
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: max-content;
+  max-inline-size: min(24rem, calc(100vw - 2rem));
   box-sizing: border-box;
-  padding: var(--space-4);
-  border: 1px solid var(--color-accent);
+  padding: var(--space-3);
+  padding-inline-end: var(--space-2);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-raised);
+  background: var(--color-surface-solid);
+  box-shadow: var(--shadow-float);
 }
 
 .toastBody {
   display: grid;
   flex: 1;
-  gap: 0.25rem;
+  justify-items: start;
   min-inline-size: 0;
 }
 
 .toastTitle {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  padding-inline-end: var(--space-6);
-  font-size: var(--font-size-lg);
+  overflow: hidden;
+  max-inline-size: 100%;
+  font-size: var(--font-size-md);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.toastActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-block-start: var(--space-2);
+.toastHow {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.toastAll {
+  margin-block-start: 0.125rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toastAll:hover {
+  text-decoration: underline;
 }
 
 .toastClose {
-  position: absolute;
-  inset-block-start: var(--space-2);
-  inset-inline-end: var(--space-2);
   display: grid;
+  flex: none;
+  align-self: flex-start;
   place-items: center;
-  inline-size: 32px;
-  block-size: 32px;
+  inline-size: 28px;
+  block-size: 28px;
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
@@ -370,11 +390,8 @@
   inset-block-end: auto;
   inset-inline: var(--space-4);
   inline-size: auto;
-  gap: var(--space-3);
-}
-
-:root[data-android] .toastActions {
-  flex-wrap: nowrap;
+  max-inline-size: 26rem;
+  margin-inline: auto;
 }
 
 :root[data-android] .card .badge {
@@ -383,8 +400,8 @@
 }
 
 :root[data-android] .toast .badge {
-  inline-size: 56px !important;
-  block-size: 56px !important;
+  inline-size: 48px !important;
+  block-size: 48px !important;
 }
 
 :root[data-android] .tabCount {

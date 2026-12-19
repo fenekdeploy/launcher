@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
 import { usePhoneBack } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
+import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
 import forms from '../../components/forms.module.css';
 import type { ChatMessage, ChatRoom, FriendsView } from '../../lib/contracts';
@@ -17,9 +18,10 @@ import {
   onShotGot,
   shotProblem,
 } from '../../lib/ipc';
+import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
 import { around } from '../downloads/operationText';
-import { rememberChat, rememberedChat } from './chatMemory';
+import { rememberChat, rememberDraft, rememberedChat, rememberedDraft } from './chatMemory';
 import { isoTime, messageTime } from './chatTime';
 import { Confirm } from '../../components/Confirm';
 import { applyEdit } from './edits';
@@ -129,7 +131,7 @@ export function ChatView({
   const [messages, setMessages] = useState<ChatMessage[]>(() => rememberedChat(room.id) ?? []);
   const [more, setMore] = useState(false);
   const [loading, setLoading] = useState(() => rememberedChat(room.id) === undefined);
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState(() => rememberedDraft(room.id));
   // The question asked, and the button that asked it: the focus goes back to it.
   const [asking, setAsking] = useState<{ what: Asking; by: HTMLElement | null } | null>(null);
   const [answering, setAnswering] = useState(false);
@@ -147,6 +149,11 @@ export function ChatView({
   const [loadingEarlier, setLoadingEarlier] = useState(false);
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [editing, setEditing] = useState<ChatMessage | null>(null);
+  // Words being written stay for this chat until sent or wiped; a message being edited is
+  // not a draft.
+  useEffect(() => {
+    if (editing === null) rememberDraft(room.id, draft);
+  }, [room.id, draft, editing]);
   const [deleting, setDeleting] = useState<number | null>(null);
   const [muteOpen, setMuteOpen] = useState(false);
   const [highlightedId, setHighlightedId] = useState<number | null>(null);
@@ -795,32 +802,37 @@ export function ChatView({
             <Icon name="back" size={18} mirror />
           </button>
         )}
-        <RoomAvatar room={room} me={me} heads={heads} size={28} />
-        <h3 className={styles.chatTitle} dir="auto">
-          {title}
-        </h3>
-        {muted && (
-          <span
-            className={styles.mutedBell}
-            title={t.actions.roomMuted}
-            aria-label={t.actions.roomMuted}
-          >
-            <Icon name="bellOff" size={14} />
-          </span>
-        )}
-        {friend !== undefined && <Presence person={friend} />}
-        {isGroup && (
-          <button
-            type="button"
-            className={styles.link}
-            aria-expanded={showMembers}
-            onClick={() => {
-              setShowMembers(!showMembers);
-            }}
-          >
-            {t.members({ count: room.members.length })}
-          </button>
-        )}
+        <RoomAvatar room={room} me={me} heads={heads} size={36} />
+        {/* Who on the first line, what they do under it: neither cut short by the other. */}
+        <div className={styles.chatWho}>
+          <div className={styles.chatName}>
+            <h3 className={styles.chatTitle} dir="auto">
+              {title}
+            </h3>
+            {muted && (
+              <span
+                className={styles.mutedBell}
+                title={t.actions.roomMuted}
+                aria-label={t.actions.roomMuted}
+              >
+                <Icon name="bellOff" size={14} />
+              </span>
+            )}
+          </div>
+          {friend !== undefined && <Presence person={friend} />}
+          {isGroup && (
+            <button
+              type="button"
+              className={styles.link}
+              aria-expanded={showMembers}
+              onClick={() => {
+                setShowMembers(!showMembers);
+              }}
+            >
+              {t.members({ count: room.members.length })}
+            </button>
+          )}
+        </div>
         {(entries.length > 0 || canCall || canJoin) && (
           <div className={styles.chatMenu}>
             {canCall && <CallButton room={room.id} friend={friend} />}
@@ -1041,7 +1053,14 @@ export function ChatView({
       {tipShown && (
         <div className={styles.safetyTip} role="note">
           <Icon name="shield" size={16} />
-          <p>{t.safetyTip}</p>
+          {onPhone() ? (
+            // A phone keeps the rule in one line; the whole tip opens from "?".
+            <p>
+              {t.safetyTipShort} <HelpTip label={t.safetyTipShort}>{t.safetyTip}</HelpTip>
+            </p>
+          ) : (
+            <p>{t.safetyTip}</p>
+          )}
           <Button size="small" onClick={putTipAway}>
             {t.safetyTipOk}
           </Button>
@@ -1533,45 +1552,47 @@ export function ChatView({
             </div>
           )}
           <div className={styles.composerRow}>
-            <ShotPicker
-              room={room.id}
-              onSent={(message) => {
-                setMessages((current) => merge(current, [message]));
-              }}
-            />
-            <EmojiPicker
-              sending={sending}
-              onInsertEmoji={insertEmoji}
-              onSendSticker={(emoteId) => {
-                void sendEmote(emoteId);
-              }}
-            />
-            <textarea
-              ref={box}
-              className={[forms.input, styles.draft].join(' ')}
-              aria-label={t.write}
-              placeholder={t.write}
-              rows={1}
-              dir="auto"
-              maxLength={MESSAGE_MAX}
-              value={draft}
-              onChange={(event) => {
-                setDraft(event.target.value);
-                setSecretAsk(false);
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape' && (replyTo !== null || editing !== null)) {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  cancelComposerMode();
-                  return;
-                }
-                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-                  event.preventDefault();
-                  void send();
-                }
-              }}
-            />
+            <div className={styles.field}>
+              <EmojiPicker
+                sending={sending}
+                onInsertEmoji={insertEmoji}
+                onSendSticker={(emoteId) => {
+                  void sendEmote(emoteId);
+                }}
+              />
+              <textarea
+                ref={box}
+                className={styles.draft}
+                aria-label={t.write}
+                placeholder={t.write}
+                rows={1}
+                dir="auto"
+                maxLength={MESSAGE_MAX}
+                value={draft}
+                onChange={(event) => {
+                  setDraft(event.target.value);
+                  setSecretAsk(false);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape' && (replyTo !== null || editing !== null)) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    cancelComposerMode();
+                    return;
+                  }
+                  if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    void send();
+                  }
+                }}
+              />
+              <ShotPicker
+                room={room.id}
+                onSent={(message) => {
+                  setMessages((current) => merge(current, [message]));
+                }}
+              />
+            </div>
             <Button
               type="submit"
               variant="primary"

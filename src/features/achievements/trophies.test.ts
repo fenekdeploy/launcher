@@ -14,6 +14,7 @@ import {
   trophyShape,
   wearTrophies,
   wearableTrophiesOf,
+  withWornTrophies,
 } from './trophies';
 
 function pixels(rows: string[]): Pixels {
@@ -280,5 +281,17 @@ describe('trophies', () => {
     expect(removeTriedTrophy(triedBelowCap, 'locked_left', worn1)?.map((t) => t.of)).toEqual([
       'worn_right',
     ]);
+  });
+});
+
+describe('withWornTrophies', () => {
+  it('keeps worn trophies on the places a blind trial leaves free, up to the cap', () => {
+    const tried: Trophy[] = [{ of: 'a', item: 'minecraft:diamond', place: 'back' }];
+    const worn: Trophy[] = [
+      { of: 'b', item: 'minecraft:emerald', place: 'back' },
+      { of: 'c', item: 'minecraft:apple', place: 'hip_left' },
+      { of: 'a', item: 'minecraft:diamond', place: 'hip_right' },
+    ];
+    expect(withWornTrophies(tried, worn)).toEqual([tried[0], worn[1]]);
   });
 });

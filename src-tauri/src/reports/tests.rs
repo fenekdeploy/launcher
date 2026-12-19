@@ -514,13 +514,14 @@ async fn a_crash_search_result_goes_with_its_crash_only_when_sound() {
     crate::bisect::result::Record {
         end: "found".to_owned(),
         mods: vec!["entityculling".to_owned()],
+        versions: vec!["1.7.3".to_owned()],
         runs: 7,
     }
     .save(&logs);
     let preview = reports.preview(&state, &subject, None).unwrap();
     assert_eq!(
         preview.summary["search"],
-        json!({ "end": "found", "mods": ["entityculling"], "runs": 7 })
+        json!({ "end": "found", "mods": ["entityculling"], "versions": ["1.7.3"], "runs": 7 })
     );
     // The player sees it among the files.
     assert!(

@@ -3103,6 +3103,60 @@ describe('WorldsView', () => {
     });
   });
 
+  it('offers a handoff again after a failed or older transfer on this computer', async () => {
+    const HANDOFF = '99999999-9999-4999-8999-999999999996';
+    const incomingRoom = {
+      ...theirs,
+      hosting: false,
+      online: 0,
+      handoff: {
+        id: HANDOFF,
+        sourceAccount: FRIEND,
+        sourceNick: 'Misha',
+        targetAccount: ME,
+        targetNick: 'Host_Player',
+        expectedRevision: 1,
+        manifestSha256: 'b'.repeat(64),
+        totalBytes: 5_242_880,
+        fileCount: 42,
+        state: 'offered',
+        until: 1_800_000_000,
+        giverEndpoint: 'giver-ep',
+        takerEndpoint: null,
+      },
+    };
+    for (const handoffId of ['99999999-9999-4999-8999-999999999995', HANDOFF]) {
+      setup({
+        worlds_state: () => ({
+          ...idle,
+          handoff: {
+            room: OTHER,
+            handoffId,
+            role: 'target',
+            phase: 'failed',
+            bytes: 0,
+            totalBytes: 5_242_880,
+            files: 0,
+            totalFiles: 42,
+            error: 'network',
+          },
+        }),
+        worlds_rooms: () => [incomingRoom],
+        worlds_room: () => ({ room: incomingRoom, members: [] }),
+      });
+      fireEvent.click(
+        within((await screen.findByText('Friend world')).closest('li') as HTMLElement).getByRole(
+          'button',
+          { name: 'Details' },
+        ),
+      );
+      const banner = within(await screen.findByRole('region', { name: 'Hand off hosting' }));
+      expect(banner.getByRole('button', { name: 'Accept and download' })).toBeInTheDocument();
+      expect(banner.getByRole('button', { name: 'Decline' })).toBeInTheDocument();
+      cleanup();
+    }
+  });
+
   it('tells a target member on a phone to open Fenek on a computer to accept a handoff', async () => {
     const HANDOFF = '99999999-9999-4999-8999-999999999996';
     const originalUa = navigator.userAgent;
@@ -3245,6 +3299,15 @@ describe('WorldsView', () => {
       versionId: '1.20.1',
       health: 'ready',
     });
+    // Another room's installation plays only that room.
+    const roomCopy = instanceFixture({
+      id: '55555555-5555-4555-8555-555555555555',
+      displayName: 'Room copy',
+      versionId: '1.21.1',
+      loader: { kind: 'fabric', version: '0.16.10' },
+      health: 'ready',
+      worldRoom: ROOM,
+    });
     const customRoom: WorldsRoom = {
       ...mine,
       id: '99999999-9999-4999-8999-999999999999',
@@ -3273,12 +3336,13 @@ describe('WorldsView', () => {
       },
       true,
       {},
-      [modded, otherVersion],
+      [roomCopy, modded, otherVersion],
     );
     expect(await screen.findByText('This world uses custom mods')).toBeInTheDocument();
     const select = screen.getByLabelText<HTMLSelectElement>('Installation to launch');
     expect(select.value).toBe(modded.id);
     expect(screen.queryByRole('option', { name: 'Old 1.20' })).toBeNull();
+    expect(screen.queryByRole('option', { name: 'Room copy' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Play' }));
     await waitFor(() => {
       expect(called(calls, 'worlds_play')).toHaveLength(1);

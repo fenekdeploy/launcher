@@ -653,18 +653,9 @@ describe('ModsView', () => {
     const versions = panel();
     expect(within(versions).getByRole('status')).toHaveTextContent('3 versions, 1 fits');
     expect(within(versions).getByText('In the catalog')).toBeVisible();
-    // Only the version the phones checked says so, with what was checked.
-    const checked = within(versions).getAllByText('Checked on a phone');
-    expect(checked).toHaveLength(1);
-    expect(checked[0]?.closest('span')?.title).toMatch(
-      /^.+: \u20681\.21\.1\u2069, Fabric \u20680\.20\.1\u2069, joined a world on 3 of 3 phones$/,
-    );
-    // A version whose libraries are only for computers says so, and why.
-    const pcOnly = within(versions).getAllByText('Computers only');
-    expect(pcOnly).toHaveLength(1);
-    expect(pcOnly[0]?.closest('span')?.title).toBe(
-      'Won’t start: it only has libraries for Windows, macOS, and Linux on a computer, none for phones.',
-    );
+    // A computer shows no phone marks: no phones' check, no "Computers only".
+    expect(within(versions).queryByText('Checked on a phone')).toBeNull();
+    expect(within(versions).queryByText('Computers only')).toBeNull();
     expect(
       within(versions).getByRole('button', { name: 'Add version \u20680.3\u2069' }),
     ).toBeVisible();
@@ -2898,41 +2889,60 @@ describe('Catalog', () => {
     });
   });
 
-  it('lists only mods checked on phones when asked, on a phone only', async () => {
+  it('shows phone warnings on a phone, and no mark for the versions the phones checked', async () => {
     const agent = vi.spyOn(window.navigator, 'userAgent', 'get');
     agent.mockReturnValue('Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36');
     try {
-      const phone = setup({ mods_search: () => ({ total: 0, hits: [] }) });
-      // A phone folds the filters under one button beside the search.
+      const v = (n: number, extra: Partial<ModsVersion>) => ({
+        ...version,
+        id: `00000000-0000-4000-8000-0000000000${String(20 + n)}`,
+        number: `0.${String(n)}`,
+        name: `Sodium 0.${String(n)}`,
+        published: 1_760_000_000 - n,
+        games: ['1.21.1'],
+        loaders: ['fabric'],
+        ...extra,
+      });
+      setup({
+        ...fresh,
+        mods_versions: () => [
+          v(1, {
+            phone: [
+              {
+                game: '1.21.1',
+                loader: 'fabric',
+                loaderVersion: '0.20.1',
+                phones: 3,
+                passed: 3,
+                at: 1_762_740_000,
+              },
+            ],
+          }),
+          v(2, { pcOnly: ['windows', 'macos', 'linux'] }),
+        ],
+      });
+      // The catalog has no filter for the phones' check.
       const filters = await screen.findByRole('button', { name: 'Filters' });
-      expect(screen.queryByRole('switch', { name: 'Tested on phones' })).toBeNull();
-      // How many filters are on (the installation's version and loader to start with).
-      const before = Number(filters.textContent);
       fireEvent.click(filters);
-      expect(filters).toHaveAttribute('aria-expanded', 'true');
-      const only = await screen.findByRole('switch', { name: 'Tested on phones' });
-      expect(only).not.toBeChecked();
-      expect(named('mods_search', phone)[0]?.args.query).not.toHaveProperty('phone');
-      fireEvent.click(only);
+      expect(screen.queryByRole('switch', { name: 'Tested on phones' })).toBeNull();
+      fireEvent.click(await screen.findByRole('button', { name: /^Sodium/ }));
+      const article = await screen.findByRole('article', { name: 'Sodium' });
+      // The panel takes the place of its placeholder once the versions are counted.
+      const panel = () => within(article).getByRole('region', { name: 'Versions' });
       await waitFor(() => {
-        expect(named('mods_search', phone)).toHaveLength(2);
+        expect(within(panel()).queryAllByRole('rowheader')).toHaveLength(2);
       });
-      expect(named('mods_search', phone)[1]?.args.query).toMatchObject({ phone: true });
-      expect(screen.getByRole('button', { name: 'Filters' })).toHaveTextContent(String(before + 1));
-      fireEvent.click(await screen.findByRole('button', { name: 'Show untested ones too' }));
-      await waitFor(() => {
-        expect(named('mods_search', phone)).toHaveLength(3);
-      });
-      expect(named('mods_search', phone)[2]?.args.query).not.toHaveProperty('phone');
+      const versions = panel();
+      // A version whose libraries are only for computers says so, and why.
+      const pcOnly = within(versions).getAllByText('Computers only');
+      expect(pcOnly).toHaveLength(1);
+      expect(pcOnly[0]?.closest('span')?.title).toBe(
+        'Won’t start: it only has libraries for Windows, macOS, and Linux on a computer, none for phones.',
+      );
+      expect(within(versions).queryByText('Checked on a phone')).toBeNull();
     } finally {
       agent.mockRestore();
     }
-  });
-
-  it('shows no phone filter on a computer', async () => {
-    setup({ mods_search: () => ({ total: 0, hits: [] }) });
-    expect(await screen.findByText('Nothing found.')).toBeVisible();
-    expect(screen.queryByRole('switch', { name: 'Tested on phones' })).toBeNull();
   });
 
   it('says what to do when nothing is found', async () => {
@@ -2989,7 +2999,6 @@ describe('Catalog', () => {
       id,
       versionType: 'release',
       releaseTime: null,
-      verified: true,
       availability: 'available',
       ...more,
     });

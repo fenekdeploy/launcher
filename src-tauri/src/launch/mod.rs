@@ -25,6 +25,7 @@ pub mod service;
 pub mod startup;
 pub mod stop;
 pub mod trust;
+pub mod unsigned_client;
 pub mod vulkan;
 
 /// A computer's sign-in code the phone was opened with (stage 6,
@@ -72,6 +73,21 @@ pub async fn wanted_play() -> Option<String> {
     #[cfg(not(target_os = "android"))]
     {
         None
+    }
+}
+
+/// Brings the phone's game screen to the front (`android::back_to_game`), off the main
+/// thread; false on a computer.
+pub async fn back_to_game() -> bool {
+    #[cfg(target_os = "android")]
+    {
+        tokio::task::spawn_blocking(android::back_to_game)
+            .await
+            .unwrap_or(false)
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        false
     }
 }
 

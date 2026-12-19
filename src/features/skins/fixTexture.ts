@@ -172,6 +172,8 @@ function reshaped(
     ] as const) {
       const k = W / cw;
       if (Number.isInteger(k) && k >= 1 && H === ch * k) {
+        // The larger canvas is held to the same bound as the file.
+        if (64 * k * 32 * k > FIX_MAX_PIXELS) return { refusal: 'too_large' };
         p = copied(p, W, H, 64 * k, 32 * k);
         notes.push({ kind: 'capeCanvas', from: size(W, H), to: size(p.width, p.height) });
         break;
@@ -225,7 +227,10 @@ function reshaped(
     const to = below.length > 0 ? (below[below.length - 1] ?? null) : null;
     if (to !== null) {
       const height = Math.round((p.height * to) / p.width);
-      const from = size(p.width, p.height);
+      // Scaled twice (its squares, then the width) is one note, from the file's size.
+      const before = notes[notes.length - 1];
+      const from = before?.kind === 'scaled' ? before.from : size(p.width, p.height);
+      if (before?.kind === 'scaled') notes.pop();
       p = resampled(p, to, height);
       notes.push({ kind: 'scaled', from, to: size(to, height) });
     }

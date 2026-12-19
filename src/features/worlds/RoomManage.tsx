@@ -10,6 +10,7 @@ import { Panel } from '../../components/Panel';
 import { Segmented } from '../../components/Segmented';
 import { Switch } from '../../components/Switch';
 import forms from '../../components/forms.module.css';
+import { leaveGuarded, useUnsaved } from '../../lib/unsaved';
 import type {
   LocalWorld,
   SandboxSupport,
@@ -790,6 +791,8 @@ function ServerDialog({
     keepOpen: world.settings.keepOpen === true,
     sandbox: world.settings.sandbox === true,
   });
+  const [first] = useState(() => JSON.stringify(change));
+  const dirty = JSON.stringify(change) !== first;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const counts = PLAYER_COUNTS.includes(world.settings.maxPlayers)
@@ -805,24 +808,37 @@ function ServerDialog({
     setChange((current) => ({ ...current, [key]: value }));
   };
 
-  const save = () => {
-    if (busy) return;
+  const send = (): Promise<boolean> => {
+    // A second save while one goes (the leave dialog's "Save") sends nothing again.
+    if (busy) return Promise.resolve(false);
     setBusy(true);
     setError(null);
-    ipc
+    return ipc
       .worldsChangeSettings(world.id, change)
       .then((saved) => {
         onSaved(saved);
-        onClose();
+        return true;
       })
       .catch((e: unknown) => {
         setError(worldsErrorText(e));
         setBusy(false);
+        return false;
       });
+  };
+  const save = () => {
+    if (busy) return;
+    void send().then((done) => {
+      if (done) onClose();
+    });
+  };
+  // Leaving with a choice not saved asks, as every settings screen does.
+  useUnsaved(dirty, { save: send, discard: () => undefined });
+  const leave = () => {
+    leaveGuarded(onClose);
   };
 
   return (
-    <Dialog title={m.serverTitle} onClose={onClose}>
+    <Dialog title={m.serverTitle} onClose={leave} screen>
       <form
         className={styles.form}
         onSubmit={(event) => {
@@ -963,8 +979,8 @@ function ServerDialog({
         </label>
         <p className={styles.muted}>{m.serverNote}</p>
         {error !== null && <Notice tone="danger">{error}</Notice>}
-        <div className={forms.actions}>
-          <Button onClick={onClose}>{t.cancel}</Button>
+        <div className={[forms.actions, styles.stickyActions].join(' ')}>
+          <Button onClick={leave}>{t.cancel}</Button>
           <Button type="submit" variant="primary" aria-disabled={busy || undefined}>
             {busy ? m.saving : m.save}
           </Button>

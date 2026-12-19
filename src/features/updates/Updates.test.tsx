@@ -3,6 +3,8 @@ import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { UpdateView } from '../../lib/contracts';
 import { loadLanguage, setLanguage } from '../../lib/strings';
+import { useUnsaved } from '../../lib/unsaved';
+import { LeaveDialog } from '../../app/LeaveDialog';
 import { snapshotFixture } from '../../test/fixtures';
 import { notesFor } from './notes';
 import { UpdateBadge } from './UpdateBadge';
@@ -364,6 +366,58 @@ describe('launcher updates', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Later' }));
     expect(screen.queryByText('Launcher 0.2.0 is ready')).toBeNull();
+  });
+
+  it('tells a copy outside its install folder that it installs on a restart, not on close', () => {
+    calls();
+    render(
+      <UpdateReadyBar
+        update={view({ phase: 'ready', restartOnly: true, downloaded: 10, total: 10 })}
+      />,
+    );
+    expect(screen.getByText('Downloaded. Restart the launcher to install it.')).toBeVisible();
+    expect(screen.queryByText('Downloaded. Installs when you close the launcher.')).toBeNull();
+  });
+
+  it('asks about settings not saved yet before Restart now closes the launcher', async () => {
+    const seen = calls();
+    function Unsaved() {
+      useUnsaved(true, { save: () => Promise.resolve(true), discard: () => undefined });
+      return null;
+    }
+    render(
+      <>
+        <Unsaved />
+        <LeaveDialog />
+        <UpdateReadyBar update={view({ phase: 'ready', downloaded: 10, total: 10 })} />
+      </>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Restart now' }));
+    expect(await screen.findByRole('dialog')).toBeVisible();
+    expect(seen.some((c) => c.cmd === 'restart_to_update')).toBe(false);
+  });
+
+  it('opens one update dialog from the banner and the badge together', async () => {
+    calls();
+    const ready = view({ phase: 'ready', mandatory: true, downloaded: 10, total: 10 });
+    const { rerender } = render(
+      <>
+        <UpdateBadge update={ready} inGame />
+        <UpdateReadyBar update={ready} />
+      </>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    // The badge's own opening of a mandatory update finds that dialog open.
+    rerender(
+      <>
+        <UpdateBadge update={ready} inGame={false} />
+        <UpdateReadyBar update={ready} />
+      </>,
+    );
+    await waitFor(() => {
+      expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    });
   });
 
   it('offers Move to Applications inside UpdateDialog when macOS app is misplaced', async () => {

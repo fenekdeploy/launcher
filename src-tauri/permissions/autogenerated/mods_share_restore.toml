@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-share-restore"
+description = "Enables the mods_share_restore command without any pre-configured scope."
+commands.allow = ["mods_share_restore"]
+
+[[permission]]
+identifier = "deny-mods-share-restore"
+description = "Denies the mods_share_restore command without any pre-configured scope."
+commands.deny = ["mods_share_restore"]

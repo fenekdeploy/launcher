@@ -70,8 +70,6 @@
         "leadUpTo": "動画投稿が初めてでも大丈夫。ランチャーが映ったショート動画やクリップ、配信で、1,000回再生されるごとに最大{rate}がもらえます。登録者がゼロでも参加できます。",
         "promiseMoneyHead": "本物のお金。",
         "promiseMoney": "{threshold}たまると、USDTなどの暗号資産で受け取れます。",
-        "promiseEveryoneHead": "誰でも参加。",
-        "promiseEveryone": "選考なし。登録者数の条件もありません。",
         "promiseSimpleHead": "かんたん。",
         "promiseSimple": "説明欄に貼るリンクはランチャーが用意します。",
         "start": "報酬をもらう",
@@ -2420,7 +2418,6 @@
       },
       "search": "バージョンを検索",
       "noMatch": "一致するバージョンがありません。",
-      "verified": "確認済み",
       "latest": "最新",
       "selected": "選択中: {id}",
       "noneSelected": "バージョンを選んでください。",
@@ -2847,12 +2844,12 @@
         "missing_dependency": {
           "title": "Modに必要な別のModがありません",
           "cause": "{mod} には {dependency}{required, select, none {} other {（{required}）}}が必要ですが、インストールされていません。{count, plural, =1 {} other {必要なModが合計#個足りません。}}",
-          "fix": "このMinecraftのバージョンとModローダーに対応した {dependency} をModフォルダーに追加するか、{mod} を削除してください。"
+          "fix": "カタログから {dependency} をインストールするか、{mod} を無効にしてください。"
         },
         "wrong_dependency_version": {
           "title": "Modに別バージョンのModが必要です",
-          "cause": "{mod} には {dependency}{required, select, none {} other { {required}}} が必要です{found, select, none {} other {が、{found} がインストールされています}}。{count, plural, =1 {} other {満たされていない条件は合計#件です。}}",
-          "fix": "Modフォルダーの {dependency} を {mod} が必要とするバージョンに更新するか、古いバージョンの {mod} を使ってください。"
+          "cause": "{mod} には、別バージョンの {dependency}{required, select, none {} other {（{required}）}}が必要です{found, select, none {} other {が、{found} がインストールされています}}。{count, plural, =1 {} other {合計#個のModで、必要な別のModのバージョンが合っていません。}}",
+          "fix": "カタログから必要なバージョンの {dependency} をインストールするか、{mod} を無効にしてください。"
         },
         "wrong_minecraft_version": {
           "title": "Modが別バージョンのMinecraft用です",
@@ -2876,8 +2873,8 @@
         },
         "mod_for_other_loader": {
           "title": "Modが別のModローダー用です",
-          "cause": "{file, select, none {Modフォルダー内の一部のファイルは{loader, select, none {別のModローダー用} other {{loader} 用のMod}}なので、このインスタンスのModローダーには読み込まれません。} other {{file} は{loader, select, none {別のModローダー用} other {{loader} 用のMod}}なので、このインスタンスのModローダーには読み込まれません。}}",
-          "fix": "削除するか、このインスタンスのModローダーに対応したバージョンをダウンロードしてください。"
+          "cause": "{file, select, none {Modフォルダー内の一部のファイルは{loader, select, none {別のModローダー用} other {{loader} 用のMod}}なので、このインスタンスのModローダーには読み込まれません。} other {{file} は{loader, select, none {別のModローダー用のMod} other {{loader} 用のMod}}なので、このインスタンスのModローダーでは動作しません。}}",
+          "fix": "該当するModごとに、このインスタンスのModローダーに対応したバージョンをインストールするか、そのModを無効にしてください。"
         },
         "corrupt_mod_file": {
           "title": "ファイルが破損しています",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "スマホのJava",
-        "sectionHint": "スマホにあるJavaのバージョンと、それぞれを使うインスタンス。",
         "hint": "パソコンと同じように、ゲームのバージョンごとに対応するJavaを使います。Java 25はアプリに内蔵されています。Java 8・17・21は、インスタンスで初めて必要になったときにダウンロードされます。",
         "name": "Java {major}",
         "builtin": "アプリに内蔵",
@@ -3948,8 +3944,8 @@
         "unavailable": "今後のアプリ更新で追加",
         "uses": "{count, plural, =0 {使用中のインスタンスなし} other {#個のインスタンスで使用}}",
         "remove": "削除",
-        "removeHint": "このJavaを使うインスタンスを次に修復するときに、再ダウンロードされます。",
-        "value": "スマホ用Java {major}"
+        "value": "スマホ用Java {major}",
+        "removeAgain": "このJavaが必要なインスタンスを修復すると、ランチャーがJavaを再ダウンロードします。"
       },
       "languages": {
         "title": "表示言語",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "最新の進捗を表示",
       "discordAdvancementHint": "進捗を達成してから10分間、ステータスのゲーム名の下に「最新：ダイヤモンド！」のような行が表示されます。",
-      "worldsTitle": "フレンドとのワールド"
+      "worldsTitle": "フレンドとのワールド",
+      "whatIsCounted": "集計する情報"
     },
     "storage": {
       "issuesTitle": "ストレージのお知らせ"
@@ -4282,7 +4279,8 @@
       "exported": "{name}として保存しました。送信する前にファイルの内容を確認してください。",
       "exportCancelled": "出力をキャンセルしました。",
       "running": "処理中",
-      "now": "現在"
+      "now": "現在",
+      "nothingYet": "まだ処理やゲーム起動の記録はありません。"
     },
     "about": {
       "title": "このアプリについて",
@@ -4506,7 +4504,6 @@
       "installations": "インスタンス",
       "storage": "スクリーンショットの合計容量：{size}",
       "noShots": "画像なし",
-      "pressF2": "ゲーム内でF2を押す",
       "lastLine": "最新の撮影：{date}",
       "folder": "フォルダー",
       "toInstallation": "インスタンスへ",
@@ -4578,7 +4575,6 @@
       "more": "もっと見る",
       "notInCatalog": "カタログにありませんか？ ModrinthまたはCurseForgeのプロジェクトのリンクを貼り付けると、カタログに追加されます。",
       "addToCatalog": "カタログに追加",
-      "modpacksHint": "Modパックは、専用のMinecraftバージョン、Modローダー、Modを使う新しいインスタンスとしてインストールされます。packwizのパックを追加するには、「カタログに追加」にそのパックのpack.tomlのリンクを貼り付けてください。",
       "importing": "追加中…",
       "by": "作者: {author}",
       "downloads": "{count} ダウンロード",
@@ -4635,7 +4631,6 @@
         "notKept": "まだカタログに保存されていません。初めてインストールするときに配布元からダウンロードします。",
         "fetchAsked": "カタログにこのバージョンを保存中です。",
         "versionGone": "配布元にはもうこのバージョンはありませんが、カタログには残っています。",
-        "onPhone": "スマホで動作確認済み",
         "phoneFact": "スマホでの動作",
         "phoneCheck": "{day}：{game}、{loader} {loaderVersion}で、{phones, plural, other {スマホ#台}}中{passed}台でワールドに参加できました",
         "phoneHint": "テスト用のスマホで、このバージョンの動作を確認しました。これより新しいバージョンはまだ確認していません。",
@@ -4666,7 +4661,7 @@
         "anyChannel": "すべての種類",
         "noneMatch": "選んだ条件に合うバージョンはありません。",
         "showAll": "すべて表示",
-        "held": "カタログのマルウェア検査により、このバージョンのファイルは判断が出るまで保留されています。インストールできません。",
+        "held": "カタログのマルウェア検査により、このバージョンのファイルは一時的に保留されています。安全かどうかの判断が出るまでインストールできません。",
         "playerPack": "プレイヤーのModパック",
         "report": "通報",
         "reportReason": "理由",
@@ -4817,12 +4812,12 @@
           "mixin_crash": "ModのMixin読み込みエラー",
           "oom": "メモリ不足",
           "native_crash": "ネイティブコードのクラッシュ",
-          "timeout": "起動中に応答がなくなり、タイトル画面に到達せず",
+          "timeout": "タイトル画面に到達せず",
           "other": "起動時のクラッシュ"
         },
         "phoneRisk": "スマホでは動かない可能性あり",
         "phoneRiskFact": "{reasons}を使うため、スマホでは起動しない可能性があります。",
-        "phoneRiskHint": "ファイルの自動検査で検出されました。スマホでの動作はまだ確認していません。",
+        "phoneRiskHint": "ファイルの自動検査で検出されました。このバージョンは、スマホでの動作をまだ確認していません。",
         "phoneRiskHere": "このバージョンはPC向けの機能（{reasons}）を使うため、このスマホでは動かない可能性があります。スマホでの動作はまだ確認していません。",
         "phoneRiskReasons": {
           "vulkan_only": "Vulkanレンダラー",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "最新バージョン",
         "updatedOn": "{date}更新",
         "sourceCheckedLabel": "カタログで確認済み",
-        "sourceCheckedTip": "カタログで確認済み：ファイルは安全性の検査に合格し、こちらのサーバーに保存されています。"
+        "sourceCheckedTip": "カタログで確認済み：ファイルは安全性の検査に合格し、こちらのサーバーに保存されています。",
+        "trailer": "トレーラー",
+        "trailerPlay": "トレーラーを見る"
       },
       "add": {
         "title": "{title}を{name}に追加",
@@ -4898,7 +4895,15 @@
           "java": "Java"
         },
         "pcOnly": "{title}には{platforms}用のライブラリしかないため、スマートフォンではこのModを起動できません。",
-        "otherPlatform": "{title}には{platforms}用のネイティブライブラリしかないため、このパソコンではこのModが起動しない可能性があります。"
+        "otherPlatform": "{title}には{platforms}用のネイティブライブラリしかないため、このパソコンではこのModが起動しない可能性があります。",
+        "knownIntro": "次のModのバージョンでは、ゲームがクラッシュすることがわかっています：",
+        "knownNewer": "{title} {found}を使うとゲームがクラッシュします。バージョン{good}で修正されています。",
+        "knownOlder": "{title} {found}を使うとゲームがクラッシュします。バージョン{good}なら動作します。",
+        "knownOff": "{title} {found}を使うとゲームがクラッシュします。動作するバージョンはまだありません。",
+        "updateTo": "{number}に更新",
+        "rollBack": "{number}に戻す",
+        "turnOff": "無効にする",
+        "replace": "{loader}用に置き換え"
       },
       "launchCheck": {
         "title": "ゲームが起動しない可能性があります",
@@ -4907,7 +4912,13 @@
         "cancel": "今はしない",
         "fixedTitle": "準備が整いました",
         "fixed": "Modファイルにあった、ゲームの起動を妨げる問題はなくなりました。",
-        "play": "プレイ"
+        "play": "プレイ",
+        "knownTitle": "このバージョンのModではゲームがクラッシュします",
+        "knownHelp": "このバージョンでは、ほかのプレイヤーのゲームでクラッシュが発生しており、私たちのModパックのチェックやプレイテストでも確認されました。修正方法も同じ手順で確認済みです。",
+        "fixPlay": "修正してプレイ",
+        "playNewer": "{n}に更新してプレイ",
+        "playOlder": "{n}に戻してプレイ",
+        "playOff": "無効にしてプレイ"
       },
       "world": {
         "title": "マップ「{title}」を「{name}」に追加",
@@ -5065,7 +5076,8 @@
           "short": "すべてのModパックを取り込むには容量が足りないため、容量内に収まるものにチェックを入れています。",
           "zone": "フォルダーかzipを選択"
         },
-        "downloading": "Modをダウンロード中"
+        "downloading": "Modをダウンロード中",
+        "fitsLess": "折りたたむ"
       },
       "pack": {
         "install": "インストール",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "名前またはリンク",
         "curseforgeWay": "プロジェクトページへのリンクのみ",
         "searchModrinth": "Modrinthで検索",
-        "tryLink": "リンクを貼り付け"
+        "tryLink": "リンクを貼り付け",
+        "packwizWay": "Modパックのpack.tomlへのリンク"
       },
       "links": {
         "title": "依存関係: {name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "カタログへのリクエスト",
         "requestsWaiting": "{count, plural, other {#件のリクエストが待機中}}",
         "fitsOnly": "対応するものだけ",
-        "phoneOnly": "スマホで動作確認済み",
-        "phoneAll": "未確認のものも表示",
         "allOf": {
           "mod": "すべてのMod",
           "resourcepack": "すべてのリソースパック",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "別のファイルに偽装された隠しプログラム（{entry}）",
         "findingNativeLibrary": "システム用のネイティブライブラリ（{entry}）",
         "findingUnreadableNested": "読み取れない入れ子のアーカイブ（{entry}）"
-      }
+      },
+      "packYours": {
+        "yourMods": "自分で追加したMod",
+        "yourModsHelp": "自分で追加した、Modパックには含まれていないModだよ。別の操作を選ばなければ、アップデートしてもそのまま残るよ。",
+        "keep": "残す",
+        "off": "無効にする",
+        "remove": "削除",
+        "inPack": "このModはModパックにも含まれるようになったよ。重複するとゲームが起動しないよ。",
+        "noVersion": "Minecraft {game} 対応版はないよ",
+        "newer": "Minecraft {game} 対応の {version} に更新されるよ"
+      },
+      "packHistory": {
+        "title": "履歴",
+        "help": "最新の10バージョンが保存されるよ。どのバージョンにも戻せて、フレンドには通常のアップデートとして届くよ。何も失われないから安心してね。",
+        "all": "すべてのバージョン",
+        "pageTitle": "バージョン履歴",
+        "back": "戻す",
+        "now": "現在みんなが使用中",
+        "you": "あなた",
+        "someone": "以前の共同制作者",
+        "added": "+{count}",
+        "updated": "{count}件更新",
+        "removed": "{count}件削除",
+        "same": "変更なし",
+        "restored": "{version}に復元",
+        "restoreTitle": "全員のバージョンを{version}に戻す？",
+        "restoreText": "フレンドにはアップデート{number}として届くよ。バージョン{version}とそれ以降のバージョンも、すべて履歴に残るよ。",
+        "restoreGo": "全員分を戻す",
+        "restoring": "復元中…",
+        "cancel": "キャンセル",
+        "done": "全員のバージョンを{version}に戻したよ。新しいバージョン番号は{number}だよ。",
+        "behind": "たった今、Modパックが更新されたよ。最新のバージョン履歴を表示するね。",
+        "reading": "履歴を読み込み中…",
+        "failed": "履歴を読み込めなかったよ。インターネット接続を確認して、もう一度開いてね。"
+      },
+      "packAuthors": {
+        "title": "Modパックを編集できる人",
+        "help": "共同制作者は、あなたと同じように自分のパソコンでModパックを編集して「全員に更新を適用」を押せるよ。Modパックの削除、コードの無効化、共同制作者の選択ができるのはあなただけ。Modパックをインストール済みのフレンドを共同制作者にできるよ。",
+        "owner": "作成者",
+        "author": "共同制作者",
+        "you": "あなた",
+        "notFriend": "フレンドではない",
+        "add": "共同制作者を追加",
+        "addTitle": "共同制作者を追加",
+        "addHint": "Modパックをインストール済みのフレンド",
+        "addNone": "まだこのModパックをインストールしたフレンドはいないよ。インストールしたら、共同制作者にできるよ。",
+        "addGo": "共同制作者にする",
+        "adding": "追加中…",
+        "addNote": "共同制作者は{most}人まで追加できるよ。",
+        "current": "最新版を使用中",
+        "old": "古いバージョンを使用中",
+        "more": "その他：{nick}",
+        "remove": "共同制作者から外す",
+        "notInstalled": "{nick}はもうこのModパックを持っていないよ。このModパックをインストール済みのフレンドだけが共同制作者になれるよ。",
+        "full": "このModパックにはすでに共同制作者が{most}人いるよ。別の人を追加するには、誰かを外してね。",
+        "notAFriend": "{nick}はもうフレンドではないよ。共同制作者にできるのはフレンドだけだよ。",
+        "cancel": "キャンセル"
+      },
+      "packAuthor": {
+        "tag": "共同作者",
+        "behind": "{nick}がModパックをバージョン{number}に更新したよ。",
+        "behindYou": "Modパックはバージョン{number}に更新されているよ。",
+        "behindHelp": "みんなの変更が消えないように、更新は最新版からしかできないよ。まずバージョン{number}をダウンロードしてね。自分で追加したModはそのまま残るよ。その後で、みんなに配るModパックを更新できるよ。",
+        "take": "{number}を入手",
+        "takeFailed": "新しいバージョンをダウンロードできなかったよ。1分ほど待って、もう一度試してね。",
+        "newVersion": "新しいバージョン",
+        "whoFixed": "Modパックを誰に配るか決められるのは、作成者だけだよ。"
+      },
+      "modpackIsInstallation": "Modパックは、専用のMinecraftバージョン・Modローダー・Modを含む新しいインスタンスとしてインストールされます。"
     },
     "worlds": {
       "title": "友達と遊ぶワールド",
@@ -7474,7 +7553,8 @@
           "downloading": "バージョン {version} をダウンロード中…",
           "ready": "バージョン {version} をダウンロードしました。ランチャーを閉じるとインストールされます。",
           "failed": "前回の更新に失敗しました。",
-          "readyPhone": "バージョン {version} はダウンロード済みです。「インストール」を押してインストールしてください。"
+          "readyPhone": "バージョン {version} はダウンロード済みです。「インストール」を押して更新してください。",
+          "readyRestart": "バージョン {version} はダウンロード済み。インストールするにはランチャーを再起動してね。"
         },
         "fromStore": "更新は、ランチャーをインストールしたアプリストアから配信されます。"
       },
@@ -7511,8 +7591,8 @@
       "readyBarLater": "後で",
       "misplacedNotice": "自動更新できるように、ランチャーを「アプリケーション」に移動してください。",
       "moveToApplications": "「アプリケーション」に移動",
-      "noticeApt": "このランチャーは、公式APTリポジトリを含む.debパッケージからインストールされています。ターミナルで更新してください：",
-      "noticeDnf": "このランチャーは、公式DNFリポジトリを含む.rpmパッケージからインストールされています。ターミナルで更新してください：",
+      "noticeApt": "このランチャーは.debパッケージからインストールされており、公式APTリポジトリから更新を受け取ります。",
+      "noticeDnf": "このランチャーは.rpmパッケージからインストールされており、公式DNFリポジトリから更新を受け取ります。",
       "noticeFlatpak": "このランチャーはFlatpakで管理されています。アプリストアかターミナルで更新してください：",
       "noticeExternal": "このランチャーは、システムのパッケージマネージャーで管理されています。そちらでバージョン {version} に更新してください。",
       "commandLabel": "ランチャーを更新するターミナルコマンド",
@@ -7520,7 +7600,10 @@
       "copied": "コピーしました",
       "downloadManually": "パッケージを手動ダウンロード",
       "noticeStore": "このランチャーはアプリストアからインストールされています。同じストアでバージョン {version} に更新してください。",
-      "noticeZypper": "このランチャーは、zypper用の公式リポジトリを含む.rpmパッケージからインストールされています。ターミナルで更新してください："
+      "noticeZypper": "このランチャーは.rpmパッケージからインストールされており、zypper用の公式リポジトリから更新を受け取ります。",
+      "availableBodyRestart": "更新をインストールするには、今すぐダウンロードしてからランチャーを再起動してね。",
+      "readyBodyRestart": "更新のダウンロードと確認が完了しました。このランチャーはインストール先のフォルダーにないため、更新のインストールには再起動が必要です。",
+      "readyShortRestart": "ダウンロード済み。インストールするにはランチャーを再起動してね。"
     },
     "downloads": {
       "title": "ダウンロード",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "ワールド「{name}」のバックアップを作成しました。",
           "worldMissing": "このインスタンスには「{name}」というワールドはありません。"
         }
-      }
+      },
+      "safetyTipShort": "パスワードやメール・SMSで届くコードは、フレンドにも絶対に教えないでください。"
     },
     "voice": {
       "call": "通話",
@@ -9117,7 +9201,8 @@
       "saved": "保存しました",
       "reset": "{value} に戻す",
       "auto": "自動",
-      "empty": "空"
+      "empty": "空",
+      "which": "未保存："
     },
     "sharedSettings": {
       "tag": "共通",
@@ -9301,7 +9386,6 @@
           "config": "設定フォルダー",
           "crashReports": "クラッシュレポートフォルダー"
         },
-        "intro": "スマートフォンのファームウェアの制限により、システムのファイルマネージャーを直接開けませんでした。ランチャーはすでにAndroidのシステムストレージに接続されているので、「ファイル」やZArchiverからこのフォルダーを手動で開けます。",
         "pathLabel": "ファイルマネージャー内のパス",
         "filesApp": "ファイル",
         "appName": "Fenek Launcher",
@@ -9317,7 +9401,19 @@
         "retryFull": "もう一度開く",
         "retrying": "開いています…",
         "copyPath": "パスをコピー",
-        "copied": "コピーしました"
+        "copied": "コピーしました",
+        "introShort": "スマートフォンでこのフォルダーを開けませんでした。ここでファイルを追加するか、「ファイル」アプリからフォルダーを開いてください。",
+        "howManual": "自分で開く方法"
+      },
+      "fromGame": {
+        "title": "ファイルを追加できませんでした",
+        "pick": {
+          "mods": "Modを選択 (.jar)",
+          "resourcepacks": "リソースパックを選択 (.zip)",
+          "shaderpacks": "シェーダーを選択 (.zip)"
+        },
+        "another": "別のファイルを選択",
+        "back": "ゲームに戻る"
       }
     },
     "parental": {
@@ -9346,7 +9442,7 @@
       "changePin": "PINを変更",
       "turnOff": "オフにする",
       "wholeComputer": "パソコン全体の利用制限：",
-      "microsoftFamily": "Microsoft Family Safety",
+      "microsoftFamily": "Microsoft ファミリー セーフティ",
       "pinNewTitle": "保護者のPIN",
       "pinNew": "新しいPIN（数字4～6桁）",
       "pinAgain": "もう一度入力",
@@ -9836,6 +9932,48 @@
         "returnButton": "Fenekに戻る",
         "openButton": "Fenekを開く",
         "closeTab": "このタブは閉じてもかまいません。"
+      },
+      "phoneLinks": {
+        "packs": "リソースパック",
+        "shaders": "シェーダー",
+        "mods": "Mod",
+        "datapacks": "データパック",
+        "own": "手持ち：{count}",
+        "ownNone": "手持ちはまだないよ",
+        "catalog": "カタログで探す",
+        "fromPhone": "スマホから追加",
+        "inLauncher": "ランチャーで開く",
+        "added": "追加・チェック完了：{name}",
+        "helpCatalog": "カタログ：Fenekがチェック済みの、{version}用のパックがあるよ。",
+        "helpPhone": "スマホから：「ダウンロード」などからファイルを選んでね。まずFenekがチェックするよ。",
+        "helpAppears": "新しいパックはすぐにゲーム内の一覧に表示されるよ。再起動は不要。",
+        "helpOldGame": "この画面を開き直すと、新しいパックが表示されるよ。",
+        "helpRestart": "新しいModはゲームを再起動すると使えるよ。",
+        "helpModsCatalog": "カタログ：Fenekがチェック済みの、{version}用のModがあるよ。",
+        "saveCopy": "コピーを保存",
+        "copySaved": "コピーを保存したよ",
+        "sendFriend": "友達に送る",
+        "worldFacts": "{size} · 最終プレイ：{when}",
+        "helpSaveCopy": "コピーは「ワールドのコピー」に保存されて、いつでも復元できるよ。",
+        "helpSend": "ワールドを1つのファイルにして送るよ。友達はFenekやMinecraftで開けるよ。",
+        "copies": "ワールドのコピー",
+        "copiesFacts": "コピー：{count} · {size}",
+        "copiesNone": "コピーはまだないよ",
+        "restore": "復元",
+        "restored": "新しいワールドとして復元したよ：{name}",
+        "allCopies": "ランチャーですべてのコピーを見る",
+        "helpRestore": "「復元」はコピーから別のワールドを作るよ。今あるワールドは上書きされないよ。",
+        "screenshot": "スクリーンショット",
+        "share": "共有",
+        "allShots": "すべてのスクリーンショット",
+        "safeTitle": "大人にリンクを開いてもらってね",
+        "safeText": "キッズモードではゲーム内のリンクは開けないよ。",
+        "ok": "わかった",
+        "qr": "保護者用QRコード",
+        "qrText": "保護者のスマホのカメラでこのコードを読み取ってもらってね。そのスマホでリンクが開くよ。",
+        "noBrowser": "このスマホにはリンクを開くブラウザーがないよ。",
+        "help": "ヒント",
+        "close": "閉じる"
       }
     },
     "accountSafety": {
@@ -9947,7 +10085,6 @@
       "failed": "実績を読み込めませんでした。",
       "earned": "獲得済み",
       "place": "「{world}」 · {instance} · {date}",
-      "toastNew": "新着",
       "toastAll": "すべての実績",
       "close": "閉じる",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "装備中",
         "wearAll": "すべて装備",
         "wearInstead": "これに着替える",
-        "later": "あとで",
-        "newOne": "新しいコスメティック",
         "newMany": "{count, plural, other {新しいコスメティック#個}}",
         "newAchievements": "{count, plural, other {新しい実績#件}}",
         "moreRewards": "{count, plural, other {ほか#個の報酬}}",
-        "moreAchievements": "{count, plural, other {ほか#件の実績}}",
-        "alsoEarned": "こちらも獲得：{names}",
         "choose": "コスメティックで選ぶ",
         "signIn": "装備するには、Fenekアカウントにログインしてください。",
         "wearFailed": "装備できませんでした。1分ほど待ってから、もう一度お試しください。",
@@ -10090,7 +10223,8 @@
         "zoomIn": "拡大",
         "zoomOut": "縮小",
         "expand": "プレビューを拡大",
-        "controlsHint": "ドラッグで回転 · 右ドラッグで移動 · スクロールで拡大・縮小 · ダブルクリックでリセット"
+        "controlsHint": "ドラッグで回転 · 右ドラッグで移動 · スクロールで拡大・縮小 · ダブルクリックでリセット",
+        "signInWear": "ログインして装着"
       },
       "helpTip": "ランチャー、Minecraft、Modの実績を3つのタブで確認できます。報酬やトロフィーをクリックすると、3Dで試着できます。トロフィーは3つまで身につけられ、プレイヤー名の横にはバッジを3つまで表示できます。"
     },
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "このインスタンスの前回の削除が完了しておらず、ファイルがまだ使用中です。ランチャーを再起動してから、もう一度お試しください。",
     "This file is too large to share.": "ファイルが大きすぎるため、共有できません。",
     "This server's game version isn't known yet.": "このサーバーのゲームバージョンはまだ不明です。",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "このJavaはAppleシリコン搭載Mac用のため、このMacでは起動できません。ゲームの設定で別のJavaを選ぶか、ランチャーに選択を任せてください。"
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "このJavaはAppleシリコン搭載Mac用のため、このMacでは起動できません。ゲームの設定で別のJavaを選ぶか、ランチャーに選択を任せてください。",
+    "Handoff failed: the world’s settings are too big.": "ホストを引き継げませんでした。ワールドの設定データが大きすぎます。",
+    "Hosting was stopped while the world started.": "ワールドの起動中にホストが停止されました。"
   }
 }

@@ -464,6 +464,11 @@ export function FeedSettings({ settings }: { settings: SettingsView }) {
         {update.error !== null && <Notice tone="danger">{update.error}</Notice>}
       </Panel>
 
+      {/* The player's own channels come right after what the feed shows, before the long
+          lists of languages and "For you" topics. */}
+      <OwnChannels disabled={disabled} />
+      <OwnStreamers disabled={disabled} />
+      <MarkedChannels disabled={disabled} />
       <Panel
         title={t.videoLanguagesTitle}
         help={t.videoLanguagesHint({ max: MAX_VIDEO_LANGUAGES })}
@@ -542,10 +547,6 @@ export function FeedSettings({ settings }: { settings: SettingsView }) {
         {toggle('week', t.weekHint)}
         {toggle('alerts', t.alertsHint)}
       </Panel>
-
-      <OwnChannels disabled={disabled} />
-      <OwnStreamers disabled={disabled} />
-      <MarkedChannels disabled={disabled} />
     </>
   );
 }

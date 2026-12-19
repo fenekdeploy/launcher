@@ -109,6 +109,7 @@ pub mod stats;
 #[cfg(target_os = "android")]
 pub mod stay;
 pub mod steam;
+pub mod still_blocks;
 pub mod storage;
 pub mod switches;
 pub mod sync;
@@ -643,7 +644,12 @@ fn wait_for_game_window(handle: tauri::AppHandle, run_id: String, action: AfterW
                     .unload_main_window(&handle, run_id);
             }
             AfterWindow::Close => {
+                // A call, a room this computer hosts or plays in, or a world
+                // opened for friends ends with the launcher: it only steps aside.
                 let in_call = || {
+                    if handle.state::<Arc<worlds::app::Worlds>>().busy() {
+                        return true;
+                    }
                     let voice = Arc::clone(&handle.state::<Arc<voice::call::Voice>>());
                     tauri::async_runtime::block_on(voice.room()).is_some()
                 };
@@ -833,8 +839,15 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         .filter(|dir| dir.join(crate::location::PORTABLE_MARKER).is_file());
     let installer_turned_stats_off = portable_dir
         .or_else(|| app.path().app_config_dir().ok())
-        .and_then(|dir| setup_choices::take(&dir))
-        .is_some_and(|choices| setup_choices::apply(&state, &choices));
+        .and_then(|dir| {
+            let applied = setup_choices::apply(&state, &setup_choices::read(&dir)?);
+            // Kept when the settings could not be saved: applied again next start.
+            if applied.saved {
+                setup_choices::done(&dir);
+            }
+            Some(applied.stats_turned_off)
+        })
+        .unwrap_or(false);
     // Debug builds only: Firebase Test Lab (`LabPlay.kt`) leaves `files/lab-play`
     // alongside `install-choices.json`; keep statistics off even if config dir differs.
     #[cfg(debug_assertions)]
@@ -846,7 +859,8 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
                     stats_off: true,
                     ..Default::default()
                 },
-            ));
+            )
+            .stats_turned_off);
     // An AppImage keeps the name it was downloaded with: a creator's link put
     // their code in it.
     #[cfg(target_os = "linux")]
@@ -891,6 +905,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     }
     let version = app.package_info().version.to_string();
     journal::set_alert(state.settings().language.as_str(), &app.package_info().name);
+    journal::set_stats(state.settings().stats);
     // The launcher's own log and failure records.
     // Counted once the statistics are up (below); an event before them is lost.
     let mut failed_install = false;
@@ -1290,6 +1305,10 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             if let Some(root) = handle.state::<AppState>().data_root() {
                 let state = handle.state::<AppState>();
                 let logs = root.logs_dir();
+                // Off: no earlier failure counts, now or once they are back on.
+                if !state.settings().stats {
+                    journal::settle_uncounted(&logs);
+                }
                 let mut counted = Vec::new();
                 for failure in journal::failures(&logs).into_iter().filter(|f| !f.counted) {
                     if failure.quiet {
@@ -1311,14 +1330,12 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
                             exit_code: None,
                         },
                     );
-                    if state.settings().stats {
-                        counted.push(failure.id.clone());
-                    }
+                    counted.push(failure.id.clone());
                 }
                 // Marked counted only once the counts are on disk: a launcher that ends
-                // again before its next send counts them at the next start.
-                if !counted.is_empty() {
-                    stats::keep(&state);
+                // again before its next send, or could not write them, counts them at
+                // the next start.
+                if !counted.is_empty() && stats::keep(&state) {
                     for id in &counted {
                         let _ = journal::update(&logs, id, |f| f.counted = true);
                     }
@@ -1991,7 +2008,9 @@ pub fn run() {
             handle
                 .state::<LifecycleController>()
                 .window_closed(handle, lifecycle::MAIN_WINDOW);
-            // A hosted world saves and its room's session ends.
+            // A hosted world saves and its room's session ends; the
+            // watch of a world kept open stops first, so no restart races it.
+            tauri::async_runtime::block_on(duty::quit(handle));
             let worlds = Arc::clone(&handle.state::<Arc<worlds::app::Worlds>>());
             tauri::async_runtime::block_on(worlds.shutdown());
             // The ad counts of this session go now if they can, else at the
@@ -2163,7 +2182,7 @@ fn every_command<R: tauri::Runtime>()
         commands::opened::phone_opened_drop,
         commands::opened::phone_opened_add,
         commands::opened::phone_opened_skin,
-        commands::opened::phone_pick_mod_file,
+        commands::opened::phone_pick_game_file,
         commands::open_screenshot,
         commands::read_console,
         commands::console_stop_game,
@@ -2419,6 +2438,12 @@ fn every_command<R: tauri::Runtime>()
         commands::mods_share_changes,
         commands::mods_share_members,
         commands::mods_share_member_remove,
+        commands::mods_share_history,
+        commands::mods_share_restore,
+        commands::mods_versions_changes,
+        commands::mods_share_authors,
+        commands::mods_share_author_add,
+        commands::mods_share_author_remove,
         commands::mods_shares,
         commands::mods_mine,
         commands::mods_unshare,
@@ -2605,6 +2630,7 @@ fn every_command<R: tauri::Runtime>()
         commands::worlds_handoff_cancel,
         commands::worlds_handoff_state,
         commands::phone_wanted_screen,
+        commands::phone_back_to_game,
         commands::worlds_join,
         commands::worlds_wake_join,
         commands::worlds_wake_cancel,

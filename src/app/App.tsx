@@ -39,7 +39,10 @@ import type {
   AppSnapshot,
   GameShot,
   InstanceSummary,
+  ModsKind,
   NetworkStatus,
+  PhonePickFolder,
+  PhoneScreen,
   SiteLink,
 } from '../lib/contracts';
 import { appStore, useAppStore } from '../lib/store';
@@ -66,6 +69,8 @@ import { ConfirmComputer } from '../features/accounts/ConfirmComputer';
 import { WorldFromPhone } from '../features/instances/FromComputer';
 import { TakeFromComputer } from '../features/instances/TakeFromComputer';
 import { FolderFallbackSheet } from '../features/files/FolderFallbackSheet';
+import { GameAddFile } from '../features/files/GameAddFile';
+import { type GameAddOutcome, pickForGame } from '../features/files/gameAdd';
 import { OpenedSheet } from '../features/files/OpenedSheet';
 import { RailDiscord } from './RailDiscord';
 import { RailEarn } from './RailEarn';
@@ -195,6 +200,13 @@ function NetworkIndicator({ network }: { network: NetworkStatus }) {
 
 /** Shared while there is no snapshot, so the pictures are not read again each render. */
 const NO_INSTANCES: readonly InstanceSummary[] = [];
+
+/** The catalog's section for a game folder the phone's game screen names. */
+const CATALOG_OF_FOLDER: Record<PhonePickFolder, ModsKind> = {
+  mods: 'mod',
+  resourcepacks: 'resourcepack',
+  shaderpacks: 'shader',
+};
 /** A phone's console screen, loaded when it first opens. */
 const ConsoleScreen = lazy(() =>
   import('../features/console/ConsoleApp').then((module) => ({ default: module.ConsoleApp })),
@@ -565,10 +577,47 @@ export function App() {
   }, []);
   // The phone's game screen brought the launcher back for "Invite friends" (stage
   // 15): the Worlds tab, where the world opens for friends. A computer answers nothing.
-  const toWorlds = useRef(navigate);
+  // The screen the phone's game screen asked for: "Invite friends" and the buttons of its
+  // windows for a folder, for the game that runs.
+  const toGameScreen = useRef<(screen: PhoneScreen) => void>(() => undefined);
+  const laterGameScreen = useRef<PhoneScreen | null>(null);
+  const [gameAdd, setGameAdd] = useState<GameAddOutcome | null>(null);
   useEffect(() => {
-    toWorlds.current = navigate;
+    toGameScreen.current = (screen) => {
+      if (screen === 'worlds') {
+        navigate('worlds');
+        return;
+      }
+      if (screen === 'gallery') {
+        navigate('screenshots');
+        return;
+      }
+      // Asked before the launcher has loaded (it started from the game's window): kept
+      // until it has, since the phone asks only once.
+      if (snapshot === null) {
+        laterGameScreen.current = screen;
+        return;
+      }
+      const instanceId =
+        snapshot.currentRun?.instanceId ?? snapshot.settings.selectedInstanceId ?? null;
+      if (instanceId === null) return;
+      const [step, folder] = screen.split('-') as ['catalog' | 'add' | 'files', PhonePickFolder];
+      if (step === 'add') {
+        void pickForGame({ instanceId, folder }).then(setGameAdd);
+        return;
+      }
+      navigate('mods');
+      setModsInstance(instanceId);
+      setModsSection(step === 'files' ? 'installed' : CATALOG_OF_FOLDER[folder]);
+    };
   });
+  const loaded = snapshot !== null;
+  useEffect(() => {
+    const screen = laterGameScreen.current;
+    if (!loaded || screen === null) return;
+    laterGameScreen.current = null;
+    toGameScreen.current(screen);
+  }, [loaded]);
   // Our /link page opened on this phone with a computer's sign-in code (stage 6):
   // the confirmation, which names the computer and waits for a press.
   const [linkCode, setLinkCode] = useState<string | null>(null);
@@ -594,10 +643,10 @@ export function App() {
       ipc
         .phoneWantedScreen()
         .then((screen) => {
-          if (screen !== 'worlds') return;
+          if (screen === null) return;
           // The friends sheet, left open, would cover the tab on a phone.
           hideFriends();
-          toWorlds.current('worlds');
+          toGameScreen.current(screen);
         })
         .catch(() => undefined);
     };
@@ -1981,6 +2030,9 @@ export function App() {
                     aria-expanded={drawerOpen}
                     data-current={inDrawer || undefined}
                     onClick={() => {
+                      // The big screen has no rail to slide in: the menu opens over the
+                      // usual screens, as every other tab leaves the big screen.
+                      setBigScreen(false);
                       setDrawerOpen(true);
                     }}
                   >
@@ -2037,6 +2089,7 @@ export function App() {
           />
         )}
         <FolderFallbackSheet />
+        <GameAddFile outcome={gameAdd} onChange={setGameAdd} />
         {takeLink !== null && (
           <TakeFromComputer
             key={takeLink}

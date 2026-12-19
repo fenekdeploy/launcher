@@ -173,6 +173,8 @@ pub struct DutyState {
     nudge: Notify,
     /// The service asked to wake the world stood by for: renew now.
     woke: Notify,
+    /// The launcher quits: the watch starts nothing more.
+    quitting: std::sync::atomic::AtomicBool,
 }
 
 /// The sleeping world this computer stands by for.
@@ -190,6 +192,27 @@ impl DutyState {
     fn set_standing(&self, standing: Option<Standing>) {
         *lock(&self.standing) = standing;
     }
+}
+
+/// The launcher quits: the watch stops (no restart races the world's stop) and
+/// the sleeping world stood by for is no longer shown as reachable here.
+pub async fn quit<R: Runtime>(app: &AppHandle<R>) {
+    let Some(state) = app.try_state::<Arc<DutyState>>() else {
+        return;
+    };
+    state
+        .quitting
+        .store(true, std::sync::atomic::Ordering::SeqCst);
+    state.nudge.notify_one();
+    let standing = lock(&state.standing).take();
+    let (Some(standing), Some(worlds)) = (standing, app.try_state::<Arc<Worlds>>()) else {
+        return;
+    };
+    let _ = tokio::time::timeout(
+        Duration::from_secs(3),
+        worlds.client.end_standby(&standing.room),
+    )
+    .await;
 }
 
 /// A world's "Keep the world open" changed: the watch looks at once.
@@ -281,6 +304,9 @@ pub fn watch<R: Runtime>(app: &AppHandle<R>) {
                     standby.retry_after = None;
                 }
                 () = state.woke.notified() => standby.renewed = None,
+            }
+            if state.quitting.load(std::sync::atomic::Ordering::SeqCst) {
+                return;
             }
             let Some(worlds) = handle.try_state::<Arc<Worlds>>().map(|w| Arc::clone(&w)) else {
                 continue;

@@ -1,8 +1,9 @@
 [
-  { "target": "fabric", "label": "26.4.1-rc-3", "games": ["26.4.1-rc-3"] },
-  { "target": "agent", "label": "26.4.1-rc-3", "games": ["26.4.1-rc-3"] },
+  { "target": "fabric", "label": "26.4.1", "games": ["26.4.1"] },
+  { "target": "agent", "label": "26.4.1", "games": ["26.4.1"] },
   { "target": "fabric", "label": "26.4", "games": ["26.4"] },
   { "target": "neoforge", "label": "26.4", "games": ["26.4"] },
+  { "target": "forge", "label": "26.4", "games": ["26.4"] },
   { "target": "agent", "label": "26.4", "games": ["26.4"] },
   {
     "target": "fabric",

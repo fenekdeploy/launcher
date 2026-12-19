@@ -15,10 +15,14 @@ export interface ProblemFixes {
   /** By the mod ID a problem names. */
   found: ReadonlyMap<string, ModsFix>;
   onFix: (fix: ModsFix) => void;
+  /** A mod version known to break the game with no version that works: turn it off. */
+  onTurnOff?: (problem: ModsSetProblem) => void;
   /** Under the list: "Install all missing". */
   footer?: ReactNode;
   /** A fix is being put in: the buttons wait. */
   busy?: boolean;
+  /** The installation's loader by name, for "Replace with the Forge version". */
+  loader?: string;
 }
 
 /**
@@ -30,9 +34,13 @@ export function Problems({
   problems,
   plain = false,
   fixes,
+  known = false,
 }: {
   problems: ModsSetProblem[];
   plain?: boolean;
+  /** Only versions known to break the game, in the window before Play: the rows say it
+   * alone, and the window's own button puts them right. */
+  known?: boolean;
   fixes?: ProblemFixes | undefined;
 }) {
   if (problems.length === 0) return null;
@@ -42,14 +50,42 @@ export function Problems({
   const offered = new Set<string>();
   const list = (
     <>
-      <p className={plain ? dialog.hint : undefined}>{t.intro}</p>
+      {!known && (
+        <p className={plain ? dialog.hint : undefined}>
+          {problems.every((p) => p.kind === 'known_broken') ? t.knownIntro : t.intro}
+        </p>
+      )}
       <ul className={plain ? dialog.list : undefined}>
         {problems.slice(0, SHOWN).map((problem, index) => {
+          const fixable =
+            problem.kind === 'missing' ||
+            problem.kind === 'wrong' ||
+            problem.kind === 'other_loader' ||
+            (problem.kind === 'known_broken' && !known);
           const fix =
-            (problem.kind === 'missing' || problem.kind === 'wrong') && !offered.has(problem.id)
-              ? fixes?.found.get(problem.id)
-              : undefined;
+            fixable && !offered.has(problem.id) ? fixes?.found.get(problem.id) : undefined;
           if (fix !== undefined) offered.add(problem.id);
+          // Nothing that works here: the mod is turned off.
+          const off =
+            (problem.kind === 'known_broken' && !known && problem.fix === 'off') ||
+            (problem.kind === 'other_loader' && fix === undefined && problem.file !== undefined);
+          if (off && fixes?.onTurnOff !== undefined) {
+            const turnOff = fixes.onTurnOff;
+            return (
+              <li key={index} className={styles.problemRow}>
+                <span>{describeProblem(problem)}</span>
+                <Button
+                  size="small"
+                  aria-disabled={fixes.busy === true || undefined}
+                  onClick={() => {
+                    if (fixes.busy !== true) turnOff(problem);
+                  }}
+                >
+                  {t.turnOff}
+                </Button>
+              </li>
+            );
+          }
           return (
             <li key={index} className={fix === undefined ? undefined : styles.problemRow}>
               <span>{describeProblem(problem)}</span>
@@ -61,7 +97,15 @@ export function Problems({
                     if (fixes?.busy !== true) fixes?.onFix(fix);
                   }}
                 >
-                  {(fix.installed === null ? t.install : t.update)({ title: isolate(fix.title) })}
+                  {problem.kind === 'other_loader'
+                    ? t.replace({ loader: fixes?.loader ?? '' })
+                    : problem.kind === 'known_broken'
+                      ? (problem.fix === 'older' ? t.rollBack : t.updateTo)({
+                          number: isolate(fix.number),
+                        })
+                      : (fix.installed === null ? t.install : t.update)({
+                          title: isolate(fix.title),
+                        })}
                 </Button>
               )}
             </li>

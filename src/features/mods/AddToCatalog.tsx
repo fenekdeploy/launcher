@@ -234,6 +234,7 @@ export function AddToCatalog({
   const waiting = state === 'queued' || state === 'importing';
   const searchingByName = text !== '' && !looksLikeUrl(text);
   const curseforgeUrl = text.toLowerCase().includes('curseforge.com/');
+  const packwizUrl = looksLikeUrl(text) && text.toLowerCase().endsWith('pack.toml');
   return (
     <Dialog title={strings.mods.addToCatalog} onClose={onClose} wide>
       {request === null ? (
@@ -291,6 +292,22 @@ export function AddToCatalog({
                 </span>
                 <span className={styles.sourceRuleExample} dir="ltr">
                   curseforge.com/minecraft/mc-mods/…
+                </span>
+              </span>
+            </li>
+            {/* Modpacks made with packwiz: told here, where the link goes, not over the
+                catalog's modpacks. */}
+            <li className={styles.sourceRule} data-active={packwizUrl || undefined}>
+              <span className={styles.sourceRuleIcon} aria-hidden="true">
+                <Icon name="link" size={16} />
+              </span>
+              <span className={styles.sourceRuleBody}>
+                <span className={styles.sourceRuleLine}>
+                  <span className={styles.sourceRuleName}>{strings.mods.sources.packwiz}</span>
+                  <span className={styles.sourceRuleWay}>{t.packwizWay}</span>
+                </span>
+                <span className={styles.sourceRuleExample} dir="ltr">
+                  …/pack.toml
                 </span>
               </span>
             </li>

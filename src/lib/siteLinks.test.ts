@@ -32,6 +32,13 @@ describe('siteLinkOf', () => {
       ['https://fenek.to/pt-br/modpack/fast/', 'modpack', 'fast'],
       ['fenek://mod/sodium', 'mod', 'sodium'],
       ['FENEK://map/one/', 'world', 'one'],
+      [
+        'https://fenek.to/search/?open=mod/veinminer-curseforge-d3114d',
+        'mod',
+        'veinminer-curseforge-d3114d',
+      ],
+      ['https://fenek.to/ru/search?open=shader/bsl', 'shader', 'bsl'],
+      ['fenek.to/search/?q=vein&open=map/one', 'world', 'one'],
     ] as const) {
       expect(siteLinkOf(text), text).toEqual({ kind, slug });
     }
@@ -78,6 +85,14 @@ describe('siteLinkOf', () => {
       'https://fenek.to/ru/__proto__/x',
       `https://fenek.to/ru/mod/${'a'.repeat(65)}`,
       `https://fenek.to/ru/mod/a?${'b'.repeat(400)}`,
+      'https://fenek.to/search/',
+      'https://fenek.to/search/?open=mod',
+      'https://fenek.to/search/?open=mod/sodium/versions',
+      'https://fenek.to/search/?open=mod/../admin',
+      'https://fenek.to/de/search/?open=mod/sodium',
+      'https://fenek.to/ru/x/search/?open=mod/sodium',
+      'https://fenek.to/ru/mod/sodium/search?open=mod/x',
+      'https://fenek.to/search/?open=__proto__/x',
     ]) {
       expect(siteLinkOf(text), text).toBeNull();
     }

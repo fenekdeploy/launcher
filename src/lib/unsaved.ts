@@ -7,6 +7,8 @@ export interface UnsavedChanges {
   save: () => Promise<boolean>;
   /** Drops them: the fields show what is saved. */
   discard: () => void;
+  /** What is not saved, by the names its fields show, for the question to list. */
+  what?: readonly string[];
 }
 
 interface Holder {
@@ -19,6 +21,9 @@ type Leave = () => void | Promise<void>;
 /** One screen at a time holds changes: the settings section shown. */
 let holder: Holder | null = null;
 let asking: Leave | null = null;
+const NOTHING: readonly string[] = [];
+/** What the open question lists. */
+let askingWhat: readonly string[] = NOTHING;
 let answering = false;
 const listeners = new Set<() => void>();
 
@@ -67,11 +72,13 @@ export function leaveGuarded(go: Leave): void {
     return;
   }
   asking = go;
+  askingWhat = holder.changes().what ?? NOTHING;
   changed();
 }
 
 function close() {
   asking = null;
+  askingWhat = NOTHING;
   answering = false;
   changed();
 }
@@ -127,17 +134,23 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** Whether the question shows, and whether Save is under way. */
-export function useLeaveQuestion(): { open: boolean; answering: boolean } {
+/** Whether the question shows, what it lists, and whether Save is under way. */
+export function useLeaveQuestion(): {
+  open: boolean;
+  answering: boolean;
+  what: readonly string[];
+} {
   const open = useSyncExternalStore(subscribe, () => asking !== null);
   const busy = useSyncExternalStore(subscribe, () => answering);
-  return { open, answering: busy };
+  const what = useSyncExternalStore(subscribe, () => askingWhat);
+  return { open, answering: busy, what };
 }
 
 /** Tests only: forgets every screen and question. */
 export function forgetUnsaved(): void {
   holder = null;
   asking = null;
+  askingWhat = NOTHING;
   answering = false;
   changed();
 }

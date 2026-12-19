@@ -46,7 +46,11 @@ public final class DecorLayer {
     /** Draws the player's cosmetics, on this model as it stands now. */
     static void render(PlayerModel<?> model, AbstractClientPlayer player, PoseStack pose,
             MultiBufferSource buffers, int light) {
-        List<WornDecor> worn = FenekSkins.decorOf(player.getGameProfile().getName());
+        // A spectator shows only the head; the agents' body hook runs for them too.
+        if (player.isSpectator()) {
+            return;
+        }
+        List<WornDecor> worn = FenekSkins.decorOf(player.getGameProfile());
         if (worn.isEmpty() || broken) {
             return;
         }

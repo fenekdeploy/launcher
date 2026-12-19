@@ -931,6 +931,16 @@ impl Saved {
         }
     }
 
+    /// Whether `today` has a ping to send: a day after the last one the service took,
+    /// so a clock set back past midnight sends no day (and its week and month) again.
+    /// The queue and Settings → Privacy's preview both ask this.
+    fn ping_due(&self, today: NaiveDate) -> bool {
+        self.sent_day
+            .as_deref()
+            .and_then(parse_day)
+            .is_none_or(|sent| sent < today)
+    }
+
     /// Keeps recent pending pings and queues today's ping when it has not been sent yet.
     /// Returns whether `self.pings` changed.
     fn ensure_ping(&mut self, today: NaiveDate) -> bool {
@@ -941,14 +951,7 @@ impl Saved {
             parse_day(&p.day).is_some_and(|d| (-1..=1).contains(&(today - d).num_days()))
         });
         let mut changed = self.pings.len() != before;
-        // A day after the last one the service took: a clock set back past midnight
-        // must not send a day (and its week and month) again.
-        let after_sent = self
-            .sent_day
-            .as_deref()
-            .and_then(parse_day)
-            .is_none_or(|sent| sent < today);
-        if after_sent && !self.pings.iter().any(|p| p.day == today_text) {
+        if self.ping_due(today) && !self.pings.iter().any(|p| p.day == today_text) {
             self.pings.push(Waiting::new(&today_text, None));
             changed = true;
         }
@@ -1265,11 +1268,12 @@ fn read(path: &Path) -> Saved {
     saved
 }
 
-fn write(path: &Path, saved: &Saved) {
+/// Whether the file now holds `saved`.
+fn write(path: &Path, saved: &Saved) -> bool {
     if let Some(dir) = path.parent() {
         let _ = fs::create_dir_all(dir);
     }
-    let _ = crate::storage::atomic::write(path, &serde_json::to_vec(saved).unwrap_or_default());
+    serde_json::to_vec(saved).is_ok_and(|bytes| crate::storage::atomic::write(path, &bytes).is_ok())
 }
 
 pub struct Stats {
@@ -1336,11 +1340,10 @@ pub fn note(state: &AppState, note: &Note) {
     }
 }
 
-/// What was counted joins the statistics' file at once ([`Stats::keep`]).
-pub fn keep(state: &AppState) {
-    if let Some(stats) = GLOBAL.get() {
-        stats.keep(state);
-    }
+/// What was counted joins the statistics' file at once ([`Stats::keep`]): whether
+/// it is there now.
+pub fn keep(state: &AppState) -> bool {
+    GLOBAL.get().is_some_and(|stats| stats.keep(state))
 }
 
 /// Records that a running game reached [`usage::PLAYED_MINUTES`] minutes of play
@@ -2338,7 +2341,7 @@ impl Stats {
         let today = now.date_naive();
         let os = system::os(std::env::consts::OS);
         let link = settings.link_code;
-        self.edit(&root, |saved| {
+        self.edit_on(state, &root, |saved| {
             if !usage::newcomer(saved.cohort.as_deref(), today) {
                 return (false, ());
             }
@@ -2357,8 +2360,8 @@ impl Stats {
             saved.steps_open = steps_of(&saved.steps_open);
             saved.link = link;
             saved.seal_newcomer(now, &ui, os);
-            let extra = saved.batches.len().saturating_sub(MAX_BATCHES);
-            saved.batches.drain(..extra);
+            // As every sealing trims: a newcomer's steps, sent only once, stay.
+            trim_batches(&mut saved.batches);
             (true, ())
         });
     }
@@ -2410,6 +2413,16 @@ impl Stats {
 
     /// Changes the file; written when `change` says it changed something.
     fn edit<T>(&self, root: &DataRoot, change: impl FnOnce(&mut Saved) -> (bool, T)) -> T {
+        self.edit_stored(root, change).0
+    }
+
+    /// [`Self::edit`], and whether the file holds the change (true when nothing
+    /// changed).
+    fn edit_stored<T>(
+        &self,
+        root: &DataRoot,
+        change: impl FnOnce(&mut Saved) -> (bool, T),
+    ) -> (T, bool) {
         let path = state_file(root);
         let mut held = lock(&self.saved);
         if held.as_ref().is_some_and(|(at, _)| *at != path) {
@@ -2417,10 +2430,27 @@ impl Stats {
         }
         let (_, saved) = held.get_or_insert_with(|| (path.clone(), read(&path)));
         let (changed, result) = change(saved);
-        if changed {
-            write(&path, saved);
-        }
-        result
+        let stored = !changed || write(&path, saved);
+        (result, stored)
+    }
+
+    /// [`Self::edit_stored`] only while the statistics are on, as the setting is under
+    /// the file's lock: a pass that read it before Settings → Privacy turned them off
+    /// and [`Self::forget`] erased what waited writes nothing back. `None` when off.
+    fn edit_on<T>(
+        &self,
+        state: &AppState,
+        root: &DataRoot,
+        change: impl FnOnce(&mut Saved) -> (bool, T),
+    ) -> Option<(T, bool)> {
+        let (result, stored) = self.edit_stored(root, |saved| {
+            if !state.settings().stats {
+                return (false, None);
+            }
+            let (changed, result) = change(saved);
+            (changed, Some(result))
+        });
+        result.map(|result| (result, stored))
     }
 
     fn look<T>(&self, root: &DataRoot, see: impl FnOnce(&Saved) -> T) -> T {
@@ -2440,12 +2470,21 @@ impl Stats {
             || !accounts.accounts.is_empty()
             || !accounts.notoken_profiles.is_empty();
         let week = week_of((self.clock)().date_naive());
+        let off = !state.settings().stats;
         self.edit(&root, |saved| {
-            if saved.cohort.is_some() {
-                return (false, ());
+            let mut changed = false;
+            // Off, yet something waits: the erasure when they were turned off did not
+            // reach the disk. It is done again before anything can go.
+            if off {
+                let before = serde_json::to_vec(&*saved).unwrap_or_default();
+                saved.forget();
+                changed = serde_json::to_vec(&*saved).unwrap_or_default() != before;
             }
-            saved.cohort = Some(if ran_before { "old".to_owned() } else { week });
-            (true, ())
+            if saved.cohort.is_none() {
+                saved.cohort = Some(if ran_before { "old".to_owned() } else { week });
+                changed = true;
+            }
+            (changed, ())
         });
     }
 
@@ -2486,7 +2525,7 @@ impl Stats {
             return;
         };
         let day = day_text((self.clock)().date_naive());
-        self.edit(&root, |saved| {
+        self.edit_on(state, &root, |saved| {
             let counts = saved.days.entry(day).or_default();
             if counts.servers_total.len() >= MAX_REMEMBERED
                 && !counts.servers_total.contains_key(server)
@@ -2550,7 +2589,7 @@ impl Stats {
         };
         let today = (self.clock)().date_naive();
         let day = day_text(today);
-        self.edit(&root, |saved| {
+        self.edit_on(state, &root, |saved| {
             let total = saved
                 .days
                 .get(&day)
@@ -2601,20 +2640,23 @@ impl Stats {
 
     /// What waits in memory joins the file now, no batch sealed: it outlives an end
     /// before the next send (a crash soon after start, a launcher with no network).
-    pub fn keep(&self, state: &AppState) {
+    /// Whether it is on disk now: false while the statistics are off or the file
+    /// could not be written.
+    pub fn keep(&self, state: &AppState) -> bool {
         if !state.settings().stats {
             self.drop_pending();
-            return;
+            return false;
         }
         let Some(root) = state.data_root() else {
-            return;
+            return false;
         };
         let now = (self.clock)();
         let merge = self.merge(state);
-        self.edit(&root, |saved| {
+        self.edit_on(state, &root, |saved| {
             merge(saved, now.date_naive());
             (true, ())
-        });
+        })
+        .is_some_and(|((), stored)| stored)
     }
 
     /// Puts what was counted into a batch, to go now or at the next start.
@@ -2630,7 +2672,7 @@ impl Stats {
         let os = system::os(std::env::consts::OS);
         let merge = self.merge(state);
         let link = state.settings().link_code;
-        self.edit(&root, |saved| {
+        self.edit_on(state, &root, |saved| {
             merge(saved, now.date_naive());
             saved.link = link;
             saved.tidy(now, &ui, os, true);
@@ -2645,10 +2687,17 @@ impl Stats {
         let Some(root) = state.data_root() else {
             return;
         };
-        self.edit(&root, |saved| {
+        let ((), stored) = self.edit_stored(&root, |saved| {
             saved.forget();
             (true, ())
         });
+        // What waits is gone from memory; the next write or start ([`Self::init`])
+        // erases it from the disk.
+        if !stored {
+            state
+                .console()
+                .warn("The statistics' file could not be erased; it is tried again");
+        }
     }
 
     pub fn sent(&self, state: &AppState) -> SentView {
@@ -2665,7 +2714,8 @@ impl Stats {
         };
         let on = state.settings().stats;
         let about = about(state, system::facts());
-        let today = day_text((self.clock)().date_naive());
+        let today_date = (self.clock)().date_naive();
+        let today = day_text(today_date);
         let pending = lock(&self.pending).get(&today).cloned();
         self.look(&root, |saved| {
             // What today counted: in the file, and in memory within its limits.
@@ -2682,7 +2732,7 @@ impl Stats {
                 .flatten();
             let next = on
                 .then(|| {
-                    if saved.sent_day.as_deref() == Some(today.as_str()) {
+                    if !saved.ping_due(today_date) {
                         return None;
                     }
                     let waiting = saved
@@ -2730,7 +2780,7 @@ impl Stats {
         let merge = self.merge(state);
         // The newcomer's steps are sealed here too: with the site's link, as at exit.
         let link = state.settings().link_code;
-        let queue: Vec<(Kind, String)> = self.edit(&root, |saved| {
+        let Some((queue, _)) = self.edit_on(state, &root, |saved| {
             merge(saved, now.date_naive());
             saved.link = link;
             saved.tidy(now, &ui, os, false);
@@ -2744,9 +2794,11 @@ impl Stats {
                         .iter()
                         .map(|w| (Kind::Counts, w.batch.clone())),
                 )
-                .collect();
+                .collect::<Vec<(Kind, String)>>();
             (true, queue)
-        });
+        }) else {
+            return;
+        };
         if queue.is_empty() {
             return;
         }
@@ -2774,11 +2826,13 @@ impl Stats {
             return;
         };
         let today = (self.clock)().date_naive();
-        let queue: Vec<String> = self.edit(&root, |saved| {
+        let Some((queue, _)) = self.edit_on(state, &root, |saved| {
             let changed = saved.ensure_ping(today);
-            let queue = saved.pings.iter().map(|w| w.batch.clone()).collect();
+            let queue: Vec<String> = saved.pings.iter().map(|w| w.batch.clone()).collect();
             (changed, queue)
-        });
+        }) else {
+            return;
+        };
         if queue.is_empty() {
             return;
         }
@@ -2884,6 +2938,11 @@ impl Stats {
             match said {
                 Answer::Taken => {
                     self.edit(root, |saved| {
+                        // An answer to a batch no longer waiting (the statistics were
+                        // turned off and it was erased meanwhile) keeps nothing.
+                        if saved.waiting(kind, batch).is_none() {
+                            return (false, ());
+                        }
                         saved.remove(kind, batch);
                         match kind {
                             Kind::Ping => {

@@ -342,7 +342,7 @@ fn two_devices_end_with_the_earliest_and_the_largest() {
     here.seen_until = AT;
     assert!(bind(&mut here, "account"));
     assert!(!bind(&mut here, "account"));
-    let sent = to_send(&here, AT + 100);
+    let sent = to_send(&here, &book::built_in(), AT + 100);
     let keys: Vec<&str> = sent.iter().map(|(k, _, _)| k.as_str()).collect();
     assert_eq!(
         keys,
@@ -374,7 +374,10 @@ fn two_devices_end_with_the_earliest_and_the_largest() {
     assert_eq!(here.earned["first_game"], AT);
     assert_eq!(here.seen_until, AT + 9);
     // Only what the account does not have yet, or has worse, goes again.
-    let again: Vec<String> = to_send(&here, AT + 100).into_iter().map(|i| i.0).collect();
+    let again: Vec<String> = to_send(&here, &book::built_in(), AT + 100)
+        .into_iter()
+        .map(|i| i.0)
+        .collect();
     assert_eq!(
         again,
         [
@@ -387,7 +390,7 @@ fn two_devices_end_with_the_earliest_and_the_largest() {
     assert!(here.whole_tab("minecraft:end/root", AT + 7));
     assert!(!here.whole_tab("minecraft:end/root", AT + 8));
     assert!(
-        to_send(&here, AT + 100)
+        to_send(&here, &book::built_in(), AT + 100)
             .iter()
             .any(|(k, rank, _)| k == "tab/minecraft:end/root" && *rank == AT + 7)
     );
@@ -395,10 +398,80 @@ fn two_devices_end_with_the_earliest_and_the_largest() {
     assert!(!take(&mut here, "tab/minecraft:end/root", &json!(AT + 3)));
     assert!(!take(&mut here, "tab/../x", &json!(AT)));
     assert_eq!(here.tabs["minecraft:end/root"], AT + 1);
-    // Another account starts over.
+    // Another account starts over with this computer's own alone: what the
+    // first account brought from its other devices goes back.
     assert!(bind(&mut here, "other"));
     assert_eq!(here.rev, 0);
-    assert_eq!(to_send(&here, AT + 100).len(), 7);
+    let again: Vec<String> = to_send(&here, &book::built_in(), AT + 100)
+        .into_iter()
+        .map(|i| i.0)
+        .collect();
+    assert_eq!(
+        again,
+        [
+            "earned/first_game",
+            "fact/event:world:hosted,solo_opened",
+            "fact/games",
+            "seen",
+            "taken/minecraft:story/mine_stone",
+        ]
+    );
+    assert_eq!(here.earned["first_game"], AT + 50);
+    assert_eq!(here.seen_until, AT);
+    assert!(!here.taken.contains_key("create:root"));
+    assert!(here.tabs.is_empty() && here.pulled.is_empty());
+}
+
+#[test]
+fn what_this_computer_did_itself_stays_when_the_account_goes() {
+    use super::account::{bind, take};
+    let mut here = Store::default();
+    here.facts.insert("games".into(), 3);
+    here.taken
+        .insert("minecraft:story/root".into(), taken(AT + 20, "Mine"));
+    assert!(bind(&mut here, "account"));
+    // The account's other devices played more and took it earlier.
+    assert!(take(&mut here, "fact/games", &json!(100)));
+    assert!(take(
+        &mut here,
+        "taken/minecraft:story/root",
+        &json!({ "at": AT, "instance": "Theirs", "world": "Secret" })
+    ));
+    assert!(take(
+        &mut here,
+        "taken/minecraft:nether/root",
+        &json!({ "at": AT, "instance": "Theirs", "world": "Secret" })
+    ));
+    assert!(take(&mut here, "earned/hours_100", &json!(AT)));
+    assert_eq!(here.own_fact("games"), Some(3));
+    // Then this computer played a little more and took one itself.
+    assert_eq!(here.raise("games", 5), 100);
+    assert_eq!(here.own_fact("games"), Some(5));
+    assert!(!here.take("minecraft:nether/root", taken(AT + 40, "Mine")));
+    // Signed out: this computer keeps its own, and nothing of the account's.
+    here.forget_account();
+    assert_eq!(here.facts["games"], 5);
+    assert_eq!(here.taken["minecraft:story/root"], taken(AT + 20, "Mine"));
+    assert_eq!(here.taken["minecraft:nether/root"], taken(AT + 40, "Mine"));
+    assert!(!here.earned.contains_key("hours_100"));
+    assert!(here.account.is_empty() && here.sent.is_empty());
+    // Reached here on its own, a fact is this computer's again.
+    assert!(take(&mut here, "fact/games", &json!(100)));
+    assert_eq!(here.raise("games", 100), 100);
+    assert_eq!(here.own_fact("games"), None);
+}
+
+#[test]
+fn one_given_by_hand_is_never_sent_even_when_kept_as_earned() {
+    use super::account::to_send;
+    let mut here = Store::default();
+    here.earned.insert("beta_tester".into(), AT);
+    here.earned.insert("first_game".into(), AT);
+    let keys: Vec<String> = to_send(&here, &book::built_in(), AT + 10)
+        .into_iter()
+        .map(|i| i.0)
+        .collect();
+    assert_eq!(keys, ["earned/first_game"]);
 }
 
 #[test]
@@ -410,7 +483,7 @@ fn what_the_service_refuses_never_goes() {
     here.earned.insert("old".into(), 1);
     here.taken.insert("no_colon".into(), taken(AT, ""));
     here.facts.insert("a::b".into(), 1);
-    let sent = to_send(&here, AT);
+    let sent = to_send(&here, &book::built_in(), AT);
     assert_eq!(sent.len(), 1);
     assert_eq!(sent[0].0, "earned/old");
     assert_eq!(sent[0].1, 1_577_836_800);
@@ -483,7 +556,7 @@ fn one_given_by_hand_comes_with_the_account_and_goes_when_taken_back() {
     assert_eq!(here.unseen(), 2);
     // Never sent back: only the team gives it.
     assert!(
-        to_send(&here, AT + 10)
+        to_send(&here, &book::built_in(), AT + 10)
             .iter()
             .all(|(k, _, _)| !k.starts_with("grant/"))
     );

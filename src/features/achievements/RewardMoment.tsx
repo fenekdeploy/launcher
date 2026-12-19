@@ -14,7 +14,6 @@ import {
 } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
-import { Tag } from '../../components/Tag';
 import type {
   AchievementItem,
   DecorCatalog,
@@ -133,12 +132,18 @@ export function RewardStage({
   const shownTrophies = useStageTrophies(trophies, useContext(TrophyLooksContext));
   const decor = useMemo(() => [...cosmetics, ...shownTrophies], [cosmetics, shownTrophies]);
   const tall = items.some((i) => i.slot === 'back' || i.slot === 'head');
+  // Made once; a new size only resizes it (a new stage each time would take a new
+  // WebGL context while the old one is let go).
+  const size = useRef({ width, height });
+  useEffect(() => {
+    size.current = { width, height };
+  }, [width, height]);
   useEffect(() => {
     const c = canvas.current;
     if (c === null || !webglAvailable()) return;
     let live = true;
     let made: Stage3D | null = null;
-    Stage3D.create(c, width, height)
+    Stage3D.create(c, size.current.width, size.current.height)
       .then((s) => {
         if (!live) {
           s.dispose();
@@ -159,7 +164,10 @@ export function RewardStage({
       made?.dispose();
       setStage(null);
     };
-  }, [width, height]);
+  }, []);
+  useEffect(() => {
+    stage?.setSize(width, height);
+  }, [stage, width, height]);
   useEffect(() => {
     if (stage === null || stage !== liveStage.current || skin === null) return;
     stage.setZoom(tall ? 0.58 : 0.66);
@@ -300,7 +308,7 @@ function RewardRow({
 function TrophyIcon({ item, icons }: { item: string; icons: Readonly<Record<string, string>> }) {
   const picture = useTrophyPicture(item, icons);
   return picture === null ? null : (
-    <img src={picture} alt="" width={20} height={20} className={styles.trophyIcon} />
+    <img src={picture} alt="" width={24} height={24} className={styles.trophyIcon} />
   );
 }
 
@@ -337,6 +345,7 @@ export function RewardMoment({
   onClose,
   onAll,
   onCosmetics,
+  onSignIn,
 }: {
   /** The achievements just earned that the launcher has words for. */
   earned: readonly AchievementItem[];
@@ -347,6 +356,8 @@ export function RewardMoment({
   onAll: () => void;
   /** Shows Skins → Cosmetics with these handed over. */
   onCosmetics: () => void;
+  /** Shows Accounts, where the Fenek account is signed in to. */
+  onSignIn: () => void;
 }) {
   const phone = onPhone();
   const got: Got[] = earned.flatMap((a) =>
@@ -363,7 +374,7 @@ export function RewardMoment({
     catalog,
   );
   const many = got.length > MAX_ROWS;
-  const [mine, setMine] = useDecorMine();
+  const [mine, setMine, asked] = useDecorMine();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
@@ -396,11 +407,6 @@ export function RewardMoment({
     : crowded && bySlot.size === 1
       ? r.newMany({ count: got.length })
       : r.newAchievements({ count: earned.length });
-  const stageTag = single
-    ? r.newOne
-    : crowded && bySlot.size === 1
-      ? rewardName(onStage[0] as DecorItem)
-      : r.newMany({ count: got.length });
 
   const wear = (list: readonly DecorItem[]) => {
     if (busy) return;
@@ -425,7 +431,7 @@ export function RewardMoment({
   const badges = earned.filter((a) => rewards.has(a.id));
   const shownBadges = [...badges, ...trophied, ...without].slice(0, MAX_BADGES);
   const hiddenBadges = earned.length - shownBadges.length;
-  const badgeSize = single ? 96 : phone ? 56 : 72;
+  const badgeSize = single ? 88 : phone ? 56 : 64;
   const pick = () => {
     handOverDecor(onePerSlot(items).map((i) => i.id));
     onClose();
@@ -451,11 +457,10 @@ export function RewardMoment({
               items={onStage}
               trophies={stageTrophies}
               width={phone ? 328 : 456}
-              height={many ? (phone ? 220 : 260) : single ? (phone ? 260 : 300) : phone ? 280 : 320}
+              height={many ? (phone ? 220 : 240) : single ? (phone ? 240 : 260) : phone ? 240 : 280}
               waving={waving}
             />
           </TrophyLooksContext.Provider>
-          <span className={styles.gotTag}>{stageTag}</span>
         </div>
         <div className={styles.momentHead}>
           <div className={styles.badgeRow}>
@@ -480,13 +485,20 @@ export function RewardMoment({
             )}
           </div>
           <div className={styles.momentHeadText}>
-            <h2 className={styles.momentTitle}>
-              {title} {single && <Tag tone="success">{t.toastNew}</Tag>}
-            </h2>
+            <h2 className={styles.momentTitle}>{title}</h2>
             {single && firstText !== null && <p className={styles.momentHow}>{firstText.how}</p>}
+            {!single && (
+              <p className={styles.momentHow}>
+                {earned
+                  .slice(0, MAX_ALSO)
+                  .map((a) => words(a)?.name ?? '')
+                  .join(', ')}
+                {earned.length > MAX_ALSO ? '…' : ''}
+              </p>
+            )}
           </div>
         </div>
-        <div className={[styles.momentBody, many && styles.scrollBody].filter(Boolean).join(' ')}>
+        <div className={styles.momentBody}>
           <ul className={styles.rewardList}>
             {listed.map((g) => {
               const sameSlot = bySlot.get(g.item.slot) ?? [];
@@ -507,7 +519,8 @@ export function RewardMoment({
                   }
                   shown={shown}
                   busy={busy}
-                  canWear={canWear && !single}
+                  // Each row has its own button when no one button puts them all on.
+                  canWear={canWear && (sameSlot.length > 1 || (crowded && !many))}
                   onWear={() => {
                     wear([g.item]);
                   }}
@@ -534,20 +547,6 @@ export function RewardMoment({
               {r.moreRewards({ count: got.length - MAX_ROWS })}
             </button>
           )}
-          {without.length > MAX_ALSO ? (
-            <button type="button" className={styles.alsoLink} onClick={onAll}>
-              {r.moreAchievements({ count: without.length })}
-            </button>
-          ) : (
-            without.length > 0 && (
-              <p className={styles.alsoLine}>
-                {r.alsoEarned({
-                  names: without.map((a) => words(a)?.name ?? '').join(', '),
-                })}
-              </p>
-            )
-          )}
-          {!canWear && <p className={styles.note}>{r.signIn}</p>}
           {failed && (
             <p className={styles.note} role="alert">
               {r.wearFailed}
@@ -555,38 +554,44 @@ export function RewardMoment({
           )}
         </div>
         <div className={styles.momentFoot}>
-          <div className={styles.momentActions}>
-            {canWear && many && (
-              <Button variant="primary" onClick={pick}>
-                {r.choose}
-              </Button>
-            )}
-            {canWear && !many && !crowded && (
-              <Button
-                variant={allWorn ? 'secondary' : 'primary'}
-                disabled={busy}
-                onClick={() => {
-                  if (!allWorn) wear(items);
-                }}
-              >
-                {allWorn ? (
-                  <>
-                    <Icon name="check" size={16} /> {r.worn}
-                  </>
-                ) : single ? (
-                  r.wear
-                ) : (
-                  r.wearAll
-                )}
-              </Button>
-            )}
-            <Button variant={crowded && !many ? 'secondary' : 'ghost'} onClick={onClose}>
-              {r.later}
+          {asked && !canWear && (
+            <Button
+              variant="primary"
+              onClick={() => {
+                onClose();
+                onSignIn();
+              }}
+            >
+              {r.signInWear}
             </Button>
-          </div>
-          <button type="button" className={styles.allLink} onClick={onAll}>
+          )}
+          {canWear && many && (
+            <Button variant="primary" onClick={pick}>
+              {r.choose}
+            </Button>
+          )}
+          {canWear && !many && !crowded && (
+            <Button
+              variant={allWorn ? 'secondary' : 'primary'}
+              disabled={busy}
+              onClick={() => {
+                if (!allWorn) wear(items);
+              }}
+            >
+              {allWorn ? (
+                <>
+                  <Icon name="check" size={16} /> {r.worn}
+                </>
+              ) : single ? (
+                r.wear
+              ) : (
+                r.wearAll
+              )}
+            </Button>
+          )}
+          <Button variant="secondary" onClick={onAll}>
             {t.toastAll}
-          </button>
+          </Button>
         </div>
       </section>
     </div>

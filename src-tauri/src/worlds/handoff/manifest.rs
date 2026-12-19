@@ -22,7 +22,7 @@ use sha2::{Digest as _, Sha256};
 use super::wire::sha256_text;
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::storage::atomic;
-use crate::storage::document::SCHEMA_VERSION;
+use crate::storage::document::{MAX_DOCUMENT_BYTES, SCHEMA_VERSION};
 use crate::storage::paths::{DataRoot, WorldId, is_within};
 use crate::worlds::ops::Commands;
 use crate::worlds::pack::{self, WorldPack};
@@ -359,6 +359,12 @@ pub fn validate_manifest(manifest: &HandoffManifest, expected_sha256: &str) -> L
             "The world handoff contains an invalid file entry.",
         ));
     }
+    if !pack::server_off_fits(manifest.pack.as_ref(), &manifest.server_off) {
+        return Err(LauncherError::new(
+            ErrorCode::UnsupportedVersionMetadata,
+            "The world handoff contains an invalid file entry.",
+        ));
+    }
     if let Some(pack) = &manifest.pack {
         pack::check_supported(&pack.loader, &manifest.minecraft)?;
     }
@@ -513,6 +519,12 @@ pub fn assemble_world(
         let mut json = serde_json::to_vec_pretty(&world_file)
             .map_err(|_| LauncherError::internal("Couldn’t save the world."))?;
         json.push(b'\n');
+        // The world's file must load again on the next start.
+        if json.len() as u64 > MAX_DOCUMENT_BYTES {
+            return Err(LauncherError::invalid_input(
+                "Handoff failed: the world’s settings are too big.",
+            ));
+        }
         atomic::write(&stage.join("world.json"), &json)
             .map_err(|e| LauncherError::from_io(&e, "Saving the world"))?;
 

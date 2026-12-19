@@ -70,8 +70,6 @@
         "leadUpTo": "Nebūtina būti turinio kūrėju. Sukurkite „Shorts“, klipą ar tiesioginę transliaciją, kur matomas paleidiklis, ir gaukite iki {rate} už kiekvieną 1 000 peržiūrų, net jei neturite nė vieno prenumeratoriaus.",
         "promiseMoneyHead": "Tikri pinigai.",
         "promiseMoney": "Išmokame kriptovaliuta, pavyzdžiui, USDT, sukaupus bent {threshold}.",
-        "promiseEveryoneHead": "Kiekvienam žaidėjui.",
-        "promiseEveryone": "Jokios atrankos ar minimalaus prenumeratorių skaičiaus.",
         "promiseSimpleHead": "Paprasta.",
         "promiseSimple": "Nuorodą aprašui pateikia paleidiklis.",
         "start": "Pradėti uždirbti",
@@ -2420,7 +2418,6 @@
       },
       "search": "Rasti versiją",
       "noMatch": "Tinkamų versijų nėra.",
-      "verified": "Patikrinta",
       "latest": "Naujausia",
       "selected": "Pasirinkta: {id}",
       "noneSelected": "Pasirink versiją.",
@@ -2845,13 +2842,13 @@
         },
         "missing_dependency": {
           "title": "Modui reikia kito modo",
-          "cause": "Modui {mod} reikia {dependency}{required, select, none {} other { ({required})}}, bet šis neįdiegtas.{count, plural, =1 {} one { Iš viso trūksta # priklausomybės.} few { Iš viso trūksta # priklausomybių.} many { Iš viso trūksta # priklausomybės.} other { Iš viso trūksta # priklausomybių.}}",
-          "fix": "Į modų aplanką įdėkite šiai Minecraft versijai ir modų įkėlikliui skirtą {dependency} arba pašalinkite {mod}."
+          "cause": "Modui {mod} reikia modo {dependency}{required, select, none {} other { ({required})}}, bet šis neįdiegtas.{count, plural, =1 {} one { Iš viso trūksta # modo.} few { Iš viso trūksta # modų.} many { Iš viso trūksta # modo.} other { Iš viso trūksta # modų.}}",
+          "fix": "Įdiek {dependency} iš katalogo arba išjunk {mod}."
         },
         "wrong_dependency_version": {
           "title": "Modui reikia kitos modo versijos",
-          "cause": "Modui {mod} reikia {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {, bet įdiegta {found}}}.{count, plural, =1 {} one { Iš viso neatitiktas # reikalavimas.} few { Iš viso neatitikti # reikalavimai.} many { Iš viso neatitikta # reikalavimo.} other { Iš viso neatitikta # reikalavimų.}}",
-          "fix": "Modų aplanke atnaujinkite {dependency} į versiją, kurios reikia modui {mod}, arba naudokite senesnę {mod} versiją."
+          "cause": "Modui {mod} reikia kitos modo {dependency} versijos{required, select, none {} other {: {required}}}{found, select, none {} other {, bet įdiegta {found}}}.{count, plural, =1 {} one { Iš viso # modui reikia kitos kito modo versijos.} few { Iš viso # modams reikia kitos kito modo versijos.} many { Iš viso # modo reikia kitos kito modo versijos.} other { Iš viso # modų reikia kitos kito modo versijos.}}",
+          "fix": "Įdiek tinkamą {dependency} versiją iš katalogo arba išjunk {mod}."
         },
         "wrong_minecraft_version": {
           "title": "Modas skirtas kitai Minecraft versijai",
@@ -2875,8 +2872,8 @@
         },
         "mod_for_other_loader": {
           "title": "Modas skirtas kitam įkėlikliui",
-          "cause": "{file, select, none {Kai kurie failai modų aplanke yra {loader, select, none {skirti kitam modų įkėlikliui} other {{loader} modai}}, todėl šios įdiegties modų įkėliklis juos praleidžia.} other {{file} yra {loader, select, none {skirtas kitam modų įkėlikliui} other {{loader} modas}}, todėl šios įdiegties modų įkėliklis jį praleidžia.}}",
-          "fix": "Pašalinkite jį arba atsisiųskite šios įdiegties modų įkėlikliui skirtą versiją."
+          "cause": "{file, select, none {Kai kurie failai modų aplanke yra {loader, select, none {skirti kitam modų įkėlikliui} other {{loader} modai}}, todėl šios įdiegties modų įkėliklis juos praleidžia.} other {{file} yra {loader, select, none {skirtas kitam modų įkėlikliui} other {{loader} modas}}, todėl šios įdiegties modų įkėliklis negali jo paleisti.}}",
+          "fix": "Kiekvienam tokiam modui įdiek šios įdiegties modų įkėlikliui skirtą versiją arba tą modą išjunk."
         },
         "corrupt_mod_file": {
           "title": "Failas sugadintas",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "Java telefone",
-        "sectionHint": "Java versijos telefone ir jas naudojančios įdiegtys.",
         "hint": "Kiekvienai žaidimo versijai skiriama sava Java, kaip ir kompiuteryje. Java 25 integruota į programėlę, o Java 8, 17 ir 21 atsisiunčiamos, kai kurios nors iš jų pirmą kartą prireikia įdiegčiai.",
         "name": "Java {major}",
         "builtin": "Integruota į programėlę",
@@ -3948,8 +3944,8 @@
         "unavailable": "Bus programėlės atnaujinime",
         "uses": "{count, plural, =0 {Nėra įdiegčių} one {# įdiegtis} few {# įdiegtys} many {# įdiegties} other {# įdiegčių}}",
         "remove": "Pašalinti",
-        "removeHint": "Ją naudojančios įdiegtys vėl ją atsisiųs, kai kitą kartą bus taisomos.",
-        "value": "Java {major} telefonui"
+        "value": "Java {major} telefonui",
+        "removeAgain": "Kai taisysi įdiegtį, kuriai reikia šios Java versijos, paleidiklis ją atsisiųs iš naujo."
       },
       "languages": {
         "title": "Sąsajos kalba",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "Rodyti paskutinį pasiekimą",
       "discordAdvancementHint": "Gavus pasiekimą, tavo būsenoje po žaidimu 10 minučių rodoma eilutė, pavyzdžiui, „Paskutinis: Deimantai!“.",
-      "worldsTitle": "Pasauliai su draugais"
+      "worldsTitle": "Pasauliai su draugais",
+      "whatIsCounted": "Ką fiksuojame"
     },
     "storage": {
       "issuesTitle": "Saugyklos pranešimai"
@@ -4282,7 +4279,8 @@
       "exported": "Išsaugota: {name}. Prieš siųsdamas patikrink failą.",
       "exportCancelled": "Eksportas atšauktas.",
       "running": "Vykdoma",
-      "now": "dabar"
+      "now": "dabar",
+      "nothingYet": "Operacijų ir žaidimo paleidimų dar nebuvo."
     },
     "about": {
       "title": "Apie",
@@ -4506,7 +4504,6 @@
       "installations": "Įdiegtys",
       "storage": "Visos ekrano nuotraukos užima {size}",
       "noShots": "Nuotraukų nėra",
-      "pressF2": "Žaidime paspausk F2",
       "lastLine": "paskutinė nuotrauka {date}",
       "folder": "Aplankas",
       "toInstallation": "Į įdiegtį",
@@ -4578,7 +4575,6 @@
       "more": "Rodyti daugiau",
       "notInCatalog": "Nėra kataloge? Įklijuok projekto nuorodą iš Modrinth arba CurseForge ir jis bus pridėtas į katalogą.",
       "addToCatalog": "Pridėti į katalogą",
-      "modpacksHint": "Modų paketas įdiegiamas kaip nauja įdiegtis su atskira Minecraft versija, modų įkėlikliu ir modais. Norėdamas pridėti packwiz paketą, skiltyje „Pridėti į katalogą“ įklijuok nuorodą į jo pack.toml.",
       "importing": "Pridedama…",
       "by": "Autorius: {author}",
       "downloads": "Atsisiuntimų: {count}",
@@ -4635,7 +4631,6 @@
         "notKept": "Šio projekto kataloge dar nėra. Pirmą kartą diegiant jis bus atsisiųstas iš šaltinio.",
         "fetchAsked": "Ši versija išsaugoma kataloge.",
         "versionGone": "Šaltinyje šios versijos nebėra, bet kataloge ji išliko.",
-        "onPhone": "Patikrinta telefone",
         "phoneFact": "Telefone",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, išbandžius {phones, plural, one {# telefoną} few {# telefonus} many {# telefono} other {# telefonų}}, į pasaulį pavyko patekti su {passed}",
         "phoneHint": "Bandymų telefonuose patikrinome būtent šią versiją. Naujesnės versijos dar nepatikrintos.",
@@ -4666,7 +4661,7 @@
         "anyChannel": "Bet kuris tipas",
         "noneMatch": "Nė viena versija neatitinka pasirinktų filtrų.",
         "showAll": "Rodyti visas",
-        "held": "Patikrinus, ar nėra kenkėjiško kodo, šios versijos failas kataloge sulaikytas, kol bus priimtas sprendimas. Šios versijos įdiegti negalima.",
+        "held": "Patikrinę, ar nėra kenkėjiško kodo, laikinai apribojome prieigą prie šios versijos failo kataloge. Šios versijos įdiegti negalima, kol nenuspręsime, ar failas saugus.",
         "playerPack": "Žaidėjo modų paketas",
         "report": "Pranešti",
         "reportReason": "Priežastis",
@@ -4817,12 +4812,12 @@
           "mixin_crash": "miksinų įkėlimo klaida",
           "oom": "nepakanka atminties",
           "native_crash": "savojo kodo strigtis",
-          "timeout": "paleidžiant užstrigo",
+          "timeout": "nepasiekė pagrindinio meniu",
           "other": "strigtis paleidžiant"
         },
         "phoneRisk": "Gali neveikti telefone",
         "phoneRiskFact": "Telefone gali nepasileisti, nes naudoja: {reasons}.",
-        "phoneRiskHint": "Aptikta automatiškai tikrinant failą. Telefone dar neišbandyta.",
+        "phoneRiskHint": "Aptikta automatiškai tikrinant failą. Ši versija telefone dar neišbandyta.",
         "phoneRiskHere": "Ši versija naudoja kompiuteriams skirtas funkcijas ({reasons}), todėl šiame telefone gali neveikti. Telefone ji dar neišbandyta.",
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan atvaizdavimo modulis",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "Naujausia versija",
         "updatedOn": "Atnaujinta {date}",
         "sourceCheckedLabel": "Patikrinta kataloge",
-        "sourceCheckedTip": "Patikrinta kataloge: failas saugomas mūsų serveriuose ir sėkmingai praėjo saugumo patikrą."
+        "sourceCheckedTip": "Patikrinta kataloge: failas saugomas mūsų serveriuose ir sėkmingai praėjo saugumo patikrą.",
+        "trailer": "Anonsas",
+        "trailerPlay": "Žiūrėti anonsą"
       },
       "add": {
         "title": "Pridėti {title} į „{name}“",
@@ -4898,7 +4895,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} turi bibliotekas tik šioms platformoms: {platforms}. Todėl telefone šis modas nepasileis.",
-        "otherPlatform": "{title} turi bibliotekas tik šioms platformoms: {platforms}. Todėl šiame kompiuteryje šis modas gali nepasileisti."
+        "otherPlatform": "{title} turi bibliotekas tik šioms platformoms: {platforms}. Todėl šiame kompiuteryje šis modas gali nepasileisti.",
+        "knownIntro": "Žinoma, kad su šiomis modų versijomis žaidimas užlūžta:",
+        "knownNewer": "Su {title} {found} žaidimas užlūžta. Versijoje {good} tai ištaisyta.",
+        "knownOlder": "Su {title} {found} žaidimas užlūžta. Versija {good} veikia.",
+        "knownOff": "Su {title} {found} žaidimas užlūžta, o veikiančios versijos dar nėra.",
+        "updateTo": "Atnaujinti į {number}",
+        "rollBack": "Grąžinti {number}",
+        "turnOff": "Išjungti",
+        "replace": "Pakeisti į {loader} versiją"
       },
       "launchCheck": {
         "title": "Žaidimas gali nepasileisti",
@@ -4907,7 +4912,13 @@
         "cancel": "Ne dabar",
         "fixedTitle": "Viskas paruošta",
         "fixed": "Modų failai nebetrukdo paleisti žaidimo.",
-        "play": "Žaisti"
+        "play": "Žaisti",
+        "knownTitle": "Dėl šios modo versijos žaidimas netikėtai užsidaro",
+        "knownHelp": "Kitiems žaidėjams žaidimas netikėtai užsidarydavo naudojant būtent šią modo versiją. Mūsų modų paketų patikros ir žaidimo bandymai tai patvirtino. Pataisymas patikrintas taip pat.",
+        "fixPlay": "Pataisyti ir žaisti",
+        "playNewer": "Atnaujinti į {n} ir žaisti",
+        "playOlder": "Grąžinti {n} ir žaisti",
+        "playOff": "Išjungti ir žaisti"
       },
       "world": {
         "title": "Pridėti žemėlapį „{title}“ į „{name}“",
@@ -5065,7 +5076,8 @@
           "short": "Ne visiems modų paketams užtenka vietos, todėl pažymėti tik tie, kurie telpa.",
           "zone": "Pasirinkite aplanką arba zip"
         },
-        "downloading": "Atsisiunčiami modai"
+        "downloading": "Atsisiunčiami modai",
+        "fitsLess": "Rodyti mažiau"
       },
       "pack": {
         "install": "Įdiegti",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "Pagal pavadinimą ar nuorodą",
         "curseforgeWay": "Tik nuoroda į projekto puslapį",
         "searchModrinth": "Ieškoti „Modrinth“",
-        "tryLink": "Įklijuoti nuorodą"
+        "tryLink": "Įklijuoti nuorodą",
+        "packwizWay": "Nuoroda į paketo pack.toml"
       },
       "links": {
         "title": "Ryšiai: {name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "Tavo užklausos katalogui",
         "requestsWaiting": "{count, plural, one {Laukia # užklausa} few {Laukia # užklausos} many {Laukia # užklausos} other {Laukia # užklausų}}",
         "fitsOnly": "Tik tinkami įdiegčiai",
-        "phoneOnly": "Patikrinti telefonuose",
-        "phoneAll": "Rodyti ir nepatikrintus",
         "allOf": {
           "mod": "Visi modai",
           "resourcepack": "Visi resursų paketai",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "Programa, paslėpta po kito failo priedanga ({entry})",
         "findingNativeLibrary": "Sistemos biblioteka ({entry})",
         "findingUnreadableNested": "Neperskaitomas vidinis archyvas ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Tavo modai",
+        "yourModsHelp": "Šiuos modus įsidėjai pats, modų pakete jų nėra. Atnaujinant jie liks nepakeisti, nebent pasirinksi kitaip.",
+        "keep": "Palikti",
+        "off": "Išjungti",
+        "remove": "Pašalinti",
+        "inPack": "Dabar šis modas yra ir modų pakete. Su dviem kopijomis žaidimas nepasileis.",
+        "noVersion": "Nėra versijos, skirtos Minecraft {game}",
+        "newer": "Bus atnaujinta į {version}, skirtą Minecraft {game}"
+      },
+      "packHistory": {
+        "title": "Istorija",
+        "help": "Saugoma 10 naujausių versijų. Gali grąžinti bet kurią: draugai ją gaus kaip įprastą atnaujinimą, ir niekas nedings.",
+        "all": "Visos versijos",
+        "pageTitle": "Versijų istorija",
+        "back": "Grąžinti",
+        "now": "dabar turi visi",
+        "you": "Tu",
+        "someone": "Buvęs bendraautoris",
+        "added": "+{count}",
+        "updated": "atnaujinta: {count}",
+        "removed": "pašalinta: {count}",
+        "same": "be pakeitimų",
+        "restored": "grąžinta {version}",
+        "restoreTitle": "Grąžinti {version} visiems?",
+        "restoreText": "Draugai ją gaus kaip atnaujinimą {number}. Versija {version} ir visos vėlesnės liks istorijoje.",
+        "restoreGo": "Grąžinti visiems",
+        "restoring": "Grąžinama…",
+        "cancel": "Atšaukti",
+        "done": "Versija {version} grąžinta visiems, dabar jos numeris – {number}.",
+        "behind": "Kažkas ką tik atnaujino modų paketą. Štai naujausia versijų istorija.",
+        "reading": "Įkeliama istorija…",
+        "failed": "Nepavyko įkelti istorijos. Patikrink interneto ryšį ir atverk ją iš naujo."
+      },
+      "packAuthors": {
+        "title": "Kas gali keisti modų paketą",
+        "help": "Bendraautoriai gali keisti modų paketą savo kompiuteryje ir spausti „Atnaujinti visiems“, kaip ir tu. Tik tu gali ištrinti modų paketą, panaikinti jo kodą ar pasirinkti bendraautorius. Draugą gali paskirti bendraautoriumi, kai jis įsidiegs modų paketą.",
+        "owner": "Kūrėjas",
+        "author": "Bendraautoris",
+        "you": "tu",
+        "notFriend": "Ne tavo draugų sąraše",
+        "add": "Pridėti bendraautorį",
+        "addTitle": "Pridėti bendraautorį",
+        "addHint": "Draugai, įsidiegę modų paketą",
+        "addNone": "Dar nė vienas tavo draugas neįsidiegė modų paketo. Kai įsidiegs, galėsi paskirti bendraautoriumi.",
+        "addGo": "Paskirti bendraautoriumi",
+        "adding": "Pridedama…",
+        "addNote": "Bendraautorių limitas – {most}.",
+        "current": "turi naujausią versiją",
+        "old": "turi senesnę versiją",
+        "more": "Daugiau: {nick}",
+        "remove": "Pašalinti bendraautorį",
+        "notInstalled": "{nick} nebeturi šio modų paketo. Bendraautoriumi gali paskirti tik draugą, kuris yra įsidiegęs šį modų paketą.",
+        "full": "Modų paketo bendraautorių limitas ({most}) jau pasiektas. Pašalink vieną, kad galėtum pridėti kitą.",
+        "notAFriend": "{nick} nebėra tavo draugų sąraše. Bendraautoriumi gali paskirti tik draugą.",
+        "cancel": "Atšaukti"
+      },
+      "packAuthor": {
+        "tag": "Bendraautoris",
+        "behind": "{nick} jau atnaujino modų paketą iki {number} versijos.",
+        "behindYou": "Modų paketas jau atnaujintas iki {number} versijos.",
+        "behindHelp": "Kad nedingtų nė vieno žaidėjo pakeitimai, atnaujinti gali tik naujausią modų paketo versiją. Pirmiausia atsisiųsk versiją {number}. Tavo modai liks, o tada galėsi atnaujinti modų paketą visiems.",
+        "take": "Gauti {number}",
+        "takeFailed": "Nepavyko atsisiųsti naujos versijos. Po minutės bandyk dar kartą.",
+        "newVersion": "Nauja versija",
+        "whoFixed": "Tik modų paketo kūrėjas sprendžia, kas jį gaus."
+      },
+      "modpackIsInstallation": "Modų paketas įdiegiamas kaip nauja įdiegtis su savo Minecraft versija, modų įkėlikliu ir modais."
     },
     "worlds": {
       "title": "Pasauliai su draugais",
@@ -7474,7 +7553,8 @@
           "downloading": "Atsiunčiama versija {version}…",
           "ready": "Versija {version} atsiųsta ir bus įdiegta uždarius paleidiklį.",
           "failed": "Nepavyko įdiegti paskutinio naujinimo.",
-          "readyPhone": "Versija {version} atsiųsta. Norėdami ją įdiegti, paspauskite „Įdiegti“."
+          "readyPhone": "Versija {version} atsiųsta. Kad ją įdiegtum, paspausk „Įdiegti“.",
+          "readyRestart": "Versija {version} atsiųsta. Paleisk paleidiklį iš naujo, kad ją įdiegtum."
         },
         "fromStore": "Naujinimai gaunami iš programėlių parduotuvės, iš kurios įdiegei paleidiklį."
       },
@@ -7511,8 +7591,8 @@
       "readyBarLater": "Vėliau",
       "misplacedNotice": "Perkelkite paleidiklį į aplanką „Programos“, kad jis galėtų atsinaujinti pats.",
       "moveToApplications": "Perkelti į „Programos“",
-      "noticeApt": "Ši kopija įdiegta iš .deb paketo su mūsų APT saugykla. Atnaujinkite ją terminale:",
-      "noticeDnf": "Ši kopija įdiegta iš .rpm paketo su mūsų DNF saugykla. Atnaujinkite ją terminale:",
+      "noticeApt": "Ši kopija įdiegta iš .deb paketo ir gauna naujinimus iš mūsų APT saugyklos.",
+      "noticeDnf": "Ši kopija įdiegta iš .rpm paketo ir gauna naujinimus iš mūsų DNF saugyklos.",
       "noticeFlatpak": "Ši kopija įdiegta per Flatpak. Atnaujinkite ją programų parduotuvėje arba terminale:",
       "noticeExternal": "Šią kopiją atnaujina sistemos paketų tvarkytuvė. Joje atnaujinkite paleidiklį į versiją {version}.",
       "commandLabel": "Terminalo komanda paleidikliui atnaujinti",
@@ -7520,7 +7600,10 @@
       "copied": "Nukopijuota",
       "downloadManually": "Atsisiųsti paketą rankiniu būdu",
       "noticeStore": "Ši paleidiklio kopija įdiegta iš programėlių parduotuvės. Atnaujink ją ten iki versijos {version}.",
-      "noticeZypper": "Ši paleidiklio kopija įdiegta iš .rpm paketo su mūsų zypper saugykla. Atnaujink ją terminale:"
+      "noticeZypper": "Ši paleidiklio kopija įdiegta iš .rpm paketo ir gauna naujinimus iš mūsų zypper saugyklos.",
+      "availableBodyRestart": "Atsisiųsk naujinimą dabar, tada paleisk paleidiklį iš naujo, kad jį įdiegtum.",
+      "readyBodyRestart": "Naujinimas atsiųstas ir patikrintas. Ši paleidiklio kopija yra ne diegimo aplanke, todėl naujinimas bus įdiegtas tik paleidus paleidiklį iš naujo.",
+      "readyShortRestart": "Atsiųsta. Paleisk paleidiklį iš naujo, kad įdiegtum naujinimą."
     },
     "downloads": {
       "title": "Atsisiuntimai",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "Pasaulio „{name}“ atsarginė kopija sukurta",
           "worldMissing": "Šioje įdiegtyje nėra pasaulio „{name}“"
         }
-      }
+      },
+      "safetyTipShort": "Niekam neatskleisk savo slaptažodžio ar kodų iš el. laiškų ir SMS, net draugams."
     },
     "voice": {
       "call": "Skambinti",
@@ -9117,7 +9201,8 @@
       "saved": "Išsaugota",
       "reset": "Atkurti: {value}",
       "auto": "automatiškai",
-      "empty": "tuščia"
+      "empty": "tuščia",
+      "which": "Neišsaugota:"
     },
     "sharedSettings": {
       "tag": "Bendri",
@@ -9301,7 +9386,6 @@
           "config": "Nustatymų aplankas",
           "crashReports": "Strigčių ataskaitų aplankas"
         },
-        "intro": "Telefono programinė įranga neleido tiesiogiai atidaryti sistemos failų tvarkytuvės. Šį aplanką galite atidaryti patys per programą „Failai“ arba ZArchiver – paleidiklis jau prijungtas prie Android sistemos saugyklos.",
         "pathLabel": "Kelias failų tvarkytuvėje",
         "filesApp": "Failai",
         "appName": "Fenek Launcher",
@@ -9317,7 +9401,19 @@
         "retryFull": "Bandyti atidaryti dar kartą",
         "retrying": "Atidaroma…",
         "copyPath": "Kopijuoti kelią",
-        "copied": "Nukopijuota"
+        "copied": "Nukopijuota",
+        "introShort": "Telefonui nepavyko atidaryti šio aplanko. Pridėk failą čia arba atidaryk aplanką pats programoje „Failai“.",
+        "howManual": "Kaip atidaryti pačiam"
+      },
+      "fromGame": {
+        "title": "Nepavyko pridėti failo",
+        "pick": {
+          "mods": "Pasirink modą (.jar)",
+          "resourcepacks": "Pasirink resursų paketą (.zip)",
+          "shaderpacks": "Pasirink šeiderių paketą (.zip)"
+        },
+        "another": "Pasirinkti kitą",
+        "back": "Grįžti į žaidimą"
       }
     },
     "parental": {
@@ -9836,6 +9932,48 @@
         "returnButton": "Grįžti į Fenek",
         "openButton": "Atidaryti Fenek",
         "closeTab": "Gali užverti šią kortelę."
+      },
+      "phoneLinks": {
+        "packs": "Resursų paketai",
+        "shaders": "Šeideriai",
+        "mods": "Modai",
+        "datapacks": "Duomenų paketai",
+        "own": "Tavo: {count}",
+        "ownNone": "Savų dar neturi",
+        "catalog": "Rasti kataloge",
+        "fromPhone": "Pridėti iš telefono",
+        "inLauncher": "Atidaryti paleidiklyje",
+        "added": "Pridėta ir patikrinta: {name}",
+        "helpCatalog": "Kataloge rasi versijai {version} skirtus paketus, kuriuos Fenek jau patikrino.",
+        "helpPhone": "Iš telefono: pasirink failą, pavyzdžiui, iš atsisiuntimų aplanko. Fenek pirmiausia jį patikrins.",
+        "helpAppears": "Naujas paketas iškart atsiras žaidimo sąraše – žaidimo paleisti iš naujo nereikės.",
+        "helpOldGame": "Naujas paketas atsiras, kai vėl atidarysi šį ekraną.",
+        "helpRestart": "Nauji modai pradės veikti, kai iš naujo paleisi žaidimą.",
+        "helpModsCatalog": "Kataloge rasi versijai {version} skirtus modus, kuriuos Fenek jau patikrino.",
+        "saveCopy": "Išsaugoti kopiją",
+        "copySaved": "Kopija išsaugota",
+        "sendFriend": "Siųsti draugui",
+        "worldFacts": "{size} · žaista {when}",
+        "helpSaveCopy": "Kopija bus išsaugota skiltyje „Pasaulių kopijos“. Ją galėsi atkurti bet kada.",
+        "helpSend": "Draugas gaus pasaulį kaip vieną failą, kurį galės atidaryti per Fenek arba Minecraft.",
+        "copies": "Pasaulių kopijos",
+        "copiesFacts": "Kopijų: {count} · {size}",
+        "copiesNone": "Kopijų dar nėra",
+        "restore": "Atkurti",
+        "restored": "Atkurta kaip naujas pasaulis: {name}",
+        "allCopies": "Visos kopijos paleidiklyje",
+        "helpRestore": "Paspaudus „Atkurti“, iš kopijos sukuriamas atskiras pasaulis, todėl niekas neperrašoma.",
+        "screenshot": "Ekrano nuotrauka",
+        "share": "Bendrinti",
+        "allShots": "Visos ekrano nuotraukos",
+        "safeTitle": "Paprašyk suaugusiojo atidaryti nuorodą",
+        "safeText": "Vaikų režimu nuorodos iš žaidimo neatidaromos.",
+        "ok": "Aišku",
+        "qr": "QR tėvams",
+        "qrText": "Paprašyk vieno iš tėvų nuskaityti šį kodą savo telefonu – nuoroda atsidarys jo telefone.",
+        "noBrowser": "Šiame telefone nėra naršyklės nuorodai atidaryti.",
+        "help": "Pagalba",
+        "close": "Uždaryti"
       }
     },
     "accountSafety": {
@@ -9930,7 +10068,7 @@
       "stripGame": "Minecraft {game}",
       "open": "Atverti pasiekimus",
       "fresh": "Nauji",
-      "tabs": "Kurie pasiekimai",
+      "tabs": "Pasiekimų kategorijos",
       "tabLauncher": "Paleidiklis",
       "tabGame": "Minecraft",
       "tabMods": "Modai",
@@ -9947,7 +10085,6 @@
       "failed": "Nepavyko įkelti pasiekimų.",
       "earned": "Gauta",
       "place": "„{world}“ · {instance} · {date}",
-      "toastNew": "Naujas",
       "toastAll": "Visi pasiekimai",
       "close": "Užverti",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "Uždėta",
         "wearAll": "Užsidėti viską",
         "wearInstead": "Pakeisti šiuo",
-        "later": "Vėliau",
-        "newOne": "Naujas papuošimas",
         "newMany": "{count, plural, one {# naujas papuošimas} few {# nauji papuošimai} many {# naujo papuošimo} other {# naujų papuošimų}}",
         "newAchievements": "{count, plural, one {# naujas pasiekimas} few {# nauji pasiekimai} many {# naujo pasiekimo} other {# naujų pasiekimų}}",
         "moreRewards": "{count, plural, one {Dar # apdovanojimas} few {Dar # apdovanojimai} many {Dar # apdovanojimo} other {Dar # apdovanojimų}}",
-        "moreAchievements": "{count, plural, one {Ir dar # pasiekimas} few {Ir dar # pasiekimai} many {Ir dar # pasiekimo} other {Ir dar # pasiekimų}}",
-        "alsoEarned": "Taip pat gauta: {names}",
         "choose": "Rinktis papuošimuose",
         "signIn": "Kad galėtum užsidėti, prisijunk prie savo Fenek paskyros.",
         "wearFailed": "Nepavyko užsidėti. Po minutės bandyk dar kartą.",
@@ -10083,16 +10216,17 @@
         "modWholeHow": "Gauk visus modo „{mod}“ pasiekimus.",
         "modOneHow": "Gauk šį modo „{mod}“ pasiekimą.",
         "wholeTabHow": "Gauk visus pasiekimus skirtuke „{tab}“.",
-        "viewMode": "Peržiūros vaizdas",
+        "viewMode": "Peržiūros režimas",
         "viewClose": "Iš arti",
         "viewFull": "Visa išvaizda",
         "viewItem": "Tik daiktas",
         "zoomIn": "Priartinti",
         "zoomOut": "Atitolinti",
         "expand": "Padidinti peržiūrą",
-        "controlsHint": "Vilk, kad pasuktum · vilk dešiniuoju mygtuku, kad pastumtum · slink ratuką, kad keistum mastelį · dukart spustelėk, kad atkurtum pradinį vaizdą"
+        "controlsHint": "Vilk, kad pasuktum · vilk dešiniuoju mygtuku, kad pastumtum · slink ratuką, kad keistum mastelį · dukart spustelėk, kad atkurtum pradinį vaizdą",
+        "signInWear": "Prisijunk ir užsidėk"
       },
-      "helpTip": "Trijose kortelėse rasi paleidiklio, Minecraft ir modų pasiekimus. Spustelėk bet kurį apdovanojimą ar trofėjų ir pasimatuok jį 3D vaizde. Gali užsidėti iki 3 trofėjų, o šalia slapyvardžio rodyti iki 3 ženklelių."
+      "helpTip": "Pasiekimai suskirstyti į tris korteles: „Paleidiklis“, „Minecraft“ ir „Modai“. Spustelėk bet kurį apdovanojimą ar trofėjų ir pasimatuok jį 3D vaizde. Gali užsidėti iki 3 trofėjų, o prie slapyvardžio rodyti iki 3 ženklelių."
     },
     "space": {
       "title": "Trūksta vietos",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Ankstesnis šios įdiegties šalinimas nebaigtas, o jos failai vis dar naudojami. Paleisk paleidiklį iš naujo ir bandyk dar kartą.",
     "This file is too large to share.": "Šis failas per didelis, kad galėtum juo pasidalyti.",
     "This server's game version isn't known yet.": "Šio serverio žaidimo versija dar nežinoma.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Ši „Java“ skirta „Mac“ su „Apple silicon“ lustu ir šiame kompiuteryje neveiks. Žaidimo nustatymuose pasirink kitą „Java“ arba leisk ją parinkti paleidikliui."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Ši „Java“ skirta „Mac“ su „Apple silicon“ lustu ir šiame kompiuteryje neveiks. Žaidimo nustatymuose pasirink kitą „Java“ arba leisk ją parinkti paleidikliui.",
+    "Handoff failed: the world’s settings are too big.": "Nepavyko perduoti prieglobos: pasaulio nustatymai užima per daug vietos.",
+    "Hosting was stopped while the world started.": "Priegloba sustabdyta, kol pasaulis buvo paleidžiamas."
   }
 }

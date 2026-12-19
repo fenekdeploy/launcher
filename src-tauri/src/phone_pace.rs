@@ -168,6 +168,67 @@ pub fn hint_in(data: Option<&serde_json::Value>, model: Option<&str>) -> (u8, u8
     (0, 0)
 }
 
+/// The launcher's own part, not the game screen's: the game's animated blocks held
+/// still on the phones a rule turns it off for (`still_blocks`).
+pub const ANIMATIONS: &str = "animations";
+/// The most animated block textures the launcher reads, and the longest name of one.
+pub const MAX_ANIMATED: usize = 200;
+const MAX_ANIMATED_CHARS: usize = 64;
+/// The update server's file as the launcher was built, for when its signed copy is missing.
+const BUILT_IN: &str = include_str!("../../shared/phone-pace.json");
+
+/// The animated block textures to hold still on `phone`: none unless a rule of the
+/// update server's (or the built-in copy, while the signed one is missing) turns
+/// [`ANIMATIONS`] off for it.
+pub fn still_blocks(phone: Phone<'_>) -> Vec<String> {
+    match crate::signed_data::current(crate::signed_data::PHONE_PACE) {
+        Some(data) => still_in(&data, phone),
+        None => serde_json::from_str(BUILT_IN)
+            .map(|data| still_in(&data, phone))
+            .unwrap_or_default(),
+    }
+}
+
+/// [`still_blocks`] from `data`: `{"rules": [{…, "off": ["animations"]}], "animated":
+/// [names]}`. Names are of small letters, digits and `_`; junk is left out.
+pub fn still_in(data: &serde_json::Value, phone: Phone<'_>) -> Vec<String> {
+    let Some(rules) = data.get("rules").and_then(serde_json::Value::as_array) else {
+        return Vec::new();
+    };
+    let asked = rules.iter().take(MAX_RULES).any(|rule| {
+        holds(rule, phone)
+            && rule
+                .get("off")
+                .and_then(serde_json::Value::as_array)
+                .is_some_and(|off| {
+                    off.iter()
+                        .take(PARTS.len() + 1)
+                        .any(|p| p.as_str() == Some(ANIMATIONS))
+                })
+    });
+    if !asked {
+        return Vec::new();
+    }
+    let mut names: Vec<String> = Vec::new();
+    for name in data
+        .get("animated")
+        .and_then(serde_json::Value::as_array)
+        .into_iter()
+        .flatten()
+        .take(MAX_ANIMATED)
+        .filter_map(serde_json::Value::as_str)
+    {
+        let plain = (1..=MAX_ANIMATED_CHARS).contains(&name.len())
+            && name
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
+        if plain && !names.iter().any(|n| n == name) {
+            names.push(name.to_owned());
+        }
+    }
+    names
+}
+
 /// The most rules, models in a rule and characters of a model the launcher reads.
 pub const MAX_RULES: usize = 64;
 pub const MAX_MODELS: usize = 32;
@@ -318,6 +379,37 @@ mod tests {
         gpu: "mali-bifrost",
         android: 34,
     };
+
+    #[test]
+    fn animated_blocks_are_held_still_only_on_the_phones_a_rule_names() {
+        let data = json!({
+            "rules": [{"gpus": ["adreno-5xx"], "off": ["animations"]}],
+            "animated": ["water_still", "lava_flow", "water_still", "../x", "Lava", 7],
+        });
+        let old = Phone {
+            model: Some("FUJITSU F-01L"),
+            gpu: "adreno-5xx",
+            android: 27,
+        };
+        assert_eq!(still_in(&data, old), ["water_still", "lava_flow"]);
+        assert!(still_in(&data, HONOR).is_empty());
+        // The game screen's parts know nothing of it.
+        assert!(off_in(&data, old).is_empty());
+        // Without the list there is nothing to hold.
+        assert!(still_in(&json!({"rules": [{"off": ["animations"]}]}), old).is_empty());
+    }
+
+    #[test]
+    fn the_built_in_copy_holds_adreno_5xx_blocks_still() {
+        let data: serde_json::Value = serde_json::from_str(BUILT_IN).unwrap();
+        let old = Phone {
+            model: None,
+            gpu: "adreno-5xx",
+            android: 28,
+        };
+        assert!(still_in(&data, old).contains(&"water_still".to_owned()));
+        assert!(still_in(&data, MOTO).is_empty());
+    }
 
     #[test]
     fn rules_turn_parts_off_only_for_the_phones_they_name() {

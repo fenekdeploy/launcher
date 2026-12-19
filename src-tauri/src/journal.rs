@@ -76,7 +76,9 @@ pub struct Failure {
     /// Set once the player sent it or chose not to (stage 2).
     #[serde(default)]
     pub reported: bool,
-    /// Set once counted in the anonymous statistics (stage 3).
+    /// Set once counted in the anonymous statistics (stage 3), or never to be: it
+    /// happened while the statistics were off, or they were turned off before it
+    /// counted.
     #[serde(default)]
     pub counted: bool,
     /// Why a session did not close (`restart`, `hang`, `ended`) or what hung
@@ -117,7 +119,9 @@ impl Failure {
             stack: None,
             log_tail: Vec::new(),
             reported: false,
-            counted: false,
+            // A failure while the statistics are off never counts, even once they
+            // are back on.
+            counted: STATS_OFF.load(Ordering::SeqCst),
             cause: None,
             system: None,
             quiet: false,
@@ -280,6 +284,21 @@ pub fn update(logs_dir: &Path, id: &str, change: impl FnOnce(&mut Failure)) -> i
         }
     }
     Err(io::ErrorKind::NotFound.into())
+}
+
+/// Whether the statistics are off, for failures recorded from now on.
+static STATS_OFF: AtomicBool = AtomicBool::new(false);
+
+/// The player's statistics setting, at start and whenever it changes.
+pub fn set_stats(on: bool) {
+    STATS_OFF.store(!on, Ordering::SeqCst);
+}
+
+/// The statistics were turned off: no failure recorded so far counts later.
+pub fn settle_uncounted(logs_dir: &Path) {
+    for failure in failures(logs_dir).into_iter().filter(|f| !f.counted) {
+        let _ = update(logs_dir, &failure.id, |f| f.counted = true);
+    }
 }
 
 /// Marks a failure as sent or declined, so the launcher stops offering it.
@@ -785,6 +804,21 @@ pub fn frontend_error(message: &str, stack: Option<&str>) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn turning_the_statistics_off_settles_every_failure_waiting_to_count() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut a = Failure::new(FailureKind::Hang, "1.0.0", "one");
+        a.counted = false;
+        let mut b = Failure::new(FailureKind::UncleanExit, "1.0.0", "two");
+        b.counted = false;
+        record(dir.path(), &a).unwrap();
+        record(dir.path(), &b).unwrap();
+        settle_uncounted(dir.path());
+        let all = failures(dir.path());
+        assert_eq!(all.len(), 2);
+        assert!(all.iter().all(|f| f.counted));
+    }
 
     #[test]
     fn the_log_rotates_and_keeps_five_files() {

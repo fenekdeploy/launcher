@@ -44,7 +44,11 @@ impl Counter {
         let (r, s) = (Arc::clone(&result), Arc::clone(&stop));
         std::thread::spawn(move || {
             let scan = remove::scan(std::path::Path::new(&data), &s);
-            *lock(&r) = Some(scan);
+            // A count stopped halfway is no size to show: nothing is kept, and the
+            // window counts again if it comes back to the question.
+            if !s.load(Ordering::Relaxed) {
+                *lock(&r) = Some(scan);
+            }
         });
         Self { result, stop }
     }
@@ -68,12 +72,16 @@ impl Drop for Counter {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Stage {
+    /// Not yet looked at whether a game runs.
+    Starting,
     /// Waits for the game to end.
     Waiting,
     Working(RemovePhase),
     /// Removed; whether some of what was to be erased is left.
     Done {
         left: bool,
+        /// Some of the launcher's sign-ins could not be taken out of Windows.
+        accounts_left: bool,
         /// Tiles of ours that stayed in Steam because it was open.
         steam_open: u32,
     },
@@ -89,25 +97,46 @@ pub struct Remover {
 
 impl Remover {
     /// Removes the launcher, and with `everything` its games, mods, worlds and
-    /// sign-ins, once no game runs.
-    pub fn start(target: Target, everything: bool, lang: crate::ui::text::Lang) -> Self {
-        let stage = Arc::new(Mutex::new(Stage::Waiting));
+    /// sign-ins, once no game runs. `erasable`: the data folder was offered for
+    /// erasing; if it can no longer be told for the launcher's, it is left and said so.
+    pub fn start(
+        target: Target,
+        everything: bool,
+        erasable: bool,
+        lang: crate::ui::text::Lang,
+    ) -> Self {
+        let stage = Arc::new(Mutex::new(Stage::Starting));
         let cancel = Arc::new(AtomicBool::new(false));
         let (st, c) = (Arc::clone(&stage), Arc::clone(&cancel));
         std::thread::spawn(move || {
             let set = |s: Stage| *lock(&st) = s;
-            while uninstall::game_running(&target.data) {
-                if c.load(Ordering::Relaxed) {
-                    set(Stage::Canceled);
-                    return;
+            while uninstall::game_running_for(&target) {
+                {
+                    let mut s = lock(&st);
+                    if c.load(Ordering::SeqCst) {
+                        *s = Stage::Canceled;
+                        return;
+                    }
+                    *s = Stage::Waiting;
                 }
                 std::thread::sleep(Duration::from_millis(700));
             }
-            if c.load(Ordering::Relaxed) {
-                set(Stage::Canceled);
+            // From here the removal goes on: a cancel is taken only before, under the
+            // same lock as `cancel` reads the stage.
+            {
+                let mut s = lock(&st);
+                if c.load(Ordering::SeqCst) {
+                    *s = Stage::Canceled;
+                    return;
+                }
+                *s = Stage::Working(RemovePhase::Program);
+            }
+            // Nothing of the launcher's things goes before its NSIS uninstaller is
+            // known to be there to remove the program too.
+            if let Err(f) = uninstall::removable(&target.program) {
+                set(Stage::Failed(f));
                 return;
             }
-            set(Stage::Working(RemovePhase::Program));
             // Listed before the program goes: the pointer file is among them.
             let list = target.erase_list();
             // The launcher takes its own things away while it is still there.
@@ -117,23 +146,30 @@ impl Remover {
                 return;
             }
             let mut left = false;
+            let mut accounts_left = false;
             if everything {
                 set(Stage::Working(RemovePhase::Data));
-                left = !uninstall::erase(&list);
+                // The data folder offered but no longer on the list (its settings
+                // could not be read again): it stays, and the end says so.
+                let skipped =
+                    erasable && !list.iter().any(|d| crate::winpath::same(d, &target.data));
+                left = !uninstall::erase(&list) || skipped;
                 // The portable marker is the last file the program's folder holds:
-                // with the data gone it goes too, and the folder can follow.
-                if target.portable {
+                // with the data gone it goes too, and the folder can follow. While
+                // data is left, it stays: the launcher there still knows its games.
+                if target.portable && !left {
                     let program = std::path::Path::new(&target.program);
                     let _ = std::fs::remove_file(program.join(crate::remove::PORTABLE_MARKER));
                     let _ = std::fs::remove_file(program.join(crate::choices::CHOICES_FILE));
                 }
                 set(Stage::Working(RemovePhase::Accounts));
-                uninstall::forget_accounts();
+                accounts_left = !uninstall::forget_accounts();
             } else {
                 uninstall::leave_note(&target, lang);
             }
             set(Stage::Done {
                 left,
+                accounts_left,
                 steam_open: outside.steam_open,
             });
         });
@@ -146,7 +182,10 @@ impl Remover {
 
     /// Stops waiting for the game; once the removal began it goes on.
     pub fn cancel(&self) {
-        self.cancel.store(true, Ordering::Relaxed);
+        let stage = lock(&self.stage);
+        if matches!(*stage, Stage::Starting | Stage::Waiting) {
+            self.cancel.store(true, Ordering::SeqCst);
+        }
     }
 }
 

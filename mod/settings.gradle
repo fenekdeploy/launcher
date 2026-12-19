@@ -57,8 +57,8 @@ add 'mc-snapshot:agent', '../../mc-26.3/agent/build.gradle'
 // Releases the slot held, kept once it moved on (mod/README.md "Releases kept from the slot"):
 // mc-26.3's sources and scripts against each, a folder of mc-kept per release.
 (file('mc-kept').listFiles() ?: []).findAll { it.isDirectory() }.sort { it.name }.each { release ->
-    // Fabric and the agent always; NeoForge where the release has its folder (26.4 on).
-    ['fabric', 'neoforge', 'agent'].findAll { new File(release, it).isDirectory() }.each { loader ->
+    // Fabric and the agent always; NeoForge and Forge where the release has their folders (26.4 on).
+    ['fabric', 'neoforge', 'forge', 'agent'].findAll { new File(release, it).isDirectory() }.each { loader ->
         add "mc-kept:${release.name}:${loader}", "../../../mc-26.3/${loader}/build.gradle"
     }
 }
@@ -129,7 +129,7 @@ if (file('gametest/core/build.gradle').exists()) {
     }
     // The bots of the releases the slot held (mod/mc-kept).
     (file('gametest/mc-kept').listFiles() ?: []).findAll { it.isDirectory() }.sort { it.name }.each { release ->
-        ['fabric', 'neoforge', 'agent'].findAll { new File(release, it).isDirectory() }.each { loader ->
+        ['fabric', 'neoforge', 'forge', 'agent'].findAll { new File(release, it).isDirectory() }.each { loader ->
             add "gametest:mc-kept:${release.name}:${loader}", "../../../mc-26.3/${loader}/build.gradle"
         }
     }

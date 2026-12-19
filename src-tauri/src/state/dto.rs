@@ -873,6 +873,10 @@ pub struct InstanceSummary {
     pub icon: Option<crate::storage::models::InstanceIcon>,
     /// The catalog server's build it plays, when Play of a server made it.
     pub server_build: Option<crate::storage::models::ServerBuildLink>,
+    /// The room it was made for: such an installation plays only that
+    /// room, so it is never offered for another.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub world_room: Option<String>,
     /// The group the list shows it in; empty is none.
     pub group: String,
     /// The ids of the player's labels it carries.
@@ -955,6 +959,7 @@ impl InstanceSummary {
             own_game_settings: instance.own_game_settings,
             icon: instance.icon.clone(),
             server_build: instance.server_build.clone(),
+            world_room: instance.world_room.clone(),
             group: instance.group.clone(),
             labels: instance.labels.clone(),
             shared: instance.shared.unwrap_or_default(),

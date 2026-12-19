@@ -141,9 +141,17 @@ impl Store {
                 issue: None,
             },
             Ok(Loaded::RecoveredFromBackup {
-                value,
+                mut value,
                 preserved_as,
-            }) => LoadedDocument {
+            }) => {
+                // The damaged file may still say the statistics are off, while the older
+                // copy says on: only the player turns them back on. Written at
+                // once, since the next start reads the older copy again otherwise.
+                if value.stats && stats_in(&preserved_as) == Some(false) {
+                    value.stats = false;
+                    let _ = self.save_settings(&value);
+                }
+                LoadedDocument {
                 value,
                 writable: true,
                 is_new: false,
@@ -154,7 +162,8 @@ impl Store {
                     &[("file", self.relative(&preserved_as))],
                     document,
                 )),
-            },
+            }
+            }
             Ok(Loaded::Corrupt { preserved_as }) => LoadedDocument {
                 value: with_kept_stats(&[
                     preserved_as.as_deref(),
@@ -477,21 +486,25 @@ fn with_kept_stats(copies: &[Option<&Path>]) -> Settings {
     let stats = copies
         .iter()
         .flatten()
-        .find_map(|path| {
-            if fs::metadata(path).ok()?.len() > document::MAX_DOCUMENT_BYTES {
-                return None;
-            }
-            let bytes = fs::read(path).ok()?;
-            if bytes.len() as u64 > document::MAX_DOCUMENT_BYTES {
-                return None;
-            }
-            serde_json::from_slice::<serde_json::Value>(&bytes)
-                .ok()?
-                .get("stats")?
-                .as_bool()
-        })
+        .find_map(|path| stats_in(path))
         .unwrap_or(defaults.stats);
     Settings { stats, ..defaults }
+}
+
+/// The statistics choice a settings file still says, even when the rest of it
+/// cannot be read.
+fn stats_in(path: &Path) -> Option<bool> {
+    if fs::metadata(path).ok()?.len() > document::MAX_DOCUMENT_BYTES {
+        return None;
+    }
+    let bytes = fs::read(path).ok()?;
+    if bytes.len() as u64 > document::MAX_DOCUMENT_BYTES {
+        return None;
+    }
+    serde_json::from_slice::<serde_json::Value>(&bytes)
+        .ok()?
+        .get("stats")?
+        .as_bool()
 }
 
 #[cfg(test)]
@@ -674,6 +687,33 @@ mod tests {
         let issue = loaded.issue.unwrap();
         assert_eq!(issue.document, "settings.json");
         assert!(issue.message.contains("settings.json.corrupt-"));
+    }
+
+    #[test]
+    fn a_damaged_file_that_says_statistics_off_beats_an_older_copy() {
+        let (_dir, store) = open_temp();
+        let on = Settings::default();
+        assert!(on.stats);
+        store.save_settings(&on).unwrap();
+        let off = Settings {
+            stats: false,
+            ..Settings::default()
+        };
+        store.save_settings(&off).unwrap();
+        let mut broken: serde_json::Value =
+            serde_json::from_slice(&fs::read(store.root().settings()).unwrap()).unwrap();
+        broken["theme"] = serde_json::json!(["not", "a", "theme"]);
+        fs::write(
+            store.root().settings(),
+            serde_json::to_vec(&broken).unwrap(),
+        )
+        .unwrap();
+
+        let loaded = store.load_settings();
+        assert!(loaded.issue.is_some());
+        assert!(!loaded.value.stats);
+        // Written at once: the next start does not read the older copy's "on".
+        assert!(!store.load_settings().value.stats);
     }
 
     #[test]

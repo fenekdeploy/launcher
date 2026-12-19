@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-phone-back-to-game"
+description = "Enables the phone_back_to_game command without any pre-configured scope."
+commands.allow = ["phone_back_to_game"]
+
+[[permission]]
+identifier = "deny-phone-back-to-game"
+description = "Denies the phone_back_to_game command without any pre-configured scope."
+commands.deny = ["phone_back_to_game"]

@@ -173,6 +173,8 @@ pub struct Removal {
     pub phase: RemovePhase,
     /// Some of what was to be erased is still there.
     pub left: bool,
+    /// Some of the launcher's sign-ins are still in Windows.
+    pub accounts_left: bool,
     /// Tiles of ours that stayed in Steam because it was open.
     pub steam_open: u32,
     /// "Why are you uninstalling?" is asked: the launcher's statistics are on.
@@ -2114,8 +2116,8 @@ fn removed_screen(o: &mut Out) {
         Align::Start,
     );
     y += badge + 18.0;
-    let note = text::removed(lang, r.everything, r.left, &r.data);
-    if r.left {
+    let note = text::removed(lang, r.everything, r.left, r.accounts_left, &r.data);
+    if r.left || (r.everything && r.accounts_left) {
         y += o.panel_in(y, vec![Span::plain(note)], Tone::Warn);
     } else {
         y += o.text(
@@ -2862,6 +2864,13 @@ pub mod tests {
                         removal_sample(lang, dark, Screen::Removed, |r| {
                             r.everything = true;
                             r.left = true;
+                        }),
+                    ),
+                    (
+                        "un-done-accounts-left",
+                        removal_sample(lang, dark, Screen::Removed, |r| {
+                            r.everything = true;
+                            r.accounts_left = true;
                         }),
                     ),
                     (

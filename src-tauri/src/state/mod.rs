@@ -794,6 +794,13 @@ impl AppState {
         Ok(())
     }
 
+    /// [`Self::edit_settings`] for this run only, when the settings could not be saved:
+    /// the change holds in memory until the launcher ends (the installer's choices,
+    /// kept on disk to be applied again at the next start).
+    pub fn edit_settings_unsaved(&self, edit: impl FnOnce(&mut Settings)) {
+        edit(&mut self.lock().data.settings);
+    }
+
     /// Re-announces run state, for example after the activity permit was released.
     pub fn announce_runs(&self) {
         self.publish(|_| true, Change::Runs);

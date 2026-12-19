@@ -70,8 +70,6 @@
         "leadUpTo": "不用是創作者，只要拍攝有展示啟動器的 Shorts、短片或直播，每 1,000 次觀看最高就能賺取 {rate}，就算沒有訂閱者也可以。",
         "promiseMoneyHead": "真的能領錢。",
         "promiseMoney": "累積滿 {threshold}，就能以 USDT 等加密貨幣領款。",
-        "promiseEveryoneHead": "人人都能參加。",
-        "promiseEveryone": "不用經過篩選，也沒有最低訂閱人數限制。",
         "promiseSimpleHead": "很簡單。",
         "promiseSimple": "啟動器會提供連結，讓你放進影片說明欄。",
         "start": "開始賺錢",
@@ -2420,7 +2418,6 @@
       },
       "search": "搜尋版本",
       "noMatch": "沒有符合的版本。",
-      "verified": "已驗證",
       "latest": "最新",
       "selected": "已選擇：{id}",
       "noneSelected": "請選擇版本。",
@@ -2846,13 +2843,13 @@
         },
         "missing_dependency": {
           "title": "模組需要另一個模組",
-          "cause": "{mod} 需要 {dependency}{required, select, none {} other {（{required}）}}，但尚未安裝。{count, plural, =1 {} other {總共缺少 # 項必要模組。}}",
-          "fix": "請將適用於此 Minecraft 版本與模組載入器的 {dependency} 加入模組資料夾，或移除 {mod}。"
+          "cause": "{mod} 需要搭配 {dependency}{required, select, none {} other {（{required}）}}才能運作，但尚未安裝 {dependency}。{count, plural, =1 {} other {總共缺少 # 個必要模組。}}",
+          "fix": "請從目錄安裝 {dependency}，或停用 {mod}。"
         },
         "wrong_dependency_version": {
           "title": "模組需要另一個模組的其他版本",
-          "cause": "{mod} 需要 {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {，但已安裝的是 {found}}}。{count, plural, =1 {} other {總共有 # 項需求未符合。}}",
-          "fix": "請將模組資料夾中的 {dependency} 更新為 {mod} 要求的版本，或改用較舊版的 {mod}。"
+          "cause": "{mod} 需要其他版本的 {dependency}{required, select, none {} other {：{required}}}{found, select, none {} other {，但已安裝的是 {found}}}。{count, plural, =1 {} other {總共有 # 個模組需要其他模組的不同版本。}}",
+          "fix": "請從目錄安裝符合需求的 {dependency} 版本，或停用 {mod}。"
         },
         "wrong_minecraft_version": {
           "title": "模組適用於其他 Minecraft 版本",
@@ -2876,8 +2873,8 @@
         },
         "mod_for_other_loader": {
           "title": "模組適用於其他模組載入器",
-          "cause": "{file, select, none {模組資料夾中的部分檔案{loader, select, none {適用於其他模組載入器} other {是 {loader} 模組}}，因此此實例的模組載入器會略過它們。} other {{file} {loader, select, none {適用於其他模組載入器} other {是 {loader} 模組}}，因此此實例的模組載入器會略過它。}}",
-          "fix": "請移除不適用的模組，或下載適用於此實例模組載入器的版本。"
+          "cause": "{file, select, none {模組資料夾中的部分檔案{loader, select, none {適用於其他模組載入器} other {是 {loader} 模組}}，因此此實例的模組載入器會略過它們。} other {{file} {loader, select, none {適用於其他模組載入器} other {是 {loader} 模組}}，因此此實例的模組載入器無法執行它。}}",
+          "fix": "請為每個不適用的模組安裝符合此實例模組載入器的版本，或停用該模組。"
         },
         "corrupt_mod_file": {
           "title": "檔案已損毀",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "手機上的 Java",
-        "sectionHint": "手機上的 Java 版本，以及使用各版本的實例。",
         "hint": "每個遊戲版本都會使用適合的 Java，就像在電腦上一樣。應用程式內建 Java 25，而 Java 8、17 和 21 會在實例首次需要時下載。",
         "name": "Java {major}",
         "builtin": "應用程式內建",
@@ -3948,8 +3944,8 @@
         "unavailable": "將隨應用程式更新推出",
         "uses": "{count, plural, =0 {沒有實例} other {# 個實例}}",
         "remove": "移除",
-        "removeHint": "使用此版本的實例會在下次修復時重新下載。",
-        "value": "手機版 Java {major}"
+        "value": "手機版 Java {major}",
+        "removeAgain": "修復需要這個 Java 版本的實例時，啟動器會重新下載。"
       },
       "languages": {
         "title": "介面語言",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "顯示最新進度",
       "discordAdvancementHint": "獲得進度後的 10 分鐘內，狀態中的遊戲下方會顯示「最新進度：鑽石！」之類的文字。",
-      "worldsTitle": "與好友共遊的世界"
+      "worldsTitle": "與好友共遊的世界",
+      "whatIsCounted": "統計哪些資料"
     },
     "storage": {
       "issuesTitle": "儲存空間提醒"
@@ -4282,7 +4279,8 @@
       "exported": "已儲存為 {name}。傳送前請先檢查檔案內容。",
       "exportCancelled": "已取消匯出。",
       "running": "進行中",
-      "now": "現在"
+      "now": "現在",
+      "nothingYet": "尚無操作或遊戲啟動紀錄。"
     },
     "about": {
       "title": "關於",
@@ -4506,7 +4504,6 @@
       "installations": "實例",
       "storage": "所有螢幕擷取畫面共佔用 {size}",
       "noShots": "沒有擷取畫面",
-      "pressF2": "在遊戲中按 F2",
       "lastLine": "最近擷取：{date}",
       "folder": "資料夾",
       "toInstallation": "前往實例",
@@ -4578,7 +4575,6 @@
       "more": "顯示更多",
       "notInCatalog": "目錄裡找不到？貼上 Modrinth 或 CurseForge 的專案連結，就能將它加入目錄。",
       "addToCatalog": "加入目錄",
-      "modpacksHint": "模組包會安裝為新的實例，使用自己的 Minecraft 版本、模組載入器和模組。若要加入 packwiz 模組包，請在「加入目錄」中貼上它的 pack.toml 連結。",
       "importing": "加入中…",
       "by": "作者：{author}",
       "downloads": "{count} 次下載",
@@ -4635,7 +4631,6 @@
         "notKept": "這個專案尚未收錄於目錄，首次安裝時會從來源下載。",
         "fetchAsked": "目錄正在儲存這個版本。",
         "versionGone": "來源已移除這個版本，但目錄仍保留著。",
-        "onPhone": "已在手機上測試",
         "phoneFact": "手機測試",
         "phoneCheck": "{day}：{game}，{loader} {loaderVersion}，在 {phones, plural, other {# 支手機}}中有 {passed} 支成功進入世界",
         "phoneHint": "我們已用測試手機測試過這個版本，較新的版本尚未測試。",
@@ -4666,7 +4661,7 @@
         "anyChannel": "所有類型",
         "noneMatch": "沒有符合所選篩選條件的版本。",
         "showAll": "顯示全部",
-        "held": "目錄的惡意程式碼檢查已暫時封鎖這個版本的檔案，等待審查決定。目前無法安裝。",
+        "held": "我們在模組目錄中檢查這個版本的檔案是否含有惡意程式碼後，已暫時封鎖該檔案。在我們確認檔案是否安全前，無法安裝這個版本。",
         "playerPack": "玩家的模組包",
         "report": "檢舉",
         "reportReason": "原因",
@@ -4817,12 +4812,12 @@
           "mixin_crash": "模組載入器的 Mixin 載入錯誤",
           "oom": "記憶體不足",
           "native_crash": "原生程式碼當機",
-          "timeout": "啟動時卡住，未進入標題畫面",
+          "timeout": "未進入標題畫面",
           "other": "啟動時當機"
         },
         "phoneRisk": "可能無法在手機上執行",
         "phoneRiskFact": "使用了 {reasons}，可能無法在手機上啟動。",
-        "phoneRiskHint": "由檔案自動掃描發現，尚未在手機上測試。",
+        "phoneRiskHint": "由檔案自動掃描發現，這個版本尚未在手機上測試。",
         "phoneRiskHere": "這個版本使用了電腦專用功能（{reasons}），可能無法在這支手機上執行，目前尚未在手機上測試。",
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan 算繪器",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "最新版本",
         "updatedOn": "更新於 {date}",
         "sourceCheckedLabel": "已通過目錄檢查",
-        "sourceCheckedTip": "已通過目錄檢查：檔案儲存於我們的伺服器，並已通過安全檢查。"
+        "sourceCheckedTip": "已通過目錄檢查：檔案儲存於我們的伺服器，並已通過安全檢查。",
+        "trailer": "預告片",
+        "trailerPlay": "觀看預告片"
       },
       "add": {
         "title": "將 {title} 加入 {name}",
@@ -4898,7 +4895,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} 只包含適用於 {platforms} 的程式庫，因此這個模組無法在手機上啟動。",
-        "otherPlatform": "{title} 只包含適用於 {platforms} 的原生程式庫，因此這個模組可能無法在這台電腦上啟動。"
+        "otherPlatform": "{title} 只包含適用於 {platforms} 的原生程式庫，因此這個模組可能無法在這台電腦上啟動。",
+        "knownIntro": "已知以下模組版本會導致遊戲崩潰：",
+        "knownNewer": "{title} {found} 會導致遊戲崩潰，版本 {good} 已修正此問題。",
+        "knownOlder": "{title} {found} 會導致遊戲崩潰，版本 {good} 可正常運作。",
+        "knownOff": "{title} {found} 會導致遊戲崩潰，目前還沒有可正常運作的版本。",
+        "updateTo": "更新至 {number}",
+        "rollBack": "還原至 {number}",
+        "turnOff": "停用",
+        "replace": "換成 {loader} 版"
       },
       "launchCheck": {
         "title": "遊戲可能無法啟動",
@@ -4907,7 +4912,13 @@
         "cancel": "暫時不要",
         "fixedTitle": "一切已就緒",
         "fixed": "模組檔案已沒有會阻止遊戲啟動的問題。",
-        "play": "開始遊戲"
+        "play": "開始遊戲",
+        "knownTitle": "此模組版本會讓遊戲當掉",
+        "knownHelp": "其他玩家使用這個版本時，遊戲曾經當掉，我們的模組包檢查和遊戲測試也確認了這個問題。修正方式也經過同樣的檢查與測試。",
+        "fixPlay": "修正並開始遊戲",
+        "playNewer": "更新至 {n} 並開始遊戲",
+        "playOlder": "還原至 {n} 並開始遊戲",
+        "playOff": "停用並開始遊戲"
       },
       "world": {
         "title": "將地圖 {title} 加入 {name}",
@@ -5065,7 +5076,8 @@
           "short": "空間不足以匯入所有模組包，已勾選放得下的項目。",
           "zone": "選擇資料夾或 zip"
         },
-        "downloading": "正在下載模組"
+        "downloading": "正在下載模組",
+        "fitsLess": "收合"
       },
       "pack": {
         "install": "安裝",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "名稱或連結",
         "curseforgeWay": "僅限專案頁面連結",
         "searchModrinth": "在 Modrinth 搜尋",
-        "tryLink": "貼上連結"
+        "tryLink": "貼上連結",
+        "packwizWay": "模組包的 pack.toml 連結"
       },
       "links": {
         "title": "相依關係：{name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "你提交的收錄申請",
         "requestsWaiting": "{count, plural, other {# 筆申請待處理}}",
         "fitsOnly": "只顯示適用的",
-        "phoneOnly": "已在手機上測試",
-        "phoneAll": "也顯示未測試的",
         "allOf": {
           "mod": "所有模組",
           "resourcepack": "所有資源包",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "偽裝成其他檔案的隱藏程式（{entry}）",
         "findingNativeLibrary": "原生系統程式庫（{entry}）",
         "findingUnreadableNested": "無法讀取的內嵌壓縮檔（{entry}）"
-      }
+      },
+      "packYours": {
+        "yourMods": "你的模組",
+        "yourModsHelp": "這些是你自己加入的模組，模組包裡並沒有。除非你選擇其他處理方式，否則更新時會保留原樣。",
+        "keep": "保留",
+        "off": "停用",
+        "remove": "移除",
+        "inPack": "模組包現在也有這個模組了。同時保留兩份會讓遊戲無法啟動。",
+        "noVersion": "沒有適用於 Minecraft {game} 的版本",
+        "newer": "將更新至適用於 Minecraft {game} 的 {version} 版"
+      },
+      "packHistory": {
+        "title": "歷程",
+        "help": "保留最近 10 個版本。你可以還原其中任何一版，朋友會像平常一樣收到更新，所有內容都會保留。",
+        "all": "所有版本",
+        "pageTitle": "版本歷程",
+        "back": "還原",
+        "now": "目前大家使用的版本",
+        "you": "你",
+        "someone": "前共同作者",
+        "added": "+{count}",
+        "updated": "已更新 {count} 項",
+        "removed": "已移除 {count} 項",
+        "same": "無變更",
+        "restored": "已還原 {version}",
+        "restoreTitle": "要為所有人還原 {version} 嗎？",
+        "restoreText": "朋友會收到編號為 {number} 的更新。版本 {version} 和之後的所有版本都會保留在歷程中。",
+        "restoreGo": "為所有人還原",
+        "restoring": "正在還原…",
+        "cancel": "取消",
+        "done": "已為所有人還原版本 {version}，新編號為 {number}。",
+        "behind": "剛剛有人更新了模組包。這是最新的版本歷程。",
+        "reading": "正在讀取歷程…",
+        "failed": "無法載入歷程。請檢查網路連線後再開啟一次。"
+      },
+      "packAuthors": {
+        "title": "誰能編輯模組包",
+        "help": "共同作者可以和你一樣，在自己的電腦上修改模組包，再按下「為所有人更新」。只有你能刪除模組包、撤銷代碼或選擇共同作者。朋友安裝模組包後，你就能將他設為共同作者。",
+        "owner": "建立者",
+        "author": "共同作者",
+        "you": "你",
+        "notFriend": "不在好友名單中",
+        "add": "新增共同作者",
+        "addTitle": "新增共同作者",
+        "addHint": "已安裝模組包的朋友",
+        "addNone": "還沒有朋友安裝這個模組包。朋友安裝後，你就能將他設為共同作者。",
+        "addGo": "設為共同作者",
+        "adding": "新增中…",
+        "addNote": "最多可有 {most} 位共同作者。",
+        "current": "已安裝最新版本",
+        "old": "已安裝舊版本",
+        "more": "更多：{nick}",
+        "remove": "移除共同作者資格",
+        "notInstalled": "{nick} 的電腦上已經沒有這個模組包了。只有已安裝這個模組包的好友才能成為共同作者。",
+        "full": "這個模組包已有 {most} 位共同作者。請先移除一位，才能新增其他人。",
+        "notAFriend": "{nick} 已不再是你的朋友。只有朋友才能成為共同作者。",
+        "cancel": "取消"
+      },
+      "packAuthor": {
+        "tag": "共同作者",
+        "behind": "{nick} 已將模組包更新至 {number} 版。",
+        "behindYou": "模組包已更新至 {number} 版。",
+        "behindHelp": "為了保留所有人的變更，只能在最新版本上更新模組包。請先下載 {number} 版，你自己的模組會保留下來，之後就能為所有人更新模組包。",
+        "take": "下載 {number}",
+        "takeFailed": "無法下載新版本。過一分鐘再試試看。",
+        "newVersion": "新版本",
+        "whoFixed": "只有模組包的建立者能決定誰可以取得模組包。"
+      },
+      "modpackIsInstallation": "模組包會安裝為新的實例，使用自己的 Minecraft 版本、模組載入器和模組。"
     },
     "worlds": {
       "title": "和朋友一起玩的世界",
@@ -6721,7 +6800,7 @@
       "gameRemove": "從收藏和遊戲中移除",
       "gameRecent": "{name} · 上次在此遊玩",
       "gamePing": "延遲",
-      "gamePingMs": "{ms, number} ms",
+      "gamePingMs": "{ms, number} 毫秒",
       "gameStatusNote": "狀態由你的電腦檢查，方式與遊戲選單相同。",
       "gameUnknown": "連接埠 25565 沒有回應。伺服器可能透過 SRV 記錄連線，但啟動器尚未支援讀取這種記錄。",
       "gameAdd": "以位址新增",
@@ -7474,7 +7553,8 @@
           "downloading": "正在下載版本 {version}…",
           "ready": "版本 {version} 已下載，將在關閉啟動器時安裝。",
           "failed": "上次更新失敗。",
-          "readyPhone": "版本 {version} 已下載。按「安裝」即可安裝。"
+          "readyPhone": "版本 {version} 已下載。請按「安裝」即可更新。",
+          "readyRestart": "版本 {version} 已下載。重新啟動啟動器即可安裝。"
         },
         "fromStore": "更新由你安裝啟動器時使用的應用程式商店提供。"
       },
@@ -7511,8 +7591,8 @@
       "readyBarLater": "稍後",
       "misplacedNotice": "將啟動器移到「應用程式」，才能自動更新。",
       "moveToApplications": "移到「應用程式」",
-      "noticeApt": "這份啟動器是透過包含我們 APT 套件庫的 .deb 套件安裝的。在終端機執行以下指令即可更新：",
-      "noticeDnf": "這份啟動器是透過包含我們 DNF 套件庫的 .rpm 套件安裝的。在終端機執行以下指令即可更新：",
+      "noticeApt": "這份啟動器是透過 .deb 套件安裝的，並從我們的 APT 套件庫取得更新。",
+      "noticeDnf": "這份啟動器是透過 .rpm 套件安裝的，並從我們的 DNF 套件庫取得更新。",
       "noticeFlatpak": "這份啟動器由 Flatpak 管理。請在應用程式商店更新，或在終端機執行以下指令：",
       "noticeExternal": "這份啟動器由系統的套件管理員管理。到套件管理員將啟動器更新至版本 {version}。",
       "commandLabel": "更新啟動器的終端機指令",
@@ -7520,7 +7600,10 @@
       "copied": "已複製",
       "downloadManually": "手動下載套件",
       "noticeStore": "這份啟動器是從應用程式商店安裝的。請到該商店更新至版本 {version}。",
-      "noticeZypper": "這份啟動器是透過包含我們 zypper 套件庫的 .rpm 套件安裝的。請在終端機中更新："
+      "noticeZypper": "這份啟動器是透過 .rpm 套件安裝的，並從我們的 zypper 套件庫取得更新。",
+      "availableBodyRestart": "現在下載更新，再重新啟動啟動器即可安裝。",
+      "readyBodyRestart": "更新已下載並通過檢查。這份啟動器不在安裝資料夾內，因此必須重新啟動啟動器才能安裝更新。",
+      "readyShortRestart": "已下載，重新啟動啟動器即可安裝。"
     },
     "downloads": {
       "title": "下載",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "世界「{name}」已備份",
           "worldMissing": "此實例中沒有名為「{name}」的世界"
         }
-      }
+      },
+      "safetyTipShort": "別把密碼、電子郵件或簡訊中的驗證碼告訴任何人，就算是好友也一樣。"
     },
     "voice": {
       "call": "撥打",
@@ -9117,7 +9201,8 @@
       "saved": "已儲存",
       "reset": "還原為 {value}",
       "auto": "自動",
-      "empty": "空白"
+      "empty": "空白",
+      "which": "尚未儲存："
     },
     "sharedSettings": {
       "tag": "共用",
@@ -9301,7 +9386,6 @@
           "config": "設定資料夾",
           "crashReports": "當機報告資料夾"
         },
-        "intro": "手機韌體不允許直接開啟系統檔案管理員。啟動器已連接到 Android 的系統儲存空間，您可以透過「檔案」或 ZArchiver 手動開啟這個資料夾。",
         "pathLabel": "檔案管理員中的路徑",
         "filesApp": "檔案",
         "appName": "Fenek Launcher",
@@ -9317,7 +9401,19 @@
         "retryFull": "再次嘗試開啟",
         "retrying": "開啟中…",
         "copyPath": "複製路徑",
-        "copied": "已複製"
+        "copied": "已複製",
+        "introShort": "手機無法開啟這個資料夾。請在這裡新增檔案，或自行在「檔案」中開啟資料夾。",
+        "howManual": "如何自行開啟"
+      },
+      "fromGame": {
+        "title": "無法新增檔案",
+        "pick": {
+          "mods": "選擇模組 (.jar)",
+          "resourcepacks": "選擇資源包 (.zip)",
+          "shaderpacks": "選擇光影 (.zip)"
+        },
+        "another": "選擇其他檔案",
+        "back": "返回遊戲"
       }
     },
     "parental": {
@@ -9836,6 +9932,48 @@
         "returnButton": "返回 Fenek",
         "openButton": "開啟 Fenek",
         "closeTab": "您可以關閉此分頁。"
+      },
+      "phoneLinks": {
+        "packs": "資源包",
+        "shaders": "光影",
+        "mods": "模組",
+        "datapacks": "資料包",
+        "own": "你自己的：{count}",
+        "ownNone": "還沒有自己的內容",
+        "catalog": "在目錄中尋找",
+        "fromPhone": "從手機新增",
+        "inLauncher": "在啟動器中開啟",
+        "added": "已新增並檢查：{name}",
+        "helpCatalog": "目錄：適用於 {version}，且已通過 Fenek 檢查的套件。",
+        "helpPhone": "從手機新增：選擇檔案，例如「下載」中的檔案。Fenek 會先檢查檔案。",
+        "helpAppears": "新增的套件會立刻出現在遊戲清單中，不用重新啟動。",
+        "helpOldGame": "重新開啟這個畫面，就會看到新增的套件。",
+        "helpRestart": "重新啟動遊戲後，新模組就會生效。",
+        "helpModsCatalog": "目錄：適用於 {version}，且已通過 Fenek 檢查的模組。",
+        "saveCopy": "儲存副本",
+        "copySaved": "已儲存副本",
+        "sendFriend": "傳給朋友",
+        "worldFacts": "{size} · 上次遊玩：{when}",
+        "helpSaveCopy": "副本會存到「世界副本」，隨時都能還原。",
+        "helpSend": "世界會以單一檔案傳給朋友，朋友可以用 Fenek 或 Minecraft 開啟。",
+        "copies": "世界副本",
+        "copiesFacts": "副本：{count} · {size}",
+        "copiesNone": "還沒有副本",
+        "restore": "還原",
+        "restored": "已還原為新世界：{name}",
+        "allCopies": "啟動器中的所有副本",
+        "helpRestore": "「還原」會將副本建立為獨立的新世界，不會覆寫現有內容。",
+        "screenshot": "螢幕擷取畫面",
+        "share": "分享",
+        "allShots": "所有螢幕擷取畫面",
+        "safeTitle": "請大人幫忙開啟連結",
+        "safeText": "兒童模式不會開啟遊戲中的連結。",
+        "ok": "知道了",
+        "qr": "給家長掃描的 QR 碼",
+        "qrText": "請家長用手機相機掃描這個 QR 碼，就能在家長的手機上開啟連結。",
+        "noBrowser": "這支手機沒有瀏覽器，無法開啟連結。",
+        "help": "提示",
+        "close": "關閉"
       }
     },
     "accountSafety": {
@@ -9947,7 +10085,6 @@
       "failed": "無法載入成就。",
       "earned": "已獲得",
       "place": "「{world}」· {instance} · {date}",
-      "toastNew": "新成就",
       "toastAll": "所有成就",
       "close": "關閉",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "已穿戴",
         "wearAll": "全部穿戴",
         "wearInstead": "換上這個",
-        "later": "稍後",
-        "newOne": "新裝飾",
         "newMany": "{count, plural, other {# 個新裝飾}}",
         "newAchievements": "{count, plural, other {# 個新成就}}",
         "moreRewards": "{count, plural, other {還有 # 個獎勵}}",
-        "moreAchievements": "{count, plural, other {還有 # 個成就}}",
-        "alsoEarned": "也獲得了：{names}",
         "choose": "前往裝飾選擇",
         "signIn": "請登入您的 Fenek 帳號才能穿戴。",
         "wearFailed": "無法穿戴。請過一分鐘再試。",
@@ -10090,9 +10223,10 @@
         "zoomIn": "放大",
         "zoomOut": "縮小",
         "expand": "放大預覽",
-        "controlsHint": "左鍵拖曳旋轉 · 右鍵拖曳移動 · 滾輪縮放 · 按兩下重設"
+        "controlsHint": "左鍵拖曳旋轉 · 右鍵拖曳移動 · 滾輪縮放 · 按兩下重設",
+        "signInWear": "登入並穿戴"
       },
-      "helpTip": "三個分頁分別記錄啟動器、Minecraft 和模組成就。點選任一獎勵或獎盃，就能以 3D 預覽試戴效果。你最多可以戴上 3 座獎盃，並在玩家名稱旁展示 3 枚徽章。"
+      "helpTip": "三個分頁分別記錄啟動器、Minecraft 和模組成就。點選任一獎勵或獎盃，就能以 3D 預覽試戴效果。您最多可以戴上 3 座獎盃，並在玩家名稱旁展示 3 枚徽章。"
     },
     "space": {
       "title": "空間不足",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "上次刪除此實例的作業尚未完成，檔案仍在使用中。請重新啟動啟動器後再試一次。",
     "This file is too large to share.": "這個檔案太大，無法分享。",
     "This server's game version isn't known yet.": "目前還不知道這個伺服器的遊戲版本。",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "這個 Java 適用於搭載 Apple 晶片的 Mac，無法在這台 Mac 上執行。請在遊戲設定中選擇其他 Java，或讓啟動器自動選擇。"
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "這個 Java 適用於搭載 Apple 晶片的 Mac，無法在這台 Mac 上執行。請在遊戲設定中選擇其他 Java，或讓啟動器自動選擇。",
+    "Handoff failed: the world’s settings are too big.": "轉移房主失敗：世界設定資料太大。",
+    "Hosting was stopped while the world started.": "世界啟動時，已停止託管。"
   }
 }

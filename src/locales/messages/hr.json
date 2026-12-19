@@ -70,8 +70,6 @@
         "leadUpTo": "Ne moraš biti bloger. Snimi Short, isječak ili prijenos uživo u kojem se vidi pokretač i zaradi do {rate} za svakih 1 000 pregleda, čak i ako nemaš pretplatnika.",
         "promiseMoneyHead": "Pravi novac.",
         "promiseMoney": "Isplate u kriptovalutama poput USDT-a kad prikupiš {threshold}.",
-        "promiseEveryoneHead": "Za svakog igrača.",
-        "promiseEveryone": "Bez prijavljivanja i minimalnog broja pretplatnika.",
         "promiseSimpleHead": "Jednostavno.",
         "promiseSimple": "Pokretač ti daje poveznicu za opis.",
         "start": "Počni zarađivati",
@@ -2420,7 +2418,6 @@
       },
       "search": "Pronađi verziju",
       "noMatch": "Nema odgovarajućih verzija.",
-      "verified": "Provjerena",
       "latest": "Najnovija",
       "selected": "Odabrana: {id}",
       "noneSelected": "Odaberi verziju.",
@@ -2845,13 +2842,13 @@
         },
         "missing_dependency": {
           "title": "Modu treba drugi mod",
-          "cause": "Mod {mod} treba {dependency}{required, select, none {} other { ({required})}}, ali taj mod nije instaliran.{count, plural, =1 {} one { Ukupno nedostaje # potreban mod.} few { Ukupno nedostaju # potrebna moda.} other { Ukupno nedostaje # potrebnih modova.}}",
-          "fix": "U mapu modova dodaj {dependency} za ovu verziju Minecrafta i učitavač modova ili ukloni {mod}."
+          "cause": "Mod {mod} treba mod {dependency}{required, select, none {} other { ({required})}}, ali taj mod nije instaliran.{count, plural, =1 {} one { Ukupno nedostaje # mod.} few { Ukupno nedostaju # moda.} other { Ukupno nedostaje # modova.}}",
+          "fix": "Instalirajte mod {dependency} iz kataloga ili isključite mod {mod}."
         },
         "wrong_dependency_version": {
           "title": "Modu treba druga verzija moda",
-          "cause": "Mod {mod} treba {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {, ali instalirana je verzija {found}}}.{count, plural, =1 {} one { Ukupno nije ispunjen # uvjet.} few { Ukupno nisu ispunjena # uvjeta.} other { Ukupno nije ispunjeno # uvjeta.}}",
-          "fix": "Ažuriraj {dependency} u mapi modova na verziju koju traži {mod} ili upotrijebi stariju verziju moda {mod}."
+          "cause": "Modu {mod} treba druga verzija moda {dependency}{required, select, none {} other {: {required}}}{found, select, none {} other {, a instalirana je verzija {found}}}.{count, plural, =1 {} one { Ukupno # modu treba druga verzija drugog moda.} few { Ukupno # moda trebaju drugu verziju drugog moda.} other { Ukupno # modova treba drugu verziju drugog moda.}}",
+          "fix": "Instalirajte odgovarajuću verziju moda {dependency} iz kataloga ili isključite mod {mod}."
         },
         "wrong_minecraft_version": {
           "title": "Mod je za drugu verziju Minecrafta",
@@ -2875,8 +2872,8 @@
         },
         "mod_for_other_loader": {
           "title": "Mod je za drugi učitavač",
-          "cause": "{file, select, none {Neke datoteke u mapi modova {loader, select, none {namijenjene su drugom učitavaču} other {modovi su za {loader}}}, pa ih učitavač ove instalacije preskače.} other {{file} je {loader, select, none {mod za drugi učitavač} other {mod za {loader}}}, pa ga učitavač ove instalacije preskače.}}",
-          "fix": "Ukloni mod ili preuzmi verziju za učitavač ove instalacije."
+          "cause": "{file, select, none {Neke datoteke u mapi modova {loader, select, none {namijenjene su drugom učitavaču} other {modovi su za {loader}}}, pa ih učitavač ove instalacije preskače.} other {{file} je {loader, select, none {mod za drugi učitavač} other {mod za {loader}}}, pa ga učitavač ove instalacije ne može pokrenuti.}}",
+          "fix": "Za svaki takav mod instalirajte verziju za učitavač ove instalacije ili isključite mod."
         },
         "corrupt_mod_file": {
           "title": "Datoteka je oštećena",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "Java na telefonu",
-        "sectionHint": "Verzije Jave na telefonu i instalacije koje ih koriste.",
         "hint": "Svaka verzija dobiva svoju Javu, baš kao na računalu. Java 25 ugrađena je u aplikaciju, a verzije 8, 17 i 21 preuzimaju se kad ih neka instalacija prvi put zatreba.",
         "name": "Java {major}",
         "builtin": "Ugrađena u aplikaciju",
@@ -3948,8 +3944,8 @@
         "unavailable": "Stiže s ažuriranjem aplikacije",
         "uses": "{count, plural, =0 {Nema instalacija} one {# instalacija} few {# instalacije} other {# instalacija}}",
         "remove": "Ukloni",
-        "removeHint": "Instalacije koje je koriste ponovno će je preuzeti pri sljedećem popravku.",
-        "value": "Java {major} za telefon"
+        "value": "Java {major} za telefon",
+        "removeAgain": "Kad popraviš instalaciju kojoj je potrebna ova verzija Jave, pokretač će je ponovno preuzeti."
       },
       "languages": {
         "title": "Jezik sučelja",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "Prikaži zadnji napredak",
       "discordAdvancementHint": "Kad ostvariš napredak, ispod igre u tvom statusu na 10 minuta pojavljuje se redak poput „Zadnje: Dijamanti!”.",
-      "worldsTitle": "Svjetovi s prijateljima"
+      "worldsTitle": "Svjetovi s prijateljima",
+      "whatIsCounted": "Što bilježimo"
     },
     "storage": {
       "issuesTitle": "Obavijesti o pohrani"
@@ -4282,7 +4279,8 @@
       "exported": "Spremljeno kao {name}. Provjeri datoteku prije slanja.",
       "exportCancelled": "Izvoz je otkazan.",
       "running": "U tijeku",
-      "now": "sada"
+      "now": "sada",
+      "nothingYet": "Još nema radnji ni pokretanja igre."
     },
     "about": {
       "title": "O programu",
@@ -4506,7 +4504,6 @@
       "installations": "Instalacije",
       "storage": "Sve snimke zaslona zauzimaju {size}",
       "noShots": "Nema snimaka",
-      "pressF2": "Pritisni F2 u igri",
       "lastLine": "zadnja snimka {date}",
       "folder": "Mapa",
       "toInstallation": "Na instalaciju",
@@ -4578,7 +4575,6 @@
       "more": "Prikaži više",
       "notInCatalog": "Nema projekta u katalogu? Zalijepi poveznicu na projekt na Modrinthu ili CurseForgeu i bit će dodan u katalog.",
       "addToCatalog": "Dodaj u katalog",
-      "modpacksHint": "Paket modova instalira se kao nova instalacija s vlastitom verzijom Minecrafta, učitavačem modova i modovima. Za dodavanje paketa packwiz zalijepi poveznicu na njegovu datoteku pack.toml u „Dodaj u katalog”.",
       "importing": "Dodavanje…",
       "by": "autor: {author}",
       "downloads": "Preuzimanja: {count}",
@@ -4635,7 +4631,6 @@
         "notKept": "Ovaj projekt još nije u katalogu. Preuzet će se iz izvora pri prvoj instalaciji.",
         "fetchAsked": "Katalog sprema ovu verziju.",
         "versionGone": "Ova verzija više nije dostupna na izvoru, ali je još u katalogu.",
-        "onPhone": "Provjereno na telefonu",
         "phoneFact": "Na telefonu",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, ulazak u svijet uspio je na {passed} od {phones, plural, one {# telefona} few {# telefona} other {# telefona}}",
         "phoneHint": "Na našim testnim telefonima provjerena je baš ova verzija. Novije verzije još nisu provjerene.",
@@ -4666,7 +4661,7 @@
         "anyChannel": "Sve vrste",
         "noneMatch": "Nijedna verzija ne odgovara odabranim filtrima.",
         "showAll": "Prikaži sve",
-        "held": "Datoteka ove verzije zadržana je nakon provjere zlonamjernog koda u katalogu do donošenja odluke. Ovu verziju ne možeš instalirati.",
+        "held": "Datoteka ove verzije privremeno je zadržana nakon provjere zlonamjernog koda u katalogu. Ovu verziju ne možeš instalirati dok ne odlučimo je li datoteka sigurna.",
         "playerPack": "Igračev paket modova",
         "report": "Prijavi",
         "reportReason": "Razlog",
@@ -4817,12 +4812,12 @@
           "mixin_crash": "sukob pri učitavanju mixina",
           "oom": "nedovoljno memorije",
           "native_crash": "rušenje u nativnom kodu",
-          "timeout": "zastoj prije naslovnog zaslona",
+          "timeout": "nije stigao do glavnog izbornika",
           "other": "rušenje pri pokretanju"
         },
         "phoneRisk": "Možda ne radi na telefonu",
         "phoneRiskFact": "Možda se neće pokrenuti na telefonu: koristi {reasons}.",
-        "phoneRiskHint": "Otkriveno automatskom provjerom datoteke; još nije provjereno na telefonu.",
+        "phoneRiskHint": "Otkriveno automatskom provjerom datoteke. Ova verzija još nije provjerena na telefonu.",
         "phoneRiskHere": "Ova verzija koristi značajke za računala ({reasons}) pa možda neće raditi na ovom telefonu. Još nije provjerena na telefonu.",
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan za iscrtavanje",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "Najnovija verzija",
         "updatedOn": "Ažurirana {date}",
         "sourceCheckedLabel": "Provjereno u katalogu",
-        "sourceCheckedTip": "Provjereno u katalogu: datoteka je pohranjena na našim poslužiteljima i prošla je sigurnosnu provjeru."
+        "sourceCheckedTip": "Provjereno u katalogu: datoteka je pohranjena na našim poslužiteljima i prošla je sigurnosnu provjeru.",
+        "trailer": "Najava",
+        "trailerPlay": "Pogledaj najavu"
       },
       "add": {
         "title": "Dodaj {title} u {name}",
@@ -4898,7 +4895,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} ima biblioteke samo za {platforms}, pa se mod neće pokrenuti na mobitelu.",
-        "otherPlatform": "{title} ima nativne biblioteke samo za {platforms}, pa se mod možda neće pokrenuti na ovom računalu."
+        "otherPlatform": "{title} ima nativne biblioteke samo za {platforms}, pa se mod možda neće pokrenuti na ovom računalu.",
+        "knownIntro": "Poznato je da se igra ruši s ovim verzijama modova:",
+        "knownNewer": "{title} {found} uzrokuje rušenje igre. U verziji {good} to je ispravljeno.",
+        "knownOlder": "{title} {found} uzrokuje rušenje igre. Verzija {good} radi.",
+        "knownOff": "{title} {found} uzrokuje rušenje igre, a verzije koja radi još nema.",
+        "updateTo": "Ažuriraj na {number}",
+        "rollBack": "Vrati na {number}",
+        "turnOff": "Isključi",
+        "replace": "Zamijeni verzijom za {loader}"
       },
       "launchCheck": {
         "title": "Igra se možda neće pokrenuti",
@@ -4907,7 +4912,13 @@
         "cancel": "Ne sada",
         "fixedTitle": "Sve je spremno",
         "fixed": "Datoteke modova više ne sprječavaju pokretanje igre.",
-        "play": "Igraj"
+        "play": "Igraj",
+        "knownTitle": "Ova verzija moda ruši igru",
+        "knownHelp": "Drugim se igračima igra rušila baš s ovom verzijom, a naše provjere paketa modova i testiranja u igri to su potvrdili. Rješenje je provjereno na isti način.",
+        "fixPlay": "Ispravi i igraj",
+        "playNewer": "Ažuriraj na {n} i igraj",
+        "playOlder": "Vrati na {n} i igraj",
+        "playOff": "Isključi i igraj"
       },
       "world": {
         "title": "Dodaj kartu {title} u {name}",
@@ -5065,7 +5076,8 @@
           "short": "Nema mjesta za sve pakete modova, pa su označeni oni za koje ima mjesta.",
           "zone": "Odaberi mapu ili zip"
         },
-        "downloading": "Preuzimanje modova"
+        "downloading": "Preuzimanje modova",
+        "fitsLess": "Prikaži manje"
       },
       "pack": {
         "install": "Instaliraj",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "Po nazivu ili poveznici",
         "curseforgeWay": "Samo poveznica na stranicu projekta",
         "searchModrinth": "Pretraži Modrinth",
-        "tryLink": "Zalijepi poveznicu"
+        "tryLink": "Zalijepi poveznicu",
+        "packwizWay": "Poveznica na pack.toml paketa modova"
       },
       "links": {
         "title": "Ovisnosti: {name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "Tvoji zahtjevi za katalog",
         "requestsWaiting": "{count, plural, one {# zahtjev čeka} few {# zahtjeva čekaju} other {# zahtjeva čeka}}",
         "fitsOnly": "Samo kompatibilni",
-        "phoneOnly": "Provjereno na mobitelima",
-        "phoneAll": "Prikaži i neprovjerene",
         "allOf": {
           "mod": "Svi modovi",
           "resourcepack": "Svi paketi resursa",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "Skriveni program prerušen u drugu datoteku ({entry})",
         "findingNativeLibrary": "Izvorna biblioteka sustava ({entry})",
         "findingUnreadableNested": "Nečitljiva ugniježđena arhiva ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Tvoji modovi",
+        "yourModsHelp": "Ove si modove dodao sam i nema ih u paketu modova. Ažuriranje ih neće dirati ako ne odabereš drukčije.",
+        "keep": "Zadrži",
+        "off": "Isključi",
+        "remove": "Ukloni",
+        "inPack": "Sad je i u paketu modova. S dvije kopije igra se neće pokrenuti.",
+        "noVersion": "Nema verzije za Minecraft {game}",
+        "newer": "Ažurirat će se na {version} za Minecraft {game}"
+      },
+      "packHistory": {
+        "title": "Povijest",
+        "help": "Čuva se posljednjih 10 verzija. Možeš vratiti bilo koju: prijatelji će je dobiti kao obično ažuriranje i ništa se neće izgubiti.",
+        "all": "Sve verzije",
+        "pageTitle": "Povijest verzija",
+        "back": "Vrati",
+        "now": "trenutačno kod svih",
+        "you": "Ti",
+        "someone": "Bivši suautor",
+        "added": "+{count}",
+        "updated": "ažurirano: {count}",
+        "removed": "uklonjeno: {count}",
+        "same": "bez promjena",
+        "restored": "vraćena verzija {version}",
+        "restoreTitle": "Vratiti verziju {version} svima?",
+        "restoreText": "Prijatelji će je dobiti kao ažuriranje {number}. Verzija {version} i sve nakon nje ostaju u povijesti.",
+        "restoreGo": "Vrati svima",
+        "restoring": "Vraćanje…",
+        "cancel": "Odustani",
+        "done": "Verzija {version} ponovno je kod svih, sada pod brojem {number}.",
+        "behind": "Netko je upravo ažurirao paket modova. Ovo je najnovija povijest verzija.",
+        "reading": "Učitavanje povijesti…",
+        "failed": "Nije moguće učitati povijest. Provjeri internetsku vezu i ponovno je otvori."
+      },
+      "packAuthors": {
+        "title": "Tko može uređivati paket",
+        "help": "Suautori mogu mijenjati paket modova na svom računalu i pritisnuti „Ažuriraj svima”, baš kao i ti. Samo ti možeš izbrisati paket, opozvati njegov kod i birati suautore. Prijatelja možeš dodati kao suautora nakon što instalira paket.",
+        "owner": "Autor",
+        "author": "Suautor",
+        "you": "ti",
+        "notFriend": "Nije na popisu prijatelja",
+        "add": "Dodaj suautora",
+        "addTitle": "Dodaj suautora",
+        "addHint": "Prijatelji koji su instalirali paket",
+        "addNone": "Nitko od tvojih prijatelja još nije instalirao paket. Kad ga instaliraju, možeš ih dodati kao suautore.",
+        "addGo": "Postavi za suautora",
+        "adding": "Dodavanje…",
+        "addNote": "Možeš imati najviše {most} suautora.",
+        "current": "ima najnoviju verziju",
+        "old": "ima stariju verziju",
+        "more": "Više: {nick}",
+        "remove": "Ukloni suautora",
+        "notInstalled": "{nick} više nema ovaj paket modova. Suautori mogu biti samo prijatelji koji imaju instaliran ovaj paket.",
+        "full": "Paket već ima {most} suautora. Ukloni nekoga da dodaš drugu osobu.",
+        "notAFriend": "{nick} više nije na tvom popisu prijatelja. Samo prijatelj može biti suautor.",
+        "cancel": "Odustani"
+      },
+      "packAuthor": {
+        "tag": "Suautor",
+        "behind": "{nick} je već ažurirao paket modova na verziju {number}.",
+        "behindYou": "Paket modova već je ažuriran na verziju {number}.",
+        "behindHelp": "Ažurirati možeš samo najnoviju verziju kako se ne bi izgubile ničije izmjene. Prvo preuzmi verziju {number}. Tvoji će modovi ostati, a zatim možeš ažurirati paket modova za sve.",
+        "take": "Preuzmi {number}",
+        "takeFailed": "Preuzimanje nove verzije nije uspjelo. Pokušaj ponovno za minutu.",
+        "newVersion": "Nova verzija",
+        "whoFixed": "Samo autor paketa modova odlučuje tko će ga dobiti."
+      },
+      "modpackIsInstallation": "Paket modova instalira se kao nova instalacija s vlastitom verzijom Minecrafta, učitavačem modova i modovima."
     },
     "worlds": {
       "title": "Svjetovi s prijateljima",
@@ -7474,7 +7553,8 @@
           "downloading": "Preuzima se verzija {version}…",
           "ready": "Verzija {version} je preuzeta i instalirat će se kad zatvoriš pokretač.",
           "failed": "Posljednje ažuriranje nije uspjelo.",
-          "readyPhone": "Verzija {version} je preuzeta. Za instalaciju pritisnite „Instaliraj”."
+          "readyPhone": "Verzija {version} je preuzeta. Za instalaciju pritisnite „Instaliraj”.",
+          "readyRestart": "Verzija {version} je preuzeta. Ponovno pokreni pokretač da je instaliraš."
         },
         "fromStore": "Ažuriranja dolaze iz trgovine aplikacijama iz koje je pokretač instaliran."
       },
@@ -7511,8 +7591,8 @@
       "readyBarLater": "Kasnije",
       "misplacedNotice": "Premjestite pokretač u mapu Aplikacije kako bi se mogao sam ažurirati.",
       "moveToApplications": "Premjesti u Aplikacije",
-      "noticeApt": "Ova je kopija instalirana iz paketa .deb s našim APT repozitorijem. Ažurirajte je u terminalu:",
-      "noticeDnf": "Ova je kopija instalirana iz paketa .rpm s našim DNF repozitorijem. Ažurirajte je u terminalu:",
+      "noticeApt": "Ova je kopija instalirana iz paketa .deb i prima ažuriranja iz našeg APT repozitorija.",
+      "noticeDnf": "Ova je kopija instalirana iz paketa .rpm i prima ažuriranja iz našeg DNF repozitorija.",
       "noticeFlatpak": "Ova je kopija instalirana putem Flatpaka. Ažurirajte je u trgovini aplikacija ili u terminalu:",
       "noticeExternal": "Ovom kopijom upravlja upravitelj paketa sustava. Ondje ažurirajte pokretač na verziju {version}.",
       "commandLabel": "Naredba za ažuriranje pokretača u terminalu",
@@ -7520,7 +7600,10 @@
       "copied": "Kopirano",
       "downloadManually": "Ručno preuzmi paket",
       "noticeStore": "Ova je kopija instalirana iz trgovine aplikacija. Ondje ažurirajte pokretač na verziju {version}.",
-      "noticeZypper": "Ova je kopija instalirana iz paketa .rpm s našim repozitorijem za zypper. Ažurirajte je u terminalu:"
+      "noticeZypper": "Ova je kopija instalirana iz paketa .rpm i prima ažuriranja iz našeg repozitorija za zypper.",
+      "availableBodyRestart": "Preuzmi ažuriranje pa ponovno pokreni pokretač da ga instaliraš.",
+      "readyBodyRestart": "Ažuriranje je preuzeto i provjereno. Ova kopija pokretača nije u instalacijskoj mapi pa će se ažuriranje instalirati tek kad ponovno pokreneš pokretač.",
+      "readyShortRestart": "Preuzeto. Ponovno pokreni pokretač za instalaciju."
     },
     "downloads": {
       "title": "Preuzimanja",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "Izrađena je sigurnosna kopija svijeta {name}",
           "worldMissing": "U ovoj instalaciji nema svijeta pod nazivom {name}"
         }
-      }
+      },
+      "safetyTipShort": "Nikome ne otkrivajte lozinku ni kodove iz e-pošte i SMS-ova, čak ni prijateljima."
     },
     "voice": {
       "call": "Nazovi",
@@ -9117,7 +9201,8 @@
       "saved": "Spremljeno",
       "reset": "Vrati: {value}",
       "auto": "automatski",
-      "empty": "prazno"
+      "empty": "prazno",
+      "which": "Nije spremljeno:"
     },
     "sharedSettings": {
       "tag": "Zajedničke",
@@ -9300,7 +9385,6 @@
           "config": "Mapa postavki",
           "crashReports": "Mapa izvješća o rušenju"
         },
-        "intro": "Sustav telefona nije dopustio izravno otvaranje upravitelja datoteka. Ovu mapu možete otvoriti ručno u aplikaciji Datoteke ili ZArchiver — pokretač je već povezan sa sustavnom pohranom Androida.",
         "pathLabel": "Putanja u upravitelju datoteka",
         "filesApp": "Datoteke",
         "appName": "Fenek Launcher",
@@ -9316,9 +9400,21 @@
         "retryFull": "Pokušaj ponovno otvoriti",
         "retrying": "Otvaranje…",
         "copyPath": "Kopiraj putanju",
-        "copied": "Kopirano"
+        "copied": "Kopirano",
+        "introShort": "Telefon nije uspio otvoriti ovu mapu. Dodajte datoteku ovdje ili sami otvorite mapu u aplikaciji Datoteke.",
+        "howManual": "Kako samostalno otvoriti mapu"
       },
-      "shareSkinHint": "Pošalji datoteku skina u drugu aplikaciju"
+      "shareSkinHint": "Pošalji datoteku skina u drugu aplikaciju",
+      "fromGame": {
+        "title": "Nije moguće dodati datoteku",
+        "pick": {
+          "mods": "Odaberite mod (.jar)",
+          "resourcepacks": "Odaberite paket resursa (.zip)",
+          "shaderpacks": "Odaberite paket shadera (.zip)"
+        },
+        "another": "Odaberite drugu",
+        "back": "Povratak u igru"
+      }
     },
     "parental": {
       "section": "Za roditelje",
@@ -9836,6 +9932,48 @@
         "returnButton": "Povratak u Fenek",
         "openButton": "Otvori Fenek",
         "closeTab": "Možete zatvoriti ovu karticu."
+      },
+      "phoneLinks": {
+        "packs": "Paketi resursa",
+        "shaders": "Shaderi",
+        "mods": "Modovi",
+        "datapacks": "Podatkovni paketi",
+        "own": "Tvojih: {count}",
+        "ownNone": "Još nema tvojih",
+        "catalog": "Pronađi u katalogu",
+        "fromPhone": "Dodaj s telefona",
+        "inLauncher": "Otvori u Pokretaču",
+        "added": "Dodano i provjereno: {name}",
+        "helpCatalog": "Katalog: paketi za {version} koje je Fenek već provjerio.",
+        "helpPhone": "S telefona: odaberi datoteku, primjerice iz mape Preuzimanja. Fenek će je prvo provjeriti.",
+        "helpAppears": "Novi paket odmah će se pojaviti na popisu u igri, bez ponovnog pokretanja.",
+        "helpOldGame": "Novi paket pojavit će se kad ponovno otvoriš ovaj zaslon.",
+        "helpRestart": "Novi modovi proradit će kad ponovno pokreneš igru.",
+        "helpModsCatalog": "Katalog: modovi za {version} koje je Fenek već provjerio.",
+        "saveCopy": "Spremi kopiju",
+        "copySaved": "Kopija spremljena",
+        "sendFriend": "Pošalji prijatelju",
+        "worldFacts": "{size} · igrano {when}",
+        "helpSaveCopy": "Kopija će se spremiti u „Kopije svjetova” i možeš je vratiti kad god želiš.",
+        "helpSend": "Prijatelj će dobiti svijet kao jednu datoteku koju može otvoriti u Feneku ili Minecraftu.",
+        "copies": "Kopije svjetova",
+        "copiesFacts": "Kopija: {count} · {size}",
+        "copiesNone": "Još nema kopija",
+        "restore": "Vrati",
+        "restored": "Vraćeno kao novi svijet: {name}",
+        "allCopies": "Sve kopije u Pokretaču",
+        "helpRestore": "Opcija „Vrati” stvara zaseban novi svijet iz kopije, pa se ništa ne prepisuje.",
+        "screenshot": "Snimka zaslona",
+        "share": "Podijeli",
+        "allShots": "Sve snimke zaslona",
+        "safeTitle": "Zamoli odraslu osobu da otvori poveznicu",
+        "safeText": "Dječji način rada ne otvara poveznice iz igre.",
+        "ok": "Jasno",
+        "qr": "QR za roditelja",
+        "qrText": "Zamoli roditelja da kamerom svojeg telefona skenira ovaj kod i otvori poveznicu.",
+        "noBrowser": "Na ovom telefonu nema preglednika za otvaranje poveznice.",
+        "help": "Pomoć",
+        "close": "Zatvori"
       }
     },
     "accountSafety": {
@@ -9930,7 +10068,7 @@
       "stripGame": "Minecraft {game}",
       "open": "Otvori postignuća",
       "fresh": "Nova",
-      "tabs": "Koja postignuća",
+      "tabs": "Kategorije postignuća",
       "tabLauncher": "Pokretač",
       "tabGame": "Minecraft",
       "tabMods": "Modovi",
@@ -9947,7 +10085,6 @@
       "failed": "Nije uspjelo učitavanje postignuća.",
       "earned": "Osvojeno",
       "place": "„{world}” · {instance} · {date}",
-      "toastNew": "Novo",
       "toastAll": "Sva postignuća",
       "close": "Zatvori",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "Na vama",
         "wearAll": "Stavi sve",
         "wearInstead": "Stavi umjesto trenutačnog",
-        "later": "Poslije",
-        "newOne": "Novi ukras",
         "newMany": "{count, plural, one {# novi ukras} few {# nova ukrasa} other {# novih ukrasa}}",
         "newAchievements": "{count, plural, one {# novo postignuće} few {# nova postignuća} other {# novih postignuća}}",
         "moreRewards": "{count, plural, one {Još # nagrada} few {Još # nagrade} other {Još # nagrada}}",
-        "moreAchievements": "{count, plural, one {I još # postignuće} few {I još # postignuća} other {I još # postignuća}}",
-        "alsoEarned": "Osvojeno i: {names}",
         "choose": "Odaberi u ukrasima",
         "signIn": "Prijavite se na svoj Fenek račun da biste stavili ukras.",
         "wearFailed": "Stavljanje nije uspjelo. Pokušajte ponovno za minutu.",
@@ -10090,9 +10223,10 @@
         "zoomIn": "Približi",
         "zoomOut": "Udalji",
         "expand": "Povećaj prikaz",
-        "controlsHint": "Povucite lijevom tipkom za okretanje · desnom za pomicanje · kotačićem približite ili udaljite · dvoklikom vratite početni prikaz"
+        "controlsHint": "Povucite lijevom tipkom za okretanje · desnom za pomicanje · kotačićem približite ili udaljite · dvoklikom vratite početni prikaz",
+        "signInWear": "Prijavi se i stavi"
       },
-      "helpTip": "Tri kartice prate postignuća Pokretača, Minecrafta i modova. Kliknite na bilo koju nagradu ili trofej za isprobavanje u 3D prikazu: možete nositi do 3 trofeja i prikazati do 3 značke uz svoj nadimak."
+      "helpTip": "Postignuća su podijeljena u tri kartice: Pokretač, Minecraft i Modovi. Kliknite na bilo koju nagradu ili trofej da ih isprobate u 3D prikazu. Možete nositi do 3 trofeja i prikazati do 3 značke uz svoj nadimak."
     },
     "space": {
       "title": "Nema dovoljno prostora",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Prethodno brisanje ove instalacije nije dovršeno, a njezine se datoteke još koriste. Ponovno pokrenite pokretač pa pokušajte ponovno.",
     "This file is too large to share.": "Ova je datoteka prevelika za dijeljenje.",
     "This server's game version isn't known yet.": "Verzija igre na ovom poslužitelju još nije poznata.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Ova Java namijenjena je za Apple Silicon i ne može se pokrenuti na ovom Macu. Odaberite drugu Javu u postavkama igre ili prepustite izbor pokretaču."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Ova Java namijenjena je za Apple Silicon i ne može se pokrenuti na ovom Macu. Odaberite drugu Javu u postavkama igre ili prepustite izbor pokretaču.",
+    "Handoff failed: the world’s settings are too big.": "Prepuštanje uloge domaćina nije uspjelo: postavke svijeta prevelike su.",
+    "Hosting was stopped while the world started.": "Hostanje je zaustavljeno dok se svijet pokretao."
   }
 }

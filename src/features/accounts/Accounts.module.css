@@ -589,6 +589,50 @@
   color: var(--color-text-muted);
 }
 
+/* The title, and on a phone the "?" with the perks' lines. */
+.heroHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.perksTip {
+  display: none;
+}
+
+.perkTipLine {
+  display: block;
+}
+
+.perkTipLine + .perkTipLine {
+  margin-block-start: var(--space-2);
+}
+
+:root[data-android] .perksTip {
+  display: inline-flex;
+}
+
+:root[data-android] .perks {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+
+:root[data-android] .perk {
+  align-items: center;
+  gap: var(--space-2);
+}
+
+:root[data-android] .perkIcon {
+  inline-size: 2rem;
+  block-size: 2rem;
+}
+
+:root[data-android] .perkText > :last-child,
+:root[data-android] .preview {
+  display: none;
+}
+
 /* The figure on its ground: friends' view before signing in, the account's own after. */
 .preview,
 .stage {

@@ -2,8 +2,9 @@
 //!
 //! The installer writes [`FILE`] into the per-user configuration directory, beside
 //! the data folder's pointer; for a portable launcher, beside the launcher and
-//! its marker, so the choices travel with it. The launcher reads it once at start, before
-//! the main window takes its first look, and removes it whatever it holds.
+//! its marker, so the choices travel with it. The launcher reads it at start, before the
+//! main window takes its first look, and removes it once its choices are saved in the
+//! settings (one it cannot use at once); until then it is read again at the next start.
 //!
 //! The file may only carry the interface language for the first start, the
 //! choice to turn the anonymous statistics **off**: nothing in it can turn
@@ -152,9 +153,10 @@ pub fn parse(bytes: &[u8]) -> Option<Choices> {
     })
 }
 
-/// Takes the file out of `config_dir`: reads it if it is a small plain file and
-/// removes it in every case, so it is read once.
-pub fn take(config_dir: &Path) -> Option<Choices> {
+/// Reads the file in `config_dir` if it is a small plain file of the schema. One that is
+/// not (too large, a link, a folder, junk) is removed at once; a good one stays until
+/// [`done`], so choices that could not be saved are applied again at the next start.
+pub fn read(config_dir: &Path) -> Option<Choices> {
     let path = config_dir.join(FILE);
     // Not followed: a link or a folder in its place is not the installer's.
     let meta = fs::symlink_metadata(&path).ok()?;
@@ -168,20 +170,41 @@ pub fn take(config_dir: &Path) -> Option<Choices> {
     } else {
         None
     };
-    if meta.is_dir() {
-        let _ = fs::remove_dir(&path);
-    } else {
-        let _ = fs::remove_file(&path);
+    if choices.is_none() {
+        done(config_dir);
     }
     choices
 }
 
+/// Removes the file: its choices are in the settings now.
+pub fn done(config_dir: &Path) {
+    let path = config_dir.join(FILE);
+    match fs::symlink_metadata(&path) {
+        Ok(meta) if meta.is_dir() => {
+            let _ = fs::remove_dir(&path);
+        }
+        Ok(_) => {
+            let _ = fs::remove_file(&path);
+        }
+        Err(_) => {}
+    }
+}
+
+/// What [`apply`] did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Applied {
+    /// The settings were saved: the file can go.
+    pub saved: bool,
+    /// The statistics were on and are off now, so what waits to be sent can go too.
+    pub stats_turned_off: bool,
+}
+
 /// Applies the choices to the settings. The language counts only before the
-/// welcome is gone through: later it is the player's own choice. Returns whether
-/// the statistics were turned off, so what waits to be sent can go too.
-pub fn apply(state: &AppState, choices: &Choices) -> bool {
-    let mut turned_off = false;
-    let result = state.edit_settings(|settings| {
+/// welcome is gone through: later it is the player's own choice. When the settings
+/// cannot be saved, the choices still hold for this run (the statistics stay off).
+pub fn apply(state: &AppState, choices: &Choices) -> Applied {
+    let before = state.settings().stats;
+    let edit = |settings: &mut crate::storage::models::Settings| {
         if let Some(language) = &choices.language
             && !settings.onboarding.welcome_done
         {
@@ -205,15 +228,21 @@ pub fn apply(state: &AppState, choices: &Choices) -> bool {
             settings.start_with_system = true;
         }
         if choices.stats_off {
-            turned_off = settings.stats;
             settings.stats = false;
             // The player chose in the installer: the notice about the
             // statistics has nothing left to tell.
             settings.stats_notice_seen = true;
             settings.stats_notice_read = crate::stats::STATS_NOTICE;
         }
-    });
-    result.is_ok() && turned_off
+    };
+    let saved = state.edit_settings(edit).is_ok();
+    if !saved {
+        state.edit_settings_unsaved(edit);
+    }
+    Applied {
+        saved,
+        stats_turned_off: choices.stats_off && before,
+    }
 }
 
 #[cfg(test)]
@@ -291,12 +320,15 @@ mod tests {
     }
 
     #[test]
-    fn the_file_is_read_once() {
+    fn the_file_stays_until_its_choices_are_saved() {
         let dir = temp();
         fs::write(dir.join(FILE), br#"{"schemaVersion":1,"stats":false}"#).unwrap();
-        assert!(take(&dir).unwrap().stats_off);
+        assert!(read(&dir).unwrap().stats_off);
+        assert!(dir.join(FILE).exists(), "kept until done");
+        assert!(read(&dir).unwrap().stats_off);
+        done(&dir);
         assert!(!dir.join(FILE).exists());
-        assert_eq!(take(&dir), None);
+        assert_eq!(read(&dir), None);
         fs::remove_dir_all(dir).unwrap();
     }
 
@@ -306,13 +338,13 @@ mod tests {
         let mut big = br#"{"schemaVersion":1,"stats":false}"#.to_vec();
         big.extend(std::iter::repeat_n(b' ', MAX_BYTES as usize));
         fs::write(dir.join(FILE), &big).unwrap();
-        assert_eq!(take(&dir), None);
+        assert_eq!(read(&dir), None);
         assert!(!dir.join(FILE).exists());
         fs::write(dir.join(FILE), b"\xff\xfe junk").unwrap();
-        assert_eq!(take(&dir), None);
+        assert_eq!(read(&dir), None);
         assert!(!dir.join(FILE).exists());
         fs::create_dir(dir.join(FILE)).unwrap();
-        assert_eq!(take(&dir), None);
+        assert_eq!(read(&dir), None);
         assert!(!dir.join(FILE).exists());
         fs::remove_dir_all(dir).unwrap();
     }
@@ -324,7 +356,7 @@ mod tests {
         let target = dir.join("elsewhere.json");
         fs::write(&target, br#"{"schemaVersion":1,"stats":false}"#).unwrap();
         std::os::unix::fs::symlink(&target, dir.join(FILE)).unwrap();
-        assert_eq!(take(&dir), None);
+        assert_eq!(read(&dir), None);
         assert!(target.exists(), "the link's target stays");
         assert!(fs::symlink_metadata(dir.join(FILE)).is_err());
         fs::remove_dir_all(dir).unwrap();
@@ -345,7 +377,7 @@ mod tests {
         let state = state_in(&dir);
         assert!(state.settings().stats, "on by default");
         let choices = parse(br#"{"schemaVersion":1,"language":"ar","stats":false}"#).unwrap();
-        assert!(apply(&state, &choices));
+        assert!(apply(&state, &choices).stats_turned_off);
         let settings = state.settings();
         assert_eq!(settings.language.as_str(), "ar");
         assert!(!settings.stats);
@@ -354,7 +386,7 @@ mod tests {
         let again = state_in(&dir);
         assert!(!again.settings().stats, "saved");
         assert_eq!(again.settings().language.as_str(), "ar");
-        assert!(!apply(&again, &choices), "already off");
+        assert!(!apply(&again, &choices).stats_turned_off, "already off");
         drop(again);
         fs::remove_dir_all(dir).unwrap();
     }
@@ -370,7 +402,7 @@ mod tests {
             })
             .unwrap();
         let choices = parse(br#"{"schemaVersion":1,"language":"ru"}"#).unwrap();
-        assert!(!apply(&state, &choices));
+        assert!(!apply(&state, &choices).stats_turned_off);
         assert_eq!(state.settings().language.as_str(), "en");
         assert!(
             state.settings().stats,
@@ -424,7 +456,10 @@ mod tests {
         let state = state_in(&dir);
         assert!(!state.settings().start_with_system, "off by default");
         let choices = parse(br#"{"schemaVersion":1,"autostart":true}"#).unwrap();
-        assert!(!apply(&state, &choices), "it turns no statistics off");
+        assert!(
+            !apply(&state, &choices).stats_turned_off,
+            "it turns no statistics off"
+        );
         assert!(state.settings().start_with_system);
         assert!(state.settings().stats);
         // Nothing in the file turns it off again.
@@ -440,7 +475,10 @@ mod tests {
         let dir = temp();
         let state = state_in(&dir);
         let first = parse(br#"{"schemaVersion":1,"creator":"abc2345"}"#).unwrap();
-        assert!(!apply(&state, &first), "a code turns nothing off");
+        assert!(
+            !apply(&state, &first).stats_turned_off,
+            "a code turns nothing off"
+        );
         assert_eq!(state.settings().creator_code.as_deref(), Some("abc2345"));
         assert!(state.settings().stats, "nor on or off");
         let second = parse(br#"{"schemaVersion":1,"creator":"xyz6789"}"#).unwrap();
@@ -455,7 +493,7 @@ mod tests {
         let dir = temp();
         let state = state_in(&dir);
         let first = parse(br#"{"schemaVersion":1,"link":"tt2","creator":"abc2345"}"#).unwrap();
-        assert!(!apply(&state, &first));
+        assert!(!apply(&state, &first).stats_turned_off);
         assert_eq!(state.settings().link_code.as_deref(), Some("tt2"));
         assert_eq!(state.settings().creator_code.as_deref(), Some("abc2345"));
         apply(
@@ -566,6 +604,6 @@ mod tests {
 
     #[test]
     fn missing_folder_is_nothing() {
-        assert_eq!(take(Path::new("/no/such/folder/for/the/launcher")), None);
+        assert_eq!(read(Path::new("/no/such/folder/for/the/launcher")), None);
     }
 }

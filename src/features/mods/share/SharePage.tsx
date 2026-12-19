@@ -29,6 +29,7 @@ import type {
   ModsPublishCheck,
   ModsPublished,
   ModsShareLook,
+  ModsVersion,
   SaveSummary,
 } from '../../../lib/contracts';
 import { formatBytes, gameVersionName } from '../../../lib/format';
@@ -43,11 +44,15 @@ import catalog from '../Catalog.module.css';
 import { ExportDialog } from '../ExportDialog';
 import { changesText } from '../changesText';
 import { PackChanges } from '../PackChanges';
+import { PackDialog } from '../PackDialog';
 import { CodeCard, Members } from '../ShareCodeDialog';
 import shareStyles from './ShareFile.module.css';
 import { refusalWords } from '../ownFileWords';
 import s from './SharePage.module.css';
 import { NO_EDITS, type Edits } from './edits';
+import { AuthorsPanel } from './ShareAuthors';
+import { HistoryPage, HistoryPanel } from './ShareHistory';
+import { useShareHistory } from './useShareHistory';
 import { Letter, PreviewCard, WhoCard } from './ShareSide';
 
 /** Paths named in a list at most; the rest are counted. */
@@ -225,6 +230,7 @@ export function SharePage({
   const [changesFor, setChangesFor] = useState<{
     listed: boolean;
     nick: string | null;
+    again: number;
     changes: ModsChanges | null;
   } | null>(null);
   const [who, setWho] = useState<ModsOwnFileWho | null>(null);
@@ -244,6 +250,12 @@ export function SharePage({
   const [confirm, setConfirm] = useState<string | null>(null);
   const [result, setResult] = useState<Result>({ step: 'form' });
   const [hiding, setHiding] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  // A co-author takes the version someone else put out first.
+  const [taking, setTaking] = useState<ModsVersion | null>(null);
+  const [fetching, setFetching] = useState(false);
+  // Read the check again: after an update someone else beat, or one taken.
+  const [again, setAgain] = useState(0);
 
   useEffect(
     () =>
@@ -276,11 +288,12 @@ export function SharePage({
   }, [instance.id]);
 
   // Signing in on this screen checks again: a signed-out check fails.
-  const choiceKey = `${ticked.join('\u0000')}/${String(options)}/${nick ?? ''}`;
+  // A version brought back (`again`) checks again too: what was checked before is old.
+  const choiceKey = `${ticked.join('\u0000')}/${String(options)}/${nick ?? ''}/${String(again)}`;
   const checking = checkedFor !== choiceKey;
   useEffect(() => {
     let live = true;
-    const key = `${ticked.join('\u0000')}/${String(options)}/${nick ?? ''}`;
+    const key = `${ticked.join('\u0000')}/${String(options)}/${nick ?? ''}/${String(again)}`;
     ipc
       .modsPublishCheck(instance.id, { worlds: ticked.length > 0, options, saves: ticked })
       .then((found) => {
@@ -297,7 +310,7 @@ export function SharePage({
     return () => {
       live = false;
     };
-  }, [instance.id, ticked, options, nick]);
+  }, [instance.id, ticked, options, nick, again]);
 
   // Names and logos read from the jars: the player's own first, then the catalog's.
   const lookPaths = useMemo(() => {
@@ -330,21 +343,30 @@ export function SharePage({
     ipc
       .modsShareChanges(instance.id, listed)
       .then((found) => {
-        if (live) setChangesFor({ listed, nick, changes: found });
+        if (live) setChangesFor({ listed, nick, again, changes: found });
       })
       .catch(() => {
         // Unread changes leave the notes empty rather than hold the update.
-        if (live) setChangesFor({ listed, nick, changes: null });
+        if (live) setChangesFor({ listed, nick, again, changes: null });
       });
     return () => {
       live = false;
     };
-  }, [instance.id, listed, nick]);
+  }, [instance.id, listed, nick, again]);
   // An update waits for its changes, so its notes never go out empty for want of time.
-  const changesRead = changesFor?.listed === listed && changesFor.nick === nick;
+  const changesRead =
+    changesFor?.listed === listed && changesFor.nick === nick && changesFor.again === again;
   const changes = changesRead ? changesFor.changes : null;
   const pack = check?.pack ?? null;
+  const author = check?.author ?? null;
+  const behind = author?.behind ?? null;
   const removed = pack?.status === 'removed';
+  // The code friends have the pack by, for its history and who installed it.
+  const shared = nick !== null && !listed && check?.code != null ? check.code : null;
+  // A version brought back moves the code: what the check said of it is old.
+  const history = useShareHistory(shared, () => {
+    setAgain((n) => n + 1);
+  });
   const updating = !asNew && (listed ? pack !== null && !removed : (check?.code ?? null) !== null);
   const version = asNew
     ? '1.0.0'
@@ -415,7 +437,10 @@ export function SharePage({
       .then((answer) => {
         if (answer.outcome === 'published') setResult({ step: 'done', published: answer });
         else if (answer.outcome === 'refused') setResult({ step: 'refused', refused: answer });
-        else setResult({ step: 'ownRefused', refused: answer });
+        else if (answer.outcome === 'ownRefused')
+          setResult({ step: 'ownRefused', refused: answer });
+        // Someone else updated first: the check says who, with "Take".
+        else setAgain((n) => n + 1);
       })
       .catch((e: unknown) => {
         if (emailNotConfirmed(e)) setConfirm(describeIpcError(e));
@@ -423,6 +448,23 @@ export function SharePage({
       })
       .finally(() => {
         setWorking(false);
+      });
+  };
+
+  const take = () => {
+    setFetching(true);
+    setError(null);
+    ipc
+      .modsPackNewest(instance.id)
+      .then((newest) => {
+        if (newest.state === 'newer') setTaking(newest.version);
+        else setError(strings.mods.packAuthor.takeFailed);
+      })
+      .catch(() => {
+        setError(strings.mods.packAuthor.takeFailed);
+      })
+      .finally(() => {
+        setFetching(false);
       });
   };
 
@@ -482,7 +524,7 @@ export function SharePage({
           },
         ]
       : []),
-    ...(updating
+    ...(updating && author === null
       ? [
           {
             kind: 'item' as const,
@@ -495,6 +537,26 @@ export function SharePage({
         ]
       : []),
   ];
+
+  // Someone else updated the pack first: on top of the screen, also on a phone.
+  const behindNotice = behind !== null && (
+    <Notice
+      tone="warning"
+      actions={
+        <Button variant="primary" size="small" disabled={fetching || working} onClick={take}>
+          <Icon name="downloads" size={16} />
+          {strings.mods.packAuthor.take({ number: behind.number })}
+        </Button>
+      }
+    >
+      <p>
+        {behind.nick !== null && !behind.mine
+          ? strings.mods.packAuthor.behind({ nick: behind.nick, number: behind.number })
+          : strings.mods.packAuthor.behindYou({ number: behind.number })}{' '}
+        <HelpTip>{strings.mods.packAuthor.behindHelp({ number: behind.number })}</HelpTip>
+      </p>
+    </Notice>
+  );
 
   const back = (
     <button type="button" className={s.back} onClick={onBack} disabled={working}>
@@ -565,12 +627,30 @@ export function SharePage({
         })()
       : null;
 
+  if (historyOpen && shared !== null) {
+    return (
+      <HistoryPage
+        state={history}
+        backLabel={updating ? t.titleUpdate : t.title}
+        onBack={() => {
+          setHistoryOpen(false);
+        }}
+      />
+    );
+  }
+
   return (
     <Screen
       title={updating ? t.titleUpdate : t.title}
       top={back}
       onBack={working ? () => false : onBack}
-      aside={pack?.status === 'hidden' && listed && !asNew ? <Tag>{t.hidden}</Tag> : undefined}
+      aside={
+        author !== null ? (
+          <Tag>{strings.mods.packAuthor.tag}</Tag>
+        ) : pack?.status === 'hidden' && listed && !asNew ? (
+          <Tag>{t.hidden}</Tag>
+        ) : undefined
+      }
       actions={
         <MoreMenu
           label={t.more}
@@ -583,8 +663,10 @@ export function SharePage({
         />
       }
     >
+      {phone && behindNotice}
       <div className={s.studio}>
         <div className={s.what}>
+          {!phone && behindNotice}
           {updating && changes !== null && (
             <Panel title={strings.mods.changes.show} level={3}>
               <PackChanges changes={changes} />
@@ -708,7 +790,16 @@ export function SharePage({
             />
           </div>
 
-          {nick !== null && !listed && check?.code != null && <Members code={check.code} />}
+          {shared !== null && <AuthorsPanel code={shared} />}
+          {shared !== null && (
+            <HistoryPanel
+              state={history}
+              onAll={() => {
+                setHistoryOpen(true);
+              }}
+            />
+          )}
+          {shared !== null && author === null && <Members code={shared} />}
         </div>
 
         <section className={s.result} aria-label={t.preview}>
@@ -730,6 +821,7 @@ export function SharePage({
             working={working}
           />
           <WhoCard
+            fixed={author !== null ? version : null}
             chosen={chosen}
             onWho={setWho}
             working={working}
@@ -739,7 +831,13 @@ export function SharePage({
               label: updating ? t.updateAll : t.share,
               icon: updating ? 'refresh' : 'share',
               disabled:
-                working || hiding || !ready || nothing || editing || (updating && !changesRead),
+                working ||
+                hiding ||
+                !ready ||
+                nothing ||
+                editing ||
+                behind !== null ||
+                (updating && !changesRead),
               onClick: start,
             }}
           >
@@ -786,6 +884,21 @@ export function SharePage({
           onPhone={setPhoneGraphics}
           onClose={() => {
             setGraphicsOpen(false);
+          }}
+        />
+      )}
+      {taking !== null && (
+        <PackDialog
+          title={instance.displayName}
+          version={taking}
+          updating={instance}
+          share={check?.code ?? null}
+          onClose={() => {
+            setTaking(null);
+          }}
+          onDone={() => {
+            setTaking(null);
+            setAgain((n) => n + 1);
           }}
         />
       )}

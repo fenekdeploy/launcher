@@ -178,10 +178,16 @@ public final class FenekSkins implements Skins.Sink {
         }
     }
 
-    /** The cosmetics of the player with this nick, or an empty list. Main thread only. */
-    public static List<WornDecor> decorOf(String nick) {
+    /**
+     * The cosmetics of this player, or an empty list. Only players who get our skin wear them
+     * ({@link Nicks#ours}): a Microsoft player with a launcher player's nick keeps their own
+     * look. Main thread only.
+     */
+    public static List<WornDecor> decorOf(GameProfile profile) {
         FenekSkins self = instance;
-        if (self == null || nick == null || self.decor.isEmpty() || !Nicks.valid(nick)) {
+        String nick = profile == null ? null : profile.getName();
+        if (self == null || nick == null || self.decor.isEmpty()
+                || !Nicks.ours(nick, profile.getId(), profile.getProperties().containsKey("textures"))) {
             return Collections.emptyList();
         }
         List<WornDecor> list = self.decor.get(Nicks.key(nick));

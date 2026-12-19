@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import dialog from '../../components/Dialog.module.css';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import type { InstanceSummary, ModsFix, ModsSetProblem } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { AddDialog } from './AddDialog';
+import { isolate } from './helpers';
 import { Problems } from './Problems';
 import styles from './Mods.module.css';
 
@@ -23,7 +25,15 @@ const LOOKED_UP = 8;
 /** The mods a list names as missing or of the wrong version, each once. */
 function wanted(problems: ModsSetProblem[]): string[] {
   const ids = problems
-    .filter((p) => (p.kind === 'missing' || p.kind === 'wrong') && !NOT_MODS.has(p.id))
+    .filter(
+      (p) =>
+        (p.kind === 'missing' ||
+          p.kind === 'wrong' ||
+          p.kind === 'other_loader' ||
+          (p.kind === 'known_broken' && p.fix !== 'off')) &&
+        p.id !== '' &&
+        !NOT_MODS.has(p.id),
+    )
     .map((p) => p.id);
   return [...new Set(ids)].slice(0, LOOKED_UP);
 }
@@ -33,7 +43,10 @@ function wanted(problems: ModsSetProblem[]): string[] {
  * this installation's Minecraft version and loader (the crash window's `modsFix`). Only
  * what the catalog has; offline, none.
  */
-function useFixes(instanceId: string, problems: ModsSetProblem[]): ReadonlyMap<string, ModsFix> {
+function useFixes(
+  instanceId: string,
+  problems: ModsSetProblem[],
+): { found: ReadonlyMap<string, ModsFix>; loading: boolean } {
   const ids = wanted(problems);
   const key = `${instanceId} ${ids.join(' ')}`;
   const [got, setGot] = useState<{ key: string; found: ReadonlyMap<string, ModsFix> } | null>(null);
@@ -58,7 +71,8 @@ function useFixes(instanceId: string, problems: ModsSetProblem[]): ReadonlyMap<s
     // The key is the installation and the mods asked about.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  return got?.key === key ? got.found : new Map();
+  if (got?.key === key) return { found: got.found, loading: false };
+  return { found: new Map(), loading: ids.length > 0 };
 }
 
 /**
@@ -73,14 +87,19 @@ export function FixableProblems({
   problems,
   plain = false,
   onChanged,
+  known,
 }: {
   instance: InstanceSummary;
   problems: ModsSetProblem[];
   plain?: boolean;
   onChanged: () => void;
+  /** Only versions known to break the game, before Play: one button puts them
+   * all right, beside the window's own `actions`. */
+  known?: { actions: ReactNode } | undefined;
 }) {
   const t = strings.mods.problems;
-  const found = useFixes(instance.id, problems);
+  // Until the catalog answers, "put it right" would turn off what it could update.
+  const { found, loading } = useFixes(instance.id, problems);
   const [queue, setQueue] = useState<ModsFix[]>([]);
   // What the queue does with each mod queued from here, while the dialogs go on.
   const queued = useRef<Promise<boolean>[]>([]);
@@ -94,18 +113,66 @@ export function FixableProblems({
     setQueue(list);
   };
   const current = queue[0];
+  const [turning, setTurning] = useState(false);
+  const turnOff = (list: ModsSetProblem[]) => {
+    const paths = list.flatMap((p) => (p.file === undefined ? [] : [p.file]));
+    if (paths.length === 0 || turning) return;
+    setTurning(true);
+    void ipc
+      .modsSetEnabledMany(instance.id, paths, false)
+      .then(
+        () => {
+          onChanged();
+        },
+        () => undefined,
+      )
+      .finally(() => {
+        setTurning(false);
+      });
+  };
+  // Before Play: the catalog's version for each that has one, the rest turned off.
+  const fixAll = () => {
+    const off = problems.filter((p) => p.fix === 'off' || !found.has(p.id));
+    const take = problems.flatMap((p) => {
+      const fix = p.fix === 'off' ? undefined : found.get(p.id);
+      return fix === undefined ? [] : [fix];
+    });
+    if (off.length > 0) turnOff(off);
+    if (take.length > 0) start(take);
+  };
+  const lc = strings.mods.launchCheck;
+  const one = problems.length === 1 ? problems[0] : undefined;
+  const oneFix = one === undefined || one.fix === 'off' ? undefined : found.get(one.id);
+  const primary =
+    one === undefined
+      ? lc.fixPlay
+      : oneFix === undefined
+        ? lc.playOff
+        : (one.fix === 'older' ? lc.playOlder : lc.playNewer)({ n: isolate(oneFix.number) });
   return (
     <>
       <Problems
         problems={problems}
         plain={plain}
+        known={known !== undefined}
         fixes={{
           found,
-          busy: current !== undefined,
+          busy: current !== undefined || turning,
+          ...(instance.loader === null
+            ? {}
+            : {
+                loader:
+                  (strings.mods.loaderNames as Record<string, string | undefined>)[
+                    instance.loader.kind
+                  ] ?? instance.loader.kind,
+              }),
+          onTurnOff: (problem) => {
+            turnOff([problem]);
+          },
           onFix: (fix) => {
             start([fix]);
           },
-          footer: fixes.length > 1 && (
+          footer: known === undefined && fixes.length > 1 && (
             <div className={styles.problemActions}>
               <Button
                 size="small"
@@ -122,6 +189,21 @@ export function FixableProblems({
           ),
         }}
       />
+      {known !== undefined && (
+        <div className={dialog.actions}>
+          <Button
+            variant="primary"
+            size="small"
+            aria-disabled={current !== undefined || turning || loading || undefined}
+            onClick={() => {
+              if (current === undefined && !turning && !loading) fixAll();
+            }}
+          >
+            {primary}
+          </Button>
+          {known.actions}
+        </div>
+      )}
       {current !== undefined && (
         <AddDialog
           key={current.versionId}

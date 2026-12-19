@@ -1,7 +1,14 @@
 // Pictures in and out of the editor (PNG files and canvases) and its drafts, kept on
 // this device only: in the launcher's webview storage, on the site in the browser's.
 import { fromLegacy, resized } from './convert';
-import { FRAMES_MAX, FRAME_MS_MAX, FRAME_MS_MIN, splitStrip, stripPixels } from './frames';
+import {
+  FRAMES_MAX,
+  FRAME_MS_MAX,
+  FRAME_MS_MIN,
+  openableWidth,
+  splitStrip,
+  stripPixels,
+} from './frames';
 import { bytesOfDataUrl, dataUrlOf, glowOf, withGlow } from './glow';
 import { type EditorSize, isEditorSize } from './layout';
 import { type Frame, Picture } from './picture';
@@ -26,6 +33,8 @@ export function toCanvas(picture: Picture): HTMLCanvasElement {
  * what glows in them in its own chunk. */
 export function framesPng(list: readonly Frame[]): string {
   const { width, height, data, glow } = stripPixels(list);
+  // A see-through pixel shows no glow in the editor or the game: none is kept for it.
+  for (let i = 0; i < glow.length; i++) if (data[i * 4 + 3] === 0) glow[i] = 0;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -57,7 +66,7 @@ export function openImage(
   glow: Uint8Array | null = null,
 ): Opened | null {
   const { width, height } = image;
-  if (!Number.isInteger(width) || width < 64 || width > 1024 || width % 64 !== 0) return null;
+  if (!openableWidth(width)) return null;
   const legacy = height * 2 === width;
   if (!legacy && (height < width || height % width !== 0 || height / width > FRAMES_MAX)) {
     return null;

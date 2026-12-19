@@ -1,5 +1,5 @@
 diff --git a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
-index c7eee88..d4f3ad9 100644
+index c7eee88..151208a 100644
 --- a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
 +++ b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
 @@ -249,7 +249,12 @@ std::string process_uniform_declarations(const std::string& glslCode) {

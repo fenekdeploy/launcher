@@ -2,6 +2,7 @@ package to.fenek.skins.agent;
 
 import to.fenek.skins.invite.Invite;
 import to.fenek.skins.shot.Shots;
+import to.fenek.skins.core.Closing;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.classfile.ClassFile;
@@ -11,12 +12,14 @@ import java.lang.classfile.CodeElement;
 import java.lang.classfile.CodeTransform;
 import java.lang.classfile.MethodModel;
 import java.lang.classfile.Opcode;
+import java.lang.classfile.instruction.ConstantInstruction;
 import java.lang.classfile.instruction.InvokeInstruction;
 import java.lang.classfile.instruction.ReturnInstruction;
 import java.lang.constant.ClassDesc;
 import java.lang.constant.MethodTypeDesc;
 import java.lang.instrument.ClassFileTransformer;
 import java.lang.instrument.Instrumentation;
+import java.net.URL;
 import java.security.ProtectionDomain;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
@@ -39,6 +42,7 @@ public final class Agent {
     static final String CHAT = "net/minecraft/client/gui/components/ChatComponent";
     static final String CHAT_SCREEN = "net/minecraft/client/gui/screens/ChatScreen";
     static final String GUI = "net/minecraft/client/gui/Gui";
+    static final String WATCHDOG = "com/mojang/blaze3d/platform/ClientShutdownWatchdog";
     static final String MINECRAFT = "net/minecraft/client/Minecraft";
     static final String AVATAR = "net/minecraft/client/renderer/entity/player/AvatarRenderer";
     static final String CAPE = "net/minecraft/client/renderer/entity/layers/CapeLayer";
@@ -68,10 +72,37 @@ public final class Agent {
         instrumentation.addTransformer(new Transformer());
     }
 
+    /**
+     * OptiFine on its own runs the game in LaunchWrapper's class loader, which defines the
+     * game's classes itself from the class path; that path does not hold this jar, so the
+     * calls a rewritten class makes would not resolve and the game stops at its first
+     * screen. That loader is given this jar once, before a rewritten class is returned.
+     */
+    static void reach(ClassLoader loader) {
+        if (loader == null || !"net.minecraft.launchwrapper.LaunchClassLoader".equals(loader.getClass().getName())
+                || loader.getResource(AgentHooks.class.getName().replace('.', '/') + ".class") != null) {
+            return;
+        }
+        try {
+            URL jar = Agent.class.getProtectionDomain().getCodeSource().getLocation();
+            loader.getClass().getMethod("addURL", URL.class).invoke(loader, jar);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            System.err.println("Fenek Skins: LaunchWrapper did not take the agent (" + e.getClass().getSimpleName() + ")");
+        }
+    }
+
     static final class Transformer implements ClassFileTransformer {
         @Override
         public byte[] transform(ClassLoader loader, String name, Class<?> redefined,
                 ProtectionDomain domain, byte[] bytes) {
+            byte[] out = rewritten(loader, name, bytes);
+            if (out != null) {
+                reach(loader);
+            }
+            return out;
+        }
+
+        private static byte[] rewritten(ClassLoader loader, String name, byte[] bytes) {
             if (name == null) {
                 return null;
             }
@@ -91,6 +122,8 @@ public final class Agent {
                         return chat(bytes, loader);
                     case CHAT_SCREEN:
                         return clicks(bytes);
+                    case WATCHDOG:
+                        return closing(bytes);
                     case GUI:
                     case MINECRAFT:
                         return screens(bytes);
@@ -287,6 +320,23 @@ public final class Agent {
                         code.with(element);
                     }
                 }));
+        return sites.get() == 0 ? null : out;
+    }
+
+    /**
+     * {@code ClientShutdownWatchdog}: the world has {@link Closing#SECONDS} to save while the
+     * game closes, as the loaders' {@code ClientShutdownWatchdogMixin} gives it.
+     */
+    static byte[] closing(byte[] bytes) {
+        AtomicInteger sites = new AtomicInteger();
+        byte[] out = rewrite(bytes, model -> model.methodName().equalsString("<clinit>"), (code, element) -> {
+            if (element instanceof ConstantInstruction constant && Long.valueOf(15L).equals(constant.constantValue())) {
+                code.loadConstant(Math.max(15L, Closing.SECONDS));
+                sites.incrementAndGet();
+            } else {
+                code.with(element);
+            }
+        });
         return sites.get() == 0 ? null : out;
     }
 

@@ -491,6 +491,50 @@ fn old_forge_mods_name_themselves_in_mcmod_info() {
 }
 
 #[test]
+fn old_forge_mods_need_what_mcmod_info_requires() {
+    // Mekanism: Generators 9.8.3 for 1.12.2: Forge reads `requiredMods` here.
+    let info = json!([{
+        "modid": "mekanismgenerators",
+        "version": "1.12.2-9.8.3.390",
+        "mcversion": "1.12.2",
+        "useDependencyInformation": true,
+        "dependencies": ["mekanism@[1.12.2-9.8.3.390]"],
+        "requiredMods": ["mekanism@[1.12.2-9.8.3.390]", "Forge@[14.23.5.2768,)", "mekanismgenerators", "../bad"]
+    }]);
+    let read = read_bytes(&zip_of(&[("mcmod.info", info.to_string().as_bytes())]));
+    let needs: Vec<(&str, usize)> = read[0]
+        .needs
+        .iter()
+        .map(|n| (n.id.as_str(), n.versions.len()))
+        .collect();
+    assert_eq!(needs, [("minecraft", 1), ("mekanism", 0)]);
+    let setup = setup("1.12.2", Loader::Forge, None);
+    let alone = [Jar {
+        file: "generators.jar",
+        manifests: &read,
+    }];
+    assert!(matches!(
+        &check(&setup, &alone)[..],
+        [Problem::Missing { id, .. }] if id == "mekanism"
+    ));
+    // Any version of it will do: the range names the version its code gives.
+    let mekanism = json!([{"modid": "mekanism", "version": "9.8.3"}]);
+    let base = read_bytes(&zip_of(&[("mcmod.info", mekanism.to_string().as_bytes())]));
+    let both = [
+        alone[0],
+        Jar {
+            file: "mekanism.jar",
+            manifests: &base,
+        },
+    ];
+    assert!(check(&setup, &both).is_empty());
+    // Without `useDependencyInformation` Forge reads the code, which we cannot.
+    let code = json!([{"modid": "addon", "requiredMods": ["base"]}]);
+    let read = read_bytes(&zip_of(&[("mcmod.info", code.to_string().as_bytes())]));
+    assert!(read[0].needs.is_empty());
+}
+
+#[test]
 fn a_jar_for_old_and_new_forge_is_checked_by_what_the_game_reads() {
     // Mouse Tweaks, Spartan Shields: one jar for 1.12.2 (`mcmod.info`) and later
     // games (`mods.toml`, which asks for a newer Forge and game). Forge 1.12.2
@@ -2212,4 +2256,104 @@ fn newer_forge_keeps_the_newest_of_two_copies() {
         check(&setup("1.20.1", Loader::Forge, Some("47.4.0")), &jars)[..],
         [Problem::Twice { .. }]
     ));
+}
+
+/// A class file whose only annotation is `@Mod(modid, dependencies)` of `kind`.
+fn mod_class(kind: &str, id: &str, dependencies: &str) -> Vec<u8> {
+    let utf8 = |out: &mut Vec<u8>, text: &str| {
+        out.push(1);
+        out.extend_from_slice(&(text.len() as u16).to_be_bytes());
+        out.extend_from_slice(text.as_bytes());
+    };
+    let mut c = vec![0xCA, 0xFE, 0xBA, 0xBE, 0, 0, 0, 52, 0, 11];
+    utf8(&mut c, "a/Addon"); // 1
+    c.extend_from_slice(&[7, 0, 1]); // 2
+    utf8(&mut c, "java/lang/Object"); // 3
+    c.extend_from_slice(&[7, 0, 3]); // 4
+    utf8(&mut c, "RuntimeVisibleAnnotations"); // 5
+    utf8(&mut c, kind); // 6
+    utf8(&mut c, "modid"); // 7
+    utf8(&mut c, id); // 8
+    utf8(&mut c, "dependencies"); // 9
+    utf8(&mut c, dependencies); // 10
+    // Public, this, super, no interfaces, fields or methods, one attribute.
+    c.extend_from_slice(&[0, 33, 0, 2, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1, 0, 5]);
+    let body = [0, 1, 0, 6, 0, 2, 0, 7, b's', 0, 8, 0, 9, b's', 0, 10];
+    c.extend_from_slice(&(body.len() as u32).to_be_bytes());
+    c.extend_from_slice(&body);
+    c
+}
+
+#[test]
+fn old_forge_mods_need_what_their_mod_annotation_requires() {
+    // XNet for 1.12.2 names McJtyLib only in its code.
+    let info = json!([{"modid": "xnet", "version": "1.8.2", "mcversion": "1.12.2"}]);
+    let deps = "required-after:mcjtylib_ng@[3.5.0,);after:rftools@[7.50,);required-after:forge@[14.23,);required:Baubles";
+    let class = mod_class("Lnet/minecraftforge/fml/common/Mod;", "XNet", deps);
+    let read = read_bytes(&zip_of(&[
+        ("mcmod.info", info.to_string().as_bytes()),
+        ("mcjty/xnet/XNet.class", &class),
+    ]));
+    let needs: Vec<&str> = read[0].needs.iter().map(|n| n.id.as_str()).collect();
+    assert_eq!(needs, ["minecraft", "mcjtylib_ng", "baubles"]);
+    assert!(read[0].needs.iter().all(|n| n.by == "xnet"));
+    // 1.7.10's annotation too; a class of a mod the jar does not name adds nothing.
+    let old = mod_class(
+        "Lcpw/mods/fml/common/Mod;",
+        "xnet",
+        "required-after:CoFHCore",
+    );
+    let other = mod_class("Lcpw/mods/fml/common/Mod;", "shaded", "required-after:x");
+    let read = read_bytes(&zip_of(&[
+        ("mcmod.info", info.to_string().as_bytes()),
+        ("a/A.class", &old),
+        ("b/B.class", &other),
+    ]));
+    let needs: Vec<&str> = read[0].needs.iter().map(|n| n.id.as_str()).collect();
+    assert_eq!(needs, ["minecraft", "cofhcore"]);
+    // Junk where a class should be is passed over.
+    let mut cut = class.clone();
+    cut.truncate(class.len() - 5);
+    let read = read_bytes(&zip_of(&[
+        ("mcmod.info", info.to_string().as_bytes()),
+        ("a/A.class", &cut),
+        (
+            "b/B.class",
+            b"\xCA\xFE\xBA\xBELnet/minecraftforge/fml/common/Mod;",
+        ),
+    ]));
+    assert_eq!(read[0].needs.len(), 1);
+}
+
+#[test]
+fn a_mod_that_needs_another_loader_is_that_loaders() {
+    // A NeoForge mod whose `mods.toml` also names Forge, as optional: Forge reads
+    // it and stops on the missing NeoForge.
+    let toml = r#"
+modLoader="javafml"
+loaderVersion="[1,)"
+[[mods]]
+modId="skinlayers3d"
+version="1.7.5"
+[[dependencies.skinlayers3d]]
+    modId="neoforge"
+    type="required"
+    versionRange="[20.4,)"
+[[dependencies.skinlayers3d]]
+    modId="forge"
+    mandatory=false
+    versionRange="[51,)"
+"#;
+    let read = read_bytes(&zip_of(&[("META-INF/mods.toml", toml.as_bytes())]));
+    let jar = [Jar {
+        file: "mods/skinlayers3d-neoforge.jar",
+        manifests: &read,
+    }];
+    assert_eq!(
+        check(&setup("1.21.1", Loader::Forge, Some("52.1.0")), &jar),
+        [Problem::OtherLoader {
+            file: "mods/skinlayers3d-neoforge.jar".to_owned(),
+            loader: Loader::NeoForge,
+        }]
+    );
 }

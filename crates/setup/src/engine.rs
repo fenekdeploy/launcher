@@ -112,6 +112,10 @@ impl Folders for Disk {
     fn access(&self, path: &str) -> crate::admin::Access {
         crate::elevate::access(path)
     }
+
+    fn text(&self, path: &str) -> Option<String> {
+        remove::small_file(Path::new(path))
+    }
 }
 
 /// A new folder of the installer's own in `%TEMP%`, removed when dropped.
@@ -212,11 +216,23 @@ impl Running {
     }
 }
 
+/// The files a stopped first install may have put in the program's folder: the
+/// package's (the launcher, its uninstaller and ours, `src-tauri/nsis/hooks.nsh`) and
+/// what `finish` writes beside them.
+const OWN_FILES: [&str; 5] = [
+    LAUNCHER_EXE,
+    remove::NSIS_UNINSTALLER,
+    "launcher-uninstall.exe",
+    remove::PORTABLE_MARKER,
+    choices::CHOICES_FILE,
+];
+
 /// Takes back a first install that was stopped: the package's own uninstaller if it
-/// got that far, then the folder, which was missing or empty before.
+/// got that far, then the files this install puts there, then the folder, which was
+/// missing or empty before, only if nothing else came into it meanwhile.
 pub fn roll_back(plan: &Plan) {
     let dir = Path::new(&plan.program_dir);
-    let uninstaller = dir.join("uninstall.exe");
+    let uninstaller = dir.join(remove::NSIS_UNINSTALLER);
     if uninstaller.is_file() {
         // _?= keeps the uninstaller in place, so waiting covers the whole removal.
         let _ = Command::new(&uninstaller)
@@ -224,7 +240,14 @@ pub fn roll_back(plan: &Plan) {
             .raw_arg(format!("_?={}", plan.program_dir))
             .status();
     }
-    let _ = fs::remove_dir_all(dir);
+    for name in OWN_FILES {
+        let file = dir.join(name);
+        if fs::symlink_metadata(&file).is_ok_and(|m| m.is_file()) {
+            let _ = fs::remove_file(file);
+        }
+    }
+    // remove_dir takes an empty folder only: another program's file keeps it.
+    let _ = fs::remove_dir(dir);
 }
 
 /// The package makes a desktop icon in a silent install; it goes if not wanted.
@@ -263,7 +286,11 @@ fn write_choices(plan: &Plan) -> Result<(), Failure> {
         } else {
             config
         };
-        choices::write_atomic(place, choices::CHOICES_FILE, text).map_err(Failure::Choices)?;
+        // An earlier install's choices the launcher has not read yet: what they chose
+        // one way (statistics off) stays.
+        let old = remove::small_file(&place.join(choices::CHOICES_FILE));
+        let text = choices::merge(old.as_deref(), text);
+        choices::write_atomic(place, choices::CHOICES_FILE, &text).map_err(Failure::Choices)?;
     }
     Ok(())
 }

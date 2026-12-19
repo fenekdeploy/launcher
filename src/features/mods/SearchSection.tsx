@@ -49,7 +49,7 @@ import { installable, loaderOf, loadersFor, validGame } from './helpers';
 import styles from './Catalog.module.css';
 import { pageScrollTop, scrollPageTo } from '../../lib/pageScroll';
 
-/** The launcher on an Android phone: the phone lab's filter shows there. */
+/** The launcher on an Android phone. */
 const onPhone = () => typeof navigator !== 'undefined' && navigator.userAgent.includes('Android');
 const PAGE = 20;
 /** The list stops here; a narrower search shows the rest. */
@@ -101,7 +101,6 @@ function queryOf(kind: ModsKind, c: Committed, offset: number): ModsSearchQuery 
     if (from.since !== null) query.since = from.since;
     if (from.collection !== null) query.collection = from.collection;
   }
-  if (c.phone === true) query.phone = true;
   return query;
 }
 
@@ -454,8 +453,7 @@ export function SearchSection({
   const filterCount =
     committed.categories.length +
     (committed.game.trim() !== '' ? 1 : 0) +
-    (committed.loader !== '' ? 1 : 0) +
-    (committed.phone === true ? 1 : 0);
+    (committed.loader !== '' ? 1 : 0);
 
   const categoryPanel = (
     <CategoryPanel
@@ -533,18 +531,7 @@ export function SearchSection({
     </div>
   );
   const switches = (
-    <>
-      {instance !== null && <Switch label={c.fitsOnly} checked={fits} onChange={fitsToggle} />}
-      {kind === 'mod' && phone && (
-        <Switch
-          label={c.phoneOnly}
-          checked={committed.phone === true}
-          onChange={(on) => {
-            commit({ phone: on });
-          }}
-        />
-      )}
-    </>
+    <>{instance !== null && <Switch label={c.fitsOnly} checked={fits} onChange={fitsToggle} />}</>
   );
 
   return (
@@ -555,7 +542,7 @@ export function SearchSection({
       <div role="tabpanel" aria-labelledby={tabId} className={styles.panel}>
         {kind === 'modpack' && (
           <Notice tone="info" dismissKey="mods.modpacksHint">
-            {t.modpacksHint}
+            {t.modpackIsInstallation}
           </Notice>
         )}
         <form
@@ -772,17 +759,7 @@ export function SearchSection({
               <p className={styles.muted}>{c.nothingHint}</p>
               <div className={styles.emptyActions}>
                 {!browsing && <Button onClick={reset}>{c.reset}</Button>}
-                {committed.phone === true && (
-                  <Button
-                    onClick={() => {
-                      commit({ phone: false });
-                      heading.current?.focus();
-                    }}
-                  >
-                    {c.phoneAll}
-                  </Button>
-                )}
-                {fits && committed.phone !== true && (
+                {fits && (
                   <Button
                     onClick={() => {
                       fitsToggle(false);

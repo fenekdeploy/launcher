@@ -30,7 +30,6 @@ function fakeBackend(
               id,
               versionType: 'release',
               releaseTime: null,
-              verified: true,
               availability: 'available',
             })),
             fetchedAt: null,

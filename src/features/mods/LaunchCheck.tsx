@@ -41,6 +41,44 @@ export function LaunchCheck({
       .catch(() => undefined);
   };
   const clear = problems.length === 0;
+  // Only versions known to break the game: their own title, and the button that
+  // puts them right starts the game once they are.
+  const known = !clear && problems.every((p) => p.kind === 'known_broken');
+  const start = () => {
+    question.answer(true);
+  };
+  if (known && instance !== undefined) {
+    return (
+      <Dialog title={t.knownTitle} onClose={decline} help={t.knownHelp}>
+        <FixableProblems
+          instance={instance}
+          problems={problems}
+          plain
+          onChanged={() => {
+            ipc
+              .modsCheck(question.instanceId)
+              .then((found) => {
+                if (found.length === 0) start();
+                else setNow({ for: question, problems: found });
+              })
+              .catch(() => undefined);
+          }}
+          known={{
+            actions: (
+              <>
+                <Button size="small" onClick={start}>
+                  {t.start}
+                </Button>
+                <Button variant="ghost" size="small" onClick={decline}>
+                  {t.cancel}
+                </Button>
+              </>
+            ),
+          }}
+        />
+      </Dialog>
+    );
+  }
   return (
     <Dialog title={clear ? t.fixedTitle : t.title} onClose={decline}>
       {clear ? (

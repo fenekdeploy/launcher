@@ -6,7 +6,6 @@ import { ArtPicture, InstanceTile } from '../../components/InstanceTile';
 import { Notice } from '../../components/Notice';
 import { Tag } from '../../components/Tag';
 import forms from '../../components/forms.module.css';
-import a11y from '../../components/a11y.module.css';
 import type {
   InstanceSummary,
   LoaderKind,
@@ -160,6 +159,7 @@ export function ImportDialog({
   );
   // The phone's free space, for a move from another phone launcher.
   const [free, setFree] = useState<number | null>(null);
+  const [allFits, setAllFits] = useState(false);
   // Builds left unticked because the phone has no room for them.
   const [cut, setCut] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -588,11 +588,24 @@ export function ImportDialog({
                   <Tag>
                     <bdi>{t.gameFolder}</bdi>
                   </Tag>
-                  {/* The rest in one tag, named in full on hover and to a screen reader. */}
-                  <span title={FITS_MORE.join(', ')}>
-                    <Tag>{t.fitsMore({ count: FITS_MORE.length })}</Tag>
-                    <span className={a11y.visuallyHidden}>: {FITS_MORE.join(', ')}</span>
-                  </span>
+                  {/* The rest folds into one button that opens the whole list in place. */}
+                  {allFits &&
+                    FITS_MORE.map((name) => (
+                      <Tag key={name}>
+                        <bdi>{name}</bdi>
+                      </Tag>
+                    ))}
+                  <button
+                    type="button"
+                    className={own.fitsToggle}
+                    aria-expanded={allFits}
+                    onClick={() => {
+                      setAllFits(!allFits);
+                    }}
+                  >
+                    {allFits ? t.fitsLess : t.fitsMore({ count: FITS_MORE.length })}
+                    <Icon name="chev" size={14} turns />
+                  </button>
                 </div>
               )}
               {error !== null && <Notice tone="danger">{error}</Notice>}

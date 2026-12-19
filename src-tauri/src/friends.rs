@@ -490,8 +490,14 @@ impl Friends {
             if *view == before {
                 return;
             }
-            view.clone()
+            let me = |v: &FriendsView| v.me.as_ref().map(|m| m.id.clone());
+            (view.clone(), me(&view) != me(&before) && view.me.is_some())
         };
+        let (view, another_account) = view;
+        // The achievements exchange with the account that just signed in.
+        if another_account {
+            let _ = app.emit(crate::achievements::CHANGED, ());
+        }
         #[cfg(target_os = "android")]
         if !view.friends.is_empty() {
             push::ask(app.state::<AppState>().settings().chat_notifications);

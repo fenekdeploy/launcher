@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Fact, Facts } from '../../components/Facts';
 import { Field } from '../../components/Field';
@@ -12,6 +12,7 @@ import { Switch } from '../../components/Switch';
 import { Tag } from '../../components/Tag';
 import type { ParentalRules, ParentalView, PlayersMods } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
+import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
 import settings from '../settings/SettingsView.module.css';
@@ -143,6 +144,23 @@ export function ParentalSettings({
   );
   const now = useNow();
   const unlocked = view.unlockedUntil !== null && Date.parse(view.unlockedUntil) > now;
+  // Opened with the PIN, the settings close again as the parent leaves them: another
+  // section, another screen, or (on a phone) the app put away, so a child handed the
+  // phone or the computer finds them locked, not open for the rest of the ten minutes.
+  const lockOnLeave = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    lockOnLeave.current = unlocked ? () => void lock.run() : () => undefined;
+  });
+  useEffect(() => {
+    const away = () => {
+      if (document.visibilityState === 'hidden' && onPhone()) lockOnLeave.current();
+    };
+    document.addEventListener('visibilitychange', away);
+    return () => {
+      document.removeEventListener('visibilitychange', away);
+      lockOnLeave.current();
+    };
+  }, []);
   const rules = view.rules;
   const change = (patch: Partial<ParentalRules>) => {
     void save.run({ ...rules, ...patch });

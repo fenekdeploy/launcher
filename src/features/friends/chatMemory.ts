@@ -21,7 +21,28 @@ export function rememberChat(room: string, messages: ChatMessage[], keep: number
   }
 }
 
+/** What the player was writing in each chat and has not sent, in memory only: leaving
+ * a chat (Back from the emoji panel, another chat) keeps it for the way back. */
+const drafts = new Map<string, string>();
+
+/** The words not sent yet in this chat, or none. */
+export function rememberedDraft(room: string): string {
+  return drafts.get(room) ?? '';
+}
+
+/** Keeps the words not sent yet; empty forgets them. */
+export function rememberDraft(room: string, text: string) {
+  drafts.delete(room);
+  if (text === '') return;
+  drafts.set(room, text);
+  if (drafts.size > ROOMS) {
+    const oldest = drafts.keys().next().value;
+    if (oldest !== undefined) drafts.delete(oldest);
+  }
+}
+
 /** Forgets the chats seen this run (tests start afresh). */
 export function forgetChats() {
   seen.clear();
+  drafts.clear();
 }

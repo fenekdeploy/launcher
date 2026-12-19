@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { keepFocusedInView } from './keepFocusedInView';
 import { Button } from './Button';
 import { strings } from '../lib/strings';
 import styles from './SaveBar.module.css';
@@ -45,8 +46,17 @@ export function SaveBar({ dirty, pending, error, disabled, onSave, onDiscard }: 
   }, [saved]);
 
   const shown = dirty || saved;
+  // The bar comes over the bottom of the screen: the field just changed stays above it,
+  // also when the keyboard or a turn of the phone makes the screen lower.
+  useEffect(() => {
+    if (!dirty) return;
+    return keepFocusedInView();
+  }, [dirty]);
   return (
-    <div className={[styles.bar, !shown && styles.hidden].filter(Boolean).join(' ')}>
+    <div
+      className={[styles.bar, !shown && styles.hidden].filter(Boolean).join(' ')}
+      data-save-bar={shown ? '' : undefined}
+    >
       {/* The same live region before and after: each line is read out when it comes. */}
       <p role="status" className={styles.text}>
         {dirty ? t.notSaved : saved ? t.saved : ''}

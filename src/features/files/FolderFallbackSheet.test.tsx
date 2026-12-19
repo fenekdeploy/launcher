@@ -23,7 +23,7 @@ describe('FolderFallbackSheet', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('shows mods fallback sheet and imports a .jar mod via phone_pick_mod_file', async () => {
+  it('shows mods fallback sheet and imports a .jar mod via phone_pick_game_file', async () => {
     const calls: { cmd: string; args: unknown }[] = [];
     const fallback: FolderFallback = {
       instanceId: INSTANCE_ID,
@@ -35,7 +35,7 @@ describe('FolderFallbackSheet', () => {
     mockIPC((cmd, args) => {
       calls.push({ cmd, args });
       if (cmd === 'open_instance_folder') return fallback;
-      if (cmd === 'phone_pick_mod_file') return { added: 'create-1.21.1.jar' };
+      if (cmd === 'phone_pick_game_file') return { added: 'create-1.21.1.jar' };
       return null;
     });
 
@@ -52,8 +52,9 @@ describe('FolderFallbackSheet', () => {
     await waitFor(() => {
       expect(screen.getByText('Added as create-1.21.1.jar.')).toBeInTheDocument();
     });
-    expect(calls.find((c) => c.cmd === 'phone_pick_mod_file')?.args).toMatchObject({
+    expect(calls.find((c) => c.cmd === 'phone_pick_game_file')?.args).toMatchObject({
       instanceId: INSTANCE_ID,
+      folder: 'mods',
     });
   });
 

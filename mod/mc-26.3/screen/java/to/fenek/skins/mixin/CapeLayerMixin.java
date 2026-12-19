@@ -31,7 +31,7 @@ abstract class CapeLayerMixin {
         if (!WavyCape.submit(collector, model, (AvatarRenderState) state, pose, type, light, overlay, outline)) {
             collector.submitModel(model, state, pose, type, light, overlay, outline);
         }
-        GlowLayer.cape(collector, model, (AvatarRenderState) state, pose);
+        GlowLayer.cape(collector, model, (AvatarRenderState) state, pose, outline);
     }
 
     @Redirect(method = SUBMIT, at = @At(value = "INVOKE",
@@ -43,6 +43,6 @@ abstract class CapeLayerMixin {
         if (!WavyCape.submit(collector, model, (AvatarRenderState) state, pose, type, light, overlay, outline)) {
             Across.submitModel(collector, model, state, pose, type, light, overlay, outline, crumbling);
         }
-        GlowLayer.cape(collector, model, (AvatarRenderState) state, pose);
+        GlowLayer.cape(collector, model, (AvatarRenderState) state, pose, outline);
     }
 }

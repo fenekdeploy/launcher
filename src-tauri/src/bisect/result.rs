@@ -25,6 +25,10 @@ pub struct Record {
     /// The ids of the mods found (`found` only).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mods: Vec<String>,
+    /// Each found mod's own version, in the order of `mods`; empty when the jar
+    /// names none (the crash service makes known broken versions of them).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub versions: Vec<String>,
     pub runs: u32,
 }
 
@@ -32,11 +36,19 @@ pub const ENDS: [&str; 4] = ["found", "not_mods", "not_again", "stopped"];
 
 impl Record {
     pub fn of(outcome: &Outcome) -> Self {
-        let (end, mods) = match &outcome.end {
+        let (end, found): (_, Vec<(String, String)>) = match &outcome.end {
             End::Found { mods } => (
                 "found",
                 mods.iter()
-                    .filter_map(|m| m.id.as_deref().and_then(clean_id))
+                    .filter_map(|m| {
+                        let id = m.id.as_deref().and_then(clean_id)?;
+                        let version = m
+                            .version
+                            .as_deref()
+                            .filter(|v| crate::mods::broken::version(v))
+                            .unwrap_or_default();
+                        Some((id, version.to_owned()))
+                    })
                     .take(MAX_MODS)
                     .collect(),
             ),
@@ -44,9 +56,15 @@ impl Record {
             End::NotAgain => ("not_again", Vec::new()),
             End::Stopped { .. } => ("stopped", Vec::new()),
         };
+        let versions: Vec<String> = if found.iter().any(|(_, v)| !v.is_empty()) {
+            found.iter().map(|(_, v)| v.clone()).collect()
+        } else {
+            Vec::new()
+        };
         Self {
             end: end.to_owned(),
-            mods,
+            mods: found.into_iter().map(|(id, _)| id).collect(),
+            versions,
             runs: outcome.runs.min(MAX_RUNS),
         }
     }
@@ -60,6 +78,11 @@ impl Record {
                 .mods
                 .iter()
                 .all(|m| clean_id(m).as_deref() == Some(m.as_str()))
+            && (self.versions.is_empty() || self.versions.len() == self.mods.len())
+            && self
+                .versions
+                .iter()
+                .all(|v| v.is_empty() || crate::mods::broken::version(v))
             && self.runs <= MAX_RUNS
     }
 

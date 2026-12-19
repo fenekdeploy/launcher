@@ -607,10 +607,13 @@ fn on_menu<R: Runtime>(app: &AppHandle<R>, id: &str) {
             // Installing reads and checks the package: off the main thread, so the
             // window and the hang watch keep going (find-bugs P8). The window opens
             // only when there is nothing ready or the install could not start.
+            // Settings changed and not saved yet are never lost to a restart: the
+            // window opens, and its Restart now asks about them first.
             if let Some(updates) = app
                 .try_state::<std::sync::Arc<crate::update::Updates>>()
                 .map(|u| std::sync::Arc::clone(&u))
                 && updates.is_ready()
+                && !controller.unsaved()
             {
                 let handle = app.clone();
                 tauri::async_runtime::spawn_blocking(move || {

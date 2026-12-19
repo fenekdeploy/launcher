@@ -70,8 +70,6 @@
         "leadUpTo": "İçerik üreticisi olman şart değil. Başlatıcıyı gösteren bir Shorts videosu, klip veya canlı yayın hazırla. Hiç abonen olmasa bile her 1.000 izlenme için {rate} tutarına kadar kazan.",
         "promiseMoneyHead": "Gerçek para.",
         "promiseMoney": "Bakiyen {threshold} tutarına ulaşınca USDT gibi kripto paralarla ödeme al.",
-        "promiseEveryoneHead": "Her oyuncuya açık.",
-        "promiseEveryone": "Eleme yok, minimum abone şartı yok.",
         "promiseSimpleHead": "Kolay.",
         "promiseSimple": "Açıklamaya ekleyeceğin bağlantıyı Başlatıcı verir.",
         "start": "Kazanmaya başla",
@@ -2216,7 +2214,7 @@
         "ownText": "İstediğin sürüm, mod yükleyici, kendi adın ve simgen",
         "version": "Sürüm",
         "release": "{version} · kararlı sürüm",
-        "snapshot": "{version} · snapshot",
+        "snapshot": "{version} · Snapshot",
         "name": "Ad",
         "picture": "Simge",
         "pictureAuto": "Başlatıcının seçimi: {name}",
@@ -2420,7 +2418,6 @@
       },
       "search": "Sürüm bul",
       "noMatch": "Eşleşen sürüm yok.",
-      "verified": "Doğrulandı",
       "latest": "En yeni",
       "selected": "Seçilen: {id}",
       "noneSelected": "Bir sürüm seç.",
@@ -2846,13 +2843,13 @@
         },
         "missing_dependency": {
           "title": "Bir moda başka bir mod gerekiyor",
-          "cause": "{mod} için {dependency}{required, select, none {} other { ({required})}} gerekiyor, ancak yüklü değil.{count, plural, =1 {} one { Toplam # gereksinim eksik.} other { Toplam # gereksinim eksik.}}",
-          "fix": "Bu Minecraft sürümüne ve mod yükleyiciye uygun {dependency} dosyasını mods klasörüne ekleyin veya {mod} modunu kaldırın."
+          "cause": "{mod} için {dependency}{required, select, none {} other { ({required})}} gerekiyor, ancak yüklü değil.{count, plural, =1 {} one { Toplam # mod eksik.} other { Toplam # mod eksik.}}",
+          "fix": "Katalogdan {dependency} modunu yükleyin veya {mod} modunu devre dışı bırakın."
         },
         "wrong_dependency_version": {
           "title": "Moda başka bir mod sürümü gerekiyor",
-          "cause": "{mod} için {dependency}{required, select, none {} other { {required}}} gerekiyor{found, select, none {} other {, ancak {found} yüklü}}.{count, plural, =1 {} one { Toplam # gereksinim karşılanmıyor.} other { Toplam # gereksinim karşılanmıyor.}}",
-          "fix": "mods klasöründeki {dependency} modunu, {mod} modunun istediği sürüme güncelleyin veya {mod} modunun daha eski bir sürümünü kullanın."
+          "cause": "{mod} için {dependency} modunun farklı bir sürümü gerekiyor{required, select, none {} other {: {required}}}{found, select, none {} other {, ancak {found} yüklü}}.{count, plural, =1 {} one { Toplam # mod için başka bir modun farklı bir sürümü gerekiyor.} other { Toplam # mod için başka bir modun farklı bir sürümü gerekiyor.}}",
+          "fix": "Katalogdan {dependency} modunun uygun sürümünü yükleyin veya {mod} modunu devre dışı bırakın."
         },
         "wrong_minecraft_version": {
           "title": "Mod farklı Minecraft sürümü için yapılmış",
@@ -2876,8 +2873,8 @@
         },
         "mod_for_other_loader": {
           "title": "Mod başka yükleyici için yapılmış",
-          "cause": "{file, select, none {mods klasöründeki bazı dosyalar {loader, select, none {başka bir yükleyici} other {{loader}}} için yapılmış. Bu yüzden bu kurulumun yükleyicisi onları atlıyor.} other {{file}, {loader, select, none {başka bir yükleyici} other {{loader}}} için yapılmış bir mod. Bu yüzden bu kurulumun yükleyicisi onu atlıyor.}}",
-          "fix": "Modu kaldırın veya bu kurulumun yükleyicisine uygun sürümünü indirin."
+          "cause": "{file, select, none {mods klasöründeki bazı dosyalar {loader, select, none {başka bir yükleyici} other {{loader}}} için yapılmış. Bu yüzden bu kurulumun yükleyicisi onları atlıyor.} other {{file}, {loader, select, none {başka bir yükleyici} other {{loader}}} için yapılmış bir mod. Bu yüzden bu kurulumun yükleyicisi onu çalıştıramıyor.}}",
+          "fix": "Bu modların her biri için bu kurulumun yükleyicisine uygun sürümü yükleyin veya modu devre dışı bırakın."
         },
         "corrupt_mod_file": {
           "title": "Bir dosya bozuk",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "Telefonda Java",
-        "sectionHint": "Telefondaki Java sürümleri ve hangi kurulumların hangisini kullandığı.",
         "hint": "Bilgisayarda olduğu gibi her oyun sürümü kendi Java sürümünü kullanır. Java 25 uygulamada hazır gelir. Java 8, 17 ve 21 ise bir kurulum bunlara ilk kez ihtiyaç duyduğunda indirilir.",
         "name": "Java {major}",
         "builtin": "Uygulamada hazır",
@@ -3948,8 +3944,8 @@
         "unavailable": "Güncellemeyle gelecek",
         "uses": "{count, plural, =0 {Kurulum yok} one {# kurulum} other {# kurulum}}",
         "remove": "Kaldır",
-        "removeHint": "Bu Java sürümünü kullanan kurulumlar, bir sonraki onarımda sürümü yeniden indirir.",
-        "value": "Telefon için Java {major}"
+        "value": "Telefon için Java {major}",
+        "removeAgain": "Bu Java sürümüne ihtiyaç duyan bir kurulumu onardığında başlatıcı bu sürümü yeniden indirir."
       },
       "languages": {
         "title": "Arayüz dili",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "Son gelişimi göster",
       "discordAdvancementHint": "Bir gelişim kazandıktan sonra 10 dakika boyunca durumunda oyunun altında “Son: Elmaslar!” gibi bir satır görünür.",
-      "worldsTitle": "Arkadaşlarla dünyalar"
+      "worldsTitle": "Arkadaşlarla dünyalar",
+      "whatIsCounted": "Neleri sayıyoruz?"
     },
     "storage": {
       "issuesTitle": "Depolama uyarıları"
@@ -4282,7 +4279,8 @@
       "exported": "{name} olarak kaydedildi. Göndermeden önce dosyayı kontrol et.",
       "exportCancelled": "Dışa aktarma iptal edildi.",
       "running": "Devam ediyor",
-      "now": "şimdi"
+      "now": "şimdi",
+      "nothingYet": "Henüz hiçbir işlem yapılmadı ve oyun başlatılmadı."
     },
     "about": {
       "title": "Hakkında",
@@ -4506,7 +4504,6 @@
       "installations": "Kurulumlar",
       "storage": "Tüm ekran görüntüleri {size} yer kaplıyor",
       "noShots": "Görüntü yok",
-      "pressF2": "Oyunda F2'ye bas",
       "lastLine": "son görüntü {date}",
       "folder": "Klasör",
       "toInstallation": "Kuruluma git",
@@ -4578,7 +4575,6 @@
       "more": "Daha fazla",
       "notInCatalog": "Katalogda yok mu? Projenin Modrinth veya CurseForge bağlantısını yapıştır, kataloğa eklensin.",
       "addToCatalog": "Kataloğa ekle",
-      "modpacksHint": "Mod paketi, kendi Minecraft sürümü, mod yükleyicisi ve modlarıyla yeni bir kurulum olarak yüklenir. Bir packwiz paketi eklemek için pack.toml bağlantısını “Kataloğa ekle” bölümüne yapıştır.",
       "importing": "Ekleniyor…",
       "by": "Yapımcı: {author}",
       "downloads": "{count} indirme",
@@ -4635,7 +4631,6 @@
         "notKept": "Henüz katalogda yok. İlk kurulumda kaynağından indirilecek.",
         "fetchAsked": "Katalog bu sürümü kaydediyor.",
         "versionGone": "Bu sürüm artık kaynağında yok, ancak katalogda hâlâ mevcut.",
-        "onPhone": "Telefonda test edildi",
         "phoneFact": "Telefonda",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, {phones, plural, one {# telefonun} other {# telefonun}} {passed} tanesinde dünyaya girildi",
         "phoneHint": "Test telefonlarımızda tam olarak bu sürüm denendi. Daha yeni sürümler henüz test edilmedi.",
@@ -4666,7 +4661,7 @@
         "anyChannel": "Tüm türler",
         "noneMatch": "Seçilen filtrelere uyan sürüm yok.",
         "showAll": "Tümünü göster",
-        "held": "Kataloğun zararlı yazılım kontrolü, bu sürümün dosyasını karar verilene kadar beklemeye aldı. Bu sürüm yüklenemez.",
+        "held": "Zararlı yazılım kontrolü sonrası bu sürümün dosyası beklemeye alındı. Dosyanın güvenli olup olmadığına karar verilene kadar bu sürüm kurulamaz.",
         "playerPack": "Oyuncunun mod paketi",
         "report": "Şikâyet et",
         "reportReason": "Neden",
@@ -4817,12 +4812,12 @@
           "mixin_crash": "mod yükleyicide mixin yükleme hatası",
           "oom": "yetersiz bellek",
           "native_crash": "yerel kodda çökme",
-          "timeout": "açılışta takıldı, ana menüye ulaşamadı",
+          "timeout": "ana menüye ulaşamadı",
           "other": "açılışta çökme"
         },
         "phoneRisk": "Telefonda çalışmayabilir",
         "phoneRiskFact": "Telefonda açılmayabilir: {reasons} kullanıyor.",
-        "phoneRiskHint": "Otomatik dosya taramasıyla tespit edildi; henüz telefonda test edilmedi.",
+        "phoneRiskHint": "Otomatik dosya taramasıyla tespit edildi; bu sürüm henüz telefonda test edilmedi.",
         "phoneRiskHere": "Bu sürüm, bilgisayara özel işlevler ({reasons}) kullanıyor ve bu telefonda çalışmayabilir. Henüz telefonda test edilmedi.",
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan işleyici",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "En yeni sürüm",
         "updatedOn": "Güncellendi: {date}",
         "sourceCheckedLabel": "Katalog tarafından kontrol edildi",
-        "sourceCheckedTip": "Katalog tarafından kontrol edildi: Dosya sunucularımızda saklanıyor ve güvenlik kontrolünden geçti."
+        "sourceCheckedTip": "Katalog tarafından kontrol edildi: Dosya sunucularımızda saklanıyor ve güvenlik kontrolünden geçti.",
+        "trailer": "Fragman",
+        "trailerPlay": "Fragmanı izle"
       },
       "add": {
         "title": "{title} öğesini {name} kurulumuna ekle",
@@ -4898,7 +4895,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} yalnızca {platforms} için kütüphane içeriyor, bu yüzden mod telefonda çalışmaz.",
-        "otherPlatform": "{title} yalnızca {platforms} için yerel kütüphaneler içeriyor, bu yüzden mod bu bilgisayarda çalışmayabilir."
+        "otherPlatform": "{title} yalnızca {platforms} için yerel kütüphaneler içeriyor, bu yüzden mod bu bilgisayarda çalışmayabilir.",
+        "knownIntro": "Şu mod sürümlerinin oyunu çökerttiği biliniyor:",
+        "knownNewer": "{title} {found} oyunu çökertiyor. {good} sürümünde bu sorun giderildi.",
+        "knownOlder": "{title} {found} oyunu çökertiyor. {good} sürümü sorunsuz çalışıyor.",
+        "knownOff": "{title} {found} oyunu çökertiyor ve henüz çalışan bir sürümü yok.",
+        "updateTo": "{number} sürümüne güncelle",
+        "rollBack": "{number} sürümüne dön",
+        "turnOff": "Devre dışı bırak",
+        "replace": "{loader} sürümüyle değiştir"
       },
       "launchCheck": {
         "title": "Oyun açılmayabilir",
@@ -4907,7 +4912,13 @@
         "cancel": "Şimdi değil",
         "fixedTitle": "Her şey hazır",
         "fixed": "Mod dosyalarında artık oyunun açılmasına engel bir şey yok.",
-        "play": "Oyna"
+        "play": "Oyna",
+        "knownTitle": "Modun bu sürümü oyunu çökertiyor",
+        "knownHelp": "Diğer oyuncuların oyunları da tam bu sürümle çöktü. Mod paketi kontrollerimiz ve oyun testlerimiz de bunu doğruladı. Çözüm de aynı şekilde test edildi.",
+        "fixPlay": "Düzelt ve oyna",
+        "playNewer": "{n} sürümüne güncelle ve oyna",
+        "playOlder": "{n} sürümüne dön ve oyna",
+        "playOff": "Devre dışı bırak ve oyna"
       },
       "world": {
         "title": "{title} haritasını {name} içine ekle",
@@ -5065,7 +5076,8 @@
           "short": "Tüm mod paketleri için yeterli yer yok. Bu yüzden yalnızca sığanlar işaretlendi.",
           "zone": "Klasör veya zip seç"
         },
-        "downloading": "Modlar indiriliyor"
+        "downloading": "Modlar indiriliyor",
+        "fitsLess": "Daha az göster"
       },
       "pack": {
         "install": "Yükle",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "Ad veya bağlantıyla",
         "curseforgeWay": "Yalnızca proje sayfası bağlantısıyla",
         "searchModrinth": "Modrinth'te ara",
-        "tryLink": "Bağlantı yapıştır"
+        "tryLink": "Bağlantı yapıştır",
+        "packwizWay": "Mod paketinin pack.toml bağlantısı"
       },
       "links": {
         "title": "Bağımlılıklar: {name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "Katalog isteklerin",
         "requestsWaiting": "{count, plural, one {# istek bekliyor} other {# istek bekliyor}}",
         "fitsOnly": "Yalnızca uyumlu olanlar",
-        "phoneOnly": "Telefonda test edilenler",
-        "phoneAll": "Test edilmeyenleri de göster",
         "allOf": {
           "mod": "Tüm modlar",
           "resourcepack": "Tüm kaynak paketleri",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "Başka bir dosya gibi gizlenmiş program ({entry})",
         "findingNativeLibrary": "Yerel sistem kitaplığı ({entry})",
         "findingUnreadableNested": "Okunamayan iç içe arşiv ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Modların",
+        "yourModsHelp": "Bu modları sen ekledin, mod paketinde yoklar. Başka bir seçenek seçmezsen güncelleme onlara dokunmaz.",
+        "keep": "Kalsın",
+        "off": "Devre dışı bırak",
+        "remove": "Kaldır",
+        "inPack": "Artık mod paketinde de var. İki kopyası olursa oyun açılmaz.",
+        "noVersion": "Minecraft {game} için sürümü yok",
+        "newer": "Minecraft {game} için {version} sürümüne güncellenecek"
+      },
+      "packHistory": {
+        "title": "Geçmiş",
+        "help": "Son 10 sürüm saklanır. İstediğini geri getirebilirsin: arkadaşlarına normal bir güncelleme olarak gelir ve hiçbir şey kaybolmaz.",
+        "all": "Tüm sürümler",
+        "pageTitle": "Sürüm geçmişi",
+        "back": "Geri getir",
+        "now": "şu an herkeste",
+        "you": "Sen",
+        "someone": "Eski bir ortak yazar",
+        "added": "+{count}",
+        "updated": "{count} güncellendi",
+        "removed": "{count} kaldırıldı",
+        "same": "değişiklik yok",
+        "restored": "{version} geri getirildi",
+        "restoreTitle": "{version} herkes için geri getirilsin mi?",
+        "restoreText": "Arkadaşlarına {number} numaralı güncelleme olarak gelir. {version} sürümü ve sonraki tüm sürümler geçmişte kalır.",
+        "restoreGo": "Herkes için geri getir",
+        "restoring": "Geri getiriliyor…",
+        "cancel": "İptal",
+        "done": "{version} sürümü, {number} numarasıyla yeniden herkeste.",
+        "behind": "Mod paketi az önce güncellendi. İşte güncel sürüm geçmişi.",
+        "reading": "Geçmiş okunuyor…",
+        "failed": "Geçmiş yüklenemedi. İnternet bağlantını kontrol edip tekrar aç."
+      },
+      "packAuthors": {
+        "title": "Paketi kimler düzenleyebilir",
+        "help": "Ortak yapımcılar da senin gibi paketi kendi bilgisayarlarında düzenleyip \"Herkes için güncelle\" düğmesine basabilir. Paketi yalnızca sen silebilir, kodunu iptal edebilir ve ortak yapımcıları seçebilirsin. Paketi yüklemiş bir arkadaşını ortak yapımcı yapabilirsin.",
+        "owner": "Oluşturan",
+        "author": "Ortak yapımcı",
+        "you": "sen",
+        "notFriend": "Arkadaş listende değil",
+        "add": "Ortak yapımcı ekle",
+        "addTitle": "Ortak yapımcı ekle",
+        "addHint": "Paketi yükleyen arkadaşların",
+        "addNone": "Henüz hiçbir arkadaşın paketi yüklememiş. Yüklediklerinde onları ortak yapımcı yapabilirsin.",
+        "addGo": "Ortak yapımcı yap",
+        "adding": "Ekleniyor…",
+        "addNote": "En fazla {most} ortak yapımcı ekleyebilirsin.",
+        "current": "en son sürümü kullanıyor",
+        "old": "eski bir sürümü kullanıyor",
+        "more": "Diğer: {nick}",
+        "remove": "Ortak yapımcılıktan çıkar",
+        "notInstalled": "{nick} artık bu mod paketine sahip değil. Yalnızca bu mod paketi yüklü olan arkadaşlarını ortak yazar olarak ekleyebilirsin.",
+        "full": "Paketin zaten {most} ortak yapımcısı var. Başka birini eklemek için birini çıkar.",
+        "notAFriend": "{nick} artık arkadaş listende değil. Yalnızca arkadaşlarını ortak yapımcı yapabilirsin.",
+        "cancel": "İptal"
+      },
+      "packAuthor": {
+        "tag": "Ortak yazar",
+        "behind": "{nick}, mod paketini zaten {number} sürümüne güncelledi.",
+        "behindYou": "Mod paketi zaten {number} sürümüne güncellendi.",
+        "behindHelp": "Kimsenin yaptığı değişiklikler kaybolmasın diye yalnızca en son sürüm üzerinden güncelleme yapabilirsin. Önce {number} sürümünü indir. Kendi modların korunacak, ardından mod paketini herkes için güncelleyebileceksin.",
+        "take": "{number} indir",
+        "takeFailed": "Yeni sürüm indirilemedi. Bir dakika sonra tekrar dene.",
+        "newVersion": "Yeni sürüm",
+        "whoFixed": "Mod paketini kimlerin alacağına yalnızca paketi oluşturan kişi karar verir."
+      },
+      "modpackIsInstallation": "Mod paketi, kendi Minecraft sürümü, mod yükleyicisi ve modlarıyla yeni bir kurulum olarak yüklenir."
     },
     "worlds": {
       "title": "Arkadaşlarla dünyalar",
@@ -7474,7 +7553,8 @@
           "downloading": "{version} sürümü indiriliyor…",
           "ready": "{version} sürümü indirildi ve başlatıcıyı kapattığında yüklenecek.",
           "failed": "Son güncelleme yüklenemedi.",
-          "readyPhone": "{version} sürümü indirildi. Yüklemek için “Yükle”ye basın."
+          "readyPhone": "{version} sürümü indirildi. Yüklemek için “Yükle”ye basın.",
+          "readyRestart": "{version} sürümü indirildi. Yüklemek için başlatıcıyı yeniden başlat."
         },
         "fromStore": "Güncellemeler, başlatıcının yüklendiği uygulama mağazasından gelir."
       },
@@ -7511,8 +7591,8 @@
       "readyBarLater": "Daha sonra",
       "misplacedNotice": "Başlatıcının kendini güncelleyebilmesi için onu Uygulamalar klasörüne taşıyın.",
       "moveToApplications": "Uygulamalar’a taşı",
-      "noticeApt": "Bu kopya, APT depomuzu içeren bir .deb paketinden yüklendi. Terminalde şu komutla güncelleyin:",
-      "noticeDnf": "Bu kopya, DNF depomuzu içeren bir .rpm paketinden yüklendi. Terminalde şu komutla güncelleyin:",
+      "noticeApt": "Bu kopya bir .deb paketinden yüklendi ve güncellemeleri APT depomuzdan alıyor.",
+      "noticeDnf": "Bu kopya bir .rpm paketinden yüklendi ve güncellemeleri DNF depomuzdan alıyor.",
       "noticeFlatpak": "Bu kopya Flatpak ile yüklendi. Uygulama mağazanızdan veya terminalde şu komutla güncelleyin:",
       "noticeExternal": "Bu kopya, sisteminizin paket yöneticisiyle güncellenir. Başlatıcıyı oradan {version} sürümüne güncelleyin.",
       "commandLabel": "Başlatıcıyı güncellemek için terminal komutu",
@@ -7520,7 +7600,10 @@
       "copied": "Kopyalandı",
       "downloadManually": "Paketi elle indir",
       "noticeStore": "Bu kopya uygulama mağazasından yüklendi. Başlatıcıyı oradan {version} sürümüne güncelleyin.",
-      "noticeZypper": "Bu kopya, zypper için depomuzu içeren bir .rpm paketinden yüklendi. Terminalde güncelleyin:"
+      "noticeZypper": "Bu kopya bir .rpm paketinden yüklendi ve güncellemeleri zypper depomuzdan alıyor.",
+      "availableBodyRestart": "Güncellemeyi şimdi indir, ardından yüklemek için başlatıcıyı yeniden başlat.",
+      "readyBodyRestart": "Güncelleme indirildi ve kontrol edildi. Başlatıcının bu kopyası kurulum klasöründe olmadığı için güncellemenin yüklenmesi için başlatıcıyı yeniden başlatman gerekiyor.",
+      "readyShortRestart": "İndirildi. Yüklemek için başlatıcıyı yeniden başlat."
     },
     "downloads": {
       "title": "İndirmeler",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "{name} dünyası yedeklendi",
           "worldMissing": "Bu kurulumda {name} adlı bir dünya yok"
         }
-      }
+      },
+      "safetyTipShort": "Şifrenizi ve e-posta ya da SMS ile gelen kodları arkadaşlarınızla bile paylaşmayın."
     },
     "voice": {
       "call": "Ara",
@@ -9117,7 +9201,8 @@
       "saved": "Kaydedildi",
       "reset": "{value} değerine sıfırla",
       "auto": "otomatik",
-      "empty": "boş"
+      "empty": "boş",
+      "which": "Kaydedilmedi:"
     },
     "sharedSettings": {
       "tag": "Ortak",
@@ -9301,7 +9386,6 @@
           "config": "Ayarlar klasörü",
           "crashReports": "Çökme raporu klasörü"
         },
-        "intro": "Telefonunuzun sistem yazılımı, sistem dosya yöneticisinin doğrudan açılmasına izin vermedi. Bu klasörü Dosyalar veya ZArchiver üzerinden kendiniz açabilirsiniz. Başlatıcı zaten Android'in sistem depolama alanına bağlı.",
         "pathLabel": "Dosya yöneticisindeki yol",
         "filesApp": "Dosyalar",
         "appName": "Fenek Launcher",
@@ -9317,7 +9401,19 @@
         "retryFull": "Yeniden açmayı dene",
         "retrying": "Açılıyor…",
         "copyPath": "Yolu kopyala",
-        "copied": "Kopyalandı"
+        "copied": "Kopyalandı",
+        "introShort": "Telefonunuz bu klasörü açamadı. Buradan bir dosya ekleyin veya Dosyalar uygulamasından klasörü kendiniz açın.",
+        "howManual": "Kendiniz nasıl açabilirsiniz?"
+      },
+      "fromGame": {
+        "title": "Dosya eklenemedi",
+        "pick": {
+          "mods": "Mod seçin (.jar)",
+          "resourcepacks": "Kaynak paketi seçin (.zip)",
+          "shaderpacks": "Shader seçin (.zip)"
+        },
+        "another": "Başka dosya seç",
+        "back": "Oyuna dön"
       }
     },
     "parental": {
@@ -9346,7 +9442,7 @@
       "changePin": "PIN'i değiştir",
       "turnOff": "Kapat",
       "wholeComputer": "Tüm bilgisayarı sınırlamak için:",
-      "microsoftFamily": "Microsoft Family Safety",
+      "microsoftFamily": "Microsoft Aile Koruması",
       "pinNewTitle": "Ebeveyn PIN'i",
       "pinNew": "Yeni PIN, 4–6 rakam",
       "pinAgain": "Tekrar girin",
@@ -9836,6 +9932,48 @@
         "returnButton": "Fenek'e dön",
         "openButton": "Fenek'i aç",
         "closeTab": "Bu sekmeyi kapatabilirsiniz."
+      },
+      "phoneLinks": {
+        "packs": "Kaynak paketleri",
+        "shaders": "Shader'lar",
+        "mods": "Modlar",
+        "datapacks": "Veri paketleri",
+        "own": "Sana ait: {count}",
+        "ownNone": "Henüz sana ait bir şey yok",
+        "catalog": "Katalogda bul",
+        "fromPhone": "Telefondan ekle",
+        "inLauncher": "Başlatıcıda aç",
+        "added": "Eklendi ve kontrol edildi: {name}",
+        "helpCatalog": "Katalog: Fenek'in önceden kontrol ettiği, {version} sürümüne uygun paketler.",
+        "helpPhone": "Telefonundan: örneğin İndirilenler klasöründen bir dosya seç. Fenek önce dosyayı kontrol eder.",
+        "helpAppears": "Yeni paket hemen oyundaki listede görünür, oyunu yeniden başlatmana gerek yok.",
+        "helpOldGame": "Bu ekranı tekrar açtığında yeni paket görünür.",
+        "helpRestart": "Yeni modlar, oyunu yeniden başlattığında çalışmaya başlar.",
+        "helpModsCatalog": "Katalog: Fenek'in önceden kontrol ettiği, {version} sürümüne uygun modlar.",
+        "saveCopy": "Kopyasını kaydet",
+        "copySaved": "Kopya kaydedildi",
+        "sendFriend": "Arkadaşına gönder",
+        "worldFacts": "{size} · Son oynama: {when}",
+        "helpSaveCopy": "Kopya, Dünya kopyaları bölümüne kaydedilir. İstediğin zaman geri yükleyebilirsin.",
+        "helpSend": "Dünya, arkadaşına Fenek veya Minecraft ile açabileceği tek bir dosya olarak gönderilir.",
+        "copies": "Dünya kopyaları",
+        "copiesFacts": "Kopyalar: {count} · {size}",
+        "copiesNone": "Henüz kopya yok",
+        "restore": "Geri yükle",
+        "restored": "Yeni bir dünya olarak geri yüklendi: {name}",
+        "allCopies": "Tüm kopyalar başlatıcıda",
+        "helpRestore": "“Geri yükle”, kopyadan ayrı bir dünya oluşturur. Mevcut dünyanın üzerine yazılmaz.",
+        "screenshot": "Ekran görüntüsü",
+        "share": "Paylaş",
+        "allShots": "Tüm ekran görüntüleri",
+        "safeTitle": "Bir yetişkinden bağlantıyı açmasını iste",
+        "safeText": "Çocuk modunda oyundan gelen bağlantılar açılmaz.",
+        "ok": "Anladım",
+        "qr": "Ebeveyn için QR",
+        "qrText": "Ebeveyninden bu kodu telefonunun kamerasıyla okutmasını iste. Bağlantı onun telefonunda açılır.",
+        "noBrowser": "Bu telefonda bağlantıyı açabilecek bir tarayıcı yok.",
+        "help": "Yardım",
+        "close": "Kapat"
       }
     },
     "accountSafety": {
@@ -9930,7 +10068,7 @@
       "stripGame": "Minecraft {game}",
       "open": "Başarımları aç",
       "fresh": "Yeni",
-      "tabs": "Hangi başarımlar",
+      "tabs": "Başarım kategorileri",
       "tabLauncher": "Başlatıcı",
       "tabGame": "Minecraft",
       "tabMods": "Modlar",
@@ -9947,7 +10085,6 @@
       "failed": "Başarımlar yüklenemedi.",
       "earned": "Kazanıldı",
       "place": "“{world}” · {instance} · {date}",
-      "toastNew": "Yeni",
       "toastAll": "Tüm başarımlar",
       "close": "Kapat",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "Takılı",
         "wearAll": "Hepsini tak",
         "wearInstead": "Yerine bunu kuşan",
-        "later": "Daha sonra",
-        "newOne": "Yeni kozmetik",
         "newMany": "{count, plural, one {# yeni kozmetik} other {# yeni kozmetik}}",
         "newAchievements": "{count, plural, one {# yeni başarım} other {# yeni başarım}}",
         "moreRewards": "{count, plural, one {# ödül daha} other {# ödül daha}}",
-        "moreAchievements": "{count, plural, one {Ve # başarım daha} other {Ve # başarım daha}}",
-        "alsoEarned": "Ayrıca kazanılanlar: {names}",
         "choose": "Kozmetiklerden seç",
         "signIn": "Takmak için Fenek hesabınıza giriş yapın.",
         "wearFailed": "Takılamadı. Bir dakika sonra tekrar deneyin.",
@@ -10083,16 +10216,17 @@
         "modWholeHow": "{mod} modundaki tüm başarımları kazanın.",
         "modOneHow": "{mod} modundaki bu başarımı kazanın.",
         "wholeTabHow": "“{tab}” sekmesindeki tüm başarımları tamamlayın.",
-        "viewMode": "Ön izleme görünümü",
+        "viewMode": "Ön izleme modu",
         "viewClose": "Yakından",
         "viewFull": "Tüm görünüm",
         "viewItem": "Yalnızca eşya",
         "zoomIn": "Yakınlaştır",
         "zoomOut": "Uzaklaştır",
         "expand": "Ön izlemeyi büyüt",
-        "controlsHint": "Döndürmek için sürükleyin · taşımak için sağ tuşla sürükleyin · yakınlaştırmak için tekerleği çevirin · sıfırlamak için çift tıklayın"
+        "controlsHint": "Döndürmek için sürükleyin · taşımak için sağ tuşla sürükleyin · yakınlaştırmak için tekerleği çevirin · sıfırlamak için çift tıklayın",
+        "signInWear": "Giriş yap ve tak"
       },
-      "helpTip": "Başlatıcı, Minecraft ve Modlar sekmelerinde başarımlarınızı takip edebilirsiniz. 3D olarak denemek için bir ödüle veya kupaya tıklayın. En fazla 3 kupa takabilir ve kullanıcı adınızın yanında en fazla 3 rozet gösterebilirsiniz."
+      "helpTip": "Başarımlar üç sekmeye ayrılır: Başlatıcı, Minecraft ve Modlar. 3D olarak denemek için bir ödüle veya kupaya tıklayın. En fazla 3 kupa takabilir ve kullanıcı adınızın yanında en fazla 3 rozet gösterebilirsiniz."
     },
     "space": {
       "title": "Yeterli alan yok",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Bu kurulumu önceki silme işlemi tamamlanmadı ve dosyaları hâlâ kullanımda. Başlatıcıyı yeniden başlatıp tekrar deneyin.",
     "This file is too large to share.": "Bu dosya paylaşılamayacak kadar büyük.",
     "This server's game version isn't known yet.": "Bu sunucunun oyun sürümü henüz bilinmiyor.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Bu Java, Apple Silicon işlemcili Mac'ler için yapılmış ve bu Mac'te çalışmaz. Oyun ayarlarından başka bir Java seçin veya seçimi başlatıcıya bırakın."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Bu Java, Apple Silicon işlemcili Mac'ler için yapılmış ve bu Mac'te çalışmaz. Oyun ayarlarından başka bir Java seçin veya seçimi başlatıcıya bırakın.",
+    "Handoff failed: the world’s settings are too big.": "Ev sahipliği devredilemedi: dünya ayarları çok büyük.",
+    "Hosting was stopped while the world started.": "Dünya başlatılırken ev sahipliği durduruldu."
   }
 }

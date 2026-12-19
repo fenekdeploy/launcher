@@ -28,6 +28,11 @@ class GameLaunch(
   val touch: TouchWords = TouchWords(),
   // Whether this phone may keep its world for friends (phone.rs, hosts; stage 15).
   val hosts: Boolean = false,
+  // Whether web links from the game stay closed (phone.rs, safe_links; parental safe chat).
+  val safeLinks: Boolean = false,
+  // The windows over the game for a folder it opens (phone.rs, LinkWords), checked by
+  // LinkWords.from.
+  val links: LinkWords = LinkWords(),
   // The Java the game runs on (phone.rs, java and java_home): the APK's own 25
   // (javaHome null), or 8, 17 or 21, which the core downloaded and checked into its
   // runtimes folder.
@@ -73,6 +78,7 @@ class GameLaunch(
     private val REFUSED_XX = listOf(
       "On", "Flags", "VMOptionsFile", "Unlock", "G1NewSizePercent", "G1MaxNewSizePercent",
       "G1MixedGCLiveThresholdPercent", "SharedArchiveFile", "SharedClassListFile",
+      "DumpLoadedClassList",
       "ArchiveClassesAtExit", "AOTCache", "AOTConfiguration", "HeapDump", "StartFlightRecording",
       "FlightRecorder", "ErrorFile",
     )
@@ -222,6 +228,8 @@ class GameLaunch(
       check(renderer in RENDERERS) { "another renderer" }
       val touch = TouchWords.from(json.optJSONObject("touch"))
       val hosts = json.optBoolean("hosts", false)
+      val safeLinks = json.optBoolean("safe_links", false)
+      val links = LinkWords.from(json.optJSONObject("links"))
       val java = json.getInt("java")
       check(java in JAVAS) { "another Java" }
       val javaHome = if (json.isNull("java_home")) null else own(context, json.getString("java_home"))
@@ -252,7 +260,7 @@ class GameLaunch(
       val dark = if (json.isNull("dark") || !json.has("dark")) null else json.opt("dark") as? Boolean
       return GameLaunch(
         run, dir, jvm, classpath, modulePath, lwjgl2, main, strings(json.getJSONArray("args")), renderer, touch, hosts,
-        java, javaHome, resolution, pace, mesaHome, nativesHome, title, facts, cover, dark,
+        safeLinks, links, java, javaHome, resolution, pace, mesaHome, nativesHome, title, facts, cover, dark,
       )
     }
 

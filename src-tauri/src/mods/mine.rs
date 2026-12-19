@@ -156,7 +156,8 @@ pub fn local(installer: &Installer, root: &DataRoot, id: InstanceId, name: &str)
         .filter_map(|i| Some((i.path.clone(), installer.sha1_of(&game, &i.path)?)))
         .collect();
     let print = print(&lock, &items, &own);
-    let record = super::share::record(root, id);
+    // A co-author's record names the owner's pack, not one of the player's.
+    let record = super::share::record(root, id).filter(|r| !r.author);
     let room_who = record.as_ref().map(|r| r.who.clone());
     let room = record.map(|r| (r.project, r.print));
     let shown = lock

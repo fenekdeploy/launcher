@@ -65,13 +65,13 @@ export function useTextures(hashes: readonly string[]): ReadonlyMap<string, stri
     for (const hash of [...asked.current])
       if (!wanted.current.has(hash)) asked.current.delete(hash);
     const hits = initialMap(list);
-    if (hits.size > 0) {
-      setUrls((old) => {
-        const next = new Map([...old].filter(([h]) => wanted.current.has(h)));
-        for (const [h, u] of hits) next.set(h, u);
-        return next;
-      });
-    }
+    // Pictures no longer wanted go too, also when none of the new ones is cached.
+    setUrls((old) => {
+      if (hits.size === 0 && [...old.keys()].every((h) => wanted.current.has(h))) return old;
+      const next = new Map([...old].filter(([h]) => wanted.current.has(h)));
+      for (const [h, u] of hits) next.set(h, u);
+      return next;
+    });
     let live = true;
     const gen = cacheGeneration;
     const queue = list.filter((hash) => !cached.has(hash) && !asked.current.has(hash));
@@ -93,6 +93,9 @@ export function useTextures(hashes: readonly string[]): ReadonlyMap<string, stri
       if (mounted.current && wanted.current.has(hash)) {
         setUrls((old) => {
           const kept = new Map([...old].filter(([h]) => wanted.current.has(h)));
+          // A failure that comes after the same picture came another way leaves it.
+          const had = kept.get(hash) ?? cached.get(hash);
+          if (url === '' && had !== undefined && had !== '') return kept.set(hash, had);
           return kept.set(hash, url);
         });
       }

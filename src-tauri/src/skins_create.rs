@@ -731,11 +731,17 @@ pub fn outcome_of(status: u16, value: &Value) -> Result<Outcome, SkinsProblem> {
                         let look = checked.look();
                         if skins
                             .iter()
-                            .any(|m| m.recipe.as_ref() == Some(&r) && seen_capes.contains(&look))
+                            // The same pair again; one skin with another cape is new.
+                            .any(|m| {
+                                m.recipe.as_ref() == Some(&r)
+                                    && m.cape
+                                        .as_ref()
+                                        .and_then(|c| c.check().ok())
+                                        .is_some_and(|c| c.look() == look)
+                            })
                         {
                             continue;
                         }
-                        seen_capes.push(look);
                         skins.push(Made {
                             title: title(raw),
                             recipe: Some(r),

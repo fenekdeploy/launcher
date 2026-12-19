@@ -73,9 +73,12 @@ export function useRoomActions({
   const customMods = room?.customMods === true && room.role !== 'owner';
   const matchingInstances = useMemo(() => {
     if (!customMods) return [];
-    return instances
-      .filter((i) => i.health === 'ready' && i.versionId === room.minecraft)
-      .sort((a, b) => Number(b.loader !== null) - Number(a.loader !== null));
+    return (
+      instances
+        // Another room's installation plays only that room: the launcher refuses it.
+        .filter((i) => i.health === 'ready' && i.versionId === room.minecraft && !i.worldRoom)
+        .sort((a, b) => Number(b.loader !== null) - Number(a.loader !== null))
+    );
   }, [customMods, instances, room]);
   const chosenInstance = matchingInstances.some((i) => i.id === pickedInstance)
     ? pickedInstance

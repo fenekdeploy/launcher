@@ -5,6 +5,7 @@ import type { UpdateView } from '../../lib/contracts';
 import { ipc, onOpenUpdate } from '../../lib/ipc';
 import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
+import { leaveGuarded } from '../../lib/unsaved';
 import { useCommand } from '../../lib/useCommand';
 import { onOpenUpdateAsked } from './openUpdate';
 import { inSheet } from './phase';
@@ -120,7 +121,11 @@ export function UpdateBadge({ update, inGame = false }: { update: UpdateView; in
             variant="primary"
             size="small"
             disabled={step.command.pending}
-            onClick={() => void step.command.run()}
+            onClick={() => {
+              // Installing restarts the launcher: settings not saved are asked about.
+              if (step.command === install) leaveGuarded(() => void install.run());
+              else void step.command.run();
+            }}
           >
             {step.label}
           </Button>

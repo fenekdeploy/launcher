@@ -51,8 +51,12 @@ export const charCount = (text: string): number => Array.from(text).length;
 export const firstChars = (text: string, count: number): string =>
   Array.from(text).slice(0, count).join('');
 
+/** The last second a date is written for (the year 3000): later ones are not dates. */
+const LAST_SECOND = 32_503_680_000;
+
+/** Seconds since 1970 (a time the core gave, or a count of seconds). */
 const isTime = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= LAST_SECOND;
 
 /** A texture as the core describes one: a SHA-256 and a strip of 1–32 frames. */
 export function isWornTexture(value: unknown): value is WornTexture {

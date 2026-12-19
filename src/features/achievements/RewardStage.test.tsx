@@ -23,7 +23,9 @@ function fakeStage() {
   const hover = vi.fn();
   const reset = vi.fn();
   const dispose = vi.fn();
+  const setSize = vi.fn();
   const stage = {
+    setSize,
     setZoom,
     set,
     setView,
@@ -33,7 +35,7 @@ function fakeStage() {
     reset,
     dispose,
   } as unknown as Stage3D;
-  return { stage, setZoom, set, setView, setFocus, setSolo, hover, reset, dispose };
+  return { stage, setSize, setZoom, set, setView, setFocus, setSolo, hover, reset, dispose };
 }
 
 afterEach(() => {
@@ -41,14 +43,10 @@ afterEach(() => {
 });
 
 describe('RewardStage lifecycle', () => {
-  it('disposes and clears the previous stage on resize so later updates never touch it', async () => {
+  it('keeps one stage through a resize, so no new WebGL context is taken', async () => {
     mockIPC((cmd) => (cmd === 'skins_mine' ? { skin: null, cape: null, uploads: null } : null));
     const first = fakeStage();
-    let resolveSecond!: (s: Stage3D) => void;
-    const secondPromise = new Promise<Stage3D>((resolve) => {
-      resolveSecond = resolve;
-    });
-    createStage.mockResolvedValueOnce(first.stage).mockReturnValueOnce(secondPromise);
+    createStage.mockResolvedValueOnce(first.stage);
 
     const { rerender, unmount } = render(
       <RewardStage catalog={null} items={[]} width={200} height={260} waving={false} />,
@@ -57,31 +55,17 @@ describe('RewardStage lifecycle', () => {
     await waitFor(() => {
       expect(first.set).toHaveBeenCalledTimes(1);
     });
-    first.set.mockClear();
-    first.setZoom.mockClear();
-    first.setView.mockClear();
 
-    // Resizing disposes the first stage and starts creating the replacement.
     rerender(<RewardStage catalog={null} items={[]} width={240} height={300} waving={true} />);
 
-    expect(first.dispose).toHaveBeenCalledTimes(1);
-    expect(first.set).not.toHaveBeenCalled();
-    expect(first.setZoom).not.toHaveBeenCalled();
-    expect(first.setView).not.toHaveBeenCalled();
-
-    const second = fakeStage();
-    await act(async () => {
-      resolveSecond(second.stage);
-      await secondPromise;
-    });
-
     await waitFor(() => {
-      expect(second.set).toHaveBeenCalledTimes(1);
+      expect(first.setSize).toHaveBeenLastCalledWith(240, 300);
     });
-    expect(first.set).not.toHaveBeenCalled();
+    expect(first.dispose).not.toHaveBeenCalled();
+    expect(createStage).toHaveBeenCalledTimes(1);
 
     unmount();
-    expect(second.dispose).toHaveBeenCalledTimes(1);
+    expect(first.dispose).toHaveBeenCalledTimes(1);
   });
 
   it('forwards focus, solo, onStage, hover, and double-click reset to Stage3D', async () => {

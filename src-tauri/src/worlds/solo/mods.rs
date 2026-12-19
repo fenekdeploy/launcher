@@ -119,6 +119,8 @@ pub async fn room_pack(
         Published::Refused { paths, .. } | Published::OwnRefused { paths, .. } => {
             return Err(pack::refused_by_catalog(&paths));
         }
+        // Only a co-author's update to a code is ever behind.
+        Published::Behind { .. } => return Err(pack::refused_by_catalog(&[])),
     };
     let record = Record {
         fingerprint,

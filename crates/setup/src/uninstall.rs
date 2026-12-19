@@ -59,15 +59,13 @@ impl Target {
         let program = exe.parent()?.to_str()?.to_owned();
         let portable = Path::new(&program).join(remove::PORTABLE_MARKER).is_file();
         let data = data_of(&env, &program);
-        let settings = remove::bounded_file(
-            &Path::new(&data).join("settings.json"),
-            reason::MAX_SETTINGS,
+        let saved = reason::Saved::read(
+            Path::new(&data),
+            &crate::choices::places(&program, &env.config_dir()),
         );
-        let choices =
-            remove::small_file(&Path::new(&env.config_dir()).join(crate::choices::CHOICES_FILE));
         Some(Self {
-            asks: reason::asks(settings.as_deref(), choices.as_deref()),
-            version: reason::version(settings.as_deref()),
+            asks: reason::asks(&saved),
+            version: reason::version(saved.settings.text()),
             env,
             program,
             data,
@@ -111,18 +109,37 @@ pub fn game_running(data: &str) -> bool {
         })
 }
 
+/// Whether the game runs from any folder the launcher in `target` may keep its
+/// games in: where it says now, and the default folder too (a pointer it would not
+/// take leaves it there).
+pub fn game_running_for(target: &Target) -> bool {
+    let default = target.env.default_data_dir();
+    game_running(&target.data)
+        || (!target.portable
+            && !crate::winpath::same(&default, &target.data)
+            && game_running(&default))
+}
+
+/// Whether the program can be removed: the NSIS package's uninstaller is there.
+/// Asked before anything else goes, so a damaged install keeps its shortcuts and
+/// start with Windows instead of losing them and staying.
+pub fn removable(program: &str) -> Result<(), Failure> {
+    let dir = Path::new(program);
+    if dir.join(NSIS_UNINSTALLER).is_file() {
+        Ok(())
+    } else if dir.join(LAUNCHER_EXE).is_file() {
+        Err(Failure::Package(None))
+    } else {
+        Err(Failure::NotInstalled)
+    }
+}
+
 /// The NSIS package's uninstaller, silently and in place; then its own file, which
 /// it cannot remove while it runs.
 pub fn remove_program(program: &str) -> Result<(), Failure> {
+    removable(program)?;
     let dir = Path::new(program);
     let nsis = dir.join(NSIS_UNINSTALLER);
-    if !nsis.is_file() {
-        return if dir.join(LAUNCHER_EXE).is_file() {
-            Err(Failure::Package(None))
-        } else {
-            Err(Failure::NotInstalled)
-        };
-    }
     let status = Command::new(&nsis)
         .arg("/S")
         // NSIS takes the folder unquoted, as the last argument.
@@ -220,7 +237,8 @@ pub fn leave_note(target: &Target, lang: crate::ui::text::Lang) {
 /// holds (an antivirus scan, WebView2 closing its profile) gets a few more tries.
 pub fn erase(list: &[String]) -> bool {
     const TRIES: u32 = 5;
-    let gone = |d: &String| std::fs::symlink_metadata(d).is_err();
+    // Gone only when Windows says so: a folder it cannot look at may still be there.
+    let gone = |d: &String| matches!(std::fs::symlink_metadata(d), Err(e) if e.kind() == std::io::ErrorKind::NotFound);
     for attempt in 0..TRIES {
         for dir in list {
             // remove_dir_all removes a link or junction, never what it points to.
@@ -236,17 +254,24 @@ pub fn erase(list: &[String]) -> bool {
     false
 }
 
-/// Removes the launcher's sign-ins and secrets from Credential Manager; how many.
-pub fn forget_accounts() -> u32 {
-    let mut removed = 0;
+/// Removes the launcher's sign-ins and secrets from Credential Manager; whether all
+/// of them are gone (none there counts as gone).
+pub fn forget_accounts() -> bool {
+    use windows::Win32::Foundation::ERROR_NOT_FOUND;
+    let mut all = true;
     for filter in remove::ACCOUNT_FILTERS {
         // SAFETY: the list Windows gives is read within its bounds and freed once.
         let names: Vec<String> = unsafe {
             let mut count = 0u32;
             let mut list: *mut *mut CREDENTIALW = std::ptr::null_mut();
-            if CredEnumerateW(&HSTRING::from(filter), None, &mut count, &mut list).is_err()
-                || list.is_null()
-            {
+            if let Err(e) = CredEnumerateW(&HSTRING::from(filter), None, &mut count, &mut list) {
+                // None of this kind is not a failure; anything else is.
+                if e.code() != ERROR_NOT_FOUND.to_hresult() {
+                    all = false;
+                }
+                continue;
+            }
+            if list.is_null() {
                 continue;
             }
             let names = std::slice::from_raw_parts(list, count as usize)
@@ -260,12 +285,14 @@ pub fn forget_accounts() -> u32 {
         };
         for name in names {
             // SAFETY: a plain call with a name Windows gave.
-            if unsafe { CredDeleteW(&HSTRING::from(name), CRED_TYPE_GENERIC, None) }.is_ok() {
-                removed += 1;
+            if let Err(e) = unsafe { CredDeleteW(&HSTRING::from(name), CRED_TYPE_GENERIC, None) }
+                && e.code() != ERROR_NOT_FOUND.to_hresult()
+            {
+                all = false;
             }
         }
     }
-    removed
+    all
 }
 
 /// After this program ends: removes it and the program's folder if nothing else is
@@ -335,8 +362,14 @@ pub fn silent() -> u8 {
         return 2;
     };
     // A game that runs keeps its files: nothing is removed under it.
-    if game_running(&target.data) {
+    if game_running_for(&target) {
         return 15;
+    }
+    if let Err(f) = removable(&target.program) {
+        return match f {
+            Failure::NotInstalled => 12,
+            Failure::Package(_) => 11,
+        };
     }
     // The launcher takes its own things away while it is still there, asking nothing.
     let _ = leave_computer(&target.program, true);

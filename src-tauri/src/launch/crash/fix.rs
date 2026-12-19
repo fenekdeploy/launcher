@@ -240,7 +240,11 @@ fn culprit(d: &CrashDiagnosis) -> Option<Culprit<'_>> {
         K::CorruptModFile if d.details.get("place").is_some_and(|p| p == "mods") => {
             d.details.get("file").map(|f| Culprit::File(f))
         }
-        K::ModForOtherLoader => d.details.get("file").map(|f| Culprit::File(f)),
+        K::ModForOtherLoader => d
+            .details
+            .get("modId")
+            .map(|id| Culprit::Id(id))
+            .or_else(|| d.details.get("file").map(|f| Culprit::File(f))),
         _ => None,
     }
 }

@@ -173,10 +173,6 @@ export function SettingsView({
           aria-labelledby={`${panelId}-${section}`}
           className={styles.content}
         >
-          {/* A phone has no Java source to choose. */}
-          {section === 'java' && onPhone && (
-            <p className={styles.hint}>{t.phoneJava.sectionHint}</p>
-          )}
           {!settings.writable && <Notice tone="warning">{t.readOnly}</Notice>}
           {section === 'general' && (
             <GeneralSettings snapshot={snapshot} onOpenThemes={onOpenThemes} />

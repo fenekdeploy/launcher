@@ -46,6 +46,8 @@ export function FolderFallbackSheet() {
   const [safetyPrompt, setSafetyPrompt] = useState<SafetyPrompt | null>(null);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The manual way, opened by hand; null leaves it to the folder (see below).
+  const [manual, setManual] = useState<boolean | null>(null);
   const eventSeq = useRef(0);
   const copyTimer = useRef<number | null>(null);
   const introId = useId();
@@ -60,6 +62,7 @@ export function FolderFallbackSheet() {
       setSafetyPrompt(null);
       setCopied(false);
       setError(null);
+      setManual(null);
     });
   }, []);
 
@@ -74,6 +77,9 @@ export function FolderFallbackSheet() {
   const t = strings.phoneFiles.folderFallback;
   const title = titleForFolder(fallback.folder);
   const showAddMod = fallback.folder === 'mods' && fallback.instanceId !== null;
+  // Where a file can be added here, that comes first and the manual way waits behind a
+  // button; elsewhere the manual way is the way, so it is open.
+  const manualOpen = manual ?? !showAddMod;
   const busy = retrying || addingMod;
   const pathText =
     fallback.subpath !== ''
@@ -113,7 +119,7 @@ export function FolderFallbackSheet() {
     setError(null);
     setAddedModName(null);
     try {
-      const picked = await ipc.phonePickModFile(fallback.instanceId, t.pickModTitle);
+      const picked = await ipc.phonePickGameFile(fallback.instanceId, 'mods', t.pickModTitle);
       if (picked !== null) {
         if (picked.pending !== undefined) {
           setSafetyPrompt(picked.pending);
@@ -152,7 +158,7 @@ export function FolderFallbackSheet() {
         </p>
 
         <p id={introId} className={styles.intro}>
-          {t.intro}
+          {t.introShort}
         </p>
 
         <div className={styles.pathBox}>
@@ -187,31 +193,6 @@ export function FolderFallbackSheet() {
             )}
           </div>
         </div>
-
-        <ol className={styles.steps}>
-          <li className={styles.step}>
-            <span className={styles.stepNum} aria-hidden="true">
-              1
-            </span>
-            <span>{t.step1}</span>
-          </li>
-          <li className={styles.step}>
-            <span className={styles.stepNum} aria-hidden="true">
-              2
-            </span>
-            <span>{t.step2}</span>
-          </li>
-          <li className={styles.step}>
-            <span className={styles.stepNum} aria-hidden="true">
-              3
-            </span>
-            <span>
-              {fallback.subpath !== ''
-                ? t.step3Sub({ target: fallback.targetName, subpath: fallback.subpath })
-                : t.step3Root({ target: fallback.targetName })}
-            </span>
-          </li>
-        </ol>
 
         {addedModName !== null && <Notice tone="info">{t.modAdded({ name: addedModName })}</Notice>}
         {error !== null && <Notice tone="danger">{error}</Notice>}
@@ -267,6 +248,44 @@ export function FolderFallbackSheet() {
             )}
           </div>
         </div>
+        <Button
+          variant="ghost"
+          size="small"
+          aria-expanded={manualOpen}
+          onClick={() => {
+            setManual(!manualOpen);
+          }}
+        >
+          {t.howManual}
+        </Button>
+        {manualOpen && (
+          <>
+            <ol className={styles.steps}>
+              <li className={styles.step}>
+                <span className={styles.stepNum} aria-hidden="true">
+                  1
+                </span>
+                <span>{t.step1}</span>
+              </li>
+              <li className={styles.step}>
+                <span className={styles.stepNum} aria-hidden="true">
+                  2
+                </span>
+                <span>{t.step2}</span>
+              </li>
+              <li className={styles.step}>
+                <span className={styles.stepNum} aria-hidden="true">
+                  3
+                </span>
+                <span>
+                  {fallback.subpath !== ''
+                    ? t.step3Sub({ target: fallback.targetName, subpath: fallback.subpath })
+                    : t.step3Root({ target: fallback.targetName })}
+                </span>
+              </li>
+            </ol>
+          </>
+        )}
       </Dialog>
       {safetyPrompt !== null && (
         <ModSafetyDialog
@@ -285,7 +304,7 @@ export function FolderFallbackSheet() {
             }
             const result = await ipc.modsSafetyConfirm(safetyPrompt.token, choice);
             setSafetyPrompt(null);
-            if (result.kind === 'phoneMod') {
+            if (result.kind === 'phoneFile') {
               setAddedModName(result.name);
             }
           }}

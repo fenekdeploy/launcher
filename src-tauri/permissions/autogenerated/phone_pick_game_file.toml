@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-phone-pick-game-file"
+description = "Enables the phone_pick_game_file command without any pre-configured scope."
+commands.allow = ["phone_pick_game_file"]
+
+[[permission]]
+identifier = "deny-phone-pick-game-file"
+description = "Denies the phone_pick_game_file command without any pre-configured scope."
+commands.deny = ["phone_pick_game_file"]

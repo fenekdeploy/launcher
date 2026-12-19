@@ -25,16 +25,17 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 use windows::Win32::UI::WindowsAndMessaging::{
     CS_HREDRAW, CS_VREDRAW, CreateWindowExW, DefWindowProcW, DestroyIcon, DestroyWindow,
     DispatchMessageW, FindWindowW, GWLP_USERDATA, GetCaretBlinkTime, GetClientRect, GetCursorPos,
-    GetMessageW, GetSystemMetrics, GetWindowLongPtrW, HICON, HTCLIENT, ICON_BIG, ICON_SMALL,
-    IDC_ARROW, IDC_HAND, IDC_IBEAM, IsIconic, IsWindowVisible, KillTimer, LoadCursorW, MSG,
-    PostMessageW, PostQuitMessage, RegisterClassExW, SM_CXSCREEN, SM_CYSCREEN, SMTO_ABORTIFHUNG,
-    SMTO_BLOCK, SW_MINIMIZE, SW_RESTORE, SW_SHOW, SWP_NOACTIVATE, SWP_NOZORDER,
+    GetMessageW, GetSystemMetrics, GetWindowLongPtrW, GetWindowRect, HICON, HTCLIENT, ICON_BIG,
+    ICON_SMALL, IDC_ARROW, IDC_HAND, IDC_IBEAM, IsIconic, IsWindowVisible, KillTimer, LoadCursorW,
+    MSG, PostMessageW, PostQuitMessage, RegisterClassExW, SM_CXSCREEN, SM_CYSCREEN,
+    SMTO_ABORTIFHUNG, SMTO_BLOCK, SW_MINIMIZE, SW_RESTORE, SW_SHOW, SWP_NOACTIVATE, SWP_NOZORDER,
     SendMessageTimeoutW, SendMessageW, SetCursor, SetForegroundWindow, SetTimer, SetWindowLongPtrW,
     SetWindowPos, SetWindowTextW, ShowWindow, TranslateMessage, WINDOW_STYLE, WM_APP,
-    WM_CANCELMODE, WM_CAPTURECHANGED, WM_CHAR, WM_CLOSE, WM_DESTROY, WM_DPICHANGED, WM_GETOBJECT,
-    WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCDESTROY, WM_NULL,
-    WM_PAINT, WM_SETCURSOR, WM_SETICON, WM_SETTINGCHANGE, WM_SIZE, WM_TIMER, WNDCLASSEXW,
-    WS_CAPTION, WS_EX_APPWINDOW, WS_MINIMIZEBOX, WS_OVERLAPPED, WS_SYSMENU,
+    WM_CANCELMODE, WM_CAPTURECHANGED, WM_CHAR, WM_CLOSE, WM_DESTROY, WM_DPICHANGED,
+    WM_ENTERSIZEMOVE, WM_EXITSIZEMOVE, WM_GETOBJECT, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP,
+    WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_MOVE, WM_NCDESTROY, WM_NULL, WM_PAINT, WM_SETCURSOR,
+    WM_SETICON, WM_SETTINGCHANGE, WM_SIZE, WM_TIMER, WNDCLASSEXW, WS_CAPTION, WS_EX_APPWINDOW,
+    WS_MINIMIZEBOX, WS_OVERLAPPED, WS_SYSMENU,
 };
 use windows::core::{HSTRING, PCWSTR, w};
 
@@ -110,6 +111,11 @@ struct App {
     /// update, whose data stays where it is (the launcher offers the move).
     places: Option<data_place::Places>,
     renderer: Renderer,
+    /// The scale the window was last sized for: drawing, the mouse and the screen
+    /// reader all use it, so they agree until the window is sized again.
+    dpi: u32,
+    /// A drag of the window is under way (between WM_ENTERSIZEMOVE and WM_EXITSIZEMOVE).
+    moving: bool,
     painted: bool,
     recreate_tries: u8,
     items: Vec<Item>,
@@ -160,6 +166,10 @@ struct Run {
 thread_local! {
     /// The record to send once the window is gone: the window's App is dropped with it.
     static RECORD: RefCell<Option<Outcome>> = const { RefCell::new(None) };
+    /// The program's folder to clean up once this program ends, after the removal:
+    /// set when the window closes, done after the last answer has gone, so the cleanup
+    /// never runs while this program still waits and holds its own file.
+    static CLEAN_UP: RefCell<Option<String>> = const { RefCell::new(None) };
 }
 
 /// Where a run stopped by its failure.
@@ -350,17 +360,24 @@ impl App {
         // Portable: beside the program. An installed launcher's games are where it
         // keeps them now (portable, its pointer or the default folder).
         let portable = args.portable && !update;
+        // Where the games already are, when an earlier launcher left them (its
+        // pointer or its data in the default folder): a new install keeps them there.
+        let kept_data = installed.is_none()
+            && !portable
+            && (Disk.exists(&remove::pointer_file(&env))
+                || Disk.state(&env.default_data_dir()) == FolderState::LauncherData);
         let mut data_path = match &installed {
             Some(dir) => uninstall::data_of(&env, dir),
             None if portable => winpath::join(&program_path, remove::PORTABLE_DATA),
-            None => env.default_data_dir(),
+            None => uninstall::data_of(&env, &program_path),
         };
         let places = (!update).then(place::of_this_computer);
         // A fresh install on a nearly full drive: the games go on a roomier one, or
-        // the fast path says how little room there is.
+        // the fast path says how little room there is. Not when games are kept from
+        // before: they stay where they are.
         let mut data_chosen = args.data_dir.clone();
         let mut space = None;
-        if installed.is_none() && !portable && data_chosen.is_none() {
+        if installed.is_none() && !portable && data_chosen.is_none() && !kept_data {
             let (roomier, note) = roomier_place(&data_path, places.as_ref());
             if let Some(dir) = roomier {
                 data_path.clone_from(&dir);
@@ -437,7 +454,7 @@ impl App {
                 return None;
             }
         };
-        Some(Self {
+        let mut app = Self {
             hwnd: HWND::default(),
             env,
             base: args.clone(),
@@ -447,6 +464,8 @@ impl App {
             program_chosen: args.dir.clone(),
             places,
             renderer,
+            dpi: 96,
+            moving: false,
             painted: false,
             recreate_tries: 0,
             items: Vec::new(),
@@ -476,7 +495,57 @@ impl App {
             sender: None,
             batch: crate::reason::batch_id(crate::reason::random_bits()),
             run: Run::default(),
-        })
+        };
+        // The folders shown are the ones the install will use (a `--dir` or
+        // `--data-dir` given, a kept pointer), with their free space.
+        if app.target.is_none() && app.model.screen == Screen::Main {
+            app.show_planned();
+        }
+        Some(app)
+    }
+
+    /// Shows the folders the plan uses now, when it can be made.
+    fn show_planned(&mut self) {
+        let Ok(plan) = plan::plan(&self.args(), &self.env, &Disk) else {
+            return;
+        };
+        let program = &mut self.model.program;
+        if !winpath::same(&program.path, &plan.program_dir) {
+            program.free = shell::free_space(&plan.program_dir);
+            program.path = plan.program_dir.clone();
+        }
+        if let Some(d) = plan.data_dir.as_ref().filter(|_| !self.model.portable)
+            && !winpath::same(&self.model.data.path, d)
+        {
+            self.model.data.free = shell::free_space(d);
+            self.model.data.path = d.clone();
+        }
+        self.show_admin(&plan);
+    }
+
+    /// Sizes the window again for its monitor (at `at`, else where it is), and draws
+    /// at the new scale.
+    fn refit(&mut self, at: Option<(i32, i32)>) {
+        let at = at.or_else(|| {
+            let mut rc = RECT::default();
+            // SAFETY: our own window's rectangle into a value of ours.
+            unsafe { GetWindowRect(self.hwnd, &mut rc) }
+                .is_ok()
+                .then_some((rc.left, rc.top))
+        });
+        fit_window(self.hwnd, at);
+        let (w, h) = self.client_size();
+        self.dpi = dpi_of(self.hwnd);
+        self.renderer.resize(w, h, self.dpi);
+        self.apply_theme();
+        self.relayout();
+    }
+
+    /// [`Self::refit`] when the window's monitor now asks for another scale.
+    fn refit_if_moved(&mut self) {
+        if dpi_of(self.hwnd) != self.dpi {
+            self.refit(None);
+        }
     }
 
     fn relayout(&mut self) {
@@ -504,7 +573,7 @@ impl App {
     }
 
     fn paint(&mut self) {
-        let dpi = dpi_of(self.hwnd);
+        let dpi = self.dpi;
         let focus = self
             .focus
             .filter(|_| self.keyboard)
@@ -617,7 +686,7 @@ impl App {
     fn point(&self, lparam: LPARAM) -> (f32, f32) {
         let x = (lparam.0 & 0xffff) as i16 as f32;
         let y = ((lparam.0 >> 16) & 0xffff) as i16 as f32;
-        let k = 96.0 / dpi_of(self.hwnd) as f32;
+        let k = 96.0 / self.dpi as f32;
         (x * k, y * k)
     }
 
@@ -634,6 +703,17 @@ impl App {
         if self.model.hover != hover {
             self.model.hover = hover;
             self.relayout();
+        }
+    }
+
+    /// A window minimized while it worked (its close or Esc minimizes it then) comes
+    /// back when the work ends in something the player must read or answer.
+    fn come_back(&self) {
+        // SAFETY: our own window's handle, on its own thread.
+        unsafe {
+            if IsIconic(self.hwnd).as_bool() {
+                let _ = ShowWindow(self.hwnd, SW_RESTORE);
+            }
         }
     }
 
@@ -655,6 +735,7 @@ impl App {
             uninstall: false,
             prepare: None,
             updating: None,
+            check_webview: None,
             creator: self.base.creator.clone(),
             link: self.base.link.clone(),
         }
@@ -763,14 +844,11 @@ impl App {
             (None, Some(data)) => data.clone(),
             (None, None) => uninstall::data_of(&self.env, &plan.program_dir),
         };
-        let settings = crate::remove::bounded_file(
-            &std::path::Path::new(&data).join("settings.json"),
-            crate::reason::MAX_SETTINGS,
+        let saved = crate::reason::Saved::read(
+            std::path::Path::new(&data),
+            &crate::choices::places(&plan.program_dir, &self.env.config_dir()),
         );
-        let choices = crate::remove::small_file(
-            &std::path::Path::new(&self.env.config_dir()).join(crate::choices::CHOICES_FILE),
-        );
-        outcome::sends(true, settings.as_deref(), choices.as_deref())
+        outcome::sends(true, &saved)
     }
 
     /// How this run ended so far: the record to send when the window closes, if
@@ -797,6 +875,15 @@ impl App {
             code: matches!(ended, Ended::Failed(_)).then_some(code).flatten(),
         });
         RECORD.with(|r| *r.borrow_mut() = record);
+    }
+
+    /// Whether the installed launcher's game runs right now (an update only).
+    fn game_runs_now(&self) -> bool {
+        self.model.update
+            && self
+                .installed
+                .as_deref()
+                .is_some_and(|dir| uninstall::game_running(&uninstall::data_of(&self.env, dir)))
     }
 
     /// Before an update: whether the launcher is open and its game runs, once a
@@ -831,14 +918,15 @@ impl App {
         if let Some(counter) = &self.counter {
             counter.stop();
         }
-        self.remover = Some(Remover::start(target, r.everything, self.model.lang));
-        if r.game {
-            r.waiting = true;
-        } else {
-            r.phase = layout::RemovePhase::Program;
-            self.model.screen = Screen::Removing;
-            self.taskbar.show(self.hwnd, Some(None));
-        }
+        self.remover = Some(Remover::start(
+            target,
+            r.everything,
+            r.erasable,
+            self.model.lang,
+        ));
+        // The screen follows the removal's own word (`removal_tick`): a game started
+        // since the last look keeps the question, and its "Cancel", on screen.
+        r.waiting = r.game;
         self.started = Instant::now();
         self.focus = None;
         self.relayout();
@@ -862,15 +950,24 @@ impl App {
         let mut screen = self.model.screen;
         if let Some(remover) = &self.remover {
             match remover.stage() {
-                unwork::Stage::Waiting => {}
+                unwork::Stage::Starting => {}
+                unwork::Stage::Waiting => {
+                    r.game = true;
+                    r.waiting = true;
+                }
                 unwork::Stage::Working(phase) => {
                     r.phase = phase;
                     r.waiting = false;
                     screen = Screen::Removing;
                     self.taskbar.show(self.hwnd, Some(None));
                 }
-                unwork::Stage::Done { left, steam_open } => {
+                unwork::Stage::Done {
+                    left,
+                    accounts_left,
+                    steam_open,
+                } => {
                     r.left = left;
+                    r.accounts_left = accounts_left;
                     r.steam_open = steam_open;
                     screen = Screen::Removed;
                     self.exit = 0;
@@ -887,10 +984,16 @@ impl App {
                     self.exit = code;
                     self.remover = None;
                     self.taskbar.error(self.hwnd);
+                    self.come_back();
                 }
                 unwork::Stage::Canceled => {
                     r.waiting = false;
                     self.remover = None;
+                    // The count stopped when "Uninstall" was pressed: counted again,
+                    // never shown half-done.
+                    if r.erasable && r.scan.is_none() {
+                        self.counter = Some(Counter::start(r.data.clone()));
+                    }
                 }
             }
         }
@@ -968,6 +1071,7 @@ impl App {
             Stage::NotOpened => {
                 self.exit = 0;
                 self.stop_timer();
+                self.come_back();
                 Screen::NotOpened
             }
             Stage::Failed(f) => {
@@ -985,6 +1089,7 @@ impl App {
                     layout::Failure::NotInstalled => 12,
                 };
                 self.taskbar.error(self.hwnd);
+                self.come_back();
                 self.model.screen = Screen::Failed(f);
                 self.focus = None;
                 self.relayout();
@@ -1020,7 +1125,7 @@ impl App {
         if self.model.screen == Screen::Removed
             && let Some(t) = &self.target
         {
-            uninstall::clean_up_later(&t.program);
+            CLEAN_UP.with(|c| *c.borrow_mut() = Some(t.program.clone()));
         }
         // SAFETY: posts to our own window.
         unsafe {
@@ -1189,9 +1294,11 @@ impl App {
         let path = if self.model.portable {
             winpath::join(&self.model.program.path, remove::PORTABLE_DATA)
         } else {
+            // With none chosen, where the launcher would keep them: a kept pointer's
+            // folder, else the default one.
             self.data_chosen
                 .clone()
-                .unwrap_or_else(|| self.env.default_data_dir())
+                .unwrap_or_else(|| uninstall::data_of(&self.env, &self.model.program.path))
         };
         self.model.data.free = shell::free_space(&path);
         self.model.data.path = path;
@@ -1204,10 +1311,16 @@ impl App {
     fn check_plan(&mut self) {
         match plan::plan(&self.args(), &self.env, &Disk) {
             Ok(plan) => {
+                if !winpath::same(&self.model.program.path, &plan.program_dir) {
+                    self.model.program.free = shell::free_space(&plan.program_dir);
+                }
                 self.model.program.path = plan.program_dir.clone();
                 if self.model.portable {
                     self.show_data();
                 } else if let Some(d) = &plan.data_dir {
+                    if !winpath::same(&self.model.data.path, d) {
+                        self.model.data.free = shell::free_space(d);
+                    }
                     self.model.data.path = d.clone();
                 }
                 self.show_admin(&plan);
@@ -1253,17 +1366,28 @@ impl App {
             Action::Install
                 if self.model.update && self.model.present.standing == version::Standing::Newer => {
             }
-            // The launcher's game runs: the install waits for it to end.
-            Action::Install
-                if self.model.screen == Screen::Main
-                    && self.model.update
-                    && self.model.present.game =>
-            {
-                if !self.model.present.waiting {
-                    self.model.present.waiting = true;
-                    self.focus = None;
-                    self.relayout();
-                }
+            // An install already at work, or a button of a screen no longer shown
+            // (two clicks queued before the window was drawn again): nothing more.
+            Action::Install | Action::Retry
+                if self.worker.as_ref().is_some_and(|w| !w.finished())
+                    || self.pending.is_some()
+                    || !matches!(
+                        (action, self.model.screen),
+                        (Action::Install, Screen::Main | Screen::Settings)
+                            | (Action::Retry, Screen::Failed(_))
+                    ) => {}
+            // The launcher's game runs: the install waits for it to end, from every
+            // way in (the main button, Settings, a retry), asked afresh each time.
+            Action::Install | Action::Retry if self.game_runs_now() => {
+                self.worker = None;
+                self.model.present.game = true;
+                self.model.present.waiting = true;
+                self.model.screen = Screen::Main;
+                self.focus = None;
+                // The wait is watched on the timer, stopped after a failure.
+                // SAFETY: a timer on our own window.
+                unsafe { SetTimer(Some(self.hwnd), TIMER, 100, None) };
+                self.relayout();
             }
             Action::Install | Action::Retry => {
                 self.worker = None;
@@ -1327,7 +1451,8 @@ impl App {
                     self.sender = Some(unwork::Sender::start(
                         self.batch.clone(),
                         usize::from(i),
-                        r.everything,
+                        // What was erased indeed, not what was asked.
+                        r.everything && !r.left && !r.accounts_left,
                         version,
                     ));
                     self.focus = None;
@@ -1435,12 +1560,11 @@ impl App {
             }
             _ => {}
         }
+        // The install goes on, as a removal does: a closed window or Esc is no answer to
+        // "stop installing" (most runs that ended without a launcher were stopped this
+        // early, in the first 30 seconds). Only the Cancel button stops it.
         if self.model.screen == Screen::Working {
-            if self.model.progress.cancellable {
-                self.act(Action::Cancel);
-            } else {
-                self.act(Action::Minimize);
-            }
+            self.act(Action::Minimize);
             return;
         }
         if self.model.screen == Screen::Opening {
@@ -1664,7 +1788,8 @@ fn handle(app: &mut App, hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -
                 (lparam.0 & 0xffff) as u32,
                 ((lparam.0 >> 16) & 0xffff) as u32,
             );
-            app.renderer.resize(w, h, dpi_of(hwnd));
+            app.dpi = dpi_of(hwnd);
+            app.renderer.resize(w, h, app.dpi);
             Some(LRESULT(0))
         }
         WM_DPICHANGED => {
@@ -1673,12 +1798,24 @@ fn handle(app: &mut App, hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -
                 let rc = &*(lparam.0 as *const RECT);
                 (rc.left, rc.top)
             };
-            fit_window(hwnd, Some(at));
-            let (w, h) = app.client_size();
-            app.renderer.resize(w, h, dpi_of(hwnd));
-            app.apply_theme();
-            app.relayout();
+            app.refit(Some(at));
             Some(LRESULT(0))
+        }
+        WM_ENTERSIZEMOVE => {
+            app.moving = true;
+            None
+        }
+        // Moved to a monitor of the same scale but another work area, the window's
+        // fitted scale may change with no WM_DPICHANGED: it is sized again, once the
+        // move ends (a drag) or at once (a move by keys or by Windows).
+        WM_EXITSIZEMOVE => {
+            app.moving = false;
+            app.refit_if_moved();
+            None
+        }
+        WM_MOVE if !app.moving => {
+            app.refit_if_moved();
+            None
         }
         WM_MOUSEMOVE => {
             let (x, y) = app.point(lparam);
@@ -1712,7 +1849,7 @@ fn handle(app: &mut App, hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -
             unsafe {
                 let _ = GetCursorPos(&mut p);
                 let _ = ScreenToClient(hwnd, &mut p);
-                let k = 96.0 / dpi_of(hwnd) as f32;
+                let k = 96.0 / app.dpi as f32;
                 let cursor = match app.hit(p.x as f32 * k, p.y as f32 * k) {
                     Some(Action::LanguageSearch) => IDC_IBEAM,
                     Some(_) => IDC_HAND,
@@ -2072,5 +2209,8 @@ pub fn run(args: &Args) -> u8 {
     };
     send_record(Duration::from_secs(20));
     unwork::wait_for_answers(Duration::from_secs(20));
+    if let Some(program) = CLEAN_UP.with(|c| c.borrow_mut().take()) {
+        uninstall::clean_up_later(&program);
+    }
     code
 }

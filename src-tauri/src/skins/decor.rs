@@ -5,7 +5,6 @@
 //! (`skin_recipe::decor_colour`).
 
 use std::collections::VecDeque;
-use std::io::Cursor;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -16,7 +15,9 @@ use skin_recipe::decor_colour;
 use skin_recipe::glow;
 use tauri::{AppHandle, Runtime};
 
-use super::{DECODER_BYTES, Payload, Skins, SkinsProblem, base, data_url, is_hash};
+use super::{
+    Payload, Skins, SkinsProblem, base, data_url, frame_buffer, header_size, is_hash, png_reader,
+};
 use crate::launcher_account::{BodyError, body_within};
 use crate::sync::lock;
 
@@ -32,6 +33,8 @@ const MAX_CATALOG_BYTES: usize = 1024 * 1024;
 const MAX_MODEL_BYTES: usize = 64 * 1024;
 /// A texture, a slot map or a preview at most.
 const MAX_FILE_BYTES: usize = 2 * 1024 * 1024;
+/// The most pixels a cosmetic's texture or slot map has (the service's rule).
+const MAX_PIXELS: u64 = 256 * 256 * 32;
 /// A frame's side at most, and the frames of a strip.
 const MAX_SIDE: u32 = 256;
 const MAX_FRAMES: u32 = 32;
@@ -191,9 +194,9 @@ fn texture_of(value: &Value) -> Option<DecorTexture> {
             .map(|v| v.as_u64().and_then(|v| u32::try_from(v).ok()))
             .collect::<Option<Vec<u32>>>()?,
     };
-    if frames > 1 && (frame_ms.len() != frames as usize)
-        || frame_ms.iter().any(|ms| !(50..=10_000).contains(ms))
-    {
+    // One time per frame of an animated one, none for a still one.
+    let wanted = if frames > 1 { frames as usize } else { 0 };
+    if frame_ms.len() != wanted || frame_ms.iter().any(|ms| !(50..=10_000).contains(ms)) {
         return None;
     }
     Some(DecorTexture {
@@ -365,22 +368,18 @@ fn mine_of(value: &Value) -> Result<DecorMine, SkinsProblem> {
     })
 }
 
-/// The pixels of a PNG (its first IDAT image), four bytes each.
+/// A cosmetic's PNG as the service may serve it: its header within
+/// `MAX_PIXELS`, the bound the service checks when the item is added.
+fn fits_decor_png(png: &[u8]) -> bool {
+    header_size(png).is_ok_and(|(w, h)| w > 0 && h > 0 && u64::from(w) * u64::from(h) <= MAX_PIXELS)
+}
+
+/// The pixels of a PNG (its first IDAT image), four bytes each; none past
+/// `MAX_PIXELS`, whatever size its header claims.
 pub fn rgba_of(png: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
-    let mut decoder = png::Decoder::new_with_limits(
-        Cursor::new(png),
-        png::Limits {
-            bytes: DECODER_BYTES,
-        },
-    );
-    decoder.set_transformations(
-        png::Transformations::EXPAND | png::Transformations::ALPHA | png::Transformations::STRIP_16,
-    );
-    decoder.set_ignore_text_chunk(true);
-    decoder.set_ignore_iccp_chunk(true);
-    let mut reader = decoder.read_info().ok()?;
+    let mut reader = png_reader(png)?;
     let (width, height) = (reader.info().width, reader.info().height);
-    let mut buffer = vec![0; reader.output_buffer_size()?];
+    let mut buffer = frame_buffer(&reader)?;
     reader.next_frame(&mut buffer).ok()?;
     let rgba = match reader.output_color_type().0 {
         png::ColorType::Rgba => buffer,
@@ -390,7 +389,7 @@ pub fn rgba_of(png: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
             .collect(),
         _ => return None,
     };
-    (rgba.len() == width as usize * height as usize * 4).then_some((width, height, rgba))
+    (rgba.len() as u64 == u64::from(width) * u64::from(height) * 4).then_some((width, height, rgba))
 }
 
 /// The item's texture in the colours "auto" gives it on this skin (a PNG),
@@ -417,7 +416,7 @@ pub fn coloured(
             &map,
             decor_colour::targets(&item.slot, &palette),
         );
-        let levels = glow::mask_of(texture, (w * h) as usize).ok()?;
+        let levels = glow::mask_of(texture, rgba.len() / 4).ok()?;
         let png = crate::skins_import::encode(w, h, &rgba).ok()?;
         glow::attach(&png, levels.as_deref())
     };
@@ -514,7 +513,9 @@ impl Skins {
 
     async fn decor_png(&self, hash: &str) -> Result<Vec<u8>, SkinsProblem> {
         let png = self.decor_file(hash, MAX_FILE_BYTES).await?;
-        if !png.starts_with(super::PNG_SIGNATURE) {
+        // The page decodes the card's picture too: no larger image than the
+        // service's own rule lets in reaches it.
+        if !fits_decor_png(&png) {
             return Err(SkinsProblem::Server);
         }
         Ok(png)
@@ -852,5 +853,20 @@ mod tests {
             coloured(&item, &texture, Some(&small), Some(&skin)),
             texture
         );
+    }
+
+    #[test]
+    fn a_picture_claiming_a_huge_size_is_never_made_room_for() {
+        let bomb = crate::skins::test_png::claiming(16_384, 1_000_000);
+        assert!(rgba_of(&bomb).is_none());
+        assert!(!fits_decor_png(&bomb));
+        assert!(!fits_decor_png(&crate::skins::test_png::claiming(
+            4096, 4096
+        )));
+        assert!(fits_decor_png(&crate::skins::test_png::claiming(
+            256,
+            256 * 32
+        )));
+        assert!(!fits_decor_png(b"\x89PNG\r\n\x1a\n"));
     }
 }

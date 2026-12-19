@@ -57,11 +57,17 @@ function plainCape(finish: CapeFinish): boolean {
   return finish.size === 64 && finish.animation === 'none';
 }
 
-/** A trial as drawn, without a finish. */
+/** A trial as drawn, without a finish: its still pictures back. */
 function still(trial: CreateTrial): CreateTrial {
   const out = { ...trial };
+  if (out.finish !== undefined && out.stillTexture !== undefined) out.texture = out.stillTexture;
+  if (out.capeFinish !== undefined && out.stillCapeTexture !== undefined) {
+    out.capeTexture = out.stillCapeTexture;
+  }
   delete out.finish;
   delete out.capeFinish;
+  delete out.stillTexture;
+  delete out.stillCapeTexture;
   return out;
 }
 
@@ -364,6 +370,9 @@ interface Props {
   session?: CreateSessionStore | undefined;
   /** Account key for `session`. */
   sessionId?: string | null | undefined;
+  /** "Create" is the tab shown (it stays mounted under the others): leaving the screen
+   * with work here opens it again. */
+  open?: boolean | undefined;
 }
 
 /**
@@ -388,6 +397,7 @@ function Composer({
   rollFirst = false,
   session,
   sessionId = null,
+  open = true,
 }: Omit<Props, 'kit'>) {
   const kit = useCreateKit();
   const t = kit.texts;
@@ -465,7 +475,6 @@ function Composer({
   // opening the editor never loses generated variants or an in-flight ask.
   useEffect(() => {
     if (session === undefined || sessionId === null) return;
-    const prev = session.get(sessionId);
     const hasWork =
       variants.length > 0 ||
       earlier.length > 0 ||
@@ -488,7 +497,7 @@ function Composer({
       asking,
       refusal,
       tried,
-      returnToCreate: prev?.returnToCreate ?? hasWork,
+      returnToCreate: open && hasWork,
     });
   }, [
     session,
@@ -507,6 +516,7 @@ function Composer({
     asking,
     refusal,
     tried,
+    open,
   ]);
   /** The last trial asked to be finished: an older answer is dropped. */
   const finishing = useRef(0);
@@ -523,8 +533,10 @@ function Composer({
       const needSkin = trial.recipe !== undefined && kit.finish !== null && !plain(f);
       const needCape =
         trial.cape !== undefined && kit.finish !== null && kit.cape != null && !plainCape(cf);
+      // A side no longer finished goes back to its still picture.
+      const base = still(trial);
       if (!needSkin && !needCape) {
-        tryRef.current(still(trial));
+        tryRef.current(base);
         return;
       }
       tryRef.current(trial);
@@ -541,12 +553,14 @@ function Composer({
           : Promise.resolve<Texture | null>(null);
       void Promise.all([skinTask, capeTask]).then(([texture, capeTexture]) => {
         if (ask !== finishing.current) return;
-        const next: CreateTrial = { ...trial };
+        const next: CreateTrial = { ...base };
         if (texture !== null) {
+          if (base.texture !== undefined) next.stillTexture = base.texture;
           next.texture = texture;
           next.finish = f;
         }
         if (capeTexture !== null) {
+          if (base.capeTexture !== undefined) next.stillCapeTexture = base.capeTexture;
           next.capeTexture = capeTexture;
           next.capeFinish = cf;
         }
@@ -696,8 +710,12 @@ function Composer({
     };
   }, [asking, kit, words, tryVariant, showSet]);
 
+  /** An ask is on its way to the service: a second press sends nothing. */
+  const sending = useRef(false);
   const ask = async () => {
     if (words === null || asking !== null || working || text.trim() === '') return;
+    if (sending.current) return;
+    sending.current = true;
     setProblem(null);
     setRefusal(null);
     try {
@@ -721,6 +739,8 @@ function Composer({
       if (out.reason === 'limit') setState((was) => (was === null ? was : { ...was, left: 0 }));
     } catch (e) {
       setProblem(kit.problemOf(e));
+    } finally {
+      sending.current = false;
     }
   };
 
@@ -771,19 +791,22 @@ function Composer({
     const base = variants[index];
     if (base === undefined) return;
     const edited = tried !== null && tried.n === index + 1 && tried.changed;
+    // The card shows the still 64 picture, not one drawn larger or moving.
+    const skinStill = edited ? still(tried).texture : undefined;
+    const capeStill = edited ? still(tried).capeTexture : undefined;
     const own: Variant = edited
       ? {
           ...base,
-          ...(tried.recipe !== undefined && tried.texture !== undefined
-            ? { recipe: tried.recipe, preview: tried.texture.src, slim: tried.texture.slim }
+          ...(tried.recipe !== undefined && skinStill !== undefined
+            ? { recipe: tried.recipe, preview: skinStill.src, slim: skinStill.slim }
             : {}),
-          ...(tried.cape !== undefined && tried.capeTexture !== undefined
+          ...(tried.cape !== undefined && capeStill !== undefined
             ? {
                 cape: tried.cape,
-                capePreview: tried.capeTexture.src,
-                capeSize: tried.capeTexture.width,
-                capeFrames: tried.capeTexture.frames,
-                capeFrameMs: [...tried.capeTexture.frameMs],
+                capePreview: capeStill.src,
+                capeSize: capeStill.width,
+                capeFrames: capeStill.frames,
+                capeFrameMs: [...capeStill.frameMs],
               }
             : {}),
           title: '',
@@ -835,9 +858,10 @@ function Composer({
     const base = variants[index];
     if (working || capeKit === null || base === undefined || base.kind !== 'skin') return;
     const edited = tried !== null && tried.n === index + 1 && tried.changed;
+    const skinStill = edited ? still(tried).texture : undefined;
     const recipe = edited && tried.recipe !== undefined ? tried.recipe : base.recipe;
-    const preview = edited && tried.texture !== undefined ? tried.texture.src : base.preview;
-    const slim = edited && tried.texture !== undefined ? tried.texture.slim : (base.slim ?? false);
+    const preview = skinStill !== undefined ? skinStill.src : base.preview;
+    const slim = skinStill !== undefined ? skinStill.slim : (base.slim ?? false);
     if (recipe === undefined || preview === undefined) return;
     setWorking(true);
     setProblem(null);
@@ -857,6 +881,8 @@ function Composer({
         by: base.by,
         title: base.title,
       };
+      // The cards changed meanwhile (a new four): this one is no longer there.
+      if (variantsRef.current[index] !== base) return;
       const next = variantsRef.current.map((v, i) => (i === index ? upgraded : v));
       variantsRef.current = next;
       setVariants(next);
@@ -1667,8 +1693,13 @@ function Parts({
   const titleId = useId();
   const shown = SECTIONS.find((x) => x.key === section) ?? SECTIONS[0];
 
+  /** Counts the changes asked: a drawing that comes back after a newer one is dropped. */
+  const asked = useRef(0);
+  /** An "Undo" or "Redo" is being drawn: another waits for it. */
+  const stepping = useRef(false);
   /** A change by parts: the recipe before it can be gone back to. */
   const change = (next: SkinRecipe, preview: string) => {
+    asked.current += 1;
     setPast((was) => [...was, recipe].slice(-UNDO_MAX));
     setAhead([]);
     onChange(next, preview);
@@ -1678,13 +1709,14 @@ function Parts({
    * drawn first, and kept only if the core takes it. */
   const redraw = (next: SkinRecipe, what: string) => {
     setRefused(null);
+    const ask = (asked.current += 1);
     kit
       .draw(next)
       .then((drawn) => {
-        change(next, drawn.preview);
+        if (ask === asked.current) change(next, drawn.preview);
       })
       .catch(() => {
-        setRefused(what);
+        if (ask === asked.current) setRefused(what);
       });
   };
 
@@ -1692,11 +1724,14 @@ function Parts({
   const step = (back: boolean) => {
     const from = back ? past : ahead;
     const to = from[from.length - 1];
-    if (to === undefined) return;
+    if (to === undefined || stepping.current) return;
     setRefused(null);
+    const ask = (asked.current += 1);
+    stepping.current = true;
     kit
       .draw(to)
       .then((drawn) => {
+        if (ask !== asked.current) return;
         if (back) {
           setPast(from.slice(0, -1));
           setAhead((was) => [...was, recipe]);
@@ -1706,7 +1741,10 @@ function Parts({
         }
         onChange(to, drawn.preview);
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        stepping.current = false;
+      });
   };
 
   const tools = (
@@ -1930,6 +1968,7 @@ function PartGroup({
                 aria-label={c.colorPick({ color: name })}
                 title={name}
                 onClick={() => {
+                  clearTimeout(rest.current);
                   if (i !== 0 && isColor(hex)) onColor(color, hex);
                 }}
               />
@@ -2003,6 +2042,7 @@ function PartGroup({
                 disabled={choice.preview === null}
                 title={choice.preview === null ? c.notFit : undefined}
                 onClick={() => {
+                  clearTimeout(rest.current);
                   if (choice.preview !== null && !on) onPick(choice.value, choice.preview);
                 }}
               >

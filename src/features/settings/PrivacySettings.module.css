@@ -58,6 +58,13 @@
   gap: var(--space-2) var(--space-4);
 }
 
+/* "What we count" (a phone only) and "What is sent", side by side. */
+.footButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 /* The install ID and the button that renews it. */
 .idRow {
   display: inline-flex;

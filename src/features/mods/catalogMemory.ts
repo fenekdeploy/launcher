@@ -12,8 +12,6 @@ export interface Filters {
 export interface Committed extends Filters {
   categories: string[];
   collection: ModsCollection | null;
-  /** Only mods the phone lab passed on every phone (stage 14); on a phone. */
-  phone?: boolean;
 }
 
 /** Where the catalog was: brought back when the player returns to it in this run. */
@@ -50,8 +48,6 @@ export function forgetCatalog() {
 
 /** The search a mark belongs to; a mark of another search is not shown. */
 export function searchKey(kind: ModsKind, committed: Committed): string {
-  // The phone filter only when on: marks kept before it stay the same.
-  const phone = committed.phone === true ? ['phone'] : [];
   return JSON.stringify([
     kind,
     committed.text.trim(),
@@ -60,7 +56,6 @@ export function searchKey(kind: ModsKind, committed: Committed): string {
     committed.sort,
     [...committed.categories].sort(),
     committed.collection?.id ?? null,
-    ...phone,
   ]);
 }
 

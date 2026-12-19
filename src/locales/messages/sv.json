@@ -70,8 +70,6 @@
         "leadUpTo": "Du behöver inte vara innehållsskapare. Gör en Short, ett klipp eller en stream där launchern syns och få upp till {rate} per 1 000 visningar, även om du inte har några prenumeranter.",
         "promiseMoneyHead": "Riktiga pengar.",
         "promiseMoney": "Utbetalning i kryptovalutor som USDT när du har nått {threshold}.",
-        "promiseEveryoneHead": "För alla spelare.",
-        "promiseEveryone": "Ingen ansökan och inget krav på antal prenumeranter.",
         "promiseSimpleHead": "Enkelt.",
         "promiseSimple": "Launchern ger dig länken till beskrivningen.",
         "start": "Börja tjäna",
@@ -2420,7 +2418,6 @@
       },
       "search": "Hitta en version",
       "noMatch": "Inga matchande versioner.",
-      "verified": "Verifierad",
       "latest": "Senaste",
       "selected": "Vald: {id}",
       "noneSelected": "Välj en version.",
@@ -2846,13 +2843,13 @@
         },
         "missing_dependency": {
           "title": "En mod behöver en annan mod",
-          "cause": "{mod} behöver {dependency}{required, select, none {} other { ({required})}}, men den är inte installerad.{count, plural, =1 {} one { Totalt saknas # beroende.} other { Totalt saknas # beroenden.}}",
-          "fix": "Lägg till {dependency} för den här Minecraft-versionen och modladdaren i modmappen, eller ta bort {mod}."
+          "cause": "{mod} behöver {dependency}{required, select, none {} other { ({required})}}, men den är inte installerad.{count, plural, =1 {} one { Totalt saknas # mod.} other { Totalt saknas # moddar.}}",
+          "fix": "Installera {dependency} från katalogen eller stäng av {mod}."
         },
         "wrong_dependency_version": {
           "title": "En mod behöver en annan modversion",
-          "cause": "{mod} behöver {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {, men {found} är installerad}}.{count, plural, =1 {} one { Totalt är # krav inte uppfyllt.} other { Totalt är # krav inte uppfyllda.}}",
-          "fix": "Uppdatera {dependency} i modmappen till versionen som {mod} behöver, eller använd en äldre version av {mod}."
+          "cause": "{mod} behöver en annan version av {dependency}{required, select, none {} other {: {required}}}{found, select, none {} other {, men den installerade versionen är {found}}}.{count, plural, =1 {} one { Totalt behöver # mod en annan version av en annan mod.} other { Totalt behöver # moddar en annan version av en annan mod.}}",
+          "fix": "Installera rätt version av {dependency} från katalogen eller stäng av {mod}."
         },
         "wrong_minecraft_version": {
           "title": "En mod är för en annan Minecraft-version",
@@ -2876,8 +2873,8 @@
         },
         "mod_for_other_loader": {
           "title": "En mod är för en annan modladdare",
-          "cause": "{file, select, none {Vissa filer i modmappen är {loader, select, none {gjorda för en annan modladdare} other {moddar för {loader}}}, så installationens modladdare hoppar över dem.} other {{file} är {loader, select, none {gjord för en annan modladdare} other {en mod för {loader}}}, så installationens modladdare hoppar över den.}}",
-          "fix": "Ta bort modden eller ladda ner versionen för installationens modladdare."
+          "cause": "{file, select, none {Vissa filer i modmappen är {loader, select, none {gjorda för en annan modladdare} other {moddar för {loader}}}, så installationens modladdare hoppar över dem.} other {{file} är {loader, select, none {gjord för en annan modladdare} other {en mod för {loader}}}, så installationens modladdare kan inte köra den.}}",
+          "fix": "För varje sådan mod: installera versionen för installationens modladdare eller stäng av modden."
         },
         "corrupt_mod_file": {
           "title": "En fil är skadad",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "Java på telefonen",
-        "sectionHint": "Java-versioner på telefonen och vilka installationer som använder dem.",
         "hint": "Varje version får sin egen Java, precis som på en dator. Java 25 är inbyggt i appen. Java 8, 17 och 21 laddas ner första gången en installation behöver dem.",
         "name": "Java {major}",
         "builtin": "Inbyggt i appen",
@@ -3948,8 +3944,8 @@
         "unavailable": "Kommer i en appuppdatering",
         "uses": "{count, plural, =0 {Inga installationer} one {# installation} other {# installationer}}",
         "remove": "Ta bort",
-        "removeHint": "Installationer som använder den här Java-versionen laddar ner den igen nästa gång de repareras.",
-        "value": "Java {major} för telefonen"
+        "value": "Java {major} för telefonen",
+        "removeAgain": "När du reparerar en installation som behöver den här versionen av Java laddar Launcher ner den igen."
       },
       "languages": {
         "title": "Gränssnittsspråk",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "Visa senaste framsteget",
       "discordAdvancementHint": "När du gör ett framsteg visas en rad som ”Senaste: Diamanter!” under spelet i din status i 10 minuter.",
-      "worldsTitle": "Världar med vänner"
+      "worldsTitle": "Världar med vänner",
+      "whatIsCounted": "Det här räknar vi"
     },
     "storage": {
       "issuesTitle": "Lagringsmeddelanden"
@@ -4282,7 +4279,8 @@
       "exported": "Sparad som {name}. Kontrollera filen innan du skickar den.",
       "exportCancelled": "Exporten avbröts.",
       "running": "Pågår",
-      "now": "nu"
+      "now": "nu",
+      "nothingYet": "Inga åtgärder eller spelstarter än."
     },
     "about": {
       "title": "Om",
@@ -4506,7 +4504,6 @@
       "installations": "Installationer",
       "storage": "Alla skärmdumpar tar upp {size}",
       "noShots": "Inga bilder",
-      "pressF2": "Tryck på F2 i spelet",
       "lastLine": "senaste bilden {date}",
       "folder": "Mapp",
       "toInstallation": "Till installationen",
@@ -4578,7 +4575,6 @@
       "more": "Visa fler",
       "notInCatalog": "Saknas projektet i katalogen? Klistra in en länk till det på Modrinth eller CurseForge så läggs det till.",
       "addToCatalog": "Lägg till i katalogen",
-      "modpacksHint": "Ett modpaket installeras som en ny installation med en egen Minecraft-version, modladdare och moddar. För att lägga till ett packwiz-paket klistrar du in länken till dess pack.toml i ”Lägg till i katalogen”.",
       "importing": "Lägger till…",
       "by": "av {author}",
       "downloads": "{count} nedladdningar",
@@ -4635,7 +4631,6 @@
         "notKept": "Finns inte i katalogen än. Hämtas från källan första gången du installerar det.",
         "fetchAsked": "Katalogen sparar den här versionen.",
         "versionGone": "Den här versionen finns inte längre hos källan, men finns kvar i katalogen.",
-        "onPhone": "Testad på telefon",
         "phoneFact": "På telefon",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, kunde gå in i en värld på {passed} av {phones, plural, one {# telefon} other {# telefoner}}",
         "phoneHint": "Vi har testat just den här versionen på våra testtelefoner. Nyare versioner har inte testats än.",
@@ -4666,7 +4661,7 @@
         "anyChannel": "Alla typer",
         "noneMatch": "Inga versioner matchar de valda filtren.",
         "showAll": "Visa alla",
-        "held": "Katalogens kontroll av skadlig kod har spärrat den här versionens fil i väntan på ett beslut. Den kan inte installeras.",
+        "held": "Den här versionens fil har spärrats efter katalogens kontroll av skadlig kod. Du kan inte installera den förrän vi har avgjort om filen är säker.",
         "playerPack": "Spelarens modpaket",
         "report": "Anmäl",
         "reportReason": "Orsak",
@@ -4817,12 +4812,12 @@
           "mixin_crash": "modladdarkonflikt vid inläsning av mixins",
           "oom": "slut på minne",
           "native_crash": "krasch i plattformsspecifik kod",
-          "timeout": "fastnade vid start",
+          "timeout": "nådde inte huvudmenyn",
           "other": "krasch vid start"
         },
         "phoneRisk": "Fungerar kanske inte på telefon",
         "phoneRiskFact": "Startar kanske inte på telefon: använder {reasons}.",
-        "phoneRiskHint": "Upptäckt vid automatisk filkontroll. Har inte testats på telefon än.",
+        "phoneRiskHint": "Upptäckt vid automatisk filkontroll. Den här versionen har inte testats på telefon än.",
         "phoneRiskHere": "Den här versionen använder datorfunktioner ({reasons}) och fungerar kanske inte på den här telefonen. Den har inte testats på telefon än.",
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan-renderare",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "Nyaste versionen",
         "updatedOn": "Uppdaterad {date}",
         "sourceCheckedLabel": "Kontrollerad av katalogen",
-        "sourceCheckedTip": "Kontrollerad av katalogen: filen finns på våra servrar och har klarat en säkerhetskontroll."
+        "sourceCheckedTip": "Kontrollerad av katalogen: filen finns på våra servrar och har klarat en säkerhetskontroll.",
+        "trailer": "Trailer",
+        "trailerPlay": "Se trailern"
       },
       "add": {
         "title": "Lägg till {title} i {name}",
@@ -4898,7 +4895,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} har bara bibliotek för {platforms}, så modden kan inte starta på en telefon.",
-        "otherPlatform": "{title} har bara plattformsspecifika bibliotek för {platforms}, så modden kanske inte kan starta på den här datorn."
+        "otherPlatform": "{title} har bara plattformsspecifika bibliotek för {platforms}, så modden kanske inte kan starta på den här datorn.",
+        "knownIntro": "De här moddversionerna är kända för att få spelet att krascha:",
+        "knownNewer": "{title} {found} får spelet att krascha. Det är fixat i version {good}.",
+        "knownOlder": "{title} {found} får spelet att krascha. Version {good} fungerar.",
+        "knownOff": "{title} {found} får spelet att krascha, och det finns ingen fungerande version än.",
+        "updateTo": "Uppdatera till {number}",
+        "rollBack": "Gå tillbaka till {number}",
+        "turnOff": "Stäng av",
+        "replace": "Byt till versionen för {loader}"
       },
       "launchCheck": {
         "title": "Spelet kanske inte startar",
@@ -4907,7 +4912,13 @@
         "cancel": "Inte nu",
         "fixedTitle": "Allt är klart",
         "fixed": "Inget i moddarnas filer hindrar längre spelet från att starta.",
-        "play": "Spela"
+        "play": "Spela",
+        "knownTitle": "Den här modversionen kraschar spelet",
+        "knownHelp": "Spelet har kraschat för andra spelare med just den här versionen. Våra kontroller av modpaket och tester i spelet bekräftade problemet. Lösningen har testats på samma sätt.",
+        "fixPlay": "Fixa och spela",
+        "playNewer": "Uppdatera till {n} och spela",
+        "playOlder": "Gå tillbaka till {n} och spela",
+        "playOff": "Stäng av och spela"
       },
       "world": {
         "title": "Lägg till kartan {title} i {name}",
@@ -5065,7 +5076,8 @@
           "short": "Alla modpaket får inte plats. Vi har markerat dem som får plats.",
           "zone": "Välj mapp eller zip-fil"
         },
-        "downloading": "Laddar ner moddar"
+        "downloading": "Laddar ner moddar",
+        "fitsLess": "Visa färre"
       },
       "pack": {
         "install": "Installera",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "Med namn eller länk",
         "curseforgeWay": "Bara länk till projektsidan",
         "searchModrinth": "Sök på Modrinth",
-        "tryLink": "Klistra in länk"
+        "tryLink": "Klistra in länk",
+        "packwizWay": "Länk till modpaketets pack.toml"
       },
       "links": {
         "title": "Beroenden: {name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "Dina katalogförfrågningar",
         "requestsWaiting": "{count, plural, one {# förfrågan väntar} other {# förfrågningar väntar}}",
         "fitsOnly": "Bara kompatibla",
-        "phoneOnly": "Testade på mobiler",
-        "phoneAll": "Visa även otestade",
         "allOf": {
           "mod": "Alla moddar",
           "resourcepack": "Alla resurspaket",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "Dolt program förklätt till en annan fil ({entry})",
         "findingNativeLibrary": "Plattformsspecifikt systembibliotek ({entry})",
         "findingUnreadableNested": "Inbäddat arkiv som inte går att läsa ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Dina moddar",
+        "yourModsHelp": "Du har lagt till de här moddarna själv, och de ingår inte i modpaketet. Uppdateringen låter dem vara om du inte väljer något annat.",
+        "keep": "Behåll",
+        "off": "Stäng av",
+        "remove": "Ta bort",
+        "inPack": "Nu ingår den även i modpaketet. Med två kopior går det inte att starta spelet.",
+        "noVersion": "Det finns ingen version för Minecraft {game}",
+        "newer": "Uppdateras till {version} för Minecraft {game}"
+      },
+      "packHistory": {
+        "title": "Historik",
+        "help": "De 10 senaste versionerna sparas. Du kan återställa vilken som helst: dina vänner får den som en vanlig uppdatering, och inget går förlorat.",
+        "all": "Alla versioner",
+        "pageTitle": "Versionshistorik",
+        "back": "Återställ",
+        "now": "alla har den nu",
+        "you": "Du",
+        "someone": "En tidigare medskapare",
+        "added": "+{count}",
+        "updated": "{count, plural, one {# uppdaterad} other {# uppdaterade}}",
+        "removed": "{count, plural, one {# borttagen} other {# borttagna}}",
+        "same": "inga ändringar",
+        "restored": "återställde {version}",
+        "restoreTitle": "Återställ {version} för alla?",
+        "restoreText": "Dina vänner får den som uppdatering {number}. Version {version} och alla senare versioner finns kvar i historiken.",
+        "restoreGo": "Återställ för alla",
+        "restoring": "Återställer…",
+        "cancel": "Avbryt",
+        "done": "Version {version} är tillbaka för alla, nu med nummer {number}.",
+        "behind": "Någon uppdaterade precis modpaketet. Här är den senaste versionshistoriken.",
+        "reading": "Läser in historiken…",
+        "failed": "Det gick inte att läsa in historiken. Kontrollera din internetanslutning och öppna den igen."
+      },
+      "packAuthors": {
+        "title": "Vem kan ändra modpaketet",
+        "help": "Medskapare kan ändra modpaketet på sin dator och trycka på ”Uppdatera för alla”, precis som du. Bara du kan ta bort modpaketet, återkalla koden och välja medskapare. Du kan göra en vän till medskapare när vännen har installerat modpaketet.",
+        "owner": "Skapare",
+        "author": "Medskapare",
+        "you": "du",
+        "notFriend": "Inte på din vänlista",
+        "add": "Lägg till medskapare",
+        "addTitle": "Lägg till medskapare",
+        "addHint": "Vänner som installerat modpaketet",
+        "addNone": "Ingen av dina vänner har installerat modpaketet än. När någon gör det kan du göra den vännen till medskapare.",
+        "addGo": "Gör till medskapare",
+        "adding": "Lägger till…",
+        "addNote": "Du kan ha högst {most} medskapare.",
+        "current": "har senaste versionen",
+        "old": "har en äldre version",
+        "more": "Mer: {nick}",
+        "remove": "Ta bort som medskapare",
+        "notInstalled": "{nick} har inte kvar modpaketet. Bara vänner som har modpaketet installerat kan bli medskapare.",
+        "full": "Modpaketet har redan {most} medskapare. Ta bort någon för att lägga till någon annan.",
+        "notAFriend": "{nick} finns inte längre på din vänlista. Bara vänner kan bli medskapare.",
+        "cancel": "Avbryt"
+      },
+      "packAuthor": {
+        "tag": "Medskapare",
+        "behind": "{nick} har redan uppdaterat modpaketet till version {number}.",
+        "behindYou": "Modpaketet har redan uppdaterats till version {number}.",
+        "behindHelp": "Du måste utgå från den senaste versionen när du uppdaterar, så att ingens ändringar försvinner. Hämta version {number} först. Dina egna moddar finns kvar, och sedan kan du uppdatera modpaketet för alla.",
+        "take": "Hämta {number}",
+        "takeFailed": "Det gick inte att ladda ner den nya versionen. Försök igen om en minut.",
+        "newVersion": "Ny version",
+        "whoFixed": "Bara den som skapade modpaketet bestämmer vem som får det."
+      },
+      "modpackIsInstallation": "Ett modpaket installeras som en ny installation med egen Minecraft-version, modladdare och moddar."
     },
     "worlds": {
       "title": "Världar med vänner",
@@ -7474,7 +7553,8 @@
           "downloading": "Laddar ner version {version}…",
           "ready": "Version {version} är nedladdad och installeras när du stänger launchern.",
           "failed": "Det gick inte att installera den senaste uppdateringen.",
-          "readyPhone": "Version {version} är nedladdad. Tryck på ”Installera” för att installera den."
+          "readyPhone": "Version {version} är nedladdad. Tryck på ”Installera” för att installera den.",
+          "readyRestart": "Version {version} är nedladdad. Starta om launchern för att installera den."
         },
         "fromStore": "Uppdateringar kommer från appbutiken du installerade launchern från."
       },
@@ -7484,7 +7564,7 @@
         "install": "Det gick inte att installera uppdateringen. Ladda ner den via länken.",
         "storage": "Det finns inte tillräckligt med ledigt utrymme på telefonen för uppdateringen. Frigör lite utrymme och tryck på ”Uppdatera” igen.",
         "blocked": "Telefonen lät inte launchern installera uppdateringen. Det kan bero på en jobbprofil, föräldrakontroll eller Play Protect. Ladda ner den nya versionen från fenek.to.",
-        "conflict": "Launchern på telefonen kommer från en annan källa, så den här uppdateringen kan inte ersätta den. Uppdatera den där du laddade ner den, eller avinstallera den och installera launchern från fenek.to."
+        "conflict": "Launchern på telefonen kommer från en annan källa, så den här uppdateringen kan inte ersätta den. Uppdatera launchern från samma källa som tidigare, eller avinstallera den och installera launchern från fenek.to."
       },
       "rolledBack": "Version {failed} startade inte som den skulle, så launchern gick tillbaka till version {version}. Dina inställningar är som de var före uppdateringen. Version {failed} kommer inte att installeras igen, men en rättad version kommer att installeras.",
       "notesLead": "Nyheter:",
@@ -7511,8 +7591,8 @@
       "readyBarLater": "Senare",
       "misplacedNotice": "Flytta launchern till Program så att den kan uppdateras automatiskt.",
       "moveToApplications": "Flytta till Program",
-      "noticeApt": "Den här kopian installerades från ett .deb-paket med vårt APT-paketförråd. Uppdatera den i terminalen:",
-      "noticeDnf": "Den här kopian installerades från ett .rpm-paket med vårt DNF-paketförråd. Uppdatera den i terminalen:",
+      "noticeApt": "Den här kopian installerades från ett .deb-paket och får uppdateringar från vårt APT-paketförråd.",
+      "noticeDnf": "Den här kopian installerades från ett .rpm-paket och får uppdateringar från vårt DNF-paketförråd.",
       "noticeFlatpak": "Den här kopian hanteras av Flatpak. Uppdatera den i din appbutik eller i terminalen:",
       "noticeExternal": "Den här kopian hanteras av systemets pakethanterare. Uppdatera launchern där till version {version}.",
       "commandLabel": "Terminalkommando för att uppdatera launchern",
@@ -7520,7 +7600,10 @@
       "copied": "Kopierat",
       "downloadManually": "Ladda ner paket manuellt",
       "noticeStore": "Den här kopian installerades från en appbutik. Uppdatera launchern där till version {version}.",
-      "noticeZypper": "Den här kopian installerades från ett .rpm-paket med vårt paketförråd för zypper. Uppdatera den i en terminal:"
+      "noticeZypper": "Den här kopian installerades från ett .rpm-paket och får uppdateringar från vårt paketförråd för zypper.",
+      "availableBodyRestart": "Ladda ner uppdateringen och starta sedan om launchern för att installera den.",
+      "readyBodyRestart": "Uppdateringen är nedladdad och kontrollerad. Den här kopian av launchern ligger inte i installationsmappen, så du behöver starta om launchern för att installera uppdateringen.",
+      "readyShortRestart": "Nedladdad. Starta om launchern för att installera den."
     },
     "downloads": {
       "title": "Nedladdningar",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "Världen {name} har säkerhetskopierats",
           "worldMissing": "Det finns ingen värld som heter {name} i den här installationen"
         }
-      }
+      },
+      "safetyTipShort": "Lämna aldrig ut ditt lösenord eller koder från mejl och sms till någon, inte ens till vänner."
     },
     "voice": {
       "call": "Ring",
@@ -9117,7 +9201,8 @@
       "saved": "Sparat",
       "reset": "Återställ: {value}",
       "auto": "automatiskt",
-      "empty": "tomt"
+      "empty": "tomt",
+      "which": "Inte sparat:"
     },
     "sharedSettings": {
       "tag": "Gemensamma",
@@ -9301,7 +9386,6 @@
           "config": "Inställningsmapp",
           "crashReports": "Kraschrapportsmapp"
         },
-        "intro": "Telefonens systemprogramvara tillät inte att systemets filhanterare öppnades direkt. Du kan öppna mappen själv i Filer eller ZArchiver – launchern är redan ansluten till Androids systemlagring.",
         "pathLabel": "Sökväg i filhanteraren",
         "filesApp": "Filer",
         "appName": "Fenek Launcher",
@@ -9317,7 +9401,19 @@
         "retryFull": "Försök öppna igen",
         "retrying": "Öppnar…",
         "copyPath": "Kopiera sökväg",
-        "copied": "Kopierad"
+        "copied": "Kopierad",
+        "introShort": "Telefonen kunde inte öppna mappen. Lägg till en fil här eller öppna mappen själv i Filer.",
+        "howManual": "Så öppnar du den själv"
+      },
+      "fromGame": {
+        "title": "Kunde inte lägga till filen",
+        "pick": {
+          "mods": "Välj en mod (.jar)",
+          "resourcepacks": "Välj ett resurspaket (.zip)",
+          "shaderpacks": "Välj ett shaderpaket (.zip)"
+        },
+        "another": "Välj en annan",
+        "back": "Tillbaka till spelet"
       }
     },
     "parental": {
@@ -9836,6 +9932,48 @@
         "returnButton": "Tillbaka till Fenek",
         "openButton": "Öppna Fenek",
         "closeTab": "Du kan stänga den här fliken."
+      },
+      "phoneLinks": {
+        "packs": "Resurspaket",
+        "shaders": "Shaders",
+        "mods": "Moddar",
+        "datapacks": "Datapaket",
+        "own": "Egna: {count}",
+        "ownNone": "Inga egna än",
+        "catalog": "Sök i katalogen",
+        "fromPhone": "Lägg till från mobilen",
+        "inLauncher": "Öppna i Launcher",
+        "added": "Tillagt och kontrollerat: {name}",
+        "helpCatalog": "Katalog: paket för {version} som Fenek redan har kontrollerat.",
+        "helpPhone": "Från mobilen: välj en fil, till exempel från Hämtade filer. Fenek kontrollerar den först.",
+        "helpAppears": "Det nya paketet syns direkt i spelets lista. Du behöver inte starta om.",
+        "helpOldGame": "Det nya paketet syns när du öppnar den här skärmen igen.",
+        "helpRestart": "Nya moddar börjar fungera när du startar om spelet.",
+        "helpModsCatalog": "Katalog: moddar för {version} som Fenek redan har kontrollerat.",
+        "saveCopy": "Spara en kopia",
+        "copySaved": "Kopian har sparats",
+        "sendFriend": "Skicka till en vän",
+        "worldFacts": "{size} · spelad {when}",
+        "helpSaveCopy": "Kopian sparas i Världskopior och du kan återställa den när som helst.",
+        "helpSend": "Din vän får världen som en enda fil att öppna i Fenek eller Minecraft.",
+        "copies": "Världskopior",
+        "copiesFacts": "Kopior: {count} · {size}",
+        "copiesNone": "Inga kopior än",
+        "restore": "Återställ",
+        "restored": "Återställd som en ny värld: {name}",
+        "allCopies": "Alla kopior i Launcher",
+        "helpRestore": "”Återställ” skapar en separat värld av kopian, så inget skrivs över.",
+        "screenshot": "Skärmdump",
+        "share": "Dela",
+        "allShots": "Alla skärmdumpar",
+        "safeTitle": "Be en vuxen öppna länken",
+        "safeText": "Barnläget öppnar inte länkar från spelet.",
+        "ok": "Jag förstår",
+        "qr": "QR för förälder",
+        "qrText": "Be en förälder skanna koden med sin mobil för att öppna länken.",
+        "noBrowser": "Det finns ingen webbläsare på den här mobilen som kan öppna länken.",
+        "help": "Hjälp",
+        "close": "Stäng"
       }
     },
     "accountSafety": {
@@ -9930,7 +10068,7 @@
       "stripGame": "Minecraft {game}",
       "open": "Öppna prestationer",
       "fresh": "Nya",
-      "tabs": "Vilka prestationer",
+      "tabs": "Prestationskategorier",
       "tabLauncher": "Launcher",
       "tabGame": "Minecraft",
       "tabMods": "Moddar",
@@ -9947,7 +10085,6 @@
       "failed": "Det gick inte att läsa in prestationerna.",
       "earned": "Upplåst",
       "place": "”{world}” · {instance} · {date}",
-      "toastNew": "Ny",
       "toastAll": "Alla prestationer",
       "close": "Stäng",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "Påtaget",
         "wearAll": "Ta på allt",
         "wearInstead": "Ta på i stället",
-        "later": "Senare",
-        "newOne": "Ny utsmyckning",
         "newMany": "{count, plural, one {# ny utsmyckning} other {# nya utsmyckningar}}",
         "newAchievements": "{count, plural, one {# ny prestation} other {# nya prestationer}}",
         "moreRewards": "{count, plural, one {# belöning till} other {# belöningar till}}",
-        "moreAchievements": "{count, plural, one {Och # prestation till} other {Och # prestationer till}}",
-        "alsoEarned": "Du har också låst upp: {names}",
         "choose": "Välj i Utsmyckningar",
         "signIn": "Logga in på ditt Fenek-konto för att ta på den.",
         "wearFailed": "Det gick inte att ta på den. Försök igen om en minut.",
@@ -10090,9 +10223,10 @@
         "zoomIn": "Zooma in",
         "zoomOut": "Zooma ut",
         "expand": "Större förhandsvy",
-        "controlsHint": "Dra för att rotera · högerdra för att flytta · skrolla för att zooma · dubbelklicka för att återställa"
+        "controlsHint": "Dra för att rotera · högerdra för att flytta · skrolla för att zooma · dubbelklicka för att återställa",
+        "signInWear": "Logga in och ta på dig"
       },
-      "helpTip": "Tre flikar samlar prestationer för Launcher, Minecraft och moddar. Klicka på en belöning eller trofé för att prova den i 3D. Du kan bära upp till 3 troféer och visa upp till 3 märken bredvid ditt spelarnamn."
+      "helpTip": "Prestationerna är uppdelade på tre flikar: Launcher, Minecraft och Moddar. Klicka på en belöning eller trofé för att prova den i 3D. Du kan bära upp till 3 troféer och visa upp till 3 märken bredvid ditt spelarnamn."
     },
     "space": {
       "title": "Inte tillräckligt med utrymme",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Ett tidigare försök att ta bort installationen har inte slutförts, och filerna används fortfarande. Starta om launchern och försök igen.",
     "This file is too large to share.": "Filen är för stor för att delas.",
     "This server's game version isn't known yet.": "Det är ännu inte känt vilken spelversion servern använder.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Den här Java-versionen är gjord för Apple Silicon och kan inte köras på den här Mac-datorn. Välj en annan Java-version i spelets inställningar eller låt launchern välja."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Den här Java-versionen är gjord för Apple Silicon och kan inte köras på den här Mac-datorn. Välj en annan Java-version i spelets inställningar eller låt launchern välja.",
+    "Handoff failed: the world’s settings are too big.": "Det gick inte att lämna över värdskapet: världens inställningar är för stora.",
+    "Hosting was stopped while the world started.": "Värdskapet stoppades medan världen startade."
   }
 }

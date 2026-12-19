@@ -54,6 +54,15 @@ public final class Check {
     }
     if (!digest.toString().startsWith("ec9a6e9f")) fail("sha256");
     Files.delete(file);
+    // A folder the game opens: a runtime with
+    // AndroidOpen hands "xdg-open" to the game screen, which logs "link: folder other";
+    // one without it cannot start the program. Either way the check goes on.
+    try {
+      Process opened = new ProcessBuilder("xdg-open", dir.toUri().toString()).start();
+      System.out.println("link handed over, exit " + opened.waitFor());
+    } catch (java.io.IOException e) {
+      System.out.println("link not handed over");
+    }
     Files.delete(dir);
     System.out.println("Java works.");
   }

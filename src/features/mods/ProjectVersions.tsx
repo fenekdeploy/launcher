@@ -29,6 +29,7 @@ import {
 } from './helpers';
 import { dayOf, fits, pageOf, shortDayOf } from './versions';
 import { RichText } from './RichText';
+import { onPhone } from '../instances/onPhone';
 import catalog from './Catalog.module.css';
 import styles from './Project.module.css';
 
@@ -122,6 +123,8 @@ function VersionDialog({
   onLink: (url: string) => void;
 }) {
   const t = strings.mods.project;
+  // Phone facts and warnings show on a phone only: a computer has no use for them.
+  const phone = onPhone();
   const [changelog, setChangelog] = useState<DocNode[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [asked, setAsked] = useState(version.saved === 'all');
@@ -195,7 +198,7 @@ function VersionDialog({
               </dd>
             </>
           )}
-        {version.phone.length === 0 && version.pcOnly.length > 0 && (
+        {phone && version.phone.length === 0 && version.pcOnly.length > 0 && (
           <>
             <dt>{t.phoneFact}</dt>
             <dd>
@@ -207,7 +210,8 @@ function VersionDialog({
             </dd>
           </>
         )}
-        {version.phone.length === 0 &&
+        {phone &&
+          version.phone.length === 0 &&
           version.pcOnly.length === 0 &&
           (version.phoneFail?.length ?? 0) > 0 && (
             <>
@@ -227,7 +231,7 @@ function VersionDialog({
             </>
           )}
         {(() => {
-          const risks = userFacingPhoneRisks(version);
+          const risks = phone ? userFacingPhoneRisks(version) : [];
           if (risks.length === 0) return null;
           return (
             <>
@@ -242,7 +246,7 @@ function VersionDialog({
             </>
           );
         })()}
-        {version.phone.length > 0 && (
+        {phone && version.phone.length > 0 && (
           <>
             <dt>{t.phoneFact}</dt>
             <dd>
@@ -353,6 +357,7 @@ export function ProjectVersions({
 }: Props) {
   const t = strings.mods.project;
   const c = t.columns;
+  const phone = onPhone();
   const headingId = useId();
   const gameId = useId();
   const loaderLabel = useId();
@@ -774,7 +779,7 @@ export function ProjectVersions({
                                     {t.otherPlatform}
                                   </span>
                                 )}
-                              {version.phone.length === 0 && version.pcOnly.length > 0 && (
+                              {phone && version.phone.length === 0 && version.pcOnly.length > 0 && (
                                 <span
                                   className={styles.pcOnly}
                                   title={t.pcOnlyFact({
@@ -785,7 +790,8 @@ export function ProjectVersions({
                                   {t.pcOnly}
                                 </span>
                               )}
-                              {version.phone.length === 0 &&
+                              {phone &&
+                                version.phone.length === 0 &&
                                 version.pcOnly.length === 0 &&
                                 (version.phoneFail?.length ?? 0) > 0 && (
                                   <span
@@ -799,7 +805,7 @@ export function ProjectVersions({
                                   </span>
                                 )}
                               {(() => {
-                                const risks = userFacingPhoneRisks(version);
+                                const risks = phone ? userFacingPhoneRisks(version) : [];
                                 if (risks.length === 0) return null;
                                 return (
                                   <span
@@ -811,32 +817,22 @@ export function ProjectVersions({
                                   </span>
                                 );
                               })()}
-                              {version.phone.length > 0 &&
-                                (version.phoneFail?.length ?? 0) === 0 && (
+                              {phone &&
+                                version.phone.length > 0 &&
+                                (version.phoneFail?.length ?? 0) > 0 && (
                                   <span
-                                    className={styles.onPhone}
-                                    title={version.phone
-                                      .map((check) => phoneLine(t, check))
-                                      .join('\n')}
+                                    className={styles.pcOnly}
+                                    title={[
+                                      ...version.phone.map((check) => phoneLine(t, check)),
+                                      ...(version.phoneFail ?? []).map((check) =>
+                                        phoneFailLine(t, check),
+                                      ),
+                                    ].join('\n')}
                                   >
-                                    <Icon name="check" size={12} />
-                                    {t.onPhone}
+                                    <Icon name="warn" size={12} />
+                                    {t.phoneFailPartial}
                                   </span>
                                 )}
-                              {version.phone.length > 0 && (version.phoneFail?.length ?? 0) > 0 && (
-                                <span
-                                  className={styles.pcOnly}
-                                  title={[
-                                    ...version.phone.map((check) => phoneLine(t, check)),
-                                    ...(version.phoneFail ?? []).map((check) =>
-                                      phoneFailLine(t, check),
-                                    ),
-                                  ].join('\n')}
-                                >
-                                  <Icon name="warn" size={12} />
-                                  {t.phoneFailPartial}
-                                </span>
-                              )}
                             </td>
                             <td className={styles.dateCell}>{shortDayOf(version.published)}</td>
                             <td>{dim ? null : file(version)}</td>

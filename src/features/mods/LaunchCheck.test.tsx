@@ -65,6 +65,7 @@ function setup(
 ) {
   const launches: unknown[] = [];
   const asked: unknown[] = [];
+  const turnedOff: { paths: string[]; enabled: boolean }[] = [];
   let put = false;
   const queue = contentQueue();
   mockIPC((cmd, args) => {
@@ -75,6 +76,12 @@ function setup(
       return fixes[id] ?? null;
     }
     if (cmd === 'mods_plan') return PLAN;
+    if (cmd === 'mods_set_enabled_many') {
+      const { request } = args as { request: { payload: { paths: string[]; enabled: boolean } } };
+      turnedOff.push({ paths: request.payload.paths, enabled: request.payload.enabled });
+      put = true;
+      return 1;
+    }
     if (cmd === 'mods_enqueue_content') {
       put = true;
       return queue.answers.mods_enqueue_content(args as Record<string, unknown>);
@@ -93,8 +100,20 @@ function setup(
       onOpenMods={onOpenMods}
     />,
   );
-  return { launches, onOpenMods, asked };
+  return { launches, onOpenMods, asked, turnedOff };
 }
+
+const BROKEN: ModsSetProblem = {
+  kind: 'known_broken',
+  titles: ['Sodium'],
+  id: 'sodium',
+  versions: ['0.6.3'],
+  found: '0.6.2',
+  from: null,
+  loader: null,
+  fix: 'newer',
+  file: 'mods/sodium-0.6.2.jar',
+};
 
 const strip = (text: string | null) => (text ?? '').replace(/[⁨⁩]/g, '');
 
@@ -250,5 +269,53 @@ describe('the check before a launch', () => {
       await screen.findByRole('button', { name: /^Update \u2068?Fabric API\u2069?$/ }),
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Install and update everything (2)' })).toBeTruthy();
+  });
+
+  it('offers the version that works for a version known to crash the game', async () => {
+    const { launches } = setup([BROKEN], {
+      fixes: {
+        sodium: {
+          ...FIX,
+          modId: 'sodium',
+          title: 'Sodium',
+          number: '0.6.3',
+          installed: BROKEN.file ?? null,
+        },
+      },
+    });
+    let started: Promise<unknown> = Promise.resolve();
+    act(() => {
+      started = ipc.launchGame(INSTANCE, 'k');
+    });
+    const dialog = await screen.findByRole('dialog', { name: 'This mod version crashes the game' });
+    expect(strip(dialog.textContent)).toContain(
+      'Sodium 0.6.2 crashes the game. Version 0.6.3 fixes it.',
+    );
+    expect(strip(dialog.textContent)).not.toContain('The game may not start');
+    await within(dialog).findByRole('button', { name: /^Update to .?0\.6\.3.? and play$/ });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Start anyway' }));
+    await act(async () => {
+      await started;
+    });
+    expect(launches).toHaveLength(1);
+  });
+
+  it('turns off a version with nothing that works, then starts', async () => {
+    const off: ModsSetProblem = { ...BROKEN, versions: [], fix: 'off' };
+    const { launches, turnedOff } = setup([off]);
+    let started: Promise<unknown> = Promise.resolve();
+    act(() => {
+      started = ipc.launchGame(INSTANCE, 'o');
+    });
+    const dialog = await screen.findByRole('dialog', { name: 'This mod version crashes the game' });
+    expect(strip(dialog.textContent)).toContain(
+      'Sodium 0.6.2 crashes the game, and there’s no working version yet.',
+    );
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Turn it off and play' }));
+    await act(async () => {
+      await started;
+    });
+    expect(turnedOff).toEqual([{ paths: ['mods/sodium-0.6.2.jar'], enabled: false }]);
+    expect(launches).toHaveLength(1);
   });
 });

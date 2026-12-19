@@ -327,23 +327,6 @@ fn mod_ids_from_the_server_are_plain_and_bounded() {
     );
 }
 
-#[test]
-fn a_checked_descriptor_from_the_server_counts_only_as_written() {
-    let a = "a".repeat(40);
-    let data = serde_json::json!({"versions": [{"id": "1.21.1", "sha1": [a, "B".repeat(40)]}]});
-    assert!(verified_versions::has_in(&data, "1.21.1", &a));
-    assert!(!verified_versions::has_in(&data, "26.3", &a));
-    assert!(!verified_versions::has_in(&data, "1.21.1", &"B".repeat(40)));
-    assert!(!verified_versions::has_in(&data, "1.21.1", &"b".repeat(40)));
-    assert!(!verified_versions::has_in(
-        &serde_json::json!([]),
-        "1.21.1",
-        &a
-    ));
-    let fourth = serde_json::json!({"versions": [{"id": "x", "sha1": ["0".repeat(40), "1".repeat(40), "2".repeat(40), a]}]});
-    assert!(!verified_versions::has_in(&fourth, "x", &a));
-}
-
 #[cfg(dev_tree)] // its shared/ file stays in the development repository
 #[test]
 fn a_threshold_from_the_server_counts_only_within_its_bounds() {
@@ -864,4 +847,22 @@ fn signed_index_parses_and_filters_by_platform_and_serial() {
     assert_eq!(to_fetch.contains(&PHONE_RUNTIMES), crate::smooth::PHONE);
     assert_eq!(to_fetch.contains(&COMPAT_MESA), cfg!(windows));
     assert_eq!(to_fetch.contains(&LABYMOD), !crate::smooth::PHONE);
+}
+
+/// The update service takes the broken mods' kind with the launcher's bounds.
+#[cfg(dev_tree)]
+#[test]
+fn the_broken_mods_kind_is_the_servers() {
+    let server = include_str!("../../../services/upd/src/signed_data.rs");
+    assert!(KINDS.contains(&(BROKEN_MODS, 256 * 1024)));
+    assert!(server.contains("(\"broken-mods\", 256 * 1024),"));
+    assert!(server.contains("const MAX_BROKEN_MODS: usize = 2000;"));
+    assert!(server.contains("const MAX_BROKEN_VERSIONS: usize = 16;"));
+    assert!(server.contains("const MAX_BROKEN_GAMES: usize = 32;"));
+    assert!(server.contains("const MAX_BROKEN_VERSION_CHARS: usize = 64;"));
+    assert_eq!(crate::mods::broken::MAX_ENTRIES, 2000);
+    assert_eq!(crate::mods::broken::MAX_VERSIONS, 16);
+    assert_eq!(crate::mods::broken::MAX_GAMES, 32);
+    assert_eq!(crate::mods::broken::MAX_VERSION_CHARS, 64);
+    assert!(is_path("/v1/signed/broken-mods.json"));
 }

@@ -202,6 +202,37 @@ describe('ConsoleApp', () => {
     expect(screen.queryByText(/^Game (running|starting)/)).toBeNull();
   });
 
+  it('draws only the lines near the view out of 10,000 and copies them all', async () => {
+    const many: ConsoleEntry[] = Array.from({ length: 10_000 }, (_, i) => ({
+      seq: i + 1,
+      at,
+      source: 'game',
+      level: 'info',
+      text: `line ${String(i + 1)}`,
+    }));
+    mockIPC((cmd, args) => {
+      if (cmd !== 'read_console') return null;
+      const after = (args as { after: number }).after;
+      const page = many.filter((e) => e.seq > after).slice(0, 2_000);
+      return { entries: page, lastSeq: page.at(-1)?.seq ?? after, missed: 0 };
+    });
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    render(<ConsoleApp />);
+    await screen.findByText('10,000 of 10,000 lines');
+    const log = screen.getByRole('log', { name: 'Launcher and game output' });
+    const rows = log.querySelectorAll('[data-seq]').length;
+    expect(rows).toBeGreaterThan(0);
+    expect(rows).toBeLessThan(200);
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalled();
+    });
+    expect(
+      String((writeText.mock.calls as unknown as string[][])[0]?.[0]).split('\n'),
+    ).toHaveLength(10_000);
+  });
+
   it('keeps the newest line in view when the status line changes', async () => {
     // Changed by the test while the window polls.
     const core: { run?: ConsoleRun } = {};

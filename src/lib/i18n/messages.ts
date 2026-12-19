@@ -79,8 +79,6 @@ export type Messages = {
       readonly leadUpTo: (values: { rate: string | number }) => string;
       readonly promiseMoneyHead: string;
       readonly promiseMoney: (values: { threshold: string | number }) => string;
-      readonly promiseEveryoneHead: string;
-      readonly promiseEveryone: string;
       readonly promiseSimpleHead: string;
       readonly promiseSimple: string;
       readonly start: string;
@@ -2510,7 +2508,6 @@ export type Messages = {
     };
     readonly search: string;
     readonly noMatch: string;
-    readonly verified: string;
     readonly latest: string;
     readonly selected: (values: { id: string | number }) => string;
     readonly noneSelected: string;
@@ -4140,7 +4137,6 @@ export type Messages = {
     readonly alwaysAsk: string;
     readonly phoneJava: {
       readonly title: string;
-      readonly sectionHint: string;
       readonly hint: string;
       readonly name: (values: { major: string | number }) => string;
       readonly builtin: string;
@@ -4150,7 +4146,7 @@ export type Messages = {
       readonly unavailable: string;
       readonly uses: (values: { count: number }) => string;
       readonly remove: string;
-      readonly removeHint: string;
+      readonly removeAgain: string;
       readonly value: (values: { major: string | number }) => string;
     };
     readonly languages: {
@@ -4278,6 +4274,7 @@ export type Messages = {
     };
     readonly totals: string;
     readonly whatIsSent: string;
+    readonly whatIsCounted: string;
     readonly sentIntro: string;
     readonly sentNext: string;
     readonly sentToday: string;
@@ -4462,6 +4459,7 @@ export type Messages = {
       readonly when: string;
     };
     readonly none: string;
+    readonly nothingYet: string;
     readonly kind: {
       readonly install: string;
       readonly repair: string;
@@ -4712,7 +4710,6 @@ export type Messages = {
     readonly installations: string;
     readonly storage: (values: { size: string | number }) => string;
     readonly noShots: string;
-    readonly pressF2: string;
     readonly lastLine: (values: { date: string | number }) => string;
     readonly folder: string;
     readonly toInstallation: string;
@@ -4803,7 +4800,7 @@ export type Messages = {
     readonly more: string;
     readonly notInCatalog: string;
     readonly addToCatalog: string;
-    readonly modpacksHint: string;
+    readonly modpackIsInstallation: string;
     readonly importing: string;
     readonly by: (values: { author: string | number }) => string;
     readonly downloads: (values: { count: string | number }) => string;
@@ -4840,7 +4837,6 @@ export type Messages = {
       readonly notKept: string;
       readonly fetchAsked: string;
       readonly versionGone: string;
-      readonly onPhone: string;
       readonly phoneFact: string;
       readonly phoneCheck: (values: {
         day: string | number;
@@ -4889,6 +4885,8 @@ export type Messages = {
       readonly reviewThingsPlain: string;
       readonly reviewEnglish: string;
       readonly gallery: string;
+      readonly trailer: string;
+      readonly trailerPlay: string;
       readonly versions: string;
       readonly chooseInstallation: string;
       readonly noVersions: string;
@@ -5146,6 +5144,7 @@ export type Messages = {
       readonly more: (values: { count: string | number }) => string;
       readonly install: (values: { title: string | number }) => string;
       readonly update: (values: { title: string | number }) => string;
+      readonly replace: (values: { loader: string | number }) => string;
       readonly installAll: (values: { count: string | number }) => string;
       readonly fixAll: (values: { count: string | number }) => string;
       readonly names: {
@@ -5161,6 +5160,21 @@ export type Messages = {
         title: string | number;
         platforms: string | number;
       }) => string;
+      readonly knownIntro: string;
+      readonly knownNewer: (values: {
+        title: string | number;
+        found: string | number;
+        good: string | number;
+      }) => string;
+      readonly knownOlder: (values: {
+        title: string | number;
+        found: string | number;
+        good: string | number;
+      }) => string;
+      readonly knownOff: (values: { title: string | number; found: string | number }) => string;
+      readonly updateTo: (values: { number: string | number }) => string;
+      readonly rollBack: (values: { number: string | number }) => string;
+      readonly turnOff: string;
     };
     readonly launchCheck: {
       readonly title: string;
@@ -5170,6 +5184,12 @@ export type Messages = {
       readonly fixedTitle: string;
       readonly fixed: string;
       readonly play: string;
+      readonly knownTitle: string;
+      readonly knownHelp: string;
+      readonly fixPlay: string;
+      readonly playNewer: (values: { n: string | number }) => string;
+      readonly playOlder: (values: { n: string | number }) => string;
+      readonly playOff: string;
     };
     readonly safety: {
       readonly fileLine: (values: { name: string | number; size: string | number }) => string;
@@ -5225,6 +5245,7 @@ export type Messages = {
       readonly fits: string;
       readonly gameFolder: string;
       readonly fitsMore: (values: { count: string | number }) => string;
+      readonly fitsLess: string;
       readonly untouched: string;
       readonly pickZip: string;
       readonly pickFolder: string;
@@ -5452,6 +5473,7 @@ export type Messages = {
       readonly inputPlaceholder: string;
       readonly modrinthWay: string;
       readonly curseforgeWay: string;
+      readonly packwizWay: string;
       readonly searchModrinth: string;
       readonly tryLink: string;
       readonly send: string;
@@ -5812,8 +5834,6 @@ export type Messages = {
       readonly requestsGroup: string;
       readonly requestsWaiting: (values: { count: number }) => string;
       readonly fitsOnly: string;
-      readonly phoneOnly: string;
-      readonly phoneAll: string;
       readonly allOf: {
         readonly mod: string;
         readonly resourcepack: string;
@@ -6032,6 +6052,76 @@ export type Messages = {
       readonly update: string;
       readonly playAsIs: string;
       readonly unfollow: string;
+    };
+    readonly packYours: {
+      readonly yourMods: string;
+      readonly yourModsHelp: string;
+      readonly keep: string;
+      readonly off: string;
+      readonly remove: string;
+      readonly inPack: string;
+      readonly noVersion: (values: { game: string | number }) => string;
+      readonly newer: (values: { version: string | number; game: string | number }) => string;
+    };
+    readonly packHistory: {
+      readonly title: string;
+      readonly help: string;
+      readonly all: string;
+      readonly pageTitle: string;
+      readonly back: string;
+      readonly now: string;
+      readonly you: string;
+      readonly someone: string;
+      readonly added: (values: { count: string | number }) => string;
+      readonly updated: (values: { count: string | number }) => string;
+      readonly removed: (values: { count: string | number }) => string;
+      readonly same: string;
+      readonly restored: (values: { version: string | number }) => string;
+      readonly restoreTitle: (values: { version: string | number }) => string;
+      readonly restoreText: (values: {
+        number: string | number;
+        version: string | number;
+      }) => string;
+      readonly restoreGo: string;
+      readonly restoring: string;
+      readonly cancel: string;
+      readonly done: (values: { version: string | number; number: string | number }) => string;
+      readonly behind: string;
+      readonly reading: string;
+      readonly failed: string;
+    };
+    readonly packAuthors: {
+      readonly title: string;
+      readonly help: string;
+      readonly owner: string;
+      readonly author: string;
+      readonly you: string;
+      readonly notFriend: string;
+      readonly add: string;
+      readonly addTitle: string;
+      readonly addHint: string;
+      readonly addNone: string;
+      readonly addGo: string;
+      readonly adding: string;
+      readonly addNote: (values: { most: string | number }) => string;
+      readonly current: string;
+      readonly old: string;
+      readonly more: (values: { nick: string | number }) => string;
+      readonly remove: string;
+      readonly notInstalled: (values: { nick: string | number }) => string;
+      readonly full: (values: { most: string | number }) => string;
+      readonly notAFriend: (values: { nick: string | number }) => string;
+      readonly cancel: string;
+    };
+    readonly packAuthor: {
+      readonly tag: string;
+      readonly behind: (values: { nick: string | number; number: string | number }) => string;
+      readonly behindYou: (values: { number: string | number }) => string;
+      readonly behindHelp: (values: { number: string | number }) => string;
+      readonly take: (values: { number: string | number }) => string;
+      readonly takeFailed: string;
+      readonly newVersion: string;
+      readonly whoFixed: string;
     };
     readonly favs: {
       readonly button: string;
@@ -7003,7 +7093,6 @@ export type Messages = {
       instance: string | number;
       date: string | number;
     }) => string;
-    readonly toastNew: string;
     readonly toastAll: string;
     readonly close: string;
     readonly byNick: string;
@@ -7023,15 +7112,12 @@ export type Messages = {
       readonly worn: string;
       readonly wearAll: string;
       readonly wearInstead: string;
-      readonly later: string;
-      readonly newOne: string;
       readonly newMany: (values: { count: number }) => string;
       readonly newAchievements: (values: { count: number }) => string;
       readonly moreRewards: (values: { count: number }) => string;
-      readonly moreAchievements: (values: { count: number }) => string;
-      readonly alsoEarned: (values: { names: string | number }) => string;
       readonly choose: string;
       readonly signIn: string;
+      readonly signInWear: string;
       readonly wearFailed: string;
       readonly trophy: string;
       readonly trophiesGot: (values: { count: number }) => string;
@@ -8013,11 +8099,14 @@ export type Messages = {
     readonly mandatory: string;
     readonly noNotes: string;
     readonly availableBody: string;
+    readonly availableBodyRestart: string;
     readonly download: string;
     readonly downloading: string;
     readonly downloadingPercent: (values: { percent: string | number }) => string;
     readonly readyBody: string;
+    readonly readyBodyRestart: string;
     readonly readyShort: string;
+    readonly readyShortRestart: string;
     readonly restartNow: string;
     readonly installingNow: string;
     readonly readyBarTitle: (values: { version: string | number }) => string;
@@ -8070,6 +8159,7 @@ export type Messages = {
         readonly available: (values: { version: string | number }) => string;
         readonly downloading: (values: { version: string | number }) => string;
         readonly ready: (values: { version: string | number }) => string;
+        readonly readyRestart: (values: { version: string | number }) => string;
         readonly failed: string;
         readonly readyPhone: (values: { version: string | number }) => string;
       };
@@ -8228,6 +8318,7 @@ export type Messages = {
     readonly reportWhy: string;
     readonly reportOther: string;
     readonly safetyTip: string;
+    readonly safetyTipShort: string;
     readonly safetyTipOk: string;
     readonly you: string;
     readonly readOnly: string;
@@ -9736,6 +9827,7 @@ export type Messages = {
   readonly unsaved: {
     readonly title: string;
     readonly notSaved: string;
+    readonly which: string;
     readonly save: string;
     readonly cancel: string;
     readonly discard: string;
@@ -9927,7 +10019,8 @@ export type Messages = {
         readonly config: string;
         readonly crashReports: string;
       };
-      readonly intro: string;
+      readonly introShort: string;
+      readonly howManual: string;
       readonly pathLabel: string;
       readonly filesApp: string;
       readonly appName: string;
@@ -9944,6 +10037,16 @@ export type Messages = {
       readonly retrying: string;
       readonly copyPath: string;
       readonly copied: string;
+    };
+    readonly fromGame: {
+      readonly title: string;
+      readonly pick: {
+        readonly mods: string;
+        readonly resourcepacks: string;
+        readonly shaderpacks: string;
+      };
+      readonly another: string;
+      readonly back: string;
     };
   };
   readonly parental: {
@@ -10478,6 +10581,48 @@ export type Messages = {
       readonly returnButton: string;
       readonly openButton: string;
       readonly closeTab: string;
+    };
+    readonly phoneLinks: {
+      readonly packs: string;
+      readonly shaders: string;
+      readonly mods: string;
+      readonly datapacks: string;
+      readonly own: (values: { count: string | number }) => string;
+      readonly ownNone: string;
+      readonly catalog: string;
+      readonly fromPhone: string;
+      readonly inLauncher: string;
+      readonly added: (values: { name: string | number }) => string;
+      readonly helpCatalog: (values: { version: string | number }) => string;
+      readonly helpPhone: string;
+      readonly helpAppears: string;
+      readonly helpOldGame: string;
+      readonly helpRestart: string;
+      readonly helpModsCatalog: (values: { version: string | number }) => string;
+      readonly saveCopy: string;
+      readonly copySaved: string;
+      readonly sendFriend: string;
+      readonly worldFacts: (values: { size: string | number; when: string | number }) => string;
+      readonly helpSaveCopy: string;
+      readonly helpSend: string;
+      readonly copies: string;
+      readonly copiesFacts: (values: { count: string | number; size: string | number }) => string;
+      readonly copiesNone: string;
+      readonly restore: string;
+      readonly restored: (values: { name: string | number }) => string;
+      readonly allCopies: string;
+      readonly helpRestore: string;
+      readonly screenshot: string;
+      readonly share: string;
+      readonly allShots: string;
+      readonly safeTitle: string;
+      readonly safeText: string;
+      readonly ok: string;
+      readonly qr: string;
+      readonly qrText: string;
+      readonly noBrowser: string;
+      readonly help: string;
+      readonly close: string;
     };
   };
   readonly accountSafety: {

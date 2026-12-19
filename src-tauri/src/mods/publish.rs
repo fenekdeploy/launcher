@@ -567,6 +567,9 @@ pub enum Published {
     /// Some files stopped it: `code` says why (`not_in_catalog`, `held`,
     /// `not_allowed`, `too_big`), `paths` which.
     Refused { code: String, paths: Vec<String> },
+    /// A co-author's update came after someone else's: `version` is
+    /// the one the code leads to now; nothing moved.
+    Behind { version: String },
 }
 
 /// A refusal the catalog names files in.

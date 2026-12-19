@@ -13,6 +13,7 @@ use std::process::ExitStatus;
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
+use tauri::plugin::mobile::PluginInvokeError;
 use tauri::plugin::{Builder, PluginHandle, TauriPlugin};
 use tauri::{Runtime, Wry};
 
@@ -125,14 +126,30 @@ pub fn launcher_exit(pid: u32) -> Option<phone::LauncherExit> {
 /// How long Android may take to record a process's end.
 const EXIT_REASON_WAIT: Duration = Duration::from_secs(2);
 
-/// The launcher's tab the game screen asked for (`GamePlugin.wantedScreen`, stage
-/// 15), taken once: only `worlds` is a tab it may ask for, anything else is dropped.
+/// The launcher's screen the game screen asked for (`GamePlugin.wantedScreen`), taken
+/// once: a word of [`phone::SCREENS`], anything else is dropped.
 pub fn wanted_screen() -> Option<&'static str> {
     let answer = GAME
         .get()?
         .ask::<serde_json::Value>("wantedScreen", serde_json::json!({}))
         .ok()?;
-    (answer.get("screen")?.as_str()? == "worlds").then_some("worlds")
+    screen_word(answer.get("screen")?.as_str()?)
+}
+
+/// Brings the game screen's task to the front (`GamePlugin.toGame`); false when it has none.
+pub fn back_to_game() -> bool {
+    GAME.get()
+        .and_then(|game| {
+            game.ask::<serde_json::Value>("toGame", serde_json::json!({}))
+                .ok()
+        })
+        .and_then(|answer| answer.get("shown")?.as_bool())
+        .unwrap_or(false)
+}
+
+/// `word` when it is one of [`phone::SCREENS`].
+pub fn screen_word(word: &str) -> Option<&'static str> {
+    phone::SCREENS.iter().copied().find(|s| *s == word)
 }
 
 /// A computer's sign-in code from an opened `oauth.lapi.sh/link` (`GamePlugin.wantedLink`,
@@ -258,6 +275,12 @@ pub fn start(
         name: game_process_name().ok_or_else(unavailable)?,
         exit: launch.run.join(phone::EXIT_FILE),
     };
+    // After the game, the class cache's dump it left (`GameCds.kt`), once the launcher's
+    // screen is back to ask.
+    let on_exit = move |outcome| {
+        on_exit(outcome);
+        std::thread::spawn(class_cache_dump);
+    };
     child::supervise_remote(
         process,
         pid,
@@ -267,6 +290,20 @@ pub fn start(
         on_exit,
     )
     .map_err(|_| unavailable())
+}
+
+/// Asks the app to start the class cache's dump a game left, in its `:tool` process; tries
+/// for a minute while the launcher's screen is not there to answer.
+fn class_cache_dump() {
+    let Some(game) = GAME.get() else { return };
+    for _ in 0..12 {
+        match game.ask::<serde_json::Value>("cds", serde_json::json!({})) {
+            Err(PluginInvokeError::UnreachableWebview) => {
+                std::thread::sleep(Duration::from_secs(5))
+            }
+            _ => return,
+        }
+    }
 }
 
 /// The pid the app's process `suffix` writes into `run` once it took the launch. Waits

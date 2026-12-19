@@ -28,7 +28,7 @@ import { useFocusBack } from '../../components/useFocusBack';
 import a11y from '../../components/a11y.module.css';
 import btn from '../../components/Button.module.css';
 import type { AppSnapshot, Gallery, InstanceSummary, Screenshot } from '../../lib/contracts';
-import { formatBytes } from '../../lib/format';
+import { formatBytes, gameVersionName } from '../../lib/format';
 import { focusLost, typing } from '../../lib/focus';
 import { describeIpcError, ipc } from '../../lib/ipc';
 import { isolate, numberLocale, strings } from '../../lib/strings';
@@ -824,8 +824,10 @@ export function GalleryView({
     const mine = shotsOf(one.id);
     const newest = mine[0];
     if (newest === undefined) {
+      // How to take a shot is told once, above or beside the list, not on every row; the
+      // row says which game, in one line as the hint did.
       return {
-        meta: onPhone() ? t.phone.pressShot : t.pressF2,
+        meta: <bdi>{strings.loaders.game({ version: gameVersionName(one.versionId) })}</bdi>,
         tone: 'neutral' as const,
         state: t.noShots,
       };

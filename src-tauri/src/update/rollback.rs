@@ -27,6 +27,12 @@ struct Pending {
     from: String,
     to: String,
     starts: u32,
+    /// A signed revocation of `from` sent the launcher to `to`: never back there.
+    #[serde(default)]
+    from_revoked: bool,
+    /// The first start of this attempt has made its own copy of the records.
+    #[serde(default)]
+    backed_up: bool,
 }
 
 /// Shown once by the version the launcher went back to.
@@ -43,8 +49,12 @@ pub struct RolledBack {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Start {
     Normal,
-    /// The first start of the new version: back up what it may change.
-    First,
+    /// The first start of the new version: back up what it may change. `fresh` the
+    /// first time in this attempt, when a copy left from an earlier update to the same
+    /// version is replaced; a start that did not count keeps the copy made.
+    First {
+        fresh: bool,
+    },
     /// The update to `to` was handed to the installer and this is still the version
     /// before, which never saw `to` start: it did not install.
     NotInstalled {
@@ -54,6 +64,11 @@ pub enum Start {
     GoBack {
         to: String,
         failed: String,
+    },
+    /// The new version did not start, but the one before, `revoked`, was withdrawn:
+    /// the launcher stays, and the watch ends.
+    NoWayBack {
+        revoked: String,
     },
 }
 
@@ -71,14 +86,17 @@ fn write<T: Serialize>(path: &Path, value: &T) -> std::io::Result<()> {
     crate::storage::atomic::write(path, &json)
 }
 
-/// Before an update installs: from `from` to `to`, no start yet.
-pub fn before_install(dir: &Path, from: &str, to: &str) -> std::io::Result<()> {
+/// Before an update installs: from `from` to `to`, no start yet; `from_revoked` when a
+/// signed revocation of `from` sends the launcher there.
+pub fn before_install(dir: &Path, from: &str, to: &str, from_revoked: bool) -> std::io::Result<()> {
     write(
         &dir.join(PENDING),
         &Pending {
             from: from.to_owned(),
             to: to.to_owned(),
             starts: 0,
+            from_revoked,
+            backed_up: false,
         },
     )
 }
@@ -108,10 +126,18 @@ pub fn on_start(dir: &Path, current: &str) -> Start {
         return Start::Normal;
     }
     let failed_before = pending.starts;
+    if failed_before >= FAILED_STARTS && pending.from_revoked {
+        let _ = std::fs::remove_file(&path);
+        return Start::NoWayBack {
+            revoked: pending.from,
+        };
+    }
     pending.starts += 1;
+    let fresh = !pending.backed_up;
+    pending.backed_up = true;
     let _ = write(&path, &pending);
     if failed_before == 0 {
-        Start::First
+        Start::First { fresh }
     } else if failed_before >= FAILED_STARTS && semver::Version::parse(&pending.from).is_ok() {
         Start::GoBack {
             to: pending.from,
@@ -175,8 +201,8 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let dir = dir.path();
         assert_eq!(on_start(dir, "0.2.0"), Start::Normal, "nothing pending");
-        before_install(dir, "0.2.0", "0.3.0").unwrap();
-        assert_eq!(on_start(dir, "0.3.0"), Start::First);
+        before_install(dir, "0.2.0", "0.3.0", false).unwrap();
+        assert_eq!(on_start(dir, "0.3.0"), Start::First { fresh: true });
         assert_eq!(on_start(dir, "0.3.0"), Start::Normal, "second start");
         assert_eq!(
             on_start(dir, "0.3.0"),
@@ -208,8 +234,8 @@ mod tests {
     fn a_good_start_ends_the_watch() {
         let dir = tempfile::tempdir().unwrap();
         let dir = dir.path();
-        before_install(dir, "0.2.0", "0.3.0").unwrap();
-        assert_eq!(on_start(dir, "0.3.0"), Start::First);
+        before_install(dir, "0.2.0", "0.3.0", false).unwrap();
+        assert_eq!(on_start(dir, "0.3.0"), Start::First { fresh: true });
         healthy(dir, "0.2.0");
         assert!(dir.join(PENDING).exists(), "another version's start");
         healthy(dir, "0.3.0");
@@ -223,7 +249,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let dir = dir.path();
         // Handed to the installer, and the version before starts again.
-        before_install(dir, "0.2.0", "0.3.0").unwrap();
+        before_install(dir, "0.2.0", "0.3.0", false).unwrap();
         assert_eq!(
             on_start(dir, "0.2.0"),
             Start::NotInstalled { to: "0.3.0".into() }
@@ -231,16 +257,16 @@ mod tests {
         assert_eq!(on_start(dir, "0.2.0"), Start::Normal, "told once");
 
         // An install that failed in the launcher's sight was told then.
-        before_install(dir, "0.2.0", "0.3.0").unwrap();
+        before_install(dir, "0.2.0", "0.3.0", false).unwrap();
         not_installing(dir);
         assert_eq!(on_start(dir, "0.2.0"), Start::Normal);
 
         // The new version started and the player put the old one back by hand, or
         // another version came: neither is an install that did not happen.
-        before_install(dir, "0.2.0", "0.3.0").unwrap();
-        assert_eq!(on_start(dir, "0.3.0"), Start::First);
+        before_install(dir, "0.2.0", "0.3.0", false).unwrap();
+        assert_eq!(on_start(dir, "0.3.0"), Start::First { fresh: true });
         assert_eq!(on_start(dir, "0.2.0"), Start::Normal);
-        before_install(dir, "0.2.0", "0.3.0").unwrap();
+        before_install(dir, "0.2.0", "0.3.0", false).unwrap();
         assert_eq!(on_start(dir, "0.4.0"), Start::Normal);
     }
 
@@ -248,21 +274,25 @@ mod tests {
     fn starts_to_the_tray_that_stay_up_never_send_the_launcher_back() {
         let dir = tempfile::tempdir().unwrap();
         let dir = dir.path();
-        before_install(dir, "0.2.0", "0.3.0").unwrap();
-        assert_eq!(on_start(dir, "0.3.0"), Start::First);
+        before_install(dir, "0.2.0", "0.3.0", false).unwrap();
+        assert_eq!(on_start(dir, "0.3.0"), Start::First { fresh: true });
         assert!(uncounted(dir, "0.3.0"));
         assert!(!uncounted(dir, "0.2.0"), "another version's record stays");
         for _ in 0..5 {
             // The first start again: its copy of the settings is kept as it is.
-            assert_eq!(on_start(dir, "0.3.0"), Start::First);
+            assert_eq!(on_start(dir, "0.3.0"), Start::First { fresh: false });
             assert!(uncounted(dir, "0.3.0"));
         }
-        assert_eq!(on_start(dir, "0.3.0"), Start::First);
+        assert_eq!(on_start(dir, "0.3.0"), Start::First { fresh: false });
         assert_eq!(on_start(dir, "0.3.0"), Start::Normal);
         assert!(uncounted(dir, "0.3.0"));
         assert!(uncounted(dir, "0.3.0"));
         assert!(!uncounted(dir, "0.3.0"));
-        assert_eq!(on_start(dir, "0.3.0"), Start::First, "never below none");
+        assert_eq!(
+            on_start(dir, "0.3.0"),
+            Start::First { fresh: false },
+            "never below none"
+        );
         healthy(dir, "0.3.0");
         assert!(!uncounted(dir, "0.3.0"));
         assert!(!dir.join(PENDING).exists());
@@ -280,9 +310,43 @@ mod tests {
                 from: "../../etc".into(),
                 to: "0.3.0".into(),
                 starts: 9,
+                from_revoked: false,
+                backed_up: true,
             },
         )
         .unwrap();
         assert_eq!(on_start(dir, "0.3.0"), Start::Normal, "not a version");
+    }
+
+    #[test]
+    fn a_withdrawn_version_is_never_gone_back_to() {
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
+        // 0.3.0 was revoked and sent the launcher to 0.2.0, which then never starts well.
+        before_install(dir, "0.3.0", "0.2.0", true).unwrap();
+        assert_eq!(on_start(dir, "0.2.0"), Start::First { fresh: true });
+        assert_eq!(on_start(dir, "0.2.0"), Start::Normal);
+        assert_eq!(
+            on_start(dir, "0.2.0"),
+            Start::NoWayBack {
+                revoked: "0.3.0".into()
+            }
+        );
+        assert!(!dir.join(PENDING).exists(), "the watch ends");
+        assert_eq!(on_start(dir, "0.2.0"), Start::Normal);
+    }
+
+    #[test]
+    fn a_record_from_before_the_new_fields_still_reads() {
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
+        std::fs::write(
+            dir.join(PENDING),
+            br#"{"from":"0.2.0","to":"0.3.0","starts":0}"#,
+        )
+        .unwrap();
+        assert_eq!(on_start(dir, "0.3.0"), Start::First { fresh: true });
+        assert_eq!(on_start(dir, "0.3.0"), Start::Normal);
+        assert!(matches!(on_start(dir, "0.3.0"), Start::GoBack { .. }));
     }
 }

@@ -319,6 +319,9 @@ fn dependency_kind(dependency: &str, missing: bool) -> CrashKind {
         _ if dependency.starts_with("openjdk") || dependency.starts_with("java hotspot") => {
             CrashKind::JavaTooOld
         }
+        // A loader missing altogether: the mod is another loader's, as this one
+        // would give itself.
+        _ if missing && loader_name(&dependency).is_some() => CrashKind::ModForOtherLoader,
         "fabricloader" | "fabric-loader" | "fabric loader" | "quilt_loader" | "quilt loader"
         | "forge" | "minecraft forge" | "neoforge" | "fml" | "javafml" | "lowcodefml" => {
             CrashKind::LoaderTooOld
@@ -326,6 +329,39 @@ fn dependency_kind(dependency: &str, missing: bool) -> CrashKind {
         _ if missing => CrashKind::MissingDependency,
         _ => CrashKind::WrongDependencyVersion,
     }
+}
+
+/// The loader a dependency ID or name stands for, by the name players know.
+fn loader_name(dependency: &str) -> Option<&'static str> {
+    match dependency.to_lowercase().as_str() {
+        "fabricloader" | "fabric-loader" | "fabric loader" => Some("Fabric"),
+        "quilt_loader" | "quilt loader" => Some("Quilt"),
+        "forge" | "minecraft forge" => Some("Forge"),
+        "neoforge" => Some("NeoForge"),
+        _ => None,
+    }
+}
+
+/// A mod that needs a loader that is not there is made for that loader: said as
+/// the file check says it, by the mod's name, with no requirement to meet.
+fn as_other_loader(d: &mut CoreDiagnosis) {
+    let Some(loader) = d.details.get("dependencyId").and_then(|id| loader_name(id)) else {
+        return;
+    };
+    let name = d
+        .details
+        .get("mod")
+        .or_else(|| d.details.get("modId"))
+        .cloned()
+        .unwrap_or_default();
+    for key in ["dependency", "dependencyId", "required", "found", "count"] {
+        d.details.remove(key);
+    }
+    d.details.insert("loader".to_owned(), loader.to_owned());
+    if !name.is_empty() {
+        d.details.insert("file".to_owned(), name);
+    }
+    d.actions.retain(|a| *a != CrashAction::LoaderSettings);
 }
 
 /// "version 1.2 or later" → "1.2 or later"; "any version" says nothing.
@@ -781,9 +817,11 @@ fn mods_at_runtime(cx: &Context) -> Option<CoreDiagnosis> {
             r"Could not execute entrypoint stage '(\w+)' due to errors, provided by '([^']+)'|Failed to create mod instance\. ModID: ([^\s,]+)|(?:^|\s)(\S+) \((\S+)\) has failed to load correctly|Mod (\S+) has failed to load correctly|Caught exception from (.+?) \((\S+)\)",
         )
     });
+    // OptiFine's own "(Reflector) Class not present" lines come in every run and name
+    // no failure.
     static OPTIFINE: LazyLock<Regex> = LazyLock::new(|| {
         re(
-            r"(?i)optifine.*(reflector|NoSuchMethodError|NoSuchFieldError|invalid services|incompatible|not compatible)|(reflector|invalid services).*optifine",
+            r"(?i)optifine.*(NoSuchMethodError|NoSuchFieldError|invalid services|incompatible|not compatible)|(NoSuchMethodError|NoSuchFieldError|invalid services).*optifine",
         )
     });
     if let Some((line, _)) = cx.find(&OPTIFINE) {
@@ -2020,6 +2058,13 @@ pub fn diagnose_with(
     d.details.retain(|_, v| !v.is_empty());
     memory_set_by_options(&mut d, &cx, input.jvm_options);
     // A mod missing or too old: the catalog may have the one it needs.
+    if d.kind == CrashKind::ModForOtherLoader && d.details.contains_key("dependencyId") {
+        as_other_loader(&mut d);
+    }
+    // The catalog's version of a mod made for another loader takes its place.
+    if d.kind == CrashKind::ModForOtherLoader && d.details.contains_key("modId") {
+        d.actions.insert(0, CrashAction::UpdateMod);
+    }
     if matches!(
         d.kind,
         CrashKind::MissingDependency | CrashKind::WrongDependencyVersion

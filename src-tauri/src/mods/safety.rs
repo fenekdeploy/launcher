@@ -190,7 +190,7 @@ pub enum SafetyConfirmResult {
     Cancelled,
     ContentDrop { report: ContentDropReport },
     JarMod { view: crate::jar_mods::JarModsView },
-    PhoneMod { name: String },
+    PhoneFile { name: String },
 }
 
 /// A single desktop-dropped file staged until the player answers `ModSafetyDialog`.
@@ -216,11 +216,12 @@ pub enum StagedBatch {
         name: String,
         sha1: String,
     },
-    PhonePickMod {
+    /// A mod or pack picked on the phone (`phone_pick_game_file`), for the folder its kind
+    /// goes in.
+    PhonePick {
         instance_id: InstanceId,
         path: PathBuf,
         _guard: PickedGuard,
-        name: String,
         sha1: String,
         sniffed: Sniffed,
     },

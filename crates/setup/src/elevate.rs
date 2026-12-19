@@ -213,7 +213,10 @@ pub fn prepare(prepare: &Prepare) -> u8 {
     let mut code = 0;
     let mut made = Vec::new();
     for folder in &folders {
-        code = match std::fs::create_dir_all(folder) {
+        // Made here and now, or refused: create_dir fails on a folder another run
+        // made meanwhile, which is then neither given to the player nor taken back.
+        // Its parent is a Program Files folder (`may_prepare`), which is there.
+        code = match std::fs::create_dir(folder) {
             Ok(()) => 0,
             Err(_) => 2,
         };

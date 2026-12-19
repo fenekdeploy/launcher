@@ -18,6 +18,7 @@ use std::time::{Duration, Instant};
 use serde_json::{Value, json};
 use tauri::{AppHandle, Runtime};
 
+use super::book::{Book, Rule};
 use super::store::{self, Store, Taken};
 use crate::friends::{Friends, FriendsProblem};
 use crate::storage::paths::DataRoot;
@@ -118,11 +119,13 @@ fn time(at: i64, now: i64) -> Option<i64> {
 }
 
 /// This device's items as the service keeps them: key to the number compared,
-/// which wins and the value.
-fn items(store: &Store, now: i64) -> BTreeMap<String, (i64, Keep, Value)> {
+/// which wins and the value. One the team gives by hand is never sent: the
+/// service refuses it.
+fn items(store: &Store, book: &Book, now: i64) -> BTreeMap<String, (i64, Keep, Value)> {
     let mut out = BTreeMap::new();
+    let hand = |id: &str| book.items().any(|i| i.id == id && i.rule == Rule::Hand);
     for (id, at) in &store.earned {
-        if let (true, Some(at)) = (word(id), time(*at, now)) {
+        if let (true, false, Some(at)) = (word(id), hand(id), time(*at, now)) {
             out.insert(format!("earned/{id}"), (at, Keep::Earliest, json!(at)));
         }
     }
@@ -161,8 +164,8 @@ fn better(keep: Keep, new: i64, old: i64) -> bool {
 }
 
 /// What this device has that the service is not known to have, or has worse.
-pub(super) fn to_send(store: &Store, now: i64) -> Vec<(String, i64, Value)> {
-    items(store, now)
+pub(super) fn to_send(store: &Store, book: &Book, now: i64) -> Vec<(String, i64, Value)> {
+    items(store, book, now)
         .into_iter()
         .filter(|(key, (rank, keep, _))| {
             store
@@ -190,15 +193,19 @@ fn remember_sent(store: &mut Store, key: &str, rank: i64) {
 }
 
 /// Takes one item the service sent: kept here when earlier or larger, and
-/// remembered as what the service has. Whether the store changed here.
+/// remembered as what the service has. What this computer had before is kept
+/// with it ([`Store::pulled`]), to go back to when the account leaves. Whether
+/// the store changed here.
 pub(super) fn take(store: &mut Store, key: &str, value: &Value) -> bool {
     let rank = |v: &Value| v.as_i64();
     if key == "seen" {
         let Some(at) = rank(value) else { return false };
         remember_sent(store, key, at);
-        let changed = at > store.seen_until;
-        store.seen_until = store.seen_until.max(at);
-        return changed;
+        if at <= store.seen_until || !store.mark_pulled(key, json!(store.seen_until)) {
+            return false;
+        }
+        store.seen_until = at;
+        return true;
     }
     let Some((kind, rest)) = key.split_once('/') else {
         return false;
@@ -210,13 +217,12 @@ pub(super) fn take(store: &mut Store, key: &str, value: &Value) -> bool {
                 return false;
             }
             remember_sent(store, key, at);
-            match store.earned.get(rest) {
-                Some(here) if *here <= at => false,
-                _ => {
-                    store.earned.insert(rest.to_owned(), at);
-                    true
-                }
+            let here = store.earned.get(rest).copied();
+            if here.is_some_and(|here| here <= at) || !store.mark_pulled(key, json!(here)) {
+                return false;
             }
+            store.earned.insert(rest.to_owned(), at);
+            true
         }
         "grant" if word(rest) => {
             // Given by the team, or taken back; never sent from here.
@@ -236,11 +242,18 @@ pub(super) fn take(store: &mut Store, key: &str, value: &Value) -> bool {
                 return false;
             };
             remember_sent(store, key, n);
-            let before = store.facts.get(rest).copied();
-            store.raise(rest, n as u64);
-            store.facts.get(rest).copied() != before
+            if !store.facts.contains_key(rest) && store.facts.len() >= store::MAX_ENTRIES {
+                return false;
+            }
+            let here = store.facts.get(rest).copied();
+            if here.is_some_and(|here| here >= n as u64) || !store.mark_pulled(key, json!(here)) {
+                return false;
+            }
+            store.facts.insert(rest.to_owned(), n as u64);
+            true
         }
         "tab" if advancement(rest) => {
+            // Worked out again from the advancements when the account leaves.
             let Some(at) = rank(value) else { return false };
             remember_sent(store, key, at);
             store.whole_tab(rest, at)
@@ -250,43 +263,60 @@ pub(super) fn take(store: &mut Store, key: &str, value: &Value) -> bool {
                 return false;
             };
             remember_sent(store, key, taken.at);
-            match store.taken.get(rest) {
-                Some(here) if here.at <= taken.at => false,
-                Some(_) => {
-                    store.taken.insert(
-                        rest.to_owned(),
-                        Taken {
-                            instance: name(&taken.instance),
-                            world: name(&taken.world),
-                            at: taken.at,
-                        },
-                    );
-                    true
-                }
-                None => store.take(
-                    rest,
-                    Taken {
-                        instance: name(&taken.instance),
-                        world: name(&taken.world),
-                        at: taken.at,
-                    },
-                ),
+            let here = store.taken.get(rest).cloned();
+            if here.as_ref().is_some_and(|here| here.at <= taken.at) {
+                return false;
             }
+            if here.is_none() && (store.taken.len() >= store::MAX_TAKEN || rest.len() > 200) {
+                return false;
+            }
+            let before = here.map_or(Value::Null, |h| {
+                serde_json::to_value(h).unwrap_or(Value::Null)
+            });
+            if !store.mark_pulled(key, before) {
+                return false;
+            }
+            store.taken.insert(
+                rest.to_owned(),
+                Taken {
+                    instance: name(&taken.instance),
+                    world: name(&taken.world),
+                    at: taken.at,
+                },
+            );
+            true
         }
         _ => false,
     }
 }
 
-/// Starts over when the account is another than the one exchanged with last.
+/// Starts over when the account is another than the one exchanged with last:
+/// what the last one brought here goes first.
 pub(super) fn bind(store: &mut Store, account: &str) -> bool {
     if store.account == account {
         return false;
     }
+    store.forget_account();
     store.account = account.to_owned();
-    store.rev = 0;
-    store.sent.clear();
-    store.granted.clear();
     true
+}
+
+/// Whether the store last exchanged with `account`.
+pub fn bound(root: &DataRoot, account: &str) -> bool {
+    store::read(root).account == account
+}
+
+/// The Fenek account left this computer: what it brought here goes, and the
+/// next signed-in check exchanges at once.
+pub fn left(root: &DataRoot) {
+    store::change(root, |s| {
+        let had = !s.account.is_empty() || !s.pulled.is_empty() || !s.granted.is_empty();
+        s.forget_account();
+        (had, ())
+    });
+    *LAST
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
 }
 
 fn query(since: i64, after: &str) -> String {
@@ -346,26 +376,35 @@ pub async fn pull<R: Runtime>(friends: &Friends, app: &AppHandle<R>, root: &Data
     changed
 }
 
-/// Sends what this device has that the service is not known to have.
+/// Sends what this device has that the service is not known to have. A send
+/// the service refuses as bad is split in halves until the item it refuses is
+/// found; that one is remembered as sent, so it never holds back the rest.
 pub async fn push<R: Runtime>(friends: &Friends, app: &AppHandle<R>, root: &DataRoot) {
     let Some(account) = friends.me() else {
         return;
     };
     let now = chrono::Utc::now().timestamp();
+    let book = super::book::current();
     let items = store::change(root, |s| {
         if s.account != account {
             return (false, Vec::new());
         }
-        (false, to_send(s, now))
+        (false, to_send(s, &book, now))
     });
-    for batch in batches(&items).into_iter().take(MAX_SENDS) {
+    let mut queue: std::collections::VecDeque<Vec<(String, i64, Value)>> = batches(&items).into();
+    let mut sends = 0;
+    while let Some(batch) = queue.pop_front() {
+        if sends >= MAX_SENDS {
+            return;
+        }
+        sends += 1;
         let body = json!({
             "items": batch
                 .iter()
                 .map(|(key, _, value)| json!({ "key": key, "value": value }))
                 .collect::<Vec<_>>(),
         });
-        let Ok(Ok(_)) = friends
+        let answer = friends
             .call_waiting(
                 app,
                 reqwest::Method::POST,
@@ -373,10 +412,19 @@ pub async fn push<R: Runtime>(friends: &Friends, app: &AppHandle<R>, root: &Data
                 Some(body),
                 WAIT,
             )
-            .await
-        else {
-            return;
-        };
+            .await;
+        match answer {
+            Ok(Ok(_)) => {}
+            Ok(Err((400, _))) if batch.len() > 1 => {
+                let (first, second) = batch.split_at(batch.len() / 2);
+                queue.push_front(second.to_vec());
+                queue.push_front(first.to_vec());
+                continue;
+            }
+            // One item the service refuses: never sent again.
+            Ok(Err((400, _))) => {}
+            _ => return,
+        }
         store::change(root, |s| {
             if s.account != account {
                 return (false, ());
@@ -410,12 +458,18 @@ pub async fn show<R: Runtime>(
     root: &DataRoot,
     ids: Vec<String>,
 ) -> Result<(), FriendsProblem> {
+    // The store becomes the account's first, so what another account brought here
+    // is never offered; the service checks against what the account holds.
+    if let Some(account) = friends.me()
+        && !bound(root, &account)
+    {
+        pull(friends, app, root).await;
+    }
     let book = super::book::current();
     if !showable(&store::read(root), &book, &ids) {
         return Err(FriendsProblem::Invalid);
     }
-    // The service checks against what the account holds: what this device
-    // earned goes there first.
+    // What this device earned goes there first.
     push(friends, app, root).await;
     match friends
         .call_waiting(

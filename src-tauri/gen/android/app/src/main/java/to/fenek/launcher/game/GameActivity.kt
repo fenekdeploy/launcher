@@ -34,6 +34,8 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
   private lateinit var capture: MouseCapture
   private lateinit var gamepad: GamepadControls
   private lateinit var clipboard: GameClipboard
+  private lateinit var links: GameLinks
+  private lateinit var linkSheet: GameLinkSheet
   private lateinit var surface: SurfaceView
   // The start screen until the game's first frame.
   private var start: GameStart? = null
@@ -44,6 +46,8 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
   private var framePercent = GameFrame.WHOLE
   // What the surface was last set to: the screen's size and the percent.
   private var frameFor = Triple(0, 0, 0)
+  // The game frame's height against the screen's, for KeyboardLift.
+  private var frameY = 1f
   // The screen's refresh rate and steady frames, once the launch is read.
   private var pace: GamePace? = null
 
@@ -61,7 +65,11 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     }
     val view = SurfaceView(this)
     surface = view
-    view.holder.setFormat(PixelFormat.RGBA_8888)
+    // 32 bits a pixel like the EGL config (an Android 9 Mali refused a surface of another
+    // format), but opaque: versions before 1.17 leave the picture's alpha at 0 in most
+    // places, and an Android 16 screen showed a translucent surface as black, with only
+    // the text of the menus left (nightly Phones runs 46939340521 and 47326856673).
+    view.holder.setFormat(PixelFormat.RGBX_8888)
     view.holder.addCallback(this)
     // The frame follows the screen's size (a rotation, a folding phone opened).
     view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> setFrame() }
@@ -71,11 +79,13 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     controls.visibility = android.view.View.INVISIBLE
     val starting = GameStart(this) { stopStarting() }
     start = starting
-    setContentView(FrameLayout(this).apply {
+    val root = FrameLayout(this).apply {
       addView(view)
       addView(controls)
       addView(starting)
-    })
+    }
+    setContentView(root)
+    KeyboardLift(root, view) { frameY }
     controls.requestFocus()
     // A debug build checks the gyroscope's arithmetic on the phone (GyroChecks in
     // src/debug): the phone lab's play test reads the line it says. A release build has no
@@ -116,7 +126,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
         Log.w("game", "pace checks: not run")
       }
     }
-    capture = MouseCapture(controls, ::button)
+    capture = MouseCapture(controls, ::button) { GameHost.grabbed() }
     controls.onGrab = { grabbed -> capture.follow(grabbed) }
     // Back on Android 13 and newer comes as a back callback, not a key, to an app that
     // targets Android 16 (predictive back): without its own callback the system would
@@ -128,6 +138,8 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     // Its settings open from the controls' settings (stage 5).
     controls.gamepad = gamepad
     clipboard = GameClipboard(this)
+    linkSheet = GameLinkSheet(this)
+    links = GameLinks(this, linkSheet)
     Log.i(TAG, "screen: opened, game started $started, kept state ${savedInstanceState != null}")
     if (started) return
     // Brought back (from the recent apps) after its process ended: the game is gone,
@@ -169,9 +181,11 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     frameFor = now
     val size = GameFrame.size(width, height, framePercent)
     if (size == null) {
+      frameY = 1f
       GameHost.frame(1f, 1f)
       surface.holder.setSizeFromLayout()
     } else {
+      frameY = size[1].toFloat() / height
       GameHost.frame(size[0].toFloat() / width, size[1].toFloat() / height)
       surface.holder.setFixedSize(size[0], size[1])
     }
@@ -209,6 +223,8 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     Log.i(TAG, "screen: shown")
     gamepad.start()
     clipboard.start()
+    links.start()
+    linkSheet.back()
     if (started) GameHost.sound(openal(), true)
   }
 
@@ -216,6 +232,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     Log.i(TAG, "screen: hidden")
     gamepad.stop()
     clipboard.stop()
+    links.stop()
     if (started) GameHost.sound(openal(), false)
     super.onStop()
   }
@@ -234,6 +251,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
   override fun onDestroy() {
     Log.i(TAG, "screen: closed, for good $isFinishing")
     pace?.stop()
+    if (::linkSheet.isInitialized) linkSheet.close()
     if (isFinishing) {
       GameKeep.keep(this, false)
       GameHost.close()
@@ -296,7 +314,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
 
   private fun mouse(event: MotionEvent): Boolean {
     if (!event.isFromSource(InputDevice.SOURCE_MOUSE)) return false
-    capture.at(event.x, event.y)
+    capture.at(event.x, event.y, event.getToolType(0) == MotionEvent.TOOL_TYPE_MOUSE)
     controls.desk = true
     when (event.actionMasked) {
       MotionEvent.ACTION_HOVER_MOVE, MotionEvent.ACTION_MOVE -> GameHost.pointer(2, 1, 0, event.x, event.y)
@@ -368,6 +386,12 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
         controls.framePercent = framePercent
         setFrame()
         controls.words = it.touch
+        links.gameDir = it.dir
+        links.safe = it.safeLinks
+        linkSheet.words = it.links
+        linkSheet.gameDir = it.dir
+        linkSheet.facts = it.facts
+        linkSheet.oldGame = it.lwjgl2
         // A percent the player sets in "Controls" (stage 6) draws the game at once,
         // and stays the installation's own: the core reads the run's `resolution` after
         // the game, a number only.
@@ -382,7 +406,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
         val used = File(it.run, "touch-used")
         controls.onLayout = { word -> Thread { written(used, "$word\n") }.start() }
         controls.options = File(it.dir, "options.txt")
-        controls.onInvite = { GameWorld.toWorlds(this) }
+        controls.onInvite = { GameWorld.toLauncher(this, "worlds") }
       }
       // "Invite friends" in the menus while the game plays its own world, on a phone that
       // may keep it for friends (stage 15): game.json is looked at every two seconds.
@@ -508,6 +532,9 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     // without it, to write a hidden .desktop entry there, which stays in the app's own.
     File(home, ".local/share").mkdirs()
     val shaders = File(filesDir, "mobileglues").apply { mkdirs() }
+    // A Test Lab try (LabPlay, debug only) that starts the game with no caches.
+    val coldLab = BuildConfig.DEBUG && File(filesDir, "lab-cold").isFile
+    MobileGluesSettings.write(this, shaders, coldLab)
     // The engine's LWJGL 2 layer (lwjglx) only for an LWJGL 2 game (and the self-check):
     // a loader's module layer (NeoForge, Forge) takes every jar of the classpath as a
     // module, and lwjglx's org.lwjgl packages would clash with LWJGL 3's own.
@@ -565,6 +592,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
       // An LWJGL 2 game is told a new window size on more than one poll (android/game/glfw).
       "LAUNCHER_LWJGL2=${if (game?.lwjgl2 == true) "1" else "0"}",
     )
+    val javaHome = game?.javaHome ?: File(files, "jre")
     // A native patch the core checked for this game is found before the APK's own.
     val libraries = game?.nativesHome?.let { "${it.path}${File.pathSeparator}$natives" } ?: natives
     // The game's own options first: these come last and win.
@@ -596,6 +624,11 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
         Log.i(TAG, "lab play: quick compiler alone")
         listOf("-XX:TieredStopAtLevel=1")
       } else listOf()
+    ) + (
+      // Java's class cache (GameCds): the archive of the classes an earlier game loaded,
+      // or the list of this game's for one.
+      if (game == null) listOf()
+      else GameCds.options(this, javaHome, java, classpath, modulePath.isNotEmpty(), cold = coldLab)
     )
     val options =
       if (game == null) {
@@ -616,7 +649,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
         ) + (if (modulePath.isEmpty()) listOf() else listOf("--module-path=${modulePath.joinToString(":")}"))
       }
     val code = GameHost.start(
-      (game?.javaHome ?: File(files, "jre")).path,
+      javaHome.path,
       environment,
       options.toTypedArray(),
       game?.main ?: "GameCheck",

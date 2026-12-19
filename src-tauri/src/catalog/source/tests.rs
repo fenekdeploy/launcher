@@ -177,7 +177,7 @@ async fn outage_uses_the_cache_without_fabricating_versions() {
 }
 
 #[tokio::test]
-async fn every_catalog_version_is_listed_and_only_pinned_ones_are_verified() {
+async fn every_catalog_version_is_listed() {
     let (_dir, fetcher, service) = service();
     // The descriptors the built-in list holds now: the nightly Game test moves the list
     // on (it keeps the three newest), so the fixtures' own may have left it.
@@ -191,12 +191,10 @@ async fn every_catalog_version_is_listed_and_only_pinned_ones_are_verified() {
     assert_eq!(ids, ["26.4-snapshot-4", "26.3", "1.21.1"], "catalog order");
     let snapshot = &view.versions[0];
     assert_eq!(snapshot.version_type, "snapshot");
-    assert!(!snapshot.verified);
     assert_eq!(snapshot.availability, Availability::Available);
-    assert!(view.versions[1].verified && view.versions[2].verified);
     assert_eq!(view.latest_snapshot.as_deref(), Some("26.4-snapshot-4"));
 
-    // A changed descriptor hash is an ordinary catalog version, no longer verified.
+    // A changed descriptor hash is an ordinary catalog version.
     fetcher.set(
         manifest::CATALOG_URL,
         Ok((
@@ -206,7 +204,6 @@ async fn every_catalog_version_is_listed_and_only_pinned_ones_are_verified() {
     );
     let view = service.supported_versions(true).await;
     let v26 = view.versions.iter().find(|v| v.id == "26.3").unwrap();
-    assert!(!v26.verified);
     assert_eq!(v26.availability, Availability::Available);
 
     // Unknown version types (none exist today) are not offered.
@@ -220,7 +217,6 @@ async fn every_catalog_version_is_listed_and_only_pinned_ones_are_verified() {
     let view = service.supported_versions(true).await;
     let ids: Vec<_> = view.versions.iter().map(|v| v.id.as_str()).collect();
     assert_eq!(ids, ["27.0"]);
-    assert!(!view.versions[0].verified);
 }
 
 #[tokio::test]
@@ -404,7 +400,6 @@ async fn our_versions_follow_mojangs_with_version_files_from_our_server() {
         (special.name.as_str(), special.group.as_str()),
         ("2.0 Blue", "joke")
     );
-    assert!(!blue.verified);
     assert!(view.versions[..3].iter().all(|v| v.special.is_none()));
 
     let (catalog, ..) = service.catalog(false).await;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
@@ -10,7 +10,6 @@ import { strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
 import { useShownError } from '../../lib/useShownError';
 import styles from './PhoneJavas.module.css';
-import settingsStyles from './SettingsView.module.css';
 
 const t = strings.settings.phoneJava;
 
@@ -30,11 +29,11 @@ function stateText(java: PhoneJava): string {
 
 /**
  * "Java on the phone": the phone's four Javas in place of the source a computer
- * chooses, how many installations run on each, and Remove for a downloaded one. The
- * list is read again whenever the installations change.
+ * chooses, how many installations run on each, and Remove for a downloaded one, with what
+ * removing means for its installations beside it. Why each version has its own Java opens
+ * from "?". The list is read again whenever the installations change.
  */
 export function PhoneJavas({ instances }: { instances: InstanceSummary[] }) {
-  const hintId = useId();
   const [javas, setJavas] = useState<PhoneJava[] | null>(null);
   const reading = useShownError();
   const read = useCallback(() => {
@@ -51,8 +50,7 @@ export function PhoneJavas({ instances }: { instances: InstanceSummary[] }) {
   );
 
   return (
-    <Panel title={t.title} level={3}>
-      <p className={settingsStyles.hint}>{t.hint}</p>
+    <Panel title={t.title} level={3} help={t.hint}>
       {javas !== null && (
         <ul className={styles.list}>
           {javas.map((java) => (
@@ -72,6 +70,11 @@ export function PhoneJavas({ instances }: { instances: InstanceSummary[] }) {
                 <span className={styles.state}>
                   {stateText(java)} · {t.uses({ count: java.installations })}
                 </span>
+                {java.state === 'downloaded' && java.installations > 0 && (
+                  <span id={`phone-java-${String(java.major)}-again`} className={styles.again}>
+                    {t.removeAgain}
+                  </span>
+                )}
               </span>
               {java.state === 'downloaded' && (
                 <Button
@@ -79,7 +82,9 @@ export function PhoneJavas({ instances }: { instances: InstanceSummary[] }) {
                   variant="secondary"
                   size="small"
                   aria-disabled={remove.pending || undefined}
-                  aria-describedby={hintId}
+                  aria-describedby={
+                    java.installations > 0 ? `phone-java-${String(java.major)}-again` : undefined
+                  }
                   onClick={() => {
                     if (!remove.pending) void remove.run(java.major);
                   }}
@@ -90,11 +95,6 @@ export function PhoneJavas({ instances }: { instances: InstanceSummary[] }) {
             </li>
           ))}
         </ul>
-      )}
-      {javas?.some((java) => java.state === 'downloaded') === true && (
-        <p id={hintId} className={settingsStyles.hint}>
-          {t.removeHint}
-        </p>
       )}
       {reading.error !== null && <Notice tone="danger">{reading.error}</Notice>}
       {remove.error !== null && <Notice tone="danger">{remove.error}</Notice>}

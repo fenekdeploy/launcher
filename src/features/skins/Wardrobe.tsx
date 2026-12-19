@@ -46,6 +46,7 @@ import {
   trophiesOf,
   useTrophyView,
   wearableTrophiesOf,
+  withWornTrophies,
 } from '../achievements/trophies';
 import {
   decorName,
@@ -57,6 +58,7 @@ import {
   takeHandedDecor,
   useDecorCatalog,
   wearableDecorOf,
+  withWornDecor,
 } from './decorData';
 import { Create, type CreateStart, type CreateTrial } from './Create';
 import { CreateSessionStore } from './createKit';
@@ -123,6 +125,19 @@ const TABS: readonly Tab[] = ['wardrobe', 'decor', 'catalog', 'create', 'minecra
 
 /** The hashes whose pictures the screen shows: the character's first (and what is
  * tried on from the catalog), then the tab's cards in their order, then the rest. */
+/** Whether two JSON values are the same, whatever the order of their keys. */
+function sameJson(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const ka = Object.keys(a).filter((k) => (a as Record<string, unknown>)[k] !== undefined);
+  const kb = Object.keys(b).filter((k) => (b as Record<string, unknown>)[k] !== undefined);
+  return (
+    ka.length === kb.length &&
+    ka.every((k) => sameJson((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]))
+  );
+}
+
 function picturesWanted(
   closet: Closet,
   tab: WardrobeTab,
@@ -253,12 +268,37 @@ export function Wardrobe({
     handedDecor.length > 0 ? handedDecor : null,
   );
   const [decorMine, setDecorMine] = useState<DecorMine | null>(null);
+  // Tried on without knowing what the account wears (handed over, or before it loaded):
+  // once it is known, what is worn stays on in the slots the trial leaves free.
+  const decorBlind = useRef(handedDecor.length > 0);
+  const trophyBlind = useRef(false);
   // Trophies: those tried on, and the achievements screen they come from.
   const [trophyTried, setTrophyTried] = useState<Trophy[] | null>(null);
   const trophyView = useTrophyView(decorOpen || (decorMine?.trophies.length ?? 0) > 0);
   const decorCatalog = useDecorCatalog(
     decorOpen || decorTried !== null || (decorMine?.worn.length ?? 0) > 0,
   );
+  const blindItems =
+    typeof decorCatalog === 'object' && decorCatalog !== null ? decorCatalog.items : null;
+  useEffect(() => {
+    if (decorMine === null) return;
+    if (decorBlind.current && blindItems !== null) {
+      decorBlind.current = false;
+      setDecorTried((prev) => {
+        if (prev === null) return null;
+        const next = withWornDecor(prev, decorMine.worn, blindItems);
+        return sameDecorSet(next, decorMine.worn) ? null : next;
+      });
+    }
+    if (trophyBlind.current) {
+      trophyBlind.current = false;
+      setTrophyTried((prev) => {
+        if (prev === null) return null;
+        const next = withWornTrophies(prev, decorMine.trophies);
+        return sameTrophies(next, decorMine.trophies) ? null : next;
+      });
+    }
+  }, [decorMine, blindItems]);
   useEffect(() => {
     let live = true;
     ipc
@@ -746,6 +786,10 @@ export function Wardrobe({
         wardrobeName(fromCreate.title ?? '') || (wardrobeName(s.create.defaultSetName) ?? '');
       remember();
       start();
+      /** The wardrobe as the server has it after the last step that went through: a
+       * later step failing still shows what was kept or worn before it. */
+      let latest: Closet | null = null;
+      let woreSkin = false;
       try {
         if (!wear) {
           const prevSkinIds = new Set(
@@ -760,18 +804,33 @@ export function Wardrobe({
             setProblem('server');
             return false;
           }
+          latest = next;
+          // New, or the same picture kept before (found by the recipe it was drawn from).
           const keptSkin =
             next.items.find((i) => i.kind === 'skin' && !prevSkinIds.has(i.id)) ??
-            next.items.find((i) => i.kind === 'skin');
+            next.items.find(
+              (i) =>
+                i.kind === 'skin' &&
+                i.recipe != null &&
+                'recipe' in i.recipe &&
+                sameJson(i.recipe.recipe, recipe),
+            );
           await ipc.skinsCreateCapeTake(cape, capeName, fromCreate.capeFinish ?? null);
           next = closetOf(await ipc.skinsKeep('cape', false, null, capeName));
           if (next === null) {
             setProblem('server');
             return false;
           }
+          latest = next;
           const keptCape =
             next.items.find((i) => i.kind === 'cape' && !prevCapeIds.has(i.id)) ??
-            next.items.find((i) => i.kind === 'cape');
+            next.items.find(
+              (i) =>
+                i.kind === 'cape' &&
+                i.recipe != null &&
+                'cape' in i.recipe &&
+                sameJson(i.recipe.cape, cape),
+            );
           const setSpace = room(next, 'set');
           if (keptSkin !== undefined && keptCape !== undefined && setSpace.count < setSpace.limit) {
             const withSet = closetOf(
@@ -800,11 +859,14 @@ export function Wardrobe({
           setProblem('server');
           return false;
         }
+        latest = next;
+        woreSkin = true;
         if (room(next, 'skin').count < room(next, 'skin').limit) {
           const kept = closetOf(
             await ipc.skinsWardrobeChange({ action: 'keepWorn', kind: 'skin', name: skinName }),
           );
           if (kept !== null) next = kept;
+          latest = next;
         }
         await ipc.skinsCreateCapeTake(cape, capeName, fromCreate.capeFinish ?? null);
         next = closetOf({
@@ -815,6 +877,7 @@ export function Wardrobe({
           setProblem('server');
           return false;
         }
+        latest = next;
         if (room(next, 'cape').count < room(next, 'cape').limit) {
           const kept = closetOf(
             await ipc.skinsWardrobeChange({ action: 'keepWorn', kind: 'cape', name: capeName }),
@@ -835,6 +898,8 @@ export function Wardrobe({
         setFromCreate(null);
         return true;
       } catch (e) {
+        if (latest !== null) setCloset(latest);
+        if (woreSkin) ownSkinChanged();
         setProblem(skinsProblem(e));
         return false;
       } finally {
@@ -1288,12 +1353,35 @@ export function Wardrobe({
     setProblem(null);
     setDone(null);
     try {
+      // The server wears exactly the list sent: without the worn list (it failed or is
+      // still on its way) it is read first, so nothing else worn is taken off.
+      const mine = decorMine ?? (await ipc.skinsDecorMine());
+      const tried =
+        decorTried !== null && decorBlind.current
+          ? withWornDecor(decorTried, mine.worn, decorItems)
+          : decorTried;
+      const triedTrophies =
+        trophyTried !== null && trophyBlind.current
+          ? withWornTrophies(trophyTried, mine.trophies)
+          : trophyTried;
+      const ids =
+        tried === null ? mine.worn : wearableDecorOf(tried, mine.worn, decorItems, mine.open);
+      const trophies =
+        triedTrophies === null
+          ? undefined
+          : wearableTrophiesOf(triedTrophies, mine.trophies, trophyEntries);
+      const idsChanged = !sameDecorSet(ids, mine.worn);
+      const trophiesChanged = trophies !== undefined && !sameTrophies(trophies, mine.trophies);
       setDecorMine(
-        await ipc.skinsDecorWear(
-          wearableDecorChanged ? wearableDecorIds : decorWorn,
-          wearableTrophyChanged ? wearableTrophies : undefined,
-        ),
+        idsChanged || trophiesChanged
+          ? await ipc.skinsDecorWear(
+              idsChanged ? ids : mine.worn,
+              trophiesChanged ? trophies : undefined,
+            )
+          : mine,
       );
+      decorBlind.current = false;
+      trophyBlind.current = false;
       setDecorTried(null);
       setTrophyTried(null);
       setDone(s.decor.worn);
@@ -1392,7 +1480,7 @@ export function Wardrobe({
   const wornLoose =
     tab !== 'set' &&
     closet.worn[tab] !== null &&
-    !closet.items.some((item) => item.kind === tab && item.texture.hash === closet.worn[tab]?.hash);
+    !closet.items.some((item) => item.kind === tab && sameTexture(item.texture, closet.worn[tab]));
 
   const trialTitle =
     pieces === null
@@ -1407,7 +1495,8 @@ export function Wardrobe({
 
   const itemCard = (item: WardrobeItem) => {
     const name = displayName(item);
-    const wornNow = item.texture.hash === closet.worn[item.kind]?.hash;
+    // The same picture with the other arms is another item.
+    const wornNow = sameTexture(item.texture, closet.worn[item.kind]);
     return (
       <WardrobeCard
         key={item.id}
@@ -1482,13 +1571,13 @@ export function Wardrobe({
                   kind: 'item' as const,
                   key: 'edit',
                   label: s.editor.edit,
-                  onSelect: () =>
-                    void openEditor(
-                      urls.get(item.texture.hash) ?? null,
-                      name,
-                      null,
-                      item.texture.frameMs,
-                    ),
+                  onSelect: () => {
+                    // Not until its picture is here: the editor would open empty.
+                    const src = urls.get(item.texture.hash);
+                    if (src === undefined || src === '') return;
+                    // A remix stays one when edited.
+                    void openEditor(src, name, item.basedOn, item.texture.frameMs);
+                  },
                 },
               ]
             : []),
@@ -1799,6 +1888,7 @@ export function Wardrobe({
                     tried={fromCreate}
                     session={session}
                     sessionId={sessionId}
+                    open={createOpen}
                     onTry={(made) => {
                       setTrial(null);
                       setFromCatalog(null);
@@ -1830,6 +1920,7 @@ export function Wardrobe({
                     open={decorMine?.open ?? []}
                     onTry={(next) => {
                       setProblem(null);
+                      if (decorMine === null) decorBlind.current = true;
                       setDecorTried(next);
                     }}
                     trophies={
@@ -1841,6 +1932,7 @@ export function Wardrobe({
                             tried: trophiesShown,
                             onTry: (next) => {
                               setProblem(null);
+                              if (decorMine === null) trophyBlind.current = true;
                               setTrophyTried(next);
                             },
                           }

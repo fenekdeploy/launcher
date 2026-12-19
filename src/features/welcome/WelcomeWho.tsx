@@ -132,6 +132,7 @@ export function WelcomeWho({ snapshot, onNext }: { snapshot: AppSnapshot; onNext
   const errorId = useId();
   const formId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const nickRef = useRef<HTMLInputElement>(null);
 
   const microsoftWaiting = account.loginOperationId !== null;
   const launcherWaiting = own.signingIn || launcherWindow.pending;
@@ -163,6 +164,17 @@ export function WelcomeWho({ snapshot, onNext }: { snapshot: AppSnapshot; onNext
     setTriedMicrosoft(false);
     void launcherWindow.run(screen);
   };
+  // A refused nick: the field and its error come into view together, the focus on the
+  // field, so a low screen scrolled down to Next shows what to fix.
+  const showNick = () => {
+    requestAnimationFrame(() => {
+      const field = nickRef.current;
+      if (field === null) return;
+      field.focus({ preventScroll: true });
+      const box = field.closest('form') ?? field;
+      if (typeof box.scrollIntoView === 'function') box.scrollIntoView({ block: 'nearest' });
+    });
+  };
   const goOn = () => {
     if (view === 'done') {
       onNext();
@@ -171,13 +183,14 @@ export function WelcomeWho({ snapshot, onNext }: { snapshot: AppSnapshot; onNext
     if (view !== 'choose' || add.pending) return;
     if (!fits) {
       setShownBad(true);
+      showNick();
       return;
     }
     void add.run(trimmed).then((made) => {
       if (made !== undefined) {
         setChoosing(false);
         onNext();
-      }
+      } else showNick();
     });
   };
   const cancelButton = (
@@ -329,6 +342,7 @@ export function WelcomeWho({ snapshot, onNext }: { snapshot: AppSnapshot; onNext
         </span>
         <span className={styles.nickField}>
           <input
+            ref={nickRef}
             id={nickId}
             className={[forms.input, styles.nickInput, fits && styles.nickInputMarked]
               .filter(Boolean)

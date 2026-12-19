@@ -80,6 +80,9 @@ interface SavedDraft {
   subcategory: string;
   subject?: string;
   message: string;
+  /** The installation chosen and whether the logs go with it, as the player left them. */
+  instanceId?: string | null;
+  logs?: boolean;
 }
 
 function loadDraft(): SavedDraft | null {
@@ -401,12 +404,19 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
   const [message, setMessage] = useState(prefill?.message ?? saved?.message ?? '');
   const [rating, setRating] = useState<number | null>(null);
   const instances = snapshot.instances;
+  // A draft's installation counts only while it is still there.
+  const savedInstance =
+    saved?.instanceId != null && instances.some((i) => i.id === saved.instanceId)
+      ? saved.instanceId
+      : undefined;
   const [instanceId, setInstanceId] = useState<string | null>(
-    prefill?.instanceId ?? snapshot.settings.selectedInstanceId,
+    prefill?.instanceId ?? savedInstance ?? snapshot.settings.selectedInstanceId,
   );
   const runId = prefill?.runId ?? null;
+  // Logs the player took off stay off when the draft comes back.
   const [includeLogs, setIncludeLogs] = useState(
-    prefill?.logs ?? (prefill?.kind ?? kind) === 'bug',
+    prefill?.logs ??
+      (typeof saved?.logs === 'boolean' ? saved.logs : (prefill?.kind ?? kind) === 'bug'),
   );
   /** The logs found, and for which installation and run. */
   const [found, setFound] = useState<{ key: string; files: ReviewFile[] } | null>(null);
@@ -435,9 +445,9 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
     saveDraft(
       message.trim() === '' && subject.trim() === ''
         ? null
-        : { kind, category, subcategory, subject, message },
+        : { kind, category, subcategory, subject, message, instanceId, logs: includeLogs },
     );
-  }, [kind, category, subcategory, subject, message]);
+  }, [kind, category, subcategory, subject, message, instanceId, includeLogs]);
 
   // The logs: found again when the installation changes.
   useEffect(() => {

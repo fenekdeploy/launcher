@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { usePhoneBack } from '../../../app/useBackCloses';
 import { Button } from '../../../components/Button';
 import { Field } from '../../../components/Field';
+import { HelpTip } from '../../../components/HelpTip';
 import { Icon, type IconName } from '../../../components/Icon';
 import { InstanceTile } from '../../../components/InstanceTile';
 import { Loading } from '../../../components/Loading';
@@ -114,9 +115,15 @@ export function MoodBuilder({ initialMood = null, maxBlocks, onDone }: MoodBuild
           <Icon name="back" size={18} className={create.backIcon} />
         </button>
         <span className={styles.headText}>
-          <h2 id={headingId} ref={headingRef} tabIndex={-1} className={create.title}>
-            {t.title}
-          </h2>
+          <span className={styles.titleLine}>
+            <h2 id={headingId} ref={headingRef} tabIndex={-1} className={create.title}>
+              {t.title}
+            </h2>
+            {/* A phone keeps the moods in sight: the lead opens from "?" there. */}
+            <span className={styles.leadTip}>
+              <HelpTip label={t.title}>{t.lead}</HelpTip>
+            </span>
+          </span>
           <span className={styles.lead}>{t.lead}</span>
         </span>
       </header>

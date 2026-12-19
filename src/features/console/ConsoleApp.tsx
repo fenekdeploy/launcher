@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Choice } from '../../components/Choice';
 import { Confirm } from '../../components/Confirm';
@@ -19,6 +19,7 @@ import { LogShareDialog } from '../logShare/LogShareDialog';
 import { MoreMenu } from '../../app/MoreMenu';
 import buttons from '../../components/Button.module.css';
 import styles from './ConsoleApp.module.css';
+import { estimate, visibleRange } from './visibleRows';
 
 const t = strings.console;
 const runs = strings.runs;
@@ -57,6 +58,16 @@ function stopView(run: ConsoleRun | undefined): StopView {
   if (run.state === 'stopping') return run.stopOverdue === true ? 'overdue' : 'closing';
   return 'none';
 }
+const NO_HEIGHTS: ReadonlyMap<number, number> = new Map();
+
+/** Where the log is scrolled and how big it is; the same object when nothing moved. */
+function readView(element: HTMLElement, was: { top: number; height: number; width: number }) {
+  const next = { top: element.scrollTop, height: element.clientHeight, width: element.clientWidth };
+  return next.top === was.top && next.height === was.height && next.width === was.width
+    ? was
+    : next;
+}
+
 /** How often the window asks the core for new lines. */
 export const POLL_MS = 300;
 /** Lines kept in this window; the core keeps the same number. */
@@ -238,12 +249,76 @@ export function ConsoleApp({ onBack }: { onBack?: () => void } = {}) {
     [entries, source, level, needle],
   );
 
+  // Only the lines in view and a margin around them are drawn (up to 10,000 kept lines
+  // made 40,000 elements); the rest stand in as two blocks of their measured or guessed
+  // height. Heights hold for one wrapping and width of the log: either change measures anew.
+  const [view, setView] = useState({ top: 0, height: 0, width: 0 });
+  const layout = `${String(wrap)}:${String(view.width)}`;
+  const [measured, setMeasured] = useState<{
+    layout: string;
+    heights: ReadonlyMap<number, number>;
+  }>({
+    layout,
+    heights: new Map(),
+  });
+  const heights = measured.layout === layout ? measured.heights : NO_HEIGHTS;
+  useEffect(() => {
+    const element = list.current;
+    if (element === null || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      setView((was) => readView(element, was));
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+  const keys = useMemo(() => shown.map((entry) => entry.seq), [shown]);
+  const range = useMemo(
+    () => visibleRange(keys, heights, view.top, view.height),
+    [keys, heights, view],
+  );
+  const drawn = useMemo(() => shown.slice(range.start, range.end), [shown, range]);
+  useLayoutEffect(() => {
+    const element = list.current;
+    if (element === null) return;
+    const next = new Map(heights);
+    let changed = false;
+    // A line above the view that turns out taller or shorter than guessed would push the
+    // lines being read: the view moves by the same amount, so they stay where they were.
+    let above = 0;
+    const guess = estimate(heights);
+    const top = element.getBoundingClientRect().top;
+    for (const row of element.querySelectorAll<HTMLElement>('[data-seq]')) {
+      const box = row.getBoundingClientRect();
+      const seq = Number(row.dataset['seq']);
+      const was = next.get(seq);
+      if (box.height > 0 && Number.isFinite(seq) && was !== box.height) {
+        next.set(seq, box.height);
+        changed = true;
+        if (box.bottom <= top) above += box.height - (was ?? guess);
+      }
+    }
+    if (!changed) return;
+    // Lines that left the log are forgotten, so the map stays as small as the log.
+    if (next.size > keys.length * 2) {
+      const kept = new Set(keys);
+      for (const seq of next.keys()) if (!kept.has(seq)) next.delete(seq);
+    }
+    // The lines above the drawn ones that were never measured take the new mean height:
+    // they move the lines being read just as much.
+    const unmeasured = keys.slice(0, range.start).filter((seq) => !next.has(seq)).length;
+    above += unmeasured * (estimate(next) - guess);
+    if (above !== 0 && !follow) element.scrollTop += above;
+    setMeasured({ layout, heights: next });
+  }, [drawn, heights, keys, layout, follow, range.start]);
+
   // The status line and the notices change the log's height without a new line: the
-  // newest line stays in view across those too.
+  // newest line stays in view across those too, and once drawn lines were measured.
   useEffect(() => {
     const element = list.current;
     if (follow && element !== null) element.scrollTop = element.scrollHeight;
-  }, [shown, follow, game, offline, missed]);
+  }, [shown, follow, game, offline, missed, heights]);
 
   const stopGame = (how: StopHow) => {
     setSentOn(stop);
@@ -520,6 +595,15 @@ export function ConsoleApp({ onBack }: { onBack?: () => void } = {}) {
           const element = event.currentTarget;
           const atBottom = element.scrollHeight - element.scrollTop - element.clientHeight < 24;
           if (atBottom !== follow) setFollow(atBottom);
+          setView((was) =>
+            was.top === element.scrollTop
+              ? was
+              : {
+                  top: element.scrollTop,
+                  height: element.clientHeight,
+                  width: element.clientWidth,
+                },
+          );
         }}
       >
         {shown.length === 0 && (
@@ -527,9 +611,11 @@ export function ConsoleApp({ onBack }: { onBack?: () => void } = {}) {
             {entries.length === 0 ? t.empty : t.noMatch}
           </p>
         )}
-        {shown.map((entry) => (
+        {range.before > 0 && <div aria-hidden="true" style={{ blockSize: range.before }} />}
+        {drawn.map((entry) => (
           <div
             key={entry.seq}
+            data-seq={entry.seq}
             className={styles.line}
             data-level={entry.level}
             data-source={entry.source}
@@ -540,6 +626,7 @@ export function ConsoleApp({ onBack }: { onBack?: () => void } = {}) {
             <span className={styles.text}>{entry.text}</span>
           </div>
         ))}
+        {range.after > 0 && <div aria-hidden="true" style={{ blockSize: range.after }} />}
       </div>
       {/* Not a live region: the count changes on every read. */}
       <footer className={styles.status}>

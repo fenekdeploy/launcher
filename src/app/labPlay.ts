@@ -15,6 +15,18 @@ const INSTALL_MINUTES = 8;
 /** How long the game is left to start and play: the title, the world's first load and
  * about two minutes in it on a slow phone. */
 const PLAY_MINUTES = 7;
+/** When the game starts twice: how long the first start plays (the title and the
+ * world's first load on a slow phone), and the second, measured one. */
+const FIRST_MINUTES = 4;
+const SECOND_MINUTES = 5;
+/** Between the two: the time the app takes to turn the first game's classes into Java's
+ * class cache (GameCds.kt), which a new start would end. */
+const DUMP_MINUTES = 4;
+
+/** What Test Lab asked for (`lab_play.rs`). */
+interface LabAsked {
+  twice: boolean;
+}
 
 /** A step in the phone's log, through the core's standard error (WebView's console may
  * not reach the log). */
@@ -46,7 +58,7 @@ function progressWords(now: AppSnapshot | null): string {
   );
 }
 
-async function play(): Promise<void> {
+async function play(asked: LabAsked): Promise<void> {
   say(`making the installation of ${VERSION}`);
   const instance = await invoke<InstanceSummary>('create_instance', {
     request: {
@@ -90,35 +102,55 @@ async function play(): Promise<void> {
   }
   await invoke('lab_play_world', { instanceId: instance.id });
   say('world made');
+  if (asked.twice) {
+    if (!(await playFor(instance.id, FIRST_MINUTES, 'first game'))) return;
+    say('waiting for the class cache');
+    await sleep(DUMP_MINUTES * 60_000);
+    await playFor(instance.id, SECOND_MINUTES, 'game');
+    return;
+  }
+  await playFor(instance.id, PLAY_MINUTES, 'game');
+}
+
+/** Starts the game into the world and plays it for `minutes`, then stops it; whether it
+ * was still running then. `what` names the start in the log: run.mjs measures the one
+ * said as `game started`. */
+async function playFor(instanceId: string, minutes: number, what: string): Promise<boolean> {
   const run = await invoke<RunSummary>('launch_game', {
-    request: { requestId: crypto.randomUUID(), payload: { instanceId: instance.id, world: WORLD } },
+    request: { requestId: crypto.randomUUID(), payload: { instanceId, world: WORLD } },
   });
-  say(`game started, ${run.state}`);
+  say(`${what} started, ${run.state}`);
   const started = Date.now();
-  while (Date.now() - started < PLAY_MINUTES * 60_000) {
+  while (Date.now() - started < minutes * 60_000) {
     await sleep(10_000);
     const now = await invoke<AppSnapshot>('get_app_snapshot').catch(() => null);
     if (now && !now.currentRun) {
       const last = now.lastRun;
       say(
-        `game ended after ${String(Math.round((Date.now() - started) / 1000))} s, code ${String(last?.exitCode ?? 'none')}, ${code(last?.error)}`,
+        `${what} ended after ${String(Math.round((Date.now() - started) / 1000))} s, code ${String(last?.exitCode ?? 'none')}, ${code(last?.error)}`,
       );
-      return;
+      return false;
     }
   }
-  say('time is up, the game is stopped');
+  say(`time is up, the ${what} is stopped`);
   await invoke('stop_game', {
     request: { requestId: crypto.randomUUID(), payload: { runId: run.runId, how: 'now' } },
   }).catch(() => undefined);
-  await sleep(5000);
+  // The game's process is gone before the next start.
+  for (let i = 0; i < 12; i++) {
+    await sleep(5000);
+    const now = await invoke<AppSnapshot>('get_app_snapshot').catch(() => null);
+    if (now && !now.currentRun) break;
+  }
+  return true;
 }
 
 /** Plays once when Test Lab asked for it; otherwise does nothing. */
 export async function labPlay(): Promise<void> {
-  const asked = await invoke<boolean>('lab_play_take').catch(() => false);
+  const asked = await invoke<LabAsked | null>('lab_play_take').catch(() => null);
   if (!asked) return;
   try {
-    await play();
+    await play(asked);
   } catch (error) {
     say(`stopped: ${code(error)}`);
   }

@@ -10,24 +10,41 @@ import android.view.View
 // Captured, Android hands over how far the mouse moved; the game host takes positions and
 // turns them back into moves from the last position it got (glfw.c pointer_event,
 // sdl.c pointer), so the moves are added up from the mouse's last place on the screen.
-class MouseCapture(private val view: View, private val button: (Int) -> Int) {
+class MouseCapture(
+  private val view: View,
+  private val button: (Int) -> Int,
+  private val grabbed: () -> Boolean,
+) {
   // A mouse moved or pressed in this game: only then is anything captured.
   var seen = false
   private var x = 0f
   private var y = 0f
   private var lastX = 0f
   private var lastY = 0f
+  // When a mouse event last asked for the capture again (see at).
+  private var askedAt = 0L
 
   init {
     view.setOnCapturedPointerListener { _, event -> captured(event) }
   }
 
-  /** A mouse's place on the screen while it is not captured. */
-  fun at(atX: Float, atY: Float) {
+  /**
+   * A mouse's place on the screen while it is not captured. A mouse plugged in while the
+   * game already holds the cursor, or one Android let go of without a focus change (the
+   * keyboard closing, a refused request), sends its events here: while the game wants the
+   * cursor it is asked for again, at most twice a second, so a phone that keeps refusing
+   * is not asked on every move. A touchpad (`mouse` false) is never asked for here.
+   */
+  fun at(atX: Float, atY: Float, mouse: Boolean) {
     seen = true
     if (atX.isFinite() && atY.isFinite()) {
       lastX = atX
       lastY = atY
+    }
+    val now = android.os.SystemClock.uptimeMillis()
+    if (mouse && now - askedAt >= ASK_AGAIN_MS && !view.hasPointerCapture() && grabbed()) {
+      askedAt = now
+      follow(true)
     }
   }
 
@@ -65,5 +82,9 @@ class MouseCapture(private val view: View, private val button: (Int) -> Int) {
         GameHost.scroll(event.getAxisValue(MotionEvent.AXIS_HSCROLL), event.getAxisValue(MotionEvent.AXIS_VSCROLL))
     }
     return true
+  }
+
+  private companion object {
+    const val ASK_AGAIN_MS = 500L
   }
 }

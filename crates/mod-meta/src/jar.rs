@@ -780,8 +780,9 @@ impl Reader<'_> {
         Some(if neo { Loader::NeoForge } else { Loader::Forge })
     }
 
-    /// `mcmod.info` of Forge before 1.13: the mods only, as what they need is
-    /// written in their code.
+    /// `mcmod.info` of Forge before 1.13: the mods, and the mods they need, from
+    /// here when `useDependencyInformation` makes Forge read them so, and from
+    /// their `@Mod` annotations.
     fn mcmod<R: Read + Seek>(&mut self, zip: &mut zip::ZipArchive<R>) -> bool {
         let Some(json) = text(zip, "mcmod.info") else {
             return false;
@@ -815,13 +816,56 @@ impl Reader<'_> {
                         },
                     );
                 }
+                if entry["useDependencyInformation"].as_bool() == Some(true) {
+                    let required = entry["requiredMods"].as_array().into_iter().flatten();
+                    for need in required.take(MAX_NEEDS).filter_map(Value::as_str) {
+                        self.add_old_need(&id, need.split('@').next().unwrap_or_default());
+                    }
+                }
                 let name = entry["name"].as_str().and_then(clean_name);
                 self.add_mod(id, version, name, false, Side::Both, false);
             }
         }
-        self.manifest.mods.len() > before
+        if self.manifest.mods.len() == before {
+            return false;
+        }
+        // The rest is written in the code of the mods named here.
+        for (by, needs) in crate::old_forge::needs(zip) {
+            let Some(by) = clean_id(&by.to_ascii_lowercase()) else {
+                continue;
+            };
+            if self.manifest.mods[before..].iter().any(|m| m.id == by) {
+                for need in needs {
+                    self.add_old_need(&by, &need);
+                }
+            }
+        }
+        true
+    }
+
+    /// Mod `by` of Forge before 1.13 needs mod `need`, of any version: the
+    /// version it asks for is the one the mod's code gives, which its file may not.
+    fn add_old_need(&mut self, by: &str, need: &str) {
+        let Some(need) = clean_id(&need.trim().to_ascii_lowercase()) else {
+            return;
+        };
+        if OLD_FORGE_OWN.contains(&need.as_str()) || need == by {
+            return;
+        }
+        self.add_need(
+            false,
+            Need {
+                by: by.to_owned(),
+                id: need,
+                versions: Vec::new(),
+                side: Side::Both,
+            },
+        );
     }
 }
+
+/// What Forge before 1.13 gives itself, named in `requiredMods`.
+const OLD_FORGE_OWN: [&str; 5] = ["minecraft", "forge", "fml", "mcp", "minecraftforge"];
 
 /// `Implementation-Version` of the jar's manifest, which `${file.jarVersion}`
 /// stands for.

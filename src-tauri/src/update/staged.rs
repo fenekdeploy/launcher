@@ -168,22 +168,33 @@ pub fn drop_start_in_tray(root: &Path) {
 }
 
 /// Best-effort cleanup of what a previous Windows update left in `%TEMP%`: the
-/// updating splash's copies (`fenek-updating-*.exe`) and the packages it ran
-/// (`fenek-update-*.exe`).
+/// updating splash's copies (`fenek-updating-<pid>.exe`) and the packages it ran
+/// (`fenek-update-<pid>.exe`), by those exact names only: another program's
+/// `fenek-update-backup.exe` stays.
 #[cfg(windows)]
 fn clean_updating_splashes() {
     let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) else {
         return;
     };
     for entry in entries.flatten() {
-        let name = entry.file_name();
-        let name = name.to_string_lossy();
-        if (name.starts_with("fenek-updating-") || name.starts_with("fenek-update-"))
-            && name.ends_with(".exe")
+        if left_by_an_update(&entry.file_name().to_string_lossy())
+            && entry.file_type().is_ok_and(|t| t.is_file())
         {
             let _ = std::fs::remove_file(entry.path());
         }
     }
+}
+
+/// A name [`hand_to_updating_splash`] gives its files: a prefix, a process number, `.exe`.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn left_by_an_update(name: &str) -> bool {
+    ["fenek-updating-", "fenek-update-"].iter().any(|prefix| {
+        name.strip_prefix(prefix)
+            .and_then(|rest| rest.strip_suffix(".exe"))
+            .is_some_and(|pid| {
+                (1..=10).contains(&pid.len()) && pid.bytes().all(|b| b.is_ascii_digit())
+            })
+    })
 }
 
 /// "Restart now" on Windows: hands the verified package to our updating splash
@@ -272,6 +283,24 @@ pub fn hand_to_updating_splash(
         }
     }
     true
+}
+
+/// Whether [`hand_to_updating_splash`] can be used at all: this program is
+/// `launcher.exe` at a path the splash takes, with `launcher-uninstall.exe` beside it.
+#[cfg(windows)]
+pub fn splash_available() -> bool {
+    std::env::current_exe().is_ok_and(|exe| {
+        exe.file_name().is_some_and(|n| n == "launcher.exe")
+            && splash_path(&exe).is_some()
+            && exe
+                .parent()
+                .is_some_and(|dir| dir.join("launcher-uninstall.exe").is_file())
+    })
+}
+
+#[cfg(not(windows))]
+pub fn splash_available() -> bool {
+    false
 }
 
 /// A path as the splash takes it: plain absolute (`C:\...`), no `/`, no `.` or `..`,
@@ -379,6 +408,23 @@ mod tests {
         mark_start_in_tray(root.path(), "1.6.0");
         drop_start_in_tray(root.path());
         assert!(!take_start_in_tray(root.path(), "1.6.0"));
+    }
+
+    #[test]
+    fn only_the_updates_own_temporary_files_are_cleaned() {
+        for ours in ["fenek-updating-1234.exe", "fenek-update-7.exe"] {
+            assert!(left_by_an_update(ours), "{ours}");
+        }
+        for other in [
+            "fenek-update-backup.exe",
+            "fenek-update-.exe",
+            "fenek-update-12.exe.bak",
+            "fenek-updating-12345678901.exe",
+            "fenek-update-1 2.exe",
+            "other-update-12.exe",
+        ] {
+            assert!(!left_by_an_update(other), "{other}");
+        }
     }
 
     #[test]

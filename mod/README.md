@@ -467,8 +467,12 @@ build comes out, and then keeps it (below). By hand:
    The game's jar needs no sum: Loom makes it on each runner, and
    `gradle/verification-metadata.xml` trusts it.
 3. The pull request raises `mod/VERSION`; after the merge main releases it on its own.
-   The nightly game test gives it to stable (or run the Game test by hand with promote),
-   then pin it in the launcher's `BUILDS` and `JARS`.
+   The nightly game test gives it to stable (or run the Game test by hand with promote).
+   Then the Skins mod list workflow ("Pin it in the launcher",
+   `.github/gametest/launcher_pin.py`) pushes `skins-pin/<version>`, which pins the
+   launcher's `MOD_VERSION`, `BUILDS` and `JARS` to the stable list and renames the slot's
+   id in the launcher's tests; a thread opens its pull request (the issue "Skins mod: pin
+   <version> in the launcher" asks for it) and merges it when CI is green.
 
 ### Releases kept from the slot
 
@@ -480,9 +484,9 @@ builds in `builds.json` after the slot's. The slot then reads that code through 
 (`layer=mc-kept/26.4`) until the next test build needs a copy of its own: then put it back
 in `mc-snapshot/` and drop `layer`. `settings.gradle` and the Game test find every folder
 of `mc-kept` by themselves; each is built by mc-26.3's scripts, with Fabric and the agent,
-and with NeoForge once the release has a `neoforge` folder (its `gradle.properties` names
-the NeoForge version, `band` and `neoforge_range`; 26.4 on), and its bot in
-`gametest/mc-kept/<release>/neoforge`. Forge for such a release needs a band of its own.
+and with NeoForge or Forge once the release has a `neoforge` or `forge` folder (its
+`gradle.properties` names the loader's version, `band` and `neoforge_range` or
+`forge_range`; 26.4 on), and its bot in `gametest/mc-kept/<release>/<loader>`.
 
 ## Releasing
 

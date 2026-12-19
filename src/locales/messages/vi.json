@@ -70,8 +70,6 @@
         "leadUpTo": "Bạn không cần là nhà sáng tạo nội dung. Hãy làm video Short, clip hoặc phát trực tiếp có hiển thị trình khởi chạy để nhận tới {rate} cho mỗi 1.000 lượt xem, dù chưa có ai đăng ký kênh.",
         "promiseMoneyHead": "Tiền thật.",
         "promiseMoney": "Thanh toán bằng tiền mã hóa như USDT khi bạn có đủ {threshold}.",
-        "promiseEveryoneHead": "Cho mọi người chơi.",
-        "promiseEveryone": "Không xét duyệt đầu vào, không yêu cầu số người đăng ký tối thiểu.",
         "promiseSimpleHead": "Đơn giản.",
         "promiseSimple": "Trình khởi chạy cấp liên kết để bạn thêm vào phần mô tả.",
         "start": "Bắt đầu kiếm tiền",
@@ -2420,7 +2418,6 @@
       },
       "search": "Tìm phiên bản",
       "noMatch": "Không có phiên bản phù hợp.",
-      "verified": "Đã xác minh",
       "latest": "Mới nhất",
       "selected": "Đã chọn: {id}",
       "noneSelected": "Hãy chọn phiên bản.",
@@ -2846,13 +2843,13 @@
         },
         "missing_dependency": {
           "title": "Một mod cần mod khác",
-          "cause": "{mod} cần {dependency}{required, select, none {} other { ({required})}}, nhưng mod đó chưa được cài.{count, plural, =1 {} other { Tổng cộng còn thiếu # thành phần bắt buộc.}}",
-          "fix": "Thêm {dependency} dành cho phiên bản Minecraft và trình tải mod này vào thư mục mod, hoặc xóa {mod}."
+          "cause": "{mod} cần {dependency}{required, select, none {} other { ({required})}}, nhưng mod đó chưa được cài.{count, plural, =1 {} other { Tổng cộng còn thiếu # mod.}}",
+          "fix": "Cài {dependency} từ danh mục, hoặc tắt {mod}."
         },
         "wrong_dependency_version": {
           "title": "Mod cần phiên bản khác của mod khác",
-          "cause": "{mod} cần {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {, nhưng phiên bản đang cài là {found}}}.{count, plural, =1 {} other { Tổng cộng có # yêu cầu chưa được đáp ứng.}}",
-          "fix": "Cập nhật {dependency} trong thư mục mod lên phiên bản mà {mod} yêu cầu, hoặc dùng {mod} cũ hơn."
+          "cause": "{mod} cần phiên bản khác của {dependency}{required, select, none {} other {: {required}}}{found, select, none {} other {, nhưng phiên bản đang cài là {found}}}.{count, plural, =1 {} other { Tổng cộng có # mod cần phiên bản khác của mod khác.}}",
+          "fix": "Cài đúng phiên bản {dependency} từ danh mục, hoặc tắt {mod}."
         },
         "wrong_minecraft_version": {
           "title": "Mod dành cho Minecraft phiên bản khác",
@@ -2876,8 +2873,8 @@
         },
         "mod_for_other_loader": {
           "title": "Mod dành cho trình tải khác",
-          "cause": "{file, select, none {Một số tệp trong thư mục mod {loader, select, none {dành cho trình tải mod khác} other {là mod dành cho {loader}}}, nên trình tải mod của bản cài đặt này bỏ qua chúng.} other {{file} {loader, select, none {dành cho trình tải mod khác} other {là mod dành cho {loader}}}, nên trình tải mod của bản cài đặt này bỏ qua tệp đó.}}",
-          "fix": "Xóa mod đó, hoặc tải phiên bản dành cho trình tải mod của bản cài đặt này."
+          "cause": "{file, select, none {Một số tệp trong thư mục mod {loader, select, none {dành cho trình tải mod khác} other {là mod dành cho {loader}}}, nên trình tải mod của bản cài đặt này bỏ qua chúng.} other {{file} {loader, select, none {là mod dành cho trình tải mod khác} other {là mod dành cho {loader}}}, nên trình tải mod của bản cài đặt này không thể chạy mod đó.}}",
+          "fix": "Với mỗi mod như vậy, hãy cài phiên bản dành cho trình tải mod của bản cài đặt này hoặc tắt mod đó."
         },
         "corrupt_mod_file": {
           "title": "Tệp bị hỏng",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "Java trên điện thoại",
-        "sectionHint": "Các phiên bản Java trên điện thoại và bản cài đặt dùng từng phiên bản.",
         "hint": "Mỗi phiên bản game dùng Java riêng, giống như trên máy tính. Java 25 có sẵn trong ứng dụng, còn Java 8, 17 và 21 sẽ được tải xuống khi một bản cài đặt cần dùng lần đầu.",
         "name": "Java {major}",
         "builtin": "Có sẵn trong ứng dụng",
@@ -3948,8 +3944,8 @@
         "unavailable": "Sẽ có trong bản cập nhật ứng dụng",
         "uses": "{count, plural, =0 {Không có bản cài đặt nào} other {# bản cài đặt}}",
         "remove": "Xóa",
-        "removeHint": "Các bản cài đặt dùng Java này sẽ tải lại Java vào lần sửa chữa tiếp theo.",
-        "value": "Java {major} cho điện thoại"
+        "value": "Java {major} cho điện thoại",
+        "removeAgain": "Khi bạn sửa bản cài đặt cần phiên bản Java này, trình khởi chạy sẽ tải lại Java đó."
       },
       "languages": {
         "title": "Ngôn ngữ giao diện",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "Hiện tiến trình mới nhất",
       "discordAdvancementHint": "Trong 10 phút sau khi bạn đạt một tiến trình, bên dưới trò chơi trong trạng thái sẽ có dòng như “Mới nhất: Kim cương!”.",
-      "worldsTitle": "Thế giới cùng bạn bè"
+      "worldsTitle": "Thế giới cùng bạn bè",
+      "whatIsCounted": "Dữ liệu được thống kê"
     },
     "storage": {
       "issuesTitle": "Lưu ý về bộ nhớ"
@@ -4282,7 +4279,8 @@
       "exported": "Đã lưu thành {name}. Hãy kiểm tra tệp trước khi gửi.",
       "exportCancelled": "Đã hủy xuất.",
       "running": "Đang thực hiện",
-      "now": "bây giờ"
+      "now": "bây giờ",
+      "nothingYet": "Chưa có thao tác hay lần khởi chạy trò chơi nào."
     },
     "about": {
       "title": "Giới thiệu",
@@ -4506,7 +4504,6 @@
       "installations": "Bản cài đặt",
       "storage": "Tất cả ảnh chụp màn hình chiếm {size}",
       "noShots": "Chưa có ảnh",
-      "pressF2": "Nhấn F2 trong trò chơi",
       "lastLine": "ảnh mới nhất {date}",
       "folder": "Thư mục",
       "toInstallation": "Đến bản cài đặt",
@@ -4578,7 +4575,6 @@
       "more": "Xem thêm",
       "notInCatalog": "Chưa có trong danh sách? Dán liên kết dự án trên Modrinth hoặc CurseForge để thêm vào danh sách.",
       "addToCatalog": "Thêm vào danh sách",
-      "modpacksHint": "Modpack được cài thành một bản cài đặt mới với phiên bản Minecraft, trình tải mod và các mod riêng. Để thêm modpack packwiz, hãy dán liên kết đến tệp pack.toml của modpack vào mục “Thêm vào danh sách”.",
       "importing": "Đang thêm…",
       "by": "bởi {author}",
       "downloads": "{count} lượt tải",
@@ -4635,10 +4631,9 @@
         "notKept": "Chưa có trong danh mục. Sẽ tải từ nguồn khi bạn cài đặt lần đầu.",
         "fetchAsked": "Danh mục đang lưu phiên bản này.",
         "versionGone": "Nguồn không còn phiên bản này, nhưng danh mục vẫn lưu giữ.",
-        "onPhone": "Đã thử trên điện thoại",
         "phoneFact": "Trên điện thoại",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, vào được thế giới trên {passed} trong số {phones, plural, other {# điện thoại}}",
-        "phoneHint": "Các điện thoại thử nghiệm của chúng tôi đã kiểm tra đúng phiên bản này. Các phiên bản mới hơn chưa được kiểm tra.",
+        "phoneHint": "Chúng tôi đã thử đúng phiên bản này trên các điện thoại thử nghiệm. Các phiên bản mới hơn chưa được kiểm tra.",
         "add": "Thêm vào bản cài đặt",
         "cannotAdd": {
           "noInstallation": "Hãy chọn bản cài đặt ở phía trên trước.",
@@ -4666,13 +4661,13 @@
         "anyChannel": "Mọi loại",
         "noneMatch": "Không có phiên bản nào khớp với bộ lọc đã chọn.",
         "showAll": "Hiện tất cả",
-        "held": "Hệ thống kiểm tra mã độc của danh mục đã tạm giữ tệp của phiên bản này để chờ quyết định. Không thể cài đặt phiên bản này.",
+        "held": "Sau khi kiểm tra mã độc, chúng tôi đã tạm thời hạn chế quyền truy cập vào tệp của phiên bản này. Bạn không thể cài đặt phiên bản này cho đến khi chúng tôi xác định tệp có an toàn hay không.",
         "playerPack": "Modpack của người chơi",
         "report": "Báo cáo",
         "reportReason": "Lý do",
         "reportReasons": {
           "malware": "Mã độc",
-          "stolen": "Sao chép trái phép",
+          "stolen": "Đánh cắp tác phẩm",
           "inappropriate": "Nội dung không phù hợp",
           "broken": "Không hoạt động",
           "other": "Lý do khác"
@@ -4817,12 +4812,12 @@
           "mixin_crash": "xung đột trình tải mod khi tải mixin",
           "oom": "không đủ bộ nhớ",
           "native_crash": "lỗi văng game trong mã gốc",
-          "timeout": "bị treo khi khởi động",
+          "timeout": "không vào được menu chính",
           "other": "văng game khi khởi động"
         },
         "phoneRisk": "Có thể không chạy trên điện thoại",
         "phoneRiskFact": "Có thể không khởi động được trên điện thoại: sử dụng {reasons}.",
-        "phoneRiskHint": "Phát hiện qua quét tệp tự động; chưa thử trên điện thoại.",
+        "phoneRiskHint": "Phát hiện qua quét tệp tự động; phiên bản này chưa được thử trên điện thoại.",
         "phoneRiskHere": "Phiên bản này sử dụng các tính năng dành cho máy tính ({reasons}) và có thể không chạy trên điện thoại này. Phiên bản này chưa được thử trên điện thoại.",
         "phoneRiskReasons": {
           "vulkan_only": "trình kết xuất Vulkan",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "Phiên bản mới nhất",
         "updatedOn": "Cập nhật {date}",
         "sourceCheckedLabel": "Đã được danh mục kiểm tra",
-        "sourceCheckedTip": "Đã được danh mục kiểm tra: tệp được lưu trên máy chủ của chúng tôi và đã qua kiểm tra an toàn."
+        "sourceCheckedTip": "Đã được danh mục kiểm tra: tệp được lưu trên máy chủ của chúng tôi và đã qua kiểm tra an toàn.",
+        "trailer": "Trailer",
+        "trailerPlay": "Xem trailer"
       },
       "add": {
         "title": "Thêm {title} vào {name}",
@@ -4898,7 +4895,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} chỉ có thư viện cho {platforms}, nên mod này không thể chạy trên điện thoại.",
-        "otherPlatform": "{title} chỉ có thư viện gốc cho {platforms}, nên mod này có thể không chạy được trên máy tính này."
+        "otherPlatform": "{title} chỉ có thư viện gốc cho {platforms}, nên mod này có thể không chạy được trên máy tính này.",
+        "knownIntro": "Các phiên bản mod sau đã được xác nhận là gây văng game:",
+        "knownNewer": "{title} {found} gây văng game. Phiên bản {good} đã khắc phục lỗi này.",
+        "knownOlder": "{title} {found} gây văng game. Phiên bản {good} chạy được.",
+        "knownOff": "{title} {found} gây văng game và hiện chưa có phiên bản nào chạy được.",
+        "updateTo": "Cập nhật lên {number}",
+        "rollBack": "Quay về {number}",
+        "turnOff": "Tắt",
+        "replace": "Thay bằng bản cho {loader}"
       },
       "launchCheck": {
         "title": "Trò chơi có thể không khởi động",
@@ -4907,7 +4912,13 @@
         "cancel": "Để sau",
         "fixedTitle": "Mọi thứ đã sẵn sàng",
         "fixed": "Các tệp mod không còn cản trở trò chơi khởi động nữa.",
-        "play": "Chơi"
+        "play": "Chơi",
+        "knownTitle": "Phiên bản mod này làm trò chơi bị văng",
+        "knownHelp": "Những người chơi khác đã bị văng khỏi trò chơi khi dùng đúng phiên bản này. Chúng tôi cũng đã xác nhận lỗi này qua việc kiểm tra modpack và thử nghiệm trong trò chơi. Cách khắc phục cũng đã được kiểm chứng theo cách đó.",
+        "fixPlay": "Sửa và chơi",
+        "playNewer": "Cập nhật lên {n} và chơi",
+        "playOlder": "Quay về {n} và chơi",
+        "playOff": "Tắt mod và chơi"
       },
       "world": {
         "title": "Thêm bản đồ {title} vào {name}",
@@ -5065,7 +5076,8 @@
           "short": "Không đủ chỗ cho tất cả modpack, nên chúng tôi chỉ đánh dấu những modpack có đủ chỗ để nhập.",
           "zone": "Chọn thư mục hoặc tệp zip"
         },
-        "downloading": "Đang tải mod"
+        "downloading": "Đang tải mod",
+        "fitsLess": "Thu gọn"
       },
       "pack": {
         "install": "Cài đặt",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "Theo tên hoặc liên kết",
         "curseforgeWay": "Chỉ qua liên kết đến trang dự án",
         "searchModrinth": "Tìm trên Modrinth",
-        "tryLink": "Dán liên kết"
+        "tryLink": "Dán liên kết",
+        "packwizWay": "Liên kết đến pack.toml của modpack"
       },
       "links": {
         "title": "Phụ thuộc: {name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "Yêu cầu bạn gửi cho danh mục",
         "requestsWaiting": "{count, plural, other {# yêu cầu đang chờ}}",
         "fitsOnly": "Chỉ hiện mục tương thích",
-        "phoneOnly": "Đã thử trên điện thoại",
-        "phoneAll": "Hiện cả mục chưa thử",
         "allOf": {
           "mod": "Tất cả mod",
           "resourcepack": "Tất cả gói tài nguyên",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "Chương trình ẩn giả dạng tệp khác ({entry})",
         "findingNativeLibrary": "Thư viện hệ thống gốc ({entry})",
         "findingUnreadableNested": "Tệp nén lồng bên trong không đọc được ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Mod của bạn",
+        "yourModsHelp": "Bạn đã tự thêm các mod này, chúng không có trong modpack. Khi cập nhật, chúng sẽ được giữ nguyên trừ khi bạn chọn cách khác.",
+        "keep": "Giữ lại",
+        "off": "Tắt",
+        "remove": "Gỡ bỏ",
+        "inPack": "Giờ modpack cũng có mod này. Nếu có hai bản, trò chơi sẽ không khởi động được.",
+        "noVersion": "Không có phiên bản cho Minecraft {game}",
+        "newer": "Sẽ cập nhật lên {version} cho Minecraft {game}"
+      },
+      "packHistory": {
+        "title": "Lịch sử",
+        "help": "10 phiên bản gần nhất được lưu lại. Bạn có thể khôi phục bất kỳ phiên bản nào: bạn bè sẽ nhận được như một bản cập nhật bình thường, và không có gì bị mất.",
+        "all": "Mọi phiên bản",
+        "pageTitle": "Lịch sử phiên bản",
+        "back": "Khôi phục",
+        "now": "mọi người đang dùng",
+        "you": "Bạn",
+        "someone": "Đồng tác giả cũ",
+        "added": "+{count}",
+        "updated": "đã cập nhật {count}",
+        "removed": "đã xóa {count}",
+        "same": "không thay đổi",
+        "restored": "đã khôi phục {version}",
+        "restoreTitle": "Khôi phục {version} cho mọi người?",
+        "restoreText": "Bạn bè sẽ nhận được bản cập nhật số {number}. Phiên bản {version} và mọi phiên bản sau đó vẫn được giữ trong lịch sử.",
+        "restoreGo": "Khôi phục cho mọi người",
+        "restoring": "Đang khôi phục…",
+        "cancel": "Hủy",
+        "done": "Đã khôi phục phiên bản {version} cho mọi người với số phiên bản mới là {number}.",
+        "behind": "Có người vừa cập nhật modpack. Đây là lịch sử phiên bản mới nhất.",
+        "reading": "Đang tải lịch sử…",
+        "failed": "Không tải được lịch sử. Bạn kiểm tra kết nối mạng rồi mở lại nhé."
+      },
+      "packAuthors": {
+        "title": "Ai được sửa modpack",
+        "help": "Đồng tác giả có thể sửa modpack trên máy của họ rồi nhấn \"Cập nhật cho mọi người\", giống như bạn. Chỉ bạn mới có thể xóa modpack, thu hồi mã hoặc chọn đồng tác giả. Bạn có thể cho một người bạn làm đồng tác giả sau khi họ đã cài modpack.",
+        "owner": "Người tạo",
+        "author": "Đồng tác giả",
+        "you": "bạn",
+        "notFriend": "Không có trong danh sách bạn bè",
+        "add": "Thêm đồng tác giả",
+        "addTitle": "Thêm đồng tác giả",
+        "addHint": "Bạn bè đã cài modpack",
+        "addNone": "Chưa có người bạn nào cài modpack. Khi có người cài, bạn có thể cho họ làm đồng tác giả.",
+        "addGo": "Cho làm đồng tác giả",
+        "adding": "Đang thêm…",
+        "addNote": "Bạn có thể có tối đa {most} đồng tác giả.",
+        "current": "đang dùng bản mới nhất",
+        "old": "đang dùng bản cũ",
+        "more": "Thêm: {nick}",
+        "remove": "Bỏ vai trò đồng tác giả",
+        "notInstalled": "{nick} không còn modpack này nữa. Chỉ những người bạn đã cài và vẫn còn giữ modpack này trên máy mới có thể làm đồng tác giả.",
+        "full": "Modpack đã có {most} đồng tác giả. Hãy bỏ một người để thêm người khác.",
+        "notAFriend": "{nick} không còn trong danh sách bạn bè của bạn. Chỉ bạn bè mới có thể làm đồng tác giả.",
+        "cancel": "Hủy"
+      },
+      "packAuthor": {
+        "tag": "Đồng tác giả",
+        "behind": "{nick} đã cập nhật modpack lên phiên bản {number}.",
+        "behindYou": "Modpack đã được cập nhật lên phiên bản {number}.",
+        "behindHelp": "Bạn chỉ có thể cập nhật từ phiên bản mới nhất để không làm mất thay đổi của ai. Hãy tải phiên bản {number} trước. Các mod của bạn vẫn được giữ lại, rồi bạn có thể cập nhật modpack cho mọi người.",
+        "take": "Tải {number}",
+        "takeFailed": "Không tải được phiên bản mới. Bạn thử lại sau một phút nhé.",
+        "newVersion": "Phiên bản mới",
+        "whoFixed": "Chỉ người tạo modpack mới được quyết định ai sẽ nhận được modpack đó."
+      },
+      "modpackIsInstallation": "Modpack được cài thành một bản cài đặt mới với phiên bản Minecraft, trình tải mod và các mod riêng."
     },
     "worlds": {
       "title": "Thế giới cùng bạn bè",
@@ -7474,7 +7553,8 @@
           "downloading": "Đang tải phiên bản {version}…",
           "ready": "Phiên bản {version} đã được tải xuống và sẽ được cài khi bạn đóng trình khởi chạy.",
           "failed": "Không cài được bản cập nhật gần nhất.",
-          "readyPhone": "Đã tải phiên bản {version}. Nhấn “Cài đặt” để cài."
+          "readyPhone": "Đã tải phiên bản {version}. Vui lòng nhấn “Cài đặt” để cập nhật.",
+          "readyRestart": "Đã tải phiên bản {version}. Khởi động lại trình khởi chạy để cài đặt."
         },
         "fromStore": "Các bản cập nhật được cung cấp qua cửa hàng ứng dụng mà bạn đã dùng để cài trình khởi chạy."
       },
@@ -7484,7 +7564,7 @@
         "install": "Không cài được bản cập nhật. Hãy tải bản cập nhật qua liên kết.",
         "storage": "Điện thoại không đủ dung lượng trống để cập nhật. Hãy giải phóng dung lượng rồi nhấn “Cập nhật” lần nữa.",
         "blocked": "Điện thoại đã chặn trình khởi chạy cài bản cập nhật. Nguyên nhân có thể là hồ sơ công việc, tính năng kiểm soát của phụ huynh hoặc Play Protect. Hãy tải phiên bản mới từ fenek.to.",
-        "conflict": "Trình khởi chạy trên điện thoại được cài từ nguồn khác nên bản cập nhật này không thể thay thế nó. Hãy cập nhật từ nguồn bạn đã tải, hoặc gỡ cài đặt rồi cài lại trình khởi chạy từ fenek.to."
+        "conflict": "Trình khởi chạy trên điện thoại được cài từ nguồn khác nên bản cập nhật này không thể thay thế nó. Vui lòng cập nhật trình khởi chạy từ nguồn đã tải xuống trước đó hoặc gỡ cài đặt rồi cài lại từ fenek.to."
       },
       "rolledBack": "Phiên bản {failed} không khởi động bình thường nên trình khởi chạy đã quay về phiên bản {version}. Các cài đặt của bạn vẫn như trước khi cập nhật. Phiên bản {failed} sẽ không được cài lại, nhưng bản đã sửa lỗi sẽ được cài.",
       "notesLead": "Có gì mới:",
@@ -7511,8 +7591,8 @@
       "readyBarLater": "Để sau",
       "misplacedNotice": "Chuyển trình khởi chạy vào thư mục Ứng dụng để có thể tự cập nhật.",
       "moveToApplications": "Chuyển vào Ứng dụng",
-      "noticeApt": "Bản trình khởi chạy này được cài từ gói .deb có kèm kho APT của chúng tôi. Hãy cập nhật bằng lệnh trong terminal:",
-      "noticeDnf": "Bản trình khởi chạy này được cài từ gói .rpm có kèm kho DNF của chúng tôi. Hãy cập nhật bằng lệnh trong terminal:",
+      "noticeApt": "Trình khởi chạy bạn đang dùng được cài từ gói .deb và nhận bản cập nhật từ kho APT của chúng tôi.",
+      "noticeDnf": "Trình khởi chạy bạn đang dùng được cài từ gói .rpm và nhận bản cập nhật từ kho DNF của chúng tôi.",
       "noticeFlatpak": "Bản trình khởi chạy này được cài qua Flatpak. Hãy cập nhật trong cửa hàng ứng dụng hoặc bằng lệnh trong terminal:",
       "noticeExternal": "Bản trình khởi chạy này do trình quản lý gói của hệ thống quản lý. Hãy cập nhật lên phiên bản {version} tại đó.",
       "commandLabel": "Lệnh terminal để cập nhật trình khởi chạy",
@@ -7520,7 +7600,10 @@
       "copied": "Đã sao chép",
       "downloadManually": "Tải gói thủ công",
       "noticeStore": "Bản trình khởi chạy này được cài từ cửa hàng ứng dụng. Hãy cập nhật tại đó lên phiên bản {version}.",
-      "noticeZypper": "Bản trình khởi chạy này được cài từ gói .rpm kèm kho phần mềm của chúng tôi dành cho zypper. Hãy cập nhật trong terminal:"
+      "noticeZypper": "Trình khởi chạy bạn đang dùng được cài từ gói .rpm và nhận bản cập nhật từ kho phần mềm của chúng tôi dành cho zypper.",
+      "availableBodyRestart": "Tải bản cập nhật ngay, rồi khởi động lại trình khởi chạy để cài đặt.",
+      "readyBodyRestart": "Bản cập nhật đã được tải xuống và kiểm tra. Trình khởi chạy bạn đang dùng không nằm trong thư mục cài đặt, nên bạn cần khởi động lại trình khởi chạy để cài bản cập nhật.",
+      "readyShortRestart": "Đã tải xong. Khởi động lại trình khởi chạy để cài đặt."
     },
     "downloads": {
       "title": "Tải xuống",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "Đã sao lưu thế giới {name}",
           "worldMissing": "Bản cài đặt này không có thế giới tên {name}"
         }
-      }
+      },
+      "safetyTipShort": "Đừng cho ai biết mật khẩu hay mã trong email và tin nhắn SMS, kể cả bạn bè."
     },
     "voice": {
       "call": "Gọi",
@@ -9117,7 +9201,8 @@
       "saved": "Đã lưu",
       "reset": "Đặt lại: {value}",
       "auto": "tự động",
-      "empty": "trống"
+      "empty": "trống",
+      "which": "Chưa lưu:"
     },
     "sharedSettings": {
       "tag": "Dùng chung",
@@ -9301,7 +9386,6 @@
           "config": "Thư mục cấu hình",
           "crashReports": "Thư mục báo cáo sự cố"
         },
-        "intro": "Phần mềm hệ thống của điện thoại không cho phép mở trực tiếp trình quản lý tệp hệ thống. Bạn có thể tự mở thư mục này bằng ứng dụng Tệp hoặc ZArchiver — trình khởi chạy đã kết nối với bộ nhớ hệ thống Android.",
         "pathLabel": "Đường dẫn trong trình quản lý tệp",
         "filesApp": "Tệp",
         "appName": "Fenek Launcher",
@@ -9317,7 +9401,19 @@
         "retryFull": "Thử mở lại",
         "retrying": "Đang mở…",
         "copyPath": "Sao chép đường dẫn",
-        "copied": "Đã sao chép"
+        "copied": "Đã sao chép",
+        "introShort": "Điện thoại không mở được thư mục này. Bạn có thể thêm tệp tại đây hoặc tự mở thư mục trong ứng dụng Tệp.",
+        "howManual": "Cách tự mở thư mục"
+      },
+      "fromGame": {
+        "title": "Không thêm được tệp",
+        "pick": {
+          "mods": "Chọn mod (.jar)",
+          "resourcepacks": "Chọn gói tài nguyên (.zip)",
+          "shaderpacks": "Chọn gói shader (.zip)"
+        },
+        "another": "Chọn tệp khác",
+        "back": "Trở lại trò chơi"
       }
     },
     "parental": {
@@ -9836,6 +9932,48 @@
         "returnButton": "Quay lại Fenek",
         "openButton": "Mở Fenek",
         "closeTab": "Bạn có thể đóng thẻ này."
+      },
+      "phoneLinks": {
+        "packs": "Gói tài nguyên",
+        "shaders": "Shader",
+        "mods": "Mod",
+        "datapacks": "Data pack",
+        "own": "Của bạn: {count}",
+        "ownNone": "Bạn chưa có mục nào",
+        "catalog": "Tìm trong danh mục",
+        "fromPhone": "Thêm từ điện thoại",
+        "inLauncher": "Mở trong trình khởi chạy",
+        "added": "Đã thêm và kiểm tra: {name}",
+        "helpCatalog": "Danh mục: các gói dành cho {version} đã được Fenek kiểm tra.",
+        "helpPhone": "Từ điện thoại: chọn một tệp, chẳng hạn trong thư mục Tải xuống. Fenek sẽ kiểm tra tệp trước.",
+        "helpAppears": "Gói mới sẽ hiện ngay trong danh sách của trò chơi, không cần khởi động lại.",
+        "helpOldGame": "Gói mới sẽ hiện khi bạn mở lại màn hình này.",
+        "helpRestart": "Các mod mới sẽ hoạt động sau khi bạn khởi động lại trò chơi.",
+        "helpModsCatalog": "Danh mục: các mod dành cho {version} đã được Fenek kiểm tra.",
+        "saveCopy": "Lưu bản sao",
+        "copySaved": "Đã lưu bản sao",
+        "sendFriend": "Gửi cho bạn bè",
+        "worldFacts": "{size} · đã chơi {when}",
+        "helpSaveCopy": "Bản sao sẽ được lưu trong mục Bản sao thế giới. Bạn có thể khôi phục bất cứ lúc nào.",
+        "helpSend": "Bạn bè sẽ nhận được thế giới dưới dạng một tệp để mở trong Fenek hoặc Minecraft.",
+        "copies": "Bản sao thế giới",
+        "copiesFacts": "Số bản sao: {count} · {size}",
+        "copiesNone": "Chưa có bản sao nào",
+        "restore": "Khôi phục",
+        "restored": "Đã khôi phục thành thế giới mới: {name}",
+        "allCopies": "Mọi bản sao trong trình khởi chạy",
+        "helpRestore": "“Khôi phục” tạo một thế giới riêng từ bản sao, không ghi đè lên bất cứ thứ gì.",
+        "screenshot": "Ảnh chụp màn hình",
+        "share": "Chia sẻ",
+        "allShots": "Mọi ảnh chụp màn hình",
+        "safeTitle": "Nhờ người lớn mở liên kết này",
+        "safeText": "Chế độ trẻ em không cho mở liên kết từ trò chơi.",
+        "ok": "Đã hiểu",
+        "qr": "Mã QR cho phụ huynh",
+        "qrText": "Nhờ bố mẹ dùng camera điện thoại quét mã này để mở liên kết trên điện thoại của họ.",
+        "noBrowser": "Điện thoại này không có trình duyệt để mở liên kết.",
+        "help": "Trợ giúp",
+        "close": "Đóng"
       }
     },
     "accountSafety": {
@@ -9947,7 +10085,6 @@
       "failed": "Không thể tải thành tựu.",
       "earned": "Đã đạt",
       "place": "“{world}” · {instance} · {date}",
-      "toastNew": "Mới",
       "toastAll": "Tất cả thành tựu",
       "close": "Đóng",
       "groups": {
@@ -10048,7 +10185,7 @@
           "how": "Được đội ngũ Fenek trao vì đã vẽ tranh cho Fenek"
         }
       },
-      "byNick": "Hiện cạnh tên",
+      "byNick": "Hiện cạnh tên người chơi",
       "byNickHint": "Bạn bè sẽ thấy tối đa ba huy hiệu cạnh tên người chơi của bạn trong mục Bạn bè và các cuộc trò chuyện.",
       "byNickFull": "Đã chọn ba huy hiệu. Hãy bỏ một huy hiệu để hiện huy hiệu này.",
       "byNickFailed": "Không thể lưu. Hãy thử lại sau một phút.",
@@ -10065,13 +10202,9 @@
         "worn": "Đang mặc",
         "wearAll": "Mặc tất cả",
         "wearInstead": "Mặc thay thế",
-        "later": "Để sau",
-        "newOne": "Vật phẩm trang trí mới",
         "newMany": "{count, plural, other {# vật phẩm trang trí mới}}",
         "newAchievements": "{count, plural, other {# thành tựu mới}}",
         "moreRewards": "{count, plural, other {# phần thưởng nữa}}",
-        "moreAchievements": "{count, plural, other {Và # thành tựu nữa}}",
-        "alsoEarned": "Cũng đã đạt: {names}",
         "choose": "Chọn trong Trang trí",
         "signIn": "Đăng nhập tài khoản Fenek để mặc.",
         "wearFailed": "Không thể mặc. Hãy thử lại sau một phút.",
@@ -10090,9 +10223,10 @@
         "zoomIn": "Phóng to",
         "zoomOut": "Thu nhỏ",
         "expand": "Mở rộng khung xem",
-        "controlsHint": "Kéo chuột trái để xoay · kéo chuột phải để di chuyển · cuộn để thu phóng · nhấp đúp để đặt lại"
+        "controlsHint": "Kéo chuột trái để xoay · kéo chuột phải để di chuyển · cuộn để thu phóng · nhấp đúp để đặt lại",
+        "signInWear": "Đăng nhập và đeo"
       },
-      "helpTip": "Ba thẻ tổng hợp thành tựu của Trình khởi chạy, Minecraft và Mod. Nhấn vào phần thưởng hoặc cúp bất kỳ để thử trong 3D: bạn có thể đeo tối đa 3 cúp và hiển thị tối đa 3 huy hiệu cạnh tên người chơi."
+      "helpTip": "Thành tựu được chia thành ba thẻ: Trình khởi chạy, Minecraft và Mod. Nhấn vào phần thưởng hoặc cúp bất kỳ để đeo thử trong 3D. Bạn có thể đeo tối đa 3 cúp và hiển thị tối đa 3 huy hiệu cạnh tên người chơi."
     },
     "space": {
       "title": "Không đủ dung lượng",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Lần xóa bản cài đặt này trước đó chưa hoàn tất, các tệp vẫn đang được sử dụng. Hãy khởi động lại trình khởi chạy rồi thử lại.",
     "This file is too large to share.": "Tệp này quá lớn nên không thể chia sẻ.",
     "This server's game version isn't known yet.": "Chưa rõ phiên bản trò chơi trên máy chủ này.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Bản Java này dành cho máy Mac dùng chip Apple silicon nên không chạy được trên máy Mac này. Hãy chọn bản Java khác trong phần cài đặt trò chơi hoặc để trình khởi chạy tự chọn."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Bản Java này dành cho máy Mac dùng chip Apple silicon nên không chạy được trên máy Mac này. Hãy chọn bản Java khác trong phần cài đặt trò chơi hoặc để trình khởi chạy tự chọn.",
+    "Handoff failed: the world’s settings are too big.": "Không thể chuyển quyền chủ phòng: dữ liệu cài đặt thế giới quá lớn.",
+    "Hosting was stopped while the world started.": "Đã ngừng chia sẻ thế giới trong lúc thế giới đang khởi động."
   }
 }

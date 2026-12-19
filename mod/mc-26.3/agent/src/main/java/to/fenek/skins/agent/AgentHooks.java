@@ -124,7 +124,7 @@ public final class AgentHooks {
             collector.submitModel(model, state, pose, type, light, overlay, outline);
         }
         if (state instanceof AvatarRenderState avatar) {
-            GlowLayer.cape(collector, model, avatar, pose);
+            GlowLayer.cape(collector, model, avatar, pose, outline);
         }
     }
 
@@ -137,7 +137,7 @@ public final class AgentHooks {
             Across.submitModel(collector, model, state, pose, type, light, overlay, outline, crumbling);
         }
         if (state instanceof AvatarRenderState avatar) {
-            GlowLayer.cape(collector, model, avatar, pose);
+            GlowLayer.cape(collector, model, avatar, pose, outline);
         }
     }
 

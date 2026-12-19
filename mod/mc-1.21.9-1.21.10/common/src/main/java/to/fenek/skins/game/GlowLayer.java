@@ -35,14 +35,19 @@ public final class GlowLayer extends RenderLayer<AvatarRenderState, PlayerModel>
         draw(collector, model, state, pose, FenekSkins.glow(state.skin.body().texturePath()));
     }
 
-    /** The cape just drawn by its layer, again in its glow if it has one, waving as it does. */
+    /**
+     * The cape just drawn by its layer, again in its glow if it has one, waving as it does. An
+     * outlined player's cape ({@code outline} not 0) is drawn stiff, as {@link WavyCape} leaves
+     * it, so its glow stays stiff too.
+     */
     public static void cape(SubmitNodeCollector collector, Model<? super AvatarRenderState> model,
-            AvatarRenderState state, PoseStack pose) {
+            AvatarRenderState state, PoseStack pose, int outline) {
         if (state.skin == null || state.skin.cape() == null) {
             return;
         }
         ResourceLocation glow = FenekSkins.glow(state.skin.cape().texturePath());
-        if (glow == null || !WavyCape.submit(collector.order(1), model, state, pose, RenderType.entityTranslucent(glow),
+        if (glow == null || outline != 0
+                || !WavyCape.submit(collector.order(1), model, state, pose, RenderType.entityTranslucent(glow),
                 FenekSkins.FULL_LIGHT, OverlayTexture.NO_OVERLAY, 0)) {
             draw(collector, model, state, pose, glow);
         }

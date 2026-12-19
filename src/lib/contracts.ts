@@ -397,6 +397,8 @@ export interface InstanceSummary {
   icon: InstanceIcon | null;
   /** The catalog server's build it plays, when Play of a server made it. */
   serverBuild: ServerBuildLink | null;
+  /** The room it was made for: it plays only that room. */
+  worldRoom?: string | null;
   /** Keeps its own game settings instead of the shared ones. */
   ownGameSettings: boolean;
   /** The group the list shows it in; empty is none. */
@@ -1303,6 +1305,8 @@ export interface UpdateView {
   installKind: UpdateInstallKind;
   /** macOS: running from a read-only disk image or App Translocation, so self-updates wait. */
   misplaced: AppPlace | null;
+  /** A copy moved out of its installed folder: it installs only with Restart now. */
+  restartOnly: boolean;
 }
 
 /** Origins with the mirror as fallback, the mirror first, or never the mirror. */
@@ -2339,7 +2343,16 @@ export interface OpenedView {
 }
 
 /** Result of picking a .jar mod from the Android file picker. */
-export interface PhonePickModResult {
+/** The game folder a file picked on the phone goes into. */
+export type PhonePickFolder = 'mods' | 'resourcepacks' | 'shaderpacks';
+
+/** The launcher's screen the phone's game screen asks for (`SCREENS` in
+ * src-tauri/src/launch/phone.rs): "Invite friends" and the buttons of the game's link
+ * windows, for the game that runs. */
+export type PhoneScreen =
+  'worlds' | 'gallery' | `${'catalog' | 'add' | 'files'}-${PhonePickFolder}`;
+
+export interface PhonePickResult {
   added?: string;
   pending?: SafetyPrompt;
 }
@@ -2720,8 +2733,6 @@ export interface VersionView {
   id: string;
   versionType: VersionType;
   releaseTime: string | null;
-  /** Shipped, pinned and checked by this project. */
-  verified: boolean;
   availability: VersionAvailability;
   /** Set for the versions of the launcher's own list, shown on a tab of their own. */
   special: SpecialVersion | null;
@@ -3040,6 +3051,8 @@ export interface CrashDiagnosis {
   signature?: string;
   /** Absent when no one-click fix applies. */
   fix?: CrashFix;
+  /** Our own code is in the failure (the skins mod, its agents, the frames counter). */
+  ours?: boolean;
   /** What changed since the installation's last good game; absent without a
    *  record of both launches, empty items when nothing changed. */
   changes?: RunChanges;
@@ -4542,8 +4555,6 @@ export interface ModsSearchQuery {
   since?: number | null;
   /** One of the catalog's collections, by its ID. */
   collection?: string | null;
-  /** Only projects with a version the phone lab passed on every phone. */
-  phone?: boolean;
   sort: ModsSort | null;
   offset: number;
   limit: number | null;
@@ -4798,10 +4809,22 @@ export interface ModsProject {
   categoryIds: string[];
   sources: { source: ModsSource; url: string | null }[];
   gallery: { url: string; thumb: string | null; title: string; description: string }[];
+  /** Its short trailers, one per language, the source language first. */
+  trailers?: ModsTrailer[];
   /** In the interface's language, when the catalog has one or is making it. */
   translation?: ModsTranslation | null;
   /** A modpack's graphics in 26.2+, as its author set them. */
   graphics?: PackGraphics;
+}
+
+/** A project's short trailer in one language (`mods::Trailer`): its YouTube video
+ * where there is one, else our own file (`https://cdn-mods.lapi.sh/farm/<sha256>`). */
+export interface ModsTrailer {
+  lang: string;
+  youtube: string | null;
+  file: string | null;
+  /** A tall poster on files-mods.lapi.sh. */
+  poster: string;
 }
 
 /** Our released review of a project (`mods::review::Review`), in the interface's
@@ -5101,10 +5124,19 @@ export interface ModsPlan {
 
 /** Something in the way of a set of mods starting, as their jars say. */
 export interface ModsSetProblem {
-  kind: 'missing' | 'wrong' | 'breaks' | 'twice' | 'other_loader' | 'pc_only' | 'other_platform';
+  kind:
+    | 'missing'
+    | 'wrong'
+    | 'breaks'
+    | 'twice'
+    | 'other_loader'
+    | 'pc_only'
+    | 'other_platform'
+    | 'known_broken';
   /** The mod that says so; for `twice`, the files that are the same mod. */
   titles: string[];
-  /** The mod it needs or breaks: a mod ID, or `minecraft`, the loader's ID or `java`. */
+  /** The mod it needs or breaks: a mod ID, or `minecraft`, the loader's ID or `java`;
+   * for `other_loader`, the mod's own ID (empty when unknown). */
   id: string;
   /** The versions it takes, in the loader's own words; none: any. */
   versions: string[];
@@ -5113,6 +5145,10 @@ export interface ModsSetProblem {
   from: string | null;
   /** For `other_loader`: the loader the jar is made for. */
   loader: 'fabric' | 'quilt' | 'forge' | 'neoforge' | null;
+  /** For `known_broken` and `other_loader`: what puts it right; `versions` holds the version that works. */
+  fix?: 'newer' | 'older' | 'off';
+  /** For `known_broken` and `other_loader`: the jar, as on disk now. */
+  file?: string;
 }
 
 /** What the jars of an installation's mods folder say, for its list. */
@@ -5323,7 +5359,7 @@ export type SafetyConfirmResult =
   | { kind: 'cancelled' }
   | { kind: 'contentDrop'; report: ModsContentDropReport }
   | { kind: 'jarMod'; view: JarModsView }
-  | { kind: 'phoneMod'; name: string };
+  | { kind: 'phoneFile'; name: string };
 
 /** Result of dropping content files onto the Installed tab on a computer. */
 export interface ModsContentDropReport {
@@ -5694,6 +5730,33 @@ export interface ModsChanges {
   addedCount: number;
   updatedCount: number;
   removedCount: number;
+  /** The player's own mods, which no version of the pack brought. */
+  yours: ModsYours[];
+}
+
+/** One of the player's own mods and what the update does to it. */
+export interface ModsYours {
+  /** As on disk now, relative to the game folder. */
+  path: string;
+  title: string;
+  icon: string | null;
+  /** `in_pack`: the new version brings it too; `no_version`: none for the new
+   * Minecraft; `newer`: `toNumber` goes in for it. */
+  note: 'in_pack' | 'no_version' | 'newer' | null;
+  to: string | null;
+  toNumber: string | null;
+  /** What the window picks at first. */
+  pick: ModsYoursChoice;
+}
+
+export type ModsYoursChoice = 'keep' | 'off' | 'remove';
+
+/** What the player picked for one of their own mods. */
+export interface ModsYoursPick {
+  path: string;
+  pick: ModsYoursChoice;
+  /** With `keep`: the version for the new Minecraft that replaces it. */
+  to?: string;
 }
 
 /** What the pack an installation was made from has newer. */
@@ -5778,6 +5841,54 @@ export interface ModsShareMembers {
   othersOld: number;
 }
 
+/** One version a code led to. */
+export interface ModsShareStep {
+  version: string;
+  number: string;
+  /** The player published it. */
+  mine: boolean;
+  /** A friend who published it, by the nick this computer has. */
+  nick: string | null;
+  /** Unix seconds. */
+  at: number;
+  /** The number of the earlier version this one brought back. */
+  restoredFrom: string | null;
+  /** The code leads to it now. */
+  current: boolean;
+}
+
+/** The last versions of a code's pack, newest first. */
+export interface ModsShareHistory {
+  version: string;
+  steps: ModsShareStep[];
+  /** The number a version brought back gets. */
+  next: string;
+}
+
+/** One person who changes a code's pack. */
+export interface ModsShareAuthor {
+  id: string;
+  /** The nick this computer has for them; null when they are no longer a friend. */
+  nick: string | null;
+  /** The player. */
+  mine: boolean;
+}
+
+/** Who changes a code's pack: its owner and up to `most` co-authors. */
+export interface ModsShareAuthors {
+  me: 'owner' | 'author';
+  owner: ModsShareAuthor;
+  authors: ModsShareAuthor[];
+  most: number;
+}
+
+/** What making a friend a co-author did. */
+export type ModsShareAuthorAdded = 'added' | 'notInstalled' | 'full' | 'notFriend';
+
+/** What bringing a version back did: done, or someone updated the pack first. */
+export type ModsShareRestored =
+  { outcome: 'done'; version: string; number: string } | { outcome: 'behind'; version: string };
+
 /** What sharing an installation would take. */
 export interface ModsPublishCheck {
   check: {
@@ -5810,6 +5921,16 @@ export interface ModsPublishCheck {
   nextForCode: string;
   /** The installation's name, for the title. */
   name: string;
+  /** The player is a co-author of the pack this installation came by. */
+  author: ModsShareAuthorSide | null;
+}
+
+/** A co-author's side of the share screen. */
+export interface ModsShareAuthorSide {
+  /** The version someone else put out since this installation had the pack. */
+  behind: ModsShareStep | null;
+  /** The number the co-author's update gets. */
+  next: string;
 }
 
 /** A jar's name and logo as Fenek reads them. */
@@ -5911,6 +6032,11 @@ export type ModsPublished =
       title: string;
       code: string;
       paths: string[];
+    }
+  | {
+      /** A co-author's update came after someone else's: nothing moved. */
+      outcome: 'behind';
+      version: string;
     };
 
 /** What a player may report a pack for. */

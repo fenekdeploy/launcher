@@ -70,8 +70,6 @@
         "leadUpTo": "不用当博主也能参与。拍摄展示启动器的 Shorts、短视频或直播，每 1,000 次播放最高可赚取 {rate}，零粉丝也可以。",
         "promiseMoneyHead": "真金白银",
         "promiseMoney": "满 {threshold} 即可用 USDT 等加密货币收款。",
-        "promiseEveryoneHead": "人人可参与",
-        "promiseEveryone": "无需申请，没有粉丝数门槛。",
         "promiseSimpleHead": "简单易上手",
         "promiseSimple": "启动器会提供放在视频简介中的链接。",
         "start": "开始赚钱",
@@ -2420,7 +2418,6 @@
       },
       "search": "查找版本",
       "noMatch": "没有匹配的版本。",
-      "verified": "已验证",
       "latest": "最新",
       "selected": "已选择：{id}",
       "noneSelected": "请选择版本。",
@@ -2846,13 +2843,13 @@
         },
         "missing_dependency": {
           "title": "模组缺少依赖模组",
-          "cause": "{mod} 需要 {dependency}{required, select, none {} other {（{required}）}}，但尚未安装。{count, plural, =1 {} other {共缺少 # 项依赖。}}",
-          "fix": "将适用于当前 Minecraft 版本和模组加载器的 {dependency} 放入模组文件夹，或移除 {mod}。"
+          "cause": "{mod} 需要 {dependency}{required, select, none {} other {（{required}）}}，但尚未安装。{count, plural, =1 {} other {共缺少 # 个依赖模组。}}",
+          "fix": "从模组库安装 {dependency}，或禁用 {mod}。"
         },
         "wrong_dependency_version": {
           "title": "模组需要其他版本的依赖模组",
-          "cause": "{mod} 需要 {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {，但已安装的是 {found}}}。{count, plural, =1 {} other {共有 # 项依赖要求未满足。}}",
-          "fix": "将模组文件夹中的 {dependency} 更新为 {mod} 所需的版本，或使用更旧版本的 {mod}。"
+          "cause": "{mod} 需要其他版本的 {dependency}{required, select, none {} other {：{required}}}{found, select, none {} other {，但已安装的是 {found}}}。{count, plural, =1 {} other {共有 # 个模组需要其他版本的依赖模组。}}",
+          "fix": "从模组库安装所需版本的 {dependency}，或禁用 {mod}。"
         },
         "wrong_minecraft_version": {
           "title": "模组适用于其他 Minecraft 版本",
@@ -2876,8 +2873,8 @@
         },
         "mod_for_other_loader": {
           "title": "模组适用于其他加载器",
-          "cause": "{file, select, none {模组文件夹中的部分文件{loader, select, none {适用于其他模组加载器} other {是 {loader} 模组}}，因此此实例的模组加载器会跳过它们。} other {{file} {loader, select, none {适用于其他模组加载器} other {是 {loader} 模组}}，因此此实例的模组加载器会跳过它。}}",
-          "fix": "移除这些文件，或下载适用于此实例模组加载器的版本。"
+          "cause": "{file, select, none {模组文件夹中的部分文件{loader, select, none {适用于其他模组加载器} other {是 {loader} 模组}}，因此此实例的模组加载器会跳过它们。} other {{file} {loader, select, none {适用于其他模组加载器} other {是 {loader} 模组}}，因此此实例的模组加载器无法运行它。}}",
+          "fix": "为每个有此问题的模组安装适用于此实例模组加载器的版本，或禁用该模组。"
         },
         "corrupt_mod_file": {
           "title": "文件已损坏",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "手机上的 Java",
-        "sectionHint": "查看手机上的 Java 版本及使用各版本的实例。",
         "hint": "和电脑上一样，每个游戏版本都会使用对应的 Java。应用内置 Java 25，Java 8、17 和 21 会在实例首次需要时下载。",
         "name": "Java {major}",
         "builtin": "应用内置",
@@ -3948,8 +3944,8 @@
         "unavailable": "将在应用更新中提供",
         "uses": "{count, plural, =0 {无实例} other {# 个实例}}",
         "remove": "移除",
-        "removeHint": "使用此版本的实例会在下次修复时重新下载它。",
-        "value": "手机版 Java {major}"
+        "value": "手机版 Java {major}",
+        "removeAgain": "修复需要此版本 Java 的实例时，启动器会重新下载它。"
       },
       "languages": {
         "title": "界面语言",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "显示最新进度",
       "discordAdvancementHint": "获得进度后的 10 分钟内，你的游戏状态下方会显示类似“最新进度：钻石！”的文字。",
-      "worldsTitle": "与好友联机"
+      "worldsTitle": "与好友联机",
+      "whatIsCounted": "统计的内容"
     },
     "storage": {
       "issuesTitle": "存储提示"
@@ -4282,7 +4279,8 @@
       "exported": "已保存为 {name}。发送前请检查文件内容。",
       "exportCancelled": "已取消导出。",
       "running": "进行中",
-      "now": "现在"
+      "now": "现在",
+      "nothingYet": "暂无操作或游戏启动记录。"
     },
     "about": {
       "title": "关于",
@@ -4506,7 +4504,6 @@
       "installations": "实例",
       "storage": "全部截图共占用 {size}",
       "noShots": "暂无截图",
-      "pressF2": "在游戏中按 F2",
       "lastLine": "最近截图：{date}",
       "folder": "文件夹",
       "toInstallation": "前往实例",
@@ -4578,7 +4575,6 @@
       "more": "显示更多",
       "notInCatalog": "目录里没有？粘贴项目的 Modrinth 或 CurseForge 链接，即可将其添加到目录。",
       "addToCatalog": "添加到目录",
-      "modpacksHint": "整合包会安装为新实例，使用自己的 Minecraft 版本、模组加载器和模组。要添加 packwiz 整合包，请在“添加到目录”中粘贴其 pack.toml 链接。",
       "importing": "添加中…",
       "by": "作者：{author}",
       "downloads": "{count} 次下载",
@@ -4635,10 +4631,9 @@
         "notKept": "目录尚未收录此项目。首次安装时会从来源下载。",
         "fetchAsked": "目录正在保存此版本。",
         "versionGone": "来源已移除此版本，但目录中仍有保留。",
-        "onPhone": "已在手机上测试",
         "phoneFact": "手机测试",
         "phoneCheck": "{day}：{game}，{loader} {loaderVersion}，{phones, plural, other {# 台手机中有 {passed} 台成功进入世界}}",
-        "phoneHint": "我们的测试手机测试的是这个版本，更新的版本尚未测试。",
+        "phoneHint": "我们在测试手机上测试的就是这个版本，更新的版本尚未测试。",
         "add": "添加到实例",
         "cannotAdd": {
           "noInstallation": "请先在顶部选择实例。",
@@ -4666,7 +4661,7 @@
         "anyChannel": "所有类型",
         "noneMatch": "没有符合筛选条件的版本。",
         "showAll": "显示全部",
-        "held": "目录的恶意代码检查暂时拦截了此版本的文件，等待进一步审核。目前无法安装。",
+        "held": "检查恶意代码后，我们暂时限制了对此版本文件的访问。在确认文件是否安全之前，无法安装此版本。",
         "playerPack": "玩家整合包",
         "report": "举报",
         "reportReason": "举报原因",
@@ -4817,12 +4812,12 @@
           "mixin_crash": "模组加载冲突（Mixin 加载失败）",
           "oom": "内存不足",
           "native_crash": "原生代码崩溃",
-          "timeout": "启动卡住，未进入标题界面",
+          "timeout": "未进入标题界面",
           "other": "启动时崩溃"
         },
         "phoneRisk": "可能无法在手机上运行",
         "phoneRiskFact": "可能无法在手机上启动：使用了{reasons}。",
-        "phoneRiskHint": "由文件自动扫描发现，尚未在手机上测试。",
+        "phoneRiskHint": "此问题由文件自动扫描发现，此版本尚未在手机上测试。",
         "phoneRiskHere": "此版本使用了电脑端功能（{reasons}），可能无法在这台手机上运行。此版本尚未在手机上测试。",
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan 渲染器",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "最新版本",
         "updatedOn": "更新于 {date}",
         "sourceCheckedLabel": "已通过库检查",
-        "sourceCheckedTip": "已通过库检查：文件保存在我们的服务器上，并已通过安全检查。"
+        "sourceCheckedTip": "已通过库检查：文件保存在我们的服务器上，并已通过安全检查。",
+        "trailer": "预告片",
+        "trailerPlay": "观看预告片"
       },
       "add": {
         "title": "将 {title} 添加到 {name}",
@@ -4898,7 +4895,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} 仅包含适用于 {platforms} 的库，因此该模组无法在手机上运行。",
-        "otherPlatform": "{title} 仅包含适用于 {platforms} 的本机库，因此该模组可能无法在这台电脑上运行。"
+        "otherPlatform": "{title} 仅包含适用于 {platforms} 的本机库，因此该模组可能无法在这台电脑上运行。",
+        "knownIntro": "已知以下模组版本会导致游戏崩溃：",
+        "knownNewer": "{title} {found} 会导致游戏崩溃。{good} 版本已修复此问题。",
+        "knownOlder": "{title} {found} 会导致游戏崩溃。{good} 版本可正常运行。",
+        "knownOff": "{title} {found} 会导致游戏崩溃，目前还没有可正常运行的版本。",
+        "updateTo": "更新至 {number}",
+        "rollBack": "退回 {number}",
+        "turnOff": "禁用",
+        "replace": "替换为 {loader} 版"
       },
       "launchCheck": {
         "title": "游戏可能无法启动",
@@ -4907,7 +4912,13 @@
         "cancel": "暂不",
         "fixedTitle": "一切就绪",
         "fixed": "模组文件中已没有妨碍游戏启动的问题。",
-        "play": "开始游戏"
+        "play": "开始游戏",
+        "knownTitle": "此版本模组会导致游戏崩溃",
+        "knownHelp": "其他玩家使用此版本时遇到了游戏崩溃，我们的整合包检查和游戏测试也确认了这一问题。修复方案也经过了同样的验证。",
+        "fixPlay": "修复并开始游戏",
+        "playNewer": "更新至 {n} 并开始游戏",
+        "playOlder": "退回 {n} 并开始游戏",
+        "playOff": "禁用并开始游戏"
       },
       "world": {
         "title": "将地图 {title} 添加到 {name}",
@@ -5065,7 +5076,8 @@
           "short": "空间不足以容纳所有整合包，已勾选能放得下的整合包。",
           "zone": "选择文件夹或 zip"
         },
-        "downloading": "正在下载模组"
+        "downloading": "正在下载模组",
+        "fitsLess": "收起"
       },
       "pack": {
         "install": "安装",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "名称或链接",
         "curseforgeWay": "仅限项目页面链接",
         "searchModrinth": "在 Modrinth 上搜索",
-        "tryLink": "粘贴链接"
+        "tryLink": "粘贴链接",
+        "packwizWay": "整合包的 pack.toml 链接"
       },
       "links": {
         "title": "依赖关系：{name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "你提交的收录请求",
         "requestsWaiting": "{count, plural, other {# 个请求待处理}}",
         "fitsOnly": "仅显示适用内容",
-        "phoneOnly": "已在手机上测试",
-        "phoneAll": "也显示未测试的",
         "allOf": {
           "mod": "全部模组",
           "resourcepack": "全部资源包",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "伪装成其他文件的隐藏程序（{entry}）",
         "findingNativeLibrary": "系统原生库（{entry}）",
         "findingUnreadableNested": "无法读取的嵌套压缩包（{entry}）"
-      }
+      },
+      "packYours": {
+        "yourMods": "你的模组",
+        "yourModsHelp": "这些模组是你自己添加的，整合包里没有。更新时会保留它们，除非你另作选择。",
+        "keep": "保留",
+        "off": "禁用",
+        "remove": "移除",
+        "inPack": "整合包里现在也有这个模组了。同时保留两份会导致游戏无法启动。",
+        "noVersion": "没有适用于 Minecraft {game} 的版本",
+        "newer": "将更新至适用于 Minecraft {game} 的 {version} 版本"
+      },
+      "packHistory": {
+        "title": "历史",
+        "help": "保留最近 10 个版本，随时可以恢复其中任意一个。好友会像平时更新一样收到恢复的版本，历史记录也不会丢失。",
+        "all": "所有版本",
+        "pageTitle": "版本历史",
+        "back": "恢复",
+        "now": "当前所有人都在用",
+        "you": "你",
+        "someone": "曾经的共同作者",
+        "added": "+{count}",
+        "updated": "更新了 {count} 项",
+        "removed": "移除了 {count} 项",
+        "same": "无变化",
+        "restored": "恢复了 {version}",
+        "restoreTitle": "为所有人恢复到 {version}？",
+        "restoreText": "好友会收到编号为 {number} 的更新。版本 {version} 及其之后的所有版本都会保留在历史记录中。",
+        "restoreGo": "为所有人恢复",
+        "restoring": "正在恢复…",
+        "cancel": "取消",
+        "done": "已为所有人恢复版本 {version}，新编号为 {number}。",
+        "behind": "刚刚有人更新了整合包，版本历史已刷新。",
+        "reading": "正在加载历史记录…",
+        "failed": "无法加载历史记录。请检查网络连接后重新打开。"
+      },
+      "packAuthors": {
+        "title": "谁能编辑整合包",
+        "help": "共同作者和你一样，可以在自己的电脑上修改整合包，再点击“为所有人更新”。只有你能删除整合包、撤销分享码或选择共同作者。好友安装整合包后，你就可以将其设为共同作者。",
+        "owner": "创建者",
+        "author": "共同作者",
+        "you": "你",
+        "notFriend": "不在好友列表中",
+        "add": "添加共同作者",
+        "addTitle": "添加共同作者",
+        "addHint": "已安装整合包的好友",
+        "addNone": "还没有好友安装这个整合包。等好友安装后，你就能将其设为共同作者。",
+        "addGo": "设为共同作者",
+        "adding": "正在添加…",
+        "addNote": "最多可添加 {most} 位共同作者。",
+        "current": "已安装最新版",
+        "old": "已安装旧版",
+        "more": "更多：{nick}",
+        "remove": "移除共同作者",
+        "notInstalled": "{nick} 的电脑上已经没有这个整合包了。只有安装了这个整合包的好友才能成为共同作者。",
+        "full": "这个整合包已有 {most} 位共同作者。移除一位后才能添加其他人。",
+        "notAFriend": "{nick} 已不再是你的好友。只有好友才能成为共同作者。",
+        "cancel": "取消"
+      },
+      "packAuthor": {
+        "tag": "共同作者",
+        "behind": "{nick} 已将整合包更新至 {number} 版。",
+        "behindYou": "整合包已更新至 {number} 版。",
+        "behindHelp": "为了不丢失任何人的改动，只能在最新版的基础上更新。请先获取 {number} 版。你自己的模组会保留，之后你就能为所有人更新整合包了。",
+        "take": "获取 {number}",
+        "takeFailed": "未能下载新版本。过一分钟再试试。",
+        "newVersion": "新版本",
+        "whoFixed": "只有整合包创建者能决定谁可以获取。"
+      },
+      "modpackIsInstallation": "整合包会安装为一个新实例，包含独立的 Minecraft 版本、模组加载器和模组。"
     },
     "worlds": {
       "title": "与好友一起玩世界",
@@ -7474,7 +7553,8 @@
           "downloading": "正在下载版本 {version}…",
           "ready": "版本 {version} 已下载，将在关闭启动器时安装。",
           "failed": "上次更新失败。",
-          "readyPhone": "版本 {version} 已下载，点击“安装”即可安装。"
+          "readyPhone": "版本 {version} 已下载，点击“安装”即可安装。",
+          "readyRestart": "版本 {version} 已下载，重启启动器即可安装。"
         },
         "fromStore": "更新由安装此启动器的应用商店提供。"
       },
@@ -7511,8 +7591,8 @@
       "readyBarLater": "稍后",
       "misplacedNotice": "请将启动器移到“应用程序”文件夹，以便自动更新。",
       "moveToApplications": "移到“应用程序”",
-      "noticeApt": "此启动器通过包含我们 APT 软件源的 .deb 软件包安装。请在终端中运行以下命令更新：",
-      "noticeDnf": "此启动器通过包含我们 DNF 软件源的 .rpm 软件包安装。请在终端中运行以下命令更新：",
+      "noticeApt": "此启动器通过 .deb 软件包安装，从我们的 APT 软件源获取更新。",
+      "noticeDnf": "此启动器通过 .rpm 软件包安装，从我们的 DNF 软件源获取更新。",
       "noticeFlatpak": "此启动器由 Flatpak 管理。请在应用商店中更新，或在终端中运行以下命令：",
       "noticeExternal": "此启动器由系统的软件包管理器管理。请通过软件包管理器更新到版本 {version}。",
       "commandLabel": "更新启动器的终端命令",
@@ -7520,7 +7600,10 @@
       "copied": "已复制",
       "downloadManually": "手动下载软件包",
       "noticeStore": "此启动器通过应用商店安装。请前往该商店更新至版本 {version}。",
-      "noticeZypper": "此启动器通过 .rpm 软件包安装，已配置我们的 zypper 软件源。请在终端中运行以下命令更新："
+      "noticeZypper": "此启动器通过 .rpm 软件包安装，从我们的 zypper 软件源获取更新。",
+      "availableBodyRestart": "现在下载更新，然后重启启动器即可安装。",
+      "readyBodyRestart": "更新已下载并校验完成。此启动器不在安装文件夹中，需要重启启动器才能安装更新。",
+      "readyShortRestart": "已下载，重启启动器即可安装。"
     },
     "downloads": {
       "title": "下载",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "世界“{name}”已备份",
           "worldMissing": "此实例中没有名为“{name}”的世界"
         }
-      }
+      },
+      "safetyTipShort": "不要把密码、邮件或短信中的验证码告诉任何人，即使是好友也不行。"
     },
     "voice": {
       "call": "呼叫",
@@ -9117,7 +9201,8 @@
       "saved": "已保存",
       "reset": "恢复为：{value}",
       "auto": "自动",
-      "empty": "空"
+      "empty": "空",
+      "which": "未保存："
     },
     "sharedSettings": {
       "tag": "共用",
@@ -9301,7 +9386,6 @@
           "config": "配置文件夹",
           "crashReports": "崩溃报告文件夹"
         },
-        "intro": "手机固件不允许直接打开系统文件管理器。启动器已接入 Android 系统存储，您可以通过“文件”或 ZArchiver 手动打开此文件夹。",
         "pathLabel": "文件管理器中的路径",
         "filesApp": "文件",
         "appName": "Fenek Launcher",
@@ -9317,7 +9401,19 @@
         "retryFull": "重新打开",
         "retrying": "正在打开…",
         "copyPath": "复制路径",
-        "copied": "已复制"
+        "copied": "已复制",
+        "introShort": "手机无法打开此文件夹。您可以在这里添加文件，或自行在“文件”应用中打开文件夹。",
+        "howManual": "如何自行打开"
+      },
+      "fromGame": {
+        "title": "无法添加文件",
+        "pick": {
+          "mods": "选择模组 (.jar)",
+          "resourcepacks": "选择资源包 (.zip)",
+          "shaderpacks": "选择光影 (.zip)"
+        },
+        "another": "重新选择",
+        "back": "返回游戏"
       }
     },
     "parental": {
@@ -9836,6 +9932,48 @@
         "returnButton": "返回 Fenek",
         "openButton": "打开 Fenek",
         "closeTab": "你可以关闭此标签页。"
+      },
+      "phoneLinks": {
+        "packs": "资源包",
+        "shaders": "光影",
+        "mods": "模组",
+        "datapacks": "数据包",
+        "own": "自己的：{count}",
+        "ownNone": "还没有自己的",
+        "catalog": "在目录中查找",
+        "fromPhone": "从手机添加",
+        "inLauncher": "在启动器中打开",
+        "added": "已添加并检查：{name}",
+        "helpCatalog": "目录：适用于 {version}、已经过 Fenek 检查的包。",
+        "helpPhone": "从手机添加：选择一个文件，比如“下载”文件夹里的文件。Fenek 会先检查它。",
+        "helpAppears": "新套装会立即出现在游戏内的列表中，无需重启。",
+        "helpOldGame": "重新打开这个界面，就能看到新添加的包。",
+        "helpRestart": "重启游戏后，新添加的模组才会生效。",
+        "helpModsCatalog": "目录：适用于 {version}、已经过 Fenek 检查的模组。",
+        "saveCopy": "保存副本",
+        "copySaved": "副本已保存",
+        "sendFriend": "发送给好友",
+        "worldFacts": "{size} · 游玩于 {when}",
+        "helpSaveCopy": "副本会保存在“世界副本”中，随时都能恢复。",
+        "helpSend": "世界会作为一个文件发送给好友，好友可以用 Fenek 或 Minecraft 打开。",
+        "copies": "世界副本",
+        "copiesFacts": "副本：{count} · {size}",
+        "copiesNone": "还没有副本",
+        "restore": "恢复",
+        "restored": "已恢复为新世界：{name}",
+        "allCopies": "启动器中的所有副本",
+        "helpRestore": "“恢复”会用副本创建一个独立的新世界，不会覆盖现有世界。",
+        "screenshot": "截图",
+        "share": "分享",
+        "allShots": "所有截图",
+        "safeTitle": "请大人帮忙打开链接",
+        "safeText": "儿童模式下无法打开游戏中的链接。",
+        "ok": "知道了",
+        "qr": "家长扫码",
+        "qrText": "请家长用手机摄像头扫描这个二维码，就能在家长的手机上打开链接。",
+        "noBrowser": "这部手机没有浏览器，无法打开链接。",
+        "help": "提示",
+        "close": "关闭"
       }
     },
     "accountSafety": {
@@ -9947,7 +10085,6 @@
       "failed": "无法加载成就。",
       "earned": "已获得",
       "place": "“{world}” · {instance} · {date}",
-      "toastNew": "新成就",
       "toastAll": "全部成就",
       "close": "关闭",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "已穿戴",
         "wearAll": "全部穿戴",
         "wearInstead": "换上这件",
-        "later": "稍后",
-        "newOne": "新装扮",
         "newMany": "{count, plural, other {# 件新装扮}}",
         "newAchievements": "{count, plural, other {# 个新成就}}",
         "moreRewards": "{count, plural, other {还有 # 项奖励}}",
-        "moreAchievements": "{count, plural, other {还有 # 个成就}}",
-        "alsoEarned": "还获得了：{names}",
         "choose": "前往装扮选择",
         "signIn": "登录您的 Fenek 账户后即可穿戴。",
         "wearFailed": "穿戴失败，请稍等一分钟再试。",
@@ -10090,9 +10223,10 @@
         "zoomIn": "放大",
         "zoomOut": "缩小",
         "expand": "放大预览",
-        "controlsHint": "左键拖动旋转 · 右键拖动平移 · 滚轮缩放 · 双击重置"
+        "controlsHint": "左键拖动旋转 · 右键拖动平移 · 滚轮缩放 · 双击重置",
+        "signInWear": "登录并佩戴"
       },
-      "helpTip": "三个标签页分别记录启动器、Minecraft 和模组的成就。点击任意奖励或奖杯，即可在 3D 预览中试戴：最多可佩戴 3 个奖杯，并在玩家名旁展示 3 枚徽章。"
+      "helpTip": "三个标签页分别记录启动器、Minecraft 和模组的成就。点击任意奖励或奖杯，即可在 3D 预览中试戴。最多可佩戴 3 个奖杯，并在玩家名旁展示 3 枚徽章。"
     },
     "space": {
       "title": "空间不足",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "上次删除此实例的操作尚未完成，相关文件仍被占用。请重启启动器后重试。",
     "This file is too large to share.": "文件太大，无法分享。",
     "This server's game version isn't known yet.": "暂时无法确定此服务器的游戏版本。",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "此 Java 适用于搭载 Apple 芯片的 Mac，无法在这台 Mac 上运行。请在游戏设置中选择其他 Java，或让启动器自动选择。"
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "此 Java 适用于搭载 Apple 芯片的 Mac，无法在这台 Mac 上运行。请在游戏设置中选择其他 Java，或让启动器自动选择。",
+    "Handoff failed: the world’s settings are too big.": "移交失败：世界设置数据过大。",
+    "Hosting was stopped while the world started.": "世界启动过程中，房间托管已停止。"
   }
 }

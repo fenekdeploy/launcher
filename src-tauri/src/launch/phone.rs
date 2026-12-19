@@ -44,10 +44,16 @@ pub struct PhoneLaunch {
     /// The touch controls editor's words, in the launcher's language (`TouchLayout.kt`,
     /// `TouchWords`); the game screen keeps its source ones for any it finds not right.
     pub touch: Box<TouchWords>,
+    /// The words of the windows the game screen shows over the game for a link or a
+    /// folder the game opens (`GameLinkSheet.kt`, `LinkWords`), by their catalog key.
+    pub links: LinkWords,
     /// Whether this phone may keep its world for friends (stage 15,
     /// `worlds::solo::guest_limit`): the game screen shows "Invite friends" in its menus
     /// only then.
     pub hosts: bool,
+    /// Whether web links from the game stay closed (parental safe chat): the
+    /// game screen still takes folders.
+    pub safe_links: bool,
     /// The Java the game runs on: 25, the APK's own, or 8, 17 or 21 from the
     /// launcher's runtimes folder, whose folder is `java_home`.
     pub java: u16,
@@ -356,6 +362,88 @@ pub struct TouchNames {
     pub swim_down: &'static str,
     pub fly_down: &'static str,
     pub dismount: &'static str,
+}
+
+/// The keys of `ui.native.phoneLinks` the game screen's link windows take
+/// (`LinkWords.NAMES` in `GameLinkSheet.kt`).
+pub const LINK_WORDS: [&str; 40] = [
+    "packs",
+    "shaders",
+    "mods",
+    "datapacks",
+    "own",
+    "ownNone",
+    "catalog",
+    "fromPhone",
+    "inLauncher",
+    "added",
+    "helpCatalog",
+    "helpPhone",
+    "helpAppears",
+    "helpOldGame",
+    "helpRestart",
+    "helpModsCatalog",
+    "saveCopy",
+    "copySaved",
+    "sendFriend",
+    "worldFacts",
+    "helpSaveCopy",
+    "helpSend",
+    "copies",
+    "copiesFacts",
+    "copiesNone",
+    "restore",
+    "restored",
+    "allCopies",
+    "helpRestore",
+    "screenshot",
+    "share",
+    "allShots",
+    "safeTitle",
+    "safeText",
+    "ok",
+    "qr",
+    "qrText",
+    "noBrowser",
+    "help",
+    "close",
+];
+
+/// The launcher's screens the game screen may ask for (`GamePlugin.SCREENS`): "Invite
+/// friends" (stage 15) and the link windows' buttons,
+/// for the game that runs.
+pub const SCREENS: [&str; 11] = [
+    "worlds",
+    "gallery",
+    "catalog-resourcepacks",
+    "catalog-shaderpacks",
+    "catalog-mods",
+    "add-resourcepacks",
+    "add-shaderpacks",
+    "add-mods",
+    "files-resourcepacks",
+    "files-shaderpacks",
+    "files-mods",
+];
+
+/// The link windows' words in the launcher's language, by key;
+/// the game screen keeps its own source-language ones for any it finds not
+/// right.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct LinkWords(pub std::collections::BTreeMap<&'static str, &'static str>);
+
+impl LinkWords {
+    pub fn for_language(language: &str) -> Self {
+        Self(
+            LINK_WORDS
+                .iter()
+                .map(|key| {
+                    let full = format!("phoneLinks.{key}");
+                    (*key, crate::i18n::t(language, &full))
+                })
+                .collect(),
+        )
+    }
 }
 
 impl TouchWords {
@@ -1047,6 +1135,7 @@ const REFUSED_XX: &[&str] = &[
     "G1MixedGCLiveThresholdPercent",
     "SharedArchiveFile",
     "SharedClassListFile",
+    "DumpLoadedClassList",
     "ArchiveClassesAtExit",
     "AOTCache",
     "AOTConfiguration",
@@ -1424,7 +1513,9 @@ pub fn prepare_with(
             args: compiled.game_args.clone(),
             renderer,
             touch: Box::new(TouchWords::for_language("en")),
+            links: LinkWords::for_language("en"),
             hosts: false,
+            safe_links: false,
             java: crate::runtime::app::MAJOR,
             java_home: None,
             mesa_home: None,
@@ -1954,6 +2045,8 @@ mod tests {
             "--patch-module=java.base=/sdcard/x",
             "--upgrade-module-path=/sdcard",
             "-XX:SharedArchiveFile=/sdcard/x.jsa",
+            "-XX:DumpLoadedClassList=/sdcard/x.lst",
+            "-Xshare:dump",
             "-XX:AOTCache=/sdcard/x.aot",
             "-XX:+HeapDumpOnOutOfMemoryError",
             "-XX:HeapDumpPath=/sdcard/x.hprof",
@@ -2106,6 +2199,8 @@ mod tests {
         // The words are checked on their own (the_touch_words_fit_what_the_game_screen_takes).
         assert_eq!(json["touch"]["done"], "Done");
         json.as_object_mut().unwrap().remove("touch");
+        assert_eq!(json["links"]["ok"], "Got it");
+        json.as_object_mut().unwrap().remove("links");
         assert_eq!(
             json,
             serde_json::json!({
@@ -2124,6 +2219,7 @@ mod tests {
                 "args": ["--accessToken", "secret"],
                 "renderer": "mobileglues",
                 "hosts": false,
+                "safe_links": false,
                 "resolution": 100,
                 "pace": {"strong": false, "max_hz": 120, "hot_status": 2, "cool_seconds": 120, "off": [],
                     "hint_setting": 0, "hint_choice": 0},
@@ -2133,6 +2229,56 @@ mod tests {
                 "dark": null,
             })
         );
+    }
+
+    #[test]
+    fn every_link_word_is_in_the_catalogs() {
+        for language in ["en", "ru"] {
+            let words = LinkWords::for_language(language);
+            for key in LINK_WORDS {
+                let word = words.0[key];
+                assert!(!word.is_empty() && word.len() <= 256, "{language} {key}");
+            }
+        }
+        assert_ne!(
+            LinkWords::for_language("ru").0["ok"],
+            LinkWords::for_language("en").0["ok"]
+        );
+    }
+
+    /// The game screen's own source-language words (`LinkWords.ENGLISH` in GameLinkSheet.kt) are
+    /// the catalog's, key for key, and its screens for the launcher are
+    /// [`SCREENS`] (`GamePlugin.SCREENS`).
+    #[test]
+    fn the_game_screen_knows_the_same_link_words_and_screens() {
+        let sheet = include_str!(
+            "../../gen/android/app/src/main/java/to/fenek/launcher/game/GameLinkSheet.kt"
+        );
+        let english = &sheet[sheet.find("val ENGLISH =").expect("ENGLISH")..];
+        let english = &english[..english.find("\n      )").expect("its end")];
+        let kotlin: std::collections::BTreeMap<&str, &str> = english
+            .lines()
+            .filter_map(|line| {
+                let (key, word) = line.trim().split_once(" to ")?;
+                Some((
+                    key.trim_matches('"'),
+                    word.trim_end_matches(',').trim_matches('"'),
+                ))
+            })
+            .collect();
+        let catalog = LinkWords::for_language("en");
+        assert_eq!(kotlin.len(), LINK_WORDS.len());
+        for key in LINK_WORDS {
+            let word = catalog.0[key].replace('’', "'");
+            assert_eq!(kotlin.get(key).copied(), Some(word.as_str()), "{key}");
+        }
+        let plugin = include_str!(
+            "../../gen/android/app/src/main/java/to/fenek/launcher/game/GamePlugin.kt"
+        );
+        let screens = &plugin[plugin.find("val SCREENS =").expect("SCREENS")..];
+        let screens = &screens[..screens.find("\n      )").expect("its end")];
+        let kotlin: Vec<&str> = screens.split('"').skip(1).step_by(2).collect();
+        assert_eq!(kotlin, SCREENS);
     }
 
     #[cfg(unix)]

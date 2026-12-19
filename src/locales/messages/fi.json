@@ -70,8 +70,6 @@
         "leadUpTo": "Sinun ei tarvitse olla sisällöntuottaja. Tee Shorts-video, klippi tai striimi, jossa käynnistin näkyy, ja saat jopa {rate} jokaista 1 000 katselukertaa kohden, vaikka sinulla ei olisi yhtään tilaajaa.",
         "promiseMoneyHead": "Oikeaa rahaa.",
         "promiseMoney": "Saat maksut kryptovaluuttana, kuten USDT:nä, kun koossa on vähintään {threshold}.",
-        "promiseEveryoneHead": "Joka pelaajalle.",
-        "promiseEveryone": "Ei hakemista eikä tilaajien vähimmäismäärää.",
         "promiseSimpleHead": "Helppoa.",
         "promiseSimple": "Saat käynnistimestä linkin videon kuvaukseen.",
         "start": "Aloita ansaitseminen",
@@ -2420,7 +2418,6 @@
       },
       "search": "Etsi versio",
       "noMatch": "Vastaavia versioita ei löytynyt.",
-      "verified": "Tarkistettu",
       "latest": "Uusin",
       "selected": "Valittu: {id}",
       "noneSelected": "Valitse versio.",
@@ -2846,13 +2843,13 @@
         },
         "missing_dependency": {
           "title": "Modi tarvitsee toisen modin",
-          "cause": "{mod} tarvitsee modin {dependency}{required, select, none {} other { ({required})}}, mutta sitä ei ole asennettu.{count, plural, =1 {} one { Yhteensä # riippuvuus puuttuu.} other { Yhteensä # riippuvuutta puuttuu.}}",
-          "fix": "Lisää modikansioon tästä Minecraft-versiosta ja modilataajasta riippuva sopiva versio modista {dependency} tai poista {mod}."
+          "cause": "{mod} tarvitsee modin {dependency}{required, select, none {} other { ({required})}}, mutta sitä ei ole asennettu.{count, plural, =1 {} one { Yhteensä # modi puuttuu.} other { Yhteensä # modia puuttuu.}}",
+          "fix": "Asentakaa {dependency} luettelosta tai poistakaa {mod} käytöstä."
         },
         "wrong_dependency_version": {
           "title": "Modi tarvitsee toisesta modista eri version",
-          "cause": "{mod} tarvitsee modin {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {, mutta asennettu versio on {found}}}.{count, plural, =1 {} one { Yhteensä # vaatimus ei täyty.} other { Yhteensä # vaatimusta ei täyty.}}",
-          "fix": "Päivitä modikansiossa oleva {dependency} modin {mod} vaatimaan versioon tai käytä modista {mod} vanhempaa versiota."
+          "cause": "{mod} tarvitsee eri version modista {dependency}{required, select, none {} other {: {required}}}{found, select, none {} other {, mutta asennettu versio on {found}}}.{count, plural, =1 {} one { Yhteensä # modi tarvitsee toisesta modista eri version.} other { Yhteensä # modia tarvitsee toisesta modista eri version.}}",
+          "fix": "Asentakaa luettelosta sopiva versio modista {dependency} tai poistakaa {mod} käytöstä."
         },
         "wrong_minecraft_version": {
           "title": "Modi on tehty toiselle Minecraft-versiolle",
@@ -2876,8 +2873,8 @@
         },
         "mod_for_other_loader": {
           "title": "Modi on tehty toiselle modilataajalle",
-          "cause": "{file, select, none {Osa modikansion tiedostoista on {loader, select, none {tehty toiselle modilataajalle} other {modilataajalle {loader} tehtyjä modeja}}, joten tämän asennuksen modilataaja ohittaa ne.} other {{file} on {loader, select, none {tehty toiselle modilataajalle} other {modilataajalle {loader} tehty modi}}, joten tämän asennuksen modilataaja ohittaa sen.}}",
-          "fix": "Poista se tai lataa tämän asennuksen modilataajalle tehty versio."
+          "cause": "{file, select, none {Osa modikansion tiedostoista on {loader, select, none {tehty toiselle modilataajalle} other {modilataajalle {loader} tehtyjä modeja}}, joten tämän asennuksen modilataaja ohittaa ne.} other {{file} on {loader, select, none {tehty toiselle modilataajalle} other {modilataajalle {loader} tehty modi}}, joten tämän asennuksen modilataaja ei voi käynnistää sitä.}}",
+          "fix": "Asentakaa jokaisesta tällaisesta modista tämän asennuksen modilataajalle tehty versio tai poistakaa modi käytöstä."
         },
         "corrupt_mod_file": {
           "title": "Tiedosto on vioittunut",
@@ -3738,7 +3735,7 @@
         "forMods": "Tämän asennuksen modeja varten on valittu Java {major}. Peli käyttää sitä korjauksen jälkeen.",
         "versionJava": "Palaa version omaan Javaan",
         "phone": {
-          "auto": "Auto: Java {major}",
+          "auto": "Automaattinen: Java {major}",
           "autoNone": "Auto",
           "autoHint": "Version tarvitsema Java tai lähin uudempi.",
           "major": "Java {major}",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "Java puhelimessa",
-        "sectionHint": "Puhelimen Java-versiot ja niitä käyttävät asennukset.",
         "hint": "Jokainen peliversio saa oman Javan, kuten tietokoneellakin. Java 25 on sisäänrakennettu sovellukseen. Java 8, 17 ja 21 ladataan, kun jokin asennus tarvitsee niitä ensimmäisen kerran.",
         "name": "Java {major}",
         "builtin": "Sisäänrakennettu",
@@ -3948,8 +3944,8 @@
         "unavailable": "Tulossa päivityksessä",
         "uses": "{count, plural, =0 {Ei asennuksia} one {# asennus} other {# asennusta}}",
         "remove": "Poista",
-        "removeHint": "Tätä Java-versiota käyttävät asennukset lataavat sen uudelleen seuraavan korjauksen yhteydessä.",
-        "value": "Java {major} puhelimelle"
+        "value": "Java {major} puhelimelle",
+        "removeAgain": "Kun korjaat asennuksen, joka tarvitsee tätä Java-versiota, käynnistin lataa sen uudelleen."
       },
       "languages": {
         "title": "Käyttöliittymän kieli",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "Näytä viimeisin edistysaskel",
       "discordAdvancementHint": "Kun saat edistysaskeleen, tilassasi näkyy pelin alla 10 minuutin ajan rivi, kuten ”Viimeisin: Timantteja!”.",
-      "worldsTitle": "Maailmat kavereiden kanssa"
+      "worldsTitle": "Maailmat kavereiden kanssa",
+      "whatIsCounted": "Mitä tilastoimme"
     },
     "storage": {
       "issuesTitle": "Tallennustilan ilmoitukset"
@@ -4282,7 +4279,8 @@
       "exported": "Tallennettu nimellä {name}. Tarkista tiedosto ennen lähettämistä.",
       "exportCancelled": "Vienti peruttu.",
       "running": "Käynnissä",
-      "now": "nyt"
+      "now": "nyt",
+      "nothingYet": "Ei vielä toimintoja tai pelin käynnistyksiä."
     },
     "about": {
       "title": "Tietoja",
@@ -4506,7 +4504,6 @@
       "installations": "Asennukset",
       "storage": "Kuvankaappaukset vievät yhteensä {size}",
       "noShots": "Ei kuvia",
-      "pressF2": "Paina pelissä F2",
       "lastLine": "viimeisin kuva {date}",
       "folder": "Kansio",
       "toInstallation": "Siirry asennukseen",
@@ -4578,7 +4575,6 @@
       "more": "Näytä lisää",
       "notInCatalog": "Puuttuuko projekti luettelosta? Liitä sen Modrinth- tai CurseForge-linkki, niin se lisätään luetteloon.",
       "addToCatalog": "Lisää luetteloon",
-      "modpacksHint": "Modipaketti asennetaan uutena asennuksena, jolla on oma Minecraft-versio, modilataaja ja modit. Voit lisätä packwiz-paketin liittämällä linkin sen pack.toml-tiedostoon kohdassa ”Lisää luetteloon”.",
       "importing": "Lisätään…",
       "by": "Tekijä: {author}",
       "downloads": "Latauksia: {count}",
@@ -4635,7 +4631,6 @@
         "notKept": "Ei vielä tallennettu luetteloon. Ladataan lähteestä ensimmäisellä asennuskerralla.",
         "fetchAsked": "Luettelo tallentaa tätä versiota.",
         "versionGone": "Tätä versiota ei enää ole lähteessä, mutta se on yhä luettelossa.",
-        "onPhone": "Testattu puhelimella",
         "phoneFact": "Puhelimella",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, maailmaan pääsy onnistui {passed} puhelimella {phones, plural, one {# puhelimesta} other {# puhelimesta}}",
         "phoneHint": "Juuri tämä versio on testattu testipuhelimillamme. Uudempia versioita ei ole vielä testattu.",
@@ -4666,7 +4661,7 @@
         "anyChannel": "Kaikki tyypit",
         "noneMatch": "Mikään versio ei vastaa valittuja suodattimia.",
         "showAll": "Näytä kaikki",
-        "held": "Luettelon haittaohjelmatarkistus on estänyt tämän version tiedoston, kunnes asiasta tehdään päätös. Versiota ei voi asentaa.",
+        "held": "Luettelon haittaohjelmatarkistus on estänyt tämän version tiedoston väliaikaisesti. Versiota ei voi asentaa, ennen kuin tiedoston turvallisuudesta on tehty päätös.",
         "playerPack": "Pelaajan modipaketti",
         "report": "Ilmianna",
         "reportReason": "Syy",
@@ -4817,12 +4812,12 @@
           "mixin_crash": "modilataajan ristiriita mixinien latauksessa",
           "oom": "muisti ei riitä",
           "native_crash": "natiivikoodin kaatuminen",
-          "timeout": "käynnistys jumittui ennen päävalikkoa",
+          "timeout": "ei päässyt päävalikkoon",
           "other": "kaatuminen käynnistyksessä"
         },
         "phoneRisk": "Ei ehkä toimi puhelimella",
         "phoneRiskFact": "Ei ehkä käynnisty puhelimella. Käytössä: {reasons}.",
-        "phoneRiskHint": "Havaittu tiedoston automaattisessa tarkistuksessa. Ei vielä testattu puhelimella.",
+        "phoneRiskHint": "Havaittu tiedoston automaattisessa tarkistuksessa. Tätä versiota ei ole vielä testattu puhelimella.",
         "phoneRiskHere": "Tämä versio käyttää tietokoneille tarkoitettuja toimintoja ({reasons}), eikä se välttämättä toimi tällä puhelimella. Sitä ei ole vielä testattu puhelimella.",
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan-renderöinti",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "Uusin versio",
         "updatedOn": "Päivitetty {date}",
         "sourceCheckedLabel": "Luettelon tarkistama",
-        "sourceCheckedTip": "Luettelon tarkistama: tiedosto on tallennettu palvelimillemme ja läpäissyt turvallisuustarkistuksen."
+        "sourceCheckedTip": "Luettelon tarkistama: tiedosto on tallennettu palvelimillemme ja läpäissyt turvallisuustarkistuksen.",
+        "trailer": "Traileri",
+        "trailerPlay": "Katso traileri"
       },
       "add": {
         "title": "Lisää {title} asennukseen {name}",
@@ -4898,7 +4895,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} sisältää kirjastot vain seuraaville alustoille: {platforms}. Modi ei siis käynnisty puhelimella.",
-        "otherPlatform": "{title} sisältää natiivikirjastot vain seuraaville alustoille: {platforms}. Modi ei siis välttämättä käynnisty tällä tietokoneella."
+        "otherPlatform": "{title} sisältää natiivikirjastot vain seuraaville alustoille: {platforms}. Modi ei siis välttämättä käynnisty tällä tietokoneella.",
+        "knownIntro": "Näiden modiversioiden tiedetään kaatavan pelin:",
+        "knownNewer": "{title} {found} kaataa pelin. Versiossa {good} ongelma on korjattu.",
+        "knownOlder": "{title} {found} kaataa pelin. Versio {good} toimii.",
+        "knownOff": "{title} {found} kaataa pelin, eikä toimivaa versiota vielä ole.",
+        "updateTo": "Päivitä versioon {number}",
+        "rollBack": "Palauta versio {number}",
+        "turnOff": "Poista käytöstä",
+        "replace": "Vaihda {loader}-modilataajalle tehtyyn versioon"
       },
       "launchCheck": {
         "title": "Peli ei ehkä käynnisty",
@@ -4907,7 +4912,13 @@
         "cancel": "Ei nyt",
         "fixedTitle": "Kaikki on kunnossa",
         "fixed": "Modien tiedostot eivät enää estä pelin käynnistymistä.",
-        "play": "Pelaa"
+        "play": "Pelaa",
+        "knownTitle": "Tämä modiversio kaataa pelin",
+        "knownHelp": "Peli kaatui muilla pelaajilla juuri tällä versiolla, ja modipakettien tarkistuksemme ja pelitestimme vahvistivat ongelman. Myös korjaus on tarkistettu samalla tavalla.",
+        "fixPlay": "Korjaa ja pelaa",
+        "playNewer": "Päivitä versioon {n} ja pelaa",
+        "playOlder": "Palauta versio {n} ja pelaa",
+        "playOff": "Poista käytöstä ja pelaa"
       },
       "world": {
         "title": "Lisää kartta {title} asennukseen {name}",
@@ -5065,7 +5076,8 @@
           "short": "Kaikille modipaketeille ei ole tilaa. Valittuina ovat ne, jotka mahtuvat.",
           "zone": "Valitse kansio tai zip"
         },
-        "downloading": "Ladataan modeja"
+        "downloading": "Ladataan modeja",
+        "fitsLess": "Näytä vähemmän"
       },
       "pack": {
         "install": "Asenna",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "Nimellä tai linkillä",
         "curseforgeWay": "Vain linkki projektin sivulle",
         "searchModrinth": "Hae Modrinthista",
-        "tryLink": "Liitä linkki"
+        "tryLink": "Liitä linkki",
+        "packwizWay": "Linkki modipaketin pack.toml-tiedostoon"
       },
       "links": {
         "title": "Riippuvuudet: {name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "Pyyntösi luetteloon",
         "requestsWaiting": "{count, plural, one {# pyyntö odottaa} other {# pyyntöä odottaa}}",
         "fitsOnly": "Vain sopivat",
-        "phoneOnly": "Testattu puhelimilla",
-        "phoneAll": "Näytä myös testaamattomat",
         "allOf": {
           "mod": "Kaikki modit",
           "resourcepack": "Kaikki resurssipaketit",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "Toiseksi tiedostoksi naamioitu ohjelma ({entry})",
         "findingNativeLibrary": "Järjestelmän natiivikirjasto ({entry})",
         "findingUnreadableNested": "Sisäkkäistä arkistoa ei voi lukea ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Omat modit",
+        "yourModsHelp": "Olet lisännyt nämä modit itse, eivätkä ne kuulu modipakettiin. Päivitys jättää ne ennalleen, ellet valitse toisin.",
+        "keep": "Säilytä",
+        "off": "Poista käytöstä",
+        "remove": "Poista",
+        "inPack": "Modi kuuluu nyt myös modipakettiin. Peli ei käynnisty, jos modista on kaksi kopiota.",
+        "noVersion": "Minecraft-versiolle {game} ei ole sopivaa versiota",
+        "newer": "Päivittyy versioon {version}, joka on tarkoitettu Minecraft-versiolle {game}"
+      },
+      "packHistory": {
+        "title": "Historia",
+        "help": "Viimeiset 10 versiota säilytetään. Voit palauttaa minkä tahansa niistä: kaverit saavat sen tavallisena päivityksenä, eikä mitään katoa.",
+        "all": "Kaikki versiot",
+        "pageTitle": "Versiohistoria",
+        "back": "Palauta",
+        "now": "nyt kaikilla",
+        "you": "Sinä",
+        "someone": "Entinen tekijä",
+        "added": "+{count}",
+        "updated": "{count} päivitetty",
+        "removed": "{count} poistettu",
+        "same": "ei muutoksia",
+        "restored": "palautettu {version}",
+        "restoreTitle": "Palautetaanko {version} kaikille?",
+        "restoreText": "Kaverit saavat sen päivityksenä {number}. Versio {version} ja kaikki sen jälkeiset versiot säilyvät historiassa.",
+        "restoreGo": "Palauta kaikille",
+        "restoring": "Palautetaan…",
+        "cancel": "Peruuta",
+        "done": "Versio {version} on taas kaikilla, nyt numerolla {number}.",
+        "behind": "Modipaketti päivitettiin juuri. Tässä on ajantasainen versiohistoria.",
+        "reading": "Luetaan historiaa…",
+        "failed": "Historian lataaminen epäonnistui. Tarkista nettiyhteytesi ja avaa historia uudelleen."
+      },
+      "packAuthors": {
+        "title": "Kuka voi muokata modipakettia",
+        "help": "Yhteistekijät voivat muokata modipakettia omalla koneellaan ja painaa ”Päivitä kaikille”, aivan kuten sinäkin. Vain sinä voit poistaa modipaketin, mitätöidä sen koodin tai valita yhteistekijät. Voit tehdä kaveristasi yhteistekijän, kun hän on asentanut modipaketin.",
+        "owner": "Luoja",
+        "author": "Yhteistekijä",
+        "you": "sinä",
+        "notFriend": "Ei kaverilistallasi",
+        "add": "Lisää yhteistekijä",
+        "addTitle": "Lisää yhteistekijä",
+        "addHint": "Modipaketin asentaneet kaverit",
+        "addNone": "Kukaan kavereistasi ei ole vielä asentanut modipakettia. Kun kaverisi on asentanut sen, voit tehdä hänestä yhteistekijän.",
+        "addGo": "Tee yhteistekijäksi",
+        "adding": "Lisätään…",
+        "addNote": "Yhteistekijöitä voi olla enintään {most}.",
+        "current": "uusin versio",
+        "old": "vanhempi versio",
+        "more": "Lisää: {nick}",
+        "remove": "Poista yhteistekijöistä",
+        "notInstalled": "Pelaajalla {nick} ei enää ole tätä modipakettia. Vain kaverit, joilla modipaketti on asennettuna, voivat olla yhteistekijöitä.",
+        "full": "Modipaketilla on jo {most} yhteistekijää. Poista joku heistä, jotta voit lisätä toisen.",
+        "notAFriend": "{nick} ei ole enää kaverisi. Vain kaverin voi tehdä yhteistekijäksi.",
+        "cancel": "Peruuta"
+      },
+      "packAuthor": {
+        "tag": "Yhteistekijä",
+        "behind": "{nick} on jo päivittänyt modipaketin versioon {number}.",
+        "behindYou": "Modipaketti on jo päivitetty versioon {number}.",
+        "behindHelp": "Voit päivittää vain uusimman version pohjalta, jotta kenenkään muutokset eivät katoa. Lataa ensin versio {number}. Omat modisi säilyvät, ja sen jälkeen voit päivittää modipaketin kaikille.",
+        "take": "Lataa {number}",
+        "takeFailed": "Uuden version lataaminen ei onnistunut. Yritä uudelleen minuutin kuluttua.",
+        "newVersion": "Uusi versio",
+        "whoFixed": "Vain modipaketin luoja päättää, ketkä saavat sen."
+      },
+      "modpackIsInstallation": "Modipaketti asennetaan uutena asennuksena, jolla on oma Minecraft-versio, modilataaja ja modit."
     },
     "worlds": {
       "title": "Maailmat kavereiden kanssa",
@@ -7474,7 +7553,8 @@
           "downloading": "Ladataan versiota {version}…",
           "ready": "Versio {version} on ladattu ja asennetaan, kun suljet käynnistimen.",
           "failed": "Viimeisimmän päivityksen asennus epäonnistui.",
-          "readyPhone": "Versio {version} on ladattu. Asenna se painamalla ”Asenna”."
+          "readyPhone": "Versio {version} on ladattu. Asentakaa se painamalla ”Asenna”.",
+          "readyRestart": "Versio {version} on ladattu. Asenna se käynnistämällä käynnistin uudelleen."
         },
         "fromStore": "Päivitykset tulevat sovelluskaupasta, josta asensit käynnistimen."
       },
@@ -7483,7 +7563,7 @@
         "signature": "Päivityksen allekirjoitus ei täsmännyt, joten päivitystä ei asennettu.",
         "install": "Päivitystä ei voitu asentaa. Lataa se linkistä.",
         "blocked": "Puhelin ei antanut käynnistimen asentaa päivitystä. Syynä voi olla työprofiili, lapsilukko tai Play Protect. Lataa uusi versio osoitteesta fenek.to.",
-        "conflict": "Puhelimessa oleva käynnistin on asennettu muualta, joten tämä päivitys ei voi korvata sitä. Päivitä se alkuperäisestä latauspaikasta tai poista se ja asenna käynnistin osoitteesta fenek.to.",
+        "conflict": "Puhelimessa oleva käynnistin on asennettu muualta, joten tämä päivitys ei voi korvata sitä. Päivittäkää se alkuperäisestä latauspaikasta tai poistakaa se ja asentakaa käynnistin osoitteesta fenek.to.",
         "storage": "Puhelimessa ei ole tarpeeksi vapaata tilaa päivitykselle. Vapauttakaa hieman tilaa ja painakaa ”Päivitä” uudelleen."
       },
       "rolledBack": "Versio {failed} ei käynnistynyt oikein, joten käynnistin palasi versioon {version}. Asetuksesi ovat samat kuin ennen päivitystä. Versiota {failed} ei asenneta uudelleen, mutta korjattu versio asennetaan.",
@@ -7511,8 +7591,8 @@
       "readyBarLater": "Myöhemmin",
       "misplacedNotice": "Siirrä käynnistin Apit-kansioon, jotta se voi päivittyä automaattisesti.",
       "moveToApplications": "Siirrä Apit-kansioon",
-      "noticeApt": "Tämä käynnistin on asennettu .deb-paketista, joka sisältää APT-pakettivarastomme. Päivitä se päätteessä:",
-      "noticeDnf": "Tämä käynnistin on asennettu .rpm-paketista, joka sisältää DNF-pakettivarastomme. Päivitä se päätteessä:",
+      "noticeApt": "Tämä käynnistin on asennettu .deb-paketista ja saa päivitykset APT-pakettivarastostamme.",
+      "noticeDnf": "Tämä käynnistin on asennettu .rpm-paketista ja saa päivitykset DNF-pakettivarastostamme.",
       "noticeFlatpak": "Tämä käynnistin on asennettu Flatpakilla. Päivitä se sovelluskaupassa tai päätteessä:",
       "noticeExternal": "Tämä käynnistin päivitetään järjestelmän paketinhallinnan kautta. Päivitä se siellä versioon {version}.",
       "commandLabel": "Päätekomento käynnistimen päivittämiseen",
@@ -7520,7 +7600,10 @@
       "copied": "Kopioitu",
       "downloadManually": "Lataa paketti käsin",
       "noticeStore": "Tämä käynnistin on asennettu sovelluskaupasta. Päivitä se siellä versioon {version}.",
-      "noticeZypper": "Tämä käynnistin on asennettu .rpm-paketista, joka sisältää zypper-pakettivarastomme. Päivittäkää se päätteessä:"
+      "noticeZypper": "Tämä käynnistin on asennettu .rpm-paketista ja saa päivitykset zypper-pakettivarastostamme.",
+      "availableBodyRestart": "Lataa päivitys ja asenna se käynnistämällä käynnistin uudelleen.",
+      "readyBodyRestart": "Päivitys on ladattu ja tarkistettu. Tämä käynnistin ei ole asennuskansiossaan, joten päivitys asentuu vasta, kun käynnistät käynnistimen uudelleen.",
+      "readyShortRestart": "Ladattu. Asenna käynnistämällä käynnistin uudelleen."
     },
     "downloads": {
       "title": "Lataukset",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "Maailma {name} on varmuuskopioitu",
           "worldMissing": "Tässä asennuksessa ei ole maailmaa nimeltä {name}"
         }
-      }
+      },
+      "safetyTipShort": "Älkää kertoko salasanaanne tai sähköposti- ja tekstiviesteissä saamianne koodeja kenellekään, edes kavereille."
     },
     "voice": {
       "call": "Soita",
@@ -9117,7 +9201,8 @@
       "saved": "Tallennettu",
       "reset": "Palauta: {value}",
       "auto": "automaattinen",
-      "empty": "tyhjä"
+      "empty": "tyhjä",
+      "which": "Tallentamatta:"
     },
     "sharedSettings": {
       "tag": "Yhteinen",
@@ -9301,7 +9386,6 @@
           "config": "Asetuskansio",
           "crashReports": "Kaatumisraporttikansio"
         },
-        "intro": "Puhelimen laiteohjelmisto esti järjestelmän tiedostonhallinnan avaamisen suoraan. Voitte avata tämän kansion itse Tiedostot-sovelluksessa tai ZArchiverissa – käynnistin on jo yhdistetty Androidin järjestelmätallennustilaan.",
         "pathLabel": "Polku tiedostonhallinnassa",
         "filesApp": "Tiedostot",
         "appName": "Fenek Launcher",
@@ -9317,7 +9401,19 @@
         "retryFull": "Yritä avata uudelleen",
         "retrying": "Avataan…",
         "copyPath": "Kopioi polku",
-        "copied": "Kopioitu"
+        "copied": "Kopioitu",
+        "introShort": "Puhelin ei voinut avata tätä kansiota. Lisätkää tiedosto tässä tai avatkaa kansio itse Tiedostot-sovelluksessa.",
+        "howManual": "Näin avaat kansion itse"
+      },
+      "fromGame": {
+        "title": "Tiedoston lisääminen epäonnistui",
+        "pick": {
+          "mods": "Valitkaa modi (.jar)",
+          "resourcepacks": "Valitkaa resurssipaketti (.zip)",
+          "shaderpacks": "Valitkaa shaderipaketti (.zip)"
+        },
+        "another": "Valitkaa toinen",
+        "back": "Takaisin peliin"
       }
     },
     "parental": {
@@ -9836,6 +9932,48 @@
         "returnButton": "Palaa Fenekiin",
         "openButton": "Avaa Fenek",
         "closeTab": "Tämän välilehden voi sulkea."
+      },
+      "phoneLinks": {
+        "packs": "Resurssipaketit",
+        "shaders": "Shaderit",
+        "mods": "Modit",
+        "datapacks": "Datapaketit",
+        "own": "Omia: {count}",
+        "ownNone": "Ei vielä omia",
+        "catalog": "Etsi luettelosta",
+        "fromPhone": "Lisää puhelimesta",
+        "inLauncher": "Avaa käynnistimessä",
+        "added": "Lisätty ja tarkistettu: {name}",
+        "helpCatalog": "Luettelo: version {version} paketteja, jotka Fenek on jo tarkistanut.",
+        "helpPhone": "Puhelimesta: valitse tiedosto vaikkapa Lataukset-kansiosta. Fenek tarkistaa sen ensin.",
+        "helpAppears": "Uusi paketti näkyy heti pelin luettelossa. Peliä ei tarvitse käynnistää uudelleen.",
+        "helpOldGame": "Uusi paketti näkyy, kun avaat tämän näkymän uudelleen.",
+        "helpRestart": "Uudet modit toimivat, kun käynnistät pelin uudelleen.",
+        "helpModsCatalog": "Luettelo: version {version} modeja, jotka Fenek on jo tarkistanut.",
+        "saveCopy": "Tallenna kopio",
+        "copySaved": "Kopio tallennettu",
+        "sendFriend": "Lähetä kaverille",
+        "worldFacts": "{size} · pelattu {when}",
+        "helpSaveCopy": "Kopio tallentuu kohtaan Maailmojen kopiot. Voit palauttaa sen milloin vain.",
+        "helpSend": "Kaverisi saa maailman yhtenä tiedostona, jonka voi avata Fenekissä tai Minecraftissa.",
+        "copies": "Maailmojen kopiot",
+        "copiesFacts": "Kopioita: {count} · {size}",
+        "copiesNone": "Ei vielä kopioita",
+        "restore": "Palauta",
+        "restored": "Palautettu uutena maailmana: {name}",
+        "allCopies": "Kaikki kopiot käynnistimessä",
+        "helpRestore": "Palauta luo kopiosta erillisen maailman. Mitään ei korvata.",
+        "screenshot": "Kuvankaappaus",
+        "share": "Jaa",
+        "allShots": "Kaikki kuvankaappaukset",
+        "safeTitle": "Pyydä aikuista avaamaan linkki",
+        "safeText": "Lasten tilassa ei voi avata linkkejä pelistä.",
+        "ok": "Selvä",
+        "qr": "QR-koodi vanhemmalle",
+        "qrText": "Pyydä vanhempaasi skannaamaan koodi puhelimensa kameralla, niin linkki avautuu hänen puhelimessaan.",
+        "noBrowser": "Tässä puhelimessa ei ole selainta linkin avaamiseen.",
+        "help": "Ohje",
+        "close": "Sulje"
       }
     },
     "accountSafety": {
@@ -9930,7 +10068,7 @@
       "stripGame": "Minecraft {game}",
       "open": "Avaa saavutukset",
       "fresh": "Uudet",
-      "tabs": "Saavutusten tyyppi",
+      "tabs": "Saavutusluokat",
       "tabLauncher": "Käynnistin",
       "tabGame": "Minecraft",
       "tabMods": "Modit",
@@ -9947,7 +10085,6 @@
       "failed": "Saavutusten lataaminen epäonnistui.",
       "earned": "Saatu",
       "place": "”{world}” · {instance} · {date}",
-      "toastNew": "Uusi",
       "toastAll": "Kaikki saavutukset",
       "close": "Sulje",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "Päällä",
         "wearAll": "Pue kaikki",
         "wearInstead": "Pue tämä tilalle",
-        "later": "Myöhemmin",
-        "newOne": "Uusi koriste",
         "newMany": "{count, plural, one {# uusi koriste} other {# uutta koristetta}}",
         "newAchievements": "{count, plural, one {# uusi saavutus} other {# uutta saavutusta}}",
         "moreRewards": "{count, plural, one {Vielä # palkinto} other {Vielä # palkintoa}}",
-        "moreAchievements": "{count, plural, one {Ja vielä # saavutus} other {Ja vielä # saavutusta}}",
-        "alsoEarned": "Sait myös: {names}",
         "choose": "Valitse koristeista",
         "signIn": "Kirjaudu Fenek-tilillesi, jotta voit pukea sen päälle.",
         "wearFailed": "Pukeminen epäonnistui. Yritä uudelleen minuutin kuluttua.",
@@ -10090,9 +10223,10 @@
         "zoomIn": "Lähennä",
         "zoomOut": "Loitonna",
         "expand": "Suurenna esikatselua",
-        "controlsHint": "Kierrä vetämällä · siirrä vetämällä oikealla hiirenpainikkeella · zoomaa vierittämällä · palauta kaksoisnapsauttamalla"
+        "controlsHint": "Kierrä vetämällä · siirrä vetämällä oikealla hiirenpainikkeella · zoomaa vierittämällä · palauta kaksoisnapsauttamalla",
+        "signInWear": "Kirjaudu ja pue"
       },
-      "helpTip": "Käynnistin-, Minecraft- ja Modit-välilehdille kootaan saavutukset. Palkintoa tai pokaalia napsauttamalla sitä voi sovittaa 3D-näkymässä. Käytössä voi olla enintään 3 pokaalia ja nimimerkin vieressä enintään 3 merkkiä."
+      "helpTip": "Saavutukset on jaettu kolmelle välilehdelle: Käynnistin, Minecraft ja Modit. Napsauttakaa mitä tahansa palkintoa tai pokaalia sovittaaksenne sitä 3D-näkymässä. Voitte pitää yllä enintään 3 pokaalia ja näyttää nimimerkin vieressä enintään 3 merkkiä."
     },
     "space": {
       "title": "Tila ei riitä",
@@ -10180,7 +10314,8 @@
       "notOpened": "Ohjelmiston päivitys ei avautunut. Avatkaa Järjestelmäasetukset ja valitkaa Ohjelmiston päivitys.",
       "help1": "Klikatkaa ”Avaa Ohjelmiston päivitys”.",
       "help2": "Asentakaa tarjolla oleva macOS- tai Safari-päivitys.",
-      "help3": "Avatkaa käynnistin uudelleen."
+      "help3": "Avatkaa käynnistin uudelleen.",
+      "title": "Päivittäkää Safari"
     }
   },
   "errors": {
@@ -11274,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Tämän asennuksen aiempi poisto on kesken, ja sen tiedostot ovat yhä käytössä. Käynnistä käynnistin uudelleen ja yritä sitten uudelleen.",
     "This file is too large to share.": "Tiedosto on liian suuri jaettavaksi.",
     "This server's game version isn't known yet.": "Tämän palvelimen peliversio ei ole vielä tiedossa.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Tämä Java on tehty Applen sirulla varustetuille Maceille, eikä se toimi tässä Macissa. Valitse toinen Java pelin asetuksista tai anna käynnistimen valita."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Tämä Java on tehty Applen sirulla varustetuille Maceille, eikä se toimi tässä Macissa. Valitse toinen Java pelin asetuksista tai anna käynnistimen valita.",
+    "Handoff failed: the world’s settings are too big.": "Isännyyden siirto epäonnistui: maailman asetukset ovat liian suuret.",
+    "Hosting was stopped while the world started.": "Isännöinti lopetettiin maailman käynnistyessä."
   }
 }

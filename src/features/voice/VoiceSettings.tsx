@@ -49,6 +49,8 @@ const share = (db: number) => Math.min(100, Math.max(0, ((db - FLOOR_DB) / -FLOO
 function useSettled(value: number, save: (value: number) => void) {
   const [shown, setShown] = useState(value);
   const timer = useRef<number | null>(null);
+  // The value moved to and not saved yet.
+  const pending = useRef(value);
   const latest = useRef(save);
   useEffect(() => {
     latest.current = save;
@@ -57,14 +59,19 @@ function useSettled(value: number, save: (value: number) => void) {
   useEffect(() => {
     if (timer.current === null) setShown(value);
   }, [value]);
+  // Leaving the screen before the slider rested saves where it was left, at once.
   useEffect(
     () => () => {
-      if (timer.current !== null) window.clearTimeout(timer.current);
+      if (timer.current === null) return;
+      window.clearTimeout(timer.current);
+      timer.current = null;
+      latest.current(pending.current);
     },
     [],
   );
   const change = (next: number) => {
     setShown(next);
+    pending.current = next;
     if (timer.current !== null) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
       timer.current = null;

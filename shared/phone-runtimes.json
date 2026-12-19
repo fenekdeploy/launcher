@@ -3,29 +3,29 @@
     {
       "major": 8,
       "arch": "aarch64",
-      "release": "8u492-2",
+      "release": "8u492-3",
       "javaVersion": "1.8.0_492",
-      "url": "https://upd.lapi.sh/phone-java/8u492-2/jre-8-android-arm64.tar.gz",
-      "sha256": "d721624be7452a12fbce1fa4651c2611dfe31d1bc87505b1576e1fd70beeef50",
-      "size": 39048981
+      "url": "https://upd.lapi.sh/phone-java/8u492-3/jre-8-android-arm64.tar.gz",
+      "sha256": "98b444b44fe43d5d5cc009a344a069cb75728f38e02591eb446349434d1a2817",
+      "size": 39066155
     },
     {
       "major": 17,
       "arch": "aarch64",
-      "release": "17.0.21-1",
+      "release": "17.0.21-2",
       "javaVersion": "17.0.21",
-      "url": "https://upd.lapi.sh/phone-java/17.0.21-1/jre-17-android-arm64.tar.gz",
-      "sha256": "7eefb2c871250f3f5f8bddcfcd5ffc416dda815eef650e8bdcf95307ed9794a3",
-      "size": 43504080
+      "url": "https://upd.lapi.sh/phone-java/17.0.21-2/jre-17-android-arm64.tar.gz",
+      "sha256": "302a1c21861a517973c63d8841c81c395257d181cbb6cb203508f80448bf4b4f",
+      "size": 43509771
     },
     {
       "major": 21,
       "arch": "aarch64",
-      "release": "21.0.13-1",
+      "release": "21.0.13-2",
       "javaVersion": "21.0.13",
-      "url": "https://upd.lapi.sh/phone-java/21.0.13-1/jre-21-android-arm64.tar.gz",
-      "sha256": "caa6b5379431852387bad01d89b35529613c6b084814ea2c4b7b4d92b27351f2",
-      "size": 47714130
+      "url": "https://upd.lapi.sh/phone-java/21.0.13-2/jre-21-android-arm64.tar.gz",
+      "sha256": "04a9b682dc1094c231f797ed7a234bcccd32340fcd027bbd8843e8aefddaf069",
+      "size": 47705381
     }
   ]
 }

@@ -73,6 +73,11 @@ pub fn of_name(version_id: &str) -> Option<u32> {
 }
 
 fn from_jar(root: &DataRoot, lock: &InstallLock) -> Option<u32> {
+    world_version(&jar_version_json(root, lock)?)
+}
+
+/// The `version.json` inside the game jar of an installed game (1.14 on).
+fn jar_version_json(root: &DataRoot, lock: &InstallLock) -> Option<String> {
     let client = lock
         .artifacts
         .iter()
@@ -97,7 +102,51 @@ fn from_jar(root: &DataRoot, lock: &InstallLock) -> Option<u32> {
         .take(MAX_VERSION_JSON)
         .read_to_string(&mut text)
         .ok()?;
-    world_version(&text)
+    Some(text)
+}
+
+/// The resource pack format a game takes as its own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PackFormat {
+    /// One number, `pack_format` (1.14 to 1.21.8).
+    Single(u32),
+    /// A major version, `min_format` and `max_format` (1.21.9 on).
+    Major(u32),
+}
+
+/// The resource pack format of an installation's game, read from its jar: `None` when
+/// the game is not installed or its jar does not say (before 1.14).
+pub fn resource_pack_format(root: &DataRoot, id: InstanceId) -> Option<PackFormat> {
+    match reconcile::read_lock(&root.install_lock(id)) {
+        Ok(LockState::Complete(lock)) => pack_format(&jar_version_json(root, &lock)?),
+        _ => None,
+    }
+}
+
+/// The resource pack format of a jar's `version.json`.
+pub fn pack_format(text: &str) -> Option<PackFormat> {
+    let value: serde_json::Value = serde_json::from_str(text).ok()?;
+    let pack = value.get("pack_version")?;
+    let number = |key: &str| {
+        pack.get(key)
+            .and_then(serde_json::Value::as_u64)
+            .and_then(|n| u32::try_from(n).ok())
+    };
+    if let Some(major) = number("resource_major") {
+        return (65..100_000)
+            .contains(&major)
+            .then_some(PackFormat::Major(major));
+    }
+    if let Some(single) = number("resource") {
+        return (1..65)
+            .contains(&single)
+            .then_some(PackFormat::Single(single));
+    }
+    // 1.14 to 1.17 write the number alone.
+    let single = pack.as_u64().and_then(|n| u32::try_from(n).ok())?;
+    (1..65)
+        .contains(&single)
+        .then_some(PackFormat::Single(single))
 }
 
 /// `Some(0)` for a game whose version file dates it between Beta 1.1_01 and 1.9.4.

@@ -70,8 +70,6 @@
         "leadUpTo": "Tev nav jābūt blogerim. Izveido Short, klipu vai tiešraidi, kur redzams palaidējs, un saņem līdz {rate} par katriem 1 000 skatījumiem, pat ja tev nav neviena abonenta.",
         "promiseMoneyHead": "Īsta nauda.",
         "promiseMoney": "Izmaksas kriptovalūtās, piemēram, USDT, kad sakrāti vismaz {threshold}.",
-        "promiseEveryoneHead": "Katram spēlētājam.",
-        "promiseEveryone": "Bez atlases un minimālā abonentu skaita.",
         "promiseSimpleHead": "Vienkārši.",
         "promiseSimple": "Saiti aprakstam iedos palaidējs.",
         "start": "Sākt pelnīt",
@@ -2257,7 +2255,6 @@
       },
       "search": "Atrast versiju",
       "noMatch": "Nav atbilstošu versiju.",
-      "verified": "Pārbaudīta",
       "latest": "Jaunākā",
       "selected": "Izvēlēta: {id}",
       "noneSelected": "Izvēlies versiju.",
@@ -2683,13 +2680,13 @@
         },
         "missing_dependency": {
           "title": "Modam vajag citu modu",
-          "cause": "Modam {mod} vajag {dependency}{required, select, none {} other { ({required})}}, bet tas nav instalēts.{count, plural, =1 {} zero { Kopā trūkst # atkarību.} one { Kopā trūkst # atkarības.} other { Kopā trūkst # atkarību.}}",
-          "fix": "Pievieno modu mapei šai Minecraft versijai un modu ielādētājam paredzēto {dependency} vai noņem {mod}."
+          "cause": "Modam {mod} vajag {dependency}{required, select, none {} other { ({required})}}, bet tas nav instalēts.{count, plural, =1 {} zero { Kopā trūkst # modu.} one { Kopā trūkst # moda.} other { Kopā trūkst # modu.}}",
+          "fix": "Instalējiet {dependency} no kataloga vai izslēdziet {mod}."
         },
         "wrong_dependency_version": {
           "title": "Modam vajag citu moda versiju",
-          "cause": "Modam {mod} vajag {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {, bet ir instalēta versija {found}}}.{count, plural, =1 {} zero { Kopā nav izpildītas # prasības.} one { Kopā nav izpildīta # prasība.} other { Kopā nav izpildītas # prasības.}}",
-          "fix": "Modu mapē atjaunini {dependency} uz versiju, ko pieprasa {mod}, vai izmanto vecāku {mod} versiju."
+          "cause": "Modam {mod} vajag citu {dependency} versiju{required, select, none {} other {: {required}}}{found, select, none {} other {, bet ir instalēta versija {found}}}.{count, plural, =1 {} zero { Kopā # modiem vajag citu kāda cita moda versiju.} one { Kopā # modam vajag citu kāda cita moda versiju.} other { Kopā # modiem vajag citu kāda cita moda versiju.}}",
+          "fix": "Instalējiet vajadzīgo {dependency} versiju no kataloga vai izslēdziet {mod}."
         },
         "wrong_minecraft_version": {
           "title": "Mods paredzēts citai Minecraft versijai",
@@ -2713,8 +2710,8 @@
         },
         "mod_for_other_loader": {
           "title": "Mods paredzēts citam ielādētājam",
-          "cause": "{file, select, none {Daži faili modu mapē ir {loader, select, none {paredzēti citam modu ielādētājam} other {{loader} modi}}, tāpēc šīs instalācijas modu ielādētājs tos izlaiž.} other {{file} ir {loader, select, none {mods citam modu ielādētājam} other {{loader} mods}}, tāpēc šīs instalācijas modu ielādētājs to izlaiž.}}",
-          "fix": "Noņem to vai lejupielādē versiju, kas paredzēta šīs instalācijas modu ielādētājam."
+          "cause": "{file, select, none {Daži faili modu mapē ir {loader, select, none {paredzēti citam modu ielādētājam} other {{loader} modi}}, tāpēc šīs instalācijas modu ielādētājs tos izlaiž.} other {{file} ir {loader, select, none {mods citam modu ielādētājam} other {{loader} mods}}, tāpēc šīs instalācijas modu ielādētājs to nevar palaist.}}",
+          "fix": "Katram šādam modam instalējiet šīs instalācijas modu ielādētājam paredzēto versiju vai izslēdziet šo modu."
         },
         "corrupt_mod_file": {
           "title": "Fails ir bojāts",
@@ -3775,7 +3772,6 @@
       },
       "phoneJava": {
         "title": "Java tālrunī",
-        "sectionHint": "Java versijas tālrunī un instalācijas, kas izmanto katru no tām.",
         "hint": "Katra spēles versija izmanto savu Java, tāpat kā datorā. Java 25 ir iebūvēta lietotnē, bet Java 8, 17 un 21 tiek lejupielādētas, kad kādai instalācijai tās pirmoreiz vajadzīgas.",
         "name": "Java {major}",
         "builtin": "Iebūvēta lietotnē",
@@ -3785,8 +3781,8 @@
         "unavailable": "Būs lietotnes atjauninājumā",
         "uses": "{count, plural, =0 {Nav instalāciju} zero {# instalāciju} one {# instalācija} other {# instalācijas}}",
         "remove": "Dzēst",
-        "removeHint": "Instalācijas, kas to izmanto, nākamajā labošanas reizē to lejupielādēs vēlreiz.",
-        "value": "Java {major} tālrunim"
+        "value": "Java {major} tālrunim",
+        "removeAgain": "Atjaunojot instalāciju, kurai vajadzīga šī Java versija, palaidējs to lejupielādēs vēlreiz."
       },
       "languages": {
         "title": "Saskarnes valoda",
@@ -3946,7 +3942,8 @@
       },
       "discordAdvancement": "Rādīt pēdējo sasniegumu",
       "discordAdvancementHint": "Pēc sasnieguma iegūšanas tavā statusā zem spēles uz 10 minūtēm parādīsies rindiņa, piemēram, «Pēdējais: Dimanti!».",
-      "worldsTitle": "Pasaules ar draugiem"
+      "worldsTitle": "Pasaules ar draugiem",
+      "whatIsCounted": "Ko uzskaitām"
     },
     "storage": {
       "issuesTitle": "Krātuves paziņojumi"
@@ -4119,7 +4116,8 @@
       "exported": "Saglabāts kā {name}. Pirms nosūtīšanas pārbaudi failu.",
       "exportCancelled": "Eksports atcelts.",
       "running": "Notiek",
-      "now": "tagad"
+      "now": "tagad",
+      "nothingYet": "Vēl nav bijis nevienas darbības vai spēles palaišanas."
     },
     "about": {
       "title": "Par programmu",
@@ -4331,7 +4329,6 @@
       "installations": "Instalācijas",
       "storage": "Visi ekrānuzņēmumi aizņem {size}",
       "noShots": "Nav kadru",
-      "pressF2": "Spēlē nospied F2",
       "lastLine": "pēdējais kadrs {date}",
       "folder": "Mape",
       "toInstallation": "Uz instalāciju",
@@ -4403,7 +4400,6 @@
       "more": "Rādīt vairāk",
       "notInCatalog": "Nav katalogā? Ielīmē saiti uz projektu Modrinth vai CurseForge, un tas tiks pievienots katalogam.",
       "addToCatalog": "Pievienot katalogam",
-      "modpacksHint": "Modu paka tiek instalēta kā jauna instalācija ar savu Minecraft versiju, modu ielādētāju un modiem. Lai pievienotu packwiz paku, sadaļā “Pievienot katalogam” ielīmē saiti uz tās pack.toml.",
       "importing": "Pievieno…",
       "by": "Autors: {author}",
       "downloads": "Lejupielādes: {count}",
@@ -4460,7 +4456,6 @@
         "notKept": "Šī projekta katalogā vēl nav. Pirmajā instalēšanas reizē tas tiks lejupielādēts no avota.",
         "fetchAsked": "Katalogs saglabā šo versiju.",
         "versionGone": "Avotā šīs versijas vairs nav, bet katalogā tā joprojām ir.",
-        "onPhone": "Pārbaudīts tālrunī",
         "phoneFact": "Tālrunī",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, izdevās ieiet pasaulē {passed} no {phones, plural, zero {# tālruņiem} one {# tālruņa} other {# tālruņiem}}",
         "phoneHint": "Mūsu testa tālruņos pārbaudīta tieši šī versija. Jaunākas versijas vēl nav pārbaudītas.",
@@ -4491,7 +4486,7 @@
         "anyChannel": "Jebkurš veids",
         "noneMatch": "Neviena versija neatbilst izvēlētajiem filtriem.",
         "showAll": "Rādīt visas",
-        "held": "Pēc ļaunprogrammatūras pārbaudes katalogā šīs versijas fails ir aizturēts līdz lēmuma pieņemšanai. Šo versiju nevar instalēt.",
+        "held": "Pēc faila pārbaudes, lai noteiktu, vai tajā nav ļaunprogrammatūras, uz laiku esam ierobežojuši piekļuvi šīs versijas failam katalogā. Šo versiju nevar instalēt, kamēr neesam izlēmuši, vai fails ir drošs.",
         "playerPack": "Spēlētāja modu paka",
         "report": "Ziņot",
         "reportReason": "Iemesls",
@@ -4638,16 +4633,16 @@
         "phoneFailReasons": {
           "glibc": "datoru Linux bibliotēka",
           "unsatisfied_link": "nesaderīga natīvā bibliotēka",
-          "gl_unsupported": "neatbalstīts grafikas API",
+          "gl_unsupported": "neatbalstīta grafikas API",
           "mixin_crash": "miksinu ielādes kļūda",
           "oom": "nepietiek atmiņas",
           "native_crash": "avārija natīvajā kodā",
-          "timeout": "palaižot iestrēga pirms sākuma ekrāna",
+          "timeout": "neizdevās atvērt galveno izvēlni",
           "other": "avārija palaišanas laikā"
         },
         "phoneRisk": "Tālrunī var nedarboties",
         "phoneRiskFact": "Tālrunī var nepalaisties: izmanto {reasons}.",
-        "phoneRiskHint": "Konstatēts automātiskā faila pārbaudē; tālrunī vēl nav pārbaudīts.",
+        "phoneRiskHint": "Konstatēts automātiskā faila pārbaudē. Šī versija tālrunī vēl nav pārbaudīta.",
         "phoneRiskHere": "Šī versija izmanto datoriem paredzētas iespējas ({reasons}) un šajā tālrunī var nedarboties. Tā vēl nav pārbaudīta tālrunī.",
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan renderētāju",
@@ -4666,7 +4661,9 @@
         "latestPackTitle": "Jaunākā versija",
         "updatedOn": "Atjaunināta {date}",
         "sourceCheckedLabel": "Pārbaudīts katalogā",
-        "sourceCheckedTip": "Pārbaudīts katalogā: fails glabājas mūsu serveros un ir izturējis drošības pārbaudi."
+        "sourceCheckedTip": "Pārbaudīts katalogā: fails glabājas mūsu serveros un ir izturējis drošības pārbaudi.",
+        "trailer": "Treileris",
+        "trailerPlay": "Skatīties treileri"
       },
       "add": {
         "title": "Pievienot {title} instalācijai «{name}»",
@@ -4723,7 +4720,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} bibliotēkas ir tikai platformām {platforms}, tāpēc tālrunī šis mods nedarbosies.",
-        "otherPlatform": "Modā {title} ir sistēmas bibliotēkas tikai platformām {platforms}, tāpēc šajā datorā šis mods var nedarboties."
+        "otherPlatform": "Modā {title} ir sistēmas bibliotēkas tikai platformām {platforms}, tāpēc šajā datorā šis mods var nedarboties.",
+        "knownIntro": "Ir zināms, ka ar šīm modu versijām spēle avarē:",
+        "knownNewer": "Ar {title} {found} spēle avarē. Versijā {good} tas ir izlabots.",
+        "knownOlder": "Ar {title} {found} spēle avarē. Versija {good} darbojas.",
+        "knownOff": "Ar {title} {found} spēle avarē, un pagaidām nav versijas, kas darbotos.",
+        "updateTo": "Atjaunināt uz {number}",
+        "rollBack": "Atgriezties pie {number}",
+        "turnOff": "Izslēgt",
+        "replace": "Aizstāt ar {loader} paredzēto versiju"
       },
       "launchCheck": {
         "title": "Spēle var nepalaisties",
@@ -4732,7 +4737,13 @@
         "cancel": "Ne tagad",
         "fixedTitle": "Viss ir gatavs",
         "fixed": "Modu faili vairs netraucē palaist spēli.",
-        "play": "Spēlēt"
+        "play": "Spēlēt",
+        "knownTitle": "Šī moda versija izraisa spēles avāriju",
+        "knownHelp": "Citiem spēlētājiem spēle avarēja tieši ar šo versiju, un mūsu modu paku pārbaudes un spēles testi to apstiprināja. Arī labojums ir pārbaudīts tāpat.",
+        "fixPlay": "Izlabot un spēlēt",
+        "playNewer": "Atjaunināt uz {n} un spēlēt",
+        "playOlder": "Atgriezties pie {n} un spēlēt",
+        "playOff": "Izslēgt un spēlēt"
       },
       "world": {
         "title": "Pievienot karti {title} instalācijai «{name}»",
@@ -4890,7 +4901,8 @@
           "short": "Visām modu pakām vietas nepietiek, tāpēc atzīmētas tās, kurām pietiek vietas.",
           "zone": "Izvēlies mapi vai zip"
         },
-        "downloading": "Lejupielādē modus"
+        "downloading": "Lejupielādē modus",
+        "fitsLess": "Rādīt mazāk"
       },
       "pack": {
         "install": "Instalēt",
@@ -4981,7 +4993,8 @@
         "modrinthWay": "Pēc nosaukuma vai saites",
         "curseforgeWay": "Tikai saite uz projekta lapu",
         "searchModrinth": "Meklēt Modrinth",
-        "tryLink": "Ielīmēt saiti"
+        "tryLink": "Ielīmēt saiti",
+        "packwizWay": "Saite uz modu pakas pack.toml"
       },
       "links": {
         "title": "Atkarības: {name}",
@@ -5150,8 +5163,6 @@
         "requestsGroup": "Tavi pieprasījumi katalogam",
         "requestsWaiting": "{count, plural, zero {Gaida # pieprasījumu} one {Gaida # pieprasījums} other {Gaida # pieprasījumi}}",
         "fitsOnly": "Tikai saderīgos",
-        "phoneOnly": "Pārbaudīti tālruņos",
-        "phoneAll": "Rādīt arī nepārbaudītos",
         "allOf": {
           "mod": "Visi modi",
           "resourcepack": "Visas resursu pakas",
@@ -5780,7 +5791,75 @@
         "findingDisguisedExecutable": "Programma, kas nomaskēta par citu failu ({entry})",
         "findingNativeLibrary": "Sistēmai paredzēta bibliotēka ({entry})",
         "findingUnreadableNested": "Nelasāms arhīvs citā arhīvā ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Tavi modi",
+        "yourModsHelp": "Šos modus tu pievienoji pats, modu pakā to nav. Atjauninājums tos nemainīs, ja vien neizvēlēsies citādi.",
+        "keep": "Paturēt",
+        "off": "Izslēgt",
+        "remove": "Noņemt",
+        "inPack": "Tagad tas ir arī modu pakā. Ar divām kopijām spēle nepalaidīsies.",
+        "noVersion": "Nav ar Minecraft {game} saderīgas versijas",
+        "newer": "Tiks atjaunināts uz versiju {version}, kas paredzēta Minecraft {game}"
+      },
+      "packHistory": {
+        "title": "Vēsture",
+        "help": "Tiek saglabātas pēdējās 10 versijas. Vari atjaunot jebkuru no tām: draugi to saņems kā parastu atjauninājumu, un nekas nepazudīs.",
+        "all": "Visas versijas",
+        "pageTitle": "Versiju vēsture",
+        "back": "Atjaunot",
+        "now": "pašlaik visiem",
+        "you": "Tu",
+        "someone": "Bijušais līdzautors",
+        "added": "+{count}",
+        "updated": "atjaunināti: {count}",
+        "removed": "noņemti: {count}",
+        "same": "bez izmaiņām",
+        "restored": "atjaunota versija {version}",
+        "restoreTitle": "Atjaunot versiju {version} visiem?",
+        "restoreText": "Draugi to saņems kā atjauninājumu {number}. Versija {version} un visas turpmākās versijas paliks vēsturē.",
+        "restoreGo": "Atjaunot visiem",
+        "restoring": "Atjauno…",
+        "cancel": "Atcelt",
+        "done": "Versija {version} atkal ir visiem, tagad ar numuru {number}.",
+        "behind": "Kāds tikko atjaunināja modu paku. Te ir jaunākā versiju vēsture.",
+        "reading": "Ielādē vēsturi…",
+        "failed": "Neizdevās ielādēt vēsturi. Pārbaudi interneta savienojumu un atver to vēlreiz."
+      },
+      "packAuthors": {
+        "title": "Kas var mainīt modu paku",
+        "help": "Līdzautori var mainīt modu paku savā datorā un spiest «Atjaunināt visiem», tāpat kā tu. Tikai tu vari izdzēst modu paku, atsaukt tās kodu un izvēlēties līdzautorus. Par līdzautoru vari iecelt draugu, kurš jau ir instalējis modu paku.",
+        "owner": "Izveidotājs",
+        "author": "Līdzautors",
+        "you": "tu",
+        "notFriend": "Nav draugu sarakstā",
+        "add": "Pievienot līdzautoru",
+        "addTitle": "Pievienot līdzautoru",
+        "addHint": "Draugi, kuri instalējuši modu paku",
+        "addNone": "Neviens no taviem draugiem vēl nav instalējis modu paku. Tiklīdz kāds to instalēs, varēsi viņu iecelt par līdzautoru.",
+        "addGo": "Iecelt par līdzautoru",
+        "adding": "Pievieno…",
+        "addNote": "Vari pievienot līdz {most} līdzautoriem.",
+        "current": "jaunākā versija",
+        "old": "vecāka versija",
+        "more": "Vairāk: {nick}",
+        "remove": "Noņemt līdzautoru",
+        "notInstalled": "{nick} vairs nav šīs modu pakas. Par līdzautoru var iecelt tikai draugu, kuram ir instalēta šī modu paka.",
+        "full": "Modu pakai jau ir {most} līdzautori. Noņem kādu, lai pievienotu citu.",
+        "notAFriend": "{nick} vairs nav tavu draugu sarakstā. Par līdzautoru var iecelt tikai draugu.",
+        "cancel": "Atcelt"
+      },
+      "packAuthor": {
+        "tag": "Līdzautors",
+        "behind": "{nick} jau atjaunināja modu paku uz versiju {number}.",
+        "behindYou": "Modu paka jau ir atjaunināta uz versiju {number}.",
+        "behindHelp": "Lai nepazustu neviena veiktās izmaiņas, atjaunināt var tikai jaunāko versiju. Vispirms lejupielādē versiju {number}. Tavi modi paliks, un pēc tam varēsi atjaunināt modu paku visiem.",
+        "take": "Iegūt {number}",
+        "takeFailed": "Neizdevās lejupielādēt jauno versiju. Mēģini vēlreiz pēc minūtes.",
+        "newVersion": "Jauna versija",
+        "whoFixed": "Tikai modu pakas veidotājs izlemj, kurš to saņems."
+      },
+      "modpackIsInstallation": "Modu paka tiek uzstādīta kā jauna instalācija ar savu Minecraft versiju, modu ielādētāju un modiem."
     },
     "worlds": {
       "title": "Pasaules ar draugiem",
@@ -7299,7 +7378,8 @@
           "downloading": "Lejupielādē versiju {version}…",
           "ready": "Versija {version} ir lejupielādēta un tiks instalēta, kad aizvērsi palaidēju.",
           "failed": "Neizdevās instalēt pēdējo atjauninājumu.",
-          "readyPhone": "Versija {version} ir lejupielādēta. Lai to instalētu, nospiediet “Instalēt”."
+          "readyPhone": "Versija {version} ir lejupielādēta. Lai to instalētu, nospiediet “Instalēt”.",
+          "readyRestart": "Versija {version} ir lejupielādēta. Restartē palaidēju, lai to instalētu."
         },
         "fromStore": "Atjauninājumi tiek saņemti no lietotņu veikala, no kura instalēts palaidējs."
       },
@@ -7336,8 +7416,8 @@
       "readyBarLater": "Vēlāk",
       "misplacedNotice": "Pārvietojiet palaidēju uz mapi “Programmas”, lai tas varētu atjaunināties automātiski.",
       "moveToApplications": "Pārvietot uz “Programmas”",
-      "noticeApt": "Šī kopija ir instalēta no .deb pakotnes ar mūsu APT repozitoriju. Atjauniniet to terminālī:",
-      "noticeDnf": "Šī kopija ir instalēta no .rpm pakotnes ar mūsu DNF repozitoriju. Atjauniniet to terminālī:",
+      "noticeApt": "Šī kopija ir instalēta no .deb pakotnes un saņem atjauninājumus no mūsu APT repozitorija.",
+      "noticeDnf": "Šī kopija ir instalēta no .rpm pakotnes un saņem atjauninājumus no mūsu DNF repozitorija.",
       "noticeFlatpak": "Šī kopija ir instalēta ar Flatpak. Atjauniniet to lietotņu veikalā vai terminālī:",
       "noticeExternal": "Šo kopiju atjaunina sistēmas pakotņu pārvaldnieks. Izmantojiet to, lai atjauninātu palaidēju uz versiju {version}.",
       "commandLabel": "Termināļa komanda palaidēja atjaunināšanai",
@@ -7345,7 +7425,10 @@
       "copied": "Nokopēts",
       "downloadManually": "Lejupielādēt pakotni manuāli",
       "noticeStore": "Šī palaidēja kopija ir instalēta no lietotņu veikala. Lai iegūtu versiju {version}, atjauniniet palaidēju tajā pašā veikalā.",
-      "noticeZypper": "Šī palaidēja kopija ir instalēta no .rpm pakotnes ar mūsu zypper repozitoriju. Atjauniniet to terminālī:"
+      "noticeZypper": "Šī palaidēja kopija ir instalēta no .rpm pakotnes un saņem atjauninājumus no mūsu zypper repozitorija.",
+      "availableBodyRestart": "Lejupielādē atjauninājumu un pēc tam restartē palaidēju, lai to instalētu.",
+      "readyBodyRestart": "Atjauninājums ir lejupielādēts un pārbaudīts. Šī palaidēja kopija neatrodas instalēšanas mapē, tāpēc atjauninājums tiks instalēts tikai pēc palaidēja restartēšanas.",
+      "readyShortRestart": "Lejupielādēts. Restartē palaidēju, lai instalētu."
     },
     "downloads": {
       "title": "Lejupielādes",
@@ -7977,7 +8060,8 @@
           "backupWorldDone": "Pasaules «{name}» rezerves kopija ir izveidota",
           "worldMissing": "Šajā instalācijā nav pasaules «{name}»"
         }
-      }
+      },
+      "safetyTipShort": "Nevienam neizpaudiet savu paroli vai kodus no e-pastiem un īsziņām, pat draugiem."
     },
     "voice": {
       "call": "Zvanīt",
@@ -8942,7 +9026,8 @@
       "saved": "Saglabāts",
       "reset": "Atjaunot: {value}",
       "auto": "automātiski",
-      "empty": "tukšs"
+      "empty": "tukšs",
+      "which": "Nav saglabāts:"
     },
     "sharedSettings": {
       "tag": "Kopīgi",
@@ -9126,7 +9211,6 @@
           "config": "Iestatījumu mape",
           "crashReports": "Avāriju pārskatu mape"
         },
-        "intro": "Tālruņa programmaparatūra neļāva tieši atvērt sistēmas failu pārvaldnieku. Šo mapi varat atvērt lietotnē Faili vai ZArchiver — palaidējs jau ir savienots ar Android sistēmas krātuvi.",
         "pathLabel": "Ceļš failu pārvaldniekā",
         "filesApp": "Faili",
         "appName": "Fenek Launcher",
@@ -9142,7 +9226,19 @@
         "retryFull": "Atvērt vēlreiz",
         "retrying": "Atver…",
         "copyPath": "Kopēt ceļu",
-        "copied": "Nokopēts"
+        "copied": "Nokopēts",
+        "introShort": "Tālrunī neizdevās atvērt šo mapi. Pievienojiet failu šeit vai atveriet mapi paši lietotnē “Faili”.",
+        "howManual": "Kā atvērt pašam"
+      },
+      "fromGame": {
+        "title": "Neizdevās pievienot failu",
+        "pick": {
+          "mods": "Izvēlieties modu (.jar)",
+          "resourcepacks": "Izvēlieties resursu paku (.zip)",
+          "shaderpacks": "Izvēlieties šeiderus (.zip)"
+        },
+        "another": "Izvēlēties citu",
+        "back": "Atgriezties spēlē"
       }
     },
     "parental": {
@@ -9171,7 +9267,7 @@
       "changePin": "Mainīt PIN",
       "turnOff": "Izslēgt",
       "wholeComputer": "Lai ierobežotu visa datora lietošanu:",
-      "microsoftFamily": "Microsoft Family Safety",
+      "microsoftFamily": "Microsoft ģimenes drošība",
       "pinNewTitle": "Vecāku PIN",
       "pinNew": "Jauns PIN, 4–6 cipari",
       "pinAgain": "Ievadiet vēlreiz",
@@ -9836,6 +9932,48 @@
         "returnButton": "Atgriezties Fenek",
         "openButton": "Atvērt Fenek",
         "closeTab": "Šo cilni var aizvērt."
+      },
+      "phoneLinks": {
+        "packs": "Resursu pakas",
+        "shaders": "Šeideri",
+        "mods": "Modi",
+        "datapacks": "Datu pakas",
+        "own": "Tavējo: {count}",
+        "ownNone": "Tev vēl nav savu",
+        "catalog": "Meklēt katalogā",
+        "fromPhone": "Pievienot no tālruņa",
+        "inLauncher": "Atvērt palaidējā",
+        "added": "Pievienots un pārbaudīts: {name}",
+        "helpCatalog": "Katalogā ir pakas versijai {version}, kuras Fenek jau ir pārbaudījis.",
+        "helpPhone": "No tālruņa: izvēlies failu, piemēram, no mapes “Lejupielādes”. Fenek vispirms to pārbaudīs.",
+        "helpAppears": "Jaunā paka uzreiz parādīsies spēles sarakstā. Spēle nav jāpārstartē.",
+        "helpOldGame": "Jaunā paka parādīsies, kad atkal atvērsi šo ekrānu.",
+        "helpRestart": "Jaunie modi sāks darboties, kad pārstartēsi spēli.",
+        "helpModsCatalog": "Katalogā ir modi versijai {version}, kurus Fenek jau ir pārbaudījis.",
+        "saveCopy": "Saglabāt kopiju",
+        "copySaved": "Kopija saglabāta",
+        "sendFriend": "Nosūtīt draugam",
+        "worldFacts": "{size} · spēlēts {when}",
+        "helpSaveCopy": "Kopija tiks saglabāta sadaļā “Pasauļu kopijas”, un to varēsi atjaunot jebkurā brīdī.",
+        "helpSend": "Draugs saņems pasauli vienā failā, ko varēs atvērt Fenek vai Minecraft.",
+        "copies": "Pasauļu kopijas",
+        "copiesFacts": "Kopijas: {count} · {size}",
+        "copiesNone": "Kopiju vēl nav",
+        "restore": "Atjaunot",
+        "restored": "Kopija atjaunota kā jauna pasaule: {name}",
+        "allCopies": "Visas kopijas palaidējā",
+        "helpRestore": "“Atjaunot” no kopijas izveido atsevišķu pasauli līdzās esošajai. Nekas netiek pārrakstīts.",
+        "screenshot": "Ekrānuzņēmums",
+        "share": "Kopīgot",
+        "allShots": "Visi ekrānuzņēmumi",
+        "safeTitle": "Palūdz pieaugušajam atvērt saiti",
+        "safeText": "Bērnu režīmā saites no spēles netiek atvērtas.",
+        "ok": "Skaidrs",
+        "qr": "QR vecākiem",
+        "qrText": "Palūdz kādam no vecākiem noskenēt šo kodu ar savu tālruni, lai tajā atvērtu saiti.",
+        "noBrowser": "Šajā tālrunī nav pārlūka, ar ko atvērt saiti.",
+        "help": "Padoms",
+        "close": "Aizvērt"
       }
     },
     "accountSafety": {
@@ -9930,7 +10068,7 @@
       "stripGame": "Minecraft {game}",
       "open": "Atvērt sasniegumus",
       "fresh": "Jaunie",
-      "tabs": "Kuri sasniegumi",
+      "tabs": "Sasniegumu kategorijas",
       "tabLauncher": "Palaidējs",
       "tabGame": "Minecraft",
       "tabMods": "Modi",
@@ -9947,7 +10085,6 @@
       "failed": "Neizdevās ielādēt sasniegumus.",
       "earned": "Iegūts",
       "place": "“{world}” · {instance} · {date}",
-      "toastNew": "Jauns",
       "toastAll": "Visi sasniegumi",
       "close": "Aizvērt",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "Uzvilkts",
         "wearAll": "Uzvilkt visu",
         "wearInstead": "Uzvilkt pašreizējā vietā",
-        "later": "Vēlāk",
-        "newOne": "Jauns rotājums",
         "newMany": "{count, plural, zero {# jaunu rotājumu} one {# jauns rotājums} other {# jauni rotājumi}}",
         "newAchievements": "{count, plural, zero {# jaunu sasniegumu} one {# jauns sasniegums} other {# jauni sasniegumi}}",
         "moreRewards": "{count, plural, zero {Vēl # balvu} one {Vēl # balva} other {Vēl # balvas}}",
-        "moreAchievements": "{count, plural, zero {Un vēl # sasniegumu} one {Un vēl # sasniegums} other {Un vēl # sasniegumi}}",
-        "alsoEarned": "Iegūts arī: {names}",
         "choose": "Izvēlēties rotājumos",
         "signIn": "Lai uzvilktu, piesakieties savā Fenek kontā.",
         "wearFailed": "Neizdevās uzvilkt. Pēc minūtes mēģiniet vēlreiz.",
@@ -10083,16 +10216,17 @@
         "modWholeHow": "Iegūstiet visus moda {mod} sasniegumus.",
         "modOneHow": "Iegūstiet šo sasniegumu modā {mod}.",
         "wholeTabHow": "Iegūstiet visus sasniegumus cilnē “{tab}”.",
-        "viewMode": "Priekšskatījuma skats",
+        "viewMode": "Priekšskatījuma režīms",
         "viewClose": "Tuvplāns",
         "viewFull": "Viss izskats",
         "viewItem": "Tikai priekšmets",
         "zoomIn": "Tuvināt",
         "zoomOut": "Tālināt",
         "expand": "Palielināt",
-        "controlsHint": "Velciet, lai pagrieztu · velciet ar labo pogu, lai pārvietotu · ritiniet, lai tuvinātu · dubultklikšķis — atiestatīt"
+        "controlsHint": "Velciet, lai pagrieztu · velciet ar labo pogu, lai pārvietotu · ritiniet, lai tuvinātu · dubultklikšķis — atiestatīt",
+        "signInWear": "Pieteikties un uzlikt"
       },
-      "helpTip": "Trīs cilnēs apkopoti palaidēja, Minecraft un modu sasniegumi. Noklikšķiniet uz jebkuras balvas vai trofejas, lai to pielaikotu 3D skatā. Varat uzlikt līdz 3 trofejām un pie segvārda parādīt līdz 3 nozīmītēm."
+      "helpTip": "Sasniegumi ir sadalīti trīs cilnēs: «Palaidējs», «Minecraft» un «Modi». Noklikšķiniet uz jebkuras balvas vai trofejas, lai to pielaikotu 3D skatā. Varat uzlikt līdz 3 trofejām un pie segvārda parādīt līdz 3 nozīmītēm."
     },
     "space": {
       "title": "Nepietiek vietas",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Šīs instalācijas iepriekšējā dzēšana nav pabeigta, un tās faili vēl tiek izmantoti. Pārstartējiet palaidēju un mēģiniet vēlreiz.",
     "This file is too large to share.": "Šis fails ir pārāk liels, lai ar to dalītos.",
     "This server's game version isn't known yet.": "Šī servera spēles versija vēl nav zināma.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Šī Java ir paredzēta Mac datoriem ar Apple Silicon un šajā Mac datorā nedarbosies. Spēles iestatījumos izvēlieties citu Java vai ļaujiet to izvēlēties palaidējam."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Šī Java ir paredzēta Mac datoriem ar Apple Silicon un šajā Mac datorā nedarbosies. Spēles iestatījumos izvēlieties citu Java vai ļaujiet to izvēlēties palaidējam.",
+    "Handoff failed: the world’s settings are too big.": "Neizdevās nodot mitināšanu: pasaules iestatījumi aizņem pārāk daudz vietas.",
+    "Hosting was stopped while the world started.": "Mitināšana tika apturēta, kamēr pasaule vēl tika palaista."
   }
 }

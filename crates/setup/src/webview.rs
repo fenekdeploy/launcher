@@ -43,6 +43,11 @@ pub fn sources(arm64: bool) -> Vec<&'static str> {
     }
 }
 
+/// The name both of Microsoft's standalone installers carry in their version resource
+/// (`OriginalFilename`), whatever their download is called: they are Edge Update's setup
+/// with the runtime inside (checked on the x64 and ARM64 files, 2026-12-19).
+pub const ORIGINAL_NAME: &str = "MicrosoftEdgeUpdateSetup.exe";
+
 pub fn file_name(arm64: bool) -> &'static str {
     if arm64 {
         "MicrosoftEdgeWebView2RuntimeInstallerARM64.exe"
@@ -234,8 +239,18 @@ pub fn fetch_noting<H: Http>(
     if fs::metadata(&files.done).is_ok_and(|m| m.is_file() && m.len() > 0) {
         return Ok((files.done, None));
     }
+    // A part left by a break is resumed from the servers it came from first: another
+    // source would start it again from nothing (`fetch_from` keeps one part).
+    let from = files
+        .read_tag()
+        .filter(|_| fs::metadata(&files.part).is_ok_and(|m| m.len() > 0))
+        .map(|(url, _)| url);
+    let mut order: Vec<(usize, &&str)> = sources.iter().enumerate().collect();
+    if let Some(url) = &from {
+        order.sort_by_key(|(_, source)| !same_servers(source, url));
+    }
     let mut last = NetError::Offline;
-    for (at, source) in sources.iter().enumerate() {
+    for (at, source) in order {
         match fetch_from(http, source, &files, progress, cancel) {
             Ok(()) => {
                 fs::rename(&files.part, &files.done).map_err(NetError::Disk)?;
@@ -535,6 +550,31 @@ mod tests {
             (FILE.to_owned(), Some((120_000, "\"v1\"".to_owned())))
         );
         assert_eq!(seen.first(), Some(&(120_000, Some(300_000))));
+    }
+
+    #[test]
+    fn a_part_is_resumed_from_its_own_servers_first() {
+        let d = dir("resume-first");
+        let mut fake = Fake::new(300_000);
+        fake.cut = vec![Some(120_000)];
+        let (r, _) = run(&mut fake, &d);
+        assert!(matches!(r, Err(NetError::Offline)));
+        // The next try lists the mirror first: the part is Microsoft's, so Microsoft's
+        // servers are asked first, for the rest.
+        let r = fetch(
+            &mut fake,
+            &[MIRROR_X64, LINK],
+            &d,
+            "w.exe",
+            &mut |_, _| {},
+            &|| false,
+        );
+        assert_eq!(fs::read(r.unwrap()).unwrap(), fake.file);
+        assert_eq!(
+            fake.asked[1],
+            (FILE.to_owned(), Some((120_000, "\"v1\"".to_owned())))
+        );
+        assert!(!fake.asked.iter().any(|(u, _)| u == MIRROR_X64));
     }
 
     #[test]

@@ -1,19 +1,21 @@
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { Button } from '../components/Button';
 import { Dialog } from '../components/Dialog';
-import dialog from '../components/Dialog.module.css';
 import { ipc, onUnsavedClose } from '../lib/ipc';
 import { strings } from '../lib/strings';
 import { leaveAnswers, leaveGuarded, useLeaveQuestion } from '../lib/unsaved';
+import styles from './LeaveDialog.module.css';
 
 /**
  * "Save the changes?": leaving a settings section with changes not saved,
- * for another section, another screen or by closing the window. In the same window,
- * with no words beyond the question.
+ * for another section, another screen or by closing the window. Under the question, the
+ * fields not saved when the screen names them; on a phone it rises as a sheet with one
+ * wide answer a line.
  */
 export function LeaveDialog() {
-  const { open, answering } = useLeaveQuestion();
+  const { open, answering, what } = useLeaveQuestion();
   const t = strings.unsaved;
+  const whatId = useId();
 
   // The window's close button: the core held the close back and asks here.
   useEffect(
@@ -26,11 +28,26 @@ export function LeaveDialog() {
 
   if (!open) return null;
   return (
-    <Dialog title={t.title} closable={!answering} onClose={leaveAnswers.stay}>
-      <div className={dialog.actions}>
+    <Dialog
+      sheet
+      title={t.title}
+      closable={!answering}
+      onClose={leaveAnswers.stay}
+      describedBy={what.length > 0 ? whatId : undefined}
+    >
+      {what.length > 0 && (
+        <ul id={whatId} className={styles.what} aria-label={t.which}>
+          <li aria-hidden="true" className={styles.whatLabel}>
+            {t.which}
+          </li>
+          {what.map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+        </ul>
+      )}
+      <div className={styles.answers}>
         <Button
           variant="primary"
-          size="small"
           aria-disabled={answering || undefined}
           onClick={() => {
             void leaveAnswers.save();
@@ -39,7 +56,6 @@ export function LeaveDialog() {
           {t.save}
         </Button>
         <Button
-          size="small"
           aria-disabled={answering || undefined}
           onClick={() => {
             void leaveAnswers.discard();
@@ -47,7 +63,12 @@ export function LeaveDialog() {
         >
           {t.discard}
         </Button>
-        <Button size="small" aria-disabled={answering || undefined} onClick={leaveAnswers.stay}>
+        <Button
+          variant="ghost"
+          className={styles.stay}
+          aria-disabled={answering || undefined}
+          onClick={leaveAnswers.stay}
+        >
           {t.stay}
         </Button>
       </div>

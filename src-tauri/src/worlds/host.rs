@@ -574,8 +574,10 @@ pub fn start(
             LauncherError::from_io(&e, "Starting the world server")
         })?;
     *stdin.lock().unwrap_or_else(PoisonError::into_inner) = Some(child_stdin);
-    // In the walls on Linux the child is their stand-in, the Java below it.
-    let java_pid = if applied.stands_in() {
+    // In the walls the child is not Java: on Linux their stand-in, on
+    // Windows the launcher's own starter, which runs Java as the server's account
+    // below it. The receipt names that Java, so a restarted launcher finds it.
+    let java_pid = if applied.stands_in() || (cfg!(windows) && applied.closed()) {
         crate::launch::advanced::java_below(
             supervised.pid(),
             &launch.java.path,

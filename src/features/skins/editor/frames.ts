@@ -4,6 +4,9 @@
 import { type Frame, Picture } from './picture';
 
 /** As the skins service takes them (services/skins/src/texture.rs). */
+/** A skin's width a file may open with: 64, 128 or 256, or 512 and 1024 made 256. */
+export const openableWidth = (n: number) => [64, 128, 256, 512, 1024].includes(n);
+
 export const FRAMES_MAX = 32;
 export const FRAME_MS_MIN = 50;
 export const FRAME_MS_MAX = 10_000;

@@ -89,7 +89,14 @@ export function Catalog({ tried, onTry, mine = false }: Props) {
           return;
         }
         setFound((old) => ({
-          entries: page === 0 || old === null ? read.entries : [...old.entries, ...read.entries],
+          // A page can repeat an entry the list moved under it (new ones on top).
+          entries:
+            page === 0 || old === null
+              ? read.entries
+              : [
+                  ...old.entries,
+                  ...read.entries.filter((e) => !old.entries.some((o) => o.id === e.id)),
+                ],
           total: read.total,
           more: read.more,
         }));

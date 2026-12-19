@@ -19,7 +19,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * through its {@link Sink}. Profiles are asked in batches of up to {@link Api#MAX_NICKS}, so
  * a hundred players cost two requests; their textures then load side by side. A profile is
  * asked again after 5 minutes, a nick that wears nothing after a minute, a failure after 30
- * seconds.
+ * seconds. Past {@link #MAX_PLAYERS} players the ones unseen the longest are forgotten, and
+ * the game lets their textures go.
  */
 public final class Skins {
     /** Where loaded textures go: the game's side, which registers them on its own thread. */
@@ -53,10 +54,13 @@ public final class Skins {
     /** Whether a batch is being asked: one at a time. */
     private final AtomicBoolean asking = new AtomicBoolean();
     private final ThreadPoolExecutor workers;
+    private final int maxPlayers;
 
     private static final class Entry {
         final AtomicBoolean busy = new AtomicBoolean();
         volatile long next;
+        /** When the game last drew this player. */
+        volatile long seen;
         volatile Profile profile;
         /** A cosmetic of the profile was left out: it is worn again at the next ask. */
         volatile boolean partial;
@@ -75,6 +79,11 @@ public final class Skins {
     }
 
     public Skins(Api api, DiskCache cache, Sink sink) {
+        this(api, cache, sink, MAX_PLAYERS);
+    }
+
+    Skins(Api api, DiskCache cache, Sink sink, int maxPlayers) {
+        this.maxPlayers = maxPlayers;
         this.api = api;
         this.cache = cache;
         this.sink = sink;
@@ -94,14 +103,16 @@ public final class Skins {
             return;
         }
         String key = Nicks.key(nick);
+        long now = System.currentTimeMillis();
         Entry entry = entries.get(key);
         if (entry == null) {
-            if (entries.size() >= MAX_PLAYERS) {
-                entries.values().removeIf(e -> e.profile == null && !e.busy.get());
+            if (entries.size() >= maxPlayers) {
+                forgetUnseen();
             }
             entry = entries.computeIfAbsent(key, k -> new Entry());
         }
-        if (System.currentTimeMillis() >= entry.next && entry.busy.compareAndSet(false, true)) {
+        entry.seen = now;
+        if (now >= entry.next && entry.busy.compareAndSet(false, true)) {
             due.add(new Wanted(nick, key, entry));
         }
         ask();
@@ -113,10 +124,26 @@ public final class Skins {
         return entry == null ? null : entry.profile;
     }
 
-    /** Forgets everyone (leaving a world), so the next sight asks again. */
-    public void clear() {
-        entries.clear();
-        due.clear();
+    /**
+     * Forgets the players unseen the longest, down to three quarters of the limit, so the
+     * next few hundred new players cost no scan. One being loaded stays; one that wore
+     * something is gone for the game too, which lets its textures go.
+     */
+    private void forgetUnseen() {
+        List<Map.Entry<String, Entry>> idle = new ArrayList<>(entries.size());
+        for (Map.Entry<String, Entry> one : entries.entrySet()) {
+            if (!one.getValue().busy.get()) {
+                idle.add(one);
+            }
+        }
+        idle.sort((a, b) -> Long.compare(a.getValue().seen, b.getValue().seen));
+        int extra = entries.size() - maxPlayers * 3 / 4;
+        for (int i = 0; i < idle.size() && i < extra; i++) {
+            Map.Entry<String, Entry> one = idle.get(i);
+            if (entries.remove(one.getKey(), one.getValue()) && one.getValue().profile != null) {
+                sink.gone(one.getKey());
+            }
+        }
     }
 
     /** Starts a batch if players are due and none is being asked; a full pool waits for the next call. */

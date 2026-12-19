@@ -328,6 +328,18 @@ pub fn check_with(setup: &Setup<'_>, jars: &[Jar<'_>], clashes: &[Clash]) -> Vec
             .filter(|n| !(m.mcmod && n.id == "minecraft"))
         {
             let Some(givers) = given.get(need.id.as_str()) else {
+                // A mod that needs another loader is that loader's, whatever file
+                // it came in (a NeoForge mod whose `mods.toml` also names Forge).
+                if let Some(loader) = Loader::of_id(&need.id) {
+                    let problem = Problem::OtherLoader {
+                        file: (*file).to_owned(),
+                        loader,
+                    };
+                    if !problems.contains(&problem) {
+                        problems.push(problem);
+                    }
+                    continue;
+                }
                 problems.push(Problem::Missing {
                     file: (*file).to_owned(),
                     by: need.by.clone(),

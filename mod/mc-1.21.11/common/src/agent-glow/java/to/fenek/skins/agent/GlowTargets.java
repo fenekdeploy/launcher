@@ -42,7 +42,7 @@ public final class GlowTargets {
             collector.submitModel(model, state, pose, type, light, overlay, outline, crumbling);
         }
         if (state instanceof AvatarRenderState) {
-            GlowLayer.cape(collector, model, (AvatarRenderState) state, pose);
+            GlowLayer.cape(collector, model, (AvatarRenderState) state, pose, outline);
         }
     }
 

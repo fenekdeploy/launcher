@@ -149,6 +149,8 @@ export function withGlow(png: Uint8Array, levels: Uint8Array | null): Uint8Array
   }
   if (levels !== null && levels.some((l) => l > 0)) {
     const data = encodeGlow(levels);
+    // Larger than the service reads: it would refuse the whole picture.
+    if (data.length > MAX_BYTES) return null;
     const chunk = new Uint8Array(12 + data.length);
     const view = new DataView(chunk.buffer);
     view.setUint32(0, data.length);

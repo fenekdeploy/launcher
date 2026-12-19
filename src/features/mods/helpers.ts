@@ -1,5 +1,7 @@
 import type { StatusTone } from '../../components/StatusBadge';
 import type {
+  ModsProject,
+  ModsTrailer,
   InstanceSummary,
   LoaderKind,
   ModsImportRequest,
@@ -7,7 +9,7 @@ import type {
   ModsSetProblem,
   ModsVersion,
 } from '../../lib/contracts';
-import { isolate, numberLocale, strings } from '../../lib/strings';
+import { isolate, language, numberLocale, strings } from '../../lib/strings';
 import { gameVersionName } from '../../lib/format';
 
 /** Where pictures of the catalog come from; nothing else is drawn. The site's
@@ -299,6 +301,12 @@ export function describeProblem(problem: ModsSetProblem): string {
       const loader = problem.loader ?? '';
       return t.otherLoader({ title, loader: loaders[loader] ?? loader });
     }
+    case 'known_broken': {
+      const good = isolate(problem.versions[0] ?? '');
+      if (problem.fix === 'older') return t.knownOlder({ title, found, good });
+      if (problem.fix === 'newer') return t.knownNewer({ title, found, good });
+      return t.knownOff({ title, found });
+    }
   }
 }
 
@@ -309,4 +317,17 @@ export const LAUNCHER_MOD_PROJECT = 'fenek-skins';
 export function isLauncherMod(fileName: string): boolean {
   const lower = fileName.toLowerCase();
   return lower.startsWith('fenekskins-') && lower.endsWith('.jar') && !lower.includes('/');
+}
+
+/** The trailer the interface's language shows: its own, else the source language's. */
+export function trailerOf(project: ModsProject): ModsTrailer | null {
+  const list = project.trailers ?? [];
+  const lang = language().toLowerCase();
+  const base = lang.split('-')[0];
+  return (
+    list.find((t) => t.lang.toLowerCase() === lang) ??
+    list.find((t) => t.lang.toLowerCase() === base) ??
+    list.find((t) => t.lang === 'en') ??
+    null
+  );
 }

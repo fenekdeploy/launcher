@@ -42,11 +42,12 @@ public final class DecorLayer extends RenderLayer<PlayerRenderState, PlayerModel
     /** The player's cosmetics, on this model as it stands for this state. */
     public static void render(PoseStack pose, MultiBufferSource buffers, int light, PlayerRenderState state,
             PlayerModel model) {
-        if (state.isInvisible) {
+        // A spectator shows only the head; the agents' body hook runs for them too.
+        if (state.isInvisible || state.isSpectator) {
             return;
         }
         AbstractClientPlayer player = player(state.id);
-        List<WornDecor> worn = FenekSkins.decorOf(player == null ? null : player.getGameProfile().getName());
+        List<WornDecor> worn = FenekSkins.decorOf(player == null ? null : player.getGameProfile());
         if (worn.isEmpty()) {
             return;
         }

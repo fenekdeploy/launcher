@@ -70,8 +70,6 @@
         "leadUpTo": "Nu trebuie să fii creator de conținut. Fă un Short, un clip sau un stream în care se vede Launcherul și primești până la {rate} pentru fiecare 1.000 de vizionări, chiar dacă nu ai niciun abonat.",
         "promiseMoneyHead": "Bani reali.",
         "promiseMoney": "Plăți în criptomonede precum USDT, odată ce strângi {threshold}.",
-        "promiseEveryoneHead": "Pentru orice jucător.",
-        "promiseEveryone": "Fără selecție sau număr minim de abonați.",
         "promiseSimpleHead": "Simplu.",
         "promiseSimple": "Launcherul îți dă linkul pentru descriere.",
         "start": "Începe să câștigi",
@@ -2420,7 +2418,6 @@
       },
       "search": "Caută o versiune",
       "noMatch": "Nicio versiune potrivită.",
-      "verified": "Verificată",
       "latest": "Cea mai nouă",
       "selected": "Selectată: {id}",
       "noneSelected": "Alege o versiune.",
@@ -2846,13 +2843,13 @@
         },
         "missing_dependency": {
           "title": "Un mod are nevoie de alt mod",
-          "cause": "{mod} are nevoie de {dependency}{required, select, none {} other { ({required})}}, dar acesta nu este instalat.{count, plural, =1 {} one { În total, lipsește # dependență.} few { În total, lipsesc # dependențe.} other { În total, lipsesc # de dependențe.}}",
-          "fix": "Adaugă în dosarul de moduri varianta de {dependency} pentru această versiune de Minecraft și acest mod loader sau elimină {mod}."
+          "cause": "{mod} are nevoie de {dependency}{required, select, none {} other { ({required})}}, dar acesta nu este instalat.{count, plural, =1 {} one { În total, lipsește # mod.} few { În total, lipsesc # moduri.} other { În total, lipsesc # de moduri.}}",
+          "fix": "Instalează {dependency} din catalog sau dezactivează {mod}."
         },
         "wrong_dependency_version": {
           "title": "Un mod cere altă versiune a altui mod",
-          "cause": "{mod} are nevoie de {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {, dar este instalată versiunea {found}}}.{count, plural, =1 {} one { În total, nu este îndeplinită # cerință.} few { În total, nu sunt îndeplinite # cerințe.} other { În total, nu sunt îndeplinite # de cerințe.}}",
-          "fix": "Actualizează {dependency} din dosarul de moduri la versiunea cerută de {mod} sau folosește o versiune mai veche de {mod}."
+          "cause": "{mod} are nevoie de altă versiune de {dependency}{required, select, none {} other {: {required}}}{found, select, none {} other {, dar este instalată versiunea {found}}}.{count, plural, =1 {} one { În total, # mod are nevoie de altă versiune a altui mod.} few { În total, # moduri au nevoie de altă versiune a altui mod.} other { În total, # de moduri au nevoie de altă versiune a altui mod.}}",
+          "fix": "Instalează versiunea potrivită de {dependency} din catalog sau dezactivează {mod}."
         },
         "wrong_minecraft_version": {
           "title": "Un mod este pentru altă versiune Minecraft",
@@ -2876,8 +2873,8 @@
         },
         "mod_for_other_loader": {
           "title": "Un mod este pentru alt mod loader",
-          "cause": "{file, select, none {Unele fișiere din dosarul de moduri sunt {loader, select, none {pentru alt mod loader} other {moduri pentru {loader}}}, așa că mod loaderul acestei instalări le ignoră.} other {{file} este {loader, select, none {pentru alt mod loader} other {un mod pentru {loader}}}, așa că mod loaderul acestei instalări îl ignoră.}}",
-          "fix": "Elimină-l sau descarcă versiunea pentru mod loaderul acestei instalări."
+          "cause": "{file, select, none {Unele fișiere din dosarul de moduri sunt {loader, select, none {pentru alt mod loader} other {moduri pentru {loader}}}, așa că mod loaderul acestei instalări le ignoră.} other {{file} este {loader, select, none {pentru alt mod loader} other {un mod pentru {loader}}}, așa că mod loaderul acestei instalări nu îl poate rula.}}",
+          "fix": "Pentru fiecare mod afectat, instalează versiunea pentru mod loaderul acestei instalări sau dezactivează modul."
         },
         "corrupt_mod_file": {
           "title": "Un fișier este deteriorat",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "Java pe telefon",
-        "sectionHint": "Versiunile Java de pe telefon și instalările care folosesc fiecare versiune.",
         "hint": "Fiecare versiune de joc folosește propria versiune Java, ca pe un calculator. Java 25 este inclusă în aplicație, iar Java 8, 17 și 21 se descarcă atunci când o instalare are nevoie de ele pentru prima dată.",
         "name": "Java {major}",
         "builtin": "Inclusă în aplicație",
@@ -3948,8 +3944,8 @@
         "unavailable": "Disponibilă într-o actualizare viitoare",
         "uses": "{count, plural, =0 {Nicio instalare} one {# instalare} few {# instalări} other {# de instalări}}",
         "remove": "Șterge",
-        "removeHint": "Instalările care o folosesc o vor descărca din nou la următoarea reparare.",
-        "value": "Java {major} pentru telefon"
+        "value": "Java {major} pentru telefon",
+        "removeAgain": "Când repari o instalare care are nevoie de această versiune Java, launcherul o descarcă din nou."
       },
       "languages": {
         "title": "Limba interfeței",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "Arată ultimul progres",
       "discordAdvancementHint": "Timp de 10 minute după ce obții un progres, sub joc apare în starea ta un rând precum „Ultimul: Diamante!”.",
-      "worldsTitle": "Lumi cu prietenii"
+      "worldsTitle": "Lumi cu prietenii",
+      "whatIsCounted": "Ce numărăm"
     },
     "storage": {
       "issuesTitle": "Notificări despre stocare"
@@ -4282,7 +4279,8 @@
       "exported": "Salvat ca {name}. Verifică fișierul înainte să-l trimiți.",
       "exportCancelled": "Export anulat.",
       "running": "În curs",
-      "now": "acum"
+      "now": "acum",
+      "nothingYet": "Nicio operație sau pornire a jocului până acum."
     },
     "about": {
       "title": "Despre",
@@ -4506,7 +4504,6 @@
       "installations": "Instalări",
       "storage": "Toate capturile de ecran ocupă {size}",
       "noShots": "Nicio captură",
-      "pressF2": "Apasă F2 în joc",
       "lastLine": "ultima captură: {date}",
       "folder": "Folder",
       "toInstallation": "Mergi la instalare",
@@ -4578,7 +4575,6 @@
       "more": "Arată mai multe",
       "notInCatalog": "Nu e în catalog? Lipește un link către proiectul de pe Modrinth sau CurseForge și va fi adăugat în catalog.",
       "addToCatalog": "Adaugă în catalog",
-      "modpacksHint": "Un modpack se instalează ca o instalare nouă, cu propria versiune de Minecraft, propriul mod loader și propriile moduri. Pentru a adăuga un modpack packwiz, lipește linkul către fișierul său pack.toml în „Adaugă în catalog”.",
       "importing": "Se adaugă…",
       "by": "de {author}",
       "downloads": "Descărcări: {count}",
@@ -4635,7 +4631,6 @@
         "notKept": "Acest proiect nu este încă în catalog. Îl vom descărca de la sursă la prima instalare.",
         "fetchAsked": "Catalogul salvează această versiune.",
         "versionGone": "Această versiune nu mai este disponibilă la sursă, dar a rămas în catalog.",
-        "onPhone": "Testat pe telefon",
         "phoneFact": "Pe telefon",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, intrarea într-o lume a reușit pe {passed} din {phones, plural, one {# telefon} few {# telefoane} other {# de telefoane}}",
         "phoneHint": "Am testat exact această versiune pe telefoanele noastre de test. Versiunile mai noi nu au fost încă testate.",
@@ -4666,7 +4661,7 @@
         "anyChannel": "Orice tip",
         "noneMatch": "Nicio versiune nu corespunde filtrelor alese.",
         "showAll": "Arată toate",
-        "held": "În urma verificării pentru cod rău intenționat, catalogul a blocat fișierul acestei versiuni până la luarea unei decizii. Versiunea nu poate fi instalată.",
+        "held": "După ce am verificat dacă fișierul acestei versiuni conține cod rău intenționat, am blocat temporar accesul la el în catalog. Nu poți instala această versiune până nu decidem dacă fișierul este sigur.",
         "playerPack": "Modpack de jucător",
         "report": "Raportează",
         "reportReason": "Motiv",
@@ -4817,12 +4812,12 @@
           "mixin_crash": "eroare la încărcarea mixinurilor",
           "oom": "memorie insuficientă",
           "native_crash": "eroare fatală în codul nativ",
-          "timeout": "pornire blocată înainte de meniul principal",
+          "timeout": "nu a ajuns la meniul principal",
           "other": "eroare fatală la pornire"
         },
         "phoneRisk": "Poate să nu funcționeze pe telefon",
         "phoneRiskFact": "Poate să nu pornească pe telefon: folosește {reasons}.",
-        "phoneRiskHint": "Detectat la scanarea automată a fișierului; încă netestat pe telefon.",
+        "phoneRiskHint": "Detectat la scanarea automată a fișierului. Această versiune nu a fost încă testată pe telefon.",
         "phoneRiskHere": "Această versiune folosește funcții pentru PC ({reasons}) și poate să nu funcționeze pe acest telefon. Încă nu a fost testată pe telefon.",
         "phoneRiskReasons": {
           "vulkan_only": "randare Vulkan",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "Cea mai nouă versiune",
         "updatedOn": "Actualizată pe {date}",
         "sourceCheckedLabel": "Verificat de catalog",
-        "sourceCheckedTip": "Verificat de catalog: fișierul este stocat pe serverele noastre și a trecut verificarea de siguranță."
+        "sourceCheckedTip": "Verificat de catalog: fișierul este stocat pe serverele noastre și a trecut verificarea de siguranță.",
+        "trailer": "Trailer",
+        "trailerPlay": "Vezi trailerul"
       },
       "add": {
         "title": "Adaugă {title} în {name}",
@@ -4898,7 +4895,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} are biblioteci doar pentru {platforms}, deci modul nu va porni pe telefon.",
-        "otherPlatform": "{title} are biblioteci native doar pentru {platforms}, deci modul ar putea să nu pornească pe acest calculator."
+        "otherPlatform": "{title} are biblioteci native doar pentru {platforms}, deci modul ar putea să nu pornească pe acest calculator.",
+        "knownIntro": "Se știe că jocul se închide brusc cu aceste versiuni de moduri:",
+        "knownNewer": "{title} {found} face jocul să se închidă brusc. Versiunea {good} rezolvă problema.",
+        "knownOlder": "{title} {found} face jocul să se închidă brusc. Versiunea {good} funcționează.",
+        "knownOff": "{title} {found} face jocul să se închidă brusc și încă nu există o versiune care să funcționeze.",
+        "updateTo": "Actualizează la {number}",
+        "rollBack": "Revino la {number}",
+        "turnOff": "Dezactivează",
+        "replace": "Înlocuiește cu versiunea pentru {loader}"
       },
       "launchCheck": {
         "title": "Jocul s-ar putea să nu pornească",
@@ -4907,7 +4912,13 @@
         "cancel": "Nu acum",
         "fixedTitle": "Totul este gata",
         "fixed": "Fișierele modurilor nu mai împiedică pornirea jocului.",
-        "play": "Joacă"
+        "play": "Joacă",
+        "knownTitle": "Această versiune a modului închide jocul",
+        "knownHelp": "Jocul s-a închis neașteptat și la alți jucători cu exact această versiune, iar verificările noastre de modpackuri și testele în joc au confirmat problema. Soluția a fost verificată la fel.",
+        "fixPlay": "Repară și joacă",
+        "playNewer": "Actualizează la {n} și joacă",
+        "playOlder": "Revino la {n} și joacă",
+        "playOff": "Dezactivează și joacă"
       },
       "world": {
         "title": "Adaugă harta {title} în {name}",
@@ -5065,7 +5076,8 @@
           "short": "Nu este loc pentru toate modpackurile, așa că sunt bifate cele care încap.",
           "zone": "Alege un folder sau zip"
         },
-        "downloading": "Se descarcă modurile"
+        "downloading": "Se descarcă modurile",
+        "fitsLess": "Arată mai puține"
       },
       "pack": {
         "install": "Instalează",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "După nume sau link",
         "curseforgeWay": "Doar link către pagina proiectului",
         "searchModrinth": "Caută pe Modrinth",
-        "tryLink": "Lipește un link"
+        "tryLink": "Lipește un link",
+        "packwizWay": "Link către pack.toml al modpackului"
       },
       "links": {
         "title": "Dependențe: {name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "Cererile tale pentru catalog",
         "requestsWaiting": "{count, plural, one {# cerere în așteptare} few {# cereri în așteptare} other {# de cereri în așteptare}}",
         "fitsOnly": "Doar compatibile",
-        "phoneOnly": "Testate pe telefoane",
-        "phoneAll": "Arată-le și pe cele netestate",
         "allOf": {
           "mod": "Toate modurile",
           "resourcepack": "Toate pachetele de resurse",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "Program ascuns sub forma altui fișier ({entry})",
         "findingNativeLibrary": "Bibliotecă nativă de sistem ({entry})",
         "findingUnreadableNested": "Arhivă inclusă care nu poate fi citită ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Modurile tale",
+        "yourModsHelp": "Ai adăugat singur aceste moduri, iar modpackul nu le include. Actualizarea nu le modifică dacă nu alegi altceva.",
+        "keep": "Păstrează",
+        "off": "Dezactivează",
+        "remove": "Elimină",
+        "inPack": "Acum este inclus și în modpack. Cu două copii, jocul nu va porni.",
+        "noVersion": "Nu există o versiune pentru Minecraft {game}",
+        "newer": "Se actualizează la {version} pentru Minecraft {game}"
+      },
+      "packHistory": {
+        "title": "Istoric",
+        "help": "Se păstrează ultimele 10 versiuni. Poți restaura oricare dintre ele: prietenii o primesc ca pe o actualizare obișnuită și nu se pierde nimic.",
+        "all": "Toate versiunile",
+        "pageTitle": "Istoricul versiunilor",
+        "back": "Restaurează",
+        "now": "toți o au acum",
+        "you": "Tu",
+        "someone": "Un fost coautor",
+        "added": "+{count}",
+        "updated": "actualizate: {count}",
+        "removed": "eliminate: {count}",
+        "same": "fără modificări",
+        "restored": "versiunea {version} restaurată",
+        "restoreTitle": "Restaurezi versiunea {version} pentru toți?",
+        "restoreText": "Prietenii o primesc ca actualizarea {number}. Versiunea {version} și toate versiunile ulterioare rămân în istoric.",
+        "restoreGo": "Restaurează pentru toți",
+        "restoring": "Se restaurează…",
+        "cancel": "Anulează",
+        "done": "Toți au din nou versiunea {version}, acum cu numărul {number}.",
+        "behind": "Cineva tocmai a actualizat modpackul. Iată istoricul la zi.",
+        "reading": "Se încarcă istoricul…",
+        "failed": "Istoricul nu a putut fi încărcat. Verifică conexiunea la internet și deschide-l din nou."
+      },
+      "packAuthors": {
+        "title": "Cine poate edita modpackul",
+        "help": "Coautorii pot modifica modpackul pe calculatorul lor și pot apăsa pe „Actualizează pentru toți”, la fel ca tine. Doar tu poți șterge modpackul, revoca codul sau alege coautorii. Poți face un prieten coautor după ce instalează modpackul.",
+        "owner": "Creator",
+        "author": "Coautor",
+        "you": "tu",
+        "notFriend": "Nu e în lista ta de prieteni",
+        "add": "Adaugă un coautor",
+        "addTitle": "Adaugă un coautor",
+        "addHint": "Prieteni care au instalat modpackul",
+        "addNone": "Niciun prieten nu a instalat încă modpackul. După ce îl instalează, îl poți face coautor.",
+        "addGo": "Fă-l coautor",
+        "adding": "Se adaugă…",
+        "addNote": "Poți avea cel mult {most} coautori.",
+        "current": "are cea mai nouă versiune",
+        "old": "are o versiune mai veche",
+        "more": "Mai multe: {nick}",
+        "remove": "Elimină din lista de coautori",
+        "notInstalled": "{nick} nu mai are modpackul. Doar prietenii care au modpackul instalat pot fi coautori.",
+        "full": "Modpackul are deja {most} coautori. Elimină unul ca să adaugi pe altcineva.",
+        "notAFriend": "{nick} nu mai e în lista ta de prieteni. Doar un prieten poate fi coautor.",
+        "cancel": "Anulează"
+      },
+      "packAuthor": {
+        "tag": "Coautor",
+        "behind": "{nick} a actualizat deja modpackul la versiunea {number}.",
+        "behindYou": "Modpackul a fost deja actualizat la versiunea {number}.",
+        "behindHelp": "Ca să nu se piardă modificările nimănui, poți actualiza modpackul doar pornind de la cea mai recentă versiune. Descarcă mai întâi versiunea {number}. Modurile tale vor rămâne, iar apoi vei putea actualiza modpackul pentru toți.",
+        "take": "Descarcă {number}",
+        "takeFailed": "Nu s-a putut descărca noua versiune. Încearcă din nou peste un minut.",
+        "newVersion": "Versiune nouă",
+        "whoFixed": "Doar creatorul modpackului decide cine îl primește."
+      },
+      "modpackIsInstallation": "Un modpack se instalează ca o instalare nouă, cu propria versiune de Minecraft, propriul mod loader și propriile moduri."
     },
     "worlds": {
       "title": "Lumi cu prietenii",
@@ -7474,7 +7553,8 @@
           "downloading": "Se descarcă versiunea {version}…",
           "ready": "Versiunea {version} a fost descărcată și se va instala când închizi Launcherul.",
           "failed": "Ultima actualizare a eșuat.",
-          "readyPhone": "Versiunea {version} a fost descărcată. Apasă „Instalează” pentru a o instala."
+          "readyPhone": "Versiunea {version} a fost descărcată. Apasă „Instalează” pentru a o instala.",
+          "readyRestart": "Versiunea {version} a fost descărcată. Repornește Launcherul pentru a o instala."
         },
         "fromStore": "Actualizările vin din magazinul de aplicații din care ai instalat Launcherul."
       },
@@ -7511,8 +7591,8 @@
       "readyBarLater": "Mai târziu",
       "misplacedNotice": "Mută Launcherul în „Aplicații”, ca să se poată actualiza automat.",
       "moveToApplications": "Mută în Aplicații",
-      "noticeApt": "Această copie a fost instalată dintr-un pachet .deb cu depozitul nostru APT. Actualizeaz-o din terminal:",
-      "noticeDnf": "Această copie a fost instalată dintr-un pachet .rpm cu depozitul nostru DNF. Actualizeaz-o din terminal:",
+      "noticeApt": "Această copie a fost instalată dintr-un pachet .deb și primește actualizări din depozitul nostru APT.",
+      "noticeDnf": "Această copie a fost instalată dintr-un pachet .rpm și primește actualizări din depozitul nostru DNF.",
       "noticeFlatpak": "Această copie este gestionată prin Flatpak. Actualizeaz-o din magazinul de aplicații sau din terminal:",
       "noticeExternal": "Această copie este gestionată de managerul de pachete al sistemului. Actualizează Launcherul de acolo la versiunea {version}.",
       "commandLabel": "Comandă de terminal pentru actualizarea Launcherului",
@@ -7520,7 +7600,10 @@
       "copied": "Copiat",
       "downloadManually": "Descarcă pachetul manual",
       "noticeStore": "Această copie a fost instalată dintr-un magazin de aplicații. Actualizează Launcherul de acolo la versiunea {version}.",
-      "noticeZypper": "Această copie a fost instalată dintr-un pachet .rpm cu depozitul nostru pentru zypper. Actualizeaz-o din terminal:"
+      "noticeZypper": "Această copie a fost instalată dintr-un pachet .rpm și primește actualizări din depozitul nostru pentru zypper.",
+      "availableBodyRestart": "Descarcă actualizarea acum, apoi repornește Launcherul pentru a o instala.",
+      "readyBodyRestart": "Actualizarea a fost descărcată și verificată. Această copie a Launcherului nu se află în folderul de instalare, așa că trebuie să repornești Launcherul pentru a instala actualizarea.",
+      "readyShortRestart": "Descărcată. Repornește Launcherul pentru a o instala."
     },
     "downloads": {
       "title": "Descărcări",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "Backup creat pentru lumea {name}",
           "worldMissing": "Nu există nicio lume numită {name} în această instalare"
         }
-      }
+      },
+      "safetyTipShort": "Nu spune nimănui parola sau codurile din e-mailuri și SMS-uri, nici măcar prietenilor."
     },
     "voice": {
       "call": "Sună",
@@ -9117,7 +9201,8 @@
       "saved": "Salvat",
       "reset": "Resetează la {value}",
       "auto": "automat",
-      "empty": "gol"
+      "empty": "gol",
+      "which": "Nesalvat:"
     },
     "sharedSettings": {
       "tag": "Comune",
@@ -9301,7 +9386,6 @@
           "config": "Folderul de setări",
           "crashReports": "Folderul de rapoarte de eroare"
         },
-        "intro": "Sistemul telefonului nu a permis deschiderea directă a managerului de fișiere. Poți deschide manual acest folder din Fișiere sau ZArchiver — launcherul este deja conectat la spațiul de stocare al sistemului Android.",
         "pathLabel": "Cale în managerul de fișiere",
         "filesApp": "Fișiere",
         "appName": "Fenek Launcher",
@@ -9317,7 +9401,19 @@
         "retryFull": "Încearcă să deschizi din nou",
         "retrying": "Se deschide…",
         "copyPath": "Copiază calea",
-        "copied": "Copiată"
+        "copied": "Copiată",
+        "introShort": "Telefonul nu a putut deschide acest folder. Adaugă un fișier aici sau deschide tu folderul în aplicația Fișiere.",
+        "howManual": "Cum îl deschizi manual"
+      },
+      "fromGame": {
+        "title": "Fișierul nu a putut fi adăugat",
+        "pick": {
+          "mods": "Alege un mod (.jar)",
+          "resourcepacks": "Alege un pachet de resurse (.zip)",
+          "shaderpacks": "Alege un pachet de shadere (.zip)"
+        },
+        "another": "Alege alt fișier",
+        "back": "Înapoi la joc"
       }
     },
     "parental": {
@@ -9836,6 +9932,48 @@
         "returnButton": "Revino la Fenek",
         "openButton": "Deschide Fenek",
         "closeTab": "Poți închide această filă."
+      },
+      "phoneLinks": {
+        "packs": "Pachete de resurse",
+        "shaders": "Shadere",
+        "mods": "Moduri",
+        "datapacks": "Pachete de date",
+        "own": "Ale tale: {count}",
+        "ownNone": "Încă nu ai adăugat nimic",
+        "catalog": "Caută în catalog",
+        "fromPhone": "Adaugă de pe telefon",
+        "inLauncher": "Deschide în Launcher",
+        "added": "Adăugat și verificat: {name}",
+        "helpCatalog": "Catalog: pachete pentru {version}, deja verificate de Fenek.",
+        "helpPhone": "De pe telefon: alege un fișier, de exemplu din „Descărcări”. Fenek îl verifică mai întâi.",
+        "helpAppears": "Noul pachet apare imediat în lista din joc, fără să fie nevoie să repornești jocul.",
+        "helpOldGame": "Noul pachet apare când deschizi din nou acest ecran.",
+        "helpRestart": "Modurile noi vor funcționa după ce repornești jocul.",
+        "helpModsCatalog": "Catalog: moduri pentru {version}, deja verificate de Fenek.",
+        "saveCopy": "Salvează o copie",
+        "copySaved": "Copie salvată",
+        "sendFriend": "Trimite unui prieten",
+        "worldFacts": "{size} · ai jucat {when}",
+        "helpSaveCopy": "Copia se salvează în „Copii ale lumilor” și o poți restaura oricând.",
+        "helpSend": "Prietenul tău primește lumea într-un singur fișier, pe care îl poate deschide în Fenek sau Minecraft.",
+        "copies": "Copii ale lumilor",
+        "copiesFacts": "Copii: {count} · {size}",
+        "copiesNone": "Încă nu ai copii salvate",
+        "restore": "Restaurează",
+        "restored": "Restaurată ca lume nouă: {name}",
+        "allCopies": "Toate copiile în Launcher",
+        "helpRestore": "„Restaurează” creează o lume separată din copie, fără să suprascrie nimic.",
+        "screenshot": "Captură de ecran",
+        "share": "Distribuie",
+        "allShots": "Toate capturile de ecran",
+        "safeTitle": "Roagă un adult să deschidă linkul",
+        "safeText": "Modul pentru copii nu permite deschiderea linkurilor din joc.",
+        "ok": "Am înțeles",
+        "qr": "QR pentru părinți",
+        "qrText": "Roagă un părinte să scaneze codul cu telefonul lui pentru a deschide linkul.",
+        "noBrowser": "Pe acest telefon nu există un browser care să deschidă linkul.",
+        "help": "Ajutor",
+        "close": "Închide"
       }
     },
     "accountSafety": {
@@ -9930,7 +10068,7 @@
       "stripGame": "Minecraft {game}",
       "open": "Deschide realizările",
       "fresh": "Noi",
-      "tabs": "Tip de realizări",
+      "tabs": "Categorii de realizări",
       "tabLauncher": "Launcher",
       "tabGame": "Minecraft",
       "tabMods": "Moduri",
@@ -9947,7 +10085,6 @@
       "failed": "Nu s-au putut încărca realizările.",
       "earned": "Obținută",
       "place": "„{world}” · {instance} · {date}",
-      "toastNew": "Nouă",
       "toastAll": "Toate realizările",
       "close": "Închide",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "Echipat",
         "wearAll": "Poartă-le pe toate",
         "wearInstead": "Poartă în schimb",
-        "later": "Mai târziu",
-        "newOne": "Accesoriu nou",
         "newMany": "{count, plural, one {# accesoriu nou} few {# accesorii noi} other {# de accesorii noi}}",
         "newAchievements": "{count, plural, one {# realizare nouă} few {# realizări noi} other {# de realizări noi}}",
         "moreRewards": "{count, plural, one {Încă # recompensă} few {Încă # recompense} other {Încă # de recompense}}",
-        "moreAchievements": "{count, plural, one {Și încă # realizare} few {Și încă # realizări} other {Și încă # de realizări}}",
-        "alsoEarned": "Ai mai obținut: {names}",
         "choose": "Alege din Accesorii",
         "signIn": "Conectează-te la contul tău Fenek ca să îl porți.",
         "wearFailed": "Nu s-a putut echipa. Încearcă din nou peste un minut.",
@@ -10090,9 +10223,10 @@
         "zoomIn": "Mărește",
         "zoomOut": "Micșorează",
         "expand": "Previzualizare mărită",
-        "controlsHint": "Trage pentru a roti · trage cu butonul drept pentru a muta · derulează pentru zoom · dublu clic pentru resetare"
+        "controlsHint": "Trage pentru a roti · trage cu butonul drept pentru a muta · derulează pentru zoom · dublu clic pentru resetare",
+        "signInWear": "Conectează-te și echipează-te"
       },
-      "helpTip": "Cele trei file adună realizările din Launcher, Minecraft și moduri. Apasă pe orice recompensă sau trofeu ca să vezi în 3D cum îți stă cu el. Poți purta până la 3 trofee și poți afișa până la 3 insigne lângă nick."
+      "helpTip": "Realizările sunt împărțite în trei file: Launcher, Minecraft și Moduri. Apasă pe orice recompensă sau trofeu ca să vezi în 3D cum îți stă. Poți purta până la 3 trofee și poți afișa până la 3 insigne lângă nick."
     },
     "space": {
       "title": "Spațiu insuficient",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "O încercare anterioară de a șterge această Instalare nu s-a încheiat, iar fișierele ei sunt încă în uz. Repornește Launcherul și încearcă din nou.",
     "This file is too large to share.": "Fișierul este prea mare pentru a fi distribuit.",
     "This server's game version isn't known yet.": "Versiunea jocului de pe acest server nu este cunoscută încă.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Această versiune Java este pentru Mac cu Apple silicon și nu poate rula pe acest Mac. Alege altă versiune Java în setările jocului sau lasă Launcherul să aleagă."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Această versiune Java este pentru Mac cu Apple silicon și nu poate rula pe acest Mac. Alege altă versiune Java în setările jocului sau lasă Launcherul să aleagă.",
+    "Handoff failed: the world’s settings are too big.": "Transferul găzduirii a eșuat: setările lumii sunt prea mari.",
+    "Hosting was stopped while the world started.": "Găzduirea a fost oprită în timp ce lumea pornea."
   }
 }

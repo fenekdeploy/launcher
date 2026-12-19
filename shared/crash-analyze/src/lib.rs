@@ -577,4 +577,14 @@ Caused by: java.lang.IllegalArgumentException: The specified resource 'somemod.m
         assert_eq!(d.kind, "mixin_failed");
         assert_eq!(d.details.get("modId").map(String::as_str), Some("somemod"));
     }
+
+    #[test]
+    fn optifine_reflector_notes_are_no_conflict() {
+        let log = "\
+[12:00:00] [main/INFO] net.optifine.Log: [OptiFine] (Reflector) Class not present: net.neoforged.neoforge.common.NeoForge
+[12:00:01] [Render thread/WARN] net.optifine.Config: [OptiFine] (Reflector) java.lang.ClassNotFoundException: sun.misc.SharedSecrets
+";
+        let kind = analyze_log(log).diagnosis.map(|d| d.kind);
+        assert_ne!(kind.as_deref(), Some("optifine_conflict"));
+    }
 }

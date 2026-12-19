@@ -1,5 +1,6 @@
 package to.fenek.launcher.game
 
+import android.app.ActivityManager
 import android.app.Service
 import android.content.Intent
 import android.os.IBinder
@@ -19,7 +20,8 @@ class ToolService : Service() {
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     if (!started) {
       started = true
-      Thread({ run() }, "tool-start").start()
+      val cds = intent?.action == ACTION_CDS
+      Thread({ if (cds) dump() else run() }, "tool-start").start()
     }
     // Never started again by the system: a step the system ended is the core's to see.
     return START_NOT_STICKY
@@ -78,6 +80,66 @@ class ToolService : Service() {
     if (code != 0) fail(tool, tool.javaStartFailed)
   }
 
+  // The class cache's dump after a game (GameCds): the game's own Java writes the
+  // archive on a thread of the host's and ends this process itself. On a background
+  // priority, which the VM's threads take from this one, so the launcher and a new game
+  // come first; the lowest left a weak phone's dump at more than eight minutes.
+  private fun dump() {
+    // The pid first, then whether a game starts (GamePlugin.start writes that first, then
+    // reads the pid): a game either ends this process or this one leaves the dump for later.
+    val job =
+      try {
+        GameCds.dumping(this, Process.myPid())
+        if (GameCds.gameStartedLately(this) || gameRunning()) {
+          Log.i(TAG, "class cache: a game runs, the dump waits")
+          null
+        } else {
+          GameCds.takeDump(this)
+        }
+      } catch (e: Exception) {
+        Log.e(TAG, "the class cache's dump is not right: ${e.javaClass.simpleName}")
+        null
+      }
+    if (job == null) {
+      endDump()
+      return
+    }
+    val (javaHome, options, dir) = job
+    Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+    Log.i(TAG, "class cache: dump started")
+    val code = GameHost.start(
+      javaHome.path,
+      arrayOf("TMPDIR=${cacheDir.path}"),
+      options.toTypedArray(),
+      // The VM ends this process after the dump, before any main class.
+      "GameCheck",
+      arrayOf(),
+      dir.path,
+      dir.path,
+      BuildConfig.DEBUG,
+    )
+    if (code != 0) {
+      Log.e(TAG, "class cache: Java did not start for the dump")
+      endDump()
+    }
+  }
+
+  // No dump goes on: its pid file goes, then this process.
+  private fun endDump() {
+    try {
+      GameCds.dumpPid(this)
+    } catch (e: Exception) {
+      Log.w(TAG, "class cache: the pid file stays, ${e.javaClass.simpleName}")
+    }
+    Process.killProcess(Process.myPid())
+  }
+
+  private fun gameRunning(): Boolean {
+    val manager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+    val name = "$packageName:game"
+    return manager.runningAppProcesses.orEmpty().any { it.processName == name && it.uid == Process.myUid() }
+  }
+
   private fun fail(tool: ToolLaunch, why: String) {
     written(File(tool.run, "game.out"), "$why\n")
     written(File(tool.run, "game.exit"), "2\n")
@@ -96,6 +158,7 @@ class ToolService : Service() {
 
   companion object {
     private const val TAG = "tool"
+    const val ACTION_CDS = "to.fenek.launcher.game.CDS"
     @Volatile private var started = false
   }
 }

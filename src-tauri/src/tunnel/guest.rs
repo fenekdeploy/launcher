@@ -109,7 +109,8 @@ pub async fn listen(target: Target) -> std::io::Result<GuestListener> {
     let local = Arc::new(Semaphore::new(PENDING_PER_LISTENER));
     let unproven = Arc::new(Semaphore::new(1));
     let accept = tokio::spawn(async move {
-        while let Ok((socket, peer)) = listener.accept().await {
+        loop {
+            let (socket, peer) = super::accept(&listener).await;
             // The player's game connects from 127.0.0.1; any other loopback
             // address (all of 127.0.0.0/8 reaches this listener) is another
             // user's program, which the owner lookups would not recognise.
@@ -174,6 +175,8 @@ pub async fn listen(target: Target) -> std::io::Result<GuestListener> {
 /// login plays here: another app that found the port and the nick cannot join
 /// beside the player's game, and one that joins first keeps the player out,
 /// which the player sees. The permit, held for the whole game, is the slot.
+/// Linux always shows every connection's owner, so there an unknown one is a
+/// connection that hid itself (gone or in a state not read) and never plays.
 pub(super) fn admit_owner(
     owner: super::peer::Owner,
     unproven: &Arc<Semaphore>,
@@ -181,6 +184,7 @@ pub(super) fn admit_owner(
     match owner {
         super::peer::Owner::Ours => Some(None),
         super::peer::Owner::Other => None,
+        super::peer::Owner::Unknown if cfg!(target_os = "linux") => None,
         super::peer::Owner::Unknown => Arc::clone(unproven).try_acquire_owned().ok().map(Some),
     }
 }

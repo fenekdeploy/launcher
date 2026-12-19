@@ -70,8 +70,6 @@
         "leadUpTo": "Nemusíš být bloger. Natoč Short, klip nebo stream, kde je vidět launcher, a získej až {rate} za každých 1 000 zhlédnutí, i když nemáš žádné odběratele.",
         "promiseMoneyHead": "Skutečné peníze.",
         "promiseMoney": "Výplaty v kryptoměnách, třeba USDT, od {threshold}.",
-        "promiseEveryoneHead": "Pro každého hráče.",
-        "promiseEveryone": "Bez schvalování a minimálního počtu odběratelů.",
         "promiseSimpleHead": "Jednoduše.",
         "promiseSimple": "Odkaz do popisu ti dá launcher.",
         "start": "Začít vydělávat",
@@ -2420,7 +2418,6 @@
       },
       "search": "Najít verzi",
       "noMatch": "Žádné odpovídající verze.",
-      "verified": "Ověřená",
       "latest": "Nejnovější",
       "selected": "Vybráno: {id}",
       "noneSelected": "Vyber verzi.",
@@ -2846,13 +2843,13 @@
         },
         "missing_dependency": {
           "title": "Mod potřebuje jiný mod",
-          "cause": "{mod} potřebuje {dependency}{required, select, none {} other { ({required})}}, ale tento mod není nainstalovaný.{count, plural, =1 {} one { Celkem chybí # závislost.} few { Celkem chybí # závislosti.} many { Celkem chybí # závislosti.} other { Celkem chybí # závislostí.}}",
-          "fix": "Přidejte do složky mods soubor modu {dependency} pro tuto verzi Minecraftu a mod loaderu, nebo odeberte {mod}."
+          "cause": "{mod} potřebuje {dependency}{required, select, none {} other { ({required})}}, ale tento mod není nainstalovaný.{count, plural, =1 {} one { Celkem chybí # mod.} few { Celkem chybí # mody.} many { Celkem chybí # modu.} other { Celkem chybí # modů.}}",
+          "fix": "Nainstalujte {dependency} z katalogu, nebo vypněte {mod}."
         },
         "wrong_dependency_version": {
           "title": "Mod potřebuje jinou verzi modu",
-          "cause": "{mod} potřebuje {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {, ale je nainstalovaná verze {found}}}.{count, plural, =1 {} one { Celkem není splněný # požadavek.} few { Celkem nejsou splněné # požadavky.} many { Celkem není splněno # požadavku.} other { Celkem není splněno # požadavků.}}",
-          "fix": "Aktualizujte {dependency} ve složce mods na verzi, kterou vyžaduje {mod}, nebo použijte starší verzi modu {mod}."
+          "cause": "{mod} potřebuje jinou verzi modu {dependency}{required, select, none {} other {: {required}}}{found, select, none {} other {, ale máte verzi {found}}}.{count, plural, =1 {} one { Celkem # mod potřebuje jinou verzi dalšího modu.} few { Celkem # mody potřebují jinou verzi dalšího modu.} many { Celkem # modu potřebuje jinou verzi dalšího modu.} other { Celkem # modů potřebuje jinou verzi dalšího modu.}}",
+          "fix": "Nainstalujte správnou verzi modu {dependency} z katalogu, nebo vypněte {mod}."
         },
         "wrong_minecraft_version": {
           "title": "Mod je pro jinou verzi Minecraftu",
@@ -2876,8 +2873,8 @@
         },
         "mod_for_other_loader": {
           "title": "Mod je pro jiný mod loader",
-          "cause": "{file, select, none {Některé soubory ve složce mods jsou {loader, select, none {určené pro jiný mod loader} other {mody pro {loader}}}, a proto je mod loader této instalace přeskakuje.} other {{file} je {loader, select, none {mod pro jiný mod loader} other {mod pro {loader}}}, a proto ho mod loader této instalace přeskakuje.}}",
-          "fix": "Odeberte ho, nebo stáhněte verzi pro mod loader této instalace."
+          "cause": "{file, select, none {Některé soubory ve složce mods jsou {loader, select, none {určené pro jiný mod loader} other {mody pro {loader}}}, a proto je mod loader této instalace přeskakuje.} other {{file} je {loader, select, none {mod pro jiný mod loader} other {mod pro {loader}}}, a proto ho mod loader této instalace nemůže spustit.}}",
+          "fix": "U každého takového modu nainstalujte verzi pro mod loader této instalace, nebo mod vypněte."
         },
         "corrupt_mod_file": {
           "title": "Soubor je poškozený",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "Java v telefonu",
-        "sectionHint": "Verze Javy v telefonu a instalace, které je používají.",
         "hint": "Každá verze hry dostane svou Javu, stejně jako na počítači. Java 25 je součástí aplikace. Verze 8, 17 a 21 se stáhnou, až je některá instalace poprvé bude potřebovat.",
         "name": "Java {major}",
         "builtin": "Součást aplikace",
@@ -3948,8 +3944,8 @@
         "unavailable": "V příští aktualizaci aplikace",
         "uses": "{count, plural, =0 {Žádné instalace} one {# instalace} few {# instalace} many {# instalace} other {# instalací}}",
         "remove": "Odstranit",
-        "removeHint": "Instalace, které ji používají, si ji při příští opravě stáhnou znovu.",
-        "value": "Java {major} pro telefon"
+        "value": "Java {major} pro telefon",
+        "removeAgain": "Při opravě instalace, která tuto verzi Javy potřebuje, ji Launcher stáhne znovu."
       },
       "languages": {
         "title": "Jazyk rozhraní",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "Zobrazovat poslední pokrok",
       "discordAdvancementHint": "Po získání pokroku se na 10 minut pod hrou ve tvém stavu objeví řádek jako „Poslední: Diamanty!“.",
-      "worldsTitle": "Světy s přáteli"
+      "worldsTitle": "Světy s přáteli",
+      "whatIsCounted": "Co sledujeme"
     },
     "storage": {
       "issuesTitle": "Upozornění k úložišti"
@@ -4282,7 +4279,8 @@
       "exported": "Uloženo jako {name}. Před odesláním soubor zkontroluj.",
       "exportCancelled": "Export zrušen.",
       "running": "Probíhá",
-      "now": "teď"
+      "now": "teď",
+      "nothingYet": "Zatím žádné operace ani spuštění hry."
     },
     "about": {
       "title": "O programu",
@@ -4506,7 +4504,6 @@
       "installations": "Instalace",
       "storage": "Všechny snímky obrazovky zabírají {size}",
       "noShots": "Žádné snímky",
-      "pressF2": "Ve hře stiskni F2",
       "lastLine": "poslední snímek {date}",
       "folder": "Složka",
       "toInstallation": "Přejít k instalaci",
@@ -4578,7 +4575,6 @@
       "more": "Zobrazit další",
       "notInCatalog": "Není v katalogu? Vlož odkaz na projekt na Modrinth nebo CurseForge a objeví se v katalogu.",
       "addToCatalog": "Přidat do katalogu",
-      "modpacksHint": "Modpack se nainstaluje jako nová instalace s vlastní verzí Minecraftu, mod loaderem a mody. Modpack z packwiz přidáš vložením odkazu na jeho pack.toml do „Přidat do katalogu“.",
       "importing": "Přidávání…",
       "by": "autor: {author}",
       "downloads": "Počet stažení: {count}",
@@ -4635,7 +4631,6 @@
         "notKept": "Tento projekt zatím není v katalogu. Při první instalaci se stáhne ze zdroje.",
         "fetchAsked": "Katalog ukládá tuto verzi.",
         "versionGone": "Ve zdroji už tato verze není, ale v katalogu zůstala.",
-        "onPhone": "Ověřeno na telefonu",
         "phoneFact": "Na telefonu",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, svět se podařilo otevřít na {passed} z {phones, plural, one {# telefonu} few {# telefonů} many {# telefonu} other {# telefonů}}",
         "phoneHint": "Na našich testovacích telefonech jsme ověřili právě tuto verzi. Novější verze zatím ověřené nejsou.",
@@ -4666,7 +4661,7 @@
         "anyChannel": "Libovolný typ",
         "noneMatch": "Vybraným filtrům neodpovídá žádná verze.",
         "showAll": "Zobrazit vše",
-        "held": "Po kontrole škodlivého kódu katalog zablokoval soubor této verze, dokud nepadne rozhodnutí. Verzi nelze nainstalovat.",
+        "held": "Po kontrole škodlivého kódu katalog dočasně zablokoval soubor této verze. Verzi nelze nainstalovat, dokud nerozhodneme, zda je soubor bezpečný.",
         "playerPack": "Modpack hráče",
         "report": "Nahlásit",
         "reportReason": "Důvod",
@@ -4813,16 +4808,16 @@
         "phoneFailReasons": {
           "glibc": "knihovna pro Linux na PC",
           "unsatisfied_link": "nekompatibilní nativní knihovna",
-          "gl_unsupported": "nepodporované grafické rozhraní",
+          "gl_unsupported": "nepodporované grafické API",
           "mixin_crash": "chyba při načítání mixinů",
           "oom": "nedostatek paměti",
           "native_crash": "pád nativního kódu",
-          "timeout": "zaseknutí při spouštění",
+          "timeout": "nepodařilo se dostat do hlavní nabídky",
           "other": "pád při spuštění"
         },
         "phoneRisk": "Na telefonu nemusí fungovat",
         "phoneRiskFact": "Na telefonu se nemusí spustit: používá {reasons}.",
-        "phoneRiskHint": "Zjištěno automatickou kontrolou souboru. Na telefonu zatím neověřeno.",
+        "phoneRiskHint": "Zjištěno automatickou kontrolou souboru. Na telefonu tato verze zatím není ověřená.",
         "phoneRiskHere": "Tato verze používá funkce pro PC ({reasons}) a na tomto telefonu nemusí fungovat. Na telefonu zatím nebyla ověřena.",
         "phoneRiskReasons": {
           "vulkan_only": "vykreslování přes Vulkan",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "Nejnovější verze",
         "updatedOn": "Aktualizováno {date}",
         "sourceCheckedLabel": "Ověřeno katalogem",
-        "sourceCheckedTip": "Ověřeno katalogem: soubor je uložený na našich serverech a prošel bezpečnostní kontrolou."
+        "sourceCheckedTip": "Ověřeno katalogem: soubor je uložený na našich serverech a prošel bezpečnostní kontrolou.",
+        "trailer": "Trailer",
+        "trailerPlay": "Přehrát trailer"
       },
       "add": {
         "title": "Přidat {title} do {name}",
@@ -4898,7 +4895,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} obsahuje knihovny jen pro {platforms}, takže na telefonu nepůjde spustit.",
-        "otherPlatform": "{title} obsahuje nativní knihovny jen pro {platforms}, takže na tomto počítači nemusí jít spustit."
+        "otherPlatform": "{title} obsahuje nativní knihovny jen pro {platforms}, takže na tomto počítači nemusí jít spustit.",
+        "knownIntro": "Je známo, že s těmito verzemi modů hra padá:",
+        "knownNewer": "S {title} {found} hra padá. Ve verzi {good} je to opravené.",
+        "knownOlder": "S {title} {found} hra padá. Verze {good} funguje.",
+        "knownOff": "S {title} {found} hra padá a funkční verze zatím není k dispozici.",
+        "updateTo": "Aktualizovat na {number}",
+        "rollBack": "Vrátit se k {number}",
+        "turnOff": "Vypnout",
+        "replace": "Nahradit verzí pro {loader}"
       },
       "launchCheck": {
         "title": "Hra se nemusí spustit",
@@ -4907,7 +4912,13 @@
         "cancel": "Teď ne",
         "fixedTitle": "Vše je připraveno",
         "fixed": "Soubory modů už nebrání spuštění hry.",
-        "play": "Hrát"
+        "play": "Hrát",
+        "knownTitle": "S touto verzí modu hra padá",
+        "knownHelp": "S touto verzí hra padala i ostatním hráčům. Potvrdily to i naše kontroly modpacků a testy ve hře. Stejně jsme ověřili i opravu.",
+        "fixPlay": "Opravit a hrát",
+        "playNewer": "Aktualizovat na {n} a hrát",
+        "playOlder": "Vrátit se na {n} a hrát",
+        "playOff": "Vypnout a hrát"
       },
       "world": {
         "title": "Přidat mapu {title} do {name}",
@@ -5065,7 +5076,8 @@
           "short": "Na všechny modpacky není dost místa. Zaškrtnuté jsou ty, které se vejdou.",
           "zone": "Vyber složku nebo zip"
         },
-        "downloading": "Stahuji mody"
+        "downloading": "Stahuji mody",
+        "fitsLess": "Zobrazit méně"
       },
       "pack": {
         "install": "Instalovat",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "Podle názvu či odkazu",
         "curseforgeWay": "Jen odkaz na stránku projektu",
         "searchModrinth": "Hledat na Modrinth",
-        "tryLink": "Vložit odkaz"
+        "tryLink": "Vložit odkaz",
+        "packwizWay": "Odkaz na pack.toml modpacku"
       },
       "links": {
         "title": "Závislosti: {name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "Tvé žádosti do katalogu",
         "requestsWaiting": "{count, plural, one {# žádost čeká} few {# žádosti čekají} many {# žádosti čeká} other {# žádostí čeká}}",
         "fitsOnly": "Jen kompatibilní",
-        "phoneOnly": "Ověřeno na telefonech",
-        "phoneAll": "Zobrazit i neověřené",
         "allOf": {
           "mod": "Všechny mody",
           "shader": "Všechny shadery",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "Skrytý program vydávající se za jiný soubor ({entry})",
         "findingNativeLibrary": "Nativní systémová knihovna ({entry})",
         "findingUnreadableNested": "Nečitelný vnořený archiv ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Tvoje mody",
+        "yourModsHelp": "Tyhle mody sis přidal sám, v modpacku nejsou. Aktualizace je nechá beze změny, pokud nezvolíš jinak.",
+        "keep": "Ponechat",
+        "off": "Vypnout",
+        "remove": "Odebrat",
+        "inPack": "Teď už je i v modpacku. Se dvěma kopiemi se hra nespustí.",
+        "noVersion": "Pro Minecraft {game} není dostupná verze",
+        "newer": "Aktualizuje se na {version} pro Minecraft {game}"
+      },
+      "packHistory": {
+        "title": "Historie",
+        "help": "Ukládá se posledních 10 verzí. Kteroukoli můžeš obnovit: kamarádi ji dostanou jako běžnou aktualizaci a nic se neztratí.",
+        "all": "Všechny verze",
+        "pageTitle": "Historie verzí",
+        "back": "Obnovit",
+        "now": "teď ji mají všichni",
+        "you": "Ty",
+        "someone": "Bývalý spoluautor",
+        "added": "+{count}",
+        "updated": "aktualizováno: {count}",
+        "removed": "odebráno: {count}",
+        "same": "beze změn",
+        "restored": "obnovení verze {version}",
+        "restoreTitle": "Obnovit verzi {version} všem?",
+        "restoreText": "Kamarádi ji dostanou jako aktualizaci {number}. Verze {version} i všechny pozdější zůstanou v historii.",
+        "restoreGo": "Obnovit všem",
+        "restoring": "Obnovování…",
+        "cancel": "Zrušit",
+        "done": "Verzi {version} už mají zase všichni, teď pod číslem {number}.",
+        "behind": "Někdo právě aktualizoval modpack. Tady je aktuální historie verzí.",
+        "reading": "Načítání historie…",
+        "failed": "Historii se nepodařilo načíst. Zkontroluj připojení k internetu a otevři ji znovu."
+      },
+      "packAuthors": {
+        "title": "Kdo může upravovat modpack",
+        "help": "Spoluautoři můžou modpack upravovat u sebe na počítači a kliknout na „Aktualizovat všem“, stejně jako ty. Jen ty ale můžeš modpack smazat, zneplatnit jeho kód a vybírat spoluautory. Spoluautorem můžeš udělat kamaráda, který už má modpack nainstalovaný.",
+        "owner": "Tvůrce",
+        "author": "Spoluautor",
+        "you": "ty",
+        "notFriend": "Není v přátelích",
+        "add": "Přidat spoluautora",
+        "addTitle": "Přidat spoluautora",
+        "addHint": "Přátelé, kteří si nainstalovali modpack",
+        "addNone": "Nikdo z přátel si zatím modpack nenainstaloval. Jakmile si ho někdo nainstaluje, můžeš ho přidat jako spoluautora.",
+        "addGo": "Udělat spoluautorem",
+        "adding": "Přidávání…",
+        "addNote": "Maximální počet spoluautorů: {most}.",
+        "current": "má nejnovější verzi",
+        "old": "má starší verzi",
+        "more": "Další: {nick}",
+        "remove": "Odebrat spoluautora",
+        "notInstalled": "Hráč {nick} už tento modpack nemá. Spoluautorem můžeš udělat jen kamaráda, který má modpack nainstalovaný.",
+        "full": "Modpack už má maximální počet spoluautorů ({most}). Někoho odeber, abys mohl přidat někoho jiného.",
+        "notAFriend": "Hráč {nick} už není v tvých přátelích. Spoluautorem můžeš udělat jen kamaráda.",
+        "cancel": "Zrušit"
+      },
+      "packAuthor": {
+        "tag": "Spoluautor",
+        "behind": "{nick} už aktualizoval modpack na verzi {number}.",
+        "behindYou": "Modpack už byl aktualizován na verzi {number}.",
+        "behindHelp": "Aktualizovat můžeš jen z nejnovější verze, aby se neztratily ničí změny. Nejdřív si stáhni verzi {number}. Tvoje mody zůstanou a pak můžeš modpack aktualizovat pro všechny.",
+        "take": "Stáhnout {number}",
+        "takeFailed": "Novou verzi se nepodařilo stáhnout. Zkus to za minutu znovu.",
+        "newVersion": "Nová verze",
+        "whoFixed": "Jen tvůrce modpacku rozhoduje, kdo ho dostane."
+      },
+      "modpackIsInstallation": "Modpack se nainstaluje jako nová instalace s vlastní verzí Minecraftu, mod loaderem a mody."
     },
     "worlds": {
       "title": "Světy s přáteli",
@@ -7474,7 +7553,8 @@
           "downloading": "Stahuje se verze {version}…",
           "ready": "Verze {version} je stažená a nainstaluje se při zavření Launcheru.",
           "failed": "Poslední aktualizace se nezdařila.",
-          "readyPhone": "Verze {version} je stažená. Nainstalujete ji klepnutím na „Nainstalovat“."
+          "readyPhone": "Verze {version} je stažená. Nainstalujete ji klepnutím na „Nainstalovat“.",
+          "readyRestart": "Verze {version} je stažená. Pro instalaci restartuj Launcher."
         },
         "fromStore": "Aktualizace přicházejí z obchodu s aplikacemi, ze kterého je Launcher nainstalovaný."
       },
@@ -7511,8 +7591,8 @@
       "readyBarLater": "Později",
       "misplacedNotice": "Přesuňte Launcher do složky Aplikace, aby se mohl sám aktualizovat.",
       "moveToApplications": "Přesunout do Aplikací",
-      "noticeApt": "Tato kopie byla nainstalována z balíčku .deb s naším repozitářem APT. Aktualizujte ji v terminálu:",
-      "noticeDnf": "Tato kopie byla nainstalována z balíčku .rpm s naším repozitářem DNF. Aktualizujte ji v terminálu:",
+      "noticeApt": "Tato kopie byla nainstalována z balíčku .deb a dostává aktualizace z našeho repozitáře APT.",
+      "noticeDnf": "Tato kopie byla nainstalována z balíčku .rpm a dostává aktualizace z našeho repozitáře DNF.",
       "noticeFlatpak": "Tato kopie je nainstalovaná přes Flatpak. Aktualizujte ji v centru aplikací nebo v terminálu:",
       "noticeExternal": "Tuto kopii spravuje systémový správce balíčků. Aktualizujte v něm Launcher na verzi {version}.",
       "commandLabel": "Příkaz pro aktualizaci Launcheru v terminálu",
@@ -7520,7 +7600,10 @@
       "copied": "Zkopírováno",
       "downloadManually": "Stáhnout balíček ručně",
       "noticeStore": "Tato kopie je nainstalovaná z obchodu s aplikacemi. Aktualizujte launcher na verzi {version} tam.",
-      "noticeZypper": "Tato kopie byla nainstalována z balíčku .rpm s naším repozitářem pro zypper. Aktualizujte ji v terminálu:"
+      "noticeZypper": "Tato kopie byla nainstalována z balíčku .rpm a dostává aktualizace z našeho repozitáře pro zypper.",
+      "availableBodyRestart": "Stáhni aktualizaci a pak restartuj Launcher, aby se nainstalovala.",
+      "readyBodyRestart": "Aktualizace je stažená a ověřená. Tato kopie Launcheru není ve složce instalace, takže se aktualizace nainstaluje až po restartování Launcheru.",
+      "readyShortRestart": "Staženo. Pro instalaci restartuj Launcher."
     },
     "downloads": {
       "title": "Stahování",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "Záloha světa „{name}“ je vytvořená",
           "worldMissing": "V této instalaci není svět „{name}“"
         }
-      }
+      },
+      "safetyTipShort": "Nikomu neprozrazujte své heslo ani kódy z e-mailů a SMS, ani přátelům."
     },
     "voice": {
       "call": "Zavolat",
@@ -9117,7 +9201,8 @@
       "saved": "Uloženo",
       "reset": "Obnovit: {value}",
       "auto": "automaticky",
-      "empty": "prázdné"
+      "empty": "prázdné",
+      "which": "Neuloženo:"
     },
     "sharedSettings": {
       "tag": "Společné",
@@ -9301,7 +9386,6 @@
           "crashReports": "Složka hlášení o pádech",
           "resourcepacks": "Složka resource packů"
         },
-        "intro": "Firmware telefonu nedovolil přímo otevřít systémového správce souborů. Tuto složku můžete otevřít ručně v aplikaci Soubory nebo ZArchiver – launcher už je připojený k systémovému úložišti Androidu.",
         "pathLabel": "Cesta ve správci souborů",
         "filesApp": "Soubory",
         "appName": "Fenek Launcher",
@@ -9317,7 +9401,19 @@
         "retryFull": "Zkusit znovu otevřít",
         "retrying": "Otevírání…",
         "copyPath": "Kopírovat cestu",
-        "copied": "Zkopírováno"
+        "copied": "Zkopírováno",
+        "introShort": "Telefonu se nepodařilo otevřít tuto složku. Přidejte soubor tady nebo složku otevřete sami v aplikaci Soubory.",
+        "howManual": "Jak složku otevřít ručně"
+      },
+      "fromGame": {
+        "title": "Soubor se nepodařilo přidat",
+        "pick": {
+          "mods": "Vyberte mod (.jar)",
+          "resourcepacks": "Vyberte resource pack (.zip)",
+          "shaderpacks": "Vyberte shadery (.zip)"
+        },
+        "another": "Vybrat jiný",
+        "back": "Zpět do hry"
       }
     },
     "parental": {
@@ -9836,6 +9932,48 @@
         "returnButton": "Zpět do Feneku",
         "openButton": "Otevřít Fenek",
         "closeTab": "Tuto kartu můžete zavřít."
+      },
+      "phoneLinks": {
+        "packs": "Resource packy",
+        "shaders": "Shadery",
+        "mods": "Mody",
+        "datapacks": "Datapacky",
+        "own": "Vlastní: {count}",
+        "ownNone": "Zatím žádné vlastní",
+        "catalog": "Najít v katalogu",
+        "fromPhone": "Přidat z telefonu",
+        "inLauncher": "Otevřít v Launcheru",
+        "added": "Přidáno a zkontrolováno: {name}",
+        "helpCatalog": "Katalog: balíčky pro {version}, které už Fenek zkontroloval.",
+        "helpPhone": "Z telefonu: vyber soubor, třeba ze složky Stažené soubory. Fenek ho nejdřív zkontroluje.",
+        "helpAppears": "Nový balíček se hned objeví v seznamu ve hře, bez restartu.",
+        "helpOldGame": "Nový balíček se objeví, až tuto obrazovku znovu otevřeš.",
+        "helpRestart": "Nové mody začnou fungovat po restartu hry.",
+        "helpModsCatalog": "Katalog: mody pro {version}, které už Fenek zkontroloval.",
+        "saveCopy": "Uložit kopii",
+        "copySaved": "Kopie uložena",
+        "sendFriend": "Poslat kamarádovi",
+        "worldFacts": "{size} · hráno {when}",
+        "helpSaveCopy": "Kopie se uloží do sekce Kopie světů a můžeš ji kdykoli obnovit.",
+        "helpSend": "Kamarád dostane svět jako jeden soubor, který otevře ve Feneku nebo v Minecraftu.",
+        "copies": "Kopie světů",
+        "copiesFacts": "Kopie: {count} · {size}",
+        "copiesNone": "Zatím žádné kopie",
+        "restore": "Obnovit",
+        "restored": "Obnoveno jako nový svět: {name}",
+        "allCopies": "Všechny kopie v Launcheru",
+        "helpRestore": "Tlačítko „Obnovit“ vytvoří z kopie samostatný svět, takže se nic nepřepíše.",
+        "screenshot": "Snímek obrazovky",
+        "share": "Sdílet",
+        "allShots": "Všechny snímky obrazovky",
+        "safeTitle": "Popros dospělého o otevření odkazu",
+        "safeText": "Dětský režim neotevírá odkazy ze hry.",
+        "ok": "Jasně",
+        "qr": "QR pro rodiče",
+        "qrText": "Popros rodiče, ať namíří fotoaparát svého telefonu na tento kód. Odkaz se mu otevře v telefonu.",
+        "noBrowser": "Na tomto telefonu není prohlížeč, ve kterém by šel odkaz otevřít.",
+        "help": "Nápověda",
+        "close": "Zavřít"
       }
     },
     "accountSafety": {
@@ -9930,7 +10068,7 @@
       "stripGame": "Minecraft {game}",
       "open": "Otevřít pokroky",
       "fresh": "Nové",
-      "tabs": "Které pokroky",
+      "tabs": "Kategorie úspěchů",
       "tabLauncher": "Launcher",
       "tabGame": "Minecraft",
       "tabMods": "Mody",
@@ -9947,7 +10085,6 @@
       "failed": "Pokroky se nepodařilo načíst.",
       "earned": "Získáno",
       "place": "„{world}“ · {instance} · {date}",
-      "toastNew": "Nový pokrok",
       "toastAll": "Všechny pokroky",
       "close": "Zavřít",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "Nasazeno",
         "wearAll": "Nasadit vše",
         "wearInstead": "Nasadit místo aktuálního",
-        "later": "Později",
-        "newOne": "Nový doplněk",
         "newMany": "{count, plural, one {# nový doplněk} few {# nové doplňky} many {# nového doplňku} other {# nových doplňků}}",
         "newAchievements": "{count, plural, one {# nový pokrok} few {# nové pokroky} many {# nového pokroku} other {# nových pokroků}}",
         "moreRewards": "{count, plural, one {Ještě # odměna} few {Ještě # odměny} many {Ještě # odměny} other {Ještě # odměn}}",
-        "moreAchievements": "{count, plural, one {A ještě # pokrok} few {A ještě # pokroky} many {A ještě # pokroku} other {A ještě # pokroků}}",
-        "alsoEarned": "Také získáno: {names}",
         "choose": "Vybrat v doplňcích",
         "signIn": "Pro nasazení se přihlaste ke svému účtu Fenek.",
         "wearFailed": "Doplněk se nepodařilo nasadit. Zkuste to znovu za minutu.",
@@ -10090,9 +10223,10 @@
         "zoomIn": "Přiblížit",
         "zoomOut": "Oddálit",
         "expand": "Zvětšit náhled",
-        "controlsHint": "Tažení levým tlačítkem — otáčení · pravým — posun · kolečko — přiblížení · dvojklik — obnovit"
+        "controlsHint": "Tažení levým tlačítkem — otáčení · pravým — posun · kolečko — přiblížení · dvojklik — obnovit",
+        "signInWear": "Přihlásit se a nasadit"
       },
-      "helpTip": "Na třech kartách najdete pokroky Launcheru, Minecraftu a modů. Kliknutím na odměnu nebo trofej si ji vyzkoušíte ve 3D. Nosit můžete až 3 trofeje a vedle přezdívky zobrazit až 3 odznaky."
+      "helpTip": "Úspěchy jsou rozdělené do tří karet: Launcher, Minecraft a Mody. Kliknutím na odměnu nebo trofej si ji vyzkoušíte ve 3D. Nosit můžete až 3 trofeje a vedle přezdívky zobrazit až 3 odznaky."
     },
     "space": {
       "title": "Nedostatek místa",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Předchozí mazání této instalace se nedokončilo a její soubory se stále používají. Restartujte launcher a zkuste to znovu.",
     "This file is too large to share.": "Tento soubor je příliš velký na sdílení.",
     "This server's game version isn't known yet.": "Verze hry na tomto serveru zatím není známá.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Tato Java je určená pro Macy s čipem Apple a na tomto počítači ji nelze spustit. V nastavení hry vyberte jinou Javu nebo nechte výběr na Launcheru."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Tato Java je určená pro Macy s čipem Apple a na tomto počítači ji nelze spustit. V nastavení hry vyberte jinou Javu nebo nechte výběr na Launcheru.",
+    "Handoff failed: the world’s settings are too big.": "Předání hostování se nezdařilo: nastavení světa jsou příliš velká.",
+    "Hosting was stopped while the world started.": "Během spouštění světa bylo hostování zastaveno."
   }
 }

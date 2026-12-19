@@ -78,6 +78,18 @@ internal object TouchIcons {
       "finger" to "gbcfcbfdbfebffbfgbfhbfibicbidbiebifbigbjgclhbmibmjbmkbmlbdiccjbckbdlbdmbenbfoglmblnb",
       "turn" to "gdefebffbfgbfhbfibfjbfkbflbkebkfbkgbkhbkibkjbkkbklbgmebhdbidcgbcjbmhdmidngbnjb",
       "tilt" to "hbghcbmcbgdbldbgeblebgfblfbfgbkgbfhbkhbfibkibejbjjbekbjkbelbjlbdmbimbdnbinbdog",
+      // The game screen's link windows (GameLinkSheet): help, the catalog, the phone,
+      // the launcher, a copy, sharing, pictures, bringing back, kids mode and a QR code.
+      "help" to "fbgecidddkdddedkedkfdjgdihdhidhjdhkdhmdhnd",
+      "catalog" to "bbfibfbcbfcbicbmcbbdbfdbidbmdbbebfebiebmebbffiffbhfjhdbibfibiibmibbjbfjbijbmjbbkbfkbikbmkbblfjlenmbonbpob",
+      "phone" to "ebiecblcbedbhdcldbeebheclebefbhfclfbegbggelgbehbhhclhbeiblibejbljbekielbhlcllbemi",
+      "launcher" to "bbobcbocbbdbodbbeobfbofbbgbogbbhbfhgohbbiboibbjbojbbkbokbblbolbbmo",
+      "copy" to "bbjbcbjcbbdbjdbbebfekbfbffbofbbgbfgbogbbhbfhbohbbifoibfjbojbfkbokbflbolbfmk",
+      "share" to "kadjbfjcfhdckddfeccfdbgfbhfcidfjchkckkdjlfjmfknd",
+      "pictures" to "bcobdbodbbeblecoebbfblfcofbbgbogbbhbghbohbbibfidoibbjbejfljbojbbkbdkkokbblo",
+      "restore" to "fbgdcclcccdbndbbeboebbfbhfbofbbgbhgbogbbhbhhdohbbibkiboibajfojbbkdnkbclbmlbfmg",
+      "lock" to "fbgecckccedbldbeeblebefblfbcgmchmcifjifcjfjjfckfjkfclmcmm",
+      "qr" to "bbfjbfbcbfcbjcbncbbdbddbfdbjdbldbndbbebfebjebnebbffjffbifjicmicbjbfjbkjbbkbdkbfkbjkcmkcblbflbllbbmfjmcmmc",
     )
 
   /** Every icon's name. */

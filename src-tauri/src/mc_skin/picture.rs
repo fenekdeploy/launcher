@@ -2,9 +2,7 @@
 //! before 1.8. An HD skin is shrunk to it, an animation gives its first frame,
 //! and the PNG is written anew, so nothing but the pixels goes to Mojang.
 
-use std::io::Cursor;
-
-use crate::skins::{DECODER_BYTES, Kind, frames_of, header_size};
+use crate::skins::{Kind, first_rows, frames_of, header_size, png_reader};
 use crate::skins_import::encode;
 
 /// Why a picture cannot be a Minecraft skin.
@@ -19,20 +17,8 @@ pub fn for_minecraft(png: &[u8]) -> Result<Vec<u8>, NotASkin> {
     let frames = frames_of(Kind::Skin, width, height).map_err(|_| NotASkin)?;
     let frame_height = height / frames;
     let scale = width / 64;
-    let mut decoder = png::Decoder::new_with_limits(
-        Cursor::new(png),
-        png::Limits {
-            bytes: DECODER_BYTES,
-        },
-    );
-    decoder.set_transformations(
-        png::Transformations::EXPAND | png::Transformations::ALPHA | png::Transformations::STRIP_16,
-    );
-    decoder.set_ignore_text_chunk(true);
-    decoder.set_ignore_iccp_chunk(true);
-    let mut reader = decoder.read_info().map_err(|_| NotASkin)?;
-    // Only the first frame's rows are read; an interlaced PNG would need all of it.
-    if reader.info().interlaced || (reader.info().width, reader.info().height) != (width, height) {
+    let mut reader = png_reader(png).ok_or(NotASkin)?;
+    if (reader.info().width, reader.info().height) != (width, height) {
         return Err(NotASkin);
     }
     let channels = match reader.output_color_type() {
@@ -42,29 +28,31 @@ pub fn for_minecraft(png: &[u8]) -> Result<Vec<u8>, NotASkin> {
     };
     let (out_w, out_h) = (64u32, frame_height / scale);
     // Sums per output pixel: red, green and blue weighed by alpha, then alpha.
+    // Only the first frame's rows are read.
     let mut sums = vec![[0u64; 4]; (out_w * out_h) as usize];
-    for y in 0..frame_height {
-        let row = reader.next_row().map_err(|_| NotASkin)?.ok_or(NotASkin)?;
-        let row = row.data();
-        if row.len() < width as usize * channels {
-            return Err(NotASkin);
-        }
-        let out_row = (y / scale) * out_w;
-        for x in 0..width {
-            let at = x as usize * channels;
-            let [r, g, b, a] = if channels == 4 {
-                [row[at], row[at + 1], row[at + 2], row[at + 3]]
-            } else {
-                [row[at], row[at], row[at], row[at + 1]]
-            };
-            let sum = &mut sums[(out_row + x / scale) as usize];
-            let alpha = u64::from(a);
-            sum[0] += u64::from(r) * alpha;
-            sum[1] += u64::from(g) * alpha;
-            sum[2] += u64::from(b) * alpha;
-            sum[3] += alpha;
-        }
-    }
+    first_rows(
+        &mut reader,
+        frame_height,
+        width as usize * channels,
+        |y, row| {
+            let out_row = (y / scale) * out_w;
+            for x in 0..width {
+                let at = x as usize * channels;
+                let [r, g, b, a] = if channels == 4 {
+                    [row[at], row[at + 1], row[at + 2], row[at + 3]]
+                } else {
+                    [row[at], row[at], row[at], row[at + 1]]
+                };
+                let sum = &mut sums[(out_row + x / scale) as usize];
+                let alpha = u64::from(a);
+                sum[0] += u64::from(r) * alpha;
+                sum[1] += u64::from(g) * alpha;
+                sum[2] += u64::from(b) * alpha;
+                sum[3] += alpha;
+            }
+        },
+    )
+    .ok_or(NotASkin)?;
     let cells = u64::from(scale * scale);
     let mut rgba = Vec::with_capacity(sums.len() * 4);
     for [r, g, b, a] in sums {
@@ -82,6 +70,7 @@ pub fn for_minecraft(png: &[u8]) -> Result<Vec<u8>, NotASkin> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Cursor;
 
     fn decode(png: &[u8]) -> (u32, u32, Vec<u8>) {
         let mut decoder = png::Decoder::new(Cursor::new(png));
@@ -130,6 +119,14 @@ mod tests {
         // The transparent green weighs nothing; the block is half opaque red.
         assert_eq!(&rgba[..4], &[255, 0, 0, 128]);
         assert!(rgba.chunks(4).all(|p| p == [255, 0, 0, 128]));
+    }
+
+    #[test]
+    fn an_interlaced_skin_reads_as_a_plain_one() {
+        let plain = picture(128, 128, |x, y| [x as u8, y as u8, 7, 255]);
+        let (_, _, rgba) = decode(&plain);
+        let interlaced = crate::skins::test_png::interlaced(128, 128, &rgba);
+        assert_eq!(for_minecraft(&interlaced), for_minecraft(&plain));
     }
 
     #[test]

@@ -1,7 +1,7 @@
 // First of all: what an old Android WebView lacks (before any other module runs).
 import './lib/oldWebView';
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, type Root } from 'react-dom/client';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 // Concept A's fonts ship with the launcher: the CSP allows fonts only from the app (font-src 'self').
 import './styles/fonts.css';
@@ -45,6 +45,9 @@ if (!container) {
   throw new Error('Root element #root is missing from index.html');
 }
 
+/** The window's React root, once drawn. */
+let root: Root | null = null;
+
 /** Both windows load this bundle; the console window has its own label. */
 function windowLabel(): string {
   try {
@@ -56,7 +59,7 @@ function windowLabel(): string {
 
 // Each window loads only its own code: the main window never needs the
 // console's, the console window never the rest of the launcher's.
-async function windowContent() {
+async function windowContent(anyway = false) {
   if (windowLabel() === 'console') {
     const { ConsoleApp } = await import('./features/console/ConsoleApp');
     return <ConsoleApp />;
@@ -64,12 +67,15 @@ async function windowContent() {
   // A Mac whose Safari is too old for the screens gets one window that asks to update
   // it; "Open anyway" draws the launcher as it can.
   const { safariTooOld, openedAnyway } = await import('./features/oldSafari/check');
-  if (safariTooOld() && !openedAnyway()) {
+  if (!anyway && safariTooOld() && !openedAnyway()) {
     const { OldSafari } = await import('./features/oldSafari/OldSafari');
     return (
       <OldSafari
         onAnyway={() => {
-          location.reload();
+          // Drawn in place, not by a reload: without storage a reload would ask again.
+          void windowContent(true).then((content) => {
+            root?.render(<StrictMode>{content}</StrictMode>);
+          });
         }}
       />
     );
@@ -124,5 +130,6 @@ void loadLanguage(storedLanguage())
     return windowContent();
   })
   .then((content) => {
-    createRoot(container).render(<StrictMode>{content}</StrictMode>);
+    root = createRoot(container);
+    root.render(<StrictMode>{content}</StrictMode>);
   });

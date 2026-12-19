@@ -244,6 +244,138 @@ EXPORT char *gamehost_clipboard_pasted(uint32_t *seen) {
   return copy;
 }
 
+// Links and folders the game asks to open, as
+// UTF-16, oldest first: 26.x through SDL_OpenURL (android/game/sdl), older games through
+// "xdg-open" or java.awt.Desktop, which our Java runtimes hand here (android/jre/*/open.diff,
+// AndroidOpen). The game screen takes them on its frames; a game that asks faster than
+// that loses the newest, which only a mod would do.
+#define LINKS_WAITING 4
+static pthread_mutex_t link_lock = PTHREAD_MUTEX_INITIALIZER;
+static jchar *links[LINKS_WAITING];
+static jsize link_lengths[LINKS_WAITING];
+static int link_count;
+
+// 0 when taken, 1 when refused (empty, longer than GAMEHOST_LINK_MAX, a control
+// character, too many waiting). Takes the text it is given.
+static int queue_link(jchar *text, jsize length) {
+  int refused = length <= 0 || length > GAMEHOST_LINK_MAX;
+  for (jsize i = 0; !refused && i < length; i++) refused = text[i] < 0x20 || text[i] == 0x7F;
+  pthread_mutex_lock(&link_lock);
+  if (!refused && link_count < LINKS_WAITING) {
+    links[link_count] = text;
+    link_lengths[link_count] = length;
+    link_count++;
+    text = NULL;
+  } else {
+    refused = 1;
+  }
+  pthread_mutex_unlock(&link_lock);
+  free(text);
+  return refused;
+}
+
+EXPORT int gamehost_open_link(const char *target) {
+  if (target == NULL) return 1;
+  size_t bytes = strnlen(target, GAMEHOST_LINK_MAX * 4 + 1);
+  if (bytes == 0 || bytes > GAMEHOST_LINK_MAX * 4) return 1;
+  jchar *text = malloc(bytes * sizeof(jchar));
+  if (text == NULL) return 1;
+  // UTF-8 to UTF-16; a broken sequence is refused.
+  jsize length = 0;
+  for (size_t i = 0; i < bytes;) {
+    unsigned char c = (unsigned char)target[i];
+    uint32_t point;
+    size_t more;
+    if (c < 0x80) {
+      point = c;
+      more = 0;
+    } else if ((c & 0xE0) == 0xC0) {
+      point = c & 0x1Fu;
+      more = 1;
+    } else if ((c & 0xF0) == 0xE0) {
+      point = c & 0x0Fu;
+      more = 2;
+    } else if ((c & 0xF8) == 0xF0) {
+      point = c & 0x07u;
+      more = 3;
+    } else {
+      free(text);
+      return 1;
+    }
+    if (more > bytes - 1 - i) {  // cut off at the end
+      free(text);
+      return 1;
+    }
+    for (size_t k = 1; k <= more; k++) {
+      unsigned char next = (unsigned char)target[i + k];
+      if ((next & 0xC0) != 0x80) {
+        free(text);
+        return 1;
+      }
+      point = (point << 6) | (next & 0x3Fu);
+    }
+    static const uint32_t least[] = {0, 0x80, 0x800, 0x10000};
+    if (point < least[more] || point > 0x10FFFF || (point >= 0xD800 && point <= 0xDFFF)) {
+      free(text);
+      return 1;
+    }
+    if (point >= 0x10000) {
+      point -= 0x10000;
+      text[length++] = (jchar)(0xD800 + (point >> 10));
+      text[length++] = (jchar)(0xDC00 + (point & 0x3FFu));
+    } else {
+      text[length++] = (jchar)point;
+    }
+    i += more + 1;
+  }
+  return queue_link(text, length);
+}
+
+// AndroidOpen.open in our Java runtimes (android/jre/*/open.diff), registered on the
+// game's VM when it starts: 0 when taken, 1 when refused.
+static jint JNICALL android_open(JNIEnv *env, jclass clazz, jstring target) {
+  (void)clazz;
+  if (target == NULL) return 1;
+  jsize length = (*env)->GetStringLength(env, target);
+  if (length <= 0 || length > GAMEHOST_LINK_MAX) return 1;
+  jchar *text = malloc((size_t)length * sizeof(jchar));
+  if (text == NULL) return 1;
+  (*env)->GetStringRegion(env, target, 0, length, text);
+  return queue_link(text, length);
+}
+
+// AndroidOpen.ready: the host is here.
+static jint JNICALL android_open_ready(JNIEnv *env, jclass clazz) {
+  (void)env;
+  (void)clazz;
+  return 1;
+}
+
+// Java 8 has AndroidOpen in sun.misc, the later ones in jdk.internal.misc. A runtime
+// without it (built before open.diff) opens nothing, as before.
+static void register_android_open(JNIEnv *env) {
+  static const char *const names[] = {"jdk/internal/misc/AndroidOpen", "sun/misc/AndroidOpen"};
+  static const JNINativeMethod methods[] = {
+      {"open", "(Ljava/lang/String;)I", (void *)android_open},
+      {"ready", "()I", (void *)android_open_ready},
+  };
+  for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+    jclass type = (*env)->FindClass(env, names[i]);
+    if (type == NULL) {
+      (*env)->ExceptionClear(env);
+      continue;
+    }
+    jint registered = (*env)->RegisterNatives(env, type, methods, 2);
+    (*env)->DeleteLocalRef(env, type);
+    if (registered == JNI_OK) {
+      LOG("links from the game go to the game screen");
+      return;
+    }
+    (*env)->ExceptionClear(env);
+  }
+  LOG("this Java runtime cannot hand links to the game screen");
+}
+
 static pthread_mutex_t gamepad_lock = PTHREAD_MUTEX_INITIALIZER;
 static struct gamehost_gamepad gamepad_now;
 // When the game last asked for the gamepad's state, in seconds since boot (0: never).
@@ -285,6 +417,16 @@ EXPORT void gamehost_frame_scale(float *x, float *y) {
 static int frame_part(jfloat value) {
   return value == value && value >= 0.25f && value <= 1.0f ? (int)(value * FRAME_ONE + 0.5f)
                                                            : FRAME_ONE;
+}
+
+// The bottom of the game's text field (gamehost.h), -1 for none, and how far the game
+// screen lifted the picture over the phone's keyboard, in the screen's pixels: a touch on
+// the screen is that much lower in the picture.
+static atomic_int text_area_bottom = -1;
+static atomic_int lift_px = 0;
+
+EXPORT void gamehost_set_text_area(int bottom) {
+  atomic_store(&text_area_bottom, bottom >= 0 && bottom <= 1000000 ? bottom : -1);
 }
 
 // ---------------------------------------------------------------------------------------
@@ -952,6 +1094,7 @@ static int run(struct launch *launch) {
     return 2;
   }
   watch_stacks(vm);
+  register_android_open(env);
 
   int code = 1;
   // The main class through the system class loader, as the `java` launcher does.
@@ -1233,8 +1376,23 @@ JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_pointer(JNIEnv *env,
                                  .code = bounded(source, 0, 1),
                                  .button = bounded(button, 0, 7),
                                  .x = finite(x),
-                                 .y = finite(y)};
+                                 .y = finite(y) + (float)atomic_load(&lift_px)};
   push_event(&event);
+}
+
+// How far the picture is lifted over the keyboard, from the game screen; bounded to the
+// screen's size.
+JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_lift(JNIEnv *env, jclass clazz, jint pixels) {
+  (void)env;
+  (void)clazz;
+  atomic_store(&lift_px, bounded(pixels, 0, 100000));
+}
+
+// The bottom of the game's text field in the window's pixels, or -1 (gamehost.h).
+JNIEXPORT jint JNICALL Java_to_fenek_launcher_game_GameHost_textArea(JNIEnv *env, jclass clazz) {
+  (void)env;
+  (void)clazz;
+  return atomic_load(&text_area_bottom);
 }
 
 // The frame's size against the screen's on each side, as the activity set it.
@@ -1443,6 +1601,27 @@ JNIEXPORT jbyteArray JNICALL Java_to_fenek_launcher_game_GameHost_copied(JNIEnv 
   if (bytes != NULL) (*env)->SetByteArrayRegion(env, bytes, 0, length, (const jbyte *)copy);
   free(copy);
   return bytes;
+}
+
+// The oldest link or folder the game asked to open, or null;
+// the game screen asks on each frame.
+JNIEXPORT jstring JNICALL Java_to_fenek_launcher_game_GameHost_takeLink(JNIEnv *env, jclass clazz) {
+  (void)clazz;
+  jchar *text = NULL;
+  jsize length = 0;
+  pthread_mutex_lock(&link_lock);
+  if (link_count > 0) {
+    text = links[0];
+    length = link_lengths[0];
+    link_count--;
+    memmove(links, links + 1, (size_t)link_count * sizeof(links[0]));
+    memmove(link_lengths, link_lengths + 1, (size_t)link_count * sizeof(link_lengths[0]));
+  }
+  pthread_mutex_unlock(&link_lock);
+  if (text == NULL) return NULL;
+  jstring answer = (*env)->NewString(env, text, length);
+  free(text);
+  return answer;
 }
 
 JNIEXPORT void JNICALL Java_to_fenek_launcher_game_GameHost_close(JNIEnv *env, jclass clazz) {

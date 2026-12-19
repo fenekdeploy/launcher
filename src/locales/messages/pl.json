@@ -30,8 +30,6 @@
         "leadUpTo": "Nie musisz być twórcą. Nagraj Shorta, klip lub stream, w którym widać Launcher, i otrzymuj do {rate} za każde 1 000 wyświetleń, nawet jeśli nie masz subskrybentów.",
         "promiseMoneyHead": "Prawdziwe pieniądze.",
         "promiseMoney": "Wypłaty w kryptowalutach, np. USDT, od {threshold}.",
-        "promiseEveryoneHead": "Dla każdego gracza.",
-        "promiseEveryone": "Bez selekcji i minimalnej liczby subskrybentów.",
         "promiseSimpleHead": "To proste.",
         "promiseSimple": "Launcher daje ci link do wklejenia w opisie.",
         "start": "Zacznij zarabiać",
@@ -2129,7 +2127,6 @@
       },
       "search": "Znajdź wersję",
       "noMatch": "Brak pasujących wersji.",
-      "verified": "Sprawdzona",
       "latest": "Najnowsza",
       "selected": "Wybrana: {id}",
       "noneSelected": "Wybierz wersję.",
@@ -2542,13 +2539,13 @@
         },
         "missing_dependency": {
           "title": "Mod wymaga innego moda",
-          "cause": "{mod} wymaga moda {dependency}{required, select, none {} other { ({required})}}, ale nie jest on zainstalowany.{count, plural, =1 {} one { Łącznie brakuje # zależności.} few { Łącznie brakuje # zależności.} many { Łącznie brakuje # zależności.} other { Łącznie brakuje # zależności.}}",
-          "fix": "Dodaj do folderu modów plik {dependency} dla tej wersji Minecraft i loadera modów albo usuń {mod}."
+          "cause": "{mod} wymaga moda {dependency}{required, select, none {} other { ({required})}}, ale nie jest on zainstalowany.{count, plural, =1 {} one { Łącznie brakuje # moda.} few { Łącznie brakuje # modów.} many { Łącznie brakuje # modów.} other { Łącznie brakuje # moda.}}",
+          "fix": "Proszę zainstalować {dependency} z katalogu lub wyłączyć {mod}."
         },
         "wrong_dependency_version": {
           "title": "Mod wymaga innej wersji moda",
-          "cause": "{mod} wymaga moda {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {, ale zainstalowana wersja to {found}}}.{count, plural, =1 {} one { Łącznie niespełnione jest # wymaganie.} few { Łącznie niespełnione są # wymagania.} many { Łącznie niespełnionych jest # wymagań.} other { Łącznie niespełnione jest # wymagania.}}",
-          "fix": "Zaktualizuj {dependency} w folderze modów do wersji wymaganej przez {mod} lub użyj starszej wersji moda {mod}."
+          "cause": "{mod} wymaga innej wersji moda {dependency}{required, select, none {} other {: {required}}}{found, select, none {} other {, ale zainstalowana wersja to {found}}}.{count, plural, =1 {} one { Łącznie # mod wymaga innej wersji innego moda.} few { Łącznie # mody wymagają innej wersji innego moda.} many { Łącznie # modów wymaga innej wersji innego moda.} other { Łącznie # moda wymaga innej wersji innego moda.}}",
+          "fix": "Proszę zainstalować odpowiednią wersję moda {dependency} z katalogu lub wyłączyć {mod}."
         },
         "wrong_minecraft_version": {
           "title": "Mod jest do innej wersji Minecraft",
@@ -2572,8 +2569,8 @@
         },
         "mod_for_other_loader": {
           "title": "Mod jest do innego loadera",
-          "cause": "{file, select, none {Niektóre pliki w folderze modów to {loader, select, none {mody do innego loadera} other {mody do {loader}}}, więc loader tej instalacji je pomija.} other {{file} to {loader, select, none {mod do innego loadera} other {mod do {loader}}}, więc loader tej instalacji go pomija.}}",
-          "fix": "Usuń ten mod lub pobierz wersję dla loadera tej instalacji."
+          "cause": "{file, select, none {Niektóre pliki w folderze modów to {loader, select, none {mody do innego loadera} other {mody do {loader}}}, więc loader tej instalacji je pomija.} other {{file} to {loader, select, none {mod do innego loadera} other {mod do {loader}}}, więc loader tej instalacji nie może go uruchomić.}}",
+          "fix": "Dla każdego takiego moda proszę zainstalować wersję zgodną z loaderem tej instalacji lub wyłączyć ten mod."
         },
         "corrupt_mod_file": {
           "title": "Plik jest uszkodzony",
@@ -3560,7 +3557,6 @@
       },
       "phoneJava": {
         "title": "Java na telefonie",
-        "sectionHint": "Wersje Javy na telefonie i instalacje, które z nich korzystają.",
         "hint": "Każda wersja gry korzysta z odpowiedniej Javy, tak jak na komputerze. Java 25 jest wbudowana w aplikację, a wersje 8, 17 i 21 są pobierane, gdy instalacja po raz pierwszy ich potrzebuje.",
         "name": "Java {major}",
         "builtin": "Wbudowana w aplikację",
@@ -3569,9 +3565,9 @@
         "offeredNoSize": "Pobierana w razie potrzeby",
         "unavailable": "Wkrótce w aktualizacji aplikacji",
         "remove": "Usuń",
-        "removeHint": "Instalacje korzystające z tej Javy pobiorą ją ponownie przy następnej naprawie.",
         "value": "Java {major} na telefon",
-        "uses": "{count, plural, =0 {Brak instalacji} one {# instalacja} few {# instalacje} many {# instalacji} other {# instalacji}}"
+        "uses": "{count, plural, =0 {Brak instalacji} one {# instalacja} few {# instalacje} many {# instalacji} other {# instalacji}}",
+        "removeAgain": "Gdy naprawisz instalację, która potrzebuje tej wersji Javy, Launcher pobierze ją ponownie."
       },
       "languages": {
         "title": "Język interfejsu",
@@ -3747,7 +3743,8 @@
       },
       "discordAdvancement": "Pokazuj ostatni postęp",
       "discordAdvancementHint": "Przez 10 minut po zdobyciu postępu pod grą w twoim statusie pojawi się tekst, np. „Ostatni: Diamenty!”.",
-      "worldsTitle": "Światy ze znajomymi"
+      "worldsTitle": "Światy ze znajomymi",
+      "whatIsCounted": "Co zliczamy"
     },
     "storage": {
       "issuesTitle": "Uwagi o dysku"
@@ -3837,7 +3834,8 @@
       "exported": "Zapisano jako {name}. Sprawdź plik przed wysłaniem.",
       "exportCancelled": "Eksport anulowany.",
       "running": "W toku",
-      "now": "teraz"
+      "now": "teraz",
+      "nothingYet": "Nie było jeszcze żadnych operacji ani uruchomień gry."
     },
     "about": {
       "title": "O programie",
@@ -4060,7 +4058,6 @@
       "installations": "Instalacje",
       "storage": "Wszystkie zrzuty ekranu zajmują {size}",
       "noShots": "Brak zrzutów",
-      "pressF2": "Naciśnij F2 w grze",
       "lastLine": "ostatni zrzut {date}",
       "folder": "Folder",
       "toInstallation": "Do instalacji",
@@ -4167,7 +4164,6 @@
         "notKept": "Tego projektu nie ma jeszcze w katalogu. Przy pierwszej instalacji zostanie pobrany ze źródła.",
         "fetchAsked": "Trwa zapisywanie tej wersji w katalogu.",
         "versionGone": "Tej wersji nie ma już w źródle, ale nadal jest w katalogu.",
-        "onPhone": "Sprawdzono na telefonie",
         "phoneFact": "Na telefonie",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, udało się wejść do świata na {passed} z {phones, plural, one {# telefonu} few {# telefonów} many {# telefonów} other {# telefonu}}",
         "phoneHint": "Na naszych telefonach testowych sprawdziliśmy dokładnie tę wersję. Nowsze wersje nie zostały jeszcze sprawdzone.",
@@ -4198,7 +4194,7 @@
         "anyChannel": "Dowolny typ",
         "noneMatch": "Żadna wersja nie pasuje do wybranych filtrów.",
         "showAll": "Pokaż wszystkie",
-        "held": "Po sprawdzeniu pod kątem złośliwego kodu katalog wstrzymał plik tej wersji do czasu podjęcia decyzji. Nie można jej zainstalować.",
+        "held": "Po sprawdzeniu pod kątem złośliwego kodu tymczasowo zablokowaliśmy plik tej wersji w katalogu. Nie można jej zainstalować, dopóki nie ustalimy, czy plik jest bezpieczny.",
         "playerPack": "Modpack gracza",
         "report": "Zgłoś",
         "reportReason": "Powód",
@@ -4349,12 +4345,12 @@
           "mixin_crash": "błąd wczytywania mixinów",
           "oom": "za mało pamięci",
           "native_crash": "awaria kodu natywnego",
-          "timeout": "zawieszenie podczas uruchamiania",
+          "timeout": "nie udało się dotrzeć do menu głównego",
           "other": "awaria przy uruchamianiu"
         },
         "phoneRisk": "Może nie działać na telefonie",
         "phoneRiskFact": "Może nie uruchomić się na telefonie: wykorzystuje {reasons}.",
-        "phoneRiskHint": "Wykryto podczas automatycznego sprawdzania pliku; nie sprawdzono jeszcze na telefonie.",
+        "phoneRiskHint": "Wykryto podczas automatycznego sprawdzania pliku. Tej wersji nie sprawdzono jeszcze na telefonie.",
         "phoneRiskHere": "Ta wersja korzysta z funkcji przeznaczonych dla komputerów ({reasons}) i może nie działać na tym telefonie. Nie została jeszcze sprawdzona na telefonie.",
         "phoneRiskReasons": {
           "vulkan_only": "renderer Vulkan",
@@ -4373,7 +4369,9 @@
         "latestPackTitle": "Najnowsza wersja",
         "updatedOn": "Zaktualizowano {date}",
         "sourceCheckedLabel": "Sprawdzone przez katalog",
-        "sourceCheckedTip": "Sprawdzone przez katalog: plik jest przechowywany na naszych serwerach i przeszedł kontrolę bezpieczeństwa."
+        "sourceCheckedTip": "Sprawdzone przez katalog: plik jest przechowywany na naszych serwerach i przeszedł kontrolę bezpieczeństwa.",
+        "trailer": "Zwiastun",
+        "trailerPlay": "Obejrzyj zwiastun"
       },
       "problems": {
         "intro": "Z plików modów wynika, że gra może się nie uruchomić z tych powodów:",
@@ -4399,7 +4397,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} ma biblioteki tylko dla {platforms}, więc mod nie uruchomi się na telefonie.",
-        "otherPlatform": "{title} ma biblioteki natywne tylko dla {platforms}, więc mod może nie uruchomić się na tym komputerze."
+        "otherPlatform": "{title} ma biblioteki natywne tylko dla {platforms}, więc mod może nie uruchomić się na tym komputerze.",
+        "knownIntro": "Wiadomo, że z tymi wersjami modów gra się wyłącza:",
+        "knownNewer": "Mod {title} {found} powoduje awarię gry. W wersji {good} naprawiono ten problem.",
+        "knownOlder": "Mod {title} {found} powoduje awarię gry. Wersja {good} działa.",
+        "knownOff": "Mod {title} {found} powoduje awarię gry i nie ma jeszcze działającej wersji.",
+        "updateTo": "Zaktualizuj do {number}",
+        "rollBack": "Wróć do {number}",
+        "turnOff": "Wyłącz",
+        "replace": "Zamień na wersję dla {loader}"
       },
       "launchCheck": {
         "title": "Gra może się nie uruchomić",
@@ -4408,7 +4414,13 @@
         "cancel": "Nie teraz",
         "fixedTitle": "Wszystko gotowe",
         "fixed": "Pliki modów nie przeszkadzają już w uruchomieniu gry.",
-        "play": "Graj"
+        "play": "Graj",
+        "knownTitle": "Ta wersja moda powoduje awarię gry",
+        "knownHelp": "U innych graczy ta sama wersja powodowała awarie gry. Nasze kontrole modpacków i testy w grze to potwierdziły. Rozwiązanie sprawdziliśmy w ten sam sposób.",
+        "fixPlay": "Napraw i graj",
+        "playNewer": "Zaktualizuj do {n} i graj",
+        "playOlder": "Przywróć {n} i graj",
+        "playOff": "Wyłącz i graj"
       },
       "world": {
         "title": "Dodaj mapę {title} do {name}",
@@ -4566,7 +4578,8 @@
           "short": "Nie ma miejsca na wszystkie modpacki. Zaznaczone są te, które się zmieszczą.",
           "zone": "Wybierz folder lub zip"
         },
-        "downloading": "Pobieranie modów"
+        "downloading": "Pobieranie modów",
+        "fitsLess": "Zwiń"
       },
       "pack": {
         "install": "Zainstaluj",
@@ -4657,7 +4670,8 @@
         "modrinthWay": "Po nazwie lub linku",
         "curseforgeWay": "Tylko link do strony projektu",
         "searchModrinth": "Szukaj na Modrinth",
-        "tryLink": "Wklej link"
+        "tryLink": "Wklej link",
+        "packwizWay": "Link do pack.toml modpacka"
       },
       "links": {
         "title": "Zależności: {name}",
@@ -4826,8 +4840,6 @@
         "requestsGroup": "Twoje zgłoszenia do katalogu",
         "requestsWaiting": "{count, plural, one {# zgłoszenie czeka} few {# zgłoszenia czekają} many {# zgłoszeń czeka} other {# zgłoszenia czeka}}",
         "fitsOnly": "Tylko pasujące",
-        "phoneOnly": "Sprawdzone na telefonach",
-        "phoneAll": "Pokaż też niesprawdzone",
         "allOf": {
           "mod": "Wszystkie mody",
           "resourcepack": "Wszystkie paczki zasobów",
@@ -5244,7 +5256,6 @@
       "more": "Pokaż więcej",
       "notInCatalog": "Nie ma w katalogu? Wklej link do projektu na Modrinth lub CurseForge, a zostanie dodany do katalogu.",
       "addToCatalog": "Dodaj do katalogu",
-      "modpacksHint": "Modpack jest instalowany jako nowa instalacja z własną wersją Minecraft, loaderem modów i modami. Aby dodać modpack packwiz, wklej link do jego pliku pack.toml w „Dodaj do katalogu”.",
       "importing": "Dodawanie…",
       "by": "autor: {author}",
       "downloads": "Pobrania: {count}",
@@ -5510,7 +5521,75 @@
         "findingDisguisedExecutable": "Ukryty program udający inny plik ({entry})",
         "findingNativeLibrary": "Natywna biblioteka systemowa ({entry})",
         "findingUnreadableNested": "Nie można odczytać zagnieżdżonego archiwum ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Twoje mody",
+        "yourModsHelp": "Te mody dodałeś sam. Nie ma ich w modpacku. Aktualizacja ich nie zmieni, chyba że wybierzesz inaczej.",
+        "keep": "Zachowaj",
+        "off": "Wyłącz",
+        "remove": "Usuń",
+        "inPack": "Teraz ten mod jest też w modpacku. Z dwiema kopiami gra się nie uruchomi.",
+        "noVersion": "Brak wersji dla Minecraft {game}",
+        "newer": "Zaktualizuje się do {version} dla Minecraft {game}"
+      },
+      "packHistory": {
+        "title": "Historia",
+        "help": "Zachowujemy 10 ostatnich wersji. Każdą możesz przywrócić: znajomi dostaną ją jako zwykłą aktualizację i nic nie zginie.",
+        "all": "Wszystkie wersje",
+        "pageTitle": "Historia wersji",
+        "back": "Przywróć",
+        "now": "teraz u wszystkich",
+        "you": "Ty",
+        "someone": "Były współautor",
+        "added": "+{count}",
+        "updated": "zaktualizowano: {count}",
+        "removed": "usunięto: {count}",
+        "same": "bez zmian",
+        "restored": "przywrócono {version}",
+        "restoreTitle": "Przywrócić {version} wszystkim?",
+        "restoreText": "Znajomi dostaną ją jako aktualizację {number}. Wersja {version} i wszystkie późniejsze pozostaną w historii.",
+        "restoreGo": "Przywróć wszystkim",
+        "restoring": "Przywracanie…",
+        "cancel": "Anuluj",
+        "done": "Wszyscy znów mają wersję {version}, teraz pod numerem {number}.",
+        "behind": "Ktoś właśnie zaktualizował modpack. Oto aktualna historia wersji.",
+        "reading": "Wczytywanie historii…",
+        "failed": "Nie udało się wczytać historii. Sprawdź połączenie z internetem i otwórz ją ponownie."
+      },
+      "packAuthors": {
+        "title": "Kto może edytować modpack",
+        "help": "Współautorzy mogą zmieniać modpack u siebie i klikać „Zaktualizuj u wszystkich”, tak jak ty. Tylko ty możesz usunąć modpack, unieważnić jego kod i wybierać współautorów. Możesz dodać znajomego jako współautora, gdy zainstaluje modpack.",
+        "owner": "Twórca",
+        "author": "Współautor",
+        "you": "ty",
+        "notFriend": "Spoza listy znajomych",
+        "add": "Dodaj współautora",
+        "addTitle": "Dodaj współautora",
+        "addHint": "Znajomi z zainstalowanym modpackiem",
+        "addNone": "Nikt ze znajomych nie zainstalował jeszcze modpacka. Gdy to zrobią, możesz dodać ich jako współautorów.",
+        "addGo": "Dodaj jako współautora",
+        "adding": "Dodawanie…",
+        "addNote": "Maksymalna liczba współautorów: {most}.",
+        "current": "najnowsza wersja",
+        "old": "starsza wersja",
+        "more": "Więcej: {nick}",
+        "remove": "Usuń współautora",
+        "notInstalled": "{nick} nie ma już tego modpacka. Współautorem może zostać tylko znajomy, który ma go zainstalowanego.",
+        "full": "Limit współautorów ({most}) został osiągnięty. Usuń kogoś, aby dodać inną osobę.",
+        "notAFriend": "{nick} nie jest już na twojej liście znajomych. Współautorem może zostać tylko znajomy.",
+        "cancel": "Anuluj"
+      },
+      "packAuthor": {
+        "tag": "Współautor",
+        "behind": "{nick} już zaktualizował modpack do wersji {number}.",
+        "behindYou": "Modpack został już zaktualizowany do wersji {number}.",
+        "behindHelp": "Możesz aktualizować tylko najnowszą wersję, żeby nie stracić niczyich zmian. Najpierw pobierz wersję {number}. Zachowasz swoje mody, a potem możesz zaktualizować modpack dla wszystkich.",
+        "take": "Pobierz {number}",
+        "takeFailed": "Nie udało się pobrać nowej wersji. Spróbuj za minutę.",
+        "newVersion": "Nowa wersja",
+        "whoFixed": "Tylko twórca modpacka decyduje, kto go otrzyma."
+      },
+      "modpackIsInstallation": "Modpack jest instalowany jako nowa instalacja z własną wersją Minecraft, loaderem modów i modami."
     },
     "worlds": {
       "stages": {
@@ -6975,7 +7054,8 @@
           "downloading": "Pobieranie wersji {version}…",
           "ready": "Wersja {version} została pobrana i zainstaluje się po zamknięciu Launchera.",
           "failed": "Ostatnia aktualizacja nie powiodła się.",
-          "readyPhone": "Wersja {version} została pobrana. Naciśnij „Zainstaluj”, aby ją zainstalować."
+          "readyPhone": "Wersja {version} została pobrana. Aby ją zainstalować, proszę nacisnąć „Zainstaluj”.",
+          "readyRestart": "Wersja {version} została pobrana. Uruchom Launcher ponownie, aby ją zainstalować."
         },
         "fromStore": "Aktualizacje pochodzą ze sklepu z aplikacjami, z którego zainstalowano Launcher."
       },
@@ -6985,7 +7065,7 @@
         "install": "Nie udało się zainstalować aktualizacji. Pobierz ją za pomocą linku.",
         "storage": "Na telefonie brakuje miejsca na aktualizację. Zwolnij trochę miejsca i ponownie naciśnij „Aktualizuj”.",
         "blocked": "Telefon nie pozwolił Launcherowi zainstalować aktualizacji. Przyczyną może być profil służbowy, kontrola rodzicielska lub Google Play Protect. Pobierz nową wersję z fenek.to.",
-        "conflict": "Launcher na telefonie pochodzi z innego źródła, więc ta aktualizacja nie może go zastąpić. Zaktualizuj go z tego samego źródła lub usuń i zainstaluj Launcher z fenek.to."
+        "conflict": "Launcher na telefonie pochodzi z innego źródła, więc ta aktualizacja nie może go zastąpić. Proszę zaktualizować Launcher z tego samego źródła lub odinstalować go i zainstalować ponownie z fenek.to."
       },
       "rolledBack": "Wersja {failed} nie uruchomiła się poprawnie, więc Launcher wrócił do wersji {version}. Ustawienia są takie same jak przed aktualizacją. Wersja {failed} nie zostanie zainstalowana ponownie, ale jej poprawiona wersja już tak.",
       "notesLead": "Co nowego:",
@@ -7012,8 +7092,8 @@
       "readyBarLater": "Później",
       "misplacedNotice": "Przenieś Launcher do folderu Aplikacje, aby mógł się sam aktualizować.",
       "moveToApplications": "Przenieś do Aplikacji",
-      "noticeApt": "Ta kopia została zainstalowana z pakietu .deb z naszym repozytorium APT. Zaktualizuj ją w terminalu:",
-      "noticeDnf": "Ta kopia została zainstalowana z pakietu .rpm z naszym repozytorium DNF. Zaktualizuj ją w terminalu:",
+      "noticeApt": "Ta kopia została zainstalowana z pakietu .deb i otrzymuje aktualizacje z naszego repozytorium APT.",
+      "noticeDnf": "Ta kopia została zainstalowana z pakietu .rpm i otrzymuje aktualizacje z naszego repozytorium DNF.",
       "noticeFlatpak": "Ta kopia została zainstalowana przez Flatpak. Zaktualizuj ją w centrum aplikacji lub w terminalu:",
       "noticeExternal": "Tę kopię aktualizuje systemowy menedżer pakietów. Zaktualizuj w nim Launcher do wersji {version}.",
       "commandLabel": "Polecenie aktualizacji Launchera w terminalu",
@@ -7021,7 +7101,10 @@
       "copied": "Skopiowano",
       "downloadManually": "Pobierz pakiet ręcznie",
       "noticeStore": "Ta kopia Launchera pochodzi ze sklepu z aplikacjami. Zaktualizuj ją tam do wersji {version}.",
-      "noticeZypper": "Ta kopia została zainstalowana z pakietu .rpm z naszym repozytorium dla zyppera. Należy zaktualizować ją w terminalu:"
+      "noticeZypper": "Ta kopia została zainstalowana z pakietu .rpm i otrzymuje aktualizacje z naszego repozytorium dla zyppera.",
+      "availableBodyRestart": "Pobierz aktualizację, a potem uruchom Launcher ponownie, aby ją zainstalować.",
+      "readyBodyRestart": "Aktualizacja została pobrana i sprawdzona. Ta kopia Launchera znajduje się poza folderem instalacji, więc aktualizacja zainstaluje się dopiero po ponownym uruchomieniu Launchera.",
+      "readyShortRestart": "Pobrano. Uruchom Launcher ponownie, aby zainstalować aktualizację."
     },
     "friends": {
       "tabs": {
@@ -7604,7 +7687,8 @@
           "backupWorldDone": "Utworzono kopię zapasową świata „{name}”",
           "worldMissing": "W tej instalacji nie ma świata „{name}”"
         }
-      }
+      },
+      "safetyTipShort": "Proszę nikomu nie podawać hasła ani kodów z e-maili i SMS-ów, nawet znajomym."
     },
     "voice": {
       "call": "Zadzwoń",
@@ -8549,7 +8633,8 @@
       "saved": "Zapisano",
       "reset": "Przywróć: {value}",
       "auto": "automatycznie",
-      "empty": "pusto"
+      "empty": "pusto",
+      "which": "Nie zapisano:"
     },
     "sharedSettings": {
       "tag": "Wspólne",
@@ -8733,7 +8818,6 @@
           "config": "Folder ustawień",
           "crashReports": "Folder raportów o awariach"
         },
-        "intro": "System telefonu nie pozwolił otworzyć bezpośrednio systemowego menedżera plików. Możesz otworzyć ten folder ręcznie w aplikacji Pliki lub ZArchiver — launcher jest już połączony z systemową pamięcią Androida.",
         "pathLabel": "Ścieżka w menedżerze plików",
         "filesApp": "Pliki",
         "appName": "Fenek Launcher",
@@ -8749,7 +8833,19 @@
         "retryFull": "Spróbuj otworzyć ponownie",
         "retrying": "Otwieranie…",
         "copyPath": "Kopiuj ścieżkę",
-        "copied": "Skopiowano"
+        "copied": "Skopiowano",
+        "introShort": "Nie udało się otworzyć tego folderu na telefonie. Proszę dodać plik tutaj lub samodzielnie otworzyć folder w aplikacji Pliki.",
+        "howManual": "Jak otworzyć samodzielnie"
+      },
+      "fromGame": {
+        "title": "Nie udało się dodać pliku",
+        "pick": {
+          "mods": "Proszę wybrać mod (.jar)",
+          "resourcepacks": "Proszę wybrać paczkę zasobów (.zip)",
+          "shaderpacks": "Proszę wybrać paczkę shaderów (.zip)"
+        },
+        "another": "Wybierz inny",
+        "back": "Wróć do gry"
       }
     },
     "parental": {
@@ -9836,6 +9932,48 @@
         "returnButton": "Wróć do Fenka",
         "openButton": "Otwórz Fenka",
         "closeTab": "Można zamknąć tę kartę."
+      },
+      "phoneLinks": {
+        "packs": "Paczki zasobów",
+        "shaders": "Shadery",
+        "mods": "Mody",
+        "datapacks": "Datapacki",
+        "own": "Twoje: {count}",
+        "ownNone": "Nie masz jeszcze własnych",
+        "catalog": "Znajdź w katalogu",
+        "fromPhone": "Dodaj z telefonu",
+        "inLauncher": "Otwórz w Launcherze",
+        "added": "Dodano i sprawdzono: {name}",
+        "helpCatalog": "Katalog: paczki do wersji {version}, które Fenek już sprawdził.",
+        "helpPhone": "Z telefonu: wybierz plik, na przykład z folderu „Pobrane”. Fenek najpierw go sprawdzi.",
+        "helpAppears": "Nowa paczka od razu pojawi się na liście w grze. Nie musisz uruchamiać gry ponownie.",
+        "helpOldGame": "Nowa paczka pojawi się, gdy ponownie otworzysz ten ekran.",
+        "helpRestart": "Nowe mody zaczną działać po ponownym uruchomieniu gry.",
+        "helpModsCatalog": "Katalog: mody do wersji {version}, które Fenek już sprawdził.",
+        "saveCopy": "Zapisz kopię",
+        "copySaved": "Zapisano kopię",
+        "sendFriend": "Wyślij znajomemu",
+        "worldFacts": "{size} · ostatnia gra: {when}",
+        "helpSaveCopy": "Kopia trafi do „Kopii światów”. Możesz ją przywrócić w dowolnej chwili.",
+        "helpSend": "Znajomy dostanie świat w jednym pliku, który otworzy w Fenku lub w Minecrafcie.",
+        "copies": "Kopie światów",
+        "copiesFacts": "Kopie: {count} · {size}",
+        "copiesNone": "Nie ma jeszcze kopii",
+        "restore": "Przywróć",
+        "restored": "Przywrócono jako nowy świat: {name}",
+        "allCopies": "Wszystkie kopie w Launcherze",
+        "helpRestore": "„Przywróć” tworzy z kopii osobny świat, więc nic nie zostanie nadpisane.",
+        "screenshot": "Zrzut ekranu",
+        "share": "Udostępnij",
+        "allShots": "Wszystkie zrzuty ekranu",
+        "safeTitle": "Poproś dorosłego o otwarcie linku",
+        "safeText": "Tryb dziecięcy nie otwiera linków z gry.",
+        "ok": "Rozumiem",
+        "qr": "QR dla rodzica",
+        "qrText": "Poproś rodzica, by zeskanował ten kod aparatem w swoim telefonie. Link otworzy się na jego telefonie.",
+        "noBrowser": "Na tym telefonie nie ma przeglądarki, która mogłaby otworzyć link.",
+        "help": "Wskazówka",
+        "close": "Zamknij"
       }
     },
     "accountSafety": {
@@ -9930,7 +10068,7 @@
       "stripGame": "Minecraft {game}",
       "open": "Otwórz osiągnięcia",
       "fresh": "Nowe",
-      "tabs": "Które osiągnięcia",
+      "tabs": "Kategorie osiągnięć",
       "tabLauncher": "Launcher",
       "tabGame": "Minecraft",
       "tabMods": "Mody",
@@ -9947,7 +10085,6 @@
       "failed": "Nie udało się wczytać osiągnięć.",
       "earned": "Zdobyto",
       "place": "„{world}” · {instance} · {date}",
-      "toastNew": "Nowe",
       "toastAll": "Wszystkie osiągnięcia",
       "close": "Zamknij",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "Założone",
         "wearAll": "Załóż wszystko",
         "wearInstead": "Załóż zamiast niej",
-        "later": "Później",
-        "newOne": "Nowa ozdoba",
         "newMany": "{count, plural, one {# nowa ozdoba} few {# nowe ozdoby} many {# nowych ozdób} other {# nowej ozdoby}}",
         "newAchievements": "{count, plural, one {# nowe osiągnięcie} few {# nowe osiągnięcia} many {# nowych osiągnięć} other {# nowego osiągnięcia}}",
         "moreRewards": "{count, plural, one {Jeszcze # nagroda} few {Jeszcze # nagrody} many {Jeszcze # nagród} other {Jeszcze # nagrody}}",
-        "moreAchievements": "{count, plural, one {I jeszcze # osiągnięcie} few {I jeszcze # osiągnięcia} many {I jeszcze # osiągnięć} other {I jeszcze # osiągnięcia}}",
-        "alsoEarned": "Zdobyto też: {names}",
         "choose": "Wybierz w ozdobach",
         "signIn": "Aby założyć ozdobę, zaloguj się na konto Fenek.",
         "wearFailed": "Nie udało się założyć ozdoby. Spróbuj ponownie za minutę.",
@@ -10090,9 +10223,10 @@
         "zoomIn": "Przybliż",
         "zoomOut": "Oddal",
         "expand": "Powiększ podgląd",
-        "controlsHint": "Przeciągnij LPM — obrót · przeciągnij PPM — przesuwanie · kółko myszy — przybliżanie · podwójne kliknięcie — reset"
+        "controlsHint": "Przeciągnij LPM — obrót · przeciągnij PPM — przesuwanie · kółko myszy — przybliżanie · podwójne kliknięcie — reset",
+        "signInWear": "Zaloguj się i załóż"
       },
-      "helpTip": "Trzy karty zbierają osiągnięcia Launchera, Minecraft i modów. Aby przymierzyć dowolną nagrodę lub trofeum w 3D, wystarczy je kliknąć. Można nosić do 3 trofeów i wyświetlać do 3 odznak obok nicku."
+      "helpTip": "Osiągnięcia są podzielone na trzy karty: „Launcher”, „Minecraft” i „Mody”. Proszę kliknąć dowolną nagrodę lub trofeum, aby przymierzyć je w 3D. Można nosić do 3 trofeów i wyświetlać do 3 odznak przy nicku."
     },
     "space": {
       "title": "Za mało miejsca",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Poprzednie usuwanie tej instalacji nie zostało zakończone, a jej pliki są nadal używane. Uruchom ponownie launcher i spróbuj jeszcze raz.",
     "This file is too large to share.": "Ten plik jest za duży, żeby go udostępnić.",
     "This server's game version isn't known yet.": "Wersja gry na tym serwerze nie jest jeszcze znana.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Ta Java jest przeznaczona dla Maców z układem Apple i nie uruchomi się na tym komputerze. Wybierz inną w ustawieniach gry lub pozostaw wybór Launcherowi."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Ta Java jest przeznaczona dla Maców z układem Apple i nie uruchomi się na tym komputerze. Wybierz inną w ustawieniach gry lub pozostaw wybór Launcherowi.",
+    "Handoff failed: the world’s settings are too big.": "Przekazanie hostowania nie powiodło się: ustawienia świata zajmują za dużo miejsca.",
+    "Hosting was stopped while the world started.": "Hostowanie zostało zatrzymane podczas uruchamiania świata."
   }
 }

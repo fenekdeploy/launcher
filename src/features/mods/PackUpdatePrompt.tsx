@@ -4,12 +4,15 @@ import { Dialog } from '../../components/Dialog';
 import dialog from '../../components/Dialog.module.css';
 import { Notice } from '../../components/Notice';
 import forms from '../../components/forms.module.css';
-import type { InstanceSummary, ModsChanges } from '../../lib/contracts';
+import type { InstanceSummary, ModsChanges, ModsYoursChoice } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
 import { onPackQuestion, type PackQuestion } from '../../lib/launchCheck';
 import { strings } from '../../lib/strings';
 import { PackChanges } from './PackChanges';
 import { PackDialog } from './PackDialog';
+import { PackYours } from './PackYours';
+import { startYours, yoursPicks } from './yoursPicks';
+import { onPhone } from '../instances/onPhone';
 import styles from './Mods.module.css';
 
 /**
@@ -18,7 +21,8 @@ import styles from './Mods.module.css';
  * puts it in and starts; "Play as it is" starts as it is and is not asked about this version
  * again. With "Update without asking" on, the update starts at once. "First on a
  * duplicate" puts the update into a duplicate made first and starts that one;
- * the installation the player chose stays as it was.
+ * the installation the player chose stays as it was. "Your mods" lists the mods
+ * the player added themselves, with what the update does to each.
  */
 export function PackUpdatePrompt({ instances }: { instances: InstanceSummary[] }) {
   const [question, setQuestion] = useState<PackQuestion | null>(null);
@@ -48,6 +52,7 @@ function Prompt({ question, instance }: { question: PackQuestion; instance: Inst
   const [auto, setAuto] = useState(due.auto);
   const [updating, setUpdating] = useState(due.auto);
   const [onDuplicate, setOnDuplicate] = useState(false);
+  const [yoursPicked, setYoursPicked] = useState<Record<string, ModsYoursChoice>>({});
 
   useEffect(() => {
     if (due.auto) return undefined;
@@ -55,7 +60,9 @@ function Prompt({ question, instance }: { question: PackQuestion; instance: Inst
     ipc
       .modsPackChanges(instance.id, due.version.id)
       .then((found) => {
-        if (live) setChanges(found);
+        if (!live) return;
+        setChanges(found);
+        setYoursPicked(startYours(found.yours));
       })
       .catch(() => {
         if (live) setChanges('failed');
@@ -98,6 +105,11 @@ function Prompt({ question, instance }: { question: PackQuestion; instance: Inst
         share={due.code}
         autoStart
         duplicate={onDuplicate}
+        yours={
+          changes !== null && changes !== 'failed' && changes.yours.length > 0
+            ? yoursPicks(changes.yours, yoursPicked)
+            : null
+        }
         onClose={() => {
           question.answer(false);
         }}
@@ -110,6 +122,8 @@ function Prompt({ question, instance }: { question: PackQuestion; instance: Inst
     <Dialog
       title={t.title}
       describedBy={hintId}
+      screen={onPhone()}
+      wide={changes !== null && changes !== 'failed' && changes.yours.length > 0}
       onClose={() => {
         question.answer(false);
       }}
@@ -117,7 +131,19 @@ function Prompt({ question, instance }: { question: PackQuestion; instance: Inst
       <p id={hintId}>{t.hint({ name: instance.displayName })}</p>
       {changes === null && <p role="status">{t.loading}</p>}
       {changes === 'failed' && <Notice tone="info">{t.unknown}</Notice>}
-      {changes !== null && changes !== 'failed' && <PackChanges changes={changes} />}
+      {changes !== null && changes !== 'failed' && (
+        <>
+          <PackChanges changes={changes} />
+          <PackYours
+            yours={changes.yours}
+            game={changes.game?.to ?? null}
+            picked={yoursPicked}
+            onPick={(path, choice) => {
+              setYoursPicked((now) => ({ ...now, [path]: choice }));
+            }}
+          />
+        </>
+      )}
       <label className={[forms.choice, styles.packAuto].join(' ')}>
         <input
           type="checkbox"

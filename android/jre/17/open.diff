@@ -1,0 +1,151 @@
+diff --git a/src/java.base/share/classes/jdk/internal/misc/AndroidOpen.java b/src/java.base/share/classes/jdk/internal/misc/AndroidOpen.java
+new file mode 100644
+index 0000000..3357e12
+--- /dev/null
++++ b/src/java.base/share/classes/jdk/internal/misc/AndroidOpen.java
+@@ -0,0 +1,128 @@
++/*
++ * Android only (the Fenek launcher's phone build): the game host hands a game's request
++ * to open a link or a folder to its game screen. The host registers the two native
++ * methods when it starts the VM; anywhere else they stay unlinked and nothing changes.
++ *
++ * This file is part of the Fenek launcher's patch to OpenJDK and is under OpenJDK's
++ * licence, GPL-2.0 with the Classpath Exception.
++ */
++package jdk.internal.misc;
++
++import java.io.IOException;
++import java.io.InputStream;
++import java.io.OutputStream;
++import java.util.concurrent.TimeUnit;
++
++public final class AndroidOpen {
++    private AndroidOpen() {}
++
++    // 0 when the game screen took the target, 1 when the host refused it.
++    private static native int open(String target);
++
++    private static native int ready();
++
++    // 0 not asked yet, 1 the host is here, 2 it is not.
++    private static volatile int host;
++
++    /** Whether the game host is here to take links. */
++    public static boolean here() {
++        int known = host;
++        if (known == 0) {
++            try {
++                known = ready() == 1 ? 1 : 2;
++            } catch (UnsatisfiedLinkError e) {
++                known = 2;
++            }
++            host = known;
++        }
++        return known == 1;
++    }
++
++    /** Hands one target to the game screen: 0 taken, 1 refused, -1 no host. */
++    public static int send(String target) {
++        if (target == null || !here()) {
++            return -1;
++        }
++        return open(target);
++    }
++
++    /**
++     * For ProcessImpl.start: "xdg-open <target>" and "sensible-browser <target>" go to
++     * the game screen and come back as a program that has already ended (0 taken, 1
++     * refused); null for any other command, or without the host.
++     */
++    public static Process process(String[] command) {
++        if (command == null || command.length != 2) {
++            return null;
++        }
++        String name = command[0];
++        if (!"xdg-open".equals(name) && !"sensible-browser".equals(name)) {
++            return null;
++        }
++        int answer = send(command[1]);
++        return answer < 0 ? null : new Ended(answer);
++    }
++
++    private static final class Ended extends Process {
++        private final int code;
++
++        Ended(int code) {
++            this.code = code;
++        }
++
++        @Override
++        public OutputStream getOutputStream() {
++            return new OutputStream() {
++                @Override
++                public void write(int b) throws IOException {
++                    throw new IOException("Stream closed");
++                }
++            };
++        }
++
++        @Override
++        public InputStream getInputStream() {
++            return new Empty();
++        }
++
++        @Override
++        public InputStream getErrorStream() {
++            return new Empty();
++        }
++
++        @Override
++        public int waitFor() {
++            return code;
++        }
++
++        @Override
++        public boolean waitFor(long timeout, TimeUnit unit) {
++            return true;
++        }
++
++        @Override
++        public int exitValue() {
++            return code;
++        }
++
++        @Override
++        public boolean isAlive() {
++            return false;
++        }
++
++        @Override
++        public void destroy() {}
++    }
++
++    private static final class Empty extends InputStream {
++        @Override
++        public int read() {
++            return -1;
++        }
++
++        @Override
++        public int available() {
++            return 0;
++        }
++    }
++}
+diff --git a/src/java.base/unix/classes/java/lang/ProcessImpl.java b/src/java.base/unix/classes/java/lang/ProcessImpl.java
+index 2bf36f8..c87543b 100644
+--- a/src/java.base/unix/classes/java/lang/ProcessImpl.java
++++ b/src/java.base/unix/classes/java/lang/ProcessImpl.java
+@@ -166,6 +166,12 @@ final class ProcessImpl extends Process {
+     {
+         assert cmdarray != null && cmdarray.length > 0;
+ 
++        // Android: a link or a folder the game opens goes to its game screen.
++        Process opened = jdk.internal.misc.AndroidOpen.process(cmdarray);
++        if (opened != null) {
++            return opened;
++        }
++
+         // Convert arguments to a contiguous block; it's easier to do
+         // memory management in Java than in C.
+         byte[][] args = new byte[cmdarray.length-1][];

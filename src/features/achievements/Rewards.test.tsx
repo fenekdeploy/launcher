@@ -50,11 +50,12 @@ const fresh = (ids: string[]): AchievementsCheck => ({
   sent: {},
 });
 
-function answer(check: AchievementsCheck, worn: string[] = ['halo', 'scarf']) {
+function answer(check: AchievementsCheck, worn: string[] = ['halo', 'scarf'], signedIn = true) {
   const wore: string[][] = [];
   mockIPC((cmd, args) => {
     if (cmd === 'achievements_check') return check;
     if (cmd === 'skins_decor_catalog') return catalog;
+    if (cmd === 'skins_decor_mine' && !signedIn) throw new Error('signed_out');
     if (cmd === 'skins_decor_mine')
       return { worn, open: ['bunny_ears', 'dragon_wings'], trophies: [] };
     if (cmd === 'skins_decor_wear') {
@@ -93,15 +94,33 @@ describe('rewards of achievements', () => {
     await act(() => checkAchievements());
     const window = await screen.findByRole('dialog');
     expect(window).toHaveTextContent('Bunny ears');
-    expect(window).toHaveTextContent('New cosmetic');
+    expect(window).toHaveTextContent('Warming up');
     fireEvent.click(await screen.findByRole('button', { name: 'Put on' }));
     // The halo leaves the head for the ears; the scarf stays.
     await waitFor(() => {
       expect(wore).toEqual([['scarf', 'bunny_ears']]);
     });
     expect(await screen.findAllByText('Wearing')).not.toHaveLength(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Later' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('asks to sign in to wear it when no Fenek account is signed in', async () => {
+    answer(fresh(['hours_10']), [], false);
+    let signIn = 0;
+    render(
+      <AchievementToast
+        onOpen={() => {
+          signIn += 1;
+        }}
+        onCosmetics={() => undefined}
+      />,
+    );
+    await act(() => checkAchievements());
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign in and wear' }));
+    expect(signIn).toBe(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Put on' })).toBeNull();
   });
 
   it('lists several at once and puts them all on', async () => {
@@ -110,7 +129,8 @@ describe('rewards of achievements', () => {
     await act(() => checkAchievements());
     const window = await screen.findByRole('dialog');
     expect(window).toHaveTextContent('3 new achievements');
-    expect(window).toHaveTextContent('Also earned:');
+    // Which ones: the names under the title, those without a reward too.
+    expect(window).toHaveTextContent('Warming up, Old hand, First block');
     fireEvent.click(await screen.findByRole('button', { name: 'Put them all on' }));
     await waitFor(() => {
       expect(wore).toEqual([['bunny_ears', 'dragon_wings']]);
@@ -127,7 +147,6 @@ describe('rewards of achievements', () => {
     await act(() => checkAchievements());
     const window = await screen.findByRole('dialog');
     expect(window).toHaveTextContent('+2 trophies');
-    expect(window).not.toHaveTextContent('Also earned:');
   });
 
   it('keeps the plain toast when nothing earned brings a cosmetic', async () => {

@@ -7,6 +7,8 @@ import type {
   DuplicateProgress,
   InstanceSummary,
   ModsChanges,
+  ModsYoursChoice,
+  ModsYoursPick,
   ModsPack,
   ModsVersion,
 } from '../../lib/contracts';
@@ -17,6 +19,8 @@ import { Dialog } from '../../components/Dialog';
 import styles from './Mods.module.css';
 import { markStep } from '../../lib/onboarding';
 import { PackChanges } from './PackChanges';
+import { PackYours } from './PackYours';
+import { startYours, yoursPicks } from './yoursPicks';
 import { PackPicker } from './PackPicker';
 import { type PackPick, startPick, ticked, unticked } from './packPick';
 import { duplicateFirst } from '../instances/duplicateFirst';
@@ -64,6 +68,7 @@ export function PackDialog({
   share = null,
   autoStart = false,
   duplicate = false,
+  yours = null,
   onClose,
   onDone,
   onOpenDuplicate,
@@ -78,6 +83,8 @@ export function PackDialog({
   autoStart?: boolean;
   /** An update started this way goes into a duplicate made first. */
   duplicate?: boolean;
+  /** What the player picked for their own mods in "The modpack was updated". */
+  yours?: ModsYoursPick[] | null;
   onClose: () => void;
   /** The installation the pack went into: the duplicate for "First on a duplicate". */
   onDone: (instanceId: string) => void;
@@ -105,6 +112,9 @@ export function PackDialog({
   // Added mods the player unticked in the update window; sent only once the
   // player changed a tick, else the core's own rule (optional ones off) holds.
   const [newOff, setNewOff] = useState<ReadonlySet<string> | null>(null);
+  // What the player picks for their own mods here; the core's own picks until
+  // the catalog says what the update does to them.
+  const [yoursPicked, setYoursPicked] = useState<Record<string, ModsYoursChoice>>({});
   const updatingId = updating?.id ?? null;
   const [copied, setCopied] = useState<DuplicateProgress | null>(null);
   useEffect(() => {
@@ -113,7 +123,9 @@ export function PackDialog({
     ipc
       .modsPackChanges(updatingId, version.id)
       .then((found) => {
-        if (live) setChanges(found);
+        if (!live) return;
+        setChanges(found);
+        setYoursPicked(startYours(found.yours));
       })
       .catch(() => undefined);
     return () => {
@@ -174,6 +186,11 @@ export function PackDialog({
         version: version.id,
         ...(share === null ? {} : { share }),
         ...(newOff !== null ? { off: [...newOff].sort() } : {}),
+        ...(yours !== null
+          ? { yours }
+          : changes !== null && changes.yours.length > 0
+            ? { yours: yoursPicks(changes.yours, yoursPicked) }
+            : {}),
         update: true,
         launchAfter: autoStart,
       })
@@ -371,6 +388,16 @@ export function PackDialog({
                             return next;
                           });
                         },
+                      }}
+                    />
+                  )}
+                  {changes !== null && (
+                    <PackYours
+                      yours={changes.yours}
+                      game={changes.game?.to ?? null}
+                      picked={yoursPicked}
+                      onPick={(path, choice) => {
+                        setYoursPicked((now) => ({ ...now, [path]: choice }));
                       }}
                     />
                   )}

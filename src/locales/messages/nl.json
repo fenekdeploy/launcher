@@ -70,8 +70,6 @@
         "leadUpTo": "Je hoeft geen contentcreator te zijn. Maak een Short, clip of stream waarin de Launcher te zien is en krijg tot {rate} per 1.000 weergaven, ook als je geen abonnees hebt.",
         "promiseMoneyHead": "Echt geld.",
         "promiseMoney": "Uitbetaling in cryptomunten zoals USDT, vanaf {threshold}.",
-        "promiseEveryoneHead": "Voor elke speler.",
-        "promiseEveryone": "Geen selectie of minimumaantal abonnees.",
         "promiseSimpleHead": "Simpel.",
         "promiseSimple": "De Launcher geeft je de link voor de beschrijving.",
         "start": "Begin met verdienen",
@@ -2420,7 +2418,6 @@
       },
       "search": "Versie zoeken",
       "noMatch": "Geen passende versies.",
-      "verified": "Gecontroleerd",
       "latest": "Nieuwste",
       "selected": "Gekozen: {id}",
       "noneSelected": "Kies een versie.",
@@ -2847,12 +2844,12 @@
         "missing_dependency": {
           "title": "Een mod heeft een andere mod nodig",
           "cause": "{mod} heeft {dependency}{required, select, none {} other { ({required})}} nodig, maar die is niet geïnstalleerd.{count, plural, =1 {} one { In totaal ontbreekt # vereiste mod.} other { In totaal ontbreken # vereiste mods.}}",
-          "fix": "Voeg {dependency} voor deze Minecraft-versie en modloader toe aan de mods-map, of verwijder {mod}."
+          "fix": "Installeer {dependency} uit de catalogus of schakel {mod} uit."
         },
         "wrong_dependency_version": {
           "title": "Een mod heeft een andere versie van een andere mod nodig",
-          "cause": "{mod} heeft {dependency}{required, select, none {} other { {required}}} nodig{found, select, none {} other {, maar {found} is geïnstalleerd}}.{count, plural, =1 {} one { In totaal is aan # vereiste niet voldaan.} other { In totaal is aan # vereisten niet voldaan.}}",
-          "fix": "Werk {dependency} in de mods-map bij naar de versie die {mod} nodig heeft, of gebruik een oudere versie van {mod}."
+          "cause": "{mod} heeft een andere versie van {dependency} nodig{required, select, none {} other {: {required}}}{found, select, none {} other {, maar je hebt {found}}}.{count, plural, =1 {} one { In totaal heeft # mod een andere versie van een andere mod nodig.} other { In totaal hebben # mods een andere versie van een andere mod nodig.}}",
+          "fix": "Installeer de juiste versie van {dependency} uit de catalogus of schakel {mod} uit."
         },
         "wrong_minecraft_version": {
           "title": "Een mod is voor een andere Minecraft-versie",
@@ -2876,8 +2873,8 @@
         },
         "mod_for_other_loader": {
           "title": "Een mod is voor een andere modloader",
-          "cause": "{file, select, none {Sommige bestanden in de mods-map zijn {loader, select, none {gemaakt voor een andere modloader} other {mods voor {loader}}}. Daarom slaat de modloader van deze installatie ze over.} other {{file} is {loader, select, none {gemaakt voor een andere modloader} other {een mod voor {loader}}}. Daarom slaat de modloader van deze installatie dit bestand over.}}",
-          "fix": "Verwijder de mod of download de versie voor de modloader van deze installatie."
+          "cause": "{file, select, none {Sommige bestanden in de mods-map zijn {loader, select, none {gemaakt voor een andere modloader} other {mods voor {loader}}}. Daarom slaat de modloader van deze installatie ze over.} other {{file} is {loader, select, none {gemaakt voor een andere modloader} other {een mod voor {loader}}}. Daarom kan de modloader van deze installatie deze mod niet laden.}}",
+          "fix": "Installeer voor elke betrokken mod de versie voor de modloader van deze installatie, of schakel de mod uit."
         },
         "corrupt_mod_file": {
           "title": "Een bestand is beschadigd",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "Java op je telefoon",
-        "sectionHint": "Java-versies op je telefoon en welke installaties ze gebruiken.",
         "hint": "Elke versie krijgt zijn eigen Java, net als op een computer. Java 25 zit al in de app. Java 8, 17 en 21 worden gedownload zodra een installatie ze voor het eerst nodig heeft.",
         "name": "Java {major}",
         "builtin": "Ingebouwd in de app",
@@ -3948,8 +3944,8 @@
         "unavailable": "Komt met een app-update",
         "uses": "{count, plural, =0 {Geen installaties} one {# installatie} other {# installaties}}",
         "remove": "Verwijderen",
-        "removeHint": "Installaties die deze Java gebruiken, downloaden hem opnieuw zodra ze weer worden hersteld.",
-        "value": "Java {major} voor je telefoon"
+        "value": "Java {major} voor je telefoon",
+        "removeAgain": "Als je een installatie herstelt die deze Java-versie nodig heeft, downloadt de Launcher die opnieuw."
       },
       "languages": {
         "title": "Interfacetaal",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "Laatste vooruitgang tonen",
       "discordAdvancementHint": "Als je een vooruitgang behaalt, verschijnt er 10 minuten lang een regel zoals ‘Laatste: Diamanten!’ onder het spel in je status.",
-      "worldsTitle": "Werelden met vrienden"
+      "worldsTitle": "Werelden met vrienden",
+      "whatIsCounted": "Wat we tellen"
     },
     "storage": {
       "issuesTitle": "Opslagmeldingen"
@@ -4282,7 +4279,8 @@
       "exported": "Opgeslagen als {name}. Controleer het bestand voordat je het verstuurt.",
       "exportCancelled": "Export geannuleerd.",
       "running": "Bezig",
-      "now": "nu"
+      "now": "nu",
+      "nothingYet": "Nog geen acties uitgevoerd of spellen gestart."
     },
     "about": {
       "title": "Over",
@@ -4506,7 +4504,6 @@
       "installations": "Installaties",
       "storage": "Alle schermafbeeldingen nemen {size} in",
       "noShots": "Geen beelden",
-      "pressF2": "Druk op F2 in het spel",
       "lastLine": "laatste beeld {date}",
       "folder": "Map",
       "toInstallation": "Naar installatie",
@@ -4578,7 +4575,6 @@
       "more": "Meer tonen",
       "notInCatalog": "Niet in de catalogus? Plak een link naar het project op Modrinth of CurseForge om het toe te voegen.",
       "addToCatalog": "Aan catalogus toevoegen",
-      "modpacksHint": "Een modpack wordt geïnstalleerd als een nieuwe installatie met een eigen Minecraft-versie, modloader en mods. Wil je een packwiz-modpack toevoegen? Plak de link naar het pack.toml-bestand bij ‘Aan catalogus toevoegen’.",
       "importing": "Toevoegen…",
       "by": "door {author}",
       "downloads": "{count} downloads",
@@ -4622,7 +4618,7 @@
       "link": {
         "title": "Deze link openen?",
         "text": "De link wordt in je browser geopend. Links in beschrijvingen worden toegevoegd door de makers van het project. Open dus alleen links die je vertrouwt.",
-        "open": "Open in browser",
+        "open": "Openen in browser",
         "cancel": "Annuleren"
       },
       "project": {
@@ -4635,7 +4631,6 @@
         "notKept": "Nog niet in de catalogus. De eerste keer dat je dit project installeert, downloaden we het van de bron.",
         "fetchAsked": "De catalogus slaat deze versie op.",
         "versionGone": "Deze versie is niet meer beschikbaar bij de bron, maar staat nog wel in de catalogus.",
-        "onPhone": "Getest op een telefoon",
         "phoneFact": "Op een telefoon",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, een Wereld geopend op {passed} van {phones, plural, one {# telefoon} other {# telefoons}}",
         "phoneHint": "Precies deze versie is getest op onze testtelefoons. Nieuwere versies zijn nog niet getest.",
@@ -4666,7 +4661,7 @@
         "anyChannel": "Elk type",
         "noneMatch": "Geen versies gevonden met deze filters.",
         "showAll": "Alles tonen",
-        "held": "De malwarecontrole van de catalogus heeft het bestand van deze versie tegengehouden tot er een beslissing is genomen. Je kunt deze versie niet installeren.",
+        "held": "Na de malwarecontrole van de catalogus is het bestand van deze versie tijdelijk tegengehouden. Je kunt deze versie niet installeren totdat we hebben besloten of het bestand veilig is.",
         "playerPack": "Modpack van speler",
         "report": "Melden",
         "reportReason": "Reden",
@@ -4817,7 +4812,7 @@
           "mixin_crash": "conflict bij het laden van mixins",
           "oom": "onvoldoende geheugen",
           "native_crash": "crash in native code",
-          "timeout": "vastgelopen tijdens het opstarten",
+          "timeout": "hoofdmenu niet bereikt",
           "other": "crash bij het opstarten"
         },
         "phoneRisk": "Werkt mogelijk niet op telefoons",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "Nieuwste versie",
         "updatedOn": "Bijgewerkt op {date}",
         "sourceCheckedLabel": "Gecontroleerd door de catalogus",
-        "sourceCheckedTip": "Gecontroleerd door de catalogus: het bestand staat op onze servers en heeft de veiligheidscontrole doorstaan."
+        "sourceCheckedTip": "Gecontroleerd door de catalogus: het bestand staat op onze servers en heeft de veiligheidscontrole doorstaan.",
+        "trailer": "Trailer",
+        "trailerPlay": "Trailer bekijken"
       },
       "add": {
         "title": "{title} toevoegen aan {name}",
@@ -4898,7 +4895,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} bevat alleen bibliotheken voor {platforms} en start daarom niet op een telefoon.",
-        "otherPlatform": "{title} bevat alleen native bibliotheken voor {platforms} en start daarom mogelijk niet op deze computer."
+        "otherPlatform": "{title} bevat alleen native bibliotheken voor {platforms} en start daarom mogelijk niet op deze computer.",
+        "knownIntro": "Van deze Modversies is bekend dat ze het spel laten crashen:",
+        "knownNewer": "Met {title} {found} crasht het spel. In versie {good} is dit opgelost.",
+        "knownOlder": "Met {title} {found} crasht het spel. Versie {good} werkt wel.",
+        "knownOff": "Met {title} {found} crasht het spel. Er is nog geen werkende versie.",
+        "updateTo": "Bijwerken naar {number}",
+        "rollBack": "Terug naar {number}",
+        "turnOff": "Uitschakelen",
+        "replace": "Vervangen door de versie voor {loader}"
       },
       "launchCheck": {
         "title": "Het spel start mogelijk niet",
@@ -4907,7 +4912,13 @@
         "cancel": "Niet nu",
         "fixedTitle": "Alles is klaar",
         "fixed": "De bestanden van de Mods houden het starten van het spel niet meer tegen.",
-        "play": "Spelen"
+        "play": "Spelen",
+        "knownTitle": "Deze Modversie laat het spel crashen",
+        "knownHelp": "Bij andere spelers crashte het spel met precies deze versie. Onze Modpackcontroles en speltests bevestigden dat. De oplossing is op dezelfde manier getest.",
+        "fixPlay": "Oplossen en spelen",
+        "playNewer": "Updaten naar {n} en spelen",
+        "playOlder": "Terug naar {n} en spelen",
+        "playOff": "Uitschakelen en spelen"
       },
       "world": {
         "title": "Kaart {title} toevoegen aan {name}",
@@ -5065,7 +5076,8 @@
           "short": "Er is niet genoeg ruimte voor alle Modpacks. De Modpacks die passen zijn aangevinkt.",
           "zone": "Map of zip kiezen"
         },
-        "downloading": "Mods downloaden"
+        "downloading": "Mods downloaden",
+        "fitsLess": "Minder tonen"
       },
       "pack": {
         "install": "Installeren",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "Op naam of link",
         "curseforgeWay": "Alleen via link naar projectpagina",
         "searchModrinth": "Zoeken op Modrinth",
-        "tryLink": "Link plakken"
+        "tryLink": "Link plakken",
+        "packwizWay": "Link naar pack.toml van het modpack"
       },
       "links": {
         "title": "Afhankelijkheden: {name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "Je catalogusverzoeken",
         "requestsWaiting": "{count, plural, one {# verzoek wacht} other {# verzoeken wachten}}",
         "fitsOnly": "Alleen passende",
-        "phoneOnly": "Getest op telefoons",
-        "phoneAll": "Ook ongeteste tonen",
         "allOf": {
           "mod": "Alle Mods",
           "resourcepack": "Alle Bronpakketten",
@@ -5439,7 +5450,7 @@
           },
           "modpack": {
             "adventure": "Avontuur & RPG",
-            "technology": "Tech & sci-fi",
+            "technology": "Techniek & sci-fi",
             "magic": "Magie",
             "quests": "Quests",
             "challenging": "Hardcore & expert",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "Verborgen programma vermomd als ander bestand ({entry})",
         "findingNativeLibrary": "Native systeembibliotheek ({entry})",
         "findingUnreadableNested": "Onleesbaar archief binnen het archief ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Je mods",
+        "yourModsHelp": "Je hebt deze mods zelf toegevoegd. Ze zitten niet in het modpack. De update laat ze ongemoeid, tenzij je iets anders kiest.",
+        "keep": "Behouden",
+        "off": "Uitzetten",
+        "remove": "Verwijderen",
+        "inPack": "Deze mod zit nu ook in het modpack. Met twee exemplaren start het spel niet.",
+        "noVersion": "Geen versie voor Minecraft {game}",
+        "newer": "Wordt bijgewerkt naar {version} voor Minecraft {game}"
+      },
+      "packHistory": {
+        "title": "Geschiedenis",
+        "help": "De laatste 10 versies worden bewaard. Je kunt ze allemaal terugzetten: je vrienden krijgen de versie als een gewone update en er gaat niets verloren.",
+        "all": "Alle versies",
+        "pageTitle": "Versiegeschiedenis",
+        "back": "Terugzetten",
+        "now": "iedereen heeft deze",
+        "you": "Jij",
+        "someone": "Een voormalige medemaker",
+        "added": "+{count}",
+        "updated": "{count} bijgewerkt",
+        "removed": "{count} verwijderd",
+        "same": "geen wijzigingen",
+        "restored": "{version} teruggezet",
+        "restoreTitle": "{version} voor iedereen terugzetten?",
+        "restoreText": "Je vrienden krijgen deze versie als update {number}. Versie {version} en alle versies daarna blijven in de geschiedenis staan.",
+        "restoreGo": "Voor iedereen terugzetten",
+        "restoring": "Terugzetten…",
+        "cancel": "Annuleren",
+        "done": "Versie {version} is voor iedereen teruggezet als {number}.",
+        "behind": "Het Modpack is net bijgewerkt. Dit is de nieuwste versiegeschiedenis.",
+        "reading": "Geschiedenis laden…",
+        "failed": "De geschiedenis kon niet worden geladen. Controleer je internetverbinding en open de geschiedenis opnieuw."
+      },
+      "packAuthors": {
+        "title": "Wie mag de modpack aanpassen",
+        "help": "Medeauteurs kunnen de modpack op hun computer aanpassen en op \"Voor iedereen bijwerken\" klikken, net als jij. Alleen jij kunt de modpack verwijderen, de code intrekken en medeauteurs kiezen. Je kunt een vriend medeauteur maken zodra die de modpack heeft geïnstalleerd.",
+        "owner": "Maker",
+        "author": "Medeauteur",
+        "you": "jij",
+        "notFriend": "Niet in je vriendenlijst",
+        "add": "Medeauteur toevoegen",
+        "addTitle": "Medeauteur toevoegen",
+        "addHint": "Vrienden die de modpack hebben geïnstalleerd",
+        "addNone": "Nog geen van je vrienden heeft de modpack geïnstalleerd. Zodra iemand dat doet, kun je die medeauteur maken.",
+        "addGo": "Medeauteur maken",
+        "adding": "Toevoegen…",
+        "addNote": "Je kunt maximaal {most} medeauteurs hebben.",
+        "current": "heeft de nieuwste versie",
+        "old": "heeft een oudere versie",
+        "more": "Meer: {nick}",
+        "remove": "Als medeauteur verwijderen",
+        "notInstalled": "{nick} heeft de modpack niet meer. Alleen vrienden die de modpack hebben geïnstalleerd, kunnen medeauteur zijn.",
+        "full": "De modpack heeft al {most} medeauteurs. Verwijder er een om iemand anders toe te voegen.",
+        "notAFriend": "{nick} staat niet meer in je vriendenlijst. Alleen vrienden kunnen medeauteur zijn.",
+        "cancel": "Annuleren"
+      },
+      "packAuthor": {
+        "tag": "Medeauteur",
+        "behind": "{nick} heeft de modpack al bijgewerkt naar versie {number}.",
+        "behindYou": "De modpack is al bijgewerkt naar versie {number}.",
+        "behindHelp": "Je kunt alleen de nieuwste versie bijwerken, zodat niemands wijzigingen verloren gaan. Haal eerst versie {number} op. Je eigen mods blijven behouden. Daarna kun je de modpack voor iedereen bijwerken.",
+        "take": "Haal {number} op",
+        "takeFailed": "De nieuwe versie kon niet worden gedownload. Probeer het over een minuut opnieuw.",
+        "newVersion": "Nieuwe versie",
+        "whoFixed": "Alleen de maker van de modpack bepaalt wie deze krijgt."
+      },
+      "modpackIsInstallation": "Een modpack wordt als nieuwe installatie geïnstalleerd, met een eigen Minecraft-versie, modloader en mods."
     },
     "worlds": {
       "title": "Werelden met vrienden",
@@ -7474,7 +7553,8 @@
           "downloading": "Versie {version} wordt gedownload…",
           "ready": "Versie {version} is gedownload en wordt geïnstalleerd zodra je de Launcher sluit.",
           "failed": "De laatste update is mislukt.",
-          "readyPhone": "Versie {version} is gedownload. Tik op ‘Installeren’ om de update te installeren."
+          "readyPhone": "Versie {version} is gedownload. Tik op ‘Installeren’ om de update te installeren.",
+          "readyRestart": "Versie {version} is gedownload. Herstart de Launcher om de update te installeren."
         },
         "fromStore": "Je krijgt updates via de appwinkel waaruit je de Launcher hebt geïnstalleerd."
       },
@@ -7511,8 +7591,8 @@
       "readyBarLater": "Later",
       "misplacedNotice": "Verplaats de Launcher naar ‘Apps’, zodat deze zichzelf kan bijwerken.",
       "moveToApplications": "Verplaatsen naar Apps",
-      "noticeApt": "Deze Launcher is geïnstalleerd vanuit een .deb-pakket met onze APT-pakketbron. Werk de Launcher bij via de terminal:",
-      "noticeDnf": "Deze Launcher is geïnstalleerd vanuit een .rpm-pakket met onze DNF-pakketbron. Werk de Launcher bij via de terminal:",
+      "noticeApt": "Deze Launcher is geïnstalleerd vanuit een .deb-pakket en krijgt updates via onze APT-pakketbron.",
+      "noticeDnf": "Deze Launcher is geïnstalleerd vanuit een .rpm-pakket en krijgt updates via onze DNF-pakketbron.",
       "noticeFlatpak": "Deze Launcher wordt beheerd door Flatpak. Werk de Launcher bij via je appwinkel of de terminal:",
       "noticeExternal": "Deze Launcher wordt beheerd door de pakketbeheerder van je systeem. Werk de Launcher daar bij naar versie {version}.",
       "commandLabel": "Terminalopdracht om de Launcher bij te werken",
@@ -7520,7 +7600,10 @@
       "copied": "Gekopieerd",
       "downloadManually": "Pakket handmatig downloaden",
       "noticeStore": "Deze Launcher is via een appwinkel geïnstalleerd. Werk hem daar bij naar versie {version}.",
-      "noticeZypper": "Deze Launcher is geïnstalleerd via een .rpm-pakket met onze pakketbron voor zypper. Werk de Launcher bij in een terminal:"
+      "noticeZypper": "Deze Launcher is geïnstalleerd via een .rpm-pakket en krijgt updates via onze pakketbron voor zypper.",
+      "availableBodyRestart": "Download de update nu en herstart daarna de Launcher om de update te installeren.",
+      "readyBodyRestart": "De update is gedownload en gecontroleerd. Deze Launcher staat niet in de installatiemap. Herstart de Launcher om de update te installeren.",
+      "readyShortRestart": "Gedownload. Herstart de Launcher om de update te installeren."
     },
     "downloads": {
       "title": "Downloads",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "Er is een back-up van {name} gemaakt",
           "worldMissing": "Deze installatie heeft geen wereld met de naam {name}"
         }
-      }
+      },
+      "safetyTipShort": "Geef nooit je wachtwoord of codes uit e-mails en sms'jes aan iemand, ook niet aan vrienden."
     },
     "voice": {
       "call": "Bellen",
@@ -9117,7 +9201,8 @@
       "saved": "Opgeslagen",
       "reset": "Herstellen: {value}",
       "auto": "automatisch",
-      "empty": "leeg"
+      "empty": "leeg",
+      "which": "Niet opgeslagen:"
     },
     "sharedSettings": {
       "tag": "Gedeeld",
@@ -9301,7 +9386,6 @@
           "config": "Instellingenmap",
           "crashReports": "Crashrapportenmap"
         },
-        "intro": "De firmware van je telefoon liet niet toe om de bestandsbeheerder van Android rechtstreeks te openen. Je kunt deze map zelf openen via Bestanden of ZArchiver — de Launcher is al verbonden met de systeemopslag van Android.",
         "pathLabel": "Pad in bestandsbeheerder",
         "filesApp": "Bestanden",
         "appName": "Fenek Launcher",
@@ -9317,7 +9401,19 @@
         "retryFull": "Opnieuw openen",
         "retrying": "Openen…",
         "copyPath": "Pad kopiëren",
-        "copied": "Gekopieerd"
+        "copied": "Gekopieerd",
+        "introShort": "Je telefoon kon deze map niet openen. Voeg hier een bestand toe of open de map zelf in Bestanden.",
+        "howManual": "Zelf openen"
+      },
+      "fromGame": {
+        "title": "Bestand toevoegen mislukt",
+        "pick": {
+          "mods": "Kies een mod (.jar)",
+          "resourcepacks": "Kies een bronpakket (.zip)",
+          "shaderpacks": "Kies een shaderpakket (.zip)"
+        },
+        "another": "Andere kiezen",
+        "back": "Terug naar het spel"
       }
     },
     "parental": {
@@ -9836,6 +9932,48 @@
         "returnButton": "Terug naar Fenek",
         "openButton": "Fenek openen",
         "closeTab": "Je kunt dit tabblad sluiten."
+      },
+      "phoneLinks": {
+        "packs": "Bronpakketten",
+        "shaders": "Shaders",
+        "mods": "Mods",
+        "datapacks": "Datapacks",
+        "own": "Van jezelf: {count}",
+        "ownNone": "Nog niets van jezelf",
+        "catalog": "Zoeken in catalogus",
+        "fromPhone": "Toevoegen vanaf telefoon",
+        "inLauncher": "Openen in Launcher",
+        "added": "Toegevoegd en gecontroleerd: {name}",
+        "helpCatalog": "Catalogus: pakketten voor {version} die Fenek al heeft gecontroleerd.",
+        "helpPhone": "Vanaf je telefoon: kies een bestand, bijvoorbeeld uit Downloads. Fenek controleert het eerst.",
+        "helpAppears": "Het nieuwe pakket verschijnt meteen in de lijst in het spel. Opnieuw opstarten is niet nodig.",
+        "helpOldGame": "Het nieuwe pakket verschijnt zodra je dit scherm opnieuw opent.",
+        "helpRestart": "Nieuwe mods werken pas nadat je het spel opnieuw hebt opgestart.",
+        "helpModsCatalog": "Catalogus: mods voor {version} die Fenek al heeft gecontroleerd.",
+        "saveCopy": "Kopie opslaan",
+        "copySaved": "Kopie opgeslagen",
+        "sendFriend": "Naar een vriend sturen",
+        "worldFacts": "{size} · {when} gespeeld",
+        "helpSaveCopy": "De kopie komt bij ‘Wereldkopieën’ te staan. Je kunt die op elk moment terugzetten.",
+        "helpSend": "Je vriend krijgt de wereld als één bestand dat je in Fenek of Minecraft kunt openen.",
+        "copies": "Wereldkopieën",
+        "copiesFacts": "Kopieën: {count} · {size}",
+        "copiesNone": "Nog geen kopieën",
+        "restore": "Terugzetten",
+        "restored": "Teruggezet als nieuwe wereld: {name}",
+        "allCopies": "Alle kopieën in de Launcher",
+        "helpRestore": "Met ‘Terugzetten’ maak je van de kopie een aparte wereld. Er wordt dus niets overschreven.",
+        "screenshot": "Schermafbeelding",
+        "share": "Delen",
+        "allShots": "Alle schermafbeeldingen",
+        "safeTitle": "Vraag een volwassene deze link te openen",
+        "safeText": "In de kindermodus kun je geen links vanuit het spel openen.",
+        "ok": "Begrepen",
+        "qr": "QR-code voor een ouder",
+        "qrText": "Vraag een ouder deze code met de telefoon te scannen. De link opent dan op die telefoon.",
+        "noBrowser": "Op deze telefoon staat geen browser om de link te openen.",
+        "help": "Hulp",
+        "close": "Sluiten"
       }
     },
     "accountSafety": {
@@ -9930,7 +10068,7 @@
       "stripGame": "Minecraft {game}",
       "open": "Prestaties openen",
       "fresh": "Nieuw",
-      "tabs": "Welke prestaties",
+      "tabs": "Prestatiecategorieën",
       "tabLauncher": "Launcher",
       "tabGame": "Minecraft",
       "tabMods": "Mods",
@@ -9947,7 +10085,6 @@
       "failed": "Kon de prestaties niet laden.",
       "earned": "Behaald",
       "place": "‘{world}’ · {instance} · {date}",
-      "toastNew": "Nieuw",
       "toastAll": "Alle prestaties",
       "close": "Sluiten",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "Aan",
         "wearAll": "Alles aantrekken",
         "wearInstead": "Deze aantrekken",
-        "later": "Later",
-        "newOne": "Nieuwe versiering",
         "newMany": "{count, plural, one {# nieuwe versiering} other {# nieuwe versieringen}}",
         "newAchievements": "{count, plural, one {# nieuwe prestatie} other {# nieuwe prestaties}}",
         "moreRewards": "{count, plural, one {Nog # beloning} other {Nog # beloningen}}",
-        "moreAchievements": "{count, plural, one {En nog # prestatie} other {En nog # prestaties}}",
-        "alsoEarned": "Ook behaald: {names}",
         "choose": "Kiezen bij Versieringen",
         "signIn": "Log in op je Fenek-account om dit aan te trekken.",
         "wearFailed": "Aantrekken is niet gelukt. Probeer het over een minuut opnieuw.",
@@ -10090,9 +10223,10 @@
         "zoomIn": "Inzoomen",
         "zoomOut": "Uitzoomen",
         "expand": "Groter voorbeeld",
-        "controlsHint": "Sleep om te draaien · sleep met de rechtermuisknop om te verplaatsen · scrol om te zoomen · dubbelklik om te herstellen"
+        "controlsHint": "Sleep om te draaien · sleep met de rechtermuisknop om te verplaatsen · scrol om te zoomen · dubbelklik om te herstellen",
+        "signInWear": "Inloggen en dragen"
       },
-      "helpTip": "De drie tabbladen houden je prestaties bij voor de Launcher, Minecraft en mods. Klik op een beloning of trofee om die in 3D te passen. Je kunt maximaal 3 trofeeën dragen en maximaal 3 badges naast je spelersnaam tonen."
+      "helpTip": "Prestaties zijn verdeeld over drie tabbladen: Launcher, Minecraft en Mods. Klik op een beloning of trofee om die in 3D te passen. Je kunt maximaal 3 trofeeën dragen en maximaal 3 badges naast je spelersnaam tonen."
     },
     "space": {
       "title": "Niet genoeg ruimte",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Een eerdere poging om deze Installatie te verwijderen is nog niet afgerond. De bestanden zijn nog in gebruik. Start de Launcher opnieuw op en probeer het nog eens.",
     "This file is too large to share.": "Dit bestand is te groot om te delen.",
     "This server's game version isn't known yet.": "De spelversie van deze server is nog niet bekend.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Deze Java-versie is gemaakt voor Apple silicon en werkt niet op deze Mac. Kies een andere Java-versie in de spelinstellingen of laat de Launcher kiezen."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Deze Java-versie is gemaakt voor Apple silicon en werkt niet op deze Mac. Kies een andere Java-versie in de spelinstellingen of laat de Launcher kiezen.",
+    "Handoff failed: the world’s settings are too big.": "Overdragen mislukt: de wereldinstellingen zijn te groot.",
+    "Hosting was stopped while the world started.": "Het hosten is gestopt terwijl de wereld werd opgestart."
   }
 }

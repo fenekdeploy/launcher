@@ -7,6 +7,7 @@ import { useFocusBack } from '../../components/useFocusBack';
 import type { UpdateView } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
+import { leaveGuarded } from '../../lib/unsaved';
 import { useCommand } from '../../lib/useCommand';
 import { noteLines, notesFor } from './notes';
 import styles from './Updates.module.css';
@@ -72,9 +73,13 @@ export function UpdatePanel({ update }: { update: UpdateView }) {
   };
 
   const phaseLine = {
-    available: onPhone ? t.availableBodyPhone : t.availableBody,
+    available: onPhone
+      ? t.availableBodyPhone
+      : update.restartOnly
+        ? t.availableBodyRestart
+        : t.availableBody,
     downloading: t.downloading,
-    ready: onPhone ? t.readyShortPhone : t.readyShort,
+    ready: onPhone ? t.readyShortPhone : update.restartOnly ? t.readyShortRestart : t.readyShort,
     notice: t.noticeBody,
     failed: t.settings.phases.failed,
   }[update.phase];
@@ -106,7 +111,9 @@ export function UpdatePanel({ update }: { update: UpdateView }) {
           <Button
             size="small"
             aria-disabled={restart.pending || undefined}
-            onClick={press(restart)}
+            onClick={() => {
+              if (!restart.pending) leaveGuarded(() => void restart.run());
+            }}
           >
             {onPhone ? t.install : t.restartNow}
           </Button>

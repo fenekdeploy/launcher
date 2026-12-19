@@ -110,6 +110,25 @@ export function sameDecorSet(a: readonly string[], b: readonly string[]): boolea
   return a.length === b.length && a.every((id) => b.includes(id));
 }
 
+/** `tried` chosen without knowing what the account wears (before it loaded, or before
+ * signing in): the worn items stay on in every slot the tried ones leave free. */
+export function withWornDecor(
+  tried: readonly string[],
+  worn: readonly string[],
+  items: readonly DecorItem[],
+): string[] {
+  const slotOf = (id: string) => items.find((i) => i.id === id)?.slot;
+  const used = new Set(tried.map(slotOf));
+  const next = [...tried];
+  for (const id of worn) {
+    const slot = slotOf(id);
+    if (next.includes(id) || slot === undefined || used.has(slot)) continue;
+    next.push(id);
+    used.add(slot);
+  }
+  return next;
+}
+
 /** The cosmetics to send to the server when wearing `tried`: keeps every unlocked item
  * and restores any worn item whose slot was only displaced by a locked trial. */
 export function wearableDecorOf(

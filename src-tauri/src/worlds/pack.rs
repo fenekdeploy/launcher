@@ -589,6 +589,8 @@ pub async fn publish_room(
         Published::Refused { paths, .. } | Published::OwnRefused { paths, .. } => {
             return Err(refused_by_catalog(&paths));
         }
+        // Only a co-author's update to a code is ever behind.
+        Published::Behind { .. } => return Err(refused_by_catalog(&[])),
     };
     let mut world = super::world::load(root, world_id)?;
     let Some(now) = world
@@ -688,6 +690,27 @@ pub fn server_only_jar(world: &WorldFile, name: &str) -> Option<String> {
         let named = f.title.as_deref().map(plain) == Some(wanted.clone()) || plain(stem) == wanted;
         (f.side == Side::Server && named).then(|| jar.to_owned())
     })
+}
+
+/// Whether every name in `off` is a server-only jar of `pack`, each once: what
+/// a received world may keep turned off on its server.
+pub fn server_off_fits(pack: Option<&WorldPack>, off: &[String]) -> bool {
+    if off.is_empty() {
+        return true;
+    }
+    let Some(pack) = pack else {
+        return false;
+    };
+    let jars: HashSet<&str> = pack
+        .mods()
+        .filter(|f| f.side == Side::Server)
+        .filter_map(|f| mod_name(&f.path))
+        .collect();
+    let mut seen = HashSet::with_capacity(off.len());
+    off.len() <= jars.len()
+        && off
+            .iter()
+            .all(|o| jars.contains(o.as_str()) && seen.insert(o.as_str()))
 }
 
 /// The version a jar gives its own mod, the first one it describes.

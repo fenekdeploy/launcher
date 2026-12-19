@@ -5,6 +5,7 @@ import {
   framesOf,
   frameMs,
   moved,
+  openableWidth,
   removed,
   repeated,
   splitStrip,
@@ -134,5 +135,12 @@ describe('the history of frames', () => {
     history.push(both);
     history.undo();
     expect([a.word(0), b.word(1)]).toEqual([1, 2]);
+  });
+});
+
+describe('openableWidth', () => {
+  it('takes the sizes the editor draws or makes 256, not any multiple of 64', () => {
+    for (const n of [64, 128, 256, 512, 1024]) expect(openableWidth(n)).toBe(true);
+    for (const n of [0, 32, 192, 320, 2048]) expect(openableWidth(n)).toBe(false);
   });
 });

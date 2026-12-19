@@ -13,22 +13,17 @@ import { instanceFixture, snapshotFixture } from '../../test/fixtures';
 import { CreateInstanceForm } from './CreateInstanceForm';
 
 function catalog(availability: VersionAvailability, stale = false): CatalogView {
-  const version = (
-    id: string,
-    versionType: VersionView['versionType'],
-    verified = false,
-  ): VersionView => ({
+  const version = (id: string, versionType: VersionView['versionType']): VersionView => ({
     id,
     versionType,
     releaseTime: '2024-08-08T12:00:00+00:00',
-    verified,
     availability,
     special: null,
   });
   return {
     versions: [
       version('26.4-snapshot-4', 'snapshot'),
-      version('1.21.1', 'release', true),
+      version('1.21.1', 'release'),
       version('1.12.2', 'release'),
       version('b1.7.3', 'old_beta'),
       version('rd-132211', 'old_alpha'),
@@ -76,7 +71,6 @@ const release1710: VersionView = {
   id: '1.7.10',
   versionType: 'release',
   releaseTime: '2014-06-26T11:48:18+00:00',
-  verified: false,
   availability: 'available',
   special: null,
 };
@@ -253,7 +247,7 @@ describe('CreateInstanceForm', () => {
     expect(screen.getByLabelText('Name')).toHaveValue('1.21.1');
     const releases = screen.getByRole('list', { name: 'Releases' });
     expect(releases).toHaveTextContent('1.21.1');
-    expect(releases).toHaveTextContent('Verified');
+    expect(releases).not.toHaveTextContent('Verified');
     expect(releases).not.toHaveTextContent('26.4-snapshot-4');
     expect(screen.getByRole('tab', { name: /Releases/ })).toHaveTextContent('2');
 
@@ -284,7 +278,6 @@ describe('CreateInstanceForm', () => {
       id: '2.0-blue',
       versionType: 'release',
       releaseTime: '2013-04-01T00:00:00+00:00',
-      verified: false,
       availability: 'available',
       special: {
         name: '2.0 Blue',
@@ -320,7 +313,6 @@ describe('CreateInstanceForm', () => {
       id: 'in-20100124-2310',
       versionType: 'old_alpha',
       releaseTime: '2010-01-24T23:10:00+00:00',
-      verified: false,
       availability: 'available',
       special: {
         name: 'in-20100124-2310',

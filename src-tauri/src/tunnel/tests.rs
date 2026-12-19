@@ -2,7 +2,7 @@
 //! the guest listener, the host side, and a stand-in world server
 //! (acceptance A11, A14, A53, A86).
 
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -36,6 +36,8 @@ struct TestAdmit {
     nick: Nick,
     next: AtomicU32,
     released: Mutex<Vec<String>>,
+    /// Every admission is revoked as soon as it is let in.
+    revoke: AtomicBool,
 }
 
 impl Admit for TestAdmit {
@@ -57,6 +59,10 @@ impl Admit for TestAdmit {
 
     fn released(&self, connection_id: &str) {
         self.released.lock().unwrap().push(connection_id.to_owned());
+    }
+
+    fn revoked(&self, _connection_id: &str) -> bool {
+        self.revoke.load(Ordering::SeqCst)
     }
 }
 
@@ -122,6 +128,7 @@ async fn setup(ticket: &'static str) -> Setup {
         nick: Nick::parse("Notch").unwrap(),
         next: AtomicU32::new(1),
         released: Mutex::new(Vec::new()),
+        revoke: AtomicBool::new(false),
     });
     let host = host::serve(
         vec![host_endpoint],
@@ -334,6 +341,28 @@ async fn a_wrong_ticket_never_reaches_the_server() {
         *setup.status.refusals.lock().unwrap(),
         [Some(Refusal::TicketInvalid)]
     );
+}
+
+/// Revoked after its ticket was checked but before its stream could be
+/// cut: refused, and its admission released (H-03).
+#[tokio::test]
+async fn an_admission_revoked_before_its_stream_runs_never_reaches_the_server() {
+    let _serial = SERIAL.lock().await;
+    let mut setup = setup(GOOD).await;
+    setup.admit.revoke.store(true, Ordering::SeqCst);
+    let mut game = client(&setup).await;
+    game.write_all(&login("Notch")).await.unwrap();
+    let mut buffer = [0u8; 16];
+    let read = timeout(Duration::from_secs(5), game.read(&mut buffer))
+        .await
+        .unwrap();
+    assert!(matches!(read, Ok(0) | Err(_)));
+    assert!(no_server_connection(&mut setup).await);
+    assert_eq!(
+        *setup.status.refusals.lock().unwrap(),
+        [Some(Refusal::NotMember)]
+    );
+    assert_eq!(*setup.admit.released.lock().unwrap(), ["c1"]);
 }
 
 #[tokio::test]
@@ -598,6 +627,11 @@ fn a_login_of_an_unknown_program_plays_alone() {
     let slot = Arc::new(tokio::sync::Semaphore::new(1));
     assert!(matches!(guest::admit_owner(Owner::Ours, &slot), Some(None)));
     assert!(guest::admit_owner(Owner::Other, &slot).is_none());
+    // Linux always shows the owner: one it cannot tell never plays.
+    if cfg!(target_os = "linux") {
+        assert!(guest::admit_owner(Owner::Unknown, &slot).is_none());
+        return;
+    }
     let first = guest::admit_owner(Owner::Unknown, &slot).expect("the first plays");
     assert!(first.is_some());
     assert!(guest::admit_owner(Owner::Unknown, &slot).is_none());

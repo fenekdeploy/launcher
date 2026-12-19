@@ -978,6 +978,9 @@
 
 .vitrinaSteps {
   display: grid;
+  /* One column as wide as the screen: a step's one-line head shortens its summary
+     instead of widening every step past a phone's edge. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   min-inline-size: 0;
 }

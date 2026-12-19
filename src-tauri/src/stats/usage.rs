@@ -1243,10 +1243,21 @@ fn event_room(events: &BTreeMap<String, u32>, key: &str) -> bool {
         && (!key.starts_with("phone_mod_crash:") || phone_mod_crashes < MAX_PHONE_MOD_CRASH)
 }
 
-/// Adds `n` to an `events` key within its cap: what was added.
+/// Adds `n` to an `events` key within its cap: what was added. `phone_vulkan`'s
+/// cap is the day's for all its keys together, as the privacy notice says.
 fn bump_event(events: &mut BTreeMap<String, u32>, key: &str, n: u32) -> u32 {
+    let n = if key.starts_with("phone_vulkan:") {
+        let counted: u32 = events
+            .iter()
+            .filter(|(k, _)| k.starts_with("phone_vulkan:"))
+            .map(|(_, n)| *n)
+            .fold(0, u32::saturating_add);
+        n.min(MAX_PHONE_VULKAN.saturating_sub(counted))
+    } else {
+        n
+    };
     match event_cap(key) {
-        Some(cap) if event_room(events, key) => bump(events, key, n, cap, usize::MAX),
+        Some(cap) if n > 0 && event_room(events, key) => bump(events, key, n, cap, usize::MAX),
         _ => 0,
     }
 }
@@ -1352,7 +1363,9 @@ pub fn crash_signature(signature: &str) -> String {
         .iter()
         .position(|w| {
             w.contains('\\')
-                || w.starts_with(['/', '~'])
+                // Also behind a quote or a bracket: `'/home/…`, `("~/…`.
+                || w.trim_start_matches(|c: char| !c.is_alphanumeric() && !matches!(c, '/' | '~'))
+                    .starts_with(['/', '~'])
                 || w.contains("=/")
                 || w.contains(":/")
                 || w.contains('@')
@@ -1407,6 +1420,53 @@ pub fn crash_key(
     Some(format!(
         "{source}|{kind}|{loader}|{os}|{version}|{signature}"
     ))
+}
+
+/// The mod a game crash's key names, and for a clash the pair, as the service reads
+/// them from the signature (`kind:modId=a,…,dependencyId=b`): `kind/a` and `a+b`,
+/// the pair in order.
+fn crash_mods_of_key(key: &str) -> (Option<String>, Option<String>) {
+    let parts: Vec<&str> = key.splitn(6, '|').collect();
+    let ["game", kind, _, _, _, signature] = parts[..] else {
+        return (None, None);
+    };
+    let Some(fields) = signature
+        .strip_prefix(kind)
+        .and_then(|s| s.strip_prefix(':'))
+    else {
+        return (None, None);
+    };
+    let find = |name: &str| {
+        fields
+            .split(',')
+            .find_map(|p| p.strip_prefix(name))
+            .filter(|id| crash_mod_id(id))
+    };
+    let Some(one) = find("modId=") else {
+        return (None, None);
+    };
+    let clash = (kind == "incompatible_mods")
+        .then(|| find("dependencyId="))
+        .flatten()
+        .filter(|other| *other != one)
+        .map(|other| {
+            if one < other {
+                format!("{one}+{other}")
+            } else {
+                format!("{other}+{one}")
+            }
+        });
+    (Some(format!("{kind}/{one}")), clash)
+}
+
+/// A mod's ID as the service takes it from a crash.
+fn crash_mod_id(text: &str) -> bool {
+    (2..=64).contains(&text.len())
+        && text.as_bytes()[0].is_ascii_lowercase()
+        && text
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'_' | b'-'))
+        && !matches!(text, "minecraft" | "java")
 }
 
 /// Whether a key from the file is one `crash_key` makes.
@@ -1653,10 +1713,26 @@ impl Usage {
             }
         }
         self.drop_zeros();
+        // The service counts a mod (and a pair of mods) a crash names once a day: a
+        // crash under another key that names only mods already counted today is no
+        // first either (another loader or version of the same crash).
+        let mods_today: BTreeSet<String> = crashed_today
+            .iter()
+            .flat_map(|key| {
+                let (crash, clash) = crash_mods_of_key(key);
+                crash.into_iter().chain(clash)
+            })
+            .collect();
         added.crashed_before = added
             .crashes
             .keys()
-            .filter(|key| crashed_today.contains(*key))
+            .filter(|key| {
+                crashed_today.contains(*key) || {
+                    let (crash, clash) = crash_mods_of_key(key);
+                    crash.is_some_and(|c| mods_today.contains(&c))
+                        && clash.is_none_or(|c| mods_today.contains(&c))
+                }
+            })
             .cloned()
             .collect();
         added

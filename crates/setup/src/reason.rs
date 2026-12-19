@@ -7,7 +7,10 @@
 //! once, the day, the work the service asks for (`services/stats/src/pow.rs`), the
 //! reason, whether everything was erased, and the launcher's version.
 
+use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
+
+use crate::remove::Read;
 
 /// The words the service counts, in the order the question shows them.
 pub const REASONS: [&str; 6] = [
@@ -31,19 +34,62 @@ pub const MAX_BITS: u32 = 24;
 /// The launcher's settings are read up to this size.
 pub const MAX_SETTINGS: u64 = 1024 * 1024;
 
+/// What the launcher's files say about its statistics: its settings and their backup
+/// in its data folder, and the installer's choices it has not read yet, in every
+/// place the installer leaves them (`choices::places`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Saved {
+    pub settings: Read,
+    pub backup: Read,
+    pub choices: Vec<Read>,
+}
+
+/// The launcher's settings and the backup it keeps of them (`storage::document`).
+pub const SETTINGS: &str = "settings.json";
+pub const SETTINGS_BACKUP: &str = "settings.json.bak";
+
+impl Saved {
+    pub fn read(data: &Path, choices: &[PathBuf]) -> Self {
+        Self {
+            settings: crate::remove::read_bounded(&data.join(SETTINGS), MAX_SETTINGS),
+            backup: crate::remove::read_bounded(&data.join(SETTINGS_BACKUP), MAX_SETTINGS),
+            choices: choices
+                .iter()
+                .map(|dir| {
+                    crate::remove::read_bounded(&dir.join(crate::choices::CHOICES_FILE), 64 * 1024)
+                })
+                .collect(),
+        }
+    }
+}
+
 /// Whether the question may be asked: not when the launcher's statistics are off, in
-/// its settings or in the installer's choices it has not read yet; not when its
-/// settings cannot be read as the launcher writes them.
-pub fn asks(settings: Option<&str>, choices: Option<&str>) -> bool {
-    let off = |text: Option<&str>| match text {
-        None => Some(false),
-        Some(text) => serde_json::from_str::<serde_json::Value>(text)
+/// its settings (or, with none, in the backup the launcher falls back to) or in the
+/// installer's choices it has not read yet; not when its settings cannot be read as
+/// the launcher writes them, or cannot be read at all.
+pub fn asks(saved: &Saved) -> bool {
+    let off = |text: &str| {
+        serde_json::from_str::<serde_json::Value>(text)
             .ok()
             .filter(serde_json::Value::is_object)
-            .map(|v| v.get("stats") == Some(&serde_json::Value::Bool(false))),
+            .map(|v| v.get("stats") == Some(&serde_json::Value::Bool(false)))
     };
     // Unreadable settings: nobody knows what the player chose, so nothing is asked.
-    off(settings) == Some(false) && off(choices) != Some(true)
+    let settings_on = match (&saved.settings, &saved.backup) {
+        (Read::Text(text), _) => off(text) == Some(false),
+        (Read::Unknown, _) => false,
+        (Read::Missing, Read::Missing) => true,
+        // The launcher reads a lone backup as its settings.
+        (Read::Missing, Read::Text(text)) => off(text) != Some(true),
+        (Read::Missing, Read::Unknown) => false,
+    };
+    // A broken choices file is the launcher's to drop; one that says off counts.
+    settings_on
+        && !saved
+            .choices
+            .iter()
+            .filter_map(Read::text)
+            .any(|text| off(text) == Some(true))
 }
 
 /// The launcher's version that last ran, from its settings: `1.4.0`, `1.4.0-beta.2`;
@@ -331,21 +377,82 @@ mod tests {
         assert_ne!(batch_id(random_bits()), batch_id(random_bits()));
     }
 
+    fn saved(settings: Read, backup: Read, choices: &[Read]) -> Saved {
+        Saved {
+            settings,
+            backup,
+            choices: choices.to_vec(),
+        }
+    }
+
+    fn text(t: &str) -> Read {
+        Read::Text(t.to_owned())
+    }
+
     #[test]
     fn the_question_is_asked_only_while_statistics_are_on() {
-        assert!(asks(None, None));
-        assert!(asks(Some(r#"{"stats":true}"#), None));
-        assert!(asks(Some(r#"{"language":"ru"}"#), None));
-        assert!(asks(Some("{}"), Some(r#"{"schemaVersion":1}"#)));
-        assert!(!asks(Some(r#"{"stats":false}"#), None));
-        assert!(!asks(None, Some(r#"{"schemaVersion":1,"stats":false}"#)));
-        assert!(!asks(Some(r#"{"stats":true}"#), Some(r#"{"stats":false}"#)));
+        use Read::{Missing, Unknown};
+        let asks1 = |s: Read, c: Read| asks(&saved(s, Missing, &[c]));
+        assert!(asks1(Missing, Missing));
+        assert!(asks1(text(r#"{"stats":true}"#), Missing));
+        assert!(asks1(text(r#"{"language":"ru"}"#), Missing));
+        assert!(asks1(text("{}"), text(r#"{"schemaVersion":1}"#)));
+        assert!(!asks1(text(r#"{"stats":false}"#), Missing));
+        assert!(!asks1(
+            Missing,
+            text(r#"{"schemaVersion":1,"stats":false}"#)
+        ));
+        assert!(!asks1(
+            text(r#"{"stats":true}"#),
+            text(r#"{"stats":false}"#)
+        ));
         // Settings that cannot be read: nobody knows, nothing is asked.
         for junk in ["", "garbage", "[]", "5", r#"{"stats":"#] {
-            assert!(!asks(Some(junk), None), "{junk:?}");
+            assert!(!asks1(text(junk), Missing), "{junk:?}");
         }
+        // Settings that are there but cannot be read (locked, too large): the same.
+        assert!(!asks1(Unknown, Missing));
         // A broken choices file does not stop the question once settings say on.
-        assert!(asks(Some(r#"{"stats":true}"#), Some("garbage")));
+        assert!(asks1(text(r#"{"stats":true}"#), text("garbage")));
+        assert!(asks1(text(r#"{"stats":true}"#), Unknown));
+    }
+
+    #[test]
+    fn a_lone_backup_and_every_place_of_choices_count() {
+        use Read::{Missing, Unknown};
+        // The launcher falls back to the backup when settings.json is gone.
+        assert!(!asks(&saved(Missing, text(r#"{"stats":false}"#), &[])));
+        assert!(asks(&saved(Missing, text(r#"{"stats":true}"#), &[])));
+        assert!(!asks(&saved(Missing, Unknown, &[])));
+        // With settings there, the backup is not what the launcher reads.
+        assert!(asks(&saved(
+            text(r#"{"stats":true}"#),
+            text(r#"{"stats":false}"#),
+            &[]
+        )));
+        // A portable launcher's choices beside it count as the profile's do.
+        assert!(!asks(&saved(
+            Missing,
+            Missing,
+            &[Missing, text(r#"{"schemaVersion":1,"stats":false}"#)]
+        )));
+    }
+
+    #[test]
+    fn files_are_read_as_missing_text_or_unknown() {
+        let dir = std::env::temp_dir().join(format!("reason-saved-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("portable")).unwrap();
+        let none = Saved::read(&dir, &[dir.join("portable")]);
+        assert_eq!(none, saved(Read::Missing, Read::Missing, &[Read::Missing]));
+        // Larger than the launcher reads: not "missing".
+        std::fs::write(dir.join(SETTINGS), vec![b' '; MAX_SETTINGS as usize + 1]).unwrap();
+        // A folder in the choices' place: not "missing" either.
+        std::fs::create_dir(dir.join("portable").join(crate::choices::CHOICES_FILE)).unwrap();
+        let odd = Saved::read(&dir, &[dir.join("portable")]);
+        assert_eq!(odd, saved(Read::Unknown, Read::Missing, &[Read::Unknown]));
+        assert!(!asks(&odd));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

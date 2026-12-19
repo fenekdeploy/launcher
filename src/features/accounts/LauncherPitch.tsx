@@ -1,5 +1,6 @@
 import { type ReactNode, useId } from 'react';
 import { Button } from '../../components/Button';
+import { HelpTip } from '../../components/HelpTip';
 import { Icon, type IconName } from '../../components/Icon';
 import { strings } from '../../lib/strings';
 import { SkinPreview } from '../skins/SkinPreview';
@@ -21,7 +22,8 @@ const perks = (): readonly { icon: IconName; title: string; text: string }[] => 
 /**
  * The launcher account before it is signed in (Accounts variant 1): first on the
  * screen and outlined, what it gives, a figure as friends would see it, and Create and
- * Sign in, which open its own window.
+ * Sign in, which open its own window. A phone keeps it short so "Who plays" is near: the
+ * perks by title in two columns, their lines behind "?", and no figure.
  */
 export function LauncherPitch({
   busy,
@@ -46,9 +48,21 @@ export function LauncherPitch({
   return (
     <section className={styles.hero} aria-labelledby={titleId}>
       <div className={styles.heroBody}>
-        <h3 id={titleId} className={styles.heroTitle}>
-          {a.launcherTitle}
-        </h3>
+        <div className={styles.heroHead}>
+          <h3 id={titleId} className={styles.heroTitle}>
+            {a.launcherTitle}
+          </h3>
+          {/* A phone shows the perks by title only: their lines open from here. */}
+          <span className={styles.perksTip}>
+            <HelpTip label={a.launcherTitle}>
+              {perks().map((perk) => (
+                <span key={perk.icon} className={styles.perkTipLine}>
+                  <strong>{perk.title}</strong> {perk.text}
+                </span>
+              ))}
+            </HelpTip>
+          </span>
+        </div>
         <ul className={styles.perks}>
           {perks().map((perk) => (
             <li key={perk.icon} className={styles.perk}>

@@ -107,7 +107,10 @@ function Updates({ snapshot, headingId }: { snapshot: AppSnapshot; headingId: st
                 pending={save.pending}
                 onReset={() => {
                   setLeftBeta(factory.updateChannel === 'stable');
-                  void store({ updateChannel: factory.updateChannel });
+                  void store({ updateChannel: factory.updateChannel })?.then((saved) => {
+                    // An update of the channel left behind is not installed: look again.
+                    if (saved !== undefined && settings.updateMode !== 'off') void check.run();
+                  });
                 }}
               />
             )

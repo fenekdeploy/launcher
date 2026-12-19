@@ -117,15 +117,31 @@ export interface Scene {
 type Library = typeof import('skinview3d');
 type Three = typeof import('three');
 
-/** Whether this webview can draw WebGL at all; asked before loading three.js. */
+let webgl: boolean | null = null;
+
+/** Whether this webview can draw WebGL at all; asked before loading three.js. Asked
+ * once: each probe is a context of its own, and the webview holds only a few. */
 export function webglAvailable(): boolean {
-  if (typeof WebGLRenderingContext === 'undefined') return false;
+  if (webgl !== null) return webgl;
+  if (typeof WebGLRenderingContext === 'undefined') return (webgl = false);
   try {
     const canvas = document.createElement('canvas');
-    return (canvas.getContext('webgl2') ?? canvas.getContext('webgl')) !== null;
+    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    webgl = gl !== null;
   } catch {
-    return false;
+    webgl = false;
   }
+  return webgl;
+}
+
+/** Frees a name tag's picture and material (the viewer only takes it off the scene). */
+function disposeNameTag(tag: unknown) {
+  if (typeof tag !== 'object' || tag === null || !('material' in tag)) return;
+  const material = (tag as { material: { map?: { dispose(): void } | null; dispose(): void } })
+    .material;
+  material.map?.dispose();
+  material.dispose();
 }
 
 /** The crouch a little slower than the library's, still lively. */
@@ -240,6 +256,7 @@ export class Stage3D {
       this.stillAt = before?.moving === true ? Date.now() : 0;
     }
     if (before?.nameTag !== next.nameTag) {
+      disposeNameTag(v.nameTag);
       v.nameTag =
         next.nameTag === null
           ? null
@@ -370,6 +387,7 @@ export class Stage3D {
     document.removeEventListener('visibilitychange', this.onVisibility);
     this.viewer.controls.removeEventListener('change', this.onControlsChange);
     this.decor.dispose();
+    disposeNameTag(this.viewer.nameTag);
     this.viewer.dispose();
   }
 

@@ -73,6 +73,9 @@ git -c core.hooksPath=/dev/null -C "$src" fetch --quiet --depth 1 origin "refs/t
 git -c core.hooksPath=/dev/null -C "$src" checkout --quiet --force "$commit"
 git -c core.hooksPath=/dev/null -C "$src" clean --quiet -fdx
 git -c core.hooksPath=/dev/null -C "$src" apply --whitespace=nowarn "$here/android.diff"
+# Ours: links and folders the game opens go to the game screen, not to a program the
+# phone would refuse to start (AndroidOpen).
+git -c core.hooksPath=/dev/null -C "$src" apply --whitespace=nowarn "$here/open.diff"
 # Our changes on top. The patch set's iconv was written for the old NDK, whose C++98
 # headers still declared mbrtoc32 and c32rtomb; today's only do so from C++11, where
 # char16_t and char32_t are keywords. So that one library builds as C++11, without the
@@ -411,7 +414,7 @@ while IFS= read -r -d '' elf; do
   # Every symbol it asks for must be in a library it names: Android's linker binds them all
   # at dlopen, where a desktop's binds lazily and never notices one nothing calls (HotSpot
   # built by clang left such template members out; so did the C++ library's std::nothrow).
-  missing="$(comm -23 \
+  missing="$(LC_ALL=C comm -23 \
     <("$toolchain/bin/llvm-nm" -D --undefined-only "$elf" | awk '$1 == "U" {print $2}' |
       sed 's/@.*//' | LC_ALL=C sort -u) \
     <(sed -n 's/.*(NEEDED).*\[\(.*\)\]$/\1/p' <<< "$dynamic" | while read -r lib; do

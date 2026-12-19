@@ -67,7 +67,7 @@ const versions = {
     { id: '26.3', versionType: 'release' },
     { id: '1.21.1', versionType: 'release' },
     { id: '1.21.1-pre1', versionType: 'snapshot' },
-  ].map((v) => ({ ...v, releaseTime: null, verified: true, availability: 'available' })),
+  ].map((v) => ({ ...v, releaseTime: null, availability: 'available' })),
   fetchedAt: null,
   stale: false,
   error: null,

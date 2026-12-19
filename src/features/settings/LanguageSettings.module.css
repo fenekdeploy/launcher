@@ -80,6 +80,7 @@
 
 .part {
   color: var(--color-warning-text);
+  white-space: nowrap;
 }
 
 .mark {

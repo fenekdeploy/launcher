@@ -34,6 +34,10 @@ pub enum PendingSetup {
         without_copy: bool,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         launch_after: bool,
+        /// What the player picked for their own mods in the update window
+        /// none: what the window would pick at first.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        yours: Option<Vec<super::changes::YoursPick>>,
     },
     Mood {
         mood: String,
@@ -88,6 +92,11 @@ mod tests {
             update: true,
             without_copy: false,
             launch_after: true,
+            yours: Some(vec![crate::mods::changes::YoursPick {
+                path: "mods/map.jar".into(),
+                pick: "off".into(),
+                to: None,
+            }]),
         };
         save(&root, id, &pack).unwrap();
         assert_eq!(load(&root, id), Some(pack));

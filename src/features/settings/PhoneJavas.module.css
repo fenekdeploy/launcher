@@ -51,6 +51,12 @@
   font-size: var(--font-size-sm);
 }
 
+/* What removing means, under the state of a Java that installations still use. */
+.again {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
 .remove {
   margin-inline-start: auto;
 }

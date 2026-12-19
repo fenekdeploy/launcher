@@ -31,7 +31,13 @@ pub async fn achievements_check<R: Runtime>(
     let view = friends.view();
     let count = view.signed_in.then_some(view.friends.len() as u64);
     let root = app.state::<AppState>().data_root();
-    let exchange = view.signed_in && root.is_some() && achievements::account::due(false);
+    // Another account than the store's last exchanged with: at once, so what it
+    // holds and what goes to it are its own.
+    let unbound = match (friends.me(), &root) {
+        (Some(me), Some(root)) => !achievements::account::bound(root, &me),
+        _ => false,
+    };
+    let exchange = view.signed_in && root.is_some() && achievements::account::due(unbound);
     if exchange && let Some(root) = &root {
         achievements::account::pull(&friends, &app, root).await;
     }

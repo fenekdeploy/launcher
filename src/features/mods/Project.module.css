@@ -499,6 +499,99 @@ button.itemName:focus-visible {
   object-fit: cover;
 }
 
+/* The short trailer: the strip's first tile on a
+   computer, a row under the project's card on a phone. */
+.trailerShot {
+  position: relative;
+  cursor: pointer;
+}
+.trailerShot img {
+  object-position: center 62%;
+}
+.trailerPlay {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  box-shadow: var(--shadow-float);
+}
+.trailerPlay svg {
+  fill: currentColor;
+  margin-inline-start: 3px;
+}
+.trailerShot:hover .trailerPlay,
+.trailerRow:hover .trailerPlay {
+  background: #f1f1f1;
+}
+.trailerRow {
+  display: none;
+}
+:root[data-android] .trailerTile {
+  display: none;
+}
+:root[data-android] .trailerRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.trailerRowShot {
+  position: relative;
+  flex: none;
+  inline-size: 3.375rem;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+.trailerRowShot img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.trailerRowShot .trailerPlay {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
+.trailerRowShot .trailerPlay svg {
+  inline-size: 14px;
+  block-size: 14px;
+  margin-inline-start: 2px;
+}
+.trailerRowWords {
+  font-weight: 600;
+}
+.trailerVideo {
+  display: block;
+  max-inline-size: 100%;
+  block-size: 70vh;
+  margin-inline: auto;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--radius-sm);
+  background: #000;
+}
+:root[data-android] .trailerVideo {
+  block-size: auto;
+  inline-size: 100%;
+  max-block-size: calc(100dvh - 8rem);
+}
+
 /* Inside the strip, which would clip a ring around it. */
 .thumb:focus-visible {
   outline: 2px solid var(--color-focus);
@@ -617,14 +710,6 @@ button.itemName:focus-visible {
 
 .forLoaders {
   color: var(--color-text-muted);
-}
-
-/* Checked on the lab's phones: this very version, not the mod. */
-.onPhone {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--color-success-text);
 }
 
 .pcOnly {
@@ -827,7 +912,6 @@ button.itemName:focus-visible {
     content: ' · ';
   }
 
-  .onPhone,
   .pcOnly,
   .phoneFail {
     display: flex;

@@ -2,7 +2,7 @@
 // The launcher has the core's import (skins_import.rs) for them; the site decodes them in
 // the browser with WebCodecs' ImageDecoder where there is one. Both end as what the
 // editor opens: one PNG strip of square frames and a time for each frame.
-import { FRAMES_MAX, frameMs } from './frames';
+import { FRAMES_MAX, frameMs, openableWidth } from './frames';
 
 /** What an import made of a file: a strip PNG `data:` URL and each frame's time. */
 export interface ImportedAnimation {
@@ -89,9 +89,15 @@ interface DecoderClass {
   isTypeSupported(type: string): Promise<boolean>;
 }
 
-/** Reads a GIF or animated PNG in the browser (WebCodecs); null where the browser
- * cannot, or the file is not a square skin of 64 to 1024 pixels in frames. */
-export async function decodeInBrowser(file: File): Promise<ImportedAnimation | null> {
+/** Whether a frame of this size can be taken: its width and height in pixels. */
+export type FrameFits = (width: number, height: number) => boolean;
+
+/** The editor's frames: square skins of 64 to 1024 pixels. */
+const EDITOR_FRAME: FrameFits = (width, height) => height === width && openableWidth(width);
+
+/** Reads a GIF or animated PNG in the browser (WebCodecs) into a strip of frames, each
+ * frame as `fits` takes it; null where the browser cannot, or the frames do not fit. */
+export async function decodeStrip(file: File, fits: FrameFits): Promise<ImportedAnimation | null> {
   const Found = (globalThis as { ImageDecoder?: DecoderClass }).ImageDecoder;
   if (Found === undefined || file.size > IMPORT_MAX_BYTES) return null;
   const head = new Uint8Array(await file.slice(0, 64 * 1024).arrayBuffer());
@@ -107,13 +113,14 @@ export async function decodeInBrowser(file: File): Promise<ImportedAnimation | n
     if (count < 1) return null;
     // Every frame's time first (each frame decoded once, then let go).
     const durations: number[] = [];
-    let size = 0;
+    let width = 0;
+    let height = 0;
     for (let i = 0; i < count; i++) {
       const { image } = await decoder.decode({ frameIndex: i });
       if (i === 0) {
-        size = image.displayWidth;
-        const fits = image.displayHeight === size && size >= 64 && size <= 1024 && size % 64 === 0;
-        if (!fits) {
+        width = image.displayWidth;
+        height = image.displayHeight;
+        if (!fits(width, height)) {
           image.close();
           return null;
         }
@@ -123,13 +130,13 @@ export async function decodeInBrowser(file: File): Promise<ImportedAnimation | n
     }
     const { keep, ms } = thinned(durations);
     const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size * keep.length;
+    canvas.width = width;
+    canvas.height = height * keep.length;
     const context = canvas.getContext('2d');
     if (context === null) return null;
     for (const [n, index] of keep.entries()) {
       const { image } = await decoder.decode({ frameIndex: index });
-      context.drawImage(image, 0, n * size, size, size);
+      context.drawImage(image, 0, n * height, width, height);
       image.close();
     }
     return { png: canvas.toDataURL('image/png'), frameMs: ms, from: count };
@@ -138,4 +145,10 @@ export async function decodeInBrowser(file: File): Promise<ImportedAnimation | n
   } finally {
     decoder.close();
   }
+}
+
+/** Reads a GIF or animated PNG for the editor; null where the browser cannot, or the
+ * file is not a square skin of 64 to 1024 pixels in frames. */
+export function decodeInBrowser(file: File): Promise<ImportedAnimation | null> {
+  return decodeStrip(file, EDITOR_FRAME);
 }

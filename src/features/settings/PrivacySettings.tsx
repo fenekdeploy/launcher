@@ -8,6 +8,7 @@ import { Panel } from '../../components/Panel';
 import { Switch } from '../../components/Switch';
 import type { SettingsPatch, SettingsView, StatsSent } from '../../lib/contracts';
 import { describeIpcError, ipc } from '../../lib/ipc';
+import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
 import { useCommand } from '../../lib/useCommand';
 import { LogShareHistory } from '../logShare/LogShareHistory';
@@ -162,6 +163,8 @@ export function PrivacySettings({ settings }: { settings: SettingsView }) {
     ipc.setAppSettings({ newInstallId: true }, requestId),
   );
   const [open, setOpen] = useState(false);
+  // A phone folds the two long lists under a button, so "What is sent" stays near the switch.
+  const [listsOpen, setListsOpen] = useState(() => !onPhone());
   const [sent, setSent] = useState<StatsSent | null>(null);
   const [sentError, setSentError] = useState<string | null>(null);
 
@@ -190,33 +193,49 @@ export function PrivacySettings({ settings }: { settings: SettingsView }) {
             });
           }}
         />
-        <div className={own.columns}>
-          <Column
-            title={t.counted}
-            lines={COUNTED.map((key) => t.countedItems[key])}
-            icon="check"
-            tone={own.yes}
-          />
-          <Column
-            title={t.never}
-            lines={NEVER.map((key) => t.neverItems[key])}
-            icon="x"
-            tone={own.no}
-          />
-        </div>
+        {listsOpen && (
+          <div className={own.columns}>
+            <Column
+              title={t.counted}
+              lines={COUNTED.map((key) => t.countedItems[key])}
+              icon="check"
+              tone={own.yes}
+            />
+            <Column
+              title={t.never}
+              lines={NEVER.map((key) => t.neverItems[key])}
+              icon="x"
+              tone={own.no}
+            />
+          </div>
+        )}
         <div className={own.foot}>
           <p className={styles.hint}>{t.totals}</p>
-          <Button
-            size="small"
-            variant="ghost"
-            aria-expanded={open}
-            onClick={() => {
-              if (!open) load();
-              setOpen(!open);
-            }}
-          >
-            {t.whatIsSent}
-          </Button>
+          <div className={own.footButtons}>
+            {onPhone() && (
+              <Button
+                size="small"
+                variant="ghost"
+                aria-expanded={listsOpen}
+                onClick={() => {
+                  setListsOpen(!listsOpen);
+                }}
+              >
+                {t.whatIsCounted}
+              </Button>
+            )}
+            <Button
+              size="small"
+              variant="ghost"
+              aria-expanded={open}
+              onClick={() => {
+                if (!open) load();
+                setOpen(!open);
+              }}
+            >
+              {t.whatIsSent}
+            </Button>
+          </div>
         </div>
         {open && sentError !== null && <Notice tone="danger">{sentError}</Notice>}
         {open && sentError === null && sent === null && (

@@ -173,7 +173,11 @@ final class GuardAgent {
                 return null;
             }
             try {
-                return swap(bytes, here, loader);
+                byte[] out = swap(bytes, here, loader);
+                if (out != null) {
+                    Agent.reach(loader);
+                }
+                return out;
             } catch (RuntimeException e) {
                 System.err.println("Fenek Skins: the guard left a class unchanged (" + e.getClass().getSimpleName()
                         + ")");

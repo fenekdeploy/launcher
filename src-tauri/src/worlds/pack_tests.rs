@@ -510,6 +510,17 @@ async fn the_server_gets_exactly_its_mods_and_keeps_its_own_settings() {
     );
     assert_eq!(server_only_jar(&world, "fabric-api"), None);
     assert_eq!(server_only_jar(&world, ""), None);
+    // A received world may keep only its own server-only jars off, each once.
+    let kept = world.pack.as_ref();
+    assert!(server_off_fits(kept, &[]));
+    assert!(server_off_fits(kept, &["ledger.jar".to_owned()]));
+    assert!(!server_off_fits(kept, &["fabric-api.jar".to_owned()]));
+    assert!(!server_off_fits(
+        kept,
+        &["ledger.jar".to_owned(), "ledger.jar".to_owned()]
+    ));
+    assert!(!server_off_fits(kept, &["../x".to_owned()]));
+    assert!(!server_off_fits(None, &["ledger.jar".to_owned()]));
     let mut off = world.clone();
     off.server_off.push("ledger.jar".to_owned());
     place_server(&s.root, &off).unwrap();

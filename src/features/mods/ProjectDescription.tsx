@@ -7,11 +7,13 @@ import { Segmented } from '../../components/Segmented';
 import a11y from '../../components/a11y.module.css';
 import { Dialog } from '../../components/Dialog';
 import { coveredByDialog } from '../../components/dialogStack';
-import { ourPicture } from './helpers';
+import { ourPicture, trailerOf } from './helpers';
 import { ProjectReview } from './ProjectReview';
+import { TrailerTile } from './ProjectTrailer';
 import { RichText } from './RichText';
 import catalog from './Catalog.module.css';
 import styles from './Project.module.css';
+import { onPhone } from '../instances/onPhone';
 
 /** Pictures drawn at most; the core keeps no more. */
 const PICTURES = 64;
@@ -206,6 +208,7 @@ export function ProjectDescription({
   const [open, setOpen] = useState<number | null>(null);
   const ours = review === null ? [] : reviewPictures(review);
   const pictures = ours.length > 0 ? ours : picturesOf(project);
+  const trailer = trailerOf(project);
   const { translation, waiting, late } = useTranslation(project);
   // A translation ready while the player reads the original does not replace it unasked.
   const [original, setOriginal] = useState<boolean | null>(null);
@@ -287,7 +290,16 @@ export function ProjectDescription({
         )}
       </div>
       {showReview ? (
-        <ProjectReview review={review} />
+        <>
+          {/* The review has its own pictures; the trailer leads it in a strip of its own. */}
+          {/* A phone shows the trailer as a row under the card instead. */}
+          {trailer !== null && !onPhone() && (
+            <ul className={styles.gallery} aria-label={t.gallery}>
+              <TrailerTile project={project} trailer={trailer} />
+            </ul>
+          )}
+          <ProjectReview review={review} />
+        </>
       ) : (
         <>
           <div
@@ -320,8 +332,9 @@ export function ProjectDescription({
               {whole ? t.showLess : t.showWhole}
             </button>
           )}
-          {pictures.length > 0 && (
+          {(pictures.length > 0 || (trailer !== null && !onPhone())) && (
             <ul className={styles.gallery} aria-label={t.gallery}>
+              {trailer !== null && <TrailerTile project={project} trailer={trailer} />}
               {pictures.map((picture, index) => (
                 <li key={picture.full}>
                   <button

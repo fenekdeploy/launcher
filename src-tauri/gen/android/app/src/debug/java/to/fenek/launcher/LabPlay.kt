@@ -16,6 +16,8 @@ object LabPlay {
   const val FILE = "lab-play"
   // Left for GameActivity: the game's Java compiles with its quick compiler alone.
   const val QUICK_JIT = "lab-quick-jit"
+  // Left for GameActivity: every game starts with no kept shader translations.
+  const val COLD = "lab-cold"
 
   @JvmStatic
   fun take(activity: Activity) {
@@ -30,10 +32,15 @@ object LabPlay {
     if (!testLab) return
     // The scenario (run.mjs, the manifest's test loops), one bit a try: +1 the nearest view,
     // to tell the phone's drawing from the work of the world around it; +2 Java's quick
-    // compiler alone (GameActivity reads QUICK_JIT). Anything else plays as a player would.
-    val tries = ((activity.intent?.getIntExtra("scenario", 1) ?: 1) - 1).takeIf { it in 0..3 } ?: 0
-    File(activity.filesDir, FILE).writeText(if (tries and 1 != 0) "play near\n" else "play\n")
+    // compiler alone (GameActivity reads QUICK_JIT); +4 the game started twice, the second
+    // start measured as a player's next game; +8 every start with no kept shader
+    // translations (GameActivity reads COLD). The launcher's core reads the words after
+    // "play" (commands/lab_play.rs). Anything else plays as a player would.
+    val tries = ((activity.intent?.getIntExtra("scenario", 1) ?: 1) - 1).takeIf { it in 0..15 } ?: 0
+    val words = listOfNotNull("play", "near".takeIf { tries and 1 != 0 }, "twice".takeIf { tries and 4 != 0 })
+    File(activity.filesDir, FILE).writeText(words.joinToString(" ") + "\n")
     File(activity.filesDir, QUICK_JIT).let { if (tries and 2 != 0) it.writeText("quick\n") else it.delete() }
+    File(activity.filesDir, COLD).let { if (tries and 8 != 0) it.writeText("cold\n") else it.delete() }
     // Statistics off before the launcher's core starts: Test Lab's phones are not players'.
     activity.filesDir.parentFile?.let { dir ->
       File(dir, "install-choices.json").writeText("{\"schemaVersion\":1,\"stats\":false}")

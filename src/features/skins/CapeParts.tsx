@@ -1,6 +1,6 @@
 // Cape constructor ("By parts") for the Create tab: edits cloth pattern,
 // banner layers, emblem, border, shading, and colours with live previews and Undo/Redo.
-import { type CSSProperties, useEffect, useId, useState } from 'react';
+import { type CSSProperties, useEffect, useId, useRef, useState } from 'react';
 import { usePhoneBack } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
@@ -127,7 +127,12 @@ export function CapeParts({
   const [ahead, setAhead] = useState<readonly CapeRecipe[]>([]);
   const titleId = useId();
 
+  /** Counts the changes asked: a drawing that comes back after a newer one is dropped. */
+  const asked = useRef(0);
+  /** An "Undo" or "Redo" is being drawn: another waits for it. */
+  const stepping = useRef(false);
   const commit = (next: CapeRecipe, drawn: DrawnCape) => {
+    asked.current += 1;
     setPast((was) => [...was, recipe].slice(-UNDO_MAX));
     setAhead([]);
     onChange(next, drawn);
@@ -136,13 +141,14 @@ export function CapeParts({
   const redraw = (next: CapeRecipe, tag: string) => {
     if (capeKit === null) return;
     setRefused(null);
+    const ask = (asked.current += 1);
     capeKit
       .draw(next, { size: 64, animation: 'none' })
       .then((drawn) => {
-        commit(next, drawn);
+        if (ask === asked.current) commit(next, drawn);
       })
       .catch(() => {
-        setRefused(tag);
+        if (ask === asked.current) setRefused(tag);
       });
   };
 
@@ -150,11 +156,14 @@ export function CapeParts({
     if (capeKit === null) return;
     const from = back ? past : ahead;
     const to = from[from.length - 1];
-    if (to === undefined) return;
+    if (to === undefined || stepping.current) return;
     setRefused(null);
+    const ask = (asked.current += 1);
+    stepping.current = true;
     capeKit
       .draw(to, { size: 64, animation: 'none' })
       .then((drawn) => {
+        if (ask !== asked.current) return;
         if (back) {
           setPast(from.slice(0, -1));
           setAhead((was) => [...was, recipe]);
@@ -164,7 +173,10 @@ export function CapeParts({
         }
         onChange(to, drawn);
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        stepping.current = false;
+      });
   };
 
   const colorRow = (key: CapeColorKey) => {

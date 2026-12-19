@@ -70,8 +70,6 @@
         "leadUpTo": "Bloger böliş şart emas. Launcher körinadigan Short, klip yoki strim tayyorlang va obunaçingiz bölmasa ham, har 1 000 ta köriş üçün {rate} gaça oling.",
         "promiseMoneyHead": "Haqiqiy pul.",
         "promiseMoney": "{threshold} yiğilgaç, USDT kabi kriptovalyutalarda tölov olasiz.",
-        "promiseEveryoneHead": "Har bir öyinçi üçün.",
-        "promiseEveryone": "Saralov yöq, obunaçilar soniga talab ham yöq.",
         "promiseSimpleHead": "Oson.",
         "promiseSimple": "Video tavsifi üçün havolani Launcher beradi.",
         "start": "Pul işlaş",
@@ -2420,7 +2418,6 @@
       },
       "search": "Versiyani topiş",
       "noMatch": "Mos versiyalar yöq.",
-      "verified": "Tekşirilgan",
       "latest": "Eng yangi",
       "selected": "Tanlangan: {id}",
       "noneSelected": "Versiyani tanlang.",
@@ -2846,13 +2843,13 @@
         },
         "missing_dependency": {
           "title": "Modga boşqa mod kerak",
-          "cause": "{mod} uçun {dependency}{required, select, none {} other { ({required})}} kerak, ammo u örnatilmagan.{count, plural, =1 {} one { Jami # ta kerakli mod yetişmayapti.} other { Jami # ta kerakli mod yetişmayapti.}}",
-          "fix": "Modlar jildiga Minecraft va mod yuklagiçning şu versiyasiga mos {dependency} ni qöşing yoki {mod} ni olib taşlang."
+          "cause": "{mod} faqat {dependency}{required, select, none {} other { ({required})}} bilan birga işlaydi, ammo {dependency} örnatilmagan.{count, plural, =1 {} one { Jami # ta kerakli mod yetişmayapti.} other { Jami # ta kerakli mod yetişmayapti.}}",
+          "fix": "Katalogdan {dependency} ni örnating yoki {mod} ni öçirib qöying."
         },
         "wrong_dependency_version": {
           "title": "Modga boşqa modning özga versiyasi kerak",
-          "cause": "{mod} uçun {dependency}{required, select, none {} other { {required}}} kerak{found, select, none {} other {, ammo {found} örnatilgan}}.{count, plural, =1 {} one { Jami # ta talab bajarilmagan.} other { Jami # ta talab bajarilmagan.}}",
-          "fix": "Modlar jildidagi {dependency} ni {mod} talab qilgan versiyaga yangilang yoki {mod} ning eskiroq versiyasidan foydalaning."
+          "cause": "{mod} uçun {dependency} ning boşqa versiyasi kerak{required, select, none {} other {: {required}}}{found, select, none {} other {, ammo sizda {found} örnatilgan}}.{count, plural, =1 {} one { Jami # ta modga boşqa modning özga versiyasi kerak.} other { Jami # ta modga boşqa modning özga versiyasi kerak.}}",
+          "fix": "Katalogdan {dependency} ning kerakli versiyasini örnating yoki {mod} ni öçirib qöying."
         },
         "wrong_minecraft_version": {
           "title": "Mod boşqa Minecraft versiyasi uçun",
@@ -2876,8 +2873,8 @@
         },
         "mod_for_other_loader": {
           "title": "Mod boşqa yuklagiç uçun",
-          "cause": "{file, select, none {Modlar jildidagi ayrim fayllar {loader, select, none {boşqa yuklagiç uçun yaratilgan} other {{loader} uçun yaratilgan modlar}}, şuning uçun bu öyin nusxasining yuklagiçi ularni ötkazib yuboradi.} other {{file} — {loader, select, none {boşqa yuklagiç uçun yaratilgan mod} other {{loader} uçun yaratilgan mod}}, şuning uçun bu öyin nusxasining yuklagiçi uni ötkazib yuboradi.}}",
-          "fix": "Uni olib taşlang yoki bu öyin nusxasining yuklagiçiga mos versiyasini yuklab oling."
+          "cause": "{file, select, none {Modlar jildidagi ayrim fayllar {loader, select, none {boşqa yuklagiç uçun yaratilgan} other {{loader} uçun yaratilgan modlar}}, şuning uçun bu öyin nusxasining yuklagiçi ularni ötkazib yuboradi.} other {{file} — {loader, select, none {boşqa yuklagiç uçun yaratilgan mod} other {{loader} uçun yaratilgan mod}}, şuning uçun bu öyin nusxasining yuklagiçi uni işga tuşira olmaydi.}}",
+          "fix": "Har bir şunday modning bu öyin nusxasidagi yuklagiçga mos versiyasini örnating yoki modni öçirib qöying."
         },
         "corrupt_mod_file": {
           "title": "Fayl buzilgan",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "Telefondagi Java",
-        "sectionHint": "Telefondagi Java versiyalari va ularda işlaydigan öyin nusxalari.",
         "hint": "Kompyuterdagi kabi, har bir versiya öziga mos Java bilan işlaydi. Java 25 ilovaga örnatilgan, Java 8, 17 va 21 esa öyin nusxasiga birinçi marta kerak bölganda yuklab olinadi.",
         "name": "Java {major}",
         "builtin": "Ilovaga örnatilgan",
@@ -3948,8 +3944,8 @@
         "unavailable": "Ilova yangilanişida qöşiladi",
         "uses": "{count, plural, =0 {Öyin nusxalari yöq} one {# ta öyin nusxasi} other {# ta öyin nusxasi}}",
         "remove": "Öçiriş",
-        "removeHint": "Undan foydalanadigan öyin nusxalari keyingi safar tiklanganda uni qayta yuklab oladi.",
-        "value": "Telefon uçun Java {major}"
+        "value": "Telefon uçun Java {major}",
+        "removeAgain": "Ushbu Java versiyasi kerak bölgan öyin nusxasi tiklanganda, Launcher uni qayta yuklab oladi."
       },
       "languages": {
         "title": "Interfeys tili",
@@ -4224,7 +4220,8 @@
       "exported": "{name} nomi bilan saqlandi. Yuborişdan oldin faylni tekşiring.",
       "exportCancelled": "Eksport bekor qilindi.",
       "running": "Bajarilmoqda",
-      "now": "hozir"
+      "now": "hozir",
+      "nothingYet": "Hali amallar bajarilmagan va öyin işga tuşirilmagan."
     },
     "about": {
       "title": "Dastur haqida",
@@ -4448,7 +4445,6 @@
       "installations": "Öyin nusxalari",
       "storage": "Barcha skrinshotlar {size} joy egallaydi",
       "noShots": "Kadrlar yo‘q",
-      "pressF2": "O‘yinda F2 ni bosing",
       "lastLine": "oxirgi kadr: {date}",
       "folder": "Jild",
       "toInstallation": "Öyin nusxasiga",
@@ -4520,7 +4516,6 @@
       "more": "Yana körsatiş",
       "notInCatalog": "Katalogda yöqmi? Modrinth yoki CurseForge’dagi loyiha havolasini kiriting, katalog uni qöşadi.",
       "addToCatalog": "Katalogga qöşiş",
-      "modpacksHint": "Mod töplami öz Minecraft versiyasi, mod yuklagiçi va modlariga ega yangi öyin nusxasi sifatida örnatiladi. packwiz töplamini qöşiş uçun uning pack.toml fayliga havolani «Katalogga qöşiş» bölimiga kiriting.",
       "importing": "Qöşilmoqda…",
       "by": "Muallif: {author}",
       "downloads": "{count} marta yuklab olingan",
@@ -4577,7 +4572,6 @@
         "notKept": "Hali katalogda saqlanmagan. Ilk bor örnatilganda manbadan yuklab olinadi.",
         "fetchAsked": "Katalog bu versiyani saqlamoqda.",
         "versionGone": "Bu versiya manbada endi yöq, lekin katalogda saqlanib qolgan.",
-        "onPhone": "Telefonda tekşirilgan",
         "phoneFact": "Telefonda",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, {phones, plural, one {# ta telefondan} other {# ta telefondan}} {passed} tasida olamga kirildi",
         "phoneHint": "Sinov telefonlarimizda aynan şu versiya tekşirilgan. Yangiroq versiyalar hali tekşirilmagan.",
@@ -4608,7 +4602,7 @@
         "anyChannel": "Har qanday tur",
         "noneMatch": "Tanlangan filtrlarga mos versiyalar yöq.",
         "showAll": "Barçasini körsatiş",
-        "held": "Katalog bu versiya faylini zararli kodga tekşirib, qaror qabul qilingunça töxtatib qöygan. Uni örnatib bölmaydi.",
+        "held": "Zararli kod tekşiruvidan söng bu versiya fayliga kirish vaqtinça çeklangan. Fayl xavfsizligi haqida qaror qabul qilingunça bu versiyani örnatib bölmaydi.",
         "playerPack": "Öyinçi töplami",
         "report": "Şikoyat qiliş",
         "reportReason": "Sabab",
@@ -4755,16 +4749,16 @@
         "phoneFailReasons": {
           "glibc": "kompyuterdagi Linux uchun kutubxona",
           "unsatisfied_link": "qurilmaga mos kelmaydigan nativ kutubxona",
-          "gl_unsupported": "grafika qo‘llab-quvvatlanmaydi",
+          "gl_unsupported": "qöllab-quvvatlanmaydigan grafik API",
           "mixin_crash": "miksinlarni yuklashda xato",
           "oom": "xotira yetishmadi",
           "native_crash": "nativ kodda nosozlik",
-          "timeout": "ishga tushayotganda qotib qoldi",
+          "timeout": "bosh menyuga yetib bormadi",
           "other": "ishga tushayotganda ishdan chiqdi"
         },
         "phoneRisk": "Telefonda ishlamasligi mumkin",
         "phoneRiskFact": "Telefonda ishga tushmasligi mumkin: {reasons} ishlatiladi.",
-        "phoneRiskHint": "Faylni avtomatik tekshirishda aniqlandi; telefonda hali tekshirilmagan.",
+        "phoneRiskHint": "Faylni avtomatik tekşirişda aniqlandi. Bu versiya telefonda hali tekşirilmagan.",
         "phoneRiskHere": "Bu versiya kompyuterga xos funksiyalardan ({reasons}) foydalanadi va bu telefonda ishlamasligi mumkin. U telefonda hali tekshirilmagan.",
         "phoneRiskReasons": {
           "vulkan_only": "Vulkan rendereri",
@@ -4783,7 +4777,9 @@
         "latestPackTitle": "Eng yangi versiya",
         "updatedOn": "Yangilangan: {date}",
         "sourceCheckedLabel": "Katalog tekshirgan",
-        "sourceCheckedTip": "Katalog tekshirgan: fayl serverlarimizda saqlanadi va xavfsizlik tekshiruvidan o‘tgan."
+        "sourceCheckedTip": "Katalog tekshirgan: fayl serverlarimizda saqlanadi va xavfsizlik tekshiruvidan o‘tgan.",
+        "trailer": "Treyler",
+        "trailerPlay": "Treylerni köriş"
       },
       "add": {
         "title": "{title} — {name}ga qöşiş",
@@ -4840,7 +4836,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} faqat {platforms} uchun kutubxonalarga ega, shuning uchun mod telefonda ishga tushmaydi.",
-        "otherPlatform": "{title} faqat {platforms} uchun kutubxonalarga ega, shuning uchun mod bu kompyuterda ishga tushmasligi mumkin."
+        "otherPlatform": "{title} faqat {platforms} uchun kutubxonalarga ega, shuning uchun mod bu kompyuterda ishga tushmasligi mumkin.",
+        "knownIntro": "Modlarning bu versiyalari o‘yinni kutilmaganda yopib yuborishi ma’lum:",
+        "knownNewer": "{title} {found} bilan o‘yin kutilmaganda yopilib qoladi. {good} versiyasida bu tuzatilgan.",
+        "knownOlder": "{title} {found} bilan o‘yin kutilmaganda yopilib qoladi. {good} versiyasi ishlaydi.",
+        "knownOff": "{title} {found} bilan o‘yin kutilmaganda yopilib qoladi, ishlaydigan versiyasi esa hali yo‘q.",
+        "updateTo": "{number} gacha yangilash",
+        "rollBack": "{number} ga qaytish",
+        "turnOff": "O‘chirish",
+        "replace": "{loader}ga mos versiyaga almaştiriş"
       },
       "launchCheck": {
         "title": "Öyin işga tuşmasligi mumkin",
@@ -4849,7 +4853,13 @@
         "fixedTitle": "Hammasi joyida",
         "fixed": "Mod fayllariga qaraganda, endi öyinni işga tuşirişga heç narsa tösqinlik qilmaydi.",
         "play": "Öynaş",
-        "start": "Baribir işga tuşiriş"
+        "start": "Baribir işga tuşiriş",
+        "knownTitle": "Modning bu versiyasida öyin yopilib qoladi",
+        "knownHelp": "Aynan şu versiyada boşqa öyinçilarning öyini yopilib qolgan. Mod töplamlarini tekşiriş va öyindagi sinovlarimiz ham buni tasdiqladi. Yeçim ham şu tarzda tekşirilgan.",
+        "fixPlay": "Tuzatiş va öynaş",
+        "playNewer": "{n} ga yangilaş va öynaş",
+        "playOlder": "{n} ga qaytiş va öynaş",
+        "playOff": "Öçiriş va öynaş"
       },
       "world": {
         "title": "{title} xaritasini {name} ga qöşiş",
@@ -5007,7 +5017,8 @@
           "zone": "Papka yoki zip tanlang",
           "hintSafe": "Biz faqat {launcher} papkasini o‘qiymiz va unda hech narsani o‘zgartirmaymiz."
         },
-        "downloading": "Modlar yuklab olinmoqda"
+        "downloading": "Modlar yuklab olinmoqda",
+        "fitsLess": "Yig‘ish"
       },
       "pack": {
         "install": "Örnatiş",
@@ -5098,7 +5109,8 @@
         "modrinthWay": "Nom yoki havola orqali",
         "curseforgeWay": "Faqat loyiha sahifasi havolasi",
         "searchModrinth": "Modrinth’da qidirish",
-        "tryLink": "Havola kiritish"
+        "tryLink": "Havola kiritish",
+        "packwizWay": "Mod töplamining pack.toml fayliga havola"
       },
       "links": {
         "title": "Bog‘liqliklar: {name}",
@@ -5267,8 +5279,6 @@
         "requestsGroup": "Katalogga so‘rovlaringiz",
         "requestsWaiting": "{count, plural, one {# ta so‘rov kutilmoqda} other {# ta so‘rov kutilmoqda}}",
         "fitsOnly": "Faqat moslari",
-        "phoneOnly": "Telefonda tekshirilgan",
-        "phoneAll": "Tekshirilmaganlar ham",
         "allOf": {
           "mod": "Barcha Modlar",
           "resourcepack": "Barcha resurs töplamlari",
@@ -5897,7 +5907,75 @@
         "findingDisguisedExecutable": "Boshqa fayl ko‘rinishida yashirilgan dastur ({entry})",
         "findingNativeLibrary": "Tizimning nativ kutubxonasi ({entry})",
         "findingUnreadableNested": "Ichki arxivni o‘qib bo‘lmaydi ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Modlaring",
+        "yourModsHelp": "Bu modlarni o‘zing qo‘shgansan, mod töplamida ular yo‘q. Boshqa amalni tanlamasang, yangilashda ular o‘zgarishsiz qoladi.",
+        "keep": "Qoldirish",
+        "off": "O‘chirish",
+        "remove": "Olib tashlash",
+        "inPack": "Endi bu mod töplamida ham bor. Ikkita nusxasi bo‘lsa, o‘yin ishga tushmaydi.",
+        "noVersion": "Minecraft {game} uchun versiyasi yo‘q",
+        "newer": "Minecraft {game} uchun {version} versiyasiga yangilanadi"
+      },
+      "packHistory": {
+        "title": "Tarix",
+        "help": "Oxirgi 10 ta versiya saqlanadi. Istalganini qaytarishing mumkin: do‘stlaring uni oddiy yangilanish sifatida olishadi va hech narsa yo‘qolmaydi.",
+        "all": "Barcha versiyalar",
+        "pageTitle": "Versiyalar tarixi",
+        "back": "Qaytarish",
+        "now": "hozir hammada bor",
+        "you": "Sen",
+        "someone": "Sobiq hammuallif",
+        "added": "+{count}",
+        "updated": "{count} ta yangilandi",
+        "removed": "{count} ta olib tashlandi",
+        "same": "o‘zgarishsiz",
+        "restored": "{version} qaytarildi",
+        "restoreTitle": "{version} hammaga qaytarilsinmi?",
+        "restoreText": "Do‘stlaring uni {number}-yangilanish sifatida olishadi. {version} versiyasi va undan keyingi barcha versiyalar tarixda qoladi.",
+        "restoreGo": "Hammaga qaytarish",
+        "restoring": "Qaytarilmoqda…",
+        "cancel": "Bekor qilish",
+        "done": "{version} versiyasi yana hammada bor, endi uning raqami — {number}.",
+        "behind": "Mod töplami hozirgina yangilandi. Mana versiyalarning yangilangan tarixi.",
+        "reading": "Tarix o‘qilmoqda…",
+        "failed": "Tarixni yuklab bo‘lmadi. Internet aloqangni tekshir va tarixni qayta och."
+      },
+      "packAuthors": {
+        "title": "Mod töplamini kim o‘zgartira oladi",
+        "help": "Hammualliflar ham sen kabi mod töplamini o‘z kompyuterida o‘zgartirib, «Hammada yangilash» tugmasini bosishi mumkin. Mod töplamini faqat sen o‘chirishing, uning kodini bekor qilishing va hammualliflarni tanlashing mumkin. Mod töplamini o‘rnatgan do‘stingni hammuallif qila olasan.",
+        "owner": "Yaratuvchi",
+        "author": "Hammuallif",
+        "you": "sen",
+        "notFriend": "Do‘stlaring orasida yo‘q",
+        "add": "Hammuallif qo‘shish",
+        "addTitle": "Hammuallif qo‘shish",
+        "addHint": "Mod töplamini o‘rnatgan do‘stlar",
+        "addNone": "Hali hech bir do‘sting mod töplamini o‘rnatmagan. O‘rnatishsa, ularni hammuallif qila olasan.",
+        "addGo": "Hammuallif qilish",
+        "adding": "Qo‘shilmoqda…",
+        "addNote": "Ko‘pi bilan {most} ta hammuallif bo‘lishi mumkin.",
+        "current": "eng yangi versiya",
+        "old": "eski versiya",
+        "more": "Yana: {nick}",
+        "remove": "Hammualliflikdan chiqarish",
+        "notInstalled": "{nick}da endi bu mod töplami yo‘q. Faqat shu mod töplamini o‘rnatgan do‘stingni hammuallif qila olasan.",
+        "full": "Mod töplamida allaqachon {most} ta hammuallif bor. Boshqasini qo‘shish uchun birini chiqar.",
+        "notAFriend": "{nick} endi do‘stlaring orasida yo‘q. Faqat do‘stingni hammuallif qila olasan.",
+        "cancel": "Bekor qilish"
+      },
+      "packAuthor": {
+        "tag": "Hammuallif",
+        "behind": "{nick} mod töplamini allaqachon {number} versiyasiga yangiladi.",
+        "behindYou": "Mod töplami allaqachon {number} versiyasiga yangilangan.",
+        "take": "{number} ni olish",
+        "takeFailed": "Yangi versiyani yuklab olib bo‘lmadi. Bir daqiqadan keyin yana urinib ko‘r.",
+        "newVersion": "Yangi versiya",
+        "whoFixed": "Mod töplamini kim olishini faqat uni yaratgan odam hal qiladi.",
+        "behindHelp": "Hech kimning o‘zgartirishlari yo‘qolmasligi uchun mod töplamini faqat eng so‘nggi versiya asosida yangilash mumkin. Avval {number} versiyasini yuklab ol. O‘zing qo‘shgan modlar saqlanib qoladi, keyin esa mod töplamini hamma uchun yangilay olasan."
+      },
+      "modpackIsInstallation": "Mod töplami öz Minecraft versiyasi, mod yuklagiçi va modlariga ega yangi öyin nusxasi sifatida örnatiladi."
     },
     "worlds": {
       "title": "Döstlar bilan olamlar",
@@ -7416,7 +7494,8 @@
           "downloading": "{version} versiyasi yuklanmoqda…",
           "ready": "{version} versiyasi yuklab olindi va Launcher yopilganda o‘rnatiladi.",
           "failed": "Oxirgi yangilanishni o‘rnatib bo‘lmadi.",
-          "readyPhone": "{version} versiyasi yuklab olindi. Uni o‘rnatish uchun «O‘rnatish»ni bosing."
+          "readyPhone": "{version} versiyasi yuklab olindi. Uni o‘rnatish uchun «O‘rnatish»ni bosing.",
+          "readyRestart": "{version} versiyasi yuklab olindi. Uni o‘rnatish uchun Launcherni qayta ishga tushir."
         },
         "fromStore": "Yangilanishlar Launcher o‘rnatilgan ilovalar do‘konidan keladi."
       },
@@ -7426,7 +7505,7 @@
         "install": "Yangilanishni o‘rnatib bo‘lmadi. Uni havola orqali yuklab oling.",
         "storage": "Telefoningizda yangilanish uchun joy yetarli emas. Biroz joy bo‘shating va «Yangilash»ni yana bosing.",
         "blocked": "Telefoningiz Launcherga yangilanishni o‘rnatishga ruxsat bermadi. Bunga ish profili, ota-ona nazorati yoki Play Protect sabab bo‘lishi mumkin. Yangi versiyani fenek.to saytidan yuklab oling.",
-        "conflict": "Telefoningizdagi Launcher boshqa manbadan o‘rnatilgan, shuning uchun bu yangilanishni o‘rnatib bo‘lmaydi. Uni yuklab olgan joyingizdan yangilang yoki o‘chirib, fenek.to saytidan qayta o‘rnating."
+        "conflict": "Telefoningizdagi Launcher boshqa manbadan o‘rnatilgan, shuning uchun bu yangilanishni uning o‘rniga o‘rnatib bo‘lmaydi. Uni yuklab olgan joyingizdan yangilang yoki o‘chirib, fenek.to saytidan qayta o‘rnating."
       },
       "rolledBack": "{failed} versiyasi to‘g‘ri ishga tushmadi, shuning uchun Launcher {version} versiyasiga qaytdi. Sozlamalaringiz yangilanishdan oldingi holatda qoldi. {failed} versiyasi qayta o‘rnatilmaydi, ammo tuzatilgan versiya o‘rnatiladi.",
       "notesLead": "Nima yangi:",
@@ -7453,8 +7532,8 @@
       "readyBarLater": "Keyinroq",
       "misplacedNotice": "Launcher o‘zi yangilanishi uchun uni «Applications» jildiga ko‘chiring.",
       "moveToApplications": "«Applications»ga ko‘chirish",
-      "noticeApt": "Bu nusxa APT repozitoriymizga ulangan .deb paketidan o‘rnatilgan. Uni terminalda yangilang:",
-      "noticeDnf": "Bu nusxa DNF repozitoriymizga ulangan .rpm paketidan o‘rnatilgan. Uni terminalda yangilang:",
+      "noticeApt": "Bu nusxa .deb paketidan o‘rnatilgan va yangilanishlarni APT repozitoriyimizdan oladi.",
+      "noticeDnf": "Bu nusxa .rpm paketidan o‘rnatilgan va yangilanishlarni DNF repozitoriyimizdan oladi.",
       "noticeFlatpak": "Bu nusxa Flatpak orqali o‘rnatilgan. Uni ilovalar markazida yoki terminalda yangilang:",
       "noticeExternal": "Bu nusxa tizimning paket menejeri orqali yangilanadi. Launcherni o‘sha yerda {version} versiyasiga yangilang.",
       "commandLabel": "Launcherni yangilash uchun terminal buyrug‘i",
@@ -7462,7 +7541,10 @@
       "copied": "Nusxalandi",
       "downloadManually": "Paketni qo‘lda yuklash",
       "noticeStore": "Bu nusxa ilovalar do‘konidan o‘rnatilgan. Launcherni o‘sha do‘konda {version} versiyasiga yangilang.",
-      "noticeZypper": "Bu nusxa zypper uchun repozitoriyimiz ulangan .rpm paketidan o‘rnatilgan. Uni terminalda yangilang:"
+      "noticeZypper": "Bu nusxa .rpm paketidan o‘rnatilgan va yangilanishlarni zypper uchun repozitoriyimizdan oladi.",
+      "availableBodyRestart": "Yangilanishni hozir yuklab ol, keyin uni o‘rnatish uchun Launcherni qayta ishga tushir.",
+      "readyBodyRestart": "Yangilanish yuklab olindi va tekshirildi. Launcherning bu nusxasi o‘rnatilgan papkasida emas, shuning uchun yangilanish faqat Launcher qayta ishga tushirilgandan keyin o‘rnatiladi.",
+      "readyShortRestart": "Yuklab olindi. O‘rnatish uchun Launcherni qayta ishga tushir."
     },
     "downloads": {
       "title": "Yuklamalar",
@@ -8094,7 +8176,8 @@
           "backupWorldDone": "«{name}» olamining zaxira nusxasi yaratildi",
           "worldMissing": "Bu o‘yin nusxasida «{name}» nomli olam yo‘q"
         }
-      }
+      },
+      "safetyTipShort": "Parolingizni, elektron xatlar va SMS orqali kelgan kodlarni heç kimga, hatto döstlaringizga ham aytmang."
     },
     "windowTitles": {
       "pickJava": "Java dasturini tanlang (java yoki javaw.exe)",
@@ -8948,7 +9031,8 @@
       "saved": "Saqlandi",
       "reset": "Qaytariş: {value}",
       "auto": "avtomatik",
-      "empty": "böş"
+      "empty": "böş",
+      "which": "Saqlanmagan:"
     },
     "sharedSettings": {
       "tag": "Umumiy",
@@ -9132,7 +9216,6 @@
           "config": "Sozlamalar papkasi",
           "crashReports": "Xatolik hisobotlari papkasi"
         },
-        "intro": "Telefon tizimi fayl menejerini bevosita ochishga ruxsat bermadi. Bu papkani «Fayllar» yoki ZArchiver orqali o‘zingiz ochishingiz mumkin — Launcher allaqachon Android tizim xotirasiga ulangan.",
         "pathLabel": "Fayl menejeridagi yo‘l",
         "filesApp": "Fayllar",
         "appName": "Fenek Launcher",
@@ -9148,7 +9231,19 @@
         "retryFull": "Qayta ochib ko‘rish",
         "retrying": "Ochilmoqda…",
         "copyPath": "Yo‘lni nusxalash",
-        "copied": "Nusxalandi"
+        "copied": "Nusxalandi",
+        "introShort": "Telefon bu papkani ocha olmadi. Faylni shu yerda qo‘shing yoki papkani «Fayllar» ilovasida o‘zingiz oching.",
+        "howManual": "O‘zingiz qanday ochasiz"
+      },
+      "fromGame": {
+        "title": "Faylni qo‘shib bo‘lmadi",
+        "pick": {
+          "mods": "Modni tanlang (.jar)",
+          "resourcepacks": "Resurs töplamini tanlang (.zip)",
+          "shaderpacks": "Şeyderni tanlang (.zip)"
+        },
+        "another": "Boshqasini tanlash",
+        "back": "O‘yinga qaytish"
       }
     },
     "parental": {
@@ -9423,7 +9518,8 @@
       "discordAdvancement": "Oxirgi yutuqni ko‘rsatish",
       "discordAdvancementHint": "Yutuqqa erishganingizdan keyin 10 daqiqa davomida holatingizdagi o‘yin ostida «Oxirgisi: Olmoslar!» kabi yozuv ko‘rinadi.",
       "discordBuildName": "Öyin nusxasi nomini ko‘rsatish",
-      "worldsTitle": "Do‘stlar bilan Olamlar"
+      "worldsTitle": "Do‘stlar bilan Olamlar",
+      "whatIsCounted": "Nimalar hisobga olinadi"
     },
     "voice": {
       "call": "Qo‘ng‘iroq qilish",
@@ -9836,6 +9932,48 @@
         "returnButton": "Fenekka qaytish",
         "openButton": "Fenekni ochish",
         "closeTab": "Bu varaqni yopishingiz mumkin."
+      },
+      "phoneLinks": {
+        "packs": "Resurs töplamlari",
+        "shaders": "Şeyderlar",
+        "mods": "Modlar",
+        "datapacks": "Datapaklar",
+        "own": "Özingniki: {count}",
+        "ownNone": "Hozircha özingniki yöq",
+        "catalog": "Katalogdan topiş",
+        "fromPhone": "Telefondan qöşiş",
+        "inLauncher": "Launcher’da oçiş",
+        "added": "Qöşildi va tekşirildi: {name}",
+        "helpCatalog": "Katalog: {version} uçun Fenek tekşirib bölgan töplamlar.",
+        "helpPhone": "Telefondan: masalan, «Yuklab olinganlar» içidan fayl tanla. Fenek avval uni tekşiradi.",
+        "helpAppears": "Yangi töplam darhol öyindagi röyxatda körinadi, qayta işga tuşiriş şart emas.",
+        "helpOldGame": "Bu ekranni qayta oçganingda yangi töplam körinadi.",
+        "helpRestart": "Yangi modlar öyinni qayta işga tuşirgandan keyin işlaydi.",
+        "helpModsCatalog": "Katalog: {version} uçun Fenek tekşirib bölgan modlar.",
+        "saveCopy": "Nusxa saqlaş",
+        "copySaved": "Nusxa saqlandi",
+        "sendFriend": "Döstga yuboriş",
+        "worldFacts": "{size} · öynalgan: {when}",
+        "helpSaveCopy": "Nusxa «Olam nusxalari»ga saqlanadi. Uni istalgan payt qayta tiklaşing mumkin.",
+        "helpSend": "Olam döstingga bitta fayl bölib boradi. Uni Fenek yoki Minecraft’da oça oladi.",
+        "copies": "Olam nusxalari",
+        "copiesFacts": "Nusxalar: {count} · {size}",
+        "copiesNone": "Hozircha nusxalar yöq",
+        "restore": "Tiklaş",
+        "restored": "Yangi olam sifatida tiklandi: {name}",
+        "allCopies": "Barça nusxalar Launcher’da",
+        "helpRestore": "«Tiklaş» nusxadan alohida yangi olam yaratadi, mavjud olam özgarmaydi.",
+        "screenshot": "Skrinşot",
+        "share": "Ulaşiş",
+        "allShots": "Barça skrinşotlar",
+        "safeTitle": "Kattalardan havolani oçib berişni söra",
+        "safeText": "Bolalar rejimida öyindagi havolalar oçilmaydi.",
+        "ok": "Tuşunarli",
+        "qr": "Ota-ona uçun QR",
+        "qrText": "Ota-onangdan telefon kamerasini şu kodga qaratişni söra. Havola ularning telefonida oçiladi.",
+        "noBrowser": "Bu telefonda havolani oçiş uçun brauzer yöq.",
+        "help": "Yordam",
+        "close": "Yopiş"
       }
     },
     "accountSafety": {
@@ -9930,7 +10068,7 @@
       "stripGame": "Minecraft {game}",
       "open": "Yutuqlarni ochish",
       "fresh": "Yangi",
-      "tabs": "Qaysi yutuqlar",
+      "tabs": "Yutuq turlari",
       "tabLauncher": "Launcher",
       "tabGame": "Minecraft",
       "tabMods": "Modlar",
@@ -9947,7 +10085,6 @@
       "failed": "Yutuqlarni yuklab bo‘lmadi.",
       "earned": "Qo‘lga kiritildi",
       "place": "«{world}» · {instance} · {date}",
-      "toastNew": "Yangi",
       "toastAll": "Barcha yutuqlar",
       "close": "Yopish",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "Kiyilgan",
         "wearAll": "Barchasini kiyish",
         "wearInstead": "O‘rniga kiyish",
-        "later": "Keyinroq",
-        "newOne": "Yangi bezak",
         "newMany": "{count, plural, one {# ta yangi bezak} other {# ta yangi bezak}}",
         "newAchievements": "{count, plural, one {# ta yangi yutuq} other {# ta yangi yutuq}}",
         "moreRewards": "{count, plural, one {Yana # ta mukofot} other {Yana # ta mukofot}}",
-        "moreAchievements": "{count, plural, one {Va yana # ta yutuq} other {Va yana # ta yutuq}}",
-        "alsoEarned": "Yana qo‘lga kiritildi: {names}",
         "choose": "Bezaklardan tanlash",
         "signIn": "Kiyish uchun Fenek akkauntingizga kiring.",
         "wearFailed": "Kiyib bo‘lmadi. Bir daqiqadan so‘ng qayta urinib ko‘ring.",
@@ -10083,16 +10216,17 @@
         "modWholeHow": "{mod} modidagi barcha yutuqlarni qo‘lga kiriting.",
         "modOneHow": "{mod} modida bu yutuqni qo‘lga kiriting.",
         "wholeTabHow": "«{tab}» varaqasidagi barcha yutuqlarni qo‘lga kiriting.",
-        "viewMode": "Ko‘rish rejimi",
+        "viewMode": "Taqib ko‘rish rejimi",
         "viewClose": "Yaqindan",
         "viewFull": "Butun qiyofa",
         "viewItem": "Faqat buyum",
         "zoomIn": "Yaqinlashtirish",
         "zoomOut": "Uzoqlashtirish",
         "expand": "Kattalashtirish",
-        "controlsHint": "Chap tugma bilan tortish — aylantirish · o‘ng tugma bilan tortish — surish · g‘ildirak — masshtab · ikki marta bosish — asliga qaytarish"
+        "controlsHint": "Chap tugma bilan tortish — aylantirish · o‘ng tugma bilan tortish — surish · g‘ildirak — masshtab · ikki marta bosish — asliga qaytarish",
+        "signInWear": "Kirish va taqish"
       },
-      "helpTip": "Uchta varaqda Launcher, Minecraft va modlar yutuqlari jamlangan. Istalgan mukofot yoki sovrinni bosib, 3D ko‘rinishda taqib ko‘ring: 3 tagacha sovrin taqish va nik yonida 3 tagacha nishon ko‘rsatish mumkin."
+      "helpTip": "Yutuqlar uchta varaqqa bo‘lingan: Launcher, Minecraft va Modlar. Istalgan mukofot yoki sovrinni bosib, 3D ko‘rinishda taqib ko‘ring. 3 tagacha sovrin taqish va nik yonida 3 tagacha nishon ko‘rsatish mumkin."
     },
     "space": {
       "title": "Joy yetarli emas",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Bu o‘yin nusxasining avvalgi o‘chirilishi hali tugamagan, uning fayllari band. Launcherni qayta ishga tushiring va yana urinib ko‘ring.",
     "This file is too large to share.": "Fayl juda katta, uni ulashib bo‘lmaydi.",
     "This server's game version isn't known yet.": "Bu serverdagi o‘yin versiyasi hali noma’lum.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Bu Java Apple silicon protsessorli Mac uchun yaratilgan va bu kompyuterda ishlamaydi. O‘yin sozlamalaridan boshqa Java tanlang yoki tanlashni Launcher’ga qo‘yib bering."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Bu Java Apple silicon protsessorli Mac uchun yaratilgan va bu kompyuterda ishlamaydi. O‘yin sozlamalaridan boshqa Java tanlang yoki tanlashni Launcher’ga qo‘yib bering.",
+    "Handoff failed: the world’s settings are too big.": "Xostlikni topshirib bo‘lmadi: olam sozlamalari hajmi juda katta.",
+    "Hosting was stopped while the world started.": "Olam ishga tushayotgan paytda xostlik to‘xtatildi."
   }
 }

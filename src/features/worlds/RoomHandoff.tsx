@@ -147,7 +147,14 @@ export function HandoffBanner({
   const [error, setError] = useState<string | null>(null);
 
   const summary = room.handoff ?? null;
-  const local = state.handoff?.room === room.id ? state.handoff : null;
+  const kept = state.handoff?.room === room.id ? state.handoff : null;
+  // A finished transfer of an earlier offer says nothing about a new one.
+  const stale =
+    kept !== null &&
+    (kept.phase === 'done' || kept.phase === 'failed') &&
+    summary !== null &&
+    kept.handoffId !== summary.id;
+  const local = stale ? null : kept;
 
   // Refresh the room page once when a local transfer finishes.
   const prevPhase = useRef<WorldsHandoffPhase | null>(local?.phase ?? null);
@@ -179,6 +186,8 @@ export function HandoffBanner({
     phase === 'preparing' || phase === 'waiting' || phase === 'sending' || phase === 'receiving';
   const committing = phase === 'committing';
   const finished = phase === 'done' || phase === 'failed';
+  // An offer whose transfer failed here can be taken again or declined.
+  const offered = isTarget && summary !== null && (local === null || phase === 'failed');
   const tone = handoffTone(phase);
 
   const phone = onPhone();
@@ -291,7 +300,7 @@ export function HandoffBanner({
           )}
         </div>
         <div className={styles.bandActions}>
-          {isTarget && local === null && summary !== null && !phone && (
+          {offered && !phone && (
             <Button
               size="small"
               variant="primary"
@@ -301,11 +310,12 @@ export function HandoffBanner({
               {busy === 'accept' ? h.accepting : h.accept}
             </Button>
           )}
-          {handoffId !== null && !finished && !committing && (inFlight || summary !== null) && (
-            <Button size="small" aria-disabled={busy !== null || undefined} onClick={cancel}>
-              {isTarget && local === null ? h.decline : t.cancel}
-            </Button>
-          )}
+          {handoffId !== null &&
+            (offered || (!finished && !committing && (inFlight || summary !== null))) && (
+              <Button size="small" aria-disabled={busy !== null || undefined} onClick={cancel}>
+                {offered ? h.decline : t.cancel}
+              </Button>
+            )}
         </div>
         {phase === 'done' && (
           <div className={styles.bandWide}>

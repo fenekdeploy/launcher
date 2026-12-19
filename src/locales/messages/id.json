@@ -70,8 +70,6 @@
         "leadUpTo": "Tidak perlu jadi kreator konten. Buat Short, klip, atau streaming yang menampilkan Launcher, dan dapatkan hingga {rate} per 1.000 tayangan, meski kamu belum punya subscriber.",
         "promiseMoneyHead": "Uang asli.",
         "promiseMoney": "Dibayar dalam koin seperti USDT setelah saldo mencapai {threshold}.",
-        "promiseEveryoneHead": "Untuk semua pemain.",
-        "promiseEveryone": "Tanpa seleksi atau jumlah minimum subscriber.",
         "promiseSimpleHead": "Mudah.",
         "promiseSimple": "Launcher menyediakan tautan untuk deskripsi video.",
         "start": "Mulai dapat uang",
@@ -2420,7 +2418,6 @@
       },
       "search": "Cari versi",
       "noMatch": "Tidak ada versi yang cocok.",
-      "verified": "Terverifikasi",
       "latest": "Terbaru",
       "selected": "Dipilih: {id}",
       "noneSelected": "Pilih versi.",
@@ -2845,13 +2842,13 @@
         },
         "missing_dependency": {
           "title": "Mod memerlukan Mod lain",
-          "cause": "{mod} memerlukan {dependency}{required, select, none {} other { ({required})}}, tetapi belum terpasang.{count, plural, =1 {} other { Total ada # persyaratan yang belum terpenuhi.}}",
-          "fix": "Tambahkan {dependency} yang sesuai dengan versi Minecraft dan Mod Loader ini ke folder Mod, atau hapus {mod}."
+          "cause": "{mod} memerlukan {dependency}{required, select, none {} other { ({required})}}, tetapi {dependency} belum terpasang.{count, plural, =1 {} other { Total ada # Mod yang belum terpasang.}}",
+          "fix": "Pasang {dependency} dari katalog, atau nonaktifkan {mod}."
         },
         "wrong_dependency_version": {
           "title": "Mod perlu versi lain dari Mod lain",
-          "cause": "{mod} memerlukan {dependency}{required, select, none {} other { {required}}}{found, select, none {} other {, tetapi yang terpasang adalah {found}}}.{count, plural, =1 {} other { Total ada # persyaratan yang belum terpenuhi.}}",
-          "fix": "Perbarui {dependency} di folder Mod ke versi yang diminta {mod}, atau gunakan {mod} versi lebih lama."
+          "cause": "{mod} memerlukan versi lain dari {dependency}{required, select, none {} other {: {required}}}{found, select, none {} other {, tetapi yang terpasang adalah {found}}}.{count, plural, =1 {} other { Total ada # Mod yang memerlukan versi lain dari Mod lain.}}",
+          "fix": "Pasang versi {dependency} yang sesuai dari katalog, atau nonaktifkan {mod}."
         },
         "wrong_minecraft_version": {
           "title": "Mod untuk versi Minecraft lain",
@@ -2875,8 +2872,8 @@
         },
         "mod_for_other_loader": {
           "title": "Mod untuk Mod Loader lain",
-          "cause": "{file, select, none {Beberapa file di folder Mod {loader, select, none {dibuat untuk Mod Loader lain} other {adalah Mod untuk {loader}}}, jadi dilewati oleh Mod Loader Instalasi ini.} other {{file} {loader, select, none {dibuat untuk Mod Loader lain} other {adalah Mod untuk {loader}}}, jadi dilewati oleh Mod Loader Instalasi ini.}}",
-          "fix": "Hapus Mod tersebut, atau unduh versi yang dibuat untuk Mod Loader Instalasi ini."
+          "cause": "{file, select, none {Beberapa file di folder Mod {loader, select, none {dibuat untuk Mod Loader lain} other {adalah Mod untuk {loader}}}, jadi dilewati oleh Mod Loader Instalasi ini.} other {{file} {loader, select, none {dibuat untuk Mod Loader lain} other {adalah Mod untuk {loader}}}, jadi tidak bisa dijalankan oleh Mod Loader Instalasi ini.}}",
+          "fix": "Untuk setiap Mod tersebut, pasang versi yang dibuat untuk Mod Loader Instalasi ini atau nonaktifkan Mod itu."
         },
         "corrupt_mod_file": {
           "title": "File rusak",
@@ -3938,7 +3935,6 @@
       },
       "phoneJava": {
         "title": "Java di Ponsel",
-        "sectionHint": "Versi Java di ponsel dan Instalasi yang memakai tiap versi.",
         "hint": "Setiap versi game memakai Java yang sesuai, seperti di komputer. Java 25 sudah disertakan dalam aplikasi, sedangkan Java 8, 17, dan 21 diunduh saat pertama kali dibutuhkan oleh Instalasi.",
         "name": "Java {major}",
         "builtin": "Bawaan aplikasi",
@@ -3948,8 +3944,8 @@
         "unavailable": "Hadir di pembaruan aplikasi",
         "uses": "{count, plural, =0 {Tidak ada Instalasi} other {# Instalasi}}",
         "remove": "Hapus",
-        "removeHint": "Instalasi yang memakai Java ini akan mengunduhnya lagi saat diperbaiki berikutnya.",
-        "value": "Java {major} untuk ponsel"
+        "value": "Java {major} untuk ponsel",
+        "removeAgain": "Saat kamu memperbaiki Instalasi yang membutuhkan versi Java ini, Launcher akan mengunduhnya lagi."
       },
       "languages": {
         "title": "Bahasa Antarmuka",
@@ -4109,7 +4105,8 @@
       },
       "discordAdvancement": "Tampilkan kemajuan terakhir",
       "discordAdvancementHint": "Selama 10 menit setelah kamu meraih kemajuan, baris seperti “Terakhir: Berlian!” akan muncul di bawah game pada statusmu.",
-      "worldsTitle": "Dunia bersama teman"
+      "worldsTitle": "Dunia bersama teman",
+      "whatIsCounted": "Yang kami hitung"
     },
     "storage": {
       "issuesTitle": "Info Penyimpanan"
@@ -4282,7 +4279,8 @@
       "exported": "Disimpan sebagai {name}. Periksa file sebelum mengirimnya.",
       "exportCancelled": "Ekspor dibatalkan.",
       "running": "Berlangsung",
-      "now": "sekarang"
+      "now": "sekarang",
+      "nothingYet": "Belum ada operasi atau peluncuran game."
     },
     "about": {
       "title": "Tentang",
@@ -4506,7 +4504,6 @@
       "installations": "Instalasi",
       "storage": "Semua tangkapan layar memakai {size}",
       "noShots": "Belum ada gambar",
-      "pressF2": "Tekan F2 di dalam game",
       "lastLine": "tangkapan terakhir {date}",
       "folder": "Folder",
       "toInstallation": "Ke Instalasi",
@@ -4578,7 +4575,6 @@
       "more": "Lihat lagi",
       "notInCatalog": "Tidak ada di katalog? Tempel tautan proyek dari Modrinth atau CurseForge untuk menambahkannya ke katalog.",
       "addToCatalog": "Tambah ke katalog",
-      "modpacksHint": "Modpack dipasang sebagai Instalasi baru dengan versi Minecraft, Mod Loader, dan Mod tersendiri. Untuk menambahkan Modpack packwiz, tempel tautan pack.toml-nya di “Tambah ke katalog”.",
       "importing": "Menambahkan…",
       "by": "oleh {author}",
       "downloads": "{count} unduhan",
@@ -4635,7 +4631,6 @@
         "notKept": "Proyek ini belum ada di katalog. Proyek ini akan diunduh dari sumbernya saat pertama kali dipasang.",
         "fetchAsked": "Katalog sedang menyimpan versi ini.",
         "versionGone": "Versi ini sudah tidak ada di sumbernya, tetapi masih ada di katalog.",
-        "onPhone": "Diuji di ponsel",
         "phoneFact": "Di ponsel",
         "phoneCheck": "{day}: {game}, {loader} {loaderVersion}, berhasil masuk ke Dunia di {passed} dari {phones, plural, other {# ponsel}}",
         "phoneHint": "Versi inilah yang diuji di ponsel pengujian kami. Versi yang lebih baru belum diuji.",
@@ -4666,7 +4661,7 @@
         "anyChannel": "Semua jenis",
         "noneMatch": "Tidak ada versi yang sesuai dengan filter yang dipilih.",
         "showAll": "Tampilkan semua",
-        "held": "File versi ini ditahan setelah diperiksa oleh katalog untuk mendeteksi malware. Sampai ada keputusan, versi ini tidak bisa dipasang.",
+        "held": "Kami membatasi sementara akses ke file versi ini setelah pemeriksaan malware di katalog. Versi ini tidak bisa dipasang sampai kami memastikan apakah file ini aman.",
         "playerPack": "Modpack pemain",
         "report": "Laporkan",
         "reportReason": "Alasan",
@@ -4817,12 +4812,12 @@
           "mixin_crash": "konflik Mod Loader saat memuat mixin",
           "oom": "kehabisan memori",
           "native_crash": "crash pada kode native",
-          "timeout": "macet sebelum layar judul muncul",
+          "timeout": "tidak sampai ke menu utama",
           "other": "crash saat memulai"
         },
         "phoneRisk": "Mungkin tidak bisa berjalan di ponsel",
         "phoneRiskFact": "Mungkin tidak bisa dijalankan di ponsel: memakai {reasons}.",
-        "phoneRiskHint": "Terdeteksi lewat pemindaian file otomatis; belum diuji di ponsel.",
+        "phoneRiskHint": "Terdeteksi lewat pemindaian file otomatis; versi ini belum diuji di ponsel.",
         "phoneRiskHere": "Versi ini memakai fitur PC ({reasons}) dan mungkin tidak bisa berjalan di ponsel ini. Versi ini belum diuji di ponsel.",
         "phoneRiskReasons": {
           "vulkan_only": "perender Vulkan",
@@ -4841,7 +4836,9 @@
         "latestPackTitle": "Versi terbaru",
         "updatedOn": "Diperbarui {date}",
         "sourceCheckedLabel": "Diperiksa oleh katalog",
-        "sourceCheckedTip": "Diperiksa oleh katalog: file disimpan di Server kami dan telah lolos pemeriksaan keamanan."
+        "sourceCheckedTip": "Diperiksa oleh katalog: file disimpan di Server kami dan telah lolos pemeriksaan keamanan.",
+        "trailer": "Trailer",
+        "trailerPlay": "Tonton trailer"
       },
       "add": {
         "title": "Tambah {title} ke {name}",
@@ -4898,7 +4895,15 @@
           "java": "Java"
         },
         "pcOnly": "{title} hanya memiliki pustaka untuk {platforms}, jadi Mod ini tidak bisa dijalankan di ponsel.",
-        "otherPlatform": "{title} hanya memiliki pustaka native untuk {platforms}, jadi Mod ini mungkin tidak bisa dijalankan di komputer ini."
+        "otherPlatform": "{title} hanya memiliki pustaka native untuk {platforms}, jadi Mod ini mungkin tidak bisa dijalankan di komputer ini.",
+        "knownIntro": "Versi Mod berikut diketahui membuat game tertutup sendiri:",
+        "knownNewer": "{title} {found} membuat game tertutup sendiri. Masalah ini sudah diperbaiki di versi {good}.",
+        "knownOlder": "{title} {found} membuat game tertutup sendiri. Versi {good} bisa digunakan.",
+        "knownOff": "{title} {found} membuat game tertutup sendiri, dan belum ada versi yang bisa digunakan.",
+        "updateTo": "Perbarui ke {number}",
+        "rollBack": "Kembali ke {number}",
+        "turnOff": "Nonaktifkan",
+        "replace": "Ganti ke versi {loader}"
       },
       "launchCheck": {
         "title": "Game mungkin tidak bisa dimulai",
@@ -4907,7 +4912,13 @@
         "cancel": "Nanti saja",
         "fixedTitle": "Semuanya sudah siap",
         "fixed": "File Mod kini tidak lagi menghalangi game untuk dimulai.",
-        "play": "Main"
+        "play": "Main",
+        "knownTitle": "Versi Mod ini membuat game crash",
+        "knownHelp": "Game pemain lain crash saat memakai versi yang sama persis. Pemeriksaan Modpack dan pengujian game kami juga mengonfirmasinya. Solusinya sudah diuji dengan cara yang sama.",
+        "fixPlay": "Perbaiki dan main",
+        "playNewer": "Perbarui ke {n} dan main",
+        "playOlder": "Kembali ke {n} dan main",
+        "playOff": "Nonaktifkan dan main"
       },
       "world": {
         "title": "Tambahkan peta {title} ke {name}",
@@ -5065,7 +5076,8 @@
           "zone": "Pilih folder atau zip"
         },
         "downloading": "Mengunduh Mod",
-        "latestSnapshot": "Snapshot terbaru"
+        "latestSnapshot": "Snapshot terbaru",
+        "fitsLess": "Lebih sedikit"
       },
       "pack": {
         "install": "Pasang",
@@ -5156,7 +5168,8 @@
         "modrinthWay": "Dengan nama atau tautan",
         "curseforgeWay": "Hanya tautan halaman proyek",
         "searchModrinth": "Cari di Modrinth",
-        "tryLink": "Tempel tautan"
+        "tryLink": "Tempel tautan",
+        "packwizWay": "Tautan ke pack.toml Modpack"
       },
       "links": {
         "title": "Dependensi: {name}",
@@ -5325,8 +5338,6 @@
         "requestsGroup": "Permintaanmu ke katalog",
         "requestsWaiting": "{count, plural, other {# permintaan menunggu}}",
         "fitsOnly": "Hanya yang cocok",
-        "phoneOnly": "Teruji di ponsel",
-        "phoneAll": "Tampilkan juga yang belum diuji",
         "allOf": {
           "mod": "Semua Mod",
           "resourcepack": "Semua Paket Sumber",
@@ -5955,7 +5966,75 @@
         "findingDisguisedExecutable": "Program tersembunyi yang menyamar sebagai file lain ({entry})",
         "findingNativeLibrary": "Pustaka sistem native ({entry})",
         "findingUnreadableNested": "Arsip di dalam arsip yang tidak bisa dibaca ({entry})"
-      }
+      },
+      "packYours": {
+        "yourMods": "Mod Kamu",
+        "yourModsHelp": "Mod ini kamu tambahkan sendiri dan tidak ada di Modpack. Pembaruan tidak akan mengubahnya kecuali kamu memilih tindakan lain.",
+        "keep": "Simpan",
+        "off": "Nonaktifkan",
+        "remove": "Hapus",
+        "inPack": "Sekarang Mod ini juga ada di Modpack. Kalau ada dua salinan, game tidak bisa dijalankan.",
+        "noVersion": "Tidak ada versi untuk Minecraft {game}",
+        "newer": "Akan diperbarui ke {version} untuk Minecraft {game}"
+      },
+      "packHistory": {
+        "title": "Riwayat",
+        "help": "10 versi terakhir disimpan. Kamu bisa mengembalikan versi mana pun: teman-teman akan menerimanya sebagai pembaruan biasa, dan tidak ada yang hilang.",
+        "all": "Semua versi",
+        "pageTitle": "Riwayat versi",
+        "back": "Kembalikan",
+        "now": "semua sudah punya",
+        "you": "Kamu",
+        "someone": "Mantan rekan pembuat",
+        "added": "+{count}",
+        "updated": "{count} diperbarui",
+        "removed": "{count} dihapus",
+        "same": "tanpa perubahan",
+        "restored": "mengembalikan {version}",
+        "restoreTitle": "Kembalikan {version} untuk semua?",
+        "restoreText": "Teman-teman akan menerimanya sebagai pembaruan {number}. Versi {version} dan semua versi setelahnya tetap tersimpan di riwayat.",
+        "restoreGo": "Kembalikan untuk semua",
+        "restoring": "Mengembalikan…",
+        "cancel": "Batal",
+        "done": "Versi {version} sudah kembali untuk semua, kini dengan nomor {number}.",
+        "behind": "Modpack baru saja diperbarui. Ini riwayat versi terbarunya.",
+        "reading": "Memuat riwayat…",
+        "failed": "Gagal memuat riwayat. Periksa koneksi internetmu lalu buka lagi."
+      },
+      "packAuthors": {
+        "title": "Yang bisa mengedit Modpack",
+        "help": "Rekan pembuat bisa mengubah Modpack di komputer mereka dan menekan \"Perbarui untuk semua\", sama seperti kamu. Hanya kamu yang bisa menghapus Modpack, mencabut kodenya, atau memilih rekan pembuat. Kamu bisa menjadikan teman sebagai rekan pembuat setelah mereka memasang Modpack ini.",
+        "owner": "Pembuat",
+        "author": "Rekan pembuat",
+        "you": "kamu",
+        "notFriend": "Bukan teman kamu",
+        "add": "Tambah rekan pembuat",
+        "addTitle": "Tambah rekan pembuat",
+        "addHint": "Teman yang memasang Modpack ini",
+        "addNone": "Belum ada teman kamu yang memasang Modpack ini. Setelah ada yang memasangnya, kamu bisa menjadikan mereka rekan pembuat.",
+        "addGo": "Jadikan rekan pembuat",
+        "adding": "Menambahkan…",
+        "addNote": "Kamu bisa punya hingga {most} rekan pembuat.",
+        "current": "punya versi terbaru",
+        "old": "punya versi lama",
+        "more": "Lainnya: {nick}",
+        "remove": "Hapus dari daftar rekan pembuat",
+        "notInstalled": "{nick} sudah tidak punya Modpack ini. Hanya teman yang sudah menginstal Modpack ini dan belum menghapusnya yang bisa jadi rekan pembuat.",
+        "full": "Modpack ini sudah punya {most} rekan pembuat. Hapus salah satunya untuk menambahkan yang lain.",
+        "notAFriend": "{nick} sudah bukan teman kamu. Hanya teman yang bisa jadi rekan pembuat.",
+        "cancel": "Batal"
+      },
+      "packAuthor": {
+        "tag": "Rekan pembuat",
+        "behind": "{nick} sudah memperbarui Modpack ke versi {number}.",
+        "behindYou": "Modpack sudah diperbarui ke versi {number}.",
+        "behindHelp": "Pakai versi terbaru dulu agar perubahan dari siapa pun tidak hilang. Ambil versi {number} dulu. Mod kamu tetap ada, lalu kamu bisa memperbarui Modpack untuk semua orang.",
+        "take": "Ambil {number}",
+        "takeFailed": "Gagal mengunduh versi baru. Coba lagi satu menit lagi.",
+        "newVersion": "Versi baru",
+        "whoFixed": "Hanya pembuat Modpack yang bisa menentukan siapa yang mendapatkannya."
+      },
+      "modpackIsInstallation": "Modpack dipasang sebagai Instalasi baru dengan versi Minecraft, Mod Loader, dan Mod tersendiri."
     },
     "worlds": {
       "title": "Dunia bersama teman",
@@ -7474,7 +7553,8 @@
           "downloading": "Mengunduh versi {version}…",
           "ready": "Versi {version} sudah diunduh dan akan dipasang saat kamu menutup Launcher.",
           "failed": "Pembaruan terakhir gagal dipasang.",
-          "readyPhone": "Versi {version} sudah diunduh. Tekan “Pasang” untuk memasangnya."
+          "readyPhone": "Versi {version} sudah diunduh. Tekan “Pasang” untuk memperbarui.",
+          "readyRestart": "Versi {version} sudah diunduh. Mulai ulang Launcher untuk memasangnya."
         },
         "fromStore": "Pembaruan tersedia melalui toko aplikasi tempat kamu memasang Launcher."
       },
@@ -7511,8 +7591,8 @@
       "readyBarLater": "Nanti",
       "misplacedNotice": "Pindahkan Launcher ke folder Aplikasi agar bisa diperbarui otomatis.",
       "moveToApplications": "Pindahkan ke Aplikasi",
-      "noticeApt": "Launcher ini dipasang dari paket .deb dengan repositori APT kami. Perbarui lewat terminal:",
-      "noticeDnf": "Launcher ini dipasang dari paket .rpm dengan repositori DNF kami. Perbarui lewat terminal:",
+      "noticeApt": "Launcher ini dipasang dari paket .deb dan mendapat pembaruan dari repositori APT kami.",
+      "noticeDnf": "Launcher ini dipasang dari paket .rpm dan mendapat pembaruan dari repositori DNF kami.",
       "noticeFlatpak": "Launcher ini dikelola oleh Flatpak. Perbarui lewat toko aplikasi atau terminal:",
       "noticeExternal": "Launcher ini dikelola oleh pengelola paket sistem. Perbarui lewat pengelola paket untuk memasang versi {version}.",
       "commandLabel": "Perintah terminal untuk memperbarui Launcher",
@@ -7520,7 +7600,10 @@
       "copied": "Disalin",
       "downloadManually": "Unduh paket secara manual",
       "noticeStore": "Launcher ini dipasang dari toko aplikasi. Perbarui di sana ke versi {version}.",
-      "noticeZypper": "Launcher ini dipasang dari paket .rpm dengan repositori kami untuk zypper. Perbarui lewat terminal:"
+      "noticeZypper": "Launcher ini dipasang dari paket .rpm dan mendapat pembaruan dari repositori kami untuk zypper.",
+      "availableBodyRestart": "Unduh sekarang, lalu mulai ulang Launcher untuk memasangnya.",
+      "readyBodyRestart": "Pembaruan sudah diunduh dan diperiksa. Launcher ini berada di luar folder pemasangannya, jadi mulai ulang Launcher untuk memasang pembaruan.",
+      "readyShortRestart": "Sudah diunduh. Mulai ulang Launcher untuk memasangnya."
     },
     "downloads": {
       "title": "Unduhan",
@@ -8152,7 +8235,8 @@
           "backupWorldDone": "Cadangan Dunia {name} sudah dibuat",
           "worldMissing": "Tidak ada Dunia bernama {name} di Instalasi ini"
         }
-      }
+      },
+      "safetyTipShort": "Jangan pernah beri tahu siapa pun kata sandi atau kode dari email dan SMS, bahkan temanmu."
     },
     "voice": {
       "call": "Telepon",
@@ -9117,7 +9201,8 @@
       "saved": "Tersimpan",
       "reset": "Kembalikan: {value}",
       "auto": "otomatis",
-      "empty": "kosong"
+      "empty": "kosong",
+      "which": "Belum disimpan:"
     },
     "sharedSettings": {
       "tag": "Bersama",
@@ -9300,7 +9385,6 @@
           "config": "Folder pengaturan",
           "crashReports": "Folder laporan crash"
         },
-        "intro": "Firmware ponselmu tidak mengizinkan pengelola file sistem dibuka langsung. Kamu bisa membuka folder ini sendiri lewat File atau ZArchiver — Launcher sudah terhubung ke penyimpanan sistem Android.",
         "pathLabel": "Lokasi di pengelola file",
         "filesApp": "File",
         "appName": "Fenek Launcher",
@@ -9316,9 +9400,21 @@
         "retryFull": "Coba buka lagi",
         "retrying": "Membuka…",
         "copyPath": "Salin lokasi",
-        "copied": "Disalin"
+        "copied": "Disalin",
+        "introShort": "Ponselmu tidak bisa membuka folder ini. Tambahkan file di sini, atau buka sendiri foldernya lewat File.",
+        "howManual": "Cara membuka sendiri"
       },
-      "shareSkinHint": "Kirim file Skin ke aplikasi lain"
+      "shareSkinHint": "Kirim file Skin ke aplikasi lain",
+      "fromGame": {
+        "title": "Tidak bisa menambahkan file",
+        "pick": {
+          "mods": "Pilih Mod (.jar)",
+          "resourcepacks": "Pilih Paket Sumber (.zip)",
+          "shaderpacks": "Pilih Shader (.zip)"
+        },
+        "another": "Pilih yang lain",
+        "back": "Kembali ke game"
+      }
     },
     "parental": {
       "section": "Untuk orang tua",
@@ -9836,6 +9932,48 @@
         "returnButton": "Kembali ke Fenek",
         "openButton": "Buka Fenek",
         "closeTab": "Kamu bisa menutup tab ini."
+      },
+      "phoneLinks": {
+        "packs": "Paket Sumber",
+        "shaders": "Shader",
+        "mods": "Mod",
+        "datapacks": "Data Pack",
+        "own": "Punyamu: {count}",
+        "ownNone": "Kamu belum punya",
+        "catalog": "Cari di katalog",
+        "fromPhone": "Tambah dari HP",
+        "inLauncher": "Buka di Launcher",
+        "added": "Ditambahkan dan diperiksa: {name}",
+        "helpCatalog": "Katalog: paket untuk {version} yang sudah diperiksa Fenek.",
+        "helpPhone": "Dari HP: pilih file, misalnya dari folder Unduhan. Fenek akan memeriksanya dulu.",
+        "helpAppears": "Paket baru langsung muncul di daftar dalam game, tanpa perlu memulai ulang game.",
+        "helpOldGame": "Paket baru akan muncul saat kamu membuka layar ini lagi.",
+        "helpRestart": "Mod baru mulai bekerja setelah kamu memulai ulang game.",
+        "helpModsCatalog": "Katalog: Mod untuk {version} yang sudah diperiksa Fenek.",
+        "saveCopy": "Simpan salinan",
+        "copySaved": "Salinan disimpan",
+        "sendFriend": "Kirim ke teman",
+        "worldFacts": "{size} · dimainkan {when}",
+        "helpSaveCopy": "Salinan disimpan di Salinan Dunia dan bisa kamu pulihkan kapan saja.",
+        "helpSend": "Temanmu akan menerima Dunia dalam satu file yang bisa dibuka di Fenek atau Minecraft.",
+        "copies": "Salinan Dunia",
+        "copiesFacts": "Salinan: {count} · {size}",
+        "copiesNone": "Belum ada salinan",
+        "restore": "Pulihkan",
+        "restored": "Dipulihkan sebagai Dunia baru: {name}",
+        "allCopies": "Semua salinan di Launcher",
+        "helpRestore": "“Pulihkan” membuat Dunia terpisah dari salinan, jadi tidak ada yang tertimpa.",
+        "screenshot": "Tangkapan Layar",
+        "share": "Bagikan",
+        "allShots": "Semua tangkapan layar",
+        "safeTitle": "Minta orang dewasa membuka tautan ini",
+        "safeText": "Mode anak tidak membuka tautan dari game.",
+        "ok": "Mengerti",
+        "qr": "QR untuk orang tua",
+        "qrText": "Minta orang tuamu memindai kode ini dengan HP mereka untuk membuka tautannya.",
+        "noBrowser": "Tidak ada browser di HP ini untuk membuka tautan.",
+        "help": "Bantuan",
+        "close": "Tutup"
       }
     },
     "accountSafety": {
@@ -9947,7 +10085,6 @@
       "failed": "Gagal memuat pencapaian.",
       "earned": "Diraih",
       "place": "“{world}” · {instance} · {date}",
-      "toastNew": "Baru",
       "toastAll": "Semua pencapaian",
       "close": "Tutup",
       "groups": {
@@ -10065,13 +10202,9 @@
         "worn": "Dipakai",
         "wearAll": "Pakai semua",
         "wearInstead": "Ganti dengan ini",
-        "later": "Nanti",
-        "newOne": "Kosmetik baru",
         "newMany": "{count, plural, other {# kosmetik baru}}",
         "newAchievements": "{count, plural, other {# pencapaian baru}}",
         "moreRewards": "{count, plural, other {# hadiah lagi}}",
-        "moreAchievements": "{count, plural, other {Dan # pencapaian lagi}}",
-        "alsoEarned": "Juga diraih: {names}",
         "choose": "Pilih di Kosmetik",
         "signIn": "Masuk ke Akun Fenek kamu untuk memakainya.",
         "wearFailed": "Gagal memakai. Coba lagi satu menit lagi.",
@@ -10090,9 +10223,10 @@
         "zoomIn": "Perbesar",
         "zoomOut": "Perkecil",
         "expand": "Perluas pratinjau",
-        "controlsHint": "Seret untuk memutar · seret dengan klik kanan untuk menggeser · gulir untuk memperbesar atau memperkecil · klik dua kali untuk mengatur ulang"
+        "controlsHint": "Seret untuk memutar · seret dengan klik kanan untuk menggeser · gulir untuk memperbesar atau memperkecil · klik dua kali untuk mengatur ulang",
+        "signInWear": "Masuk dan pakai"
       },
-      "helpTip": "Tiga tab menampilkan pencapaian Launcher, Minecraft, dan Mod. Klik hadiah atau trofi mana saja untuk mencobanya dalam 3D. Kamu bisa memakai hingga 3 trofi dan menampilkan hingga 3 lencana di samping Nama Pemain kamu."
+      "helpTip": "Pencapaian dibagi menjadi tiga tab: Launcher, Minecraft, dan Mod. Klik hadiah atau trofi mana saja untuk mencobanya dalam 3D. Kamu bisa memakai hingga 3 trofi dan menampilkan hingga 3 lencana di samping Nama Pemain kamu."
     },
     "space": {
       "title": "Ruang tidak cukup",
@@ -11275,6 +11409,8 @@
     "An earlier delete of this installation hasn’t finished, and its files are still in use. Restart the launcher, then try again.": "Penghapusan Instalasi ini sebelumnya belum selesai dan file-filenya masih digunakan. Mulai ulang Launcher, lalu coba lagi.",
     "This file is too large to share.": "File ini terlalu besar untuk dibagikan.",
     "This server's game version isn't known yet.": "Versi game di Server ini belum diketahui.",
-    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Java ini dibuat untuk Apple silicon dan tidak bisa dijalankan di Mac ini. Pilih Java lain di pengaturan game, atau biarkan Launcher memilihnya."
+    "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Java ini dibuat untuk Apple silicon dan tidak bisa dijalankan di Mac ini. Pilih Java lain di pengaturan game, atau biarkan Launcher memilihnya.",
+    "Handoff failed: the world’s settings are too big.": "Hosting gagal dialihkan: ukuran pengaturan Dunia terlalu besar.",
+    "Hosting was stopped while the world started.": "Hosting dihentikan saat Dunia sedang dimulai."
   }
 }

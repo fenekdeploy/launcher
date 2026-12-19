@@ -2,9 +2,7 @@
 //! rooms and chats show a player. Cut here from the skin the service keeps,
 //! so the page gets a small square PNG and never the whole texture.
 
-use std::io::Cursor;
-
-use super::{DECODER_BYTES, Kind, SkinsProblem, frames_of, header_size};
+use super::{Kind, SkinsProblem, first_rows, frames_of, header_size, png_reader};
 use crate::skins_import::{encode, over};
 
 /// A head's side in a 64-wide skin; HD skins scale it.
@@ -16,27 +14,15 @@ const HAT_X: u32 = 40;
 
 /// The head of a skin (its first frame, for an animation) as a PNG of
 /// 8×8 pixels per 64 of the skin's width: 8×8 for a standard skin, 64×64
-/// for a 512-wide one. Only rows down to the head are decoded.
+/// for a 512-wide one. Only rows down to the head are decoded (all of an
+/// interlaced PNG, whose passes spread them).
 pub fn head(png: &[u8]) -> Result<Vec<u8>, SkinsProblem> {
     let (width, height) = header_size(png)?;
     frames_of(Kind::Skin, width, height)?;
     let scale = width / 64;
     let side = SIDE * scale;
-    let mut decoder = png::Decoder::new_with_limits(
-        Cursor::new(png),
-        png::Limits {
-            bytes: DECODER_BYTES,
-        },
-    );
-    decoder.set_transformations(
-        png::Transformations::EXPAND | png::Transformations::ALPHA | png::Transformations::STRIP_16,
-    );
-    decoder.set_ignore_text_chunk(true);
-    decoder.set_ignore_iccp_chunk(true);
-    let mut reader = decoder.read_info().map_err(|_| SkinsProblem::BadPng)?;
-    // The service writes its PNGs row by row; an interlaced one would need
-    // the whole image decoded for a few rows of it.
-    if reader.info().interlaced || (reader.info().width, reader.info().height) != (width, height) {
+    let mut reader = png_reader(png).ok_or(SkinsProblem::BadPng)?;
+    if (reader.info().width, reader.info().height) != (width, height) {
         return Err(SkinsProblem::BadPng);
     }
     let channels = match reader.output_color_type() {
@@ -55,24 +41,22 @@ pub fn head(png: &[u8]) -> Result<Vec<u8>, SkinsProblem> {
     let cells = (side * side) as usize;
     let mut face = vec![[0u8; 4]; cells];
     let mut hat = vec![[0u8; 4]; cells];
-    for y in 0..FACE.1 * scale + side {
-        let row = reader
-            .next_row()
-            .map_err(|_| SkinsProblem::BadPng)?
-            .ok_or(SkinsProblem::BadPng)?;
-        let row = row.data();
-        if row.len() < width as usize * channels {
-            return Err(SkinsProblem::BadPng);
-        }
-        let Some(at) = y.checked_sub(FACE.1 * scale) else {
-            continue;
-        };
-        for x in 0..side {
-            let cell = (at * side + x) as usize;
-            face[cell] = pixel(row, FACE.0 * scale + x);
-            hat[cell] = pixel(row, HAT_X * scale + x);
-        }
-    }
+    first_rows(
+        &mut reader,
+        FACE.1 * scale + side,
+        width as usize * channels,
+        |y, row| {
+            let Some(at) = y.checked_sub(FACE.1 * scale) else {
+                return;
+            };
+            for x in 0..side {
+                let cell = (at * side + x) as usize;
+                face[cell] = pixel(row, FACE.0 * scale + x);
+                hat[cell] = pixel(row, HAT_X * scale + x);
+            }
+        },
+    )
+    .ok_or(SkinsProblem::BadPng)?;
     // The game draws the face's own layer without transparency.
     for p in &mut face {
         p[3] = 255;
@@ -91,6 +75,7 @@ pub fn head(png: &[u8]) -> Result<Vec<u8>, SkinsProblem> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Cursor;
 
     /// A skin `width` wide and `height` high: every pixel `base`, the face
     /// `face`, the hat area `hat`, in RGBA.
@@ -136,6 +121,14 @@ mod tests {
         // A transparent hat shows the face; the face is never transparent.
         let (_, _, rgba) = pixels(&head(&skin(64, 64, GREY, [255, 0, 0, 0], CLEAR)).unwrap());
         assert!(rgba.chunks(4).all(|p| p == RED));
+    }
+
+    #[test]
+    fn an_interlaced_skin_has_the_same_head() {
+        let plain = skin(128, 128, GREY, RED, BLUE);
+        let (_, _, rgba) = pixels(&plain);
+        let interlaced = crate::skins::test_png::interlaced(128, 128, &rgba);
+        assert_eq!(head(&interlaced).unwrap(), head(&plain).unwrap());
     }
 
     #[test]

@@ -605,9 +605,12 @@ pub(crate) async fn body_within(
 /// After the launcher account left this device (signed out, or deleted on
 /// the server): sync's state and the cloud sign-in belong to it and are
 /// forgotten, friends hear it is gone, picked skin files are dropped, its reviews
-/// leave the list.
+/// leave the list, and what its other devices brought to the achievements goes.
 pub async fn account_left<R: Runtime>(app: &AppHandle<R>) {
     forget_reviews(app).await;
+    if let Some(root) = app.state::<AppState>().data_root() {
+        crate::achievements::account::left(&root);
+    }
     if let Some(sync) = app.try_state::<Arc<crate::account_sync::service::AccountSync>>() {
         let sync = Arc::clone(&sync);
         sync.forget_here(app).await;
@@ -617,6 +620,21 @@ pub async fn account_left<R: Runtime>(app: &AppHandle<R>) {
     }
     if let Some(skins) = app.try_state::<Arc<crate::skins::Skins>>() {
         skins.forget();
+    }
+}
+
+/// Another account signed in over the one here, without a sign-out between:
+/// the old one's reviews leave the list, and the skin or cape picked for it
+/// is dropped, so it never goes up under the new one; what the old one brought to
+/// the achievements goes too.
+async fn another_account_here<R: Runtime>(app: &AppHandle<R>) {
+    forget_reviews(app).await;
+    if let Some(root) = app.state::<AppState>().data_root() {
+        crate::achievements::account::left(&root);
+    }
+    if let Some(skins) = app.try_state::<Arc<crate::skins::Skins>>() {
+        skins.forget();
+        skins.worn_changed();
     }
 }
 
@@ -735,7 +753,7 @@ impl LauncherAccount {
         let problem = match outcome {
             Ok(Some(tokens)) => {
                 if self.signed_in(&state, tokens).await {
-                    forget_reviews(app).await;
+                    another_account_here(app).await;
                 }
                 // The account window, if it was left open, has nothing to do now.
                 if let Some(window) = app.get_webview_window(WINDOW) {
@@ -1301,7 +1319,7 @@ impl LauncherAccount {
             Ok(answer) if answer.status == 200 => match serde_json::from_value(answer.body) {
                 Ok(tokens) => {
                     if self.signed_in(&state, tokens).await {
-                        forget_reviews(app).await;
+                        another_account_here(app).await;
                     }
                     self.stop_phone(&state);
                     // Friends connect at once.

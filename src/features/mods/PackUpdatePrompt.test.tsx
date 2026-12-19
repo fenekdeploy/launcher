@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
@@ -51,6 +51,7 @@ const changes: ModsChanges = {
   addedCount: 1,
   updatedCount: 1,
   removedCount: 0,
+  yours: [],
 };
 
 const ready: ModsPack = {
@@ -74,6 +75,7 @@ interface Call {
 function setup(
   found: ModsPackDue | null | (() => Promise<ModsPackDue | null>),
   after: InstallationHealth = 'ready',
+  shown: ModsChanges = changes,
 ) {
   const calls: Call[] = [];
   mockIPC((cmd, args) => {
@@ -82,7 +84,7 @@ function setup(
       case 'mods_pack_due':
         return typeof found === 'function' ? found() : found;
       case 'mods_pack_changes':
-        return changes;
+        return shown;
       case 'mods_pack_answer':
         return null;
       case 'mods_pack':
@@ -201,6 +203,63 @@ describe('a new version of a pack by its code at Play', () => {
       launchAfter: true,
     });
     expect(named('launch_game', calls)).toHaveLength(0);
+  });
+
+  it("lists the player's own mods and sends what they picked", async () => {
+    const yours: ModsChanges['yours'] = [
+      {
+        path: 'mods/journeymap.jar',
+        title: 'JourneyMap',
+        icon: null,
+        note: 'newer',
+        to: '00000000-0000-4000-8000-000000000031',
+        toNumber: '6.0.1',
+        pick: 'keep',
+      },
+      {
+        path: 'mods/xaero.jar',
+        title: "Xaero's Minimap",
+        icon: null,
+        note: 'in_pack',
+        to: null,
+        toNumber: null,
+        pick: 'remove',
+      },
+      {
+        path: 'mods/sword.jar',
+        title: 'Super sword',
+        icon: null,
+        note: 'no_version',
+        to: null,
+        toNumber: null,
+        pick: 'off',
+      },
+    ];
+    const calls = setup(due, 'ready', { ...changes, yours });
+    act(() => {
+      void ipc.launchGame(instance.id, 'y');
+    });
+    const dialog = await screen.findByRole('dialog', { name: 'The modpack was updated' });
+    await screen.findByText('Your mods');
+    const text = strip(dialog.textContent);
+    expect(text).toContain('Updates to 6.0.1 for Minecraft 1.21.4');
+    expect(text).toContain('The modpack has it now too');
+    expect(text).toContain('There’s no version for Minecraft 1.21.4');
+    // The player keeps the sword after all.
+    const sword = screen.getByRole('radiogroup', { name: 'Super sword' });
+    fireEvent.click(within(sword).getByRole('radio', { name: 'Keep' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Update and play' }));
+    await waitFor(() => {
+      expect(named('mods_enqueue_pack_install', calls)).toHaveLength(1);
+    });
+    const update = named('mods_enqueue_pack_install', calls)[0]?.args.request as {
+      payload: Record<string, unknown>;
+    };
+    expect(update.payload.yours).toEqual([
+      { path: 'mods/journeymap.jar', pick: 'keep', to: '00000000-0000-4000-8000-000000000031' },
+      { path: 'mods/xaero.jar', pick: 'remove' },
+      { path: 'mods/sword.jar', pick: 'keep' },
+    ]);
   });
 
   it('with updates going in without asking, queues update at once', async () => {

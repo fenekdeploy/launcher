@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DecorItem, DecorSlot } from '../../lib/contracts';
-import { removeTriedDecor, sameDecorSet, wearableDecorOf } from './decorData';
+import { removeTriedDecor, sameDecorSet, wearableDecorOf, withWornDecor } from './decorData';
 
 function decor(id: string, slot: DecorSlot, unlock: DecorItem['unlock'] = 'reward'): DecorItem {
   return {
@@ -74,5 +74,24 @@ describe('removeTriedDecor', () => {
     expect(
       removeTriedDecor(['dragon_wings', 'fox_ears'], 'dragon_wings', ['angel_wings'], items),
     ).toEqual(['fox_ears', 'angel_wings']);
+  });
+});
+
+describe('withWornDecor', () => {
+  const items = [
+    decor('fox_ears', 'head', 'free'),
+    decor('crown', 'head', 'reward'),
+    decor('angel_wings', 'back', 'reward'),
+  ];
+
+  it('keeps what is worn in the slots a blind trial leaves free', () => {
+    expect(withWornDecor(['fox_ears'], ['crown', 'angel_wings'], items)).toEqual([
+      'fox_ears',
+      'angel_wings',
+    ]);
+  });
+
+  it('adds nothing twice and skips items the catalog does not know', () => {
+    expect(withWornDecor(['angel_wings'], ['angel_wings', 'gone'], items)).toEqual(['angel_wings']);
   });
 });

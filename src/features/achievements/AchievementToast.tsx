@@ -1,9 +1,7 @@
 // The moment one of the launcher's achievements is earned: a toast above
 // the launch bar, at the top of a phone's screen, one at a time. When any just earned
 // brings a cosmetic, the reward window shows them all at once instead.
-import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
-import { Tag } from '../../components/Tag';
 import { strings } from '../../lib/strings';
 import { dismissToast, dismissToasts, openAchievements, useAchievements } from './achievements';
 import { Badge } from './parts';
@@ -37,6 +35,7 @@ export function AchievementToast({
           openAchievements();
         }}
         onCosmetics={onCosmetics}
+        onSignIn={onOpen}
       />
     );
   }
@@ -44,26 +43,19 @@ export function AchievementToast({
   if (item === undefined) return null;
   const text = words(item);
   if (text === null) return null;
+  const open = () => {
+    onOpen();
+    openAchievements();
+  };
   return (
     <div className={styles.toast} role="status">
-      <Badge item={item} size={72} />
+      <Badge item={item} size={56} />
       <div className={styles.toastBody}>
-        <strong className={styles.toastTitle}>
-          {text.name} <Tag tone="success">{t.toastNew}</Tag>
-        </strong>
-        <span className={styles.cardHow}>{text.how}</span>
-        <div className={styles.toastActions}>
-          <Button
-            variant="ghost"
-            size="small"
-            onClick={() => {
-              onOpen();
-              openAchievements();
-            }}
-          >
-            {t.toastAll}
-          </Button>
-        </div>
+        <strong className={styles.toastTitle}>{text.name}</strong>
+        <span className={styles.toastHow}>{text.how}</span>
+        <button type="button" className={styles.toastAll} onClick={open}>
+          {t.toastAll}
+        </button>
       </div>
       <button
         type="button"
@@ -71,7 +63,7 @@ export function AchievementToast({
         aria-label={t.close}
         onClick={dismissToast}
       >
-        <Icon name="x" size={18} />
+        <Icon name="x" size={16} />
       </button>
     </div>
   );

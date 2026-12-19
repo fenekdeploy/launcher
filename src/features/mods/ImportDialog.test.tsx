@@ -42,14 +42,12 @@ function setup(answers: Answers = {}, existing: InstanceSummary[] = []) {
                 id: '1.21.1',
                 versionType: 'release',
                 releaseTime: null,
-                verified: true,
                 availability: 'available',
               },
               {
                 id: '24w14a',
                 versionType: 'snapshot',
                 releaseTime: null,
-                verified: false,
                 availability: 'available',
               },
             ],
@@ -171,13 +169,26 @@ describe('ImportDialog', () => {
     for (const source of ['Prism Launcher', 'HMCL', 'Lunar Client', 'Game folder/mods']) {
       expect(screen.getByText(source)).toBeVisible();
     }
-    // The rest in one tag, named in full to a screen reader.
-    const more = screen.getByText('7 more');
-    expect(more).toBeVisible();
-    expect(more.closest('[title]')).toHaveAttribute(
-      'title',
-      'MultiMC, ATLauncher, GDLauncher, PCL, Feather Client, LabyMod, Badlion Client',
-    );
+    // The rest fold into one button that opens the whole list in place.
+    const more = screen.getByRole('button', { name: '7 more' });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Badlion Client')).toBeNull();
+    fireEvent.click(more);
+    for (const source of [
+      'MultiMC',
+      'ATLauncher',
+      'GDLauncher',
+      'PCL',
+      'Feather Client',
+      'LabyMod',
+      'Badlion Client',
+    ]) {
+      expect(screen.getByText(source)).toBeVisible();
+    }
+    const fewer = screen.getByRole('button', { name: 'Show fewer' });
+    expect(fewer).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(fewer);
+    expect(screen.queryByText('Badlion Client')).toBeNull();
     const field = screen.getByText('Drag a folder, zip or .mrpack here').parentElement;
     if (field === null) throw new Error('no drop field');
     await dropOn(field, { items: 1, folders: 1, zips: 0 }, { hold: true });

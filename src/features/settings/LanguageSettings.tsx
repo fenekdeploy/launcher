@@ -21,13 +21,19 @@ function nameIn(display: Intl.DisplayNames | null, tag: string): string | null {
   }
 }
 
+/** Below this share a language's gaps show (in the source language) often enough to say so.
+ * Above it the mark would only show the few new texts that wait for their translation,
+ * which comes within the hour after a change. */
+const SAY_PART_BELOW = 95;
+
 /** Search words: the language's own name, its name now and in the source language, its tag. */
 const fold = (s: string) => s.toLocaleLowerCase().normalize('NFKD').replace(/\p{M}/gu, '');
 
 /**
  * "Language": the interface's language as a grid of cards, each in its own name
- * with its name in the current language under it, with a search above for the long list;
- * then the game's language. A phone shows the cards as one-line rows.
+ * with its name in the current language under it, with a search above for the long list.
+ * The game's language comes first: one short field, so both choices are in sight
+ * before the long list. A phone shows the cards as one-line rows.
  */
 export function LanguageSettings({ settings }: { settings: SettingsView }) {
   const update = useCommand((requestId: string, patch: SettingsPatch) =>
@@ -73,6 +79,7 @@ export function LanguageSettings({ settings }: { settings: SettingsView }) {
 
   return (
     <>
+      <GameLanguageField settings={settings} />
       <Panel title={t.title} count={LANGUAGES.length}>
         <div className={styles.search}>
           <Icon name="search" size={16} />
@@ -110,7 +117,7 @@ export function LanguageSettings({ settings }: { settings: SettingsView }) {
                     {l.name}
                   </span>
                   {l.shown !== null && <span className={styles.here}>{l.shown}</span>}
-                  {l.translated < 100 && (
+                  {l.translated < SAY_PART_BELOW && (
                     <span className={styles.part}>{t.part({ percent: l.translated })}</span>
                   )}
                   {chosen && (
@@ -124,7 +131,6 @@ export function LanguageSettings({ settings }: { settings: SettingsView }) {
           </div>
         )}
       </Panel>
-      <GameLanguageField settings={settings} />
     </>
   );
 }

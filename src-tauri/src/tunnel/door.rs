@@ -89,7 +89,8 @@ pub async fn open(way: Way) -> std::io::Result<Door> {
     let way = Arc::new(way);
     let pending = Arc::new(Semaphore::new(PENDING_PER_LISTENER));
     let accept = tokio::spawn(async move {
-        while let Ok((socket, peer)) = listener.accept().await {
+        loop {
+            let (socket, peer) = super::accept(&listener).await;
             // The player's game connects from 127.0.0.1; any other loopback
             // address (all of 127.0.0.0/8 reaches this listener) is another
             // user's program, which the owner lookups would not recognise.

@@ -15,8 +15,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -251,5 +253,49 @@ class ApiTest {
         Thread.sleep(200);
         assertEquals(1, asked.get("/v1/profiles").get(), "a failure waits before asking again");
         assertNull(skins.profile("Steve"));
+    }
+
+    @Test
+    void playersUnseenTheLongestAreForgottenPastTheLimit(@TempDir Path dir) throws Exception {
+        int limit = 8;
+        StringBuilder json = new StringBuilder("{\"profiles\":{");
+        for (int i = 0; i <= limit; i++) {
+            json.append(i == 0 ? "" : ",").append("\"Player").append(i).append("\":").append(profileJson("Player" + i));
+        }
+        answer("/v1/profiles", 200, json.append("}}").toString());
+        answers.put("/v1/textures/" + skinHash, new Object[] {200, skin});
+        answers.put("/v1/textures/" + capeHash, new Object[] {200, cape});
+        List<String> gone = new CopyOnWriteArrayList<>();
+        Skins skins = new Skins(api, new DiskCache(dir), new Skins.Sink() {
+            @Override
+            public void ready(String key, Profile profile, byte[] skinPng, byte[] capePng) {}
+
+            @Override
+            public void gone(String key) {
+                gone.add(key);
+            }
+        }, limit);
+        for (int i = 0; i < limit; i++) {
+            skins.want("Player" + i);
+            Thread.sleep(2); // Each seen a little later than the one before.
+        }
+        long end = System.currentTimeMillis() + 10_000;
+        for (int i = 0; i < limit && System.currentTimeMillis() < end; ) {
+            if (skins.profile("Player" + i) != null) {
+                i++;
+            } else {
+                Thread.sleep(10);
+            }
+        }
+        Thread.sleep(100); // The last loads let their players go.
+        // Player 0 and 1 seen again: the oldest now are 2 and 3.
+        skins.want("Player0");
+        skins.want("Player1");
+        skins.want("Player" + limit);
+        assertEquals(Arrays.asList("player2", "player3"), gone);
+        assertNull(skins.profile("Player2"));
+        assertNull(skins.profile("Player3"));
+        assertNotNull(skins.profile("Player0"));
+        assertNotNull(skins.profile("Player4"));
     }
 }
