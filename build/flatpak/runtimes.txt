@@ -2,7 +2,7 @@
 # commit (checked by Flathub's GPG key when installed). build/flatpak/build.sh installs
 # exactly these and refuses any other commit. A bump is its own pull request, reviewed by
 # the Security thread. Fields: ref, commit.
-runtime/org.gnome.Platform/x86_64/51 8faa5f26ba398064441187c555f3d58db28060f6fa1d7cffe09f354de4bfea45
-runtime/org.gnome.Sdk/x86_64/51 f5b89a12d729bd71aee33920aea678e656cbfedff4ccf875125eb14e5dd6a9bc
-runtime/org.freedesktop.Sdk.Extension.rust-stable/x86_64/26.08 14774cebefeaa23a41f088a9f8ad61e98c1a32f605a3aee655744d59fe414ebc
+runtime/org.gnome.Platform/x86_64/51 18d6cb3c63a9e3578f1ae8607f67c8889bce00df7d7b57b60b282a9947a3bc1a
+runtime/org.gnome.Sdk/x86_64/51 a85a0c893626c65b93e03268a8e869fc179315687d179f8d6807660f1cadc23f
+runtime/org.freedesktop.Sdk.Extension.rust-stable/x86_64/26.08 93b293587a9f7bb490c6ed51e8b2647a99e2065587ee368d99d53bb1f5560d72
 runtime/org.freedesktop.Sdk.Extension.node24/x86_64/26.08 f46da399c582301f046849732b412f1271fd8cdaf97a382582e6838aa39e19f7
