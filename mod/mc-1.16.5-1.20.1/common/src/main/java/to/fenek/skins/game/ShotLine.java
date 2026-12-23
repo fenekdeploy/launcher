@@ -141,6 +141,11 @@ public final class ShotLine {
         });
     }
 
+    /** Plain text as a component. */
+    static Component component(String text) throws ReflectiveOperationException {
+        return json(text(text));
+    }
+
     private static JsonObject text(String text) {
         JsonObject object = new JsonObject();
         object.addProperty("text", text);

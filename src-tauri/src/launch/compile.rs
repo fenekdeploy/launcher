@@ -14,7 +14,7 @@ use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::install::plan::GamePlan;
 use crate::secrets::SecretString;
 use crate::storage::models::Resolution;
-use crate::storage::paths::{CLASSPATH_SEPARATOR, DataRoot};
+use crate::storage::paths::{CLASSPATH_SEPARATOR, DataRoot, TargetOs};
 
 pub const LAUNCHER_NAME: &str = "launcher";
 pub const REDACTED: &str = "<redacted>";
@@ -25,7 +25,54 @@ pub const NO_LOOKUPS: &str = "-Dlog4j2.formatMsgNoLookups=true";
 /// does: Java leaves the system proxy unused unless asked. A player's own
 /// `-Djava.net.useSystemProxies=false` comes later and wins. On a phone the option
 /// allowlist leaves every `-Djava.` property out, so it stays a computer's.
+/// Never on Linux, see [`linux_proxies`].
 pub const SYSTEM_PROXIES: &str = "-Djava.net.useSystemProxies=true";
+
+/// The computer's proxy as Java options on Linux. There [`SYSTEM_PROXIES`] makes Java
+/// load GNOME's GIO, which opens and closes libraries on the game's services thread while
+/// LWJGL looks one up on the render thread. The two take glibc's loader locks in
+/// opposite order, and the game hangs for good before its window opens. So the launcher
+/// names the proxy itself, from the variables its own requests go by. Only the host and
+/// port are passed: a name and password would stand in the process list, and Java reads
+/// none from there.
+fn linux_proxies(var: impl Fn(&str) -> Option<String>) -> Vec<String> {
+    let mut options = Vec::new();
+    // A CGI server hands a request's `Proxy` header over as HTTP_PROXY, so only the small
+    // letters count for http, as in curl.
+    for (scheme, names) in [
+        ("http", &["http_proxy", "all_proxy", "ALL_PROXY"][..]),
+        (
+            "https",
+            &["https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"][..],
+        ),
+    ] {
+        let Some(value) = names
+            .iter()
+            .find_map(|name| var(name).filter(|value| !value.trim().is_empty()))
+        else {
+            continue;
+        };
+        let value = value.trim();
+        let address = if value.contains("://") {
+            value.to_owned()
+        } else {
+            format!("http://{value}")
+        };
+        // Java speaks to an http proxy in plain HTTP only; a SOCKS one would also take
+        // the game's own connections to servers.
+        let Ok(address) = url::Url::parse(&address) else {
+            continue;
+        };
+        if address.scheme() != "http" {
+            continue;
+        }
+        if let (Some(host), Some(port)) = (address.host_str(), address.port_or_known_default()) {
+            options.push(format!("-D{scheme}.proxyHost={host}"));
+            options.push(format!("-D{scheme}.proxyPort={port}"));
+        }
+    }
+    options
+}
 
 /// CVE-2026-114938 ("Java4Shell"): HotSpot's AVX-512 Base64 decode intrinsic writes
 /// past its buffer on Intel Ice Lake, AMD Zen 4 and newer, in Java 17.0.6 on (fixed in
@@ -107,8 +154,13 @@ pub struct LaunchInputs<'a> {
     /// leaves the mod's own default.
     pub skins_api: Option<&'a str>,
     /// The run's folder the launcher mod shares with the launcher for "Invite
-    /// friends": `-Dfenekskins.share`. Only with the mod, never in a demo.
+    /// friends": `-Dfenekskins.share`, and with it "Open to LAN" without
+    /// Mojang's check: `-Dfenekskins.lan`. Only with the mod, never in a demo.
     pub skins_share: Option<&'a Path>,
+    /// Which of the game's own menus get "Invite friends" from the mod, as
+    /// `-Dfenekskins.menu`: [`crate::worlds::solo::menu_buttons`]. Only with
+    /// [`Self::skins_share`].
+    pub skins_menu: Option<&'static str>,
     /// The certificates Java trusts: the launcher's file of Mozilla's and
     /// the system's roots. A phone never has one.
     pub trust_store: Option<&'a Path>,
@@ -401,7 +453,11 @@ pub fn compile(inputs: &LaunchInputs<'_>) -> LauncherResult<CompiledLaunch> {
     // beside Mojang's patched logging configuration; versions without Log4j
     // ignore it.
     jvm_args.push(NO_LOOKUPS.to_owned());
-    jvm_args.push(SYSTEM_PROXIES.to_owned());
+    if plan.runtime.os == TargetOs::Linux {
+        jvm_args.extend(linux_proxies(|name| std::env::var(name).ok()));
+    } else {
+        jvm_args.push(SYSTEM_PROXIES.to_owned());
+    }
     // Java trusts what the system trusts; a player's own trust store
     // options come later and win.
     if let Some(file) = inputs.trust_store
@@ -434,6 +490,12 @@ pub fn compile(inputs: &LaunchInputs<'_>) -> LauncherResult<CompiledLaunch> {
             crate::worlds::solo::channel::PROPERTY,
             path_text(share)?
         ));
+        // "Open to LAN" lets in guests of the same network without Mojang's check
+        // the mod's rules, off without this word.
+        jvm_args.push("-Dfenekskins.lan=on".to_owned());
+        if let Some(menu) = inputs.skins_menu {
+            jvm_args.push(format!("-Dfenekskins.menu={menu}"));
+        }
     }
     if let Some(probe) = inputs.probe {
         jvm_args.push(format!(

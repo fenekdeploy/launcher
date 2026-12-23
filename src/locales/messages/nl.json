@@ -92,7 +92,7 @@
         "faq1q": "Weinig abonnees. Mag ik meedoen?",
         "faq1a": "Ja. We betalen voor weergaven, niet voor abonnees. Ook een Short van een nieuw kanaal kan duizenden weergaven krijgen.",
         "faq2q": "Is dit echt geld?",
-        "faq2a": "Ja. Zodra je saldo {threshold} bereikt, betalen we uit naar je wallet in cryptomunten zoals USDT. Die is bedoeld om ongeveer één Amerikaanse dollar waard te blijven.",
+        "faq2a": "Ja. Zodra je saldo {threshold} bereikt, betalen we uit naar je wallet in cryptomunten zoals USDT. De waarde van USDT is gekoppeld aan de Amerikaanse dollar en hoort rond één dollar te blijven.",
         "faq3q": "Waar kan ik posten?",
         "faq3a": "Op YouTube, VK Video en in VK-berichten, op Twitch en via Twitch-clips, op Telegram en Rutube. Later voegen we meer platforms toe. Je mag dezelfde video overal plaatsen."
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "Het spel draait.",
       "runningCommand": "Opdracht uitvoeren…",
       "offline": "Geen internetverbinding. Geïnstalleerde versies starten nog wel, maar Microsoft-accounts kunnen niet online worden gecontroleerd. Daardoor werken multiplayer en Realms mogelijk niet. Installeren en herstellen blijven in de wachtrij staan tot je weer online bent.",
-      "graphicsRestarted": "Het spel is opnieuw gestart in een andere grafische modus."
+      "graphicsRestarted": "Het spel is opnieuw gestart in een andere grafische modus.",
+      "backToGame": "Terug naar spel"
     },
     "createForm": {
       "title": "Nieuwe Installatie",
@@ -2708,7 +2709,7 @@
           "titleRules": "Wereldregels",
           "mode": "Spelermodus",
           "modeHint": "Voor wie deze wereld op deze computer speelt.",
-          "makeNormal": "Omzetten naar gewone Survival",
+          "makeNormal": "Naar de normale overlevingsmodus",
           "optionsHint": "In deze spelversie delen alle werelden in de installatie dezelfde moeilijkheidsgraad.",
           "earlier": "De launcher heeft deze regels voor het laatst gewijzigd: {when}.",
           "gameRules": "Spelregels",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "geopend op een ander apparaat",
           "openNotice": "Een van deze werelden is geopend op een ander apparaat. Als je die wereld ook hier speelt, blijven beide kopieën bewaard."
         },
-        "syncOff": "{name} blijft alleen op dit apparaat staan. De kopie in de cloud blijft bewaard.",
+        "syncOff": "‘{name}’ blijft nu alleen op dit apparaat staan. De kopie in de cloud blijft bewaard.",
         "syncOn": "{name} wordt weer gesynchroniseerd."
       },
       "graphicsByPack": "Ingesteld door de modpackmaker",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "Automatisch",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Automatisch kiest MobileGlues voor 1.17+ en GL4ES voor modpacks met 1.16 of ouder. Wijzig dit alleen als het spel of een mod weergavefouten heeft.",
-      "phoneRendererWarnMobileglues": "MobileGlues ondersteunt de vaste functies van OpenGL 2.1 niet. Bij Minecraft 1.16 en ouder kan het scherm daardoor leeg blijven. Gebruik GL4ES (of Automatisch)."
+      "phoneRendererHint": "De optie ‘Automatisch’ kiest MobileGlues voor 1.17+ en GL4ES voor modpacks met 1.16 of ouder. Wijzig dit alleen als het spel of een mod weergavefouten heeft.",
+      "phoneRendererWarnMobileglues": "MobileGlues ondersteunt de vaste functies van OpenGL 2.1 niet. Bij Minecraft 1.16 en ouder kan het scherm daardoor leeg blijven. Gebruik GL4ES (of Automatisch).",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Aanbevolen: {mib, number, ::group-off} MiB voor {reason}.",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "Met andere videokaart starten",
         "compat_mode": "In compatibiliteitsmodus starten",
         "without_sandbox": "Zonder sandbox starten",
-        "move_data": "Gegevens naar veilige map verplaatsen"
+        "move_data": "Gegevens naar veilige map verplaatsen",
+        "update_driver": "Videostuurprogramma bijwerken"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,7 +2892,7 @@
         "mixin_failed": {
           "title": "Een mod kon de spelcode niet wijzigen",
           "cause": "{modId, select, none {Een mod} other {De mod {modId}}} kon zijn wijzigingen niet toepassen op het spel (Mixin). Meestal is de mod gemaakt voor een andere versie van Minecraft of een andere mod, of botst hij met een andere mod.",
-          "fix": "Werk deze mod bij of verwijder hem. Op de pagina van de mod staat welke versie bij deze Minecraft-versie en modloader past."
+          "fix": "Werk deze mod bij of verwijder hem. Op de pagina van de mod staat welke versie bij je Minecraft-versie en modloader past."
         },
         "mod_failed_to_load": {
           "title": "Een mod kon niet starten",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "Het spel had te weinig geheugen",
           "cause": "{options, select, none {Het spel heeft alle {memory, number, ::group-off} MiB opgebruikt die het toegewezen kreeg.} other {Het spel heeft alle {memory, number, ::group-off} MiB opgebruikt die het via de JVM-optie {options} toegewezen kreeg.}}",
-          "fix": "{options, select, none {Wijs meer geheugen toe aan de installatie: {suggested, number, ::group-off} MiB is een goed begin. Veel mods, shaders of een grote renderafstand hebben meer nodig.} other {Verwijder {options} uit de JVM-opties van de installatie en stel het geheugen in via de instellingen van de installatie: {suggested, number, ::group-off} MiB is een goed begin. De JVM-optie overschrijft die instelling.}}"
+          "fix": "{options, select, none {{suggested, select, none {Je telefoon heeft geen geheugen meer over voor het spel. Verlaag de renderafstand of verwijder een deel van de mods of shaders en start het spel opnieuw.} other {Wijs meer geheugen toe aan de installatie: {suggested, number, ::group-off} MiB is een goed begin. Veel mods, shaders of een grote renderafstand hebben meer nodig.}}} other {Verwijder {options} uit de JVM-opties van de installatie en stel het geheugen in via de instellingen van de installatie: {suggested, number, ::group-off} MiB is een goed begin. De JVM-optie overschrijft die instelling.}}"
         },
         "pack_needs_memory": {
           "title": "Het modpack heeft meer geheugen nodig",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "De grafische chip van de telefoon crashte",
-          "cause": "Het spel is gecrasht in het grafische systeem van de telefoon{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (de MobileGlues-laag)} gl4es { (de gl4es-laag)} other {}}: {module}.",
-          "fix": "Verlaag de grafische instellingen en schakel shaders uit. Blijft dit gebeuren? Werk het besturingssysteem van de telefoon bij en stuur ons het crashrapport, zodat we het probleem op deze telefoon kunnen onderzoeken."
+          "cause": "Het spel is gecrasht in het grafische stuurprogramma van je telefoon{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (de MobileGlues-laag)} gl4es { (de gl4es-laag)} other {}}: {module}.",
+          "fix": "Verlaag de grafische instellingen en schakel shaders uit. Blijft dit gebeuren? Werk het besturingssysteem van je telefoon bij en stuur ons het crashrapport, zodat we het probleem op jouw telefoonmodel kunnen onderzoeken."
         },
         "phone_crash": {
           "title": "Het spel crashte buiten Java op de telefoon",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Dit is opgelost in Fenek {version}. Werk de Launcher bij en start het spel opnieuw.",
       "updateLauncher": "Launcher bijwerken",
-      "compatAuto": "Je videokaart kon het spel niet starten. Daarom heeft de Launcher de compatibiliteitsmodus aangezet en start het spel opnieuw. Je kunt deze modus uitzetten in de instellingen van de Installatie."
+      "compatAuto": "Je videokaart kon het spel niet starten. Daarom heeft de Launcher de compatibiliteitsmodus aangezet en start het spel opnieuw. Je kunt deze modus uitzetten in de instellingen van de Installatie.",
+      "loaderModList": {
+        "title": "Fout in de modlijst van {loader}",
+        "cause": "{loader} is gecrasht in de eigen modlijst. De fout zit in de modloader, niet in je mods.",
+        "fix": "Gebruik de volgende keer de zoek- en sorteerfuncties in de modlijst niet. Je mods en werelden zijn in orde."
+      }
     },
     "reports": {
       "offer": "Rapport naar ontwikkelaars sturen",
@@ -3386,7 +3394,19 @@
       "allMine": "Al mijn reviews",
       "fresh": "Nieuw",
       "retry": "Opnieuw",
-      "needWords": "Schrijf eerst een paar woorden."
+      "needWords": "Schrijf eerst een paar woorden.",
+      "complaint": {
+        "legend": "Wat is er mis met Server {name}?",
+        "reasons": {
+          "not_working": "Ik kan geen verbinding maken of de server werkt niet",
+          "scam": "Oplichting: ze vragen om geld of een wachtwoord",
+          "abuse": "Onbeschoft gedrag, schelden of 18+-inhoud",
+          "wrong_info": "De beschrijving klopt niet",
+          "other": "Iets anders"
+        },
+        "details": "Details (optioneel)",
+        "detailsExample": "Bijvoorbeeld: iemand in de chat vraagt om je accountwachtwoord"
+      }
     },
     "deleteInstance": {
       "delete": "Installatie verwijderen",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "De gebruikersmap die het besturingssysteem aanmaakt.",
           "custom": "Een map die je zelf hebt gekozen.",
-          "portable": "Draagbare modus: de gegevens staan naast de Launcher, zodat je de hele map naar een andere computer kunt verplaatsen."
+          "portable": "Draagbare modus: de gegevens staan naast de Launcher, zodat je de hele map naar een andere computer kunt verplaatsen.",
+          "defaultForJava": "Je eigen map in ProgramData, omdat Java de naam van je gebruikersmap niet kan lezen."
         },
         "choose": "Naar andere map verplaatsen…",
         "toDefault": "Terug naar de standaardmap",
@@ -4030,7 +4051,7 @@
       "forYouTitle": "Tabblad ‘Voor jou’",
       "forYouHint": "Kies welke persoonlijke kaarten in ‘Voor jou’ verschijnen. Je kunt elke kaart ook verbergen via het menu ⋯.",
       "forYouResume": "Verder spelen",
-      "forYouResumeHint": "Start snel je 1–2 laatst gespeelde Installaties en bekijk je speeltijd.",
+      "forYouResumeHint": "Start snel de één of twee installaties waarmee je het laatst hebt gespeeld.",
       "forYouMods": "Mods en Modpacks voor je Installaties",
       "forYouModsHint": "Mods, Shaders en Modpacks die bij je gameversie en Modloader passen.",
       "forYouServers": "Servers voor je versie",
@@ -4041,13 +4062,13 @@
       "forYouTipHint": "Elke dag een korte tip over functies en sneltoetsen van de Launcher.",
       "videoLanguagesTitle": "Talen van video's en streams",
       "videoLanguagesHint": "Kies één of meer talen (maximaal {max, number}), of gebruik de interfacetaal.",
-      "videoLangInterface": "Interfacetaal ({language})",
-      "videoLangCustom": "Gekozen talen ({count, number})",
       "videoLangSearch": "Zoeken in {count, number} talen",
-      "videoLangEmpty": "Geen taal gekozen — de interfacetaal ({language}) wordt gebruikt.",
       "videoLangLimit": "Je hebt het maximum van {max, number} talen gekozen. Verwijder een taal om een andere toe te voegen.",
       "videoLangRemove": "{name} verwijderen",
-      "videoLangInterfaceNote": "Video's en streams worden automatisch afgestemd op je interfacetaal ({language})."
+      "videoLangAsInterface": "{language}, net als de interface",
+      "videoLangChange": "Wijzigen",
+      "videoLangPicked": "{count, number} van {max, number} gekozen",
+      "videoLangDone": "Klaar"
     },
     "privacy": {
       "stats": "Anonieme statistieken",
@@ -4533,7 +4554,7 @@
         "otherOpen": "Schermafbeelding van {name} van {date} openen"
       },
       "start": {
-        "title": "Schermafbeeldingen verschijnen zodra je speelt",
+        "title": "Je schermafbeeldingen verschijnen hier",
         "text": "Schermafbeeldingen van al je installaties verschijnen hier vanzelf, gesorteerd op installatie en dag.",
         "steps": "Zo werkt het",
         "create": "Maak een installatie",
@@ -4869,7 +4890,10 @@
         "turnOn": "Hiermee worden ook ingeschakeld: {names}",
         "held": "{title}: de catalogus controleert dit bestand op malware. Het kan daarom nog niet worden geïnstalleerd.",
         "instead": "Versie {number} van dit project werkt met deze Installatie.",
-        "takeInstead": "Versie {number} gebruiken"
+        "takeInstead": "Versie {number} gebruiken",
+        "gameRunning": "Minecraft draait nog. Het spel slaat je Wereld op en sluit af. Daarna begint de installatie.",
+        "closeAndInstall": "Spel sluiten en installeren",
+        "closing": "Spel afsluiten…"
       },
       "problems": {
         "intro": "Volgens de Modbestanden start het spel hierdoor mogelijk niet:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Oplossen en spelen",
         "playNewer": "Updaten naar {n} en spelen",
         "playOlder": "Terug naar {n} en spelen",
-        "playOff": "Uitschakelen en spelen"
+        "playOff": "Uitschakelen en spelen",
+        "driverTitle": "Dit grafische stuurprogramma laat het spel crashen",
+        "driverHelp": "Bij andere spelers crasht het spel vaak met deze versie van het stuurprogramma. Als je toch speelt, vragen we je niet meer naar deze versie.",
+        "driverText": "Het spel crasht vaak met stuurprogramma {version} van {maker}. Een nieuwer stuurprogramma kan dit oplossen.",
+        "driverTextFix": "Het spel crasht vaak met stuurprogramma {version} van {maker}. In versie {fix} is dit opgelost.",
+        "driverUpdate": "Grafisch stuurprogramma bijwerken"
       },
       "world": {
         "title": "Kaart {title} toevoegen aan {name}",
@@ -6088,7 +6117,7 @@
       "modsFrom": "Uit installatie ‘{name}’.",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "De ping zou lager zijn als {nick} deze wereld opende: de hoogste ping in de kamer zou ongeveer {worst, number} ms zijn in plaats van {now, number} ms.",
-      "modsGuests": "Als vrienden meedoen, krijgen ze de mods die hun game nodig heeft. Ze zien eerst welke mods nieuw zijn.",
+      "modsGuests": "Als vrienden meedoen, zien ze eerst welke mods ze nog niet hebben. Daarna installeert de Launcher de mods die ze nodig hebben.",
       "restartingNow": "Wordt opnieuw gestart",
       "stages": {
         "server": "Server van de wereld en Java voorbereiden",
@@ -6315,7 +6344,8 @@
         "wake_failed": "De wereld is niet geopend. De computer van de eigenaar staat waarschijnlijk uit of is bezet. Probeer het later opnieuw.",
         "solo_harmful_mods": "Sommige mods in deze installatie zijn geblokkeerd omdat ze schadelijk zijn.",
         "handoff_active": "Deze wereld wordt nu overgedragen aan een ander lid. Wacht tot de overdracht klaar is of annuleer deze.",
-        "hosting_active": "Deze wereld is nu geopend. Sluit de wereld voordat je het hosten overdraagt."
+        "hosting_active": "Deze wereld is nu geopend. Sluit de wereld voordat je het hosten overdraagt.",
+        "no_files_yet": "Deze wereld heeft nog geen bestanden. Ze verschijnen zodra iemand er voor het eerst in heeft gespeeld."
       },
       "import": {
         "open": "Wereld importeren",
@@ -6415,10 +6445,18 @@
         "inviteTitle": "Nodig vrienden uit",
         "inviteText": "Stuur de code in de chat bij Vrienden of via een andere chatapp.",
         "playTitle": "Speel samen",
-        "playText": "De wereld blijft open zolang je Launcher open is. Na elke speelsessie slaat de Launcher een back-up op."
+        "playText": "De wereld blijft open zolang je Launcher open is. Na elke speelsessie slaat de Launcher een back-up op.",
+        "phoneText": "Ga met een code naar de wereld van een vriend of nodig vrienden uit voor jouw wereld, direct vanuit het spel.",
+        "phoneSteps": "Zo nodig je vrienden uit voor je wereld",
+        "openTitle": "Open je wereld",
+        "openText": "Start het spel en open een singleplayerwereld.",
+        "callTitle": "Tik op ‘Vrienden uitnodigen’",
+        "callText": "Je vindt de knop in het pauzemenu van het spel en op dit tabblad.",
+        "phonePlayText": "De wereld blijft open zolang je in het spel bent."
       },
       "tip": {
-        "mods": "Wil je Mods in je Wereld? Kies bij het maken een Installatie met Mods. De Launcher installeert automatisch dezelfde Mods voor je vrienden."
+        "mods": "Wil je Mods in je Wereld? Kies bij het maken een Installatie met Mods. De Launcher installeert automatisch dezelfde Mods voor je vrienden.",
+        "phone": "Start het spel, open een Wereld voor één speler en tik op ‘Vrienden uitnodigen’ in het pauzemenu. De Wereld blijft open zolang je in het spel bent."
       },
       "friendsNow": {
         "title": "Vrienden online",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} heeft {count, plural, one {# missie} other {# missies}} voltooid in ‘{room}’"
       },
       "waiting": {
-        "closedTitle": "De wereld is gesloten. Alleen {owner} kan hem openen",
-        "closedText": "De wereld staat op de computer van {owner}. Je kunt meedoen zolang hij open is.",
+        "closedText": "Alleen {owner} kan de wereld openen",
         "sleepingTitle": "De wereld slaapt. Doe mee om hem te wekken",
         "sleepingText": "De wereld staat op de computer van {owner}, die aan staat. De wereld gaat over ongeveer een halve minuut open.",
-        "openTitle": "De wereld is open: {online} van {max} spelers",
-        "openText": "De wereld is open op de computer van {owner}. Druk op ‘Meedoen’ om erin te gaan.",
+        "openTitle": "{online} van {max} spelers",
+        "openText": "{owner} heeft de wereld open",
         "usual": "Meestal open van {from} tot {to}",
         "write": "Bericht",
         "askOpen": "Vraag te openen",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "Het spel, Java en de mods van de wereld. Voordat je de mods installeert, laat de Launcher zien welke het zijn.",
         "prepButton": "Alvast downloaden",
         "prepDone": "Alles is gedownload. Zodra de wereld opengaat, kun je binnen enkele seconden meedoen.",
-        "notify": "Laat weten als de wereld opengaat"
+        "notify": "Laat weten als de wereld opengaat",
+        "closedTitle": "De wereld is dicht"
       },
       "signedOut": {
         "ownTitle": "Je eigen Wereld met vrienden",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "Vrienden en chats",
         "friendsText": "Bekijk wie er nu speelt en aan welke Werelden je kunt meedoen.",
         "reviewsTitle": "Reviews en de catalogus",
-        "reviewsText": "Beoordeel Mods en voeg je eigen projecten toe aan de catalogus."
+        "reviewsText": "Beoordeel Mods en voeg je eigen projecten toe aan de catalogus.",
+        "phoneOwnText": "Ga met een code naar de werelden van je vrienden, zonder IP-adressen of poorten. Nodig ze rechtstreeks vanuit het spel uit voor je eigen Wereld."
       },
       "check": {
         "menu": "Verbindingscheck",
@@ -6700,7 +6739,9 @@
           "done": "Overdracht voltooid.",
           "failed": "Overdracht mislukt."
         }
-      }
+      },
+      "keptOnPhone": "Op deze telefoon",
+      "phoneRoom": "Je hebt een computer nodig om een kamer te openen. Op een telefoon nodig je vrienden vanuit de game uit: open een singleplayerwereld en tik op ‘Vrienden uitnodigen’."
     },
     "advancements": {
       "title": "Vooruitgang",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Dit lijkt op een code of wachtwoord. Fenek heeft dat niet nodig, dus je bericht is niet verstuurd.",
         "menu": "Fenek-chatopties",
-        "report": "Laatste antwoord melden",
-        "reportHint": "Het team bekijkt het antwoord en je vraag",
-        "reported": "Bedankt! Het team zal dit antwoord bekijken.",
         "clear": "Gesprek wissen",
         "clearAsk": "Wil je je gesprek met Fenek wissen? Het wordt alleen op dit apparaat bewaard.",
         "clearYes": "Wissen",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Back-up maken van de wereld {name}",
           "backupWorldDone": "Er is een back-up van {name} gemaakt",
           "worldMissing": "Deze installatie heeft geen wereld met de naam {name}"
+        },
+        "helped": {
+          "ask": "Heeft dit geholpen?",
+          "yes": "Ja",
+          "no": "Nee",
+          "why": "Wat ging er mis?",
+          "hint": "Het team ziet alleen deze vraag en dit antwoord, zonder je naam of de rest van het gesprek.",
+          "reasons": {
+            "off_topic": "Ging niet over mijn vraag",
+            "not_worked": "Werkte niet",
+            "unclear": "Onduidelijk"
+          },
+          "again": "Ander antwoord proberen",
+          "askAgain": "Dat heeft niet geholpen. Geef een ander antwoord."
         }
       },
       "safetyTipShort": "Geef nooit je wachtwoord of codes uit e-mails en sms'jes aan iemand, ook niet aan vrienden."
@@ -9091,7 +9143,11 @@
         "afterText": "De launcher herkent het stuurprogramma en schakelt de compatibiliteitsmodus vanzelf uit.",
         "openMaker": "Site van {maker} openen",
         "openWindows": "Windows Update openen",
-        "notNow": "Niet nu"
+        "notNow": "Niet nu",
+        "crashTitle": "Grafisch stuurprogramma bijwerken?",
+        "crashLead": "Het spel is gecrasht door een fout in het stuurprogramma van je videokaart. Een nieuwer stuurprogramma lost dit meestal op.",
+        "crashAfterTitle": "Daarna weer spelen",
+        "crashAfterText": "Crasht het spel nog steeds? Start het dan in de compatibiliteitsmodus."
       },
       "auto": {
         "title": "Je spel loopt nu soepeler",
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "JVM-opties moeten op één regel staan, zonder besturingstekens.",
     "Couldn’t check Java": "Java kon niet worden gecontroleerd",
     "Couldn’t start Java.": "Java kon niet worden gestart.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java mocht niet starten. Je antivirusprogramma of de beveiligingsinstellingen van je systeem blokkeren Java mogelijk. Geef de Java van de Launcher toestemming en probeer het opnieuw.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java mocht niet starten. Je antivirusprogramma of de beveiligingsinstellingen van je systeem blokkeren Java mogelijk. Sta toe dat de Java-versie die de launcher gebruikt wordt gestart en probeer het opnieuw.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod heeft geen server: voor een wereld met mods heb je Fabric, Quilt, Forge of NeoForge nodig.",
     "LabyMod isn’t available for this game version while parental control is on.": "LabyMod is niet beschikbaar voor deze spelversie zolang ouderlijk toezicht aanstaat.",
     "LabyMod isn’t available on this system yet.": "LabyMod is nog niet beschikbaar op dit systeem.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "De spelversie van deze server is nog niet bekend.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Deze Java-versie is gemaakt voor Apple silicon en werkt niet op deze Mac. Kies een andere Java-versie in de spelinstellingen of laat de Launcher kiezen.",
     "Handoff failed: the world’s settings are too big.": "Overdragen mislukt: de wereldinstellingen zijn te groot.",
-    "Hosting was stopped while the world started.": "Het hosten is gestopt terwijl de wereld werd opgestart."
+    "Hosting was stopped while the world started.": "Het hosten is gestopt terwijl de wereld werd opgestart.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java kan het pad naar deze map niet lezen, waardoor games vanuit deze map niet kunnen starten. Kies een map met alleen Latijnse letters en cijfers in het pad, zonder ‘!’.",
+    "This world hasn’t been played yet, so it has no files.": "In deze wereld is nog niet gespeeld, dus er zijn nog geen bestanden."
   }
 }

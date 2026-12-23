@@ -15,6 +15,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.ProtectionDomain;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -78,10 +79,22 @@ public final class LabyModGuard implements ClassFileTransformer {
 
     private static final Map<String, String> STARTUP = new ConcurrentHashMap<>();
 
+    /** A method whose body becomes a bare return. */
+    private static final class Stub {
+        final String method;
+        final String descriptor;
+
+        Stub(String method, String descriptor) {
+            this.method = method;
+            this.descriptor = descriptor;
+        }
+    }
+
     private final String root;
+    private final String core;
     private final Set<String> code;
     private final Set<String> laby;
-    private final Map<String, List<String[]>> stubs;
+    private final Map<String, List<Stub>> stubs;
     private final Set<String> allowed;
     private final Set<String> natives;
     private final Map<String, Boolean> checked = new ConcurrentHashMap<>();
@@ -89,17 +102,23 @@ public final class LabyModGuard implements ClassFileTransformer {
 
     private LabyModGuard(
             String root,
+            String core,
             Set<String> code,
             Set<String> laby,
-            Map<String, List<String[]>> stubs,
+            Map<String, List<Stub>> stubs,
             Set<String> allowed,
             Set<String> natives) {
         this.root = root;
-        this.code = code;
-        this.laby = laby;
-        this.stubs = stubs;
-        this.allowed = allowed;
-        this.natives = natives;
+        this.core = core;
+        this.code = Collections.unmodifiableSet(new HashSet<>(code));
+        this.laby = Collections.unmodifiableSet(new HashSet<>(laby));
+        Map<String, List<Stub>> methods = new HashMap<>();
+        for (Map.Entry<String, List<Stub>> e : stubs.entrySet()) {
+            methods.put(e.getKey(), Collections.unmodifiableList(new ArrayList<>(e.getValue())));
+        }
+        this.stubs = Collections.unmodifiableMap(methods);
+        this.allowed = Collections.unmodifiableSet(new HashSet<>(allowed));
+        this.natives = Collections.unmodifiableSet(new HashSet<>(natives));
     }
 
     static void install(String path, Instrumentation inst) {
@@ -140,7 +159,7 @@ public final class LabyModGuard implements ClassFileTransformer {
         String coreSum = null;
         Set<String> code = new HashSet<>();
         Set<String> laby = new HashSet<>();
-        Map<String, List<String[]>> stubs = new HashMap<>();
+        Map<String, List<Stub>> stubs = new HashMap<>();
         Set<String> allowed = new HashSet<>();
         Set<String> natives = new HashSet<>();
         for (String line : lines) {
@@ -170,7 +189,7 @@ public final class LabyModGuard implements ClassFileTransformer {
                     need(f.length == 4 && name(f[1]) && name(f[2]) && f[3].startsWith("(")
                             && f[3].length() <= 512);
                     stubs.computeIfAbsent(f[1], k -> new ArrayList<>())
-                            .add(new String[] {f[2], f[3]});
+                            .add(new Stub(f[2], f[3]));
                     break;
                 case "allow":
                     need(f.length == 2 && sum(f[1]));
@@ -204,7 +223,7 @@ public final class LabyModGuard implements ClassFileTransformer {
         List<String> rest = new ArrayList<>(code);
         rest.remove(core);
         rest.remove(self);
-        java.util.Collections.sort(rest);
+        Collections.sort(rest);
         for (String jar : rest) {
             jars.add(new File(jar));
         }
@@ -212,7 +231,7 @@ public final class LabyModGuard implements ClassFileTransformer {
         if (missing != null) {
             stop("patch point " + Agent.safe(missing));
         }
-        LabyModGuard guard = new LabyModGuard(root, code, laby, stubs, allowed, natives);
+        LabyModGuard guard = new LabyModGuard(root, core, code, laby, stubs, allowed, natives);
         guard.checkAssets();
         guard.clearRemapped();
         return guard;
@@ -294,9 +313,9 @@ public final class LabyModGuard implements ClassFileTransformer {
      * A class is looked for in the jars in their order, and the first jar that holds it
      * must have every method of it.
      */
-    static String missingPatch(List<File> jars, Map<String, List<String[]>> stubs)
+    static String missingPatch(List<File> jars, Map<String, List<Stub>> stubs)
             throws IOException {
-        for (Map.Entry<String, List<String[]>> e : stubs.entrySet()) {
+        for (Map.Entry<String, List<Stub>> e : stubs.entrySet()) {
             byte[] bytes = classIn(jars, e.getKey());
             if (bytes == null) {
                 return simple(e.getKey());
@@ -351,10 +370,10 @@ public final class LabyModGuard implements ClassFileTransformer {
      * The class with each named method's body replaced by a bare return, or {@code null}
      * when one of them is not there with a body.
      */
-    static byte[] patched(byte[] bytes, List<String[]> methods) throws IOException {
+    static byte[] patched(byte[] bytes, List<Stub> methods) throws IOException {
         ClassFile c = new ClassFile(bytes);
-        for (String[] m : methods) {
-            ClassFile.Method method = c.method(m[0], m[1]);
+        for (Stub m : methods) {
+            ClassFile.Method method = c.method(m.method, m.descriptor);
             if (method == null
                     || (method.access & (ClassFile.ACC_ABSTRACT | ClassFile.ACC_NATIVE)) != 0) {
                 return null;
@@ -364,7 +383,7 @@ public final class LabyModGuard implements ClassFileTransformer {
                 return null;
             }
             boolean isStatic = (method.access & ClassFile.ACC_STATIC) != 0;
-            method.attributes.set(at, ClassFile.emptyBody(m[1], isStatic));
+            method.attributes.set(at, ClassFile.emptyBody(m.descriptor, isStatic));
         }
         return c.bytes();
     }
@@ -386,16 +405,22 @@ public final class LabyModGuard implements ClassFileTransformer {
 
     /**
      * The folders where LabyMod writes each addon remapped for the running game. They are
-     * emptied before the game starts, so every jar there was written in this run by
-     * pinned code (nothing else runs) from the addon jar next to the folder; such a jar is
-     * allowed when that addon jar is and it holds no class the addon jar lacks.
+     * emptied before the game starts; a jar there is allowed when the addon jar next to the
+     * folder is and it is that jar remapped, code compared with code ({@link Remapped}).
      */
     private static final String[] REMAPPED = {"addons/remapped/", "addons/bundled/remapped/"};
+
+    /** LabyMod's cache of the classes its loader transformed, under its folder. */
+    private static final String TRANSFORM_CACHE =
+            "cache" + File.separator + "transform-cache";
 
     private void clearRemapped() {
         for (String folder : REMAPPED) {
             remove(new File(root, folder), NOTHING);
         }
+        // LabyMod keeps the classes its loader transformed in a cache and defines them from
+        // it on the next start, past the jar they came from: they are made anew each run.
+        remove(new File(root, TRANSFORM_CACHE), NOTHING);
         // The Discord SDK the JNI library opens natively, where no Java check sees it:
         // only pinned files stay.
         remove(new File(root, "natives" + File.separator + "discord"), f -> {
@@ -485,16 +510,63 @@ public final class LabyModGuard implements ClassFileTransformer {
         if (key == null) {
             return false;
         }
-        return checked.computeIfAbsent(key, k -> {
-            try {
-                if (!f.isFile()) {
-                    return false;
-                }
-                return source == null ? allowed.contains(sha256(f)) : classesWithin(f, source);
-            } catch (IOException | RuntimeException e) {
+        return checked.computeIfAbsent(key, k -> admit(f, canonical, source));
+    }
+
+    private static final boolean WINDOWS =
+            System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).startsWith("windows");
+
+    /** The jars this run allowed, kept open with a shared lock until the game ends, by path. */
+    private final Map<String, java.io.RandomAccessFile> held = new ConcurrentHashMap<>();
+
+    /**
+     * Whether a jar under LabyMod's folder may define classes: a pinned one by its SHA-256,
+     * a remapped one by its addon jar. It is opened and locked first and stays so: Windows
+     * then lets no one write, delete or rename it, and keeps no change time that could
+     * tell the cache it changed. Elsewhere the lock is advisory, and the change time in
+     * {@link #stamp} sends a changed jar back here.
+     */
+    private boolean admit(File f, String canonical, File source) {
+        java.io.RandomAccessFile file = null;
+        try {
+            if (!f.isFile()) {
                 return false;
             }
-        });
+            file = new java.io.RandomAccessFile(f, "r");
+            java.nio.channels.FileLock lock;
+            try {
+                lock = file.getChannel().tryLock(0, Long.MAX_VALUE, true);
+            } catch (java.nio.channels.OverlappingFileLockException e) {
+                // Held by this guard, which admitted it before, or locked by other code of the
+                // game, which could let it go once it is checked.
+                lock = null;
+                if (held.containsKey(canonical)) {
+                    file.close();
+                    file = null;
+                }
+            } catch (IOException e) {
+                lock = null;
+            }
+            if (lock == null && file != null && WINDOWS) {
+                return false;
+            }
+            boolean ok = source == null ? allowed.contains(sha256(f)) : Remapped.same(f, source);
+            if (ok && file != null) {
+                held.put(canonical, file);
+                file = null;
+            }
+            return ok;
+        } catch (IOException | RuntimeException e) {
+            return false;
+        } finally {
+            if (file != null) {
+                try {
+                    file.close();
+                } catch (IOException e) {
+                    // Nothing left to release.
+                }
+            }
+        }
     }
 
     /**
@@ -518,34 +590,6 @@ public final class LabyModGuard implements ClassFileTransformer {
         } catch (IOException | RuntimeException e) {
             return null;
         }
-    }
-
-    /** Entries of a remapped jar that must come from its addon jar: code. */
-    private static final java.util.regex.Pattern KEPT = java.util.regex.Pattern.compile(
-            "\\.(class|jar|so|dll|dylib|jnilib)$", java.util.regex.Pattern.CASE_INSENSITIVE);
-
-    /**
-     * Whether every class of a remapped jar is one of its addon jar's: remapping renames
-     * the game's names inside the classes, never adds a class, a nested jar or a library.
-     */
-    private static boolean classesWithin(File remapped, File source) throws IOException {
-        Set<String> own = new HashSet<>();
-        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(source)) {
-            java.util.Enumeration<? extends java.util.zip.ZipEntry> e = zip.entries();
-            while (e.hasMoreElements()) {
-                own.add(e.nextElement().getName());
-            }
-        }
-        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(remapped)) {
-            java.util.Enumeration<? extends java.util.zip.ZipEntry> e = zip.entries();
-            while (e.hasMoreElements()) {
-                String name = e.nextElement().getName();
-                if (KEPT.matcher(name).find() && !own.contains(name)) {
-                    return false;
-                }
-            }
-        }
-        return true;
     }
 
     /** Called through each bridge before a library of LabyMod's loads. */
@@ -728,9 +772,10 @@ public final class LabyModGuard implements ClassFileTransformer {
 
     /**
      * Called through each bridge before a hidden class is made: its bytes must make none of
-     * the calls the bridges take, by a call or a method reference, and reach no method by
-     * name (reflection, {@code Lookup.find*}), since no transform sees a hidden class. Returns the copy
-     * that was checked, which the bridge makes the class from.
+     * the calls the bridges take, by a call or a method reference, reach no method or field
+     * by name (reflection, {@code Lookup.find*}, {@code Unsafe}) and make no class from bytes ({@code defineClass}),
+     * since no transform sees a hidden class. Returns the copy that was checked, which the
+     * bridge makes the class from.
      */
     public static byte[] checkHidden(byte[] bytes) {
         byte[] copy = bytes == null || bytes.length > MAX_HIDDEN ? null : bytes.clone();
@@ -738,7 +783,7 @@ public final class LabyModGuard implements ClassFileTransformer {
         try {
             ok = active != null
                     && copy != null
-                    && Bridges.apply(copy.clone(), true) == null
+                    && Bridges.apply(copy.clone(), true, true) == null
                     && !Bridges.reflective(new ClassFile(copy));
         } catch (IOException | RuntimeException e) {
             ok = false;
@@ -807,6 +852,8 @@ public final class LabyModGuard implements ClassFileTransformer {
             Class<?> redefined,
             ProtectionDomain domain,
             byte[] bytes) {
+        // The JVM never hands a hidden class to a transformer: its bytes are checked by the
+        // bridges of defineHiddenClass (checkHidden) before it is made.
         if (name == null || redefined != null || loader == null) {
             return null;
         }
@@ -827,14 +874,15 @@ public final class LabyModGuard implements ClassFileTransformer {
                 return refuse("class without a pinned source");
             }
             byte[] out = null;
-            List<String[]> methods = stubs.get(name);
+            List<Stub> methods = stubs.get(name);
             if (methods != null) {
                 out = patched(bytes, methods);
                 if (out == null) {
                     stop("patch point " + Agent.safe(simple(name)));
                 }
             }
-            byte[] next = Bridges.apply(out == null ? bytes : out, fromLaby);
+            byte[] next = Bridges.apply(out == null ? bytes : out, fromLaby,
+                    fromLaby && !lwjgl(name, from));
             return next != null ? next : out;
         } catch (Throwable e) {
             // Never fail open: a class this guard cannot read does not load, and a patch
@@ -844,6 +892,17 @@ public final class LabyModGuard implements ClassFileTransformer {
             }
             return refuse("unread class");
         }
+    }
+
+    /**
+     * Whether this is LWJGL's own class, from its jar on the class path or in LabyMod's
+     * library folder: from Java 25 on it calls the system's functions by address.
+     */
+    private boolean lwjgl(String name, String from) {
+        return name.startsWith("org/lwjgl/")
+                && from != null
+                && !from.equals(core)
+                && (code.contains(from) || from.startsWith(root + "libraries" + File.separator));
     }
 
     private byte[] refuse(String what) {
@@ -889,28 +948,28 @@ public final class LabyModGuard implements ClassFileTransformer {
         for (String jar : args[1].split(java.util.regex.Pattern.quote(File.pathSeparator))) {
             jars.add(new File(jar));
         }
-        Map<String, List<String[]>> stubs = new HashMap<>();
+        Map<String, List<Stub>> stubs = new HashMap<>();
         for (int i = 2; i < args.length; i += 3) {
             stubs.computeIfAbsent(args[i], k -> new ArrayList<>())
-                    .add(new String[] {args[i + 1], args[i + 2]});
+                    .add(new Stub(args[i + 1], args[i + 2]));
         }
         String missing = missingPatch(jars, stubs);
         if (missing != null) {
             System.out.println("missing " + missing);
             System.exit(1);
         }
-        for (Map.Entry<String, List<String[]>> e : stubs.entrySet()) {
+        for (Map.Entry<String, List<Stub>> e : stubs.entrySet()) {
             ClassFile back = new ClassFile(patched(classIn(jars, e.getKey()), e.getValue()));
-            for (String[] m : e.getValue()) {
-                ClassFile.Method method = back.method(m[0], m[1]);
+            for (Stub m : e.getValue()) {
+                ClassFile.Method method = back.method(m.method, m.descriptor);
                 byte[] body = method.attributes.get(back.codeOf(method));
                 int length = ((body[4] & 0xFF) << 24) | ((body[5] & 0xFF) << 16)
                         | ((body[6] & 0xFF) << 8) | (body[7] & 0xFF);
                 if (length > 2) {
-                    System.out.println("not emptied " + m[0]);
+                    System.out.println("not emptied " + m.method);
                     System.exit(1);
                 }
-                System.out.println("ok " + simple(e.getKey()) + "." + m[0]);
+                System.out.println("ok " + simple(e.getKey()) + "." + m.method);
             }
         }
     }

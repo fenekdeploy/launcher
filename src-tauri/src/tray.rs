@@ -156,7 +156,9 @@ fn open_world<R: Runtime>(app: &AppHandle<R>) -> Option<Open> {
 
 /// On Windows, the icon's own frame for the notification area at the screen's scale
 /// (16 px at 100 %, 20 at 125 % …): the default window icon is the larger taskbar one,
-/// which Windows shrinks coarsely. Elsewhere the default icon is used.
+/// which Windows shrinks coarsely. On macOS, the one-color silhouette of the menu bar,
+/// which macOS turns black or white to suit the bar, as it does its own items
+/// (`scripts/app-icon.mjs` writes it). Elsewhere the default icon is used.
 #[cfg(desktop)]
 fn small_icon<R: Runtime>(app: &AppHandle<R>) -> Option<tauri::image::Image<'static>> {
     #[cfg(windows)]
@@ -174,7 +176,12 @@ fn small_icon<R: Runtime>(app: &AppHandle<R>) -> Option<tauri::image::Image<'sta
         )
         .ok()
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        let _ = app;
+        Some(tauri::include_image!("icons/menu-bar.png"))
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         let _ = app;
         None
@@ -204,8 +211,13 @@ pub fn start<R: Runtime>(app: &AppHandle<R>) {
         };
         builder = builder.temp_dir_path(folder);
     }
+    // On macOS the silhouette is a template: the system colors it for a light or dark bar.
+    let builder = if cfg!(target_os = "macos") {
+        builder.icon_templated(icon)
+    } else {
+        builder.icon(icon)
+    };
     let built = builder
-        .icon(icon)
         .tooltip(NAME)
         .menu(&menu)
         // macOS opens a menu bar item's menu on a click; elsewhere a click opens

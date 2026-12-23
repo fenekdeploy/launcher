@@ -1,4 +1,6 @@
 {
+  "invite.friends": "Pakviesti draugus",
+  "invite.internet": "Pakviesti draugą internetu (Fenek)",
   "link.missing": "Trūksta modų: {mods}. Prisijunk vienu spustelėjimu per Fenek ir viskas bus įdiegta automatiškai: {link}",
   "link.missingOne": "Trūksta modo: {mods}. Prisijunk vienu spustelėjimu per Fenek ir viskas bus įdiegta automatiškai: {link}",
   "link.more": "{first} ir dar {count}",

@@ -160,7 +160,7 @@ pub fn erase_list(env: &Env, data: &str, portable: bool, folders: &dyn Folders) 
     if portable {
         return list;
     }
-    let own = env.default_data_dir();
+    let own = env.own_dir();
     if !list.iter().any(|d| winpath::same(d, &own)) && folders.exists(&own) {
         list.push(own);
     }
@@ -369,6 +369,7 @@ mod tests {
                 r"D:\Documents".into(),
             ],
             installed_dir: Some(r"C:\Users\Alex\AppData\Local\Launcher".into()),
+            java_place: None,
         }
     }
 

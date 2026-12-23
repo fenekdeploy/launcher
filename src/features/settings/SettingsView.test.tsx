@@ -20,6 +20,7 @@ function backend() {
         portablePath: null,
         pendingPath: null,
         pendingReused: false,
+        defaultForJava: false,
       };
     }
     if (cmd === 'get_app_snapshot') return snapshotFixture();

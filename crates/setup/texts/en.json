@@ -167,6 +167,7 @@
   "portable_marker": "This launcher keeps its data in the launcher-data folder next to it.\nDelete this file to use the per-user data folder again.\n",
   "privacy": "privacy policy",
   "problem_bad_name": "Windows doesn't allow one of the names in this path.",
+  "problem_java": "Minecraft can't start if the folder path has non-Latin letters or an exclamation mark (!). Choose a different folder, such as D:\\Games.",
   "problem_locked": "Can't write to this folder. Pick another one.",
   "problem_network": "Network folders don't work. Pick a folder on this computer's drive.",
   "problem_not_absolute": "Pick a folder on this computer's drive, like D:\\Games.",
@@ -255,5 +256,18 @@
   "webview_what": "WebView2 is a part of Windows made by Microsoft. The launcher uses it to show its window. You only need to install it once, and other programs use it too.",
   "window_open_failed": "Fenek Launcher Setup couldn’t open its window on this computer.",
   "working": "Installing Fenek Launcher",
-  "working_update": "Updating Fenek Launcher"
+  "working_update": "Updating Fenek Launcher",
+  "game_title": "Getting Minecraft {version} ready",
+  "game_title_any": "Getting Minecraft ready",
+  "game_lead": "First we'll install the free Fenek launcher. It'll then download {version} and open on its own.",
+  "game_working": "Installing Fenek for Minecraft {version}",
+  "game_working_any": "Installing Fenek for Minecraft",
+  "game_next": "Next: pick a nick and jump straight into {version}.",
+  "report": "Tell us",
+  "report_sent_bold": "Report sent, number {number}.",
+  "report_sent_rest": " We’ll look into it. If you’d like to talk to us, give this number on Discord.",
+  "report_failed": "Couldn’t send the report. Check your internet and try again.",
+  "discord": "Open Discord",
+  "un.note_placeholder": "For example: the game wouldn’t start, or I couldn’t find the mod I wanted",
+  "un.why_note_text": "We’ll send only this text, without your name or ID, and only if you press Send. Please don’t type emails or passwords."
 }

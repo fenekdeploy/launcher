@@ -110,6 +110,10 @@ pub struct Draft {
     /// The monitoring's server complained about.
     #[serde(default)]
     pub listing: Option<i64>,
+    /// What a complaint says is wrong (`complaintReasons` of
+    /// shared/reviews-categories.json); the service keeps it only on a complaint.
+    #[serde(default)]
+    pub reason: Option<String>,
     #[serde(default)]
     pub files: Vec<DraftFile>,
 }
@@ -734,6 +738,9 @@ impl Reviews {
             "diagnosticId": diagnostic,
             "ad": draft.ad.filter(|a| *a > 0),
             "listing": draft.listing.filter(|l| (1..=1_000_000_000).contains(l)),
+            "reason": draft.reason.filter(|r| {
+                !r.is_empty() && r.len() <= 32 && r.bytes().all(|b| b.is_ascii_lowercase() || b == b'_')
+            }),
             "files": files,
         });
         if serde_json::to_vec(&body).map_or(0, |b| b.len()) > MAX_BODY_BYTES {

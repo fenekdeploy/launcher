@@ -2376,7 +2376,8 @@
       "gameRunning": "Game sedang berjalan.",
       "runningCommand": "Menjalankan perintah…",
       "offline": "Tidak ada koneksi internet. Versi yang sudah terpasang tetap bisa dimainkan, tetapi Akun Microsoft tidak bisa diperiksa secara online, jadi multipemain dan Realms mungkin tidak berfungsi. Pemasangan dan perbaikan akan menunggu dalam antrean sampai koneksi kembali.",
-      "graphicsRestarted": "Game dimulai ulang dengan mode grafis yang berbeda."
+      "graphicsRestarted": "Game dimulai ulang dengan mode grafis yang berbeda.",
+      "backToGame": "Kembali ke Game"
     },
     "createForm": {
       "title": "Instalasi Baru",
@@ -2706,7 +2707,7 @@
           "titleRules": "Aturan Dunia",
           "mode": "Mode Pemain",
           "modeHint": "Untuk pemain yang memainkan Dunia ini di komputer ini.",
-          "makeNormal": "Jadikan Bertahan Hidup Biasa",
+          "makeNormal": "Beralih ke Bertahan Hidup Biasa",
           "optionsHint": "Di versi game ini, semua Dunia dalam Instalasi memiliki kesulitan yang sama.",
           "earlier": "Launcher terakhir mengubah aturan ini: {when}.",
           "gameRules": "Aturan Game",
@@ -2731,7 +2732,7 @@
           "openElsewhere": "terbuka di perangkat lain",
           "openNotice": "Salah satu Dunia ini sedang terbuka di perangkat lain. Kalau kamu juga memainkannya di sini, kedua salinannya akan disimpan."
         },
-        "syncOff": "{name} hanya disimpan di perangkat ini. Salinannya di cloud tetap ada.",
+        "syncOff": "Dunia “{name}” kini hanya disimpan di perangkat ini. Salinannya di cloud tetap ada.",
         "syncOn": "{name} disinkronkan lagi."
       },
       "graphicsByPack": "Diatur oleh pembuat Modpack",
@@ -2747,10 +2748,11 @@
       "phoneRendererAuto": "Otomatis",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Otomatis memilih MobileGlues untuk 1.17+ dan GL4ES untuk Modpack versi 1.16 ke bawah. Ubah hanya jika tampilan game atau Mod bermasalah.",
-      "phoneRendererWarnMobileglues": "MobileGlues tidak mendukung fungsi tetap OpenGL 2.1 — layar Minecraft 1.16 ke bawah bisa kosong. Gunakan GL4ES (atau Otomatis).",
+      "phoneRendererHint": "Otomatis memilih MobileGlues untuk Modpack yang menggunakan Minecraft 1.17 ke atas dan GL4ES untuk Modpack yang menggunakan Minecraft 1.16 ke bawah. Ubah hanya jika tampilan game atau Mod bermasalah.",
+      "phoneRendererWarnMobileglues": "MobileGlues tidak mendukung fungsi tetap OpenGL 2.1, jadi layar Minecraft 1.16 ke bawah bisa kosong. Gunakan GL4ES atau Otomatis.",
       "launcherSkins": "Skin Launcher",
-      "launcherSkinsHint": "Menampilkan Skin dan Jubah Akun Launcher di game ini, termasuk yang HD dan beranimasi. Hanya berfungsi di versi game yang didukung."
+      "launcherSkinsHint": "Menampilkan Skin dan Jubah Akun Launcher di game ini, termasuk yang HD dan beranimasi. Hanya berfungsi di versi game yang didukung.",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Disarankan: {mib, number, ::group-off} MiB untuk {reason}.",
@@ -2817,7 +2819,8 @@
         "switch_graphics": "Mulai dengan kartu grafis lain",
         "compat_mode": "Mulai dalam mode kompatibilitas",
         "without_sandbox": "Mulai tanpa sandbox",
-        "move_data": "Pindahkan data ke folder aman"
+        "move_data": "Pindahkan data ke folder aman",
+        "update_driver": "Perbarui driver grafis"
       },
       "kinds": {
         "jvm_option": {
@@ -2888,7 +2891,7 @@
         "mixin_failed": {
           "title": "Mod gagal mengubah kode game",
           "cause": "{modId, select, none {Salah satu Mod} other {Mod {modId}}} gagal menerapkan perubahan pada game (Mixin). Biasanya Mod ini dibuat untuk versi Minecraft yang berbeda atau versi lain dari Mod lain, atau bentrok dengan Mod lain.",
-          "fix": "Perbarui atau hapus Mod ini. Halaman Mod mencantumkan versi yang sesuai untuk Minecraft dan Mod Loader ini."
+          "fix": "Perbarui atau hapus Mod ini. Halaman Mod mencantumkan versi yang sesuai untuk Minecraft dan Mod Loader yang kamu pakai."
         },
         "mod_failed_to_load": {
           "title": "Mod gagal dimulai",
@@ -2903,7 +2906,7 @@
         "out_of_memory": {
           "title": "Game kehabisan memori",
           "cause": "{options, select, none {Game telah memakai seluruh {memory, number, ::group-off} MiB memori yang dialokasikan.} other {Game telah memakai seluruh {memory, number, ::group-off} MiB memori yang dialokasikan oleh opsi JVM {options}.}}",
-          "fix": "{options, select, none {Tambah alokasi memori Instalasi: coba mulai dengan {suggested, number, ::group-off} MiB. Banyak Mod, Shader, atau jarak render yang jauh memerlukan lebih banyak memori.} other {Hapus {options} dari opsi JVM Instalasi dan atur alokasi memori di pengaturannya: coba mulai dengan {suggested, number, ::group-off} MiB. Opsi JVM mengesampingkan pengaturan tersebut.}}"
+          "fix": "{options, select, none {{suggested, select, none {Tidak ada lagi memori ponsel yang bisa dialokasikan untuk game. Kurangi jarak render atau hapus beberapa Mod atau Shader, lalu jalankan lagi.} other {Tambah alokasi memori Instalasi: coba mulai dengan {suggested, number, ::group-off} MiB. Banyak Mod, Shader, atau jarak render yang jauh memerlukan lebih banyak memori.}}} other {Hapus {options} dari opsi JVM Instalasi dan atur alokasi memori di pengaturannya: coba mulai dengan {suggested, number, ::group-off} MiB. Opsi JVM mengesampingkan pengaturan tersebut.}}"
         },
         "pack_needs_memory": {
           "title": "Modpack perlu lebih banyak memori",
@@ -3017,8 +3020,8 @@
         },
         "phone_graphics": {
           "title": "Grafis ponsel bermasalah",
-          "cause": "Game mogok pada sistem grafis ponsel{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (lapisan MobileGlues)} gl4es { (lapisan gl4es)} other {}}: {module}.",
-          "fix": "Turunkan pengaturan grafis dan matikan Shader. Jika terus terjadi, perbarui sistem ponsel dan kirim laporan kerusakan kepada kami agar kami bisa memeriksa masalah pada ponsel ini."
+          "cause": "Game mengalami crash di driver grafis ponsel{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (lapisan MobileGlues)} gl4es { (lapisan gl4es)} other {}}: {module}.",
+          "fix": "Turunkan pengaturan grafis dan matikan Shader. Jika terus terjadi, perbarui sistem ponsel dan kirim laporan kerusakan kepada kami agar kami bisa memeriksa masalah pada model ponsel yang kamu pakai."
         },
         "phone_crash": {
           "title": "Game mogok di luar Java pada ponsel",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Masalah ini sudah diperbaiki di Fenek {version}. Perbarui Launcher dan jalankan game lagi.",
       "updateLauncher": "Perbarui Launcher",
-      "compatAuto": "Kartu grafismu tidak bisa membuka game, jadi Launcher otomatis mengaktifkan mode kompatibilitas dan menjalankan game lagi. Kamu bisa mematikan mode ini di pengaturan Instalasi."
+      "compatAuto": "Kartu grafismu tidak bisa membuka game, jadi Launcher otomatis mengaktifkan mode kompatibilitas dan menjalankan game lagi. Kamu bisa mematikan mode ini di pengaturan Instalasi.",
+      "loaderModList": {
+        "title": "Bug di daftar Mod {loader}",
+        "cause": "{loader} mengalami crash di daftar Mod miliknya. Ini bug pada Mod Loader, bukan Mod kamu.",
+        "fix": "Lain kali, jangan gunakan pencarian atau pengurutan di daftar Mod. Mod dan Dunia kamu aman."
+      }
     },
     "reports": {
       "offer": "Kirim laporan ke pengembang",
@@ -3386,7 +3394,19 @@
       "allMine": "Semua ulasan saya",
       "fresh": "Baru",
       "retry": "Coba lagi",
-      "needWords": "Tulis beberapa kata dulu."
+      "needWords": "Tulis beberapa kata dulu.",
+      "complaint": {
+        "legend": "Ada masalah apa dengan Server {name}?",
+        "reasons": {
+          "not_working": "Tidak bisa masuk atau tidak berfungsi",
+          "scam": "Penipuan: meminta uang atau kata sandi",
+          "abuse": "Perilaku kasar, makian, atau konten dewasa",
+          "wrong_info": "Deskripsinya tidak benar",
+          "other": "Lainnya"
+        },
+        "details": "Detail (opsional)",
+        "detailsExample": "Contoh: ada yang meminta kata sandi Akun di obrolan"
+      }
     },
     "deleteInstance": {
       "delete": "Hapus Instalasi",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Folder pengguna yang disediakan sistem operasi.",
           "custom": "Folder yang kamu pilih.",
-          "portable": "Mode portabel: data disimpan di samping Launcher, jadi seluruh folder bisa dipindahkan ke komputer lain."
+          "portable": "Mode portabel: data disimpan di samping Launcher, jadi seluruh folder bisa dipindahkan ke komputer lain.",
+          "defaultForJava": "Folder khusus kamu di ProgramData, karena Java tidak bisa membaca nama folder pengguna kamu."
         },
         "choose": "Pindah ke folder lain…",
         "toDefault": "Kembali ke folder bawaan",
@@ -3968,7 +3989,7 @@
       "friends": "Teman di Berita",
       "friendsHint": "Undangan ke Dunia, Dunia teman yang terbuka, dan permintaan pertemanan.",
       "worldBackups": "Ingatkan untuk mencadangkan Dunia",
-      "worldBackupsHint": "Kartu saat Dunia yang belakangan ini kamu mainkan sudah dua minggu tidak dicadangkan.",
+      "worldBackupsHint": "Kartu akan muncul jika Dunia yang baru-baru ini kamu mainkan sudah dua minggu tidak dicadangkan.",
       "memories": "Tangkapan Layar lama",
       "memoriesHint": "Seminggu sekali, Tangkapan Layar dari sebulan atau setahun lalu.",
       "week": "Ringkasan mingguan",
@@ -4029,7 +4050,7 @@
       "forYouTitle": "Tab “Untuk kamu”",
       "forYouHint": "Pilih kartu pribadi yang muncul di “Untuk kamu”. Setiap kartu juga bisa disembunyikan lewat menu ⋯.",
       "forYouResume": "Lanjut main",
-      "forYouResumeHint": "Jalankan 1–2 Instalasi yang terakhir kamu mainkan dengan cepat, lengkap dengan statistik waktu bermain.",
+      "forYouResumeHint": "Jalankan 1–2 Instalasi yang terakhir kamu mainkan dengan cepat.",
       "forYouMods": "Mod dan Modpack untuk Instalasimu",
       "forYouModsHint": "Pilihan Mod, Shader, dan Modpack yang cocok dengan versi game dan Mod Loader kamu.",
       "forYouServers": "Server untuk versimu",
@@ -4040,14 +4061,14 @@
       "forYouTipHint": "Tips singkat setiap hari tentang fitur dan pintasan keyboard Launcher.",
       "videoLanguagesTitle": "Bahasa video dan siaran langsung",
       "videoLanguagesHint": "Pilih satu atau beberapa bahasa (maksimal {max, number}), atau ikuti bahasa antarmuka.",
-      "videoLangInterface": "Bahasa antarmuka ({language})",
-      "videoLangCustom": "Bahasa pilihan ({count, number})",
       "videoLangSearch": "Cari di antara {count, number} bahasa",
-      "videoLangEmpty": "Belum ada bahasa yang dipilih — menggunakan bahasa antarmuka ({language}).",
       "videoLangLimit": "Sudah memilih maksimal {max, number} bahasa. Hapus satu untuk menambahkan bahasa lain.",
       "videoLangRemove": "Hapus {name}",
-      "videoLangInterfaceNote": "Video dan siaran langsung otomatis dipilih sesuai bahasa antarmuka kamu ({language}).",
-      "snapshots": "Snapshot, Prarilis, dan Kandidat Rilis"
+      "snapshots": "Snapshot, Prarilis, dan Kandidat Rilis",
+      "videoLangAsInterface": "{language}, sama dengan antarmuka",
+      "videoLangChange": "Ubah",
+      "videoLangPicked": "{count, number} dari {max, number} dipilih",
+      "videoLangDone": "Selesai"
     },
     "privacy": {
       "stats": "Statistik anonim",
@@ -4533,7 +4554,7 @@
         "otherOpen": "Buka tangkapan layar Instalasi {name} dari {date}"
       },
       "start": {
-        "title": "Tangkapan layar muncul setelah kamu bermain",
+        "title": "Tangkapan layarmu akan muncul di sini",
         "text": "Tangkapan layar dari semua Instalasi otomatis terkumpul di sini, dikelompokkan menurut Instalasi dan hari.",
         "steps": "Cara kerjanya",
         "create": "Buat Instalasi",
@@ -4869,7 +4890,10 @@
         "turnOn": "Ikut diaktifkan: {names}",
         "held": "{title}: katalog sedang memeriksa file ini untuk memastikan tidak ada malware, jadi file ini belum bisa dipasang.",
         "instead": "Versi {number} dari proyek ini cocok dengan Instalasi ini.",
-        "takeInstead": "Pakai versi {number}"
+        "takeInstead": "Pakai versi {number}",
+        "gameRunning": "Minecraft sedang berjalan. Dunia kamu akan disimpan dan game akan ditutup, lalu pemasangan dimulai.",
+        "closeAndInstall": "Tutup game dan pasang",
+        "closing": "Menutup game…"
       },
       "problems": {
         "intro": "Berdasarkan berkas Mod, game mungkin tidak bisa dimulai karena hal berikut:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Perbaiki dan main",
         "playNewer": "Perbarui ke {n} dan main",
         "playOlder": "Kembali ke {n} dan main",
-        "playOff": "Nonaktifkan dan main"
+        "playOff": "Nonaktifkan dan main",
+        "driverTitle": "Driver grafis ini membuat game crash",
+        "driverHelp": "Game pemain lain sering crash saat memakai versi driver ini. Kalau kamu tetap main, kami tidak akan menanyakan lagi soal versi ini.",
+        "driverText": "Game sering crash saat memakai driver {maker} {version}. Driver yang lebih baru mungkin bisa mengatasinya.",
+        "driverTextFix": "Game sering crash saat memakai driver {maker} {version}. Masalah ini sudah diperbaiki di versi {fix}.",
+        "driverUpdate": "Perbarui driver grafis"
       },
       "world": {
         "title": "Tambahkan peta {title} ke {name}",
@@ -6088,7 +6117,7 @@
       "modsFrom": "Diambil dari Instalasi “{name}”.",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "Ping akan lebih rendah jika {nick} membuka Dunia ini: ping tertinggi di Ruang akan menjadi sekitar {worst, number} ms, bukan {now, number} ms.",
-      "modsGuests": "Saat masuk, teman akan mendapat Mod yang dibutuhkan game mereka dan bisa melihat dulu Mod mana yang baru.",
+      "modsGuests": "Saat masuk ke Ruang, teman akan melihat dulu Mod mana yang belum mereka punya. Lalu Launcher memasang Mod yang mereka butuhkan.",
       "restartingNow": "Memulai ulang",
       "stages": {
         "server": "Menyiapkan Server Dunia dan Java",
@@ -6315,7 +6344,8 @@
         "wake_failed": "Dunia tidak berhasil dibuka. Komputer pemiliknya sepertinya mati atau sedang sibuk. Coba lagi nanti.",
         "solo_harmful_mods": "Beberapa Mod di Instalasi ini diblokir karena berbahaya.",
         "handoff_active": "Dunia ini sedang dialihkan ke anggota lain. Tunggu sampai pengalihan selesai atau batalkan.",
-        "hosting_active": "Dunia ini sedang terbuka. Tutup dulu sebelum mengalihkan peran tuan rumah."
+        "hosting_active": "Dunia ini sedang terbuka. Tutup dulu sebelum mengalihkan peran tuan rumah.",
+        "no_files_yet": "Dunia ini belum memiliki file. File akan muncul setelah ada yang bermain di dalamnya untuk pertama kali."
       },
       "import": {
         "open": "Impor Dunia",
@@ -6415,10 +6445,18 @@
         "inviteTitle": "Undang teman",
         "inviteText": "Kirim kode lewat obrolan Teman atau aplikasi pesan apa saja.",
         "playTitle": "Main bersama",
-        "playText": "Dunia tetap terbuka selama Launcher kamu terbuka. Setiap selesai bermain, Launcher menyimpan Cadangan."
+        "playText": "Dunia tetap terbuka selama Launcher kamu terbuka. Setiap selesai bermain, Launcher menyimpan Cadangan.",
+        "phoneText": "Masuk ke Dunia teman dengan kode, atau undang teman ke Dunia kamu langsung dari dalam game.",
+        "phoneSteps": "Cara mengundang teman ke Dunia kamu",
+        "openTitle": "Buka Dunia kamu",
+        "openText": "Jalankan game lalu masuk ke Dunia pemain tunggal.",
+        "callTitle": "Ketuk “Undang teman”",
+        "callText": "Tombolnya ada di menu jeda game dan di tab ini.",
+        "phonePlayText": "Dunia tetap terbuka selama kamu berada di dalam game."
       },
       "tip": {
-        "mods": "Mau pakai Mod di Duniamu? Pilih Instalasi dengan Mod saat membuat Dunia. Launcher akan otomatis memasang Mod yang sama untuk teman-temanmu."
+        "mods": "Mau pakai Mod di Duniamu? Pilih Instalasi dengan Mod saat membuat Dunia. Launcher akan otomatis memasang Mod yang sama untuk teman-temanmu.",
+        "phone": "Jalankan game, masuk ke Dunia pemain tunggal, lalu ketuk “Undang teman” di menu jeda. Dunia tetap terbuka selama kamu masih di dalam game."
       },
       "friendsNow": {
         "title": "Teman online",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} menyelesaikan {count, plural, other {# misi}} di “{room}”"
       },
       "waiting": {
-        "closedTitle": "Dunia ditutup. Hanya {owner} yang bisa membukanya",
-        "closedText": "Dunia tersimpan di komputer {owner}. Kamu bisa bergabung saat Dunia dibuka.",
+        "closedText": "Hanya {owner} yang bisa membukanya",
         "sleepingTitle": "Dunia tertidur. Masuk untuk membangunkannya",
         "sleepingText": "Dunia tersimpan di komputer {owner} yang sedang menyala. Dunia akan dibuka dalam sekitar 30 detik.",
-        "openTitle": "Dunia dibuka: {online} dari {max} bermain",
-        "openText": "Dunia dibuka di komputer {owner}. Tekan Gabung untuk masuk.",
+        "openTitle": "{online} dari {max} pemain sedang bermain",
+        "openText": "Dunia ini sedang terbuka di perangkat {owner}",
         "usual": "Biasanya dibuka pukul {from}–{to}",
         "write": "Kirim Pesan",
         "askOpen": "Minta Dibuka",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "Game, Java, dan Mod Dunia. Sebelum memasang Mod, Launcher akan menampilkan daftar Mod tersebut.",
         "prepButton": "Unduh Dulu",
         "prepDone": "Semuanya sudah diunduh. Kamu bisa bergabung dalam hitungan detik saat Dunia dibuka.",
-        "notify": "Beri tahu saat Dunia dibuka"
+        "notify": "Beri tahu saat Dunia dibuka",
+        "closedTitle": "Dunia ditutup"
       },
       "signedOut": {
         "ownTitle": "Dunia sendiri bersama teman",
@@ -6568,7 +6606,8 @@
         "friendsText": "Lihat siapa yang sedang bermain dan Dunia mana yang bisa kamu masuki.",
         "reviewsTitle": "Ulasan dan katalog",
         "reviewsText": "Beri penilaian untuk Mod dan tambahkan proyekmu sendiri ke katalog.",
-        "skinsTitle": "Skin dan Jubah"
+        "skinsTitle": "Skin dan Jubah",
+        "phoneOwnText": "Masuk ke Dunia teman lewat kode, tanpa alamat IP atau port. Undang mereka ke Duniamu langsung dari dalam game."
       },
       "check": {
         "menu": "Cek koneksi",
@@ -6700,7 +6739,9 @@
           "done": "Pengalihan selesai.",
           "failed": "Pengalihan gagal."
         }
-      }
+      },
+      "keptOnPhone": "Di ponsel ini",
+      "phoneRoom": "Kamu perlu komputer untuk membuka Ruang. Di ponsel, undang teman langsung dari game: masuk ke Dunia pemain tunggal, lalu ketuk “Undang teman”."
     },
     "advancements": {
       "title": "Kemajuan",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Sepertinya ini kode atau kata sandi. Fenek tidak membutuhkannya, jadi pesan ini tidak dikirim.",
         "menu": "Opsi chat Fenek",
-        "report": "Laporkan jawaban terakhir",
-        "reportHint": "Tim akan memeriksa jawaban dan pertanyaan kamu",
-        "reported": "Terima kasih! Tim akan memeriksa jawaban ini.",
         "clear": "Hapus percakapan",
         "clearAsk": "Hapus percakapan kamu dengan Fenek? Percakapan ini hanya tersimpan di perangkat ini.",
         "clearYes": "Hapus",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Buat Cadangan Dunia {name}",
           "backupWorldDone": "Cadangan Dunia {name} sudah dibuat",
           "worldMissing": "Tidak ada Dunia bernama {name} di Instalasi ini"
+        },
+        "helped": {
+          "ask": "Ini membantu?",
+          "yes": "Ya",
+          "no": "Tidak",
+          "why": "Apa yang salah?",
+          "hint": "Tim hanya akan melihat pertanyaan dan jawaban ini, tanpa nama kamu atau isi chat lainnya.",
+          "reasons": {
+            "off_topic": "Tidak sesuai topik",
+            "not_worked": "Tidak berhasil",
+            "unclear": "Sulit dipahami"
+          },
+          "again": "Coba jawaban lain",
+          "askAgain": "Itu tidak membantu. Coba beri jawaban lain."
         }
       },
       "safetyTipShort": "Jangan pernah beri tahu siapa pun kata sandi atau kode dari email dan SMS, bahkan temanmu."
@@ -9091,7 +9143,11 @@
         "afterText": "Launcher akan mendeteksi driver dan mematikan mode kompatibilitas secara otomatis.",
         "openMaker": "Buka situs {maker}",
         "openWindows": "Buka Windows Update",
-        "notNow": "Nanti saja"
+        "notNow": "Nanti saja",
+        "crashTitle": "Perbarui driver grafis?",
+        "crashLead": "Game tertutup karena masalah pada driver grafis. Biasanya, memperbarui driver bisa mengatasinya.",
+        "crashAfterTitle": "Lalu main lagi",
+        "crashAfterText": "Kalau game masih tertutup sendiri, jalankan dalam mode kompatibilitas."
       },
       "auto": {
         "title": "Game kamu kini lebih lancar",
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "Opsi JVM harus dalam satu baris, tanpa karakter kontrol.",
     "Couldn’t check Java": "Gagal memeriksa Java",
     "Couldn’t start Java.": "Gagal menjalankan Java.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java tidak diizinkan berjalan. Antivirus atau pengaturan keamanan sistem mungkin memblokirnya. Izinkan Java milik Launcher, lalu coba lagi.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java tidak diizinkan berjalan. Antivirus atau pengaturan keamanan sistem mungkin memblokirnya. Izinkan Java yang digunakan Launcher untuk berjalan, lalu coba lagi.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod tidak memiliki Server: Dunia dengan Mod memerlukan Fabric, Quilt, Forge, atau NeoForge.",
     "LabyMod isn’t available for this game version while parental control is on.": "LabyMod tidak tersedia untuk versi game ini selama Kontrol Orang Tua aktif.",
     "LabyMod isn’t available on this system yet.": "LabyMod belum tersedia di sistem ini.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Versi game di Server ini belum diketahui.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Java ini dibuat untuk Apple silicon dan tidak bisa dijalankan di Mac ini. Pilih Java lain di pengaturan game, atau biarkan Launcher memilihnya.",
     "Handoff failed: the world’s settings are too big.": "Hosting gagal dialihkan: ukuran pengaturan Dunia terlalu besar.",
-    "Hosting was stopped while the world started.": "Hosting dihentikan saat Dunia sedang dimulai."
+    "Hosting was stopped while the world started.": "Hosting dihentikan saat Dunia sedang dimulai.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java tidak bisa membaca jalur folder ini, jadi game tidak akan bisa dijalankan dari sini. Pilih folder yang jalurnya hanya berisi huruf Latin dan angka, tanpa “!”.",
+    "This world hasn’t been played yet, so it has no files.": "Dunia ini belum pernah dimainkan, jadi belum ada filenya."
   }
 }

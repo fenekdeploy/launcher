@@ -92,7 +92,7 @@
         "faq1q": "Kevés a feliratkozóm. Csatlakozhatok?",
         "faq1a": "Igen. A megtekintésekért fizetünk, nem a feliratkozókért. Egy új csatorna Short-videója is elérhet több ezer megtekintést.",
         "faq2q": "Ez tényleg valódi pénz?",
-        "faq2a": "Igen. Amint összegyűlik {threshold} az egyenlegeden, a kifizetések a tárcádba érkeznek, például USDT-ben. Az USDT célja, hogy az értéke nagyjából egy amerikai dollár maradjon.",
+        "faq2a": "Igen. Amint összegyűlik {threshold} az egyenlegén, a kifizetések a tárcájába érkeznek, például USDT-ben. Az USDT célja, hogy az értéke nagyjából egy amerikai dollár maradjon.",
         "faq3q": "Hol tehetek közzé videót?",
         "faq3a": "YouTube-on, VK Video-n és VK-bejegyzésekben, Twitchen és Twitch-klipekben, Telegramon és Rutube-on. Később további platformokkal bővítjük a listát. Ugyanazt a videót mindegyiken közzéteheted."
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "A játék fut.",
       "runningCommand": "Parancs végrehajtása…",
       "offline": "Nincs internetkapcsolat. A telepített verziók elindulnak, de a Microsoft-fiókokat nem tudjuk online ellenőrizni, ezért előfordulhat, hogy a többjátékos mód és a Realms nem működik. A telepítések és javítások várólistán maradnak, amíg újra lesz internetkapcsolat.",
-      "graphicsRestarted": "A játék másik grafikai módban indult újra."
+      "graphicsRestarted": "A játék másik grafikai módban indult újra.",
+      "backToGame": "Vissza a játékba"
     },
     "createForm": {
       "title": "Új telepítés",
@@ -2700,7 +2701,7 @@
           "lock": "Nehézség zárolása",
           "lockHint": "Ezután a játékban nem módosítható, de itt bármikor feloldhatod.",
           "cheats": "Csalások engedélyezése",
-          "cheatsHint": "Engedélyezi a /gamemode, /time, /tp és más parancsokat. Az előrelépések továbbra is megszerezhetők.",
+          "cheatsHint": "Használhatók a /gamemode, /time, /tp és más parancsok. A mérföldkövek továbbra is teljesíthetők.",
           "hardcore": "Extrém világ: a nehézség mindig Nehéz, és a játék zárolja.",
           "inUse": "Ez a világ most meg van nyitva a játékban. Zárd be a szabályai módosításához.",
           "written": "Mentve a világba. A játék a világ következő megnyitásakor alkalmazza a változtatásokat.",
@@ -2708,7 +2709,7 @@
           "titleRules": "Világ szabályai",
           "mode": "Játékos játékmódja",
           "modeHint": "Arra vonatkozik, aki ezen a gépen játszik ebben a világban.",
-          "makeNormal": "Átváltás sima túlélőre",
+          "makeNormal": "Váltás sima túlélő módra",
           "optionsHint": "Ebben a játékverzióban a telepítés összes világa ugyanazt a nehézséget használja.",
           "earlier": "A Launcher legutóbb ekkor módosította ezeket a szabályokat: {when}.",
           "gameRules": "Játékszabályok",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "megnyitva másik eszközön",
           "openNotice": "Az egyik világ most egy másik eszközön van megnyitva. Ha itt is megnyitod, mindkét példány megmarad."
         },
-        "syncOff": "A(z) „{name}” csak ezen az eszközön marad meg. A felhőben lévő másolata továbbra is megmarad.",
+        "syncOff": "A(z) „{name}” világot mostantól csak ezen az eszközön tároljuk. A felhőben lévő másolata nem törlődik.",
         "syncOn": "A(z) „{name}” újra szinkronizálódik."
       },
       "graphicsByPack": "A modcsomag készítője állította be",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "Automatikus",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Az Automatikus beállítás az 1.17-es és újabb verziókhoz MobileGlues-t, az 1.16-os és régebbi modcsomagokhoz GL4ES-t választ. Csak akkor módosítsd, ha a játékban vagy egy modban megjelenítési hibákat tapasztalsz.",
-      "phoneRendererWarnMobileglues": "A MobileGlues nem támogatja az OpenGL 2.1 rögzített funkcióit — a Minecraft 1.16-os és régebbi verzióiban emiatt üres maradhat a képernyő. Használd a GL4ES-t (vagy az Automatikus beállítást)."
+      "phoneRendererHint": "Az Automatikus beállítás az 1.17-es és újabb verziókhoz MobileGlues-t, az 1.16-os és régebbi modcsomagokhoz GL4ES-t választ. Csak akkor módosítsa, ha a játékban vagy egy modban megjelenítési hibákat tapasztal.",
+      "phoneRendererWarnMobileglues": "A MobileGlues nem támogatja az OpenGL 2.1 rögzített funkcióit, ezért a Minecraft 1.16-os és régebbi verzióiban üres maradhat a képernyő. Válassza a GL4ES-t vagy az Automatikus beállítást.",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Ajánlott: {mib, number, ::group-off} MiB. Ehhez: {reason}.",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "Indítás másik videókártyával",
         "compat_mode": "Indítás kompatibilitási módban",
         "without_sandbox": "Indítás védőkörnyezet nélkül",
-        "move_data": "Adatok áthelyezése biztonságos mappába"
+        "move_data": "Adatok áthelyezése biztonságos mappába",
+        "update_driver": "Videóillesztő frissítése"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,12 +2892,12 @@
         "mixin_failed": {
           "title": "Egy mod nem tudta módosítani a játék kódját",
           "cause": "{modId, select, none {Egy mod} other {A(z) {modId} mod}} nem tudta alkalmazni a módosításait a játékon (Mixin). Ez általában azt jelenti, hogy más Minecraft- vagy modverzióhoz készült, vagy ütközik egy másik moddal.",
-          "fix": "Frissítsd vagy töröld ezt a modot. Az oldalán megtalálod az ehhez a Minecrafthoz és modbetöltőhöz való verziót."
+          "fix": "Frissítse vagy törölje ezt a modot. Az oldalán megtalálja az ehhez a Minecrafthoz és modbetöltőhöz való verziót."
         },
         "mod_failed_to_load": {
           "title": "Egy mod nem indult el",
           "cause": "{modId, select, none {Egy modban} other {A(z) {modId} modban}} hiba történt, miközben a modbetöltő elindította.",
-          "fix": "Frissítsd vagy töröld. Ha a hiba nemrég jelent meg, töröld a legutóbb hozzáadott modokat."
+          "fix": "Frissítse vagy törölje. Ha a hiba nemrég jelent meg, törölje a legutóbb hozzáadott modokat."
         },
         "optifine_conflict": {
           "title": "Az OptiFine itt nem működik",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "Elfogyott a játék memóriája",
           "cause": "{options, select, none {A játék elhasználta a neki adott összes memóriát: {memory, number, ::group-off} MiB-ot.} other {A játék elhasználta a(z) {options} JVM-paraméterben megadott összes memóriát: {memory, number, ::group-off} MiB-ot.}}",
-          "fix": "{options, select, none {Adj több memóriát a telepítésnek: kezdetnek {suggested, number, ::group-off} MiB ajánlott. Sok modhoz, shaderhez vagy nagy látótávolsághoz több kell.} other {Töröld a telepítés JVM-paraméterei közül ezt: {options}, majd a beállításaiban add meg a memória méretét: kezdetnek {suggested, number, ::group-off} MiB ajánlott. A JVM-paraméter felülírja ezt a beállítást.}}"
+          "fix": "{options, select, none {{suggested, select, none {A telefonon nincs több memória, amelyet a játéknak lehetne adni. Csökkentse a látótávolságot, vagy távolítson el néhány modot vagy shadert, majd indítsa újra a játékot.} other {Adjon több memóriát a telepítésnek: kezdetnek {suggested, number, ::group-off} MiB ajánlott. Sok modhoz, shaderhez vagy nagy látótávolsághoz több kell.}}} other {Törölje a telepítés JVM-paraméterei közül ezt: {options}, majd a beállításaiban adja meg a memória méretét: kezdetnek {suggested, number, ::group-off} MiB ajánlott. A JVM-paraméter felülírja ezt a beállítást.}}"
         },
         "pack_needs_memory": {
           "title": "A modcsomagnak több memória kell",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "Grafikai hiba a telefonon",
-          "cause": "A játék a telefon grafikus rendszerében omlott össze{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues réteg)} gl4es { (gl4es réteg)} other {}}: {module}.",
-          "fix": "Vedd lejjebb a grafikai beállításokat, és kapcsold ki a shadereket. Ha a hiba ismétlődik, frissítsd a telefon rendszerét, és küldd el nekünk a hibajelentést, hogy utánanézhessünk a telefonon jelentkező hibának."
+          "cause": "A játék a telefon grafikus illesztőprogramjában omlott össze{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues réteg)} gl4es { (gl4es réteg)} other {}}: {module}.",
+          "fix": "Vegye lejjebb a grafikai beállításokat, és kapcsolja ki a shadereket. Ha a hiba ismétlődik, frissítse a telefon rendszerét, és küldje el nekünk a hibajelentést, hogy utánanézhessünk az ezen a telefonmodellen jelentkező hibának."
         },
         "phone_crash": {
           "title": "A játék a Javán kívül omlott össze a telefonon",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Ezt a Fenek {version} már javítja. Frissítsd a Launchert, és indítsd újra a játékot.",
       "updateLauncher": "Launcher frissítése",
-      "compatAuto": "A videókártyáddal nem indult el a játék, ezért a Launcher bekapcsolta a kompatibilitási módot, és újraindítja a játékot. Ezt a módot a telepítés beállításaiban kapcsolhatod ki."
+      "compatAuto": "A videókártyáddal nem indult el a játék, ezért a Launcher bekapcsolta a kompatibilitási módot, és újraindítja a játékot. Ezt a módot a telepítés beállításaiban kapcsolhatod ki.",
+      "loaderModList": {
+        "title": "{loader}: hiba a modlistában",
+        "cause": "A(z) {loader} saját modlistájának kezelése közben összeomlott. Ez a modbetöltő hibája, nem a telepített modoké.",
+        "fix": "Legközelebb ne használja a keresést és a rendezést a modlistában. A modok és a világok rendben vannak."
+      }
     },
     "reports": {
       "offer": "Jelentés küldése a fejlesztőknek",
@@ -3386,7 +3394,19 @@
       "fresh": "Új",
       "retry": "Újra",
       "privacy": "A visszajelzéseddel együtt megkapjuk a Launcher verzióját, az operációs rendszeredet és a nyelvi beállításodat. A visszajelzést 180 napig, a fájlokat 90 napig őrizzük meg.",
-      "needWords": "Előbb írjon pár szót."
+      "needWords": "Előbb írjon pár szót.",
+      "complaint": {
+        "legend": "Mi a gond a(z) {name} szerverrel?",
+        "reasons": {
+          "not_working": "Nem tudok csatlakozni, vagy nem működik",
+          "scam": "Átverés: pénzt vagy jelszót kérnek",
+          "abuse": "Durvaság, káromkodás vagy 18+ tartalom",
+          "wrong_info": "Valótlan leírás",
+          "other": "Más probléma"
+        },
+        "details": "Részletek (nem kötelező)",
+        "detailsExample": "Például: valaki a csevegésben a fiók jelszavát kéri"
+      }
     },
     "deleteInstance": {
       "delete": "Telepítés törlése",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Az operációs rendszer által biztosított saját felhasználói mappa.",
           "custom": "Az általad választott mappa.",
-          "portable": "Hordozható mód: az adatok a Launcher mellett vannak, így az egész mappát átviheted egy másik gépre."
+          "portable": "Hordozható mód: az adatok a Launcher mellett vannak, így az egész mappát átviheted egy másik gépre.",
+          "defaultForJava": "Saját mappája a ProgramData mappában, mert a Java nem tudja olvasni a felhasználói mappája nevét."
         },
         "choose": "Áthelyezés másik mappába…",
         "toDefault": "Vissza az alapértelmezett mappába",
@@ -3969,7 +3990,7 @@
       "friends": "Barátok a hírfolyamban",
       "friendsHint": "Meghívók világokba, barátaid nyitott világai és barátkérelmek.",
       "worldBackups": "Emlékeztető a világok biztonsági mentésére",
-      "worldBackupsHint": "Kártya, ha egy nemrég játszott világodról két hete nem készült biztonsági mentés.",
+      "worldBackupsHint": "Kártya jelenik meg, ha két hete nem készült biztonsági mentés egy olyan világról, amelyben nemrég játszott.",
       "memories": "Régi képernyőképek",
       "memoriesHint": "Hetente egyszer egy egy hónapja vagy egy éve készült képernyőkép.",
       "week": "Heti összegzés",
@@ -4030,24 +4051,24 @@
       "forYouTitle": "„Neked” lap",
       "forYouHint": "Válaszd ki, mely személyre szabott kártyák jelenjenek meg a „Neked” lapon. Bármelyik kártyát elrejtheted a ⋯ menüjéből is.",
       "forYouResume": "Játék folytatása",
-      "forYouResumeHint": "Az 1–2 legutóbb használt telepítés gyors indítása, játékidő-statisztikával.",
+      "forYouResumeHint": "Az 1–2 legutóbb használt telepítés gyors indítása.",
       "forYouMods": "Modok és modcsomagok a telepítéseidhez",
       "forYouModsHint": "A játékverziódhoz és modbetöltődhöz illő modok, shaderek és modcsomagok.",
       "forYouServers": "Szerverek a verziódhoz",
-      "forYouServersHint": "A kiválasztott telepítéseddel kompatibilis, aktív szerverek a szerverlistából.",
+      "forYouServersHint": "A kiválasztott telepítéssel kompatibilis, aktív szerverek a szerverlistából.",
       "forYouChannels": "Csatornáid és streamjeid",
       "forYouChannelsHint": "Új videók és élő adások a kedvenc és hozzáadott YouTube- és Twitch-csatornáidról.",
       "forYouTip": "A nap tippje",
       "forYouTipHint": "Naponta egy rövid tipp a Launcher funkcióiról és billentyűparancsairól.",
       "videoLanguagesTitle": "Videók és streamek nyelve",
       "videoLanguagesHint": "Válassz egy vagy több nyelvet (legfeljebb {max, number} lehet), vagy használd a felület nyelvét.",
-      "videoLangInterface": "Felület nyelve ({language})",
-      "videoLangCustom": "Kiválasztott nyelvek ({count, number})",
       "videoLangSearch": "Keresés {count, number} nyelv között",
-      "videoLangEmpty": "Nincs kiválasztott nyelv – a felület nyelvét használjuk ({language}).",
       "videoLangLimit": "Elérted a felső határt: {max, number} nyelv. Új nyelv hozzáadásához távolíts el egyet.",
       "videoLangRemove": "{name} eltávolítása",
-      "videoLangInterfaceNote": "A videók és streamek nyelve automatikusan a felület nyelvéhez igazodik ({language})."
+      "videoLangAsInterface": "{language}, mint a felületen",
+      "videoLangChange": "Módosítás",
+      "videoLangPicked": "{max, number} közül {count, number} kiválasztva",
+      "videoLangDone": "Kész"
     },
     "privacy": {
       "stats": "Névtelen statisztika",
@@ -4533,7 +4554,7 @@
         "otherOpen": "A(z) {name} telepítés képernyőképének megnyitása: {date}"
       },
       "start": {
-        "title": "Játék után itt lesznek a képeid",
+        "title": "Itt jelennek majd meg a képernyőképei",
         "text": "Minden telepítés képernyőképei automatikusan ide gyűlnek, telepítés és nap szerint rendezve.",
         "steps": "Így működik",
         "create": "Hozz létre egy telepítést",
@@ -4869,7 +4890,10 @@
         "turnOn": "Vele együtt bekapcsolódik: {names}",
         "held": "{title}: a katalógus kártevőket keres ebben a fájlban, ezért egyelőre nem telepíthető.",
         "instead": "A projekt {number} verziója működik ezzel a telepítéssel.",
-        "takeInstead": "{number} verzió használata"
+        "takeInstead": "{number} verzió használata",
+        "gameRunning": "A Minecraft most fut. Elmenti a világot és bezárul, majd elindul a telepítés.",
+        "closeAndInstall": "Játék bezárása és telepítés",
+        "closing": "Játék bezárása…"
       },
       "problems": {
         "intro": "A modok fájljai alapján ezek a problémák megakadályozhatják a játék indulását:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Javítás és játék",
         "playNewer": "Frissítés {n} verzióra és játék",
         "playOlder": "{n} visszaállítása és játék",
-        "playOff": "Kikapcsolás és játék"
+        "playOff": "Kikapcsolás és játék",
+        "driverTitle": "Ettől a grafikus illesztőprogramtól összeomlik a játék",
+        "driverHelp": "Más játékosoknál ezzel az illesztőprogram-verzióval gyakran összeomlik a játék. Ha mégis elindítja a játékot, erről a verzióról nem kérdezünk többé.",
+        "driverText": "A játék gyakran összeomlik a(z) {maker} illesztőprogram {version} verziójával. Egy újabb illesztőprogram megoldhatja a hibát.",
+        "driverTextFix": "A játék gyakran összeomlik a(z) {maker} illesztőprogram {version} verziójával. A(z) {fix} verzióban ezt már javították.",
+        "driverUpdate": "Grafikus illesztőprogram frissítése"
       },
       "world": {
         "title": "{title} térkép hozzáadása: {name}",
@@ -6088,7 +6117,7 @@
       "modsFrom": "A(z) „{name}” telepítésből származnak.",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "Alacsonyabb lenne a ping, ha {nick} nyitná meg ezt a világot: a szobában a legmagasabb ping körülbelül {worst, number} ms lenne {now, number} ms helyett.",
-      "modsGuests": "Belépéskor a barátok megkapják a játékukhoz szükséges modokat, és előbb megnézhetik, melyek újak közülük.",
+      "modsGuests": "Belépéskor a barátok először megnézhetik, mely modok hiányoznak még náluk. Ezután a Launcher telepíti a szükséges modokat.",
       "restartingNow": "Újraindítás",
       "stages": {
         "server": "A világ szerverének és a Javának az előkészítése",
@@ -6315,7 +6344,8 @@
         "wake_failed": "A világ nem nyílt meg. Úgy tűnik, a tulajdonos számítógépe ki van kapcsolva vagy foglalt. Próbáld újra később.",
         "solo_harmful_mods": "A telepítésben néhány mod le van tiltva, mert kártékony.",
         "handoff_active": "A világ átadása egy másik tagnak folyamatban van. Várja meg, amíg befejeződik, vagy szakítsa meg.",
-        "hosting_active": "A világ most meg van nyitva. Zárja be, mielőtt átadja a futtatását."
+        "hosting_active": "A világ most meg van nyitva. Zárja be, mielőtt átadja a futtatását.",
+        "no_files_yet": "Ehhez a világhoz még nincsenek fájlok. Akkor jelennek meg, ha valaki először játszik benne."
       },
       "import": {
         "open": "Világ importálása",
@@ -6413,12 +6443,20 @@
         "createTitle": "Hozz létre világot",
         "createText": "Hozz létre új világot, vagy másolj át egy egyjátékos világot a telepítés modjaival vagy azok nélkül.",
         "inviteTitle": "Hívd meg barátaidat",
-        "inviteText": "Küldd el a kódot a Barátok csevegésében vagy bármelyik üzenetküldőben.",
+        "inviteText": "Küldje el a kódot a Barátok csevegésében vagy bármelyik üzenetküldőben.",
         "playTitle": "Játsszatok együtt",
-        "playText": "A világ addig érhető el, amíg a Launcher nyitva van. A Launcher minden játék után biztonsági mentést készít."
+        "playText": "A világ addig érhető el, amíg a Launcher nyitva van. A Launcher minden játék után biztonsági mentést készít.",
+        "phoneText": "Csatlakozzon egy barátja világához kóddal, vagy hívja meg a barátait a saját világába közvetlenül a játékból.",
+        "phoneSteps": "Így hívhatja meg barátait a világába",
+        "openTitle": "Lépjen be a világába",
+        "openText": "Indítsa el a játékot, és lépjen be egy egyjátékos világba.",
+        "callTitle": "Koppintson a „Barátok meghívása” gombra",
+        "callText": "A gombot a játék szünetmenüjében és ezen a lapon találja.",
+        "phonePlayText": "A világ addig érhető el, amíg a játékban van."
       },
       "tip": {
-        "mods": "Modokat szeretnél a világodba? A világ létrehozásakor válassz egy modokat tartalmazó telepítést. A Launcher a barátaidnak is automatikusan telepíti ugyanezeket a modokat."
+        "mods": "Modokat szeretnél a világodba? A világ létrehozásakor válassz egy modokat tartalmazó telepítést. A Launcher a barátaidnak is automatikusan telepíti ugyanezeket a modokat.",
+        "phone": "Indítsa el a játékot, lépjen be egy egyjátékos világba, majd a szünetmenüben koppintson a „Barátok meghívása” gombra. A világ addig marad nyitva, amíg a játékban van."
       },
       "friendsNow": {
         "title": "Online barátok",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} teljesített {count, plural, one {# küldetést} other {# küldetést}} a(z) „{room}” világban"
       },
       "waiting": {
-        "closedTitle": "A világ zárva van. Csak {owner} nyithatja meg",
-        "closedText": "A világ {owner} gépén van. Akkor csatlakozhatsz, ha nyitva van.",
+        "closedText": "Csak {owner} nyithatja meg",
         "sleepingTitle": "A világ alszik. Csatlakozz, hogy felébredjen",
         "sleepingText": "A világ {owner} gépén van, és a gép be van kapcsolva. A világ körülbelül fél perc alatt megnyílik.",
-        "openTitle": "A világ nyitva: {online}/{max} játékos",
-        "openText": "A világ nyitva van {owner} gépén. A belépéshez kattints a Csatlakozás gombra.",
+        "openTitle": "{online}/{max} játékos",
+        "openText": "A világ nyitva van {owner} gépén",
         "usual": "Általában nyitva: {from}–{to}",
         "write": "Üzenet",
         "askOpen": "Megnyitást kérek",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "A játék, a Java és a világ modjai. A modok telepítése előtt a Launcher megmutatja, melyek ezek.",
         "prepButton": "Letöltés előre",
         "prepDone": "Minden letöltve. Ha megnyílik a világ, másodpercek alatt csatlakozhatsz.",
-        "notify": "Értesíts, ha megnyílik a világ"
+        "notify": "Értesíts, ha megnyílik a világ",
+        "closedTitle": "A világ zárva van"
       },
       "signedOut": {
         "ownTitle": "Saját világ barátokkal",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "Barátok és csevegés",
         "friendsText": "Nézd meg, ki játszik éppen, és melyik világhoz csatlakozhatsz.",
         "reviewsTitle": "Értékelések és katalógus",
-        "reviewsText": "Értékelj modokat, és add hozzá saját projektjeidet a katalógushoz."
+        "reviewsText": "Értékelj modokat, és add hozzá saját projektjeidet a katalógushoz.",
+        "phoneOwnText": "Csatlakozzon a barátai világaihoz kóddal, IP-címek és portok nélkül. A saját világába pedig közvetlenül a játékból hívja meg őket."
       },
       "check": {
         "menu": "Kapcsolatteszt",
@@ -6700,7 +6739,9 @@
           "done": "Az átadás kész.",
           "failed": "Az átadás sikertelen."
         }
-      }
+      },
+      "keptOnPhone": "Ezen a telefonon",
+      "phoneRoom": "Szoba megnyitásához számítógép kell. Telefonon közvetlenül a játékból hívhatja meg a barátait: lépjen be egy egyjátékos világba, és koppintson a „Barátok meghívása” gombra."
     },
     "advancements": {
       "title": "Előrelépések",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Ez kódnak vagy jelszónak tűnik. Feneknek nincs rá szüksége, ezért az üzenetet nem küldtük el.",
         "menu": "Fenek-csevegés műveletei",
-        "report": "Utolsó válasz jelentése",
-        "reportHint": "A csapat ellenőrzi a választ és az Ön kérdését",
-        "reported": "Köszönjük! A csapat ellenőrizni fogja ezt a választ.",
         "clear": "Beszélgetés törlése",
         "clearAsk": "Törli a Fenekkel folytatott beszélgetést? Csak ezen az eszközön tároljuk.",
         "clearYes": "Törlés",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Világ biztonsági mentése: {name}",
           "backupWorldDone": "Elkészült a(z) „{name}” világ biztonsági mentése",
           "worldMissing": "Ebben a telepítésben nincs „{name}” nevű világ"
+        },
+        "helped": {
+          "ask": "Segített?",
+          "yes": "Igen",
+          "no": "Nem",
+          "why": "Mi volt a gond?",
+          "hint": "A csapat csak ezt a kérdést és választ látja, az Ön neve és a beszélgetés többi része nélkül.",
+          "reasons": {
+            "off_topic": "Másról szól",
+            "not_worked": "Nem működött",
+            "unclear": "Nem érthető"
+          },
+          "again": "Másik válasz kérése",
+          "askAgain": "Ez nem segített. Próbálj más választ adni."
         }
       },
       "safetyTipShort": "Soha ne árulja el senkinek a jelszavát vagy az e-mailben és SMS-ben kapott kódokat, még a barátainak sem."
@@ -9091,7 +9143,11 @@
         "afterText": "A Launcher magától észleli az illesztőprogramot, és kikapcsolja a kompatibilitási módot.",
         "openMaker": "{maker} weboldala",
         "openWindows": "Windows Update megnyitása",
-        "notNow": "Most nem"
+        "notNow": "Most nem",
+        "crashTitle": "Frissíti a videokártya illesztőprogramját?",
+        "crashLead": "A játék a videokártya illesztőprogramjának hibája miatt összeomlott. Ezen általában segít az illesztőprogram frissítése.",
+        "crashAfterTitle": "Utána újra játszhat",
+        "crashAfterText": "Ha a játék ismét összeomlik, indítsa el kompatibilitási módban."
       },
       "auto": {
         "title": "Gördülékenyebb lett a játékod",
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "A JVM-paramétereket egy sorban, vezérlőkarakterek nélkül kell megadni.",
     "Couldn’t check Java": "Nem sikerült ellenőrizni a Javát",
     "Couldn’t start Java.": "Nem sikerült elindítani a Javát.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "A Java indítása le van tiltva. Lehet, hogy a vírusirtó vagy a rendszer biztonsági beállításai blokkolják. Engedélyezd a Launcher által használt Javát, majd próbáld újra.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "A Java indítása le van tiltva. Lehet, hogy a vírusirtó vagy a rendszer biztonsági beállításai blokkolják. Engedélyezze a Launcher által használt Java indítását, majd próbálja újra.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "A LabyModhoz nincs szerver: egy modokkal futó világhoz Fabric, Quilt, Forge vagy NeoForge szükséges.",
     "LabyMod isn’t available for this game version while parental control is on.": "Amíg a szülői felügyelet be van kapcsolva, a LabyMod nem érhető el ehhez a játékverzióhoz.",
     "LabyMod isn’t available on this system yet.": "A LabyMod ezen a rendszeren még nem érhető el.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "A szerver játékverziója még nem ismert.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Ez a Java Apple Silicon processzoros Machez készült, ezért ezen a gépen nem fut. Válasszon másik Javát a játék beállításaiban, vagy bízza a választást a Launcherre.",
     "Handoff failed: the world’s settings are too big.": "Nem sikerült átadni a házigazda szerepét: a világ beállításai túl nagy méretűek.",
-    "Hosting was stopped while the world started.": "A világ indítása közben leállították a megosztást."
+    "Hosting was stopped while the world started.": "A világ indítása közben leállították a megosztást.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "A Java nem tudja olvasni ennek a mappának az elérési útját, ezért a játékok nem indulnának el belőle. Válasszon olyan mappát, amelynek elérési útja csak latin betűket és számjegyeket tartalmaz, „!” nélkül.",
+    "This world hasn’t been played yet, so it has no files.": "Ebben a világban még nem játszott senki, ezért még nincsenek fájljai."
   }
 }

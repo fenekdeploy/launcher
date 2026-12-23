@@ -13,12 +13,17 @@ default = ["system"]
 # it the crate is plain logic over places the caller gathers.
 system = ["dep:windows-registry"]
 
-# Already in the launcher's lock (0.6.1), where it reads the registry elsewhere.
+# Already in the launcher's lock (0.6.1), where it reads the registry elsewhere; and the
+# windows crate (0.62.2, through Tauri and the installer), only for the code page check
+# (`java::ansi_holds`).
 [target.'cfg(windows)'.dependencies]
 windows-registry = { version = "0.6.1", optional = true }
+windows = { version = "=0.62.2", features = ["Win32_Globalization"] }
 
 [lints.rust]
-unsafe_code = "forbid"
+# Allowed only in the code page check.
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
 
 [lints.clippy]
 dbg_macro = "deny"

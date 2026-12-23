@@ -7,7 +7,11 @@ name: Signed files
 # the phone's (.dmg, .app.tar.gz, .exe, .apk) may differ: they carry the developers'
 # signature and go beside their unsigned builds (VERIFY.md). Last,
 # SHA256SUMS: the site's files and their sums. Runs every hour for the newest releases
-# until each has its SHA256SUMS, or by hand for one tag.
+# until each has its SHA256SUMS, or by hand for one tag. The site's release.json counts
+# only with its release.json.sig: signed by the update key whose public half the tag
+# holds in build/release.env, the key every launcher checks its updates with. A file
+# named as one the Build workflow made (unsigned-…) is refused, and nothing already in
+# the release is replaced.
 
 on:
   schedule:
@@ -34,6 +38,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Minisign
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends minisign
       - name: Attach the site's files
         env:
           GH_TOKEN: ${{ github.token }}
@@ -63,6 +71,11 @@ jobs:
               echo "$tag: not on the site yet."
               continue
             fi
+            if ! curl -fsSL --proto '=https' --max-time 60 --max-filesize 65536 \
+              -o "$work/release.json.sig" "https://dl.fenek.to/releases/$version/release.json.sig"; then
+              echo "$tag: not on the site yet."
+              continue
+            fi
             # A version that never shipped (a tag pushed, then skipped) has no release on
             # the site, and the site sends an unknown release's file to its download page:
             # a web page, not this version's release.json.
@@ -71,6 +84,23 @@ jobs:
               echo "$tag: not released on the site."
               continue
             fi
+            # The update key's public half as this tag holds it (Tauri's base64 of a
+            # minisign public key), and the signature's trusted comment naming a release
+            # list of this very version.
+            gh api "repos/$GITHUB_REPOSITORY/contents/build/release.env?ref=$tag" --jq .content |
+              base64 -d | sed -n 's/^LAUNCHER_UPDATE_PUBKEY=//p' > "$work/key.b64"
+            [[ "$(cat "$work/key.b64")" =~ ^[A-Za-z0-9+/]{40,}={0,2}$ ]] ||
+              { echo "::error::$tag: build/release.env holds no update key."; exit 1; }
+            base64 -d "$work/key.b64" > "$work/key.pub"
+            base64 -d "$work/release.json.sig" > "$work/release.json.minisig" 2>/dev/null ||
+              { echo "::error::$tag: the site's release.json.sig is not a signature."; exit 1; }
+            comment=$(minisign -V -Q -p "$work/key.pub" -m "$work/release.json" \
+              -x "$work/release.json.minisig" 2>/dev/null) ||
+              { echo "::error::$tag: the site's release.json is not signed by the update key."; exit 1; }
+            tr '\t' '\n' <<< "$comment" | grep -qx 'kind:release-manifest' &&
+              tr '\t' '\n' <<< "$comment" | grep -Eqx "version:v?${version//./\\.}" ||
+              { echo "::error::$tag: the signature is not of this version's release.json."; exit 1; }
+            echo "$tag: release.json signed by the update key."
             jq -r '.platforms[] | "\(.sha256)  \(.file)"' "$work/release.json" | sort -u -k2 > "$work/SHA256SUMS"
             if grep -Evq '^[0-9a-f]{64}  [A-Za-z0-9_.+-]{1,200}$' "$work/SHA256SUMS" || [ ! -s "$work/SHA256SUMS" ]; then
               echo "::error::$tag: the site's release.json has a file of another shape."
@@ -81,7 +111,19 @@ jobs:
             gh release download "$tag" -R "$GITHUB_REPOSITORY" --dir "$work/built" \
               --pattern '*.SHA256SUMS'
             cat "$work"/built/*.SHA256SUMS > "$work/built.sums"
+            # What the release holds already, by name and SHA-256: never replaced.
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" \
+              --jq '.assets[] | "\(.name) \(.digest // "")"' > "$work/held"
             while read -r sum file; do
+              if [[ "$file" == unsigned-* ]]; then
+                echo "::error::$tag: $file on the site takes the name of a file built here."
+                exit 1
+              fi
+              held=$(awk -v f="$file" '$1 == f { print "y" $2 }' "$work/held")
+              if [ -n "$held" ] && [ "$held" != "ysha256:$sum" ]; then
+                echo "::error::$tag: the release holds another $file already."
+                exit 1
+              fi
               curl -fsSL --proto '=https' --retry 3 --max-time 900 --max-filesize 2000000000 \
                 -o "$work/files/$file" "https://dl.fenek.to/releases/$version/$file"
               echo "$sum  $work/files/$file" | sha256sum --check --quiet ||
@@ -93,6 +135,9 @@ jobs:
               elif [ -n "$built" ]; then
                 echo "$file: the very file built here."
                 rm "$work/files/$file"
+              elif [ -n "$held" ]; then
+                echo "$file: attached already."
+                rm "$work/files/$file"
               elif [[ "$file" =~ \.(dmg|app\.tar\.gz|exe|apk)$ ]]; then
                 echo "$file: signed copy, attached."
               else
@@ -103,8 +148,8 @@ jobs:
             cp "$work/SHA256SUMS" "$work/files/SHA256SUMS"
             # SHA256SUMS last: its presence marks the release as done.
             find "$work/files" -type f ! -name SHA256SUMS -print0 |
-              xargs -0 -r gh release upload "$tag" -R "$GITHUB_REPOSITORY" --clobber
-            gh release upload "$tag" -R "$GITHUB_REPOSITORY" --clobber "$work/files/SHA256SUMS"
+              xargs -0 -r gh release upload "$tag" -R "$GITHUB_REPOSITORY"
+            gh release upload "$tag" -R "$GITHUB_REPOSITORY" "$work/files/SHA256SUMS"
             echo "$tag: signed files attached."
           done
           rm -rf "$work"

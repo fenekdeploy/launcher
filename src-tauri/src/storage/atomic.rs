@@ -224,8 +224,10 @@ pub(crate) mod acl {
         assert!(status.success(), "icacls saves the list");
         let bytes = fs::read(&saved).unwrap();
         let units: Vec<u16> = bytes
-            .chunks_exact(2)
-            .map(|c| u16::from_le_bytes([c[0], c[1]]))
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|c| u16::from_le_bytes(*c))
             .collect();
         let text = String::from_utf16_lossy(&units);
         let at = text.find("D:").expect("a DACL in the saved list");

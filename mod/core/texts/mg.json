@@ -1,4 +1,6 @@
 {
+  "invite.friends": "Asao ny namana",
+  "invite.internet": "Manasà namana amin'ny alalan'ny Internet (Fenek)",
   "link.missing": "Misy Mod tsy ampy aminao: {mods}. Midira amin'ny Fenek amin'ny tsindry iray, dia hapetrany ho azy daholo izay ilaina: {link}",
   "link.missingOne": "Misy Mod iray tsy ampy aminao: {mods}. Midira amin'ny Fenek amin'ny tsindry iray, dia hapetrany ho azy daholo izay ilaina: {link}",
   "link.more": "{first} sy {count} hafa",

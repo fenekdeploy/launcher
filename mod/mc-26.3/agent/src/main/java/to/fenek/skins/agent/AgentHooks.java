@@ -2,6 +2,8 @@ package to.fenek.skins.agent;
 
 import to.fenek.skins.game.Across;
 import to.fenek.skins.game.InviteHost;
+import to.fenek.skins.game.InviteMenu;
+import to.fenek.skins.game.LanMenu;
 import to.fenek.skins.game.FenekSkins;
 import to.fenek.skins.game.DecorLayer;
 import to.fenek.skins.game.GlowLayer;
@@ -101,6 +103,16 @@ public final class AgentHooks {
             start();
         }
         return RestartScreen.instead(Minecraft.getInstance(), next);
+    }
+
+    /** The pause menu is laid out: "Invite friends" goes in ({@link InviteMenu}). */
+    public static void pauseMenu(Screen screen) {
+        InviteMenu.pause(screen);
+    }
+
+    /** The screen that opens a world to LAN is laid out ({@link LanMenu}). */
+    public static void lanMenu(Screen screen) {
+        LanMenu.show(screen);
     }
 
     /** The cosmetics layer for a player renderer being made. */

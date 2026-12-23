@@ -124,6 +124,9 @@ pub struct Args {
     pub creator: Option<String>,
     /// A short link's code from this program's file name (`creator`).
     pub link: Option<String>,
+    /// The game look from this program's file name (`look`), never from the command
+    /// line.
+    pub look: Option<crate::look::Look>,
 }
 
 impl Default for Args {
@@ -145,6 +148,7 @@ impl Default for Args {
             check_webview: None,
             creator: None,
             link: None,
+            look: None,
         }
     }
 }

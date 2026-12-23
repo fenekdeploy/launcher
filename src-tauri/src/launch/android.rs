@@ -126,6 +126,11 @@ pub fn launcher_exit(pid: u32) -> Option<phone::LauncherExit> {
 /// How long Android may take to record a process's end.
 const EXIT_REASON_WAIT: Duration = Duration::from_secs(2);
 
+/// How long a game's end waits for the launcher's screen to come back before it asks
+/// Android why the game ended: the screen closed for the game opens again a moment after
+/// the game's own goes.
+const SCREEN_BACK_WAIT: Duration = Duration::from_secs(20);
+
 /// The launcher's screen the game screen asked for (`GamePlugin.wantedScreen`), taken
 /// once: a word of [`phone::SCREENS`], anything else is dropped.
 pub fn wanted_screen() -> Option<&'static str> {
@@ -427,6 +432,12 @@ impl Remote for GameProcess {
         }
         // No exit code: Android ended it (memory, a crash below Java). Its reason goes
         // into the run's folder, for the crash analysis and a report (stage 10).
+        // Android is asked through the launcher's screen: one closed for the game
+        // (`phone_pace::leave_launcher`) opens again as the launcher's task comes back.
+        let screen_by = Instant::now() + SCREEN_BACK_WAIT;
+        while !crate::stay::screen_here() && Instant::now() < screen_by {
+            std::thread::sleep(Duration::from_millis(250));
+        }
         let deadline = Instant::now() + EXIT_REASON_WAIT;
         let found = loop {
             if let Some(found) = exit_reason(self.pid) {

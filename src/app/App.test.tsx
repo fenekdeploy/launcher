@@ -48,6 +48,7 @@ function fakeBackend(
             portablePath: '/opt/launcher/launcher-data',
             pendingPath: null,
             pendingReused: false,
+            defaultForJava: false,
           };
         case 'create_instance': {
           const { request } = args as {

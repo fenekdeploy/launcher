@@ -159,6 +159,31 @@ fn the_closed_servers_go_through_the_agent() {
 }
 
 #[test]
+fn a_new_worlds_spawn_chunks_go_through_the_agent() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = DataRoot::new(temp.path().to_path_buf()).unwrap();
+    let jar = agent_jar(&root).unwrap();
+    assert_eq!(
+        spawn_chunks_option(&root, 0).unwrap(),
+        format!("-javaagent:{}=spawn=0", jar.display())
+    );
+    assert!(spawn_chunks_option(&root, 1).is_some());
+    // The game's own 2, or anything past it, needs no agent.
+    assert_eq!(spawn_chunks_option(&root, 2), None);
+    assert_eq!(spawn_chunks_option(&root, 9), None);
+    assert_eq!(
+        catch_up_option(&root, 100).unwrap(),
+        format!("-javaagent:{}=ticks=100,say", jar.display())
+    );
+    let source = include_str!("../../../java/compat-agent/src/to/fenek/compat/CatchUp.java");
+    assert!(source.contains("OPTION = \"ticks=\";"));
+    assert!(source.contains("MAX_MS = 500;"));
+    let source = include_str!("../../../java/compat-agent/src/to/fenek/compat/SpawnChunks.java");
+    assert!(source.contains("OPTION = \"spawn=\";"));
+    assert!(source.contains("RULE = \"spawnChunkRadius\";"));
+}
+
+#[test]
 fn the_low_write_check_goes_through_the_agent_only_in_the_windows_sandbox() {
     let temp = tempfile::tempdir().unwrap();
     let root = DataRoot::new(temp.path().to_path_buf()).unwrap();

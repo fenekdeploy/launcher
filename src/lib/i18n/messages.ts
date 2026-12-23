@@ -2441,6 +2441,7 @@ export type Messages = {
       readonly interrupted: string;
     };
     readonly gameRunning: string;
+    readonly backToGame: string;
     readonly runningCommand: string;
     readonly offline: string;
     readonly graphicsRestarted: string;
@@ -2850,6 +2851,7 @@ export type Messages = {
       readonly shaderpacks: string;
       readonly logs: string;
     };
+    readonly memoryUnit: string;
   };
   readonly memory: {
     readonly recommended: (values: { mib: number; reason: string | number }) => string;
@@ -2902,6 +2904,7 @@ export type Messages = {
       readonly compat_mode: string;
       readonly without_sandbox: string;
       readonly move_data: string;
+      readonly update_driver: string;
     };
     readonly kinds: {
       readonly jvm_option: {
@@ -3154,6 +3157,11 @@ export type Messages = {
         have: string | number;
         need: string | number;
       }) => string;
+      readonly fix: string;
+    };
+    readonly loaderModList: {
+      readonly title: (values: { loader: string | number }) => string;
+      readonly cause: (values: { loader: string | number }) => string;
       readonly fix: string;
     };
     readonly macWindow: {
@@ -3425,6 +3433,18 @@ export type Messages = {
       readonly idea: string;
       readonly question: string;
       readonly impression: string;
+    };
+    readonly complaint: {
+      readonly legend: (values: { name: string | number }) => string;
+      readonly reasons: {
+        readonly not_working: string;
+        readonly scam: string;
+        readonly abuse: string;
+        readonly wrong_info: string;
+        readonly other: string;
+      };
+      readonly details: string;
+      readonly detailsExample: string;
     };
     readonly category: string;
     readonly subcategory: string;
@@ -4028,6 +4048,7 @@ export type Messages = {
     readonly dataFolder: {
       readonly modes: {
         readonly default: string;
+        readonly defaultForJava: string;
         readonly custom: string;
         readonly portable: string;
       };
@@ -4212,13 +4233,9 @@ export type Messages = {
     readonly videoLanguage: string;
     readonly videoLanguagesTitle: string;
     readonly videoLanguagesHint: (values: { max: number }) => string;
-    readonly videoLangInterface: (values: { language: string | number }) => string;
-    readonly videoLangCustom: (values: { count: number }) => string;
     readonly videoLangSearch: (values: { count: number }) => string;
-    readonly videoLangEmpty: (values: { language: string | number }) => string;
     readonly videoLangLimit: (values: { max: number }) => string;
     readonly videoLangRemove: (values: { name: string | number }) => string;
-    readonly videoLangInterfaceNote: (values: { language: string | number }) => string;
     readonly videoLanguages: {
       readonly ui: string;
       readonly en: string;
@@ -4250,6 +4267,10 @@ export type Messages = {
     readonly hiddenChannelsHint: string;
     readonly noMarks: string;
     readonly removeMark: (values: { name: string | number }) => string;
+    readonly videoLangAsInterface: (values: { language: string | number }) => string;
+    readonly videoLangChange: string;
+    readonly videoLangPicked: (values: { count: number; max: number }) => string;
+    readonly videoLangDone: string;
   };
   readonly privacy: {
     readonly stats: string;
@@ -5111,6 +5132,9 @@ export type Messages = {
       readonly held: (values: { title: string | number }) => string;
       readonly instead: (values: { number: string | number }) => string;
       readonly takeInstead: (values: { number: string | number }) => string;
+      readonly gameRunning: string;
+      readonly closeAndInstall: string;
+      readonly closing: string;
     };
     readonly problems: {
       readonly intro: string;
@@ -5190,6 +5214,15 @@ export type Messages = {
       readonly playNewer: (values: { n: string | number }) => string;
       readonly playOlder: (values: { n: string | number }) => string;
       readonly playOff: string;
+      readonly driverTitle: string;
+      readonly driverHelp: string;
+      readonly driverText: (values: { maker: string | number; version: string | number }) => string;
+      readonly driverTextFix: (values: {
+        maker: string | number;
+        version: string | number;
+        fix: string | number;
+      }) => string;
+      readonly driverUpdate: string;
     };
     readonly safety: {
       readonly fileLine: (values: { name: string | number; size: string | number }) => string;
@@ -6374,6 +6407,7 @@ export type Messages = {
     readonly cancelWake: string;
     readonly yours: string;
     readonly keptHere: string;
+    readonly keptOnPhone: string;
     readonly keptElsewhere: string;
     readonly withMods: (values: { game: string | number; mods: number }) => string;
     readonly details: string;
@@ -6632,6 +6666,7 @@ export type Messages = {
       readonly solo_host_nick: string;
       readonly solo_phone_weak: string;
       readonly wake_failed: string;
+      readonly no_files_yet: string;
       readonly handoff_active: string;
       readonly hosting_active: string;
     };
@@ -6751,9 +6786,17 @@ export type Messages = {
       readonly inviteText: string;
       readonly playTitle: string;
       readonly playText: string;
+      readonly phoneText: string;
+      readonly phoneSteps: string;
+      readonly openTitle: string;
+      readonly openText: string;
+      readonly callTitle: string;
+      readonly callText: string;
+      readonly phonePlayText: string;
     };
     readonly tip: {
       readonly mods: string;
+      readonly phone: string;
     };
     readonly friendsNow: {
       readonly title: string;
@@ -6922,7 +6965,7 @@ export type Messages = {
       }) => string;
     };
     readonly waiting: {
-      readonly closedTitle: (values: { owner: string | number }) => string;
+      readonly closedTitle: string;
       readonly closedText: (values: { owner: string | number }) => string;
       readonly sleepingTitle: string;
       readonly sleepingText: (values: { owner: string | number }) => string;
@@ -6965,6 +7008,7 @@ export type Messages = {
       readonly friendsText: string;
       readonly reviewsTitle: string;
       readonly reviewsText: string;
+      readonly phoneOwnText: string;
     };
     readonly check: {
       readonly menu: string;
@@ -7063,6 +7107,7 @@ export type Messages = {
       readonly none: (values: { version: string | number }) => string;
     };
     readonly restartingNow: string;
+    readonly phoneRoom: string;
   };
   readonly achievements: {
     readonly title: string;
@@ -8693,9 +8738,20 @@ export type Messages = {
       };
       readonly secret: string;
       readonly menu: string;
-      readonly report: string;
-      readonly reportHint: string;
-      readonly reported: string;
+      readonly helped: {
+        readonly ask: string;
+        readonly yes: string;
+        readonly no: string;
+        readonly why: string;
+        readonly hint: string;
+        readonly reasons: {
+          readonly off_topic: string;
+          readonly not_worked: string;
+          readonly unclear: string;
+        };
+        readonly again: string;
+        readonly askAgain: string;
+      };
       readonly suggest: string;
       readonly suggestHint: string;
       readonly suggested: string;
@@ -9725,6 +9781,10 @@ export type Messages = {
       readonly openMaker: (values: { maker: string | number }) => string;
       readonly openWindows: string;
       readonly notNow: string;
+      readonly crashTitle: string;
+      readonly crashLead: string;
+      readonly crashAfterTitle: string;
+      readonly crashAfterText: string;
     };
     readonly auto: {
       readonly title: string;

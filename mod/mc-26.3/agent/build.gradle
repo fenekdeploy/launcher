@@ -22,7 +22,7 @@ java {
 def own = findProperty('layer') ? file("${rootDir}/${findProperty('layer')}") : file("${projectDir}/..")
 
 sourceSets.main {
-    java.srcDirs = ["${rootDir}/core/src/main/java", "${rootDir}/mc-26.3/common/src/main/java",
+    java.srcDirs = ["${rootDir}/core/src/main/java", "${rootDir}/menu/java", "${rootDir}/mc-26.3/common/src/main/java",
                     // The restart screen, drawn the 26.x way; 26.4 on have their own copy.
                     file("${own}/screen/java").isDirectory() ? "${own}/screen/java"
                                                                         : "${rootDir}/mc-26.3/screen/java",

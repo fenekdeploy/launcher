@@ -166,11 +166,9 @@ async fn move_to_disk<R: Runtime>(
         .config_dir
         .clone()
         .ok_or_else(|| LauncherError::internal("Couldn’t find the system settings folder."))?;
-    let name = current
-        .default_path
-        .file_name()
-        .map(std::ffi::OsStr::to_os_string)
-        .unwrap_or_else(|| "Fenek Launcher".into());
+    // The launcher's own name for its folder, never the default's own one, which under
+    // ProgramData carries a number (`location::default_folder`).
+    let name = std::ffi::OsString::from(loc::OWN_FOLDER);
     let root = data_root(state)?;
     let (base, mount_owned) = (name.clone(), mount.to_owned());
     let first = run_blocking(move || space::target_on(&root, &mount_owned, &base))

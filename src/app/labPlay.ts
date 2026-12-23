@@ -8,8 +8,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import type { AppSnapshot, InstanceSummary, OperationStarted, RunSummary } from '../lib/contracts';
 
-/** The version Test Lab plays: the one the world is made for (`lab_play.rs`). */
-const VERSION = '1.21.4';
 const WORLD = 'lab';
 const INSTALL_MINUTES = 8;
 /** How long the game is left to start and play: the title, the world's first load and
@@ -26,6 +24,9 @@ const DUMP_MINUTES = 4;
 /** What Test Lab asked for (`lab_play.rs`). */
 interface LabAsked {
   twice: boolean;
+  /** The game version to play: 1.21.4, the one the world is made for, or the newest
+   * release the lab knows (`lab_play.rs`). */
+  version: string;
 }
 
 /** A step in the phone's log, through the core's standard error (WebView's console may
@@ -59,11 +60,13 @@ function progressWords(now: AppSnapshot | null): string {
 }
 
 async function play(asked: LabAsked): Promise<void> {
-  say(`making the installation of ${VERSION}`);
+  // Only a plain version id goes into the log and the request.
+  const version = /^[0-9][0-9.]{0,15}$/.test(asked.version) ? asked.version : '1.21.4';
+  say(`making the installation of ${version}`);
   const instance = await invoke<InstanceSummary>('create_instance', {
     request: {
       requestId: crypto.randomUUID(),
-      payload: { displayName: 'Lab', versionId: VERSION },
+      payload: { displayName: 'Lab', versionId: version },
     },
   });
   const began = Date.now();

@@ -14,6 +14,8 @@
   box-shadow: var(--shadow-raised);
   color: var(--color-text);
   text-align: start;
+  /* The focus is on the window itself when the game opened it. */
+  outline: none;
   visibility: hidden;
 }
 
@@ -53,6 +55,13 @@
   margin: 0;
   color: var(--color-text-2);
   font-size: var(--font-size-sm);
+}
+
+/* No list yet: the words, and the button that leads on. */
+.first {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
 }
 
 .find {

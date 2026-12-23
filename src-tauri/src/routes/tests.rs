@@ -1,5 +1,3 @@
-use base64::Engine as _;
-
 use super::*;
 
 struct Keys {

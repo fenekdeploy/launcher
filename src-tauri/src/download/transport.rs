@@ -20,7 +20,9 @@ use crate::public_mirror::PublicMirror;
 pub enum Failure {
     /// Connection problems, timeouts, short reads, 5xx and 429.
     Transient {
-        error: LauncherError,
+        // Boxed: the other variants carry the error alone, and this one would make
+        // every download result twice their size.
+        error: Box<LauncherError>,
         retry_after: Option<Duration>,
     },
     /// The received bytes did not match the expected size or digest.
@@ -37,7 +39,7 @@ pub enum Failure {
 impl Failure {
     pub fn transient(error: LauncherError) -> Self {
         Self::Transient {
-            error,
+            error: Box::new(error),
             retry_after: None,
         }
     }
@@ -200,7 +202,10 @@ impl HttpTransport {
             // The launcher never asks with If-None-Match or If-Modified-Since, so a
             // 304 is a cache on the way answering the wrong question: ask again,
             // then the other source, as for a 503.
-            304 | 408 | 429 | 500 | 502 | 503 | 504 => Failure::Transient { error, retry_after },
+            304 | 408 | 429 | 500 | 502 | 503 | 504 => Failure::Transient {
+                error: Box::new(error),
+                retry_after,
+            },
             404 | 410 => Failure::Missing(error),
             // The piece on disk is not a start the source knows: the next
             // attempt starts from zero.

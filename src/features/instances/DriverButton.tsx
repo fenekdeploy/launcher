@@ -7,15 +7,10 @@ import { InstanceTile } from '../../components/InstanceTile';
 import { Notice } from '../../components/Notice';
 import type { DriverMaker, DriverOffer } from '../../lib/contracts';
 import { describeIpcError, ipc } from '../../lib/ipc';
+import { DRIVER_MAKER_NAMES as MAKER_NAMES } from '../../lib/driverVersion';
 import { strings } from '../../lib/strings';
 import styles from '../sandbox/SandboxIntro.module.css';
 import type { InstallIconKey } from './icons/art';
-
-const MAKER_NAMES: Record<DriverMaker, string> = {
-  intel: 'Intel',
-  amd: 'AMD',
-  nvidia: 'NVIDIA',
-};
 
 /** "Install the driver" and its window: the maker's page, or Windows Update. */
 export function DriverButton({ offer }: { offer: DriverOffer }) {
@@ -44,7 +39,17 @@ export function DriverButton({ offer }: { offer: DriverOffer }) {
   );
 }
 
-function DriverDialog({ maker, onClose }: { maker: DriverMaker | null; onClose: () => void }) {
+/** The window itself; `crash`, the vendor of the driver a game crashed in, words it for
+ * that crash and opens that maker's page. */
+export function DriverDialog({
+  maker,
+  crash,
+  onClose,
+}: {
+  maker: DriverMaker | null;
+  crash?: string;
+  onClose: () => void;
+}) {
   const t = strings.smooth.driver;
   const leadId = useId();
   const [error, setError] = useState<string | null>(null);
@@ -58,18 +63,24 @@ function DriverDialog({ maker, onClose }: { maker: DriverMaker | null; onClose: 
         }
       : { art: 'compass', title: t.windowsTitle, text: t.windowsText },
     { art: 'clock', title: t.adultTitle, text: t.adultText },
-    { art: 'bed', title: t.afterTitle, text: t.afterText },
+    crash !== undefined
+      ? { art: 'bed', title: t.crashAfterTitle, text: t.crashAfterText }
+      : { art: 'bed', title: t.afterTitle, text: t.afterText },
   ];
   const openPage = () => {
     setError(null);
-    ipc.openDriverPage().then(onClose, (reason: unknown) => {
+    ipc.openDriverPage(crash).then(onClose, (reason: unknown) => {
       setError(describeIpcError(reason));
     });
   };
   return (
-    <Dialog title={t.title} describedBy={leadId} onClose={onClose}>
+    <Dialog
+      title={crash !== undefined ? t.crashTitle : t.title}
+      describedBy={leadId}
+      onClose={onClose}
+    >
       <p id={leadId} className={styles.lead}>
-        {t.lead}
+        {crash !== undefined ? t.crashLead : t.lead}
       </p>
       <ul className={styles.points}>
         {points.map((point) => (

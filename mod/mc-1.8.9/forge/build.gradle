@@ -28,6 +28,10 @@ def loadingPlugin = tasks.register('loadingPlugin', Copy) {
 sourceSets.main.java {
     srcDir "${rootDir}/core/src/main/java"
     srcDir shared
+    // The invite door and the menus' buttons, shared by the releases before 1.14.
+    srcDir "${rootDir}/invite-legacy/java"
+    srcDir "${rootDir}/invite-legacy/button/java"
+    srcDir "${rootDir}/invite-legacy/coremod"
     // mc-1.12.2's loading plugin, naming this release instead.
     exclude { it.file == new File(shared, pluginSource) }
     srcDir loadingPlugin

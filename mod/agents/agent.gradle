@@ -37,6 +37,9 @@ sourceSets.main {
     if (findProperty('glow_layer')) {
         java.srcDir "${rootDir}/${glow_layer}"
     }
+    // "Invite friends" in the game's menus, and which screens they are for the agent.
+    java.srcDir "${rootDir}/menu/java"
+    java.srcDir "${rootDir}/menu/agent"
     java.srcDir "${rootDir}/agent/src/main/java"
     java.exclude 'to/fenek/skins/mixin/**'
     // "Stop the broken thing", on only with -Dfenekskins.guard: the hooks the

@@ -10,6 +10,7 @@ import { launcherName } from '../../app/guide';
 import { wayWords } from '../../app/guideWords';
 import type {
   FenekAction,
+  FenekReason,
   FenekShot,
   FenekWay,
   InstanceSummary,
@@ -20,6 +21,7 @@ import { language, strings } from '../../lib/strings';
 import { isoTime, messageTime } from './chatTime';
 import {
   answerLine,
+  asksHelped,
   changeConversation,
   charCount,
   clearConversation,
@@ -31,7 +33,6 @@ import {
   loadConversation,
   MAX_QUESTION,
   putTipAway,
-  reportable,
   saidLine,
   takeHanded,
   tipSeen,
@@ -127,6 +128,92 @@ export function FenekRow({ chosen, onOpen }: { chosen: boolean; onOpen: () => vo
   );
 }
 
+const REASONS: readonly FenekReason[] = ['off_topic', 'not_worked', 'unclear'];
+
+/** "Did this help?" under the last answer: "No" asks what was wrong, which sends the
+ * answer with its question to the team, and then offers another answer. */
+function Helped({
+  line,
+  busy,
+  onSay,
+  onReason,
+  onAgain,
+}: {
+  line: FenekLine;
+  /** The answer is on its way to the team: a second press sends nothing. */
+  busy: boolean;
+  onSay: (helped: 'yes' | 'no') => void;
+  onReason: (reason: FenekReason) => void;
+  onAgain: () => void;
+}) {
+  const row = useRef<HTMLDivElement>(null);
+  const step = line.reported ? 'sent' : line.helped === 'no' ? 'why' : 'ask';
+  const before = useRef(step);
+  // The pressed button is gone: the focus goes to the first of the next ones.
+  useEffect(() => {
+    if (before.current === step) return;
+    before.current = step;
+    row.current?.querySelector<HTMLElement>('[data-next]')?.focus();
+  }, [step]);
+  const h = t.helped;
+  return (
+    <div className={styles.fenekLinks} ref={row}>
+      {step === 'ask' && (
+        <>
+          <span className={styles.fenekRole}>{h.ask}</span>
+          <span className={styles.fenekSuggest} role="group" aria-label={h.ask}>
+            {(['yes', 'no'] as const).map((say) => (
+              <Button
+                key={say}
+                size="small"
+                variant="ghost"
+                onClick={() => {
+                  onSay(say);
+                }}
+              >
+                {h[say]}
+              </Button>
+            ))}
+          </span>
+        </>
+      )}
+      {step === 'why' && (
+        <>
+          <span className={styles.fenekSuggest}>
+            <span className={styles.fenekRole}>{h.why}</span>
+            <HelpTip label={h.why}>{h.hint}</HelpTip>
+          </span>
+          <span className={styles.fenekReasons} role="group" aria-label={h.why}>
+            {REASONS.map((reason, i) => (
+              <Button
+                key={reason}
+                size="small"
+                data-next={i === 0 ? '' : undefined}
+                aria-disabled={busy || undefined}
+                onClick={() => {
+                  onReason(reason);
+                }}
+              >
+                {h.reasons[reason]}
+              </Button>
+            ))}
+          </span>
+        </>
+      )}
+      {step === 'sent' && (
+        <>
+          <span className={styles.fenekRole} role="status">
+            {t.suggestedMark}
+          </span>
+          <Button size="small" data-next="" onClick={onAgain}>
+            {h.again}
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}
+
 /** Words of a line from Fenek: its own, or the catalog's fixed text. */
 function wordsOf(line: FenekLine): string {
   return line.kind === 'words' ? line.text : t.kinds[line.kind];
@@ -186,6 +273,7 @@ export function FenekChat({
       changeConversation(account, (lines) => [...lines, said]);
   }, [account, given, said]);
   const [sending, setSending] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [tip, setTip] = useState(() => !tipSeen());
@@ -211,18 +299,19 @@ export function FenekChat({
     };
   }, [given]);
 
-  // The newest line stays in sight.
+  // The newest line stays in sight, with what stands under it.
+  const last = conversation.lines.at(-1);
   useLayoutEffect(() => {
     const element = list.current;
     if (element !== null) element.scrollTop = element.scrollHeight;
-  }, [conversation.lines.length, sending]);
+  }, [conversation.lines.length, sending, last?.helped, last?.reported]);
 
   /** Changes the conversation on the device, and on screen. */
   const keep = (change: (lines: FenekLine[]) => FenekLine[]) => {
     setConversation(changeConversation(account, change));
   };
 
-  const send = async () => {
+  const send = () => {
     const text = draft.trim();
     if (sending || text.length === 0) return;
     setError(null);
@@ -231,6 +320,17 @@ export function FenekChat({
       setError(t.secret);
       return;
     }
+    setDraft('');
+    void ask(text, () => {
+      setDraft(text);
+    });
+  };
+
+  /** Asks Fenek; `back` puts a question that was not asked back where it came from. */
+  const ask = async (text: string, back?: () => void) => {
+    if (sending) return;
+    setError(null);
+    setNotice(null);
     const earlier = earlierTurns(conversation.lines);
     const asked: FenekLine = {
       who: 'player',
@@ -241,6 +341,7 @@ export function FenekChat({
       title: '',
       action: '',
       mark: '',
+      helped: '',
       reported: false,
       suggested: false,
       show: null,
@@ -248,16 +349,15 @@ export function FenekChat({
       act: null,
     };
     keep((lines) => [...lines, asked]);
-    setDraft('');
     setSending(true);
     try {
       const answer = await ipc.fenekAsk(text, language(), earlier);
       keep((lines) => [...lines, answerLine(answer, Date.now())]);
       if (answer.kind === 'off') setHere(false);
     } catch (e) {
-      // Not asked: the question goes back to the field, to send again.
+      // Not asked: the question leaves the conversation, to send again.
       keep((lines) => lines.filter((l) => !(l.who === 'player' && l.at === asked.at)));
-      setDraft(text);
+      back?.();
       const problem = fenekProblem(e);
       setError(t.problems[problem]);
       if (problem === 'away') setHere(false);
@@ -280,31 +380,13 @@ export function FenekChat({
     });
   };
 
-  const report = () => {
-    const found = reportable(conversation.lines);
-    if (found === null) return;
-    const line = conversation.lines[found.index];
-    if (line === undefined) return;
-    setError(null);
-    setNotice(null);
-    ipc
-      .fenekReport(found.question, {
-        kind: 'words',
-        text: line.text,
-        link: line.link,
-        title: line.title,
-        action: line.action,
-        mark: line.mark,
-      })
-      .then(
-        () => {
-          keep((lines) => lines.map((l) => (l.mark === line.mark ? { ...l, reported: true } : l)));
-          setNotice(t.reported);
-        },
-        (e: unknown) => {
-          setError(t.problems[fenekProblem(e)]);
-        },
-      );
+  /** "Did this help?" was answered: a word for the counters, and on this device. */
+  const say = (line: FenekLine, helped: 'yes' | 'no') => {
+    void ipc.statsFenek(helped === 'yes' ? 'helped_yes' : 'helped_no').catch(() => undefined);
+    keep((lines) =>
+      lines.map((l) => (l.at === line.at && l.mark === line.mark ? { ...l, helped } : l)),
+    );
+    if (helped === 'yes') list.current?.focus();
   };
 
   const questionBefore = (index: number) =>
@@ -312,6 +394,44 @@ export function FenekChat({
       .slice(0, index)
       .reverse()
       .find((l) => l.who === 'player')?.text ?? '';
+
+  /** Sends the answer at `index` with its question and what was wrong to the team. */
+  const report = (index: number, reason: FenekReason) => {
+    const line = conversation.lines[index];
+    if (line === undefined || reporting) return;
+    setReporting(true);
+    setError(null);
+    setNotice(null);
+    ipc
+      .fenekReport(
+        questionBefore(index),
+        {
+          kind: 'words',
+          text: line.text,
+          link: line.link,
+          title: line.title,
+          action: line.action,
+          mark: line.mark,
+        },
+        reason,
+        language(),
+      )
+      .then(
+        () => {
+          keep((lines) =>
+            lines.map((l) =>
+              l.at === line.at && l.mark === line.mark ? { ...l, reported: true } : l,
+            ),
+          );
+        },
+        (e: unknown) => {
+          setError(t.problems[fenekProblem(e)]);
+        },
+      )
+      .finally(() => {
+        setReporting(false);
+      });
+  };
 
   /** Fenek could not answer this one: the player may send the question to the help. */
   const askable = (index: number) => {
@@ -344,15 +464,6 @@ export function FenekChat({
   };
 
   const entries: MenuItem[] = [];
-  if (reportable(conversation.lines) !== null) {
-    entries.push({
-      kind: 'item',
-      key: 'report',
-      label: t.report,
-      hint: t.reportHint,
-      onSelect: report,
-    });
-  }
   if (conversation.lines.length > 0) {
     entries.push({
       kind: 'item',
@@ -555,6 +666,21 @@ export function FenekChat({
                       ))}
                   </div>
                 )}
+              {!sending && asksHelped(conversation.lines, index) && (
+                <Helped
+                  line={line}
+                  busy={reporting}
+                  onSay={(helped) => {
+                    say(line, helped);
+                  }}
+                  onReason={(reason) => {
+                    report(index, reason);
+                  }}
+                  onAgain={() => {
+                    void ask(t.helped.askAgain);
+                  }}
+                />
+              )}
             </li>
           );
         })}
@@ -585,7 +711,7 @@ export function FenekChat({
         className={styles.composer}
         onSubmit={(event) => {
           event.preventDefault();
-          void send();
+          send();
         }}
       >
         <div className={styles.composerRow}>
@@ -605,7 +731,7 @@ export function FenekChat({
             onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
-                void send();
+                send();
               }
             }}
           />

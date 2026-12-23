@@ -80,6 +80,13 @@ pub struct PhoneLaunch {
     /// The launcher's chosen theme for the start screen (`Some(true)` dark, `Some(false)`
     /// light, `None` to follow the phone's system theme).
     pub dark: Option<bool>,
+    /// Whether the launcher's own screen closes while this game plays, to leave the game
+    /// its web view's memory, and opens again when the game ends
+    /// (`crate::phone_pace::leave_launcher`, `MainActivity.kt`, `GameActivity.kt`).
+    pub leave_launcher: bool,
+    /// Whether MobileGlues sends the game's texture updates through rows of 64 pixels
+    /// (`crate::phone_pace::pitch_uploads`, `LAUNCHER_UPLOADS` in `GameActivity.kt`).
+    pub pitch_uploads: bool,
     /// Whether launchwrapper opens the game as an applet ([`applet`]): its Java 8 must
     /// carry Caciocavallo. The game process gives every Java 8 game that AWT, so it is
     /// not sent.
@@ -838,7 +845,35 @@ pub struct PhoneExit {
     pub signal: i32,
     #[serde(default)]
     pub frames: Vec<String>,
+    /// The process's last memory Android measured, in MiB (0: none), and how much it
+    /// cared to keep it ([`IMPORTANCES`]): what a crash report needs to tell a phone that
+    /// ran out of memory from a game that grew too big.
+    #[serde(default, rename = "pssMib", skip_serializing_if = "is_zero")]
+    pub pss_mib: u32,
+    #[serde(default, rename = "rssMib", skip_serializing_if = "is_zero")]
+    pub rss_mib: u32,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub importance: String,
 }
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
+}
+
+/// How much Android cared to keep a process, as `GameExit.kt` names it.
+pub const IMPORTANCES: [&str; 8] = [
+    "foreground",
+    "foreground_service",
+    "visible",
+    "perceptible",
+    "service",
+    "cached",
+    "gone",
+    "unknown",
+];
+
+/// Most memory a process's measure may say (1 TiB), past which it is junk.
+const MAX_EXIT_MIB: u32 = 1 << 20;
 
 /// Android's reasons as `GameExit.kt` names them.
 pub const EXIT_REASONS: [&str; 12] = [
@@ -882,6 +917,12 @@ impl PhoneExit {
                 0
             },
             frames,
+            pss_mib: self.pss_mib.min(MAX_EXIT_MIB),
+            rss_mib: self.rss_mib.min(MAX_EXIT_MIB),
+            importance: IMPORTANCES
+                .iter()
+                .find(|i| **i == self.importance)
+                .map_or_else(String::new, |i| (*i).to_owned()),
         })
     }
 
@@ -1526,6 +1567,8 @@ pub fn prepare_with(
             facts: String::new(),
             cover: None,
             dark: None,
+            leave_launcher: false,
+            pitch_uploads: false,
             applet: false,
         },
         left_out,
@@ -2227,6 +2270,8 @@ mod tests {
                 "facts": "",
                 "cover": null,
                 "dark": null,
+                "leave_launcher": false,
+                "pitch_uploads": false,
             })
         );
     }
@@ -3085,19 +3130,28 @@ mod tests {
                 "lib name with spaces.so".to_owned(),
                 String::new(),
             ],
+            pss_mib: 900,
+            rss_mib: 5_000_000,
+            importance: "foreground_service".to_owned(),
         }
         .checked()
         .unwrap();
         assert_eq!(exit.frames, ["libGLESv2_adreno.so", "?", "?", "?"]);
         assert_eq!(exit.signal, 11);
+        // Its memory stays a number within a terabyte, its importance a known word.
+        assert_eq!((exit.pss_mib, exit.rss_mib), (900, 1 << 20));
+        assert_eq!(exit.importance, "foreground_service");
         let many = PhoneExit {
             reason: "low_memory".to_owned(),
             signal: 999,
             frames: vec!["libc.so".to_owned(); 50],
+            importance: "very important; rm".to_owned(),
+            ..PhoneExit::default()
         }
         .checked()
         .unwrap();
         assert_eq!((many.signal, many.frames.len()), (0, 8));
+        assert!(many.importance.is_empty());
         for junk in ["", "LOW_MEMORY", "low_memory; rm", "crash_native\n"] {
             let exit = PhoneExit {
                 reason: junk.to_owned(),

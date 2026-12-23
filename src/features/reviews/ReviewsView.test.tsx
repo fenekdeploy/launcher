@@ -107,11 +107,72 @@ describe('ReviewsView', () => {
         diagnosticId: null,
         ad: null,
         listing: null,
+        reason: null,
         files: [logs.files[1]],
       },
     });
     // A sent review leaves no draft behind.
     expect(window.localStorage.getItem('launcher.reviewDraft')).toBeNull();
+  });
+
+  it('asks a complaint only what is wrong and sends the reason', async () => {
+    window.localStorage.setItem(
+      'launcher.reviewDraft',
+      JSON.stringify({ kind: 'idea', category: 'mods', message: 'My own draft' }),
+    );
+    const calls = mock({ reviews_mine: none, reviews_send: 'sent' });
+    render(
+      <ReviewsView
+        snapshot={snapshotFixture()}
+        prefill={{
+          kind: 'bug',
+          category: 'feed',
+          subcategory: 'servers_catalog',
+          listing: 12,
+          subject: 'Report: Server 12',
+          message: 'Reporting the server Server 12 (play12.example.net) from the catalog.',
+          logs: false,
+          complaint: 'Server 12',
+        }}
+        onUnseen={() => undefined}
+      />,
+    );
+    const reasons = screen.getByRole('group', { name: 'What’s wrong with Server 12?' });
+    expect(within(reasons).getAllByRole('radio')).toHaveLength(5);
+    expect(
+      within(reasons).getByRole('radio', { name: 'Can’t join or it doesn’t work' }),
+    ).toBeChecked();
+    // Nothing else to pick or type: the topic, subject and logs are the complaint's own.
+    expect(screen.queryByRole('radio', { name: 'Problem' })).toBeNull();
+    expect(screen.queryByLabelText('Topic')).toBeNull();
+    expect(screen.queryByLabelText('Subject (optional)')).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Attach the latest logs' })).toBeNull();
+    // The complaint's own words and the blank line after them count in the limit of 5000.
+    expect(screen.getByLabelText('Details (optional)')).toHaveAttribute('maxlength', '4929');
+    fireEvent.click(
+      within(reasons).getByRole('radio', { name: 'Scam: they ask for money or a password' }),
+    );
+    fireEvent.change(screen.getByLabelText('Details (optional)'), {
+      target: { value: ' Asks for my password ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    expect(await screen.findByText(/Thanks! Your review/)).toBeVisible();
+    expect(calls.find((c) => c.cmd === 'reviews_send')?.args).toMatchObject({
+      draft: {
+        category: 'feed',
+        subcategory: 'servers_catalog',
+        subject: 'Report: Server 12',
+        message:
+          'Reporting the server Server 12 (play12.example.net) from the catalog.\n\nAsks for my password',
+        listing: 12,
+        reason: 'scam',
+        files: [],
+      },
+    });
+    // The player's own draft is still there.
+    expect(window.localStorage.getItem('launcher.reviewDraft')).toContain('My own draft');
+    window.localStorage.clear();
   });
 
   it('takes text files dropped on the field, scrubbed by the core', async () => {

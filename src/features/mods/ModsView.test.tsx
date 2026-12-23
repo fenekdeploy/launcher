@@ -277,6 +277,8 @@ function setup(
         return [];
       case 'plugin:event|listen':
         return 1;
+      case 'get_app_snapshot':
+        return snapshotFixture();
       default:
         return null;
     }

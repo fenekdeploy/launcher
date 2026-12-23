@@ -69,6 +69,9 @@ pub struct Setup<'a> {
     pub graphics: bool,
     /// Compatibility mode as it was, where this computer can take it.
     pub compat: Option<crate::compat::Record>,
+    /// The driver's maker page or Windows Update can open (Windows): elsewhere the
+    /// driver comes with the system.
+    pub driver_page: bool,
 }
 
 /// Mods that almost every other one needs: turning one off never fixes a
@@ -101,7 +104,11 @@ const MIN_RAISE_MIB: u32 = 512;
 /// mod from the catalog (`UpdateMod`) stays first.
 pub fn offer(d: &mut CrashDiagnosis, setup: &Setup<'_>) {
     let mut fixes = Vec::new();
-    // First: for a player whose card cannot run the game, the one button that starts it.
+    // A game that crashed inside the driver: a newer driver first, the mode after it.
+    if d.kind == CrashKind::GraphicsDriver && setup.driver_page {
+        fixes.push(CrashAction::UpdateDriver);
+    }
+    // For a player whose card cannot run the game, the one button that starts it.
     if let Some((driver, retry)) = compat_fix(d, setup) {
         d.fix.compat = Some(driver);
         d.fix.compat_retry = retry;
@@ -188,8 +195,8 @@ fn graphics_fix(d: &CrashDiagnosis, setup: &Setup<'_>) -> Option<crate::graphics
     Some(ran.other())
 }
 
-/// Compatibility mode after a game that could not open its window: turned
-/// on from the fast driver, or, when the fast driver was the one that failed, LLVMpipe
+/// Compatibility mode after a game that could not open its window or crashed
+/// inside the driver: turned on from the fast driver, or, when the fast driver was the one that failed, LLVMpipe
 /// at once. `true`: the launcher turns it on or moves it to LLVMpipe and starts the game
 /// again by itself, unless the player turned the mode off themselves,
 /// where only the button offers it. Nothing after LLVMpipe.
@@ -201,7 +208,12 @@ fn compat_fix(d: &CrashDiagnosis, setup: &Setup<'_>) -> Option<(crate::compat::D
         CrashKind::OpenglUnsupported | CrashKind::GraphicsDriver
     );
     if !record.on {
-        return (d.kind == CrashKind::OpenglUnsupported).then_some((Driver::Fast, !record.chosen));
+        // A crash inside the driver is a button only: a newer driver may fix it.
+        return match d.kind {
+            CrashKind::OpenglUnsupported => Some((Driver::Fast, !record.chosen)),
+            CrashKind::GraphicsDriver => Some((Driver::Fast, false)),
+            _ => None,
+        };
     }
     crate::compat::falls_back(&record, graphics).then_some((Driver::Software, true))
 }
@@ -211,16 +223,22 @@ fn memory_fix(d: &CrashDiagnosis, setup: &Setup<'_>) -> Option<u32> {
     if !d.actions.contains(&CrashAction::MemorySettings) {
         return None;
     }
+    let limit = setup.heap_limit_mib?;
     let wanted: u32 = match d.kind {
         CrashKind::OutOfMemory => d.details.get("suggested")?.parse().ok()?,
-        // The pack's own minimum, rounded up to a whole half GiB.
+        // The pack's own minimum, rounded up to a whole half GiB. A device that cannot
+        // give the minimum gets no raise: less than the pack refuses to start with
+        // would only take the device's memory (a 4 GiB phone offered 3072 for 4096).
         CrashKind::PackNeedsMemory => {
             let required: u32 = d.details.get("required")?.parse().ok()?;
+            if required > limit {
+                return None;
+            }
             required.checked_add(511)? / 512 * 512
         }
         _ => return None,
     };
-    let mib = wanted.min(setup.heap_limit_mib?);
+    let mib = wanted.min(limit);
     (mib >= setup.heap_mib.saturating_add(MIN_RAISE_MIB)).then_some(mib)
 }
 
@@ -387,6 +405,7 @@ mod tests {
             }),
             graphics: false,
             compat: None,
+            driver_page: false,
         }
     }
 
@@ -545,6 +564,23 @@ mod tests {
         );
         offer(&mut d, &setup(None));
         assert_eq!(d.fix.memory_mib, Some(6144));
+        let pack = |required: &str| {
+            diagnosis(
+                CrashKind::PackNeedsMemory,
+                &[("required", required)],
+                vec![CrashAction::MemorySettings],
+            )
+        };
+        // Rounding up past the limit still gives the minimum.
+        small.heap_limit_mib = Some(6000);
+        let mut d = pack("6000");
+        offer(&mut d, &small);
+        assert_eq!(d.fix.memory_mib, Some(6000));
+        // A device that cannot give the pack's minimum is offered no raise.
+        small.heap_limit_mib = Some(3072);
+        let mut d = pack("4096");
+        offer(&mut d, &small);
+        assert_eq!(d.fix.memory_mib, None);
         // Junk numbers give nothing.
         for junk in ["", "x", "-1", "99999999999"] {
             let mut d = oom(junk);
@@ -671,10 +707,23 @@ mod tests {
         assert_eq!(d.fix.compat, Some(Driver::Fast));
         assert!(!d.fix.compat_retry);
         here.compat = Some(Record::default());
-        // A driver crash mid-game with the mode off is not a missing OpenGL.
+        // A crash inside the driver with the mode off: a newer driver first, the mode as
+        // a button after it, never started by the launcher.
+        here.driver_page = true;
         let mut d = failed(CrashKind::GraphicsDriver);
         offer(&mut d, &here);
-        assert_eq!(d.fix.compat, None);
+        assert_eq!(d.actions[0], CrashAction::UpdateDriver);
+        assert_eq!(d.actions[1], CrashAction::CompatMode);
+        assert_eq!(d.fix.compat, Some(Driver::Fast));
+        assert!(!d.fix.compat_retry);
+        // Where the driver comes with the system: no driver button.
+        here.driver_page = false;
+        let mut d = failed(CrashKind::GraphicsDriver);
+        offer(&mut d, &here);
+        assert!(!d.actions.contains(&CrashAction::UpdateDriver));
+        let mut d = failed(CrashKind::OpenglUnsupported);
+        offer(&mut d, &setup(None));
+        assert!(!d.actions.contains(&CrashAction::UpdateDriver));
         // Direct3D 12 failed: LLVMpipe, started again by the launcher.
         here.compat = Some(Record::turned_on());
         for kind in [CrashKind::OpenglUnsupported, CrashKind::GraphicsDriver] {

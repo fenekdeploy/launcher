@@ -1,4 +1,6 @@
 {
+  "invite.friends": "Invite friends",
+  "invite.internet": "Invite a friend over the internet (Fenek)",
   "link.missing": "You’re missing some mods: {mods}. Join with one click through Fenek and it sets everything up for you: {link}",
   "link.missingOne": "You’re missing a mod: {mods}. Join with one click through Fenek and it sets everything up for you: {link}",
   "link.more": "{first} and {count} more",

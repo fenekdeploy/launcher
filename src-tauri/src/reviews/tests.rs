@@ -87,6 +87,7 @@ fn draft(files: Vec<DraftFile>) -> Draft {
         diagnostic_id: None,
         ad: None,
         listing: None,
+        reason: None,
         files,
     }
 }

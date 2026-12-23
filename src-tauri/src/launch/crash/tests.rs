@@ -383,6 +383,23 @@ fn duplicate_mods() {
 }
 
 #[test]
+fn two_mods_with_one_package() {
+    let lines = [
+        "Exception in thread \"main\" java.lang.module.ResolutionException: Modules xaerominimap and xaerominimapfair export package xaero.common.minimap.element.render to module dragonseeker",
+        "java.lang.module.ResolutionException: Module wizards reads package xaero.minimap.controls from both xaerominimap and xaerominimapfair",
+        "java.lang.LayerInstantiationException: Package xaero.common in both module xaerominimapfair and module xaerominimap",
+    ];
+    for line in lines {
+        let d = run(1, line);
+        assert_eq!(d.kind, CrashKind::IncompatibleMods, "{line}");
+        assert_eq!(detail(&d, "mod"), "xaerominimap");
+        assert_eq!(detail(&d, "dependency"), "xaerominimapfair");
+        // The one a button turns off.
+        assert_eq!(detail(&d, "modId"), "xaerominimapfair");
+    }
+}
+
+#[test]
 fn forge_language_provider() {
     let d = run(
         1,
@@ -583,12 +600,40 @@ fn graphics_driver_vendors() {
             "libvulkan_intel.so",
             "mesa",
         ),
+        // Windows' OpenGL layer, before any driver frame.
+        ("C  [OPENGL32.dll+0x2c1f]", "OPENGL32.dll", "windows"),
     ] {
         let d = native(frame);
         assert_eq!(d.kind, CrashKind::GraphicsDriver, "{frame}");
         assert_eq!(detail(&d, "module"), module);
         assert_eq!(detail(&d, "vendor"), vendor);
     }
+}
+
+#[test]
+fn full_screen_and_pack_shaders_are_not_a_card_without_opengl() {
+    let video = run(
+        1,
+        "[Render thread/ERROR]: GLFW error 65544: Win32: Failed to set video mode: Graphics mode failed",
+    );
+    assert_ne!(video.kind, CrashKind::OpenglUnsupported);
+    let pack = run(
+        1,
+        "[Render thread/INFO]: Reloading ResourceManager: vanilla, fabric, file/Glow Shaders.zip\n[Render thread/ERROR]: Couldn't compile vertex program (shaders/core/rendertype_solid.vsh)",
+    );
+    assert_ne!(pack.kind, CrashKind::OpenglUnsupported);
+    // The game's own shaders that do not compile: the card's OpenGL.
+    let own = run(
+        1,
+        "[Render thread/INFO]: Reloading ResourceManager: vanilla, fabric\n[Render thread/ERROR]: Couldn't compile vertex program (shaders/core/rendertype_solid.vsh)",
+    );
+    assert_eq!(own.kind, CrashKind::OpenglUnsupported);
+    // A failed context still is.
+    let context = run(
+        1,
+        "GLFW error 65543: WGL: OpenGL profile requested but WGL_ARB_create_context_profile is unavailable",
+    );
+    assert_eq!(context.kind, CrashKind::OpenglUnsupported);
 }
 
 #[test]
@@ -687,6 +732,23 @@ fn android_startup_lwjgl_probes_do_not_hide_real_vulkan_opengl_crash() {
     assert_eq!(detail(&d, "api"), "opengl");
     assert_eq!(detail(&d, "backend"), "vulkan");
     assert!(!d.ours);
+}
+
+#[test]
+fn a_network_refusal_is_not_a_file_the_game_may_not_touch() {
+    for line in [
+        "com.mojang.authlib.exceptions.MinecraftClientException: Failed to read from https://api.minecraftservices.com/player/attributes: Permission denied: connect",
+        "Caused by: java.net.SocketException: Permission denied: connect",
+    ] {
+        let d = run(1, line);
+        assert_ne!(d.kind, CrashKind::FileAccess, "{line}");
+    }
+    // A refused file still is one.
+    let d = run(
+        1,
+        "java.nio.file.AccessDeniedException: C:\\Games\\mc\\options.txt",
+    );
+    assert_eq!(d.kind, CrashKind::FileAccess);
 }
 
 #[test]
@@ -861,6 +923,15 @@ fn our_own_code_in_a_stack_is_marked_and_grouped_apart() {
     );
     assert!(!theirs.ours);
     assert!(!theirs.signature.contains("ours"), "{}", theirs.signature);
+    // NeoForge notes every Mixin applied to a frame's class: ours on Minecraft is no sign.
+    let noted = report(
+        "---- Minecraft Crash Report ----\nDescription: Ticking screen\n\n\
+         java.lang.UnsupportedOperationException: null\n\
+         \tat java.base/java.util.ImmutableCollections.uoe(ImmutableCollections.java:142) ~[?:?] {}\n\
+         \tat TRANSFORMER/neoforge@21.9.16-beta/net.neoforged.neoforge.client.gui.ModListScreen.tick(ModListScreen.java:316) ~[neoforge-21.9.16-beta-universal.jar:?] {}\n\
+         \tat TRANSFORMER/minecraft@1.21.9/net.minecraft.client.Minecraft.tick(Minecraft.java:1820) [client-1.21.9-srg.jar:?] {neoforge:mixin[APP:fenekskins.mixins.json:RestartMixin from mod fenekskins]}\n",
+    );
+    assert!(!noted.ours, "{}", noted.signature);
 }
 
 // ------------------------------------------------- crash report kinds ----
@@ -1479,10 +1550,11 @@ fn androids_reason_names_a_phones_crash_by_memory_driver_or_signal() {
         reason: reason.to_owned(),
         signal,
         frames: frames.iter().map(|f| (*f).to_owned()).collect(),
+        ..PhoneExit::default()
     };
     let killed = || Some(diagnosis(CrashKind::Killed, &[], Vec::new()));
 
-    let memory = on_phone(killed(), Some(&exit("low_memory", 0, &[])), 2048).expect("memory");
+    let memory = on_phone(killed(), Some(&exit("low_memory", 0, &[])), 2048, None).expect("memory");
     assert_eq!(memory.kind, CrashKind::PhoneMemory);
     assert_eq!(
         memory.details.get("memory").map(String::as_str),
@@ -1495,7 +1567,8 @@ fn androids_reason_names_a_phones_crash_by_memory_driver_or_signal() {
     assert_eq!(memory.actions, vec![CrashAction::MemorySettings]);
 
     let frames = ["?", "libGLESv2_adreno.so", "libjvm.so"];
-    let driver = on_phone(None, Some(&exit("crash_native", 11, &frames)), 2048).expect("driver");
+    let driver =
+        on_phone(None, Some(&exit("crash_native", 11, &frames)), 2048, None).expect("driver");
     assert_eq!(driver.kind, CrashKind::PhoneGraphics);
     // The statistics server takes a signature only under its own cause's name.
     assert!(
@@ -1516,6 +1589,7 @@ fn androids_reason_names_a_phones_crash_by_memory_driver_or_signal() {
         killed(),
         Some(&exit("crash_native", 11, &["?", "libjvm.so"])),
         2048,
+        None,
     )
     .expect("native");
     assert_eq!(jvm.kind, CrashKind::PhoneCrash);
@@ -1528,16 +1602,16 @@ fn androids_reason_names_a_phones_crash_by_memory_driver_or_signal() {
         Some("libjvm.so")
     );
     // A signal without a name and frames without one leave no detail behind.
-    let bare = on_phone(None, Some(&exit("crash_native", 63, &["?"])), 2048).expect("bare");
+    let bare = on_phone(None, Some(&exit("crash_native", 63, &["?"])), 2048, None).expect("bare");
     assert_eq!(bare.kind, CrashKind::PhoneCrash);
     assert!(!bare.details.contains_key("signal") && !bare.details.contains_key("module"));
 
     // A cause the game's own output names stays; the computer's words become the phone's.
     let mixin = Some(diagnosis(CrashKind::MixinFailed, &[], Vec::new()));
-    let kept = on_phone(mixin, Some(&exit("crash", 0, &[])), 2048).expect("kept");
+    let kept = on_phone(mixin, Some(&exit("crash", 0, &[])), 2048, None).expect("kept");
     assert_eq!(kept.kind, CrashKind::MixinFailed);
     let system = Some(diagnosis(CrashKind::SystemMemory, &[], Vec::new()));
-    let system = on_phone(system, None, 2048).expect("system");
+    let system = on_phone(system, None, 2048, None).expect("system");
     assert_eq!(system.kind, CrashKind::PhoneMemory);
     assert!(
         system.signature.starts_with("phone_memory:"),
@@ -1550,10 +1624,98 @@ fn androids_reason_names_a_phones_crash_by_memory_driver_or_signal() {
         jvm.signature
     );
     // A reason that says nothing more keeps the exit's own cause, and nothing stays nothing.
-    let user = on_phone(killed(), Some(&exit("user", 0, &[])), 2048).expect("user");
+    let user = on_phone(killed(), Some(&exit("user", 0, &[])), 2048, None).expect("user");
     assert_eq!(user.kind, CrashKind::Killed);
-    assert!(on_phone(None, Some(&exit("other", 0, &[])), 2048).is_none());
-    assert!(on_phone(None, None, 2048).is_none());
+    assert!(on_phone(None, Some(&exit("other", 0, &[])), 2048, None).is_none());
+    assert!(on_phone(None, None, 2048, None).is_none());
+}
+
+#[test]
+fn a_phone_asks_for_no_more_memory_than_its_own_share() {
+    let oom = |area: &str, memory: &str| {
+        Some(diagnosis(
+            CrashKind::OutOfMemory,
+            &[
+                ("area", area.to_owned()),
+                ("memory", memory.to_owned()),
+                ("suggested", "3072".to_owned()),
+            ],
+            Vec::new(),
+        ))
+    };
+    // A heap set lower than the phone's share goes back up to it, never past it.
+    let low = on_phone(oom("Java heap space", "512"), None, 512, Some(1024)).expect("low");
+    assert_eq!(
+        low.details.get("suggested").map(String::as_str),
+        Some("1024")
+    );
+    // A heap at its share already asks for nothing: no number, so no button.
+    let full = on_phone(oom("Java heap space", "1024"), None, 1024, Some(1024)).expect("full");
+    assert_eq!(full.kind, CrashKind::OutOfMemory);
+    assert!(!full.details.contains_key("suggested"));
+    // Running out of something more memory does not fix asks for nothing either.
+    for area in [
+        "Metaspace",
+        "Compressed class space",
+        "Requested array size exceeds VM limit",
+    ] {
+        let other = on_phone(oom(area, "512"), None, 512, Some(1024)).expect(area);
+        assert!(!other.details.contains_key("suggested"), "{area}");
+    }
+    // A heap from the installation's JVM options is pointed back to the phone's share.
+    let mut options = oom("Java heap space", "4096").expect("options");
+    options
+        .details
+        .insert("options".to_owned(), "-Xmx4G".to_owned());
+    let options = on_phone(Some(options), None, 4096, Some(1024)).expect("options");
+    assert_eq!(
+        options.details.get("suggested").map(String::as_str),
+        Some("1024")
+    );
+}
+
+#[test]
+fn a_phone_game_with_no_reason_from_android_is_not_said_to_be_force_closed() {
+    use super::super::phone::PhoneExit;
+    let exit = |reason: &str, signal: i32| PhoneExit {
+        reason: reason.to_owned(),
+        signal,
+        ..PhoneExit::default()
+    };
+    let killed = || Some(diagnosis(CrashKind::Killed, &[], Vec::new()));
+    let gone = on_phone(killed(), None, 2048, Some(1024)).expect("gone");
+    assert_eq!(gone.kind, CrashKind::Unknown);
+    assert!(gone.signature.starts_with("unknown"), "{}", gone.signature);
+    // A kill Android names keeps its words.
+    let named = on_phone(killed(), Some(&exit("signaled", 9)), 2048, None).expect("named");
+    assert_eq!(named.kind, CrashKind::Killed);
+    assert!(
+        named.signature.contains("android=signaled"),
+        "{}",
+        named.signature
+    );
+    // Android's measure of the game goes into the details, not the signature.
+    let measured = PhoneExit {
+        reason: "low_memory".to_owned(),
+        pss_mib: 1400,
+        rss_mib: 1500,
+        importance: "foreground_service".to_owned(),
+        ..PhoneExit::default()
+    };
+    let memory = on_phone(killed(), Some(&measured), 1024, Some(1024)).expect("memory");
+    assert_eq!(
+        memory.details.get("exitPss").map(String::as_str),
+        Some("1400")
+    );
+    assert_eq!(
+        memory.details.get("exitRss").map(String::as_str),
+        Some("1500")
+    );
+    assert_eq!(
+        memory.details.get("importance").map(String::as_str),
+        Some("foreground_service")
+    );
+    assert_eq!(memory.signature, "phone_memory:android=low_memory");
 }
 
 #[test]
@@ -2048,4 +2210,51 @@ fn a_mod_that_needs_a_missing_loader_is_made_for_it() {
         "Mod geckolib requires neoforge 21.1.200 or above\nCurrently, neoforge is 21.1.77",
     );
     assert_eq!(d.kind, CrashKind::LoaderTooOld);
+}
+
+#[test]
+fn the_loaders_own_mod_list_crash_is_the_loaders_bug() {
+    let d = report(
+        "---- Minecraft Crash Report ----\nDescription: Ticking screen\n\n\
+         java.lang.UnsupportedOperationException: null\n\
+         \tat java.base/java.util.ImmutableCollections.uoe(ImmutableCollections.java:142) ~[?:?] {}\n\
+         \tat java.base/java.util.ImmutableCollections$AbstractImmutableList.sort(ImmutableCollections.java:263) ~[?:?] {}\n\
+         \tat TRANSFORMER/neoforge@21.9.16-beta/net.neoforged.neoforge.client.gui.ModListScreen.tick(ModListScreen.java:316) ~[neoforge-21.9.16-beta-universal.jar:?] {}\n\
+         \tat TRANSFORMER/minecraft@1.21.9/net.minecraft.client.Minecraft.tick(Minecraft.java:1820) [client-1.21.9-srg.jar:?] {}\n",
+    );
+    assert_eq!(d.kind, CrashKind::GameCrash);
+    assert_eq!(detail(&d, "area"), "loader_mod_list");
+    assert_eq!(detail(&d, "loader"), "NeoForge");
+    assert_eq!(detail(&d, "version"), "21.9.16-beta");
+    // A mod's screen that only passes through the loader's GUI code stays the game's crash.
+    let theirs = report(
+        "---- Minecraft Crash Report ----\nDescription: Ticking screen\n\n\
+         java.lang.NullPointerException: null\n\
+         \tat TRANSFORMER/somemod@1.0/com.example.somemod.Screen.tick(Screen.java:3) ~[somemod.jar:?] {}\n\
+         \tat TRANSFORMER/neoforge@21.9.16-beta/net.neoforged.neoforge.client.gui.ModListScreen.tick(ModListScreen.java:316) ~[neoforge.jar:?] {}\n",
+    );
+    assert_eq!(theirs.kind, CrashKind::GameCrash);
+    assert_eq!(detail(&theirs, "area"), "");
+}
+
+#[test]
+fn a_phones_fatal_error_file_says_more_than_androids_record() {
+    use super::super::phone::PhoneExit;
+    let from_file = native("V  [libjvm.so+0x6a1b2c]  Unsafe_GetByte+0x40");
+    assert_eq!(from_file.kind, CrashKind::NativeCrash);
+    assert!(from_file.report.is_some());
+    // The VM ended through its abort after the file: Android saw libc's abort.
+    let aborted = PhoneExit {
+        reason: "crash_native".to_owned(),
+        signal: 6,
+        frames: vec!["libc.so".to_owned(), "libjvm.so".to_owned()],
+        ..PhoneExit::default()
+    };
+    let d = on_phone(Some(from_file), Some(&aborted), 2048, None).expect("diagnosis");
+    assert_eq!(d.kind, CrashKind::PhoneCrash);
+    assert_eq!(
+        d.details.get("module").map(String::as_str),
+        Some("libjvm.so")
+    );
+    assert!(d.report.is_some());
 }

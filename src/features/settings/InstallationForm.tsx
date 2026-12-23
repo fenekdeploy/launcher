@@ -8,6 +8,7 @@ import { PhoneRendererField } from '../instances/PhoneRendererField';
 import { useRef } from 'react';
 import { Button } from '../../components/Button';
 import { Choice } from '../../components/Choice';
+import { HelpTip } from '../../components/HelpTip';
 import { Field } from '../../components/Field';
 import { Notice } from '../../components/Notice';
 import { Segmented } from '../../components/Segmented';
@@ -164,9 +165,9 @@ export function InstallationForm({ instance, memory, defaults }: InstallationFor
       {policy?.lowMemory === true && <Notice tone="warning">{t.lowMemory}</Notice>}
       {memory.error !== null && <Notice tone="danger">{localizeError(memory.error)}</Notice>}
       {instance.busy && <Notice tone="info">{t.busy}</Notice>}
-      <div className={[styles.row, styles.sizes].join(' ')}>
+      <div className={styles.sizeGrid}>
         <Field
-          label={t.memory}
+          label={t.memoryShort}
           reset={
             shared !== null &&
             sharing !== null &&
@@ -196,29 +197,40 @@ export function InstallationForm({ instance, memory, defaults }: InstallationFor
           }
         >
           {(props) => (
-            <input
-              {...props}
-              className={[forms.input, styles.narrow].join(' ')}
-              type="number"
-              inputMode="numeric"
-              min={policy?.minHeapMib}
-              max={policy?.maxHeapMib}
-              ref={heapField}
-              step={256}
-              value={values.heap}
-              disabled={instance.busy}
-              readOnly={save.pending}
-              onChange={(event) => {
-                edit({ heap: event.target.value, memoryAuto: false });
-              }}
-            />
+            <span className={styles.unitBox}>
+              <input
+                {...props}
+                className={[forms.input, styles.withUnit].join(' ')}
+                type="number"
+                inputMode="numeric"
+                min={policy?.minHeapMib}
+                max={policy?.maxHeapMib}
+                ref={heapField}
+                step={256}
+                value={values.heap}
+                disabled={instance.busy}
+                readOnly={save.pending}
+                onChange={(event) => {
+                  edit({ heap: event.target.value, memoryAuto: false });
+                }}
+              />
+              <span className={styles.unit} aria-hidden="true">
+                {t.memoryUnit}
+              </span>
+            </span>
           )}
         </Field>
         {/* A phone's game fills the screen: no window size there. */}
         {!onPhone() && (
           <>
             <Field
-              label={t.width}
+              label={t.windowShort}
+              hint={t.resolutionHint({
+                minWidth: bounds.minWidth,
+                maxWidth: bounds.maxWidth,
+                minHeight: bounds.minHeight,
+                maxHeight: bounds.maxHeight,
+              })}
               reset={
                 shared !== null &&
                 sharing !== null &&
@@ -237,38 +249,40 @@ export function InstallationForm({ instance, memory, defaults }: InstallationFor
               }
             >
               {(props) => (
-                <input
-                  {...props}
-                  className={[forms.input, styles.short].join(' ')}
-                  type="number"
-                  inputMode="numeric"
-                  min={bounds.minWidth}
-                  max={bounds.maxWidth}
-                  value={values.width}
-                  disabled={instance.busy}
-                  readOnly={save.pending}
-                  onChange={(event) => {
-                    edit({ width: event.target.value });
-                  }}
-                />
-              )}
-            </Field>
-            <Field label={t.height}>
-              {(props) => (
-                <input
-                  {...props}
-                  className={[forms.input, styles.short].join(' ')}
-                  type="number"
-                  inputMode="numeric"
-                  min={bounds.minHeight}
-                  max={bounds.maxHeight}
-                  value={values.height}
-                  disabled={instance.busy}
-                  readOnly={save.pending}
-                  onChange={(event) => {
-                    edit({ height: event.target.value });
-                  }}
-                />
+                <span className={styles.pair}>
+                  <input
+                    {...props}
+                    aria-label={t.width}
+                    className={forms.input}
+                    type="number"
+                    inputMode="numeric"
+                    min={bounds.minWidth}
+                    max={bounds.maxWidth}
+                    value={values.width}
+                    disabled={instance.busy}
+                    readOnly={save.pending}
+                    onChange={(event) => {
+                      edit({ width: event.target.value });
+                    }}
+                  />
+                  <span className={styles.times} aria-hidden="true">
+                    ×
+                  </span>
+                  <input
+                    aria-label={t.height}
+                    className={forms.input}
+                    type="number"
+                    inputMode="numeric"
+                    min={bounds.minHeight}
+                    max={bounds.maxHeight}
+                    value={values.height}
+                    disabled={instance.busy}
+                    readOnly={save.pending}
+                    onChange={(event) => {
+                      edit({ height: event.target.value });
+                    }}
+                  />
+                </span>
               )}
             </Field>
           </>
@@ -291,22 +305,13 @@ export function InstallationForm({ instance, memory, defaults }: InstallationFor
           )}
         </div>
       )}
-      {!onPhone() && (
-        <p className={styles.hint}>
-          {t.resolutionHint({
-            minWidth: bounds.minWidth,
-            maxWidth: bounds.maxWidth,
-            minHeight: bounds.minHeight,
-            maxHeight: bounds.maxHeight,
-          })}
-        </p>
-      )}
       {offered && (
         <div className={fieldStyles.field}>
           <span className={resetStyles.labelled}>
             <span className={fieldStyles.label} aria-hidden="true">
               {t.graphics}
             </span>
+            <HelpTip label={t.graphics}>{t.graphicsShaders}</HelpTip>
             {values.graphics !== 'game' && (
               <ResetButton
                 value={gameLabel}
@@ -347,7 +352,6 @@ export function InstallationForm({ instance, memory, defaults }: InstallationFor
               })}
             </p>
           )}
-          <p className={fieldStyles.hint}>{t.graphicsShaders}</p>
         </div>
       )}
       {rendererOffered && (
@@ -428,7 +432,7 @@ export function InstallationForm({ instance, memory, defaults }: InstallationFor
         {(props) => (
           <input
             {...props}
-            className={forms.input}
+            className={[forms.input, styles.long].join(' ')}
             dir="ltr"
             spellCheck={false}
             maxLength={GAME_ARGUMENTS_MAX_LENGTH}

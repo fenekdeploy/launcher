@@ -92,7 +92,7 @@
         "faq1q": "Ít người đăng ký có tham gia được không?",
         "faq1a": "Có. Chúng tôi trả tiền theo lượt xem, không phải số người đăng ký. Video Short của kênh mới cũng có thể đạt hàng nghìn lượt xem.",
         "faq2q": "Đây là tiền thật sao?",
-        "faq2a": "Đúng vậy. Khi số dư đạt {threshold}, tiền sẽ được chuyển vào ví của bạn dưới dạng tiền mã hóa như USDT. USDT được thiết kế để giữ giá trị khoảng 1 đô la Mỹ mỗi đồng.",
+        "faq2a": "Đúng vậy. Khi số dư đạt {threshold}, tiền sẽ được chuyển vào ví của bạn dưới dạng tiền mã hóa như USDT. USDT được neo theo đô la Mỹ để giữ giá trị khoảng 1 đô la Mỹ mỗi đồng.",
         "faq3q": "Tôi có thể đăng ở đâu?",
         "faq3a": "YouTube, VK Video và bài đăng trên VK, Twitch và clip trên Twitch, Telegram và Rutube. Chúng tôi sẽ bổ sung các nền tảng khác sau. Bạn có thể đăng cùng một video lên tất cả các nền tảng này."
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "Trò chơi đang chạy.",
       "runningCommand": "Đang chạy lệnh…",
       "offline": "Không có kết nối Internet. Các phiên bản đã cài vẫn chạy được, nhưng không thể xác minh tài khoản Microsoft trực tuyến, nên chế độ nhiều người chơi và Realms có thể không hoạt động. Việc cài đặt và sửa chữa sẽ chờ trong hàng đợi cho đến khi có mạng trở lại.",
-      "graphicsRestarted": "Trò chơi đã khởi động lại ở chế độ đồ họa khác."
+      "graphicsRestarted": "Trò chơi đã khởi động lại ở chế độ đồ họa khác.",
+      "backToGame": "Về trò chơi"
     },
     "createForm": {
       "title": "Bản cài đặt mới",
@@ -2700,7 +2701,7 @@
           "lock": "Khóa độ khó",
           "lockHint": "Khi khóa, bạn không thể đổi độ khó trong trò chơi, nhưng luôn có thể mở khóa tại đây.",
           "cheats": "Cho phép gian lận",
-          "cheatsHint": "Cho phép dùng /gamemode, /time, /tp và các lệnh khác. Bạn vẫn có thể đạt các tiến trình.",
+          "cheatsHint": "Cho phép dùng /gamemode, /time, /tp và các lệnh khác. Bạn vẫn có thể hoàn thành các tiến trình.",
           "hardcore": "Thế giới Siêu khó: độ khó luôn là Khó và bị trò chơi khóa lại.",
           "inUse": "Thế giới này đang mở trong trò chơi. Hãy đóng thế giới để thay đổi quy tắc.",
           "written": "Đã lưu vào thế giới. Trò chơi sẽ áp dụng khi mở thế giới lần tới.",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "đang mở trên thiết bị khác",
           "openNotice": "Một trong các thế giới này đang mở trên thiết bị khác. Nếu bạn mở thế giới đó ở đây nữa, cả hai bản sẽ được giữ lại."
         },
-        "syncOff": "{name} chỉ được lưu trên thiết bị này. Bản sao trên đám mây vẫn được giữ nguyên.",
+        "syncOff": "Thế giới “{name}” giờ chỉ được lưu trên thiết bị này. Bản sao trên đám mây vẫn được giữ nguyên.",
         "syncOn": "{name} đã được bật lại đồng bộ."
       },
       "graphicsByPack": "Do tác giả modpack thiết lập",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "Tự động",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Tự động chọn MobileGlues cho phiên bản 1.17 trở lên và GL4ES cho các modpack dùng phiên bản 1.16 trở xuống. Chỉ đổi nếu trò chơi hoặc mod hiển thị hình ảnh bị lỗi.",
-      "phoneRendererWarnMobileglues": "MobileGlues không hỗ trợ các chức năng cố định của OpenGL 2.1 — Minecraft 1.16 trở xuống có thể chỉ hiện màn hình trống; hãy dùng GL4ES (hoặc Tự động)."
+      "phoneRendererHint": "“Tự động” chọn MobileGlues cho các modpack dùng Minecraft 1.17 trở lên và GL4ES cho phiên bản 1.16 trở xuống. Chỉ đổi nếu trò chơi hoặc mod hiển thị hình ảnh bị lỗi.",
+      "phoneRendererWarnMobileglues": "MobileGlues không hỗ trợ các chức năng cố định của OpenGL 2.1 nên Minecraft 1.16 trở xuống có thể chỉ hiện màn hình trống. Hãy chọn GL4ES hoặc “Tự động”.",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Đề xuất: {mib, number, ::group-off} MiB cho {reason}.",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "Chạy bằng card đồ họa khác",
         "compat_mode": "Chạy ở chế độ tương thích",
         "without_sandbox": "Chạy không dùng hộp cát",
-        "move_data": "Chuyển dữ liệu sang thư mục an toàn"
+        "move_data": "Chuyển dữ liệu sang thư mục an toàn",
+        "update_driver": "Cập nhật trình điều khiển đồ họa"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,7 +2892,7 @@
         "mixin_failed": {
           "title": "Mod không thể sửa mã trò chơi",
           "cause": "{modId, select, none {Một mod} other {Mod {modId}}} không thể áp dụng thay đổi vào trò chơi (Mixin). Thường là do mod dành cho phiên bản khác của Minecraft hoặc của một mod khác, hoặc do xung đột với mod khác.",
-          "fix": "Cập nhật hoặc xóa mod này. Trên trang của mod có ghi phiên bản dành cho Minecraft và trình tải mod này."
+          "fix": "Cập nhật hoặc xóa mod này. Trên trang của mod có ghi phiên bản phù hợp với Minecraft và trình tải mod đang dùng."
         },
         "mod_failed_to_load": {
           "title": "Mod không khởi động được",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "Trò chơi hết bộ nhớ",
           "cause": "{options, select, none {Trò chơi đã dùng hết {memory, number, ::group-off} MiB bộ nhớ được cấp.} other {Trò chơi đã dùng hết {memory, number, ::group-off} MiB bộ nhớ được cấp bởi tùy chọn JVM {options}.}}",
-          "fix": "{options, select, none {Cấp thêm bộ nhớ cho bản cài đặt: hãy thử bắt đầu với {suggested, number, ::group-off} MiB. Nhiều mod, shader hoặc khoảng cách kết xuất xa sẽ cần nhiều hơn.} other {Xóa {options} khỏi tùy chọn JVM của bản cài đặt rồi đặt lượng bộ nhớ trong phần cài đặt của bản đó: hãy thử bắt đầu với {suggested, number, ::group-off} MiB. Tùy chọn JVM sẽ ghi đè thiết lập bộ nhớ này.}}"
+          "fix": "{options, select, none {{suggested, select, none {Điện thoại không còn bộ nhớ để cấp thêm cho trò chơi. Giảm khoảng cách kết xuất hoặc gỡ bớt mod hay shader, rồi khởi động lại trò chơi.} other {Cấp thêm bộ nhớ cho bản cài đặt: hãy thử bắt đầu với {suggested, number, ::group-off} MiB. Nếu dùng nhiều mod, bật shader hoặc đặt khoảng cách kết xuất xa, trò chơi có thể cần nhiều bộ nhớ hơn.}}} other {Xóa {options} khỏi tùy chọn JVM của bản cài đặt rồi đặt lượng bộ nhớ trong phần cài đặt của bản đó: hãy thử bắt đầu với {suggested, number, ::group-off} MiB. Tùy chọn JVM sẽ ghi đè thiết lập bộ nhớ này.}}"
         },
         "pack_needs_memory": {
           "title": "Modpack cần thêm bộ nhớ",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "Lỗi đồ họa điện thoại",
-          "cause": "Trò chơi bị lỗi ở phần đồ họa của điện thoại{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (lớp MobileGlues)} gl4es { (lớp gl4es)} other {}}: {module}.",
-          "fix": "Giảm thiết lập đồ họa và tắt shader. Nếu lỗi tiếp diễn, hãy cập nhật hệ thống điện thoại và gửi báo cáo lỗi cho chúng tôi để kiểm tra dòng điện thoại này."
+          "cause": "Trò chơi bị văng do lỗi trong trình điều khiển đồ họa của điện thoại{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (lớp MobileGlues)} gl4es { (lớp gl4es)} other {}}: {module}.",
+          "fix": "Giảm thiết lập đồ họa và tắt shader. Nếu lỗi tiếp diễn, hãy cập nhật hệ thống điện thoại và gửi báo cáo lỗi cho chúng tôi để tìm hiểu vấn đề trên mẫu điện thoại bạn đang dùng."
         },
         "phone_crash": {
           "title": "Lỗi ngoài Java trên điện thoại",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Lỗi này đã được sửa trong Fenek {version}. Hãy cập nhật trình khởi chạy rồi khởi động lại trò chơi.",
       "updateLauncher": "Cập nhật trình khởi chạy",
-      "compatAuto": "Card đồ họa không mở được trò chơi, nên trình khởi chạy đã tự bật chế độ tương thích và đang khởi động lại trò chơi. Bạn có thể tắt chế độ này trong phần cài đặt của bản cài đặt."
+      "compatAuto": "Card đồ họa không mở được trò chơi, nên trình khởi chạy đã tự bật chế độ tương thích và đang khởi động lại trò chơi. Bạn có thể tắt chế độ này trong phần cài đặt của bản cài đặt.",
+      "loaderModList": {
+        "title": "Lỗi danh sách mod của {loader}",
+        "cause": "{loader} gặp sự cố trong danh sách mod. Đây là lỗi của trình tải mod, không phải do các mod của bạn.",
+        "fix": "Lần sau, bạn đừng tìm kiếm hay sắp xếp trong danh sách mod. Các mod và thế giới của bạn vẫn ổn."
+      }
     },
     "reports": {
       "offer": "Gửi báo cáo cho nhà phát triển",
@@ -3386,7 +3394,19 @@
       "allMine": "Mọi góp ý của tôi",
       "fresh": "Mới",
       "retry": "Thử lại",
-      "needWords": "Bạn hãy viết vài từ trước nhé."
+      "needWords": "Bạn hãy viết vài từ trước nhé.",
+      "complaint": {
+        "legend": "Máy chủ {name} có vấn đề gì?",
+        "reasons": {
+          "not_working": "Không vào được hoặc không hoạt động",
+          "scam": "Lừa đảo: đòi tiền hoặc mật khẩu",
+          "abuse": "Thô lỗ, chửi tục hoặc nội dung 18+",
+          "wrong_info": "Mô tả không đúng sự thật",
+          "other": "Khác"
+        },
+        "details": "Chi tiết (tùy chọn)",
+        "detailsExample": "Ví dụ: có người trong chat đòi mật khẩu tài khoản của bạn"
+      }
     },
     "deleteInstance": {
       "delete": "Xóa bản cài đặt",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Thư mục người dùng của bạn do hệ điều hành cung cấp.",
           "custom": "Thư mục bạn đã chọn.",
-          "portable": "Chế độ di động: dữ liệu được lưu cạnh trình khởi chạy, nên bạn có thể chuyển cả thư mục sang máy tính khác."
+          "portable": "Chế độ di động: dữ liệu được lưu cạnh trình khởi chạy, nên bạn có thể chuyển cả thư mục sang máy tính khác.",
+          "defaultForJava": "Thư mục riêng của bạn trong ProgramData, vì Java không đọc được tên thư mục người dùng của bạn."
         },
         "choose": "Chuyển sang thư mục khác…",
         "toDefault": "Chuyển về thư mục mặc định",
@@ -4030,7 +4051,7 @@
       "forYouTitle": "Tab “Dành cho bạn”",
       "forYouHint": "Chọn các thẻ cá nhân sẽ hiện trong tab “Dành cho bạn”. Bạn cũng có thể ẩn từng thẻ qua menu ⋯.",
       "forYouResume": "Chơi tiếp",
-      "forYouResumeHint": "Khởi chạy nhanh 1–2 bản cài đặt bạn chơi gần nhất, kèm thống kê thời gian chơi.",
+      "forYouResumeHint": "Khởi chạy nhanh 1–2 bản cài đặt bạn chơi gần nhất.",
       "forYouMods": "Mod và modpack cho bản cài đặt",
       "forYouModsHint": "Gợi ý mod, shader và modpack tương thích với phiên bản trò chơi và trình tải mod của bạn.",
       "forYouServers": "Máy chủ cho phiên bản của bạn",
@@ -4041,13 +4062,13 @@
       "forYouTipHint": "Mẹo ngắn mỗi ngày về các tính năng và phím tắt của trình khởi chạy.",
       "videoLanguagesTitle": "Ngôn ngữ video và phát trực tiếp",
       "videoLanguagesHint": "Chọn một hoặc nhiều ngôn ngữ (tối đa {max, number}), hoặc dùng ngôn ngữ giao diện.",
-      "videoLangInterface": "Theo giao diện ({language})",
-      "videoLangCustom": "Ngôn ngữ đã chọn ({count, number})",
       "videoLangSearch": "Tìm trong {count, number} ngôn ngữ",
-      "videoLangEmpty": "Chưa chọn ngôn ngữ — đang dùng ngôn ngữ giao diện ({language}).",
       "videoLangLimit": "Đã chọn tối đa {max, number} ngôn ngữ. Bỏ một ngôn ngữ để thêm ngôn ngữ khác.",
       "videoLangRemove": "Bỏ {name}",
-      "videoLangInterfaceNote": "Video và nội dung phát trực tiếp được tự động chọn theo ngôn ngữ giao diện ({language})."
+      "videoLangAsInterface": "{language}, giống giao diện",
+      "videoLangChange": "Đổi",
+      "videoLangPicked": "Đã chọn {count, number}/{max, number}",
+      "videoLangDone": "Xong"
     },
     "privacy": {
       "stats": "Thống kê ẩn danh",
@@ -4533,7 +4554,7 @@
         "otherOpen": "Mở ảnh chụp màn hình của bản cài đặt {name} ngày {date}"
       },
       "start": {
-        "title": "Ảnh sẽ xuất hiện sau lần chơi đầu",
+        "title": "Ảnh chụp màn hình của bạn sẽ xuất hiện ở đây",
         "text": "Ảnh chụp màn hình từ mọi bản cài đặt tự động tập hợp ở đây, được sắp xếp theo bản cài đặt và ngày.",
         "steps": "Cách hoạt động",
         "create": "Tạo bản cài đặt",
@@ -4869,7 +4890,10 @@
         "turnOn": "Đồng thời sẽ bật: {names}",
         "held": "{title}: danh mục đang kiểm tra mã độc trong tệp này nên chưa thể cài đặt.",
         "instead": "Phiên bản {number} của dự án này phù hợp với bản cài đặt này.",
-        "takeInstead": "Dùng phiên bản {number}"
+        "takeInstead": "Dùng phiên bản {number}",
+        "gameRunning": "Minecraft đang chạy. Trò chơi sẽ lưu thế giới rồi đóng lại, sau đó quá trình cài đặt sẽ bắt đầu.",
+        "closeAndInstall": "Đóng trò chơi và cài đặt",
+        "closing": "Đang đóng trò chơi…"
       },
       "problems": {
         "intro": "Dựa trên các tệp mod, trò chơi có thể không khởi động vì các vấn đề sau:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Sửa và chơi",
         "playNewer": "Cập nhật lên {n} và chơi",
         "playOlder": "Quay về {n} và chơi",
-        "playOff": "Tắt mod và chơi"
+        "playOff": "Tắt mod và chơi",
+        "driverTitle": "Trình điều khiển đồ họa này làm trò chơi bị văng",
+        "driverHelp": "Những người chơi khác thường bị văng khỏi trò chơi khi dùng phiên bản trình điều khiển này. Nếu bạn vẫn khởi động trò chơi, chúng tôi sẽ không hỏi lại về phiên bản này nữa.",
+        "driverText": "Trò chơi thường bị văng khi dùng trình điều khiển {maker} phiên bản {version}. Trình điều khiển mới hơn có thể khắc phục lỗi này.",
+        "driverTextFix": "Trò chơi thường bị văng khi dùng trình điều khiển {maker} phiên bản {version}. Phiên bản {fix} đã khắc phục lỗi này.",
+        "driverUpdate": "Cập nhật trình điều khiển đồ họa"
       },
       "world": {
         "title": "Thêm bản đồ {title} vào {name}",
@@ -6088,7 +6117,7 @@
       "modsFrom": "Lấy từ bản cài đặt “{name}”.",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "Ping sẽ thấp hơn nếu {nick} mở thế giới này: ping cao nhất trong phòng sẽ vào khoảng {worst, number} ms thay vì {now, number} ms.",
-      "modsGuests": "Khi tham gia, bạn bè sẽ nhận các mod cần cho trò chơi của họ và được xem trước những mod nào là mới.",
+      "modsGuests": "Khi vào phòng, bạn bè sẽ được xem trước những mod họ còn thiếu. Sau đó, trình khởi chạy sẽ cài các mod cần thiết.",
       "restartingNow": "Đang khởi động lại",
       "stages": {
         "server": "Đang chuẩn bị máy chủ thế giới và Java",
@@ -6315,7 +6344,8 @@
         "wake_failed": "Không mở được thế giới. Có vẻ máy tính của chủ thế giới đang tắt hoặc bận. Hãy thử lại sau.",
         "solo_harmful_mods": "Một số mod trong bản cài đặt này bị chặn vì được xác định là có hại.",
         "handoff_active": "Thế giới này đang được chuyển cho thành viên khác. Hãy chờ chuyển xong hoặc hủy việc chuyển.",
-        "hosting_active": "Thế giới hiện đang mở. Hãy đóng thế giới trước khi chuyển quyền mở thế giới cho người khác."
+        "hosting_active": "Thế giới hiện đang mở. Hãy đóng thế giới trước khi chuyển quyền mở thế giới cho người khác.",
+        "no_files_yet": "Thế giới này chưa có tệp nào. Các tệp sẽ xuất hiện sau khi có người chơi trong thế giới này lần đầu."
       },
       "import": {
         "open": "Nhập thế giới",
@@ -6415,10 +6445,18 @@
         "inviteTitle": "Mời bạn bè",
         "inviteText": "Gửi mã trong mục trò chuyện Bạn bè hoặc qua bất kỳ ứng dụng nhắn tin nào.",
         "playTitle": "Chơi cùng nhau",
-        "playText": "Thế giới vẫn mở miễn là trình khởi chạy của bạn còn mở. Sau mỗi lần chơi, trình khởi chạy sẽ lưu một bản sao lưu."
+        "playText": "Thế giới vẫn mở miễn là trình khởi chạy của bạn còn mở. Sau mỗi lần chơi, trình khởi chạy sẽ lưu một bản sao lưu.",
+        "phoneText": "Vào thế giới của bạn bè bằng mã hoặc mời bạn bè vào thế giới của bạn ngay trong trò chơi.",
+        "phoneSteps": "Cách mời bạn bè vào thế giới của bạn",
+        "openTitle": "Mở thế giới của bạn",
+        "openText": "Khởi động trò chơi và vào một thế giới chơi đơn.",
+        "callTitle": "Nhấn “Mời bạn bè”",
+        "callText": "Nút này có trong menu tạm dừng của trò chơi và trên tab này.",
+        "phonePlayText": "Thế giới vẫn mở khi bạn còn trong trò chơi."
       },
       "tip": {
-        "mods": "Muốn chơi thế giới có mod? Khi tạo thế giới, hãy chọn bản cài đặt có mod. Trình khởi chạy sẽ tự cài các mod đó cho bạn bè của bạn."
+        "mods": "Muốn chơi thế giới có mod? Khi tạo thế giới, hãy chọn bản cài đặt có mod. Trình khởi chạy sẽ tự cài các mod đó cho bạn bè của bạn.",
+        "phone": "Khởi động trò chơi, vào một thế giới chơi đơn rồi nhấn “Mời bạn bè” trong menu tạm dừng. Thế giới sẽ mở khi bạn còn trong trò chơi."
       },
       "friendsNow": {
         "title": "Bạn bè trực tuyến",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} đã hoàn thành {count, plural, other {# nhiệm vụ}} trong “{room}”"
       },
       "waiting": {
-        "closedTitle": "Thế giới đang đóng. Chỉ {owner} mới có thể mở",
-        "closedText": "Thế giới được lưu trên máy tính của {owner}. Bạn có thể tham gia khi thế giới đang mở.",
+        "closedText": "Chỉ {owner} mới có thể mở thế giới",
         "sleepingTitle": "Thế giới đang ngủ. Tham gia để đánh thức",
         "sleepingText": "Thế giới được lưu trên máy tính của {owner} và máy tính đang bật. Thế giới sẽ mở sau khoảng 30 giây.",
-        "openTitle": "Thế giới đang mở: {online}/{max} người đang chơi",
-        "openText": "Thế giới đang mở trên máy tính của {owner}. Nhấn Tham gia để vào chơi.",
+        "openTitle": "{online}/{max} người đang chơi",
+        "openText": "{owner} đang mở thế giới này",
         "usual": "Thường mở từ {from} đến {to}",
         "write": "Nhắn tin",
         "askOpen": "Nhờ mở",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "Trò chơi, Java và các mod của thế giới. Trước khi cài mod, trình khởi chạy sẽ cho bạn xem đó là những mod nào.",
         "prepButton": "Tải trước",
         "prepDone": "Đã tải xong mọi thứ. Khi thế giới mở, bạn sẽ chỉ mất vài giây để tham gia.",
-        "notify": "Báo khi thế giới mở"
+        "notify": "Báo khi thế giới mở",
+        "closedTitle": "Thế giới đã đóng"
       },
       "signedOut": {
         "ownTitle": "Thế giới riêng cùng bạn bè",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "Bạn bè và trò chuyện",
         "friendsText": "Xem ai đang chơi và bạn có thể tham gia thế giới nào.",
         "reviewsTitle": "Đánh giá và danh mục",
-        "reviewsText": "Đánh giá mod và thêm dự án của bạn vào danh mục."
+        "reviewsText": "Đánh giá mod và thêm dự án của bạn vào danh mục.",
+        "phoneOwnText": "Tham gia thế giới của bạn bè bằng mã, không cần địa chỉ IP hay cổng. Mời bạn bè vào thế giới của bạn ngay trong game."
       },
       "check": {
         "menu": "Kiểm tra kết nối",
@@ -6700,7 +6739,9 @@
           "done": "Đã chuyển xong.",
           "failed": "Chuyển không thành công."
         }
-      }
+      },
+      "keptOnPhone": "Trên điện thoại này",
+      "phoneRoom": "Bạn cần máy tính để mở phòng. Trên điện thoại, hãy mời bạn bè ngay trong trò chơi: vào một thế giới chơi đơn rồi nhấn “Mời bạn bè”."
     },
     "advancements": {
       "title": "Tiến trình",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Tin nhắn có vẻ chứa mã hoặc mật khẩu. Fenek không cần những thông tin này nên tin nhắn chưa được gửi.",
         "menu": "Thao tác trò chuyện với Fenek",
-        "report": "Báo cáo câu trả lời vừa rồi",
-        "reportHint": "Đội ngũ hỗ trợ sẽ kiểm tra câu trả lời và câu hỏi của bạn",
-        "reported": "Cảm ơn bạn! Đội ngũ hỗ trợ sẽ kiểm tra câu trả lời này.",
         "clear": "Xóa cuộc trò chuyện",
         "clearAsk": "Xóa cuộc trò chuyện với Fenek? Cuộc trò chuyện chỉ được lưu trên thiết bị này.",
         "clearYes": "Xóa",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Sao lưu thế giới {name}",
           "backupWorldDone": "Đã sao lưu thế giới {name}",
           "worldMissing": "Bản cài đặt này không có thế giới tên {name}"
+        },
+        "helped": {
+          "ask": "Có giúp ích không?",
+          "yes": "Có",
+          "no": "Không",
+          "why": "Có gì chưa ổn?",
+          "hint": "Đội ngũ hỗ trợ chỉ thấy câu hỏi và câu trả lời này, không thấy tên bạn hay phần còn lại của cuộc trò chuyện.",
+          "reasons": {
+            "off_topic": "Lạc đề",
+            "not_worked": "Không hiệu quả",
+            "unclear": "Khó hiểu"
+          },
+          "again": "Thử trả lời khác",
+          "askAgain": "Câu trả lời này chưa giúp được tôi. Hãy thử trả lời theo cách khác."
         }
       },
       "safetyTipShort": "Đừng cho ai biết mật khẩu hay mã trong email và tin nhắn SMS, kể cả bạn bè."
@@ -9091,7 +9143,11 @@
         "afterText": "Trình khởi chạy sẽ tự nhận diện trình điều khiển và tắt chế độ tương thích.",
         "openMaker": "Mở trang web {maker}",
         "openWindows": "Mở Windows Update",
-        "notNow": "Để sau"
+        "notNow": "Để sau",
+        "crashTitle": "Cập nhật trình điều khiển đồ họa?",
+        "crashLead": "Game bị văng do lỗi trình điều khiển đồ họa. Cập nhật trình điều khiển thường sẽ khắc phục được lỗi này.",
+        "crashAfterTitle": "Sau đó chơi lại",
+        "crashAfterText": "Nếu game vẫn bị văng, hãy khởi chạy ở chế độ tương thích."
       },
       "auto": {
         "title": "Đã giúp game chạy mượt hơn",
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "Tham số JVM phải nằm trên một dòng, không có ký tự điều khiển.",
     "Couldn’t check Java": "Không thể kiểm tra Java",
     "Couldn’t start Java.": "Không thể khởi chạy Java.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java không được phép khởi chạy. Phần mềm diệt vi-rút hoặc cài đặt bảo mật hệ thống có thể đang chặn Java. Hãy cho phép Java của trình khởi chạy hoạt động rồi thử lại.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java không được phép khởi chạy. Phần mềm diệt vi-rút hoặc cài đặt bảo mật hệ thống có thể đang chặn Java. Vui lòng cho phép chạy phiên bản Java mà Trình khởi chạy sử dụng, rồi thử lại.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod không có máy chủ: thế giới có mod cần Fabric, Quilt, Forge hoặc NeoForge.",
     "LabyMod isn’t available for this game version while parental control is on.": "LabyMod không dùng được cho phiên bản game này khi bật Kiểm soát của phụ huynh.",
     "LabyMod isn’t available on this system yet.": "LabyMod chưa hỗ trợ hệ thống này.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Chưa rõ phiên bản trò chơi trên máy chủ này.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Bản Java này dành cho máy Mac dùng chip Apple silicon nên không chạy được trên máy Mac này. Hãy chọn bản Java khác trong phần cài đặt trò chơi hoặc để trình khởi chạy tự chọn.",
     "Handoff failed: the world’s settings are too big.": "Không thể chuyển quyền chủ phòng: dữ liệu cài đặt thế giới quá lớn.",
-    "Hosting was stopped while the world started.": "Đã ngừng chia sẻ thế giới trong lúc thế giới đang khởi động."
+    "Hosting was stopped while the world started.": "Đã ngừng chia sẻ thế giới trong lúc thế giới đang khởi động.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java không đọc được đường dẫn đến thư mục này nên không thể khởi chạy trò chơi từ đây. Vui lòng chọn thư mục có đường dẫn chỉ gồm chữ cái Latinh và chữ số, không có dấu “!”.",
+    "This world hasn’t been played yet, so it has no files.": "Chưa có ai chơi trong thế giới này nên chưa có tệp nào."
   }
 }

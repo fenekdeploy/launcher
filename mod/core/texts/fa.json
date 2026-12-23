@@ -1,4 +1,6 @@
 {
+  "invite.friends": "دعوت دوستان",
+  "invite.internet": "دعوت دوست از طریق اینترنت (Fenek)",
   "link.missing": "این مادها رو نداری: {mods}. با یک کلیک از طریق Fenek وارد شو تا همه‌چیز خودکار نصب بشه: {link}",
   "link.missingOne": "این ماد رو نداری: {mods}. با یک کلیک از طریق Fenek وارد شو تا همه‌چیز خودکار نصب بشه: {link}",
   "link.more": "{first} و {count} مورد دیگه",

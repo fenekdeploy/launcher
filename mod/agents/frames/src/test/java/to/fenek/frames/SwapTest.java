@@ -109,6 +109,23 @@ class SwapTest {
     }
 
     @Test
+    void every_dxgi_present_is_counted() throws Exception {
+        String name = "com/mojang/renderpearl/util/dx/dxgi/DXGISwapchain3";
+        byte[] counted = new Swap().transform(null, name, null, null, bytes(name));
+        assertNotNull(counted);
+        Class<?> chain = define(name, counted);
+        Object swapchain = chain.getConstructor().newInstance();
+        Method present = chain.getMethod("present", int.class, int.class);
+        // The result of the call stays the game's.
+        assertEquals(0, present.invoke(swapchain, 1, 0));
+        assertEquals(0x087A0001, present.invoke(swapchain, 0, 0x200));
+        assertEquals(2, chain.getField("shown").getInt(swapchain));
+        long[] bins = (long[]) chain.getField(Swap.BINS).get(null);
+        assertEquals(2, sum(bins));
+        assertNull(Swap.rewrite(counted, "present", "(II)I"));
+    }
+
+    @Test
     void other_classes_and_junk_are_left_alone() throws Exception {
         Swap swap = new Swap();
         assertNull(swap.transform(null, "to/fenek/frames/SwapTest", null, null, bytes("to/fenek/frames/SwapTest")));
@@ -125,7 +142,7 @@ class SwapTest {
         bins[69] = 3;
         bins[Swap.SIZE - 1] = 1;
         assertEquals(
-                "{\"version\":1,\"seconds\":12,\"step\":100000,\"bins\":[[69,3],[1023,1]]}",
+                "{\"version\":1,\"seconds\":12,\"step\":100000,\"bins\":[[69,3],[9999,1]]}",
                 Report.json(12, bins));
     }
 

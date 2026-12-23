@@ -60,7 +60,7 @@ fn role_of(action: Action, link: bool) -> Role {
         | Action::ToggleAutostart
         | Action::ToggleEverything => Role::CheckBox,
         Action::Reason(_) | Action::PickLanguage(_) => Role::RadioButton,
-        Action::LanguageSearch => Role::Edit,
+        Action::LanguageSearch | Action::Note => Role::Edit,
         _ => Role::Button,
     }
 }
@@ -82,6 +82,8 @@ pub struct Context<'a> {
     pub list: Option<Rect>,
     /// The search field's name and what was typed into it.
     pub search: (&'a str, &'a str),
+    /// The uninstaller's answer field: its name (the question) and what was typed.
+    pub note: (&'a str, &'a str),
 }
 
 /// The screen as a reader goes through it. `targets` are the window's focus targets
@@ -93,6 +95,7 @@ pub fn nodes(items: &[Item], targets: &[(Rect, Action)], cx: Context<'_>) -> Vec
         lang,
         list,
         search,
+        note,
     } = cx;
     // A scrolled-away language, and the screen under the open list, are not read.
     let items: Vec<Item> = items
@@ -140,6 +143,8 @@ pub fn nodes(items: &[Item], targets: &[(Rect, Action)], cx: Context<'_>) -> Vec
                 Action::Language => format!("{language}: {words}"),
                 Action::LanguageSearch if search.1.is_empty() => search.0.to_owned(),
                 Action::LanguageSearch => format!("{}: {}", search.0, readable(search.1)),
+                Action::Note if note.1.is_empty() => note.0.to_owned(),
+                Action::Note => format!("{}: {}", note.0, readable(note.1)),
                 _ => words,
             }
         };
@@ -238,6 +243,7 @@ mod tests {
             lang: m.lang.index(),
             list: language_panel(m),
             search: ("Найти язык", ""),
+            note: ("Почему удаляете?", ""),
         }
     }
     use crate::ui::layout::tests::{Rough, all_samples};

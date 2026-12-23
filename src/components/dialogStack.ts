@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react';
+
 /** A dialog open now: what it holds, and how the focus goes back into it. */
 interface OpenDialog {
   readonly id: symbol;
@@ -7,10 +9,24 @@ interface OpenDialog {
 
 /** The dialogs open now, the newest last: Escape and Tab belong to the one on top. */
 const open: OpenDialog[] = [];
+const listeners = new Set<() => void>();
 
 /** The page under the dialogs: out of reach (keyboard, pointer, screen readers) while one is open. */
 function syncPage() {
   document.getElementById('root')?.toggleAttribute('inert', open.length > 0);
+  for (const listener of listeners) listener();
+}
+
+/** Whether a dialog is open: what shows by itself over the page waits, it could not be
+ * pressed (the page is inert). */
+export function useDialogOpen(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => open.length > 0,
+  );
 }
 
 export function addDialog(dialog: OpenDialog) {

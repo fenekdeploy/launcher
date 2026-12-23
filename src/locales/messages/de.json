@@ -2376,7 +2376,8 @@
       "gameRunning": "Das Spiel läuft.",
       "runningCommand": "Befehl wird ausgeführt…",
       "offline": "Keine Internetverbindung. Installierte Versionen lassen sich weiterhin starten. Microsoft-Konten können aber nicht online geprüft werden, daher funktionieren Mehrspieler und Realms möglicherweise nicht. Installationen und Reparaturen warten in der Warteschlange, bis du wieder online bist.",
-      "graphicsRestarted": "Das Spiel wurde in einem anderen Grafikmodus neu gestartet."
+      "graphicsRestarted": "Das Spiel wurde in einem anderen Grafikmodus neu gestartet.",
+      "backToGame": "Zurück zum Spiel"
     },
     "createForm": {
       "title": "Neue Installation",
@@ -2699,7 +2700,7 @@
           "lock": "Schwierigkeit sperren",
           "lockHint": "Dann lässt sie sich im Spiel nicht mehr ändern. Hier kannst du die Sperre jederzeit aufheben.",
           "cheats": "Cheats erlauben",
-          "cheatsHint": "Erlaubt /gamemode, /time, /tp und weitere Befehle. Fortschritte funktionieren weiterhin.",
+          "cheatsHint": "Erlaubt /gamemode, /time, /tp und weitere Befehle. Fortschritte kannst du weiterhin erzielen.",
           "hardcore": "Hardcore-Welt: Die Schwierigkeit ist immer „Schwer“ und wird vom Spiel gesperrt.",
           "inUse": "Diese Welt ist gerade im Spiel geöffnet. Schließe sie, um ihre Regeln zu ändern.",
           "written": "In der Welt gespeichert. Das Spiel übernimmt die Änderungen beim nächsten Öffnen der Welt.",
@@ -2707,7 +2708,7 @@
           "titleRules": "Weltregeln",
           "mode": "Spielermodus",
           "modeHint": "Für die Person, die diese Welt auf diesem Computer spielt.",
-          "makeNormal": "Zu normalem Überleben wechseln",
+          "makeNormal": "In den normalen Überlebensmodus wechseln",
           "optionsHint": "In dieser Spielversion gilt dieselbe Schwierigkeit für alle Welten der Installation.",
           "earlier": "Der Launcher hat diese Regeln zuletzt geändert: {when}.",
           "gameRules": "Spielregeln",
@@ -2732,7 +2733,7 @@
           "openElsewhere": "auf einem anderen Gerät geöffnet",
           "openNotice": "Eine dieser Welten ist gerade auf einem anderen Gerät geöffnet. Wenn du sie auch hier spielst, bleiben beide Kopien erhalten."
         },
-        "syncOff": "„{name}“ bleibt nur auf diesem Gerät. Die Kopie in der Cloud bleibt erhalten.",
+        "syncOff": "„{name}“ bleibt jetzt nur auf diesem Gerät. Die Kopie in der Cloud bleibt erhalten.",
         "syncOn": "„{name}“ wird wieder synchronisiert."
       },
       "graphicsByPack": "Vom Modpack-Autor festgelegt",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "Auto",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Auto wählt MobileGlues für 1.17+ und GL4ES für Modpacks mit Version 1.16 oder älter. Ändere das nur, wenn im Spiel oder bei einem Mod Grafikfehler auftreten.",
-      "phoneRendererWarnMobileglues": "MobileGlues unterstützt die festen Grafikfunktionen von OpenGL 2.1 nicht – bei Minecraft 1.16 und älter bleibt der Bildschirm möglicherweise leer. Nutze GL4ES (oder Auto)."
+      "phoneRendererHint": "Auto wählt MobileGlues für Modpacks mit Minecraft 1.17 oder neuer und GL4ES für 1.16 oder älter. Ändere das nur, wenn im Spiel oder bei einem Mod Grafikfehler auftreten.",
+      "phoneRendererWarnMobileglues": "MobileGlues unterstützt die festen Grafikfunktionen von OpenGL 2.1 nicht – bei Minecraft 1.16 und älter bleibt der Bildschirm möglicherweise leer. Nutze GL4ES (oder Auto).",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Empfohlen: {mib, number, ::group-off} MiB für {reason}.",
@@ -2818,7 +2820,8 @@
         "compat_mode": "Im Kompatibilitätsmodus starten",
         "without_sandbox": "Ohne Sandbox starten",
         "move_data": "Daten in sicheren Ordner verschieben",
-        "backups": "Sicherungen öffnen"
+        "backups": "Sicherungen öffnen",
+        "update_driver": "Grafiktreiber aktualisieren"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,7 +2892,7 @@
         "mixin_failed": {
           "title": "Eine Mod konnte den Spielcode nicht ändern",
           "cause": "{modId, select, none {Eine Mod} other {Die Mod {modId}}} konnte ihre Änderungen am Spiel nicht anwenden (Mixin). Meist ist sie für eine andere Version von Minecraft oder einer anderen Mod gedacht oder verträgt sich nicht mit einer anderen Mod.",
-          "fix": "Aktualisiere oder entferne diese Mod. Auf ihrer Seite findest du die passende Version für dieses Minecraft und diesen Modloader."
+          "fix": "Aktualisiere oder entferne diese Mod. Auf ihrer Seite findest du die passende Version für deine Minecraft-Version und deinen Mod-Loader."
         },
         "mod_failed_to_load": {
           "title": "Eine Mod konnte nicht starten",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "Dem Spiel ging der Speicher aus",
           "cause": "{options, select, none {Das Spiel hat die gesamten zugewiesenen {memory, number, ::group-off} MiB verbraucht.} other {Das Spiel hat die gesamten {memory, number, ::group-off} MiB verbraucht, die ihm die JVM-Option {options} zugewiesen hat.}}",
-          "fix": "{options, select, none {Weise der Installation mehr Speicher zu: {suggested, number, ::group-off} MiB sind ein guter Anfang. Viele Mods, Shader oder eine hohe Sichtweite brauchen mehr.} other {Entferne {options} aus den JVM-Optionen der Installation und lege den Speicher in ihren Einstellungen fest: {suggested, number, ::group-off} MiB sind ein guter Anfang. Die JVM-Option überschreibt diese Einstellung.}}"
+          "fix": "{options, select, none {{suggested, select, none {Dein Handy hat keinen weiteren Speicher für das Spiel frei. Verringere die Sichtweite oder entferne einige Mods oder Shader und starte das Spiel dann erneut.} other {Weise der Installation mehr Speicher zu: {suggested, number, ::group-off} MiB sind ein guter Anfang. Viele Mods, Shader oder eine hohe Sichtweite brauchen mehr.}}} other {Entferne {options} aus den JVM-Optionen der Installation und lege den Speicher in ihren Einstellungen fest: {suggested, number, ::group-off} MiB sind ein guter Anfang. Die JVM-Option überschreibt diese Einstellung.}}"
         },
         "pack_needs_memory": {
           "title": "Das Modpack braucht mehr Speicher",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "Grafikfehler auf dem Handy",
-          "cause": "Das Spiel ist im Grafiksystem des Handys abgestürzt{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues-Schicht)} gl4es { (gl4es-Schicht)} other {}}: {module}.",
-          "fix": "Verringere die Grafikeinstellungen und schalte Shader aus. Falls der Fehler weiter auftritt, aktualisiere das System des Handys und sende uns den Absturzbericht, damit wir das Problem auf diesem Handy untersuchen können."
+          "cause": "Das Spiel ist im Grafiktreiber deines Handys abgestürzt{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues-Schicht)} gl4es { (gl4es-Schicht)} other {}}: {module}.",
+          "fix": "Verringere die Grafikeinstellungen und schalte Shader aus. Falls der Fehler weiter auftritt, aktualisiere das System deines Handys und sende uns den Absturzbericht, damit wir das Problem bei deinem Handymodell untersuchen können."
         },
         "phone_crash": {
           "title": "Handy: Spielabsturz außerhalb von Java",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Dieser Fehler ist in Fenek {version} behoben. Aktualisiere den Launcher und starte das Spiel erneut.",
       "updateLauncher": "Launcher aktualisieren",
-      "compatAuto": "Mit deiner Grafikkarte konnte das Spiel nicht gestartet werden. Der Launcher hat deshalb den Kompatibilitätsmodus aktiviert und startet das Spiel erneut. Du kannst den Modus in den Einstellungen der Installation ausschalten."
+      "compatAuto": "Mit deiner Grafikkarte konnte das Spiel nicht gestartet werden. Der Launcher hat deshalb den Kompatibilitätsmodus aktiviert und startet das Spiel erneut. Du kannst den Modus in den Einstellungen der Installation ausschalten.",
+      "loaderModList": {
+        "title": "Fehler in der Mod-Liste von {loader}",
+        "cause": "{loader} ist in der eigenen Mod-Liste abgestürzt. Der Fehler liegt am Mod-Loader, nicht an deinen Mods.",
+        "fix": "Verzichte beim nächsten Mal auf die Suche und Sortierung in der Mod-Liste. Deine Mods und Welten sind in Ordnung."
+      }
     },
     "reports": {
       "offer": "Bericht an Entwickler senden",
@@ -3386,7 +3394,19 @@
       "allMine": "Mein gesamtes Feedback",
       "fresh": "Neu",
       "retry": "Erneut versuchen",
-      "needWords": "Schreib zuerst ein paar Wörter."
+      "needWords": "Schreib zuerst ein paar Wörter.",
+      "complaint": {
+        "legend": "Was stimmt mit dem Server {name} nicht?",
+        "reasons": {
+          "not_working": "Beitritt klappt nicht oder Server läuft nicht",
+          "scam": "Betrug: Geld oder Passwort verlangt",
+          "abuse": "Beleidigungen, Schimpfwörter oder Inhalte ab 18",
+          "wrong_info": "Die Beschreibung stimmt nicht",
+          "other": "Etwas anderes"
+        },
+        "details": "Details (optional)",
+        "detailsExample": "Zum Beispiel: Jemand im Chat fragt nach deinem Kontopasswort"
+      }
     },
     "deleteInstance": {
       "delete": "Installation löschen",
@@ -3836,7 +3856,8 @@
         "modes": {
           "default": "Der Ordner, den das Betriebssystem für dein Benutzerkonto bereitstellt.",
           "custom": "Ein von dir gewählter Ordner.",
-          "portable": "Portabler Modus: Die Daten liegen neben dem Launcher. So kannst du den ganzen Ordner auf einen anderen Computer mitnehmen."
+          "portable": "Portabler Modus: Die Daten liegen neben dem Launcher. So kannst du den ganzen Ordner auf einen anderen Computer mitnehmen.",
+          "defaultForJava": "Dein eigener Ordner in ProgramData, weil Java den Namen deines Benutzerordners nicht lesen kann."
         },
         "choose": "In anderen Ordner verschieben…",
         "toDefault": "Zurück in den Standardordner",
@@ -4030,7 +4051,7 @@
       "forYouTitle": "Tab „Für dich“",
       "forYouHint": "Wähle, welche persönlichen Karten unter „Für dich“ erscheinen. Jede Karte lässt sich auch über ihr ⋯-Menü ausblenden.",
       "forYouResume": "Weiterspielen",
-      "forYouResumeHint": "Schnellstart für deine 1–2 zuletzt gespielten Installationen mit Spielzeitstatistik.",
+      "forYouResumeHint": "Schnellstart für deine 1–2 zuletzt gespielten Installationen.",
       "forYouMods": "Mods und Modpacks für deine Installationen",
       "forYouModsHint": "Passende Mods, Shader und Modpacks für deine Spielversion und deinen Mod-Loader.",
       "forYouServers": "Server für deine Version",
@@ -4041,13 +4062,13 @@
       "forYouTipHint": "Jeden Tag ein kurzer Tipp zu Funktionen und Tastenkürzeln des Launchers.",
       "videoLanguagesTitle": "Sprachen der Videos und Streams",
       "videoLanguagesHint": "Wähle eine oder mehrere Sprachen (bis zu {max, number}) oder bleib bei der Oberflächensprache.",
-      "videoLangInterface": "Oberflächensprache ({language})",
-      "videoLangCustom": "Ausgewählte Sprachen ({count, number})",
       "videoLangSearch": "{count, number} Sprachen durchsuchen",
-      "videoLangEmpty": "Keine Sprache ausgewählt – die Oberflächensprache ({language}) wird verwendet.",
       "videoLangLimit": "Du hast bereits {max, number} Sprachen ausgewählt. Entferne eine, um eine andere hinzuzufügen.",
       "videoLangRemove": "{name} entfernen",
-      "videoLangInterfaceNote": "Videos und Streams werden automatisch passend zu deiner Oberflächensprache ({language}) ausgewählt."
+      "videoLangAsInterface": "{language}, wie die Oberfläche",
+      "videoLangChange": "Ändern",
+      "videoLangPicked": "{count, number} von {max, number} ausgewählt",
+      "videoLangDone": "Fertig"
     },
     "privacy": {
       "stats": "Anonyme Statistik",
@@ -4533,7 +4554,7 @@
         "otherOpen": "Screenshot der Installation {name} vom {date} öffnen"
       },
       "start": {
-        "title": "Nach dem ersten Spielen erscheinen hier Screenshots",
+        "title": "Hier erscheinen deine Screenshots",
         "text": "Screenshots aus allen Installationen werden hier automatisch gesammelt, sortiert nach Installation und Tag.",
         "steps": "So geht’s",
         "create": "Installation erstellen",
@@ -4869,7 +4890,10 @@
         "turnOn": "Wird ebenfalls aktiviert: {names}",
         "held": "{title}: Der Katalog prüft diese Datei auf Schadsoftware. Sie kann deshalb noch nicht installiert werden.",
         "instead": "Version {number} dieses Projekts passt zu dieser Installation.",
-        "takeInstead": "Version {number} nutzen"
+        "takeInstead": "Version {number} nutzen",
+        "gameRunning": "Minecraft läuft gerade. Deine Welt wird gespeichert und das Spiel geschlossen. Danach beginnt die Installation.",
+        "closeAndInstall": "Spiel schließen und installieren",
+        "closing": "Spiel wird geschlossen…"
       },
       "problems": {
         "intro": "Laut den Mod-Dateien könnte das Spiel aus diesen Gründen nicht starten:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Beheben und spielen",
         "playNewer": "Auf {n} updaten und spielen",
         "playOlder": "Zurück zu {n} und spielen",
-        "playOff": "Deaktivieren und spielen"
+        "playOff": "Deaktivieren und spielen",
+        "driverTitle": "Dieser Grafiktreiber lässt das Spiel abstürzen",
+        "driverHelp": "Mit dieser Treiberversion stürzt das Spiel bei anderen Spielern oft ab. Wenn du es trotzdem startest, fragen wir bei dieser Version nicht noch einmal nach.",
+        "driverText": "Mit dem Treiber {version} von {maker} stürzt das Spiel oft ab. Ein neuerer Treiber könnte das Problem beheben.",
+        "driverTextFix": "Mit dem Treiber {version} von {maker} stürzt das Spiel oft ab. Version {fix} behebt das Problem.",
+        "driverUpdate": "Grafiktreiber aktualisieren"
       },
       "world": {
         "title": "Karte {title} zu {name} hinzufügen",
@@ -6081,7 +6110,7 @@
       "memberBanned": "Gesperrt",
       "modsFrom": "Aus der Installation „{name}“.",
       "memberPing": "{path} · {ms, number} ms",
-      "modsGuests": "Wenn Freunde beitreten, erhalten sie die Mods, die ihr Spiel braucht. Vorher sehen sie, welche davon neu sind.",
+      "modsGuests": "Wenn Freunde beitreten, sehen sie zuerst, welche Mods ihnen noch fehlen. Dann installiert der Launcher die benötigten Mods.",
       "restartingNow": "Wird neu gestartet",
       "stages": {
         "server": "Weltserver und Java werden vorbereitet",
@@ -6308,7 +6337,8 @@
         "limit": "Limit erreicht: höchstens zehn Räume, Geräte oder offene Einladungen.",
         "solo_harmful_mods": "Einige Mods in dieser Installation sind als schädlich eingestuft und gesperrt.",
         "handoff_active": "Diese Welt wird gerade an ein anderes Mitglied übergeben. Warte, bis die Übergabe abgeschlossen ist, oder brich sie ab.",
-        "hosting_active": "Die Welt ist gerade geöffnet. Schließe sie, bevor du sie an einen anderen Gastgeber übergibst."
+        "hosting_active": "Die Welt ist gerade geöffnet. Schließe sie, bevor du sie an einen anderen Gastgeber übergibst.",
+        "no_files_yet": "Für diese Welt gibt es noch keine Dateien. Sie erscheinen, sobald jemand zum ersten Mal darin spielt."
       },
       "import": {
         "open": "Welt importieren",
@@ -6408,10 +6438,18 @@
         "inviteTitle": "Freunde einladen",
         "inviteText": "Schicke den Code im Chat „Freunde“ oder über einen beliebigen Messenger.",
         "playTitle": "Zusammen spielen",
-        "playText": "Die Welt bleibt zugänglich, solange dein Launcher geöffnet ist. Nach jeder Spielrunde speichert der Launcher eine Sicherung."
+        "playText": "Die Welt bleibt zugänglich, solange dein Launcher geöffnet ist. Nach jeder Spielrunde speichert der Launcher eine Sicherung.",
+        "phoneText": "Tritt der Welt eines Freundes per Code bei oder lade Freunde direkt aus dem Spiel in deine Welt ein.",
+        "phoneSteps": "So lädst du Freunde in deine Welt ein",
+        "openTitle": "Welt öffnen",
+        "openText": "Starte das Spiel und öffne eine Einzelspielerwelt.",
+        "callTitle": "Tippe auf „Freunde einladen“",
+        "callText": "Den Button findest du im Pausenmenü des Spiels und auf diesem Tab.",
+        "phonePlayText": "Die Welt bleibt zugänglich, solange du im Spiel bist."
       },
       "tip": {
-        "mods": "Du willst Mods in deiner Welt? Wähle beim Erstellen der Welt eine Installation mit Mods. Der Launcher installiert für deine Freunde automatisch dieselben Mods."
+        "mods": "Du willst Mods in deiner Welt? Wähle beim Erstellen der Welt eine Installation mit Mods. Der Launcher installiert für deine Freunde automatisch dieselben Mods.",
+        "phone": "Starte das Spiel, öffne eine Einzelspielerwelt und tippe im Pausenmenü auf „Freunde einladen“. Die Welt bleibt offen, solange du im Spiel bist."
       },
       "friendsNow": {
         "title": "Freunde online",
@@ -6519,12 +6557,11 @@
         "quests": "{nick} hat in „{room}“ {count, plural, one {# Quest} other {# Quests}} abgeschlossen"
       },
       "waiting": {
-        "closedTitle": "Die Welt ist geschlossen. Nur {owner} kann sie öffnen",
-        "closedText": "Die Welt ist auf dem Computer von {owner} gespeichert. Du kannst beitreten, solange sie geöffnet ist.",
+        "closedText": "Nur {owner} kann sie öffnen",
         "sleepingTitle": "Die Welt schläft. Tritt bei, um sie zu wecken",
         "sleepingText": "Die Welt ist auf dem Computer von {owner} gespeichert. Der Computer ist eingeschaltet. Die Welt öffnet sich in etwa einer halben Minute.",
-        "openTitle": "Die Welt ist offen: {online} von {max} spielen",
-        "openText": "Die Welt ist auf dem Computer von {owner} geöffnet. Klicke auf „Beitreten“, um mitzuspielen.",
+        "openTitle": "{online} von {max} spielen",
+        "openText": "Die Welt ist bei {owner} geöffnet",
         "usual": "Meist von {from} bis {to} geöffnet",
         "write": "Schreiben",
         "askOpen": "Um Öffnung bitten",
@@ -6543,7 +6580,8 @@
         "prepNoteMods": "Das Spiel, Java und die Mods der Welt. Vor der Installation zeigt dir der Launcher, welche Mods das sind.",
         "prepButton": "Vorab laden",
         "prepDone": "Alles heruntergeladen. Sobald die Welt geöffnet ist, dauert der Beitritt nur Sekunden.",
-        "notify": "Benachrichtigen, wenn die Welt öffnet"
+        "notify": "Benachrichtigen, wenn die Welt öffnet",
+        "closedTitle": "Die Welt ist geschlossen"
       },
       "signedOut": {
         "ownTitle": "Deine Welt mit Freunden",
@@ -6561,7 +6599,8 @@
         "friendsTitle": "Freunde und Chats",
         "friendsText": "Sieh, wer gerade spielt und welchen Welten du beitreten kannst.",
         "reviewsTitle": "Bewertungen und Katalog",
-        "reviewsText": "Bewerte Mods und füge deine eigenen Projekte zum Katalog hinzu."
+        "reviewsText": "Bewerte Mods und füge deine eigenen Projekte zum Katalog hinzu.",
+        "phoneOwnText": "Tritt den Welten deiner Freunde per Code bei, ganz ohne IP-Adressen oder Ports. Lade sie direkt aus dem Spiel in deine Welt ein."
       },
       "check": {
         "menu": "Verbindungstest",
@@ -6700,7 +6739,9 @@
           "done": "Übergabe abgeschlossen.",
           "failed": "Übergabe fehlgeschlagen."
         }
-      }
+      },
+      "keptOnPhone": "Auf diesem Handy",
+      "phoneRoom": "Um einen Raum zu öffnen, brauchst du einen Computer. Auf dem Handy lädst du Freunde direkt im Spiel ein: Öffne eine Einzelspielerwelt und tippe auf „Freunde einladen“."
     },
     "advancements": {
       "title": "Fortschritte",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Das sieht nach einem Code oder Passwort aus. Fenek braucht so etwas nicht. Deshalb wurde die Nachricht nicht gesendet.",
         "menu": "Aktionen für den Fenek-Chat",
-        "report": "Letzte Antwort melden",
-        "reportHint": "Das Team prüft die Antwort und deine Frage",
-        "reported": "Danke! Das Team wird diese Antwort prüfen.",
         "clear": "Chat leeren",
         "clearAsk": "Deinen Chat mit Fenek leeren? Er ist nur auf diesem Gerät gespeichert.",
         "clearYes": "Leeren",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Welt „{name}“ sichern",
           "backupWorldDone": "Die Welt „{name}“ wurde gesichert",
           "worldMissing": "In dieser Installation gibt es keine Welt namens „{name}“"
+        },
+        "helped": {
+          "ask": "Hat dir das geholfen?",
+          "yes": "Ja",
+          "no": "Nein",
+          "why": "Was war nicht gut?",
+          "hint": "Das Team sieht nur diese Frage und die Antwort darauf, ohne deinen Namen oder den restlichen Chat.",
+          "reasons": {
+            "off_topic": "Am Thema vorbei",
+            "not_worked": "Hat nicht geklappt",
+            "unclear": "Schwer verständlich"
+          },
+          "again": "Andere Antwort versuchen",
+          "askAgain": "Das hat nicht geholfen. Versuch es mit einer anderen Antwort."
         }
       },
       "safetyTipShort": "Verrate niemandem dein Passwort oder Codes aus E-Mails und SMS, auch nicht deinen Freunden."
@@ -9091,7 +9143,11 @@
         "afterText": "Der Launcher erkennt den Treiber und schaltet den Kompatibilitätsmodus selbst aus.",
         "openMaker": "{maker}-Website öffnen",
         "openWindows": "Windows Update öffnen",
-        "notNow": "Nicht jetzt"
+        "notNow": "Nicht jetzt",
+        "crashTitle": "Grafiktreiber aktualisieren?",
+        "crashLead": "Das Spiel ist wegen eines Fehlers im Grafiktreiber abgestürzt. Ein neuerer Treiber hilft meistens.",
+        "crashAfterTitle": "Danach weiterspielen",
+        "crashAfterText": "Wenn das Spiel wieder abstürzt, starte es im Kompatibilitätsmodus."
       },
       "auto": {
         "title": "Dein Spiel läuft jetzt flüssiger",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Die Spielversion dieses Servers ist noch unbekannt.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Diese Java-Version ist für Macs mit Apple-Chip gedacht und läuft nicht auf diesem Mac. Wähle in den Spieleinstellungen eine andere Java-Version aus oder überlasse die Auswahl dem Launcher.",
     "Handoff failed: the world’s settings are too big.": "Die Host-Rolle konnte nicht übertragen werden: Die Einstellungen der Welt sind zu groß.",
-    "Hosting was stopped while the world started.": "Das Hosting wurde beendet, während die Welt gestartet wurde."
+    "Hosting was stopped while the world started.": "Das Hosting wurde beendet, während die Welt gestartet wurde.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java kann den Pfad zu diesem Ordner nicht lesen. Spiele lassen sich daraus deshalb nicht starten. Wähle einen Ordner, dessen Pfad nur lateinische Buchstaben und Ziffern enthält, ohne „!“.",
+    "This world hasn’t been played yet, so it has no files.": "In dieser Welt wurde noch nicht gespielt, deshalb gibt es noch keine Dateien."
   }
 }

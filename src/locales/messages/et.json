@@ -92,7 +92,7 @@
         "faq1q": "Mul on vähe tellijaid. Kas võin liituda?",
         "faq1a": "Jah. Maksame vaatamiste, mitte tellijate eest. Ka uue kanali Short võib koguda tuhandeid vaatamisi.",
         "faq2q": "Kas see on päris raha?",
-        "faq2a": "Jah. Kui sinu kontojääk jõuab summani {threshold}, saad väljamakse oma rahakotti krüptorahas, näiteks USDT-s. Ühe USDT väärtus peaks püsima umbes ühe USA dollari juures.",
+        "faq2a": "Jah. Kui teie kontojääk jõuab summani {threshold}, saate väljamakseid oma rahakotti krüptorahas, näiteks USDT-s. Ühe USDT väärtus peaks püsima umbes ühe USA dollari juures.",
         "faq3q": "Kuhu võin postitada?",
         "faq3a": "YouTube'i, VK Videosse ja VK postitustesse, Twitchi ja Twitchi klippidesse, Telegrami ning Rutube'i. Hiljem lisame veel platvorme. Võid sama video neisse kõigisse postitada."
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "Mäng töötab.",
       "runningCommand": "Käsu täitmine…",
       "offline": "Internetiühendus puudub. Paigaldatud versioone saab endiselt käivitada, kuid Microsofti kontosid ei saa veebis kontrollida, mistõttu mitmikmäng ja Realms ei pruugi töötada. Paigaldamine ja parandamine ootavad järjekorras, kuni ühendus taastub.",
-      "graphicsRestarted": "Mäng taaskäivitati teises graafikarežiimis."
+      "graphicsRestarted": "Mäng taaskäivitati teises graafikarežiimis.",
+      "backToGame": "Tagasi mängu"
     },
     "createForm": {
       "title": "Uus paigaldus",
@@ -2700,7 +2701,7 @@
           "lock": "Lukusta raskusaste",
           "lockHint": "Siis ei saa seda mängus muuta, aga siin saad lukustuse alati eemaldada.",
           "cheats": "Luba sohid",
-          "cheatsHint": "Lubab kasutada käske /gamemode, /time, /tp ja teisi. Edusammud toimivad endiselt.",
+          "cheatsHint": "Lubab kasutada käske /gamemode, /time, /tp ja teisi. Edusamme saab endiselt teha.",
           "hardcore": "Raske katsumuse maailm: raskusaste on alati „Raske” ja mäng lukustab selle.",
           "inUse": "See maailm on mängus avatud. Reeglite muutmiseks sulge see.",
           "written": "Maailma salvestatud. Mäng rakendab muudatused maailma järgmisel avamisel.",
@@ -2708,7 +2709,7 @@
           "titleRules": "Maailma reeglid",
           "mode": "Mängija režiim",
           "modeHint": "Mängijale, kes selles arvutis selles maailmas mängib.",
-          "makeNormal": "Muuda tavaliseks ellujäämiseks",
+          "makeNormal": "Lülitu tavalisse ellujäämisrežiimi",
           "optionsHint": "Selles mänguversioonis on kõigil paigalduse maailmadel ühine raskusaste.",
           "earlier": "Käivitaja muutis neid reegleid viimati: {when}.",
           "gameRules": "Mängureeglid",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "avatud teises seadmes",
           "openNotice": "Üks neist maailmadest on praegu teises seadmes avatud. Kui avad selle ka siin, säilivad mõlemad koopiad."
         },
-        "syncOff": "„{name}“ jääb ainult sellesse seadmesse. Pilves olev koopia jääb alles.",
+        "syncOff": "Maailm „{name}“ jääb nüüd ainult sellesse seadmesse. Pilves olev koopia jääb alles.",
         "syncOn": "„{name}“ sünkroonitakse jälle."
       },
       "graphicsByPack": "Modipaki autori määratud",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "Automaatne",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Automaatrežiim valib versioonile 1.17+ MobileGluesi ning versioonile 1.16 ja vanematele modipakkidele GL4ES-i. Muuda seda ainult siis, kui mängu või mõne modi graafikas on vigu.",
-      "phoneRendererWarnMobileglues": "MobileGlues ei toeta OpenGL 2.1 fikseeritud funktsioone — Minecrafti versioonis 1.16 ja vanemates võib ekraan tühjaks jääda. Kasuta GL4ES-i (või automaatrežiimi)."
+      "phoneRendererHint": "Automaatrežiim valib Minecrafti versioonil 1.17 ja uuematel põhinevatele modipakkidele MobileGluesi ning versioonil 1.16 ja vanematel põhinevatele modipakkidele GL4ES-i. Muutke seda ainult siis, kui mängu või mõne modi graafikas on vigu.",
+      "phoneRendererWarnMobileglues": "MobileGlues ei toeta OpenGL 2.1 fikseeritud funktsioone, mistõttu võib Minecrafti versioonis 1.16 ja vanemates ekraan tühjaks jääda. Kasutage GL4ES-i või automaatrežiimi.",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Soovitatav: {mib, number, ::group-off} MiB ({reason}).",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "Käivita teise graafikakaardiga",
         "compat_mode": "Käivita ühilduvusrežiimis",
         "without_sandbox": "Käivita liivakastita",
-        "move_data": "Teisalda andmed turvalisse kausta"
+        "move_data": "Teisalda andmed turvalisse kausta",
+        "update_driver": "Uuenda graafikadraiverit"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,12 +2892,12 @@
         "mixin_failed": {
           "title": "Mod ei saanud mängu koodi muuta",
           "cause": "{modId, select, none {Mod} other {Mod {modId}}} ei saanud oma muudatusi mängule rakendada (Mixin). Tavaliselt on see mõeldud Minecrafti või teise modi muule versioonile või on vastuolus mõne teise modiga.",
-          "fix": "Uuenda või eemalda see mod. Selle lehel on kirjas, milline versioon sobib selle Minecrafti ja modilaaduriga."
+          "fix": "Uuendage või eemaldage see mod. Modi lehel on kirjas, milline versioon sobib teie Minecrafti ja modilaaduriga."
         },
         "mod_failed_to_load": {
           "title": "Mod ei käivitunud",
           "cause": "{modId, select, none {Modis} other {Modis {modId}}} tekkis viga, kui modilaadur seda käivitas.",
-          "fix": "Uuenda või eemalda see. Kui tõrge tekkis hiljuti, eemalda viimati lisatud modid."
+          "fix": "Uuendage või eemaldage see. Kui tõrge tekkis hiljuti, eemaldage viimati lisatud modid."
         },
         "optifine_conflict": {
           "title": "OptiFine ei tööta siin",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "Mängul sai mälu otsa",
           "cause": "{options, select, none {Mäng kasutas ära kogu talle eraldatud mälu: {memory, number, ::group-off} MiB.} other {Mäng kasutas ära kogu JVM-i parameetriga {options} eraldatud mälu: {memory, number, ::group-off} MiB.}}",
-          "fix": "{options, select, none {Eralda paigaldusele rohkem mälu: alustuseks sobib {suggested, number, ::group-off} MiB. Paljud modid, shaderid või suur renderduskaugus vajavad rohkem.} other {Eemalda {options} paigalduse JVM-i parameetritest ja määra mälumaht paigalduse seadetes: alustuseks sobib {suggested, number, ::group-off} MiB. JVM-i parameeter tühistab selle sätte.}}"
+          "fix": "{options, select, none {{suggested, select, none {Telefonis pole rohkem mälu, mida mängule eraldada. Vähendage renderduskaugust või eemaldage osa modidest ja shaderitest ning käivitage mäng uuesti.} other {Eraldage paigaldusele rohkem mälu: alustuseks sobib {suggested, number, ::group-off} MiB. Paljud modid, shaderid või suur renderduskaugus võivad vajada rohkem mälu.}}} other {Eemaldage {options} paigalduse JVM-i parameetritest ja määrake mälumaht paigalduse seadetes: alustuseks sobib {suggested, number, ::group-off} MiB. JVM-i parameeter tühistab selle sätte.}}"
         },
         "pack_needs_memory": {
           "title": "Modipakk vajab rohkem mälu",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "Telefoni graafika krahh",
-          "cause": "Mäng jooksis kokku telefoni graafikasüsteemis{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGluesi kiht)} gl4es { (gl4es-i kiht)} other {}}: {module}.",
-          "fix": "Vähenda graafikasätteid ja lülita shaderid välja. Kui krahh kordub, uuenda telefoni süsteemi ja saada meile krahhiaruanne, et saaksime selle telefoni probleemi uurida."
+          "cause": "Mäng jooksis kokku telefoni graafikadraiveris{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGluesi kiht)} gl4es { (gl4es-i kiht)} other {}}: {module}.",
+          "fix": "Valige graafikasätetes madalam kvaliteet ja lülitage shaderid välja. Kui krahh kordub, uuendage telefoni süsteemi ja saatke meile krahhiaruanne, et saaksime uurida probleemi teie telefonimudelil."
         },
         "phone_crash": {
           "title": "Mäng jooksis telefonis kokku väljaspool Javat",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "See on Feneki versioonis {version} juba parandatud. Uuendage käivitajat ja käivitage mäng uuesti.",
       "updateLauncher": "Uuenda käivitajat",
-      "compatAuto": "Videokaart ei suutnud mängu avada, seega lülitas käivitaja sisse ühilduvusrežiimi ja käivitab mängu uuesti. Saad selle režiimi paigalduse seadetes välja lülitada."
+      "compatAuto": "Videokaart ei suutnud mängu avada, seega lülitas käivitaja sisse ühilduvusrežiimi ja käivitab mängu uuesti. Saad selle režiimi paigalduse seadetes välja lülitada.",
+      "loaderModList": {
+        "title": "{loader}: viga modide loendis",
+        "cause": "{loader} jooksis oma modide loendis kokku. Viga on modilaaduris, mitte teie modides.",
+        "fix": "Ärge järgmine kord modide loendis otsingut ega sortimist kasutage. Teie modide ja maailmadega on kõik korras."
+      }
     },
     "reports": {
       "offer": "Saada aruanne arendajatele",
@@ -3386,7 +3394,19 @@
       "allMine": "Kogu minu tagasiside",
       "fresh": "Uus",
       "retry": "Proovi uuesti",
-      "needWords": "Kirjutage esmalt paar sõna."
+      "needWords": "Kirjutage esmalt paar sõna.",
+      "complaint": {
+        "legend": "Mis on serveril {name} viga?",
+        "reasons": {
+          "not_working": "Ei saa liituda või ei tööta",
+          "scam": "Pettus: küsitakse raha või parooli",
+          "abuse": "Ebaviisakus, ropendamine või 18+ sisu",
+          "wrong_info": "Kirjeldus ei vasta tõele",
+          "other": "Midagi muud"
+        },
+        "details": "Täpsemalt (valikuline)",
+        "detailsExample": "Näiteks: keegi küsib vestluses sinu konto parooli"
+      }
     },
     "deleteInstance": {
       "delete": "Kustuta paigaldus",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Operatsioonisüsteemi määratud kasutajakaust.",
           "custom": "Sinu valitud kaust.",
-          "portable": "Kaasaskantav režiim: andmed asuvad käivitaja kõrval, nii et saad kogu kausta teise arvutisse viia."
+          "portable": "Kaasaskantav režiim: andmed asuvad käivitaja kõrval, nii et saad kogu kausta teise arvutisse viia.",
+          "defaultForJava": "Teie isiklik kaust kaustas ProgramData, sest Java ei suuda teie kasutajakausta nime lugeda."
         },
         "choose": "Teisalda teise kausta…",
         "toDefault": "Teisalda tagasi vaikekausta",
@@ -3969,7 +3990,7 @@
       "friends": "Sõbrad uudistes",
       "friendsHint": "Kutsed maailmadesse, sõprade avatud maailmad ja sõbrakutsed.",
       "worldBackups": "Meenuta maailmade varundamist",
-      "worldBackupsHint": "Kaart, kui hiljuti mängitud maailmast pole kaks nädalat varukoopiat tehtud.",
+      "worldBackupsHint": "Kaart ilmub siis, kui maailmast, kus olete hiljuti mänginud, pole kaks nädalat varukoopiat tehtud.",
       "memories": "Kuvatõmmised minevikust",
       "memoriesHint": "Kord nädalas kuvatõmmis, mis on tehtud kuu või aasta eest.",
       "week": "Nädala kokkuvõte",
@@ -4030,24 +4051,24 @@
       "forYouTitle": "Vahekaart „Teile“",
       "forYouHint": "Valige, milliseid isiklikke kaarte vahekaardil „Teile“ näidata. Iga kaardi saab peita ka selle menüüst ⋯.",
       "forYouResume": "Jätka mängu",
-      "forYouResumeHint": "1–2 viimati mängitud paigalduse kiirkäivitus koos mänguaja statistikaga.",
+      "forYouResumeHint": "1–2 viimati mängitud paigalduse kiirkäivitus.",
       "forYouMods": "Modid ja modipakid teie paigaldustele",
       "forYouModsHint": "Teie mänguversiooni ja modilaaduriga sobivad modid, shader'id ja modipakid.",
       "forYouServers": "Serverid teie versioonile",
-      "forYouServersHint": "Serveriloendi aktiivsed serverid, mis sobivad teie valitud paigaldusega.",
+      "forYouServersHint": "Serveriloendi aktiivsed serverid, mis sobivad valitud paigaldusega.",
       "forYouChannels": "Teie kanalid ja otseülekanded",
       "forYouChannelsHint": "Uued videod ja otseülekanded teie lemmikutelt ja lisatud YouTube’i ning Twitchi kanalitelt.",
       "forYouTip": "Päeva nipp",
       "forYouTipHint": "Iga päev lühike nõuanne käivitaja võimaluste ja kiirklahvide kohta.",
       "videoLanguagesTitle": "Videote ja otseülekannete keeled",
       "videoLanguagesHint": "Valige üks või mitu keelt (kuni {max, number}) või kasutage kasutajaliidese keelt.",
-      "videoLangInterface": "Kasutajaliidese keel ({language})",
-      "videoLangCustom": "Valitud keeled ({count, number})",
       "videoLangSearch": "Otsi {count, number} keele seast",
-      "videoLangEmpty": "Ühtegi keelt pole valitud — kasutatakse kasutajaliidese keelt ({language}).",
       "videoLangLimit": "Valitud on suurim lubatud arv keeli: {max, number}. Uue lisamiseks eemaldage üks keel.",
       "videoLangRemove": "Eemalda {name}",
-      "videoLangInterfaceNote": "Videod ja otseülekanded valitakse automaatselt kasutajaliidese keele ({language}) järgi."
+      "videoLangAsInterface": "{language}, sama mis kasutajaliideses",
+      "videoLangChange": "Muuda",
+      "videoLangPicked": "Valitud {count, number} / {max, number}",
+      "videoLangDone": "Valmis"
     },
     "privacy": {
       "stats": "Anonüümne statistika",
@@ -4533,7 +4554,7 @@
         "otherOpen": "Ava paigalduse {name} kuvatõmmis kuupäevast {date}"
       },
       "start": {
-        "title": "Kuvatõmmised ilmuvad pärast mängimist",
+        "title": "Siia ilmuvad teie kuvatõmmised",
         "text": "Kõigi paigalduste kuvatõmmised kogunevad siia automaatselt, paigalduste ja päevade kaupa.",
         "steps": "Kuidas see töötab",
         "create": "Loo paigaldus",
@@ -4869,7 +4890,10 @@
         "turnOn": "Koos sellega lülitatakse sisse: {names}",
         "held": "{title}: kataloog kontrollib seda faili pahavara suhtes, seega ei saa seda praegu paigaldada.",
         "instead": "Selle projekti versioon {number} sobib selle paigaldusega.",
-        "takeInstead": "Kasuta versiooni {number}"
+        "takeInstead": "Kasuta versiooni {number}",
+        "gameRunning": "Minecraft töötab praegu. Mäng salvestab su maailma ja sulgub, seejärel algab paigaldamine.",
+        "closeAndInstall": "Sulge mäng ja paigalda",
+        "closing": "Sulgen mängu…"
       },
       "problems": {
         "intro": "Modide failide põhjal ei pruugi mäng käivituda järgmistel põhjustel:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Paranda ja mängi",
         "playNewer": "Uuenda versioonile {n} ja mängi",
         "playOlder": "Taasta versioon {n} ja mängi",
-        "playOff": "Lülita välja ja mängi"
+        "playOff": "Lülita välja ja mängi",
+        "driverTitle": "See graafikadraiver paneb mängu kokku jooksma",
+        "driverHelp": "Teistel mängijatel jookseb mäng selle draiveriversiooniga sageli kokku. Kui käivitad mängu ikkagi, ei küsi me selle versiooni kohta enam uuesti.",
+        "driverText": "Draiveriga {maker} {version} jookseb mäng sageli kokku. Uuem draiver võib probleemi lahendada.",
+        "driverTextFix": "Draiveriga {maker} {version} jookseb mäng sageli kokku. Versioonis {fix} on see parandatud.",
+        "driverUpdate": "Uuenda graafikadraiverit"
       },
       "world": {
         "title": "Lisa kaart {title} paigaldusse {name}",
@@ -6088,7 +6117,7 @@
       "modsFrom": "Paigaldusest „{name}“.",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "Kõigi ping oleks madalam, kui selle maailma avaks {nick}: toa suurim ping oleks umbes {worst, number} ms praeguse {now, number} ms asemel.",
-      "modsGuests": "Liitudes saavad sõbrad oma mängule vajalikud modid ja näevad enne, millised neist on uued.",
+      "modsGuests": "Toaga liitudes näevad sõbrad esmalt, milliseid mode neil veel pole. Seejärel paigaldab käivitaja vajalikud modid.",
       "restartingNow": "Taaskäivitamine",
       "stages": {
         "server": "Maailma serveri ja Java ettevalmistamine",
@@ -6315,7 +6344,8 @@
         "wake_failed": "Maailm ei avanenud. Omaniku arvuti on ilmselt välja lülitatud või hõivatud. Proovi hiljem uuesti.",
         "solo_harmful_mods": "Mõned selle paigalduse modid on blokeeritud, sest need on pahatahtlikud.",
         "handoff_active": "Seda maailma antakse praegu teisele liikmele üle. Oodake, kuni üleandmine lõpeb, või tühistage see.",
-        "hosting_active": "Maailm on praegu avatud. Enne majutamise üleandmist sulgege see."
+        "hosting_active": "Maailm on praegu avatud. Enne majutamise üleandmist sulgege see.",
+        "no_files_yet": "Sellel maailmal pole veel faile. Need ilmuvad, kui keegi selles esimest korda mängib."
       },
       "import": {
         "open": "Impordi maailm",
@@ -6413,12 +6443,20 @@
         "createTitle": "Loo maailm",
         "createText": "Loo uus maailm või koopia üksikmängumaailmast, paigalduse modidega või ilma.",
         "inviteTitle": "Kutsu sõpru",
-        "inviteText": "Saada kood sõprade vestluses või mõnes sõnumirakenduses.",
+        "inviteText": "Saatke kood vestlusse „Sõbrad“ või mõne sõnumirakenduse kaudu.",
         "playTitle": "Mängige koos",
-        "playText": "Maailm on avatud, kuni sinu käivitaja on avatud. Pärast iga mängukorda salvestab käivitaja varukoopia."
+        "playText": "Maailm on avatud, kuni sinu käivitaja on avatud. Pärast iga mängukorda salvestab käivitaja varukoopia.",
+        "phoneText": "Liituge sõbra maailmaga koodi abil või kutsuge sõpru otse mängust oma maailma.",
+        "phoneSteps": "Kuidas sõpru oma maailma kutsuda",
+        "openTitle": "Avage oma maailm",
+        "openText": "Käivitage mäng ja avage üksikmängumaailm.",
+        "callTitle": "Vajutage „Kutsu sõpru“",
+        "callText": "Nupu leiate mängu pausimenüüst ja sellelt vahekaardilt.",
+        "phonePlayText": "Maailm on avatud, kuni olete mängus."
       },
       "tip": {
-        "mods": "Tahad oma maailma mode? Vali maailma loomisel modidega paigaldus. Käivitaja paigaldab su sõpradele automaatselt samad modid."
+        "mods": "Tahad oma maailma mode? Vali maailma loomisel modidega paigaldus. Käivitaja paigaldab su sõpradele automaatselt samad modid.",
+        "phone": "Käivitage mäng, avage üksikmängumaailm ja valige pausimenüüst „Kutsu sõpru“. Maailm on avatud seni, kuni olete mängus."
       },
       "friendsNow": {
         "title": "Sõbrad võrgus",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} täitis maailmas „{room}” {count, plural, one {# ülesande} other {# ülesannet}}"
       },
       "waiting": {
-        "closedTitle": "Maailm on suletud. Ainult {owner} saab selle avada",
-        "closedText": "Maailm asub kasutaja {owner} arvutis. Liituda saad siis, kui maailm on avatud.",
+        "closedText": "Maailma saab avada ainult {owner}",
         "sleepingTitle": "Maailm magab. Liitu, et see äratada",
         "sleepingText": "Maailm asub kasutaja {owner} arvutis, mis on sisse lülitatud. Maailm avaneb umbes poole minutiga.",
-        "openTitle": "Maailm on avatud: mängib {online}/{max}",
-        "openText": "Maailm on kasutaja {owner} arvutis avatud. Sisenemiseks vajuta „Liitu“.",
+        "openTitle": "Mängib {online}/{max}",
+        "openText": "Maailm on kasutaja {owner} arvutis avatud",
         "usual": "Tavaliselt avatud {from}–{to}",
         "write": "Kirjuta",
         "askOpen": "Palu avada",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "Mäng, Java ja maailma modid. Enne modide paigaldamist näitab käivitaja, millised need on.",
         "prepButton": "Laadi kohe alla",
         "prepDone": "Kõik on alla laaditud. Maailma avanedes saad liituda sekunditega.",
-        "notify": "Teavita maailma avanemisest"
+        "notify": "Teavita maailma avanemisest",
+        "closedTitle": "Maailm on suletud"
       },
       "signedOut": {
         "ownTitle": "Oma maailm sõpradega",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "Sõbrad ja vestlused",
         "friendsText": "Vaata, kes praegu mängib ja milliste maailmadega saad liituda.",
         "reviewsTitle": "Arvustused ja kataloog",
-        "reviewsText": "Hinda mode ja lisa kataloogi oma projekte."
+        "reviewsText": "Hinda mode ja lisa kataloogi oma projekte.",
+        "phoneOwnText": "Liituge sõprade maailmadega koodi abil, ilma IP-aadresside ja portideta. Oma maailma kutsuge sõpru otse mängust."
       },
       "check": {
         "menu": "Ühenduse kontroll",
@@ -6700,7 +6739,9 @@
           "done": "Üleandmine on lõpetatud.",
           "failed": "Üleandmine ebaõnnestus."
         }
-      }
+      },
+      "keptOnPhone": "Selles telefonis",
+      "phoneRoom": "Toa avamiseks on vaja arvutit. Telefonis kutsuge sõbrad otse mängust: avage üksikmängumaailm ja puudutage „Kutsu sõpru“."
     },
     "advancements": {
       "title": "Edusammud",
@@ -8083,9 +8124,6 @@
         },
         "secret": "See paistab olevat kood või parool. Fenek ei vaja neid, seega sõnumit ei saadetud.",
         "menu": "Feneki vestluse toimingud",
-        "report": "Teata viimasest vastusest",
-        "reportHint": "Tiim vaatab vastuse ja teie küsimuse üle",
-        "reported": "Aitäh! Tiim vaatab selle vastuse üle.",
         "clear": "Tühjenda vestlus",
         "clearAsk": "Kas tühjendada vestlus Fenekiga? Seda hoitakse ainult selles seadmes.",
         "clearYes": "Tühjenda",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Tee maailmast „{name}“ varukoopia",
           "backupWorldDone": "Maailmast „{name}“ on varukoopia tehtud",
           "worldMissing": "Selles paigalduses pole maailma nimega „{name}“"
+        },
+        "helped": {
+          "ask": "Kas sellest oli abi?",
+          "yes": "Jah",
+          "no": "Ei",
+          "why": "Mis oli valesti?",
+          "hint": "Tiim näeb ainult seda küsimust ja vastust, mitte teie nime ega ülejäänud vestlust.",
+          "reasons": {
+            "off_topic": "Teemast mööda",
+            "not_worked": "Ei toiminud",
+            "unclear": "Arusaamatu"
+          },
+          "again": "Vasta teisiti",
+          "askAgain": "Sellest polnud abi. Vasta teisiti."
         }
       },
       "safetyTipShort": "Ärge jagage kellegagi oma parooli ega e-kirjade ja SMS-ide koode, isegi mitte sõpradega."
@@ -9091,7 +9143,11 @@
         "afterText": "Käivitaja tuvastab draiveri ja lülitab ühilduvusrežiimi ise välja.",
         "openMaker": "Ava tootja {maker} sait",
         "openWindows": "Ava Windows Update",
-        "notNow": "Mitte praegu"
+        "notNow": "Mitte praegu",
+        "crashTitle": "Kas uuendada graafikadraiverit?",
+        "crashLead": "Mäng jooksis graafikadraiveri vea tõttu kokku. Tavaliselt aitab draiveri uuendamine.",
+        "crashAfterTitle": "Seejärel mängige uuesti",
+        "crashAfterText": "Kui mäng jookseb ikka kokku, käivitage see ühilduvusrežiimis."
       },
       "auto": {
         "title": "Muutsime mängu sujuvamaks",
@@ -10497,7 +10553,7 @@
     "JVM options must fit on one line, with no control characters.": "JVM-i parameetrid peavad olema ühel real, ilma juhtmärkideta.",
     "Couldn’t check Java": "Java kontrollimine ebaõnnestus",
     "Couldn’t start Java.": "Java käivitamine ebaõnnestus.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java käivitamine on blokeeritud. Seda võivad takistada viirusetõrje või süsteemi turvasätted. Luba käivitaja Java ja proovi uuesti.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java käivitamine on blokeeritud. Seda võivad takistada viirusetõrje või süsteemi turvasätted. Lubage käivitada Java, mida käivitaja kasutab, ja proovige uuesti.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyModil pole serverit: modidega maailm vajab Fabricut, Quilti, Forge'i või NeoForge'i.",
     "LabyMod isn’t available for this game version while parental control is on.": "Kui vanemlik järelevalve on sisse lülitatud, pole LabyMod selle mänguversiooni jaoks saadaval.",
     "LabyMod isn’t available on this system yet.": "LabyMod pole selles süsteemis veel saadaval.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Selle serveri mänguversioon pole veel teada.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "See Java on mõeldud Apple Siliconi kiibiga Macile ega tööta selles arvutis. Valige mängu seadetest teine Java või laske käivitajal valida.",
     "Handoff failed: the world’s settings are too big.": "Majutamise üleandmine ebaõnnestus: maailma seaded on liiga mahukad.",
-    "Hosting was stopped while the world started.": "Majutamine peatati maailma käivitumise ajal."
+    "Hosting was stopped while the world started.": "Majutamine peatati maailma käivitumise ajal.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java ei saa selle kausta teed lugeda, seega ei saa sealt mänge käivitada. Valige kaust, mille tees on ainult ladina tähed ja numbrid ning pole märki „!“.",
+    "This world hasn’t been played yet, so it has no files.": "Selles maailmas pole veel mängitud, seega pole sellel veel faile."
   }
 }

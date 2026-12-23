@@ -15,7 +15,9 @@
     "AvatarRendererMixin",
     "CapeLayerMixin",
     "ModListMixin",
-    "LayersAccess"
+    "LayersAccess",
+    "PauseMenuMixin",
+    "LanMenuMixin"
   ],
   "injectors": {
     "defaultRequire": 1

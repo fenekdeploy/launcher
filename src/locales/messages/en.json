@@ -2377,6 +2377,7 @@
         "interrupted": "The launcher stopped before it could finish. Files that were already checked have been kept."
       },
       "gameRunning": "The game is running.",
+      "backToGame": "Back to game",
       "runningCommand": "Running the command…",
       "offline": "No internet connection. Installed versions still start, but Microsoft accounts can’t be checked online, so multiplayer and Realms might not work. Installs and repairs will wait in the queue until you’re back online.",
       "graphicsRestarted": "The game was restarted in a different graphics mode."
@@ -2765,7 +2766,7 @@
           "openElsewhere": "open on another device",
           "openNotice": "One of these worlds is open on another device. Playing it here too will keep both copies."
         },
-        "syncOff": "{name} stays on this device only. Its copy in the cloud stays there.",
+        "syncOff": "“{name}” now stays on this device only. Its copy in the cloud isn’t deleted.",
         "syncOn": "{name} syncs again."
       },
       "graphicsByPack": "Set by the modpack author",
@@ -2776,7 +2777,8 @@
         "resourcepacks": "Resource packs folder",
         "shaderpacks": "Shader packs folder",
         "logs": "Logs folder"
-      }
+      },
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Recommended: {mib, number, ::group-off} MiB for {reason}.",
@@ -2828,7 +2830,8 @@
         "switch_graphics": "Launch with the other graphics card",
         "compat_mode": "Launch in compatibility mode",
         "without_sandbox": "Launch without sandbox",
-        "move_data": "Move data to a safe folder"
+        "move_data": "Move data to a safe folder",
+        "update_driver": "Update the graphics driver"
       },
       "kinds": {
         "jvm_option": {
@@ -2899,12 +2902,12 @@
         "mixin_failed": {
           "title": "A mod couldn’t change the game’s code",
           "cause": "{modId, select, none {A mod} other {The mod {modId}}} failed to apply its changes to the game (Mixin). Usually it was made for a different version of Minecraft or of another mod, or it conflicts with another mod.",
-          "fix": "Update or remove this mod. Its page shows the version for this Minecraft and loader."
+          "fix": "Update or remove this mod. Its page shows which version works with your Minecraft and mod loader."
         },
         "mod_failed_to_load": {
           "title": "A mod failed to start",
           "cause": "{modId, select, none {A mod} other {The mod {modId}}} hit an error while the loader was starting it.",
-          "fix": "Update or remove it. If the crash started recently, remove the mods you added last."
+          "fix": "Update or remove it. If the game only started crashing recently, remove the mods you added last."
         },
         "optifine_conflict": {
           "title": "OptiFine doesn’t work here",
@@ -2914,7 +2917,7 @@
         "out_of_memory": {
           "title": "The game ran out of memory",
           "cause": "{options, select, none {The game used up all {memory, number, ::group-off} MiB it was given.} other {The game used up all {memory, number, ::group-off} MiB that the JVM option {options} gave it.}}",
-          "fix": "{options, select, none {Give the installation more memory: {suggested, number, ::group-off} MiB is a good start. Many mods, shaders or a long render distance need more.} other {Remove {options} from the installation's JVM options and set its memory in its settings: {suggested, number, ::group-off} MiB is a good start. The JVM option overrides that setting.}}"
+          "fix": "{options, select, none {{suggested, select, none {This phone has no more memory to give the game. Lower the render distance, or remove some mods or shaders, then start again.} other {Give the installation more memory: {suggested, number, ::group-off} MiB is a good start. Many mods, shaders or a long render distance need more.}}} other {Remove {options} from the installation's JVM options and set its memory in its settings: {suggested, number, ::group-off} MiB is a good start. The JVM option overrides that setting.}}"
         },
         "pack_needs_memory": {
           "title": "The modpack needs more memory",
@@ -3028,8 +3031,8 @@
         },
         "phone_graphics": {
           "title": "The phone's graphics crashed",
-          "cause": "The game crashed in the phone's graphics{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (the MobileGlues layer)} gl4es { (the gl4es layer)} other {}}: {module}.",
-          "fix": "Lower the graphics settings and turn off shaders. If it keeps happening, update your phone’s system and send us the crash report so we can look into this phone."
+          "cause": "The game crashed in your phone’s graphics driver{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (the MobileGlues layer)} gl4es { (the gl4es layer)} other {}}: {module}.",
+          "fix": "Lower the graphics settings and turn off shaders. If it keeps happening, update your phone’s system and send us the crash report so we can look into the problem on your phone model."
         },
         "phone_crash": {
           "title": "The game crashed outside Java on your phone",
@@ -3053,6 +3056,11 @@
         "title": "A mod was built for a different Mac processor",
         "cause": "{modId, select, none {A mod} other {The mod {modId}}} tried to load a library ({module}) built for {have}, while this Mac needs {need}.",
         "fix": "Turn off this mod, or look for a version built for your Mac’s processor."
+      },
+      "loaderModList": {
+        "title": "A bug in {loader}’s mod list",
+        "cause": "{loader} crashed in its own Mods list. It’s a bug in the loader, not in your mods.",
+        "fix": "Next time, don’t search or sort in the Mods list. Your mods and worlds are fine."
       },
       "macWindow": {
         "title": "The game window didn’t open",
@@ -3304,6 +3312,18 @@
         "idea": "Idea",
         "question": "Question",
         "impression": "Opinion"
+      },
+      "complaint": {
+        "legend": "What’s wrong with {name}?",
+        "reasons": {
+          "not_working": "Can’t join or it doesn’t work",
+          "scam": "Scam: they ask for money or a password",
+          "abuse": "Rude behavior, swearing or adult content",
+          "wrong_info": "The description isn’t true",
+          "other": "Something else"
+        },
+        "details": "Details (optional)",
+        "detailsExample": "For example: someone in chat asks for your account password"
       },
       "category": "Topic",
       "subcategory": "Details",
@@ -3858,6 +3878,7 @@
       "dataFolder": {
         "modes": {
           "default": "Your user folder, provided by the operating system.",
+          "defaultForJava": "Your own folder in ProgramData, because Java can’t read the name of your user folder.",
           "custom": "A folder you chose.",
           "portable": "Portable mode: data is kept next to the launcher, so you can move the whole folder to another computer."
         },
@@ -4036,13 +4057,9 @@
       "videoLanguage": "Language of videos and streams",
       "videoLanguagesTitle": "Languages of videos and streams",
       "videoLanguagesHint": "Pick one or more languages (up to {max, number}), or follow the interface language.",
-      "videoLangInterface": "Interface language ({language})",
-      "videoLangCustom": "Selected languages ({count, number})",
       "videoLangSearch": "Search {count, number} languages",
-      "videoLangEmpty": "No language selected — using the interface language ({language}).",
       "videoLangLimit": "Maximum {max, number} languages selected. Remove one to add another.",
       "videoLangRemove": "Remove {name}",
-      "videoLangInterfaceNote": "Videos and streams automatically follow your interface language ({language}).",
       "videoLanguages": {
         "ui": "Interface language",
         "en": "English",
@@ -4073,7 +4090,11 @@
       "hiddenChannels": "Not shown",
       "hiddenChannelsHint": "Videos and streams from these channels don’t appear in the feed.",
       "noMarks": "None yet.",
-      "removeMark": "Remove {name}"
+      "removeMark": "Remove {name}",
+      "videoLangAsInterface": "{language}, same as the app",
+      "videoLangChange": "Change",
+      "videoLangPicked": "{count, number} of {max, number} picked",
+      "videoLangDone": "Done"
     },
     "privacy": {
       "stats": "Anonymous statistics",
@@ -4559,7 +4580,7 @@
         "otherOpen": "Open {name} screenshot from {date}"
       },
       "start": {
-        "title": "Screenshots will show up once you play",
+        "title": "Your screenshots will show up here",
         "text": "Screenshots from all your installations gather here on their own, sorted by installation and day.",
         "steps": "How it works",
         "create": "Create an installation",
@@ -4895,7 +4916,10 @@
         "turnOn": "This will also turn on: {names}",
         "held": "{title}: the catalog’s malware check is holding this file, so it can’t be installed.",
         "instead": "Version {number} of this project works with this installation.",
-        "takeInstead": "Use version {number}"
+        "takeInstead": "Use version {number}",
+        "gameRunning": "Minecraft is running. It’ll save your world and close, then the installation will start.",
+        "closeAndInstall": "Close game and install",
+        "closing": "Closing the game…"
       },
       "problems": {
         "intro": "Going by the mod files, these problems may stop the game from starting:",
@@ -4944,7 +4968,12 @@
         "fixPlay": "Fix and play",
         "playNewer": "Update to {n} and play",
         "playOlder": "Go back to {n} and play",
-        "playOff": "Turn it off and play"
+        "playOff": "Turn it off and play",
+        "driverTitle": "This graphics driver crashes the game",
+        "driverHelp": "Other players’ games often crash on this driver version. If you play anyway, we won’t ask about this version again.",
+        "driverText": "The game often crashes with {maker} driver {version}. A newer driver may fix it.",
+        "driverTextFix": "The game often crashes with {maker} driver {version}. Version {fix} fixes it.",
+        "driverUpdate": "Update the graphics driver"
       },
       "safety": {
         "fileLine": "{name} · {size}",
@@ -6080,6 +6109,7 @@
       "cancelWake": "Stop waiting",
       "yours": "Your world",
       "keptHere": "On this computer",
+      "keptOnPhone": "On this phone",
       "keptElsewhere": "On another computer",
       "withMods": "{game} · {mods, plural, one {# mod} other {# mods}}",
       "details": "Details",
@@ -6333,6 +6363,7 @@
         "solo_host_nick": "Friends can only join a player whose nick is 3 to 16 English letters, digits or underscores.",
         "solo_phone_weak": "This phone is too slow to host a world for friends.",
         "wake_failed": "The world didn’t open. The owner’s computer seems to be off or busy. Try again later.",
+        "no_files_yet": "This world has no files yet. They’ll show up after someone plays in it for the first time.",
         "handoff_active": "This world is being handed off to another member right now. Wait for the transfer to finish or cancel it.",
         "hosting_active": "This world is open right now. Close it before handing off hosting."
       },
@@ -6434,7 +6465,7 @@
       },
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "Pings would be lower if {nick} opened this world: the highest in the room would be about {worst, number} ms instead of {now, number} ms.",
-      "modsGuests": "When friends join, they get the mods their game needs, and they can see which ones are new first.",
+      "modsGuests": "When friends join, they first see which mods are new to them. Then the launcher installs the ones they need.",
       "welcome": {
         "title": "Play in the same world as your friends",
         "text": "The world runs on your computer while the launcher is open. Friends join with an invite code. No ports, no server setup.",
@@ -6442,12 +6473,20 @@
         "createTitle": "Create a world",
         "createText": "Start a new world or copy a single-player one, with or without an installation’s mods.",
         "inviteTitle": "Invite friends",
-        "inviteText": "Send the code in the Friends chat or in any messenger.",
+        "inviteText": "Send the code in the Friends chat or through any messaging app.",
         "playTitle": "Play together",
-        "playText": "The world stays open as long as your launcher is open. The launcher saves a backup after every session."
+        "playText": "The world stays open as long as your launcher is open. The launcher saves a backup after every session.",
+        "phoneText": "Join a friend’s world with a code, or invite friends to yours right from the game.",
+        "phoneSteps": "How to invite friends to your world",
+        "openTitle": "Open your world",
+        "openText": "Start the game and go into a single-player world.",
+        "callTitle": "Tap “Invite friends”",
+        "callText": "You’ll find the button in the game’s pause menu and on this tab.",
+        "phonePlayText": "The world stays open while you’re in the game."
       },
       "tip": {
-        "mods": "Want mods in your world? When you create the world, pick an installation with mods. The launcher will install the same mods for your friends automatically."
+        "mods": "Want mods in your world? When you create the world, pick an installation with mods. The launcher will install the same mods for your friends automatically.",
+        "phone": "Start the game, go into a single-player world and tap “Invite friends” in the pause menu. The world stays open while you’re in the game."
       },
       "friendsNow": {
         "title": "Friends online",
@@ -6591,12 +6630,12 @@
         "quests": "{nick} finished {count, plural, one {# quest} other {# quests}} in “{room}”"
       },
       "waiting": {
-        "closedTitle": "The world is closed. Only {owner} can open it",
-        "closedText": "This world is saved on {owner}'s computer. You can join it while it’s open.",
+        "closedTitle": "The world is closed",
+        "closedText": "Only {owner} can open it",
         "sleepingTitle": "The world is asleep. Join to wake it",
         "sleepingText": "This world is saved on {owner}'s computer, and the computer is on. The world will open in about 30 seconds.",
-        "openTitle": "The world is open: {online} of {max} playing",
-        "openText": "The world is open on {owner}'s computer. Press Join to come in.",
+        "openTitle": "{online} of {max} playing",
+        "openText": "{owner} has the world open",
         "usual": "Usually open from {from} to {to}",
         "write": "Message",
         "askOpen": "Ask to open",
@@ -6633,7 +6672,8 @@
         "friendsTitle": "Friends and chats",
         "friendsText": "See who’s playing now and which worlds you can join.",
         "reviewsTitle": "Reviews and the catalog",
-        "reviewsText": "Rate mods and add your own projects to the catalog."
+        "reviewsText": "Rate mods and add your own projects to the catalog.",
+        "phoneOwnText": "Join your friends’ worlds with a code, no IPs or ports. Invite them to yours right from the game."
       },
       "check": {
         "menu": "Connection check",
@@ -6726,7 +6766,8 @@
         "pick": "Installation to launch",
         "none": "You don’t have a ready Minecraft {version} installation yet. Install one with the host’s mods first."
       },
-      "restartingNow": "Restarting"
+      "restartingNow": "Restarting",
+      "phoneRoom": "You need a computer to open a room. On a phone, invite friends from the game: go into a single-player world and tap “Invite friends”."
     },
     "achievements": {
       "title": "Achievements",
@@ -8310,9 +8351,20 @@
         },
         "secret": "This looks like a code or a password. Fenek doesn't need it, so it wasn't sent.",
         "menu": "Fenek chat actions",
-        "report": "Report the last answer",
-        "reportHint": "The team checks the answer and your question",
-        "reported": "Thanks! The team will check this answer.",
+        "helped": {
+          "ask": "Did this help?",
+          "yes": "Yes",
+          "no": "No",
+          "why": "What went wrong?",
+          "hint": "The team sees only this question and answer, without your name or the rest of the chat.",
+          "reasons": {
+            "off_topic": "Off topic",
+            "not_worked": "Didn't work",
+            "unclear": "Hard to follow"
+          },
+          "again": "Try another answer",
+          "askAgain": "That didn't help. Try another answer."
+        },
         "suggest": "Suggest for the help pages",
         "suggestHint": "Only this question goes to the team, without your name or the rest of the chat. The team adds answers to questions like this to the help pages.",
         "suggested": "Thanks! The team will see what to add to the help pages.",
@@ -9315,7 +9367,11 @@
         "afterText": "The launcher will spot the driver and turn off compatibility mode on its own.",
         "openMaker": "Open {maker}'s site",
         "openWindows": "Open Windows Update",
-        "notNow": "Not now"
+        "notNow": "Not now",
+        "crashTitle": "Update the graphics driver?",
+        "crashLead": "A problem with your graphics driver crashed the game. A newer driver usually fixes this.",
+        "crashAfterTitle": "Then play again",
+        "crashAfterText": "If the game still crashes, launch it in compatibility mode."
       },
       "auto": {
         "title": "We made your game smoother",
@@ -10628,6 +10684,7 @@
     "Invalid source policy for Mojang.": "Invalid source policy for Mojang.",
     "JVM options can’t be longer than {max} characters.": "JVM options can’t be longer than {max} characters.",
     "JVM options must fit on one line, with no control characters.": "JVM options must fit on one line, with no control characters.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.",
     "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.",
     "LabyMod isn’t available for this game version while parental control is on.": "LabyMod isn’t available for this game version while parental control is on.",
@@ -11298,6 +11355,7 @@
     "This world has no mods. Make a new world from the installation.": "This world has no mods. Make a new world from the installation.",
     "This world has no such data pack.": "This world has no such data pack.",
     "This world has too many files.": "This world has too many files.",
+    "This world hasn’t been played yet, so it has no files.": "This world hasn’t been played yet, so it has no files.",
     "This world hasn’t been played yet, so there’s nothing to back up.": "This world hasn’t been played yet, so there’s nothing to back up.",
     "This world hasn’t been played yet, so there’s nothing to export.": "This world hasn’t been played yet, so there’s nothing to export.",
     "This world is from a newer version of the game than that installation uses.": "This world is from a newer version of the game than that installation uses.",

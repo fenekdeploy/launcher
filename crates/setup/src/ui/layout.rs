@@ -7,6 +7,7 @@ use super::text::{self, Lang};
 use super::theme::Theme;
 use super::{Action, Align, Color, Font, Icon, Item, Kind, Measure, Rect, Span, Weight};
 use crate::found::Found;
+use crate::look::{Look, Scene};
 use crate::plan::PlanError;
 use crate::version::{self, Standing};
 use crate::winpath::PathProblem;
@@ -40,6 +41,17 @@ const RULE_Y: f32 = BUTTON_Y - 16.0;
 /// Content ends here, above the rule over the buttons.
 pub const CONTENT_BOTTOM: f32 = RULE_Y - 12.0;
 const COLUMN: f32 = 380.0;
+/// The pictures of Fenek on an island (`look.rs`): its top in the card, its height at most, the gap
+/// under it, and the least height worth drawing; a screen with more to say draws it
+/// smaller, or not at all.
+const ART_TOP: f32 = 72.0;
+const ART_H: f32 = 200.0;
+const ART_GAP: f32 = 18.0;
+const MIN_ART: f32 = 120.0;
+/// Over the install at work and its end, where a bar or a line follows the title.
+const WORK_ART_H: f32 = 190.0;
+/// The uninstaller's field for the answer, at its tallest.
+const NOTE_H: f32 = 120.0;
 
 /// Why a folder cannot be used, shown under it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -155,6 +167,17 @@ pub enum Feedback {
     Failed,
 }
 
+/// The report of a failure, once "Tell us" is pressed (`report.rs`).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub enum Told {
+    #[default]
+    Idle,
+    Sending,
+    /// Stored, with the number the player can give us.
+    Sent(String),
+    Failed,
+}
+
 /// The uninstaller's state (stage 4).
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Removal {
@@ -171,6 +194,12 @@ pub struct Removal {
     /// "Uninstall" was pressed while the game runs: removal begins when it ends.
     pub waiting: bool,
     pub phase: RemovePhase,
+    /// How the question is asked.
+    pub ask: crate::reason::Ask,
+    /// The answer typed in the player's words (`reason::Ask::Text`).
+    pub note: String,
+    /// The field's caret is drawn now (it blinks).
+    pub caret: bool,
     /// Some of what was to be erased is still there.
     pub left: bool,
     /// Some of the launcher's sign-ins are still in Windows.
@@ -264,6 +293,11 @@ pub struct Model {
     pub picker: Option<Picker>,
     /// What the fast path says about free space on a fresh install.
     pub space: Option<SpaceNote>,
+    /// "Tell us" on a failure screen.
+    pub told: Told,
+    /// The game the player came for from the site's Minecraft pages (`look.rs`): the
+    /// words name it.
+    pub look: Option<Look>,
 }
 
 /// Free space for the games on a fresh install, said on the fast path.
@@ -540,6 +574,31 @@ impl Out<'_> {
     }
 
     /// A quiet button: an icon and words in the accent's text color.
+    /// A quiet button at work: its label, muted, and no press.
+    fn quiet_busy(&mut self, x: f32, y: f32, icon: Icon, label: &str) {
+        let t = self.m.theme;
+        let font = Font::new(15.0, Weight::Semibold);
+        let tw = self.measure.width(&[Span::plain(label)], font).ceil() + 6.0;
+        self.push(
+            Rect::new(x, y + (BUTTON_H - 20.0) / 2.0, 20.0, 20.0),
+            Kind::Icon {
+                icon,
+                color: t.muted,
+            },
+            None,
+            0.0,
+        );
+        self.line(
+            x + 30.0,
+            y + (BUTTON_H - font.line()) / 2.0,
+            tw,
+            label,
+            font,
+            t.muted,
+            Align::Start,
+        );
+    }
+
     fn quiet(&mut self, x: f32, y: f32, icon: Icon, label: &str, action: Action) {
         let t = self.m.theme;
         let font = Font::new(15.0, Weight::Semibold);
@@ -593,6 +652,7 @@ impl Out<'_> {
             Tone::Danger => (t.danger_bg, t.danger_text, Icon::Warning),
             Tone::Warn => (t.warn_bg, t.warn_text, Icon::Warning),
             Tone::Info => (t.info_bg, t.info_text, Icon::Info),
+            Tone::Done => (t.hover, t.accent_text, Icon::Check),
         };
         let font = Font::new(15.0, Weight::Regular);
         let tw = CW - 48.0 - 16.0;
@@ -613,6 +673,39 @@ impl Out<'_> {
             Align::Start,
         );
         h
+    }
+
+    /// The picture of `scene`, `h` tall, across the card's middle at `y`.
+    fn picture(&mut self, scene: Scene, y: f32, h: f32) {
+        let w = Scene::width_at(h);
+        self.push(
+            Rect::new(((WIDTH - w) / 2.0).round(), y.round(), w, h.round()),
+            Kind::Picture(scene),
+            None,
+            0.0,
+        );
+    }
+
+    /// The picture of `scene` above `block` pixels of a screen's own: where that
+    /// block starts, or `None` when the picture does not fit (too much to say).
+    fn picture_above(&mut self, scene: Scene, block: f32, most: f32) -> Option<f32> {
+        let h = (CONTENT_BOTTOM - ART_TOP - ART_GAP - block)
+            .min(most)
+            .floor();
+        if h < MIN_ART {
+            return None;
+        }
+        self.picture(scene, ART_TOP, h);
+        Some(ART_TOP + h + ART_GAP)
+    }
+
+    /// The picture of `scene` in the middle of what is left of the content under `y`.
+    fn picture_below(&mut self, scene: Scene, y: f32) {
+        let room = CONTENT_BOTTOM - y - 2.0 * ART_GAP;
+        let h = room.min(ART_H).floor();
+        if h >= MIN_ART {
+            self.picture(scene, y + ART_GAP + (room - h) / 2.0, h);
+        }
     }
 
     fn rule(&mut self) {
@@ -709,6 +802,8 @@ enum Tone {
     Info,
     Warn,
     Danger,
+    /// Done as asked: the report is sent.
+    Done,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1333,7 +1428,13 @@ fn legal(o: &mut Out) {
 }
 
 /// A title, a lead and a notice, together in the middle of the card.
-fn lead_block(o: &mut Out, title: &str, lead: Option<&str>, notice: Option<(Vec<Span>, Tone)>) {
+fn lead_block(
+    o: &mut Out,
+    title: &str,
+    lead: Option<&str>,
+    notice: Option<(Vec<Span>, Tone)>,
+    art: Option<Scene>,
+) {
     let t = o.m.theme;
     let tf = Font::new(28.0, Weight::Bold);
     let lf = Font::new(16.0, Weight::Regular);
@@ -1349,9 +1450,12 @@ fn lead_block(o: &mut Out, title: &str, lead: Option<&str>, notice: Option<(Vec<
     });
     let ph = notice.as_ref().map_or(0.0, |(s, _)| o.panel_h(s) + 20.0);
     let block = th + lh + ph;
-    let mut y = (TOP + (CONTENT_BOTTOM - TOP - block) / 2.0)
-        .max(TOP)
-        .round();
+    let above = art.and_then(|scene| o.picture_above(scene, block, ART_H));
+    let mut y = above.unwrap_or_else(|| {
+        (TOP + (CONTENT_BOTTOM - TOP - block) / 2.0)
+            .max(TOP)
+            .round()
+    });
     y += o.text(
         Rect::new(X, y, CW, th),
         vec![Span::plain(title)],
@@ -1394,8 +1498,13 @@ fn main_screen(o: &mut Out) {
             text::newer_title(lang, p.version.as_deref()),
             text::newer_lead(lang, &ours),
         ),
-        None if o.m.webview_missing => (w.title_webview.to_owned(), w.lead.to_owned()),
-        None => (w.title.to_owned(), w.lead.to_owned()),
+        // The game look names the game the player came for (`look.rs`).
+        None => match o.m.look.as_ref().map(|l| l.version.as_deref()) {
+            Some(Some(v)) => (text::game_title(lang, v), text::game_lead(lang, v)),
+            Some(None) => (w.game_title_any.to_owned(), w.lead.to_owned()),
+            None if o.m.webview_missing => (w.title_webview.to_owned(), w.lead.to_owned()),
+            None => (w.title.to_owned(), w.lead.to_owned()),
+        },
     };
     let notice = match standing {
         None if o.m.webview_missing => Some((
@@ -1435,7 +1544,7 @@ fn main_screen(o: &mut Out) {
             }
         }
     };
-    lead_block(o, &title, Some(&lead), notice);
+    lead_block(o, &title, Some(&lead), notice, Some(Scene::Idle));
     o.rule();
     if standing == Some(Standing::Newer) {
         o.footer_right(&[(w.open, Action::OpenInstalled, true)]);
@@ -1485,6 +1594,7 @@ fn old_screen(o: &mut Out, name: Option<&str>) {
         w.old_title,
         lead.as_deref(),
         Some((vec![Span::plain(w.old_note)], Tone::Warn)),
+        None,
     );
     o.rule();
     o.footer_right(&[(w.close, Action::Close, true)]);
@@ -1768,17 +1878,23 @@ fn working_screen(o: &mut Out) {
     let lang = o.m.lang;
     let w = lang.words();
     let p = &o.m.progress;
-    let title = if o.m.update {
-        w.working_update
-    } else {
-        w.working
+    let version = o.m.look.as_ref().map(|l| l.version.as_deref());
+    let title = match version {
+        _ if o.m.update => w.working_update.to_owned(),
+        Some(Some(v)) => text::game_working(lang, v),
+        Some(None) => w.game_working_any.to_owned(),
+        None => w.working.to_owned(),
+    };
+    let next = match version {
+        Some(Some(v)) => text::game_next(lang, v),
+        _ => w.next.to_owned(),
     };
     let tf = Font::new(22.0, Weight::Bold);
     let sf = Font::new(14.0, Weight::Regular);
     let below: Option<(Vec<Span>, bool)> = match p.phase {
         Phase::WebView | Phase::Download => Some((vec![Span::plain(w.webview_note)], true)),
         Phase::Files if !p.found.is_empty() => Some((text::found(lang, &p.found), true)),
-        Phase::Files => Some((vec![Span::plain(w.next)], false)),
+        Phase::Files => Some((vec![Span::plain(next)], false)),
     };
     let below_h = below.as_ref().map_or(0.0, |(s, panel)| {
         if *panel {
@@ -1789,19 +1905,26 @@ fn working_screen(o: &mut Out) {
             Font::new(15.0, Weight::Regular).line()
         }
     });
-    let block = 48.0 + 16.0 + tf.line() + 16.0 + 6.0 + 10.0 + sf.line() + 24.0 + below_h;
-    let mut y = (TOP + (CONTENT_BOTTOM - TOP - block) / 2.0)
-        .max(TOP)
-        .round();
+    let words = tf.line() + 16.0 + 6.0 + 10.0 + sf.line() + 24.0 + below_h;
     let cx = (WIDTH - COLUMN) / 2.0;
-    o.push(
-        Rect::new((WIDTH - 48.0) / 2.0, y, 48.0, 48.0),
-        Kind::Logo,
-        None,
-        0.0,
-    );
-    y += 48.0 + 16.0;
-    y += o.line(X, y, CW, title, tf, t.text, Align::Center) + 16.0;
+    // The game look's picture takes the logo's place.
+    let mut y = match o.picture_above(Scene::Build, words, WORK_ART_H) {
+        Some(y) => y,
+        None => {
+            let block = 48.0 + 16.0 + words;
+            let y = (TOP + (CONTENT_BOTTOM - TOP - block) / 2.0)
+                .max(TOP)
+                .round();
+            o.push(
+                Rect::new((WIDTH - 48.0) / 2.0, y, 48.0, 48.0),
+                Kind::Logo,
+                None,
+                0.0,
+            );
+            y + 48.0 + 16.0
+        }
+    };
+    y += o.line(X, y, CW, &title, tf, t.text, Align::Center) + 16.0;
     let track = if t.dark { t.border_strong } else { t.border };
     o.push(
         Rect::new(cx, y, COLUMN, super::BAR_HEIGHT),
@@ -1851,7 +1974,7 @@ fn working_screen(o: &mut Out) {
     }
 }
 
-fn centered(o: &mut Out, title: &str, lead: &str) {
+fn centered(o: &mut Out, title: &str, lead: &str, art: Option<Scene>) {
     let t = o.m.theme;
     let tf = Font::new(22.0, Weight::Bold);
     let lf = Font::new(16.0, Weight::Regular);
@@ -1859,17 +1982,24 @@ fn centered(o: &mut Out, title: &str, lead: &str) {
         .measure
         .height(&[Span::plain(lead)], lf, CW)
         .max(lf.line());
-    let block = 48.0 + 16.0 + tf.line() + 8.0 + lh;
-    let mut y = (TOP + (CONTENT_BOTTOM - TOP - block) / 2.0)
-        .max(TOP)
-        .round();
-    o.push(
-        Rect::new((WIDTH - 48.0) / 2.0, y, 48.0, 48.0),
-        Kind::Logo,
-        None,
-        0.0,
-    );
-    y += 48.0 + 16.0;
+    let words = tf.line() + 8.0 + lh;
+    let above = art.and_then(|scene| o.picture_above(scene, words, WORK_ART_H));
+    let mut y = match above {
+        Some(y) => y,
+        None => {
+            let block = 48.0 + 16.0 + words;
+            let y = (TOP + (CONTENT_BOTTOM - TOP - block) / 2.0)
+                .max(TOP)
+                .round();
+            o.push(
+                Rect::new((WIDTH - 48.0) / 2.0, y, 48.0, 48.0),
+                Kind::Logo,
+                None,
+                0.0,
+            );
+            y + 48.0 + 16.0
+        }
+    };
     y += o.line(X, y, CW, title, tf, t.text, Align::Center) + 8.0;
     o.text(
         Rect::new(X, y, CW, lh),
@@ -1915,7 +2045,34 @@ fn failed_screen(o: &mut Out, failure: Failure) {
             Vec::new()
         }
     };
-    o.panel(y, message, true);
+    y += o.panel(y, message, true);
+    // "Tell us": what failed and this run's short log go to us (`report.rs`).
+    let reports = !matches!(failure, Failure::NotInstalled);
+    if reports {
+        let note = match &o.m.told {
+            Told::Sent(number) => Some((text::report_sent(o.m.lang, number), Tone::Done)),
+            Told::Failed => Some((vec![Span::plain(w.report_failed)], Tone::Warn)),
+            Told::Idle | Told::Sending => None,
+        };
+        if let Some((spans, tone)) = note {
+            y += 12.0;
+            y += o.panel_in(y, spans, tone);
+        }
+        match &o.m.told {
+            Told::Sent(_) => o.quiet(
+                X + 8.0,
+                BUTTON_Y,
+                Icon::External,
+                w.discord,
+                Action::Discord,
+            ),
+            Told::Sending => o.quiet_busy(X + 8.0, BUTTON_Y, Icon::Chat, o.m.lang.un().sending),
+            Told::Idle | Told::Failed => {
+                o.quiet(X + 8.0, BUTTON_Y, Icon::Chat, w.report, Action::Report);
+            }
+        }
+    }
+    o.picture_below(Scene::Oops, y);
     o.rule();
     if matches!(failure, Failure::NoPackage | Failure::NotInstalled) {
         o.footer_right(&[(w.close, Action::Close, false)]);
@@ -2141,19 +2298,21 @@ fn removed_screen(o: &mut Out) {
     o.rule();
     let close = lang.words().close;
     if !r.asks {
+        o.picture_below(Scene::Bye, y);
         o.footer_right(&[(close, Action::Close, true)]);
         return;
     }
     y += 22.0;
     let small = Font::new(14.0, Weight::Regular);
     if r.feedback == Feedback::Sent {
-        o.text(
+        y += o.text(
             Rect::new(X, y, CW, 20.0),
             vec![Span::plain(u.sent)],
             Font::new(16.0, Weight::Semibold),
             t.accent_text,
             Align::Start,
         );
+        o.picture_below(Scene::Bye, y);
         o.footer_right(&[(close, Action::Close, true)]);
         return;
     }
@@ -2164,6 +2323,10 @@ fn removed_screen(o: &mut Out) {
         t.text,
         Align::Start,
     ) + 8.0;
+    if r.ask == crate::reason::Ask::Text {
+        note_field(o, y, &r);
+        return;
+    }
     let col = CW / 2.0;
     let open = r.feedback != Feedback::Sending;
     for (i, label) in u.reasons.iter().enumerate() {
@@ -2193,6 +2356,94 @@ fn removed_screen(o: &mut Out) {
     o.footer_right_in(&[
         (close, Action::Close, false, true),
         (send, Action::Send, true, open && r.reason.is_some()),
+    ]);
+}
+
+/// The answer in the player's own words: the field, its count, the line on what is sent
+/// (or that sending failed), and "Close" and "Send".
+fn note_field(o: &mut Out, mut y: f32, r: &Removal) {
+    let t = o.m.theme;
+    let lang = o.m.lang;
+    let u = lang.un();
+    let close = lang.words().close;
+    let open = r.feedback != Feedback::Sending;
+    let font = Font::new(15.0, Weight::Regular);
+    let small = Font::new(14.0, Weight::Regular);
+    let (line, color) = if r.feedback == Feedback::Failed {
+        (u.send_failed, t.danger_text)
+    } else {
+        (u.why_note_text, t.muted)
+    };
+    // The line under the field as long as the language makes it, at least two lines.
+    let line_h = [u.why_note_text, u.send_failed]
+        .iter()
+        .map(|l| o.measure.height(&[Span::plain(*l)], small, CW))
+        .fold(2.0 * small.line(), f32::max);
+    // The field shrinks on a screen that says more above it (a warning, Steam).
+    let below = 4.0 + small.line() + 12.0 + line_h;
+    let h = (CONTENT_BOTTOM - y - below).clamp(2.0 * font.line() + 24.0, NOTE_H);
+    let field = Rect::new(X, y, CW, h);
+    // The field has the keys while the answer can be changed: a ring of two pixels in
+    // the accent, as a field with the focus.
+    o.push(
+        field,
+        Kind::Box {
+            fill: Some(t.surface),
+            stroke: Some(if open { t.accent } else { t.border }),
+            radius: 8.0,
+        },
+        open.then_some(Action::Note),
+        8.0,
+    );
+    if open {
+        o.push(
+            field.inset(1.0),
+            Kind::Box {
+                fill: None,
+                stroke: Some(t.accent),
+                radius: 7.0,
+            },
+            None,
+            0.0,
+        );
+    }
+    let inner = Rect::new(X + 14.0, y + 12.0, CW - 28.0, h - 24.0);
+    if r.note.is_empty() {
+        o.text(
+            inner,
+            vec![Span::plain(u.note_placeholder)],
+            font,
+            t.muted,
+            Align::Start,
+        );
+    }
+    o.push(
+        inner,
+        Kind::Field {
+            text: r.note.clone(),
+            font,
+            color: t.text,
+            caret: (open && r.caret).then_some(t.text),
+        },
+        None,
+        0.0,
+    );
+    y += h + 4.0;
+    let count = format!("{} / {}", r.note.chars().count(), crate::report::MAX_NOTE);
+    o.line(X, y, CW, &count, small, t.muted, Align::End);
+    y += small.line() + 12.0;
+    o.text(
+        Rect::new(X, y, CW, line_h),
+        vec![Span::plain(line)],
+        small,
+        color,
+        Align::Start,
+    );
+    let send = if open { u.send } else { u.sending };
+    let typed = !r.note.trim().is_empty();
+    o.footer_right_in(&[
+        (close, Action::Close, false, true),
+        (send, Action::Send, true, open && typed),
     ]);
 }
 
@@ -2230,10 +2481,10 @@ pub fn build(m: &Model, measure: &dyn Measure) -> Vec<Item> {
         Screen::Settings => settings_screen(&mut o),
         Screen::Working => working_screen(&mut o),
         Screen::Opening => {
-            centered(&mut o, w.opening_title, w.opening_lead);
+            centered(&mut o, w.opening_title, w.opening_lead, Some(Scene::Done));
         }
         Screen::NotOpened => {
-            centered(&mut o, w.not_opened_title, w.not_opened);
+            centered(&mut o, w.not_opened_title, w.not_opened, None);
             o.rule();
             o.footer_right(&[
                 (w.close, Action::Close, false),
@@ -2252,7 +2503,9 @@ pub fn build(m: &Model, measure: &dyn Measure) -> Vec<Item> {
         let panel = picker::panel(p.shown(m.lang).len());
         o.items.retain(|it| match it.rect.intersect(&panel) {
             None => true,
-            Some(part) => part != it.rect && !matches!(it.kind, Kind::Text { .. }),
+            Some(part) => {
+                part != it.rect && !matches!(it.kind, Kind::Text { .. } | Kind::Picture(_))
+            }
         });
         for item in &mut o.items {
             if item.action.is_some_and(|a| !a.in_language_list()) {
@@ -2512,6 +2765,8 @@ pub mod tests {
             removal: None,
             picker: None,
             space: None,
+            told: Told::Idle,
+            look: None,
         }
     }
 
@@ -2570,6 +2825,15 @@ pub mod tests {
         }
         p
     }
+
+    /// The samples also shown with the game the player came for (`look.rs`).
+    const GAME_SAMPLES: [&str; 5] = [
+        "main",
+        "main-webview",
+        "main-low",
+        "working",
+        "working-found",
+    ];
 
     pub fn all_samples() -> Vec<(String, Model)> {
         const GIB: u64 = 1024 * 1024 * 1024;
@@ -2920,6 +3184,63 @@ pub mod tests {
                         }),
                     ),
                     (
+                        "un-done-typed",
+                        removal_sample(lang, dark, Screen::Removed, |r| {
+                            r.asks = true;
+                            r.caret = true;
+                            r.note = "Didn't find how to add shaders, and my friend plays in another launcher".into();
+                        }),
+                    ),
+                    (
+                        "un-done-typed-long",
+                        removal_sample(lang, dark, Screen::Removed, |r| {
+                            r.asks = true;
+                            r.caret = true;
+                            r.note = "word ".repeat(100).trim_end().into();
+                        }),
+                    ),
+                    (
+                        "un-done-typed-sending",
+                        removal_sample(lang, dark, Screen::Removed, |r| {
+                            r.asks = true;
+                            r.note = "Runs slowly on my laptop".into();
+                            r.feedback = Feedback::Sending;
+                        }),
+                    ),
+                    (
+                        "failed-telling",
+                        Model {
+                            told: Told::Sending,
+                            ..sample(lang, dark, Screen::Failed(Failure::Package(Some(2))))
+                        },
+                    ),
+                    (
+                        "failed-told",
+                        Model {
+                            told: Told::Sent("3F2A-91C4".into()),
+                            ..sample(lang, dark, Screen::Failed(Failure::Package(Some(2))))
+                        },
+                    ),
+                    (
+                        "failed-told-failed",
+                        Model {
+                            told: Told::Failed,
+                            ..sample(lang, dark, Screen::Failed(Failure::Folder))
+                        },
+                    ),
+                    (
+                        "un-failed-told",
+                        Model {
+                            told: Told::Sent("3F2A-91C4".into()),
+                            ..removal_sample(
+                                lang,
+                                dark,
+                                Screen::Failed(Failure::Remove(Some(5))),
+                                |_| {},
+                            )
+                        },
+                    ),
+                    (
                         "un-done-left-ask",
                         removal_sample(lang, dark, Screen::Removed, |r| {
                             r.asks = true;
@@ -2962,6 +3283,22 @@ pub mod tests {
                         },
                     ),
                 ];
+                // The words for the game the player came for (`look.rs`).
+                let game: Vec<(String, Model)> = screens
+                    .iter()
+                    .filter(|(name, _)| GAME_SAMPLES.contains(name))
+                    .map(|(name, m)| {
+                        let mut m = m.clone();
+                        m.look = Some(Look {
+                            version: (*name != "main-low").then(|| "1.21.4".to_owned()),
+                        });
+                        (format!("game-{name}"), m)
+                    })
+                    .collect();
+                let screens = screens
+                    .into_iter()
+                    .map(|(name, m)| (name.to_owned(), m))
+                    .chain(game);
                 for (name, m) in screens {
                     out.push((
                         format!(
@@ -2975,6 +3312,37 @@ pub mod tests {
             }
         }
         out
+    }
+
+    /// The picture sits inside the content, clear of every word and control, on each
+    /// screen that draws it.
+    #[test]
+    fn the_pictures_keep_clear_of_the_words() {
+        let mut drawn = 0;
+        for (name, m) in all_samples() {
+            let items = build(&m, &Rough);
+            let pictures: Vec<&Item> = items
+                .iter()
+                .filter(|i| matches!(i.kind, Kind::Picture(_)))
+                .collect();
+            for p in &pictures {
+                drawn += 1;
+                let r = p.rect;
+                assert!(
+                    r.y >= CARD.y && r.bottom() <= CONTENT_BOTTOM + 0.5,
+                    "{name} {r:?}"
+                );
+                assert!(r.x >= CARD.x && r.right() <= CARD.right(), "{name} {r:?}");
+                assert!(r.h >= MIN_ART && r.h <= ART_H, "{name} {r:?}");
+                for other in &items {
+                    let words = matches!(other.kind, Kind::Text { .. }) || other.action.is_some();
+                    if words && !std::ptr::eq(other, *p) {
+                        assert!(other.rect.intersect(&r).is_none(), "{name}: {other:?}");
+                    }
+                }
+            }
+        }
+        assert!(drawn > 0);
     }
 
     #[test]
@@ -3123,16 +3491,50 @@ pub mod tests {
     }
 
     #[test]
+    fn the_answer_in_words_is_sent_only_once_typed() {
+        let actions = |edit: fn(&mut Removal)| -> Vec<Action> {
+            let mut m = removal_sample(Lang::Ru, false, Screen::Removed, edit);
+            if let Some(r) = m.removal.as_mut() {
+                r.ask = crate::reason::Ask::Text;
+            }
+            build(&m, &Rough)
+                .iter()
+                .filter_map(|i| i.action)
+                .filter(|a| *a != Action::Language)
+                .collect()
+        };
+        let empty = actions(|r| r.asks = true);
+        assert!(empty.contains(&Action::Note) && !empty.contains(&Action::Send));
+        let spaces = actions(|r| {
+            r.asks = true;
+            r.note = "   ".into();
+        });
+        assert!(!spaces.contains(&Action::Send));
+        let typed = actions(|r| {
+            r.asks = true;
+            r.note = "slow".into();
+        });
+        assert!(typed.contains(&Action::Send));
+        let sending = actions(|r| {
+            r.asks = true;
+            r.note = "slow".into();
+            r.feedback = Feedback::Sending;
+        });
+        assert_eq!(sending, vec![Action::Close]);
+    }
+
+    #[test]
     fn the_reason_is_asked_only_when_allowed_and_sent_only_when_picked() {
         let actions = |edit: fn(&mut Removal)| -> Vec<Action> {
-            build(
-                &removal_sample(Lang::Ru, false, Screen::Removed, edit),
-                &Rough,
-            )
-            .iter()
-            .filter_map(|i| i.action)
-            .filter(|a| *a != Action::Language)
-            .collect()
+            let mut m = removal_sample(Lang::Ru, false, Screen::Removed, edit);
+            if let Some(r) = m.removal.as_mut() {
+                r.ask = crate::reason::Ask::Reasons;
+            }
+            build(&m, &Rough)
+                .iter()
+                .filter_map(|i| i.action)
+                .filter(|a| *a != Action::Language)
+                .collect()
         };
         // Statistics off: only "Close".
         assert_eq!(actions(|_| {}), vec![Action::Close]);

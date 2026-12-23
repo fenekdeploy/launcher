@@ -2376,7 +2376,8 @@
       "gameRunning": "Tumatakbo ang laro.",
       "runningCommand": "Pinapatakbo ang command…",
       "offline": "Walang koneksiyon sa internet. Magsisimula pa rin ang mga naka-install na bersiyon, pero hindi masuri online ang mga Microsoft Account kaya maaaring hindi gumana ang multiplayer at Realms. Maghihintay sa pila ang mga pag-install at pag-aayos hanggang makakonekta ka ulit.",
-      "graphicsRestarted": "Ni-restart ang laro sa ibang graphics mode."
+      "graphicsRestarted": "Ni-restart ang laro sa ibang graphics mode.",
+      "backToGame": "Balik sa laro"
     },
     "createForm": {
       "title": "Bagong Instance",
@@ -2700,7 +2701,7 @@
           "lock": "I-lock ang hirap",
           "lockHint": "Hindi na ito mababago sa laro, pero puwede mo itong i-unlock dito anumang oras.",
           "cheats": "Payagan ang mga cheat",
-          "cheatsHint": "Magagamit mo ang /gamemode, /time, /tp at iba pang command. Gumagana pa rin ang mga advancement.",
+          "cheatsHint": "Magagamit ninyo ang /gamemode, /time, /tp at iba pang command. Makakakuha pa rin kayo ng mga advancement.",
           "hardcore": "Hardcore na Mundo: laging Mahirap ang antas at naka-lock ito sa laro.",
           "inUse": "Bukas sa laro ang Mundong ito. Isara ito para mabago ang mga tuntunin nito.",
           "written": "Na-save na sa Mundo. Ilalapat ng laro ang mga pagbabago sa susunod na pagbukas ng Mundo.",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "nakabukas sa ibang device",
           "openNotice": "Nakabukas sa ibang device ang isa sa mga Mundong ito. Kung bubuksan mo rin ito rito, parehong kopya ang mase-save."
         },
-        "syncOff": "Sa device na ito lang mananatili ang {name}. Mananatili rin sa cloud ang kopya nito.",
+        "syncOff": "Sa device na ito na lang mase-save ang Mundong “{name}”. Hindi mabubura ang kopya nito sa cloud.",
         "syncOn": "Nagsi-sync na ulit ang {name}."
       },
       "graphicsByPack": "Itinakda ng gumawa ng Modpack",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "Awtomatiko",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Sa Awtomatiko, MobileGlues ang pinipili para sa 1.17+ at GL4ES para sa mga Modpack na 1.16 o mas luma. Baguhin lang ito kung may mali sa pag-display ng laro o ng isang Mod.",
-      "phoneRendererWarnMobileglues": "Walang suporta ang MobileGlues para sa fixed-function ng OpenGL 2.1 — maaaring walang lumabas sa screen sa Minecraft 1.16 o mas luma; gamitin ang GL4ES (o Awtomatiko)."
+      "phoneRendererHint": "Sa Awtomatiko, MobileGlues ang pinipili para sa mga Modpack na Minecraft 1.17 o mas bago, at GL4ES para sa 1.16 o mas luma. Baguhin lang ito kung may mali sa pag-display ng laro o ng isang Mod.",
+      "phoneRendererWarnMobileglues": "Walang suporta ang MobileGlues para sa fixed-function ng OpenGL 2.1 — maaaring walang lumabas sa screen sa Minecraft 1.16 o mas luma. Piliin ang GL4ES o Awtomatiko.",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Inirerekomenda: {mib, number, ::group-off} MiB para sa {reason}.",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "Simulan gamit ang ibang graphics card",
         "compat_mode": "Simulan sa compatibility mode",
         "without_sandbox": "Simulan nang walang sandbox",
-        "move_data": "Ilipat ang data sa ligtas na folder"
+        "move_data": "Ilipat ang data sa ligtas na folder",
+        "update_driver": "I-update ang graphics driver"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,12 +2892,12 @@
         "mixin_failed": {
           "title": "Hindi mabago ng Mod ang code ng laro",
           "cause": "Hindi nailapat ng {modId, select, none {isang Mod} other {Mod na {modId}}} ang mga pagbabago nito sa laro (Mixin). Karaniwan, para ito sa ibang bersiyon ng Minecraft o ng ibang Mod, o may salungatan ito sa ibang Mod.",
-          "fix": "I-update o alisin ang Mod na ito. Nasa page nito ang bersiyong para sa Minecraft at Mod Loader na ito."
+          "fix": "I-update o alisin ang Mod na ito. Nasa page nito kung aling bersiyon ang para sa inyong Minecraft at Mod Loader."
         },
         "mod_failed_to_load": {
           "title": "Hindi nagsimula ang Mod",
           "cause": "Nagka-error ang {modId, select, none {isang Mod} other {Mod na {modId}}} habang sinisimulan ito ng Mod Loader.",
-          "fix": "I-update o alisin ito. Kung kamakailan lang nagsimula ang pag-crash, alisin ang mga huli mong idinagdag na Mod."
+          "fix": "I-update o alisin ito. Kung kamakailan lang nagsimula ang pag-crash, alisin ang mga huli ninyong idinagdag na Mod."
         },
         "optifine_conflict": {
           "title": "Hindi gumagana rito ang OptiFine",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "Naubusan ng memory ang laro",
           "cause": "{options, select, none {Naubos ng laro ang lahat ng {memory, number, ::group-off} MiB na inilaan dito.} other {Naubos ng laro ang lahat ng {memory, number, ::group-off} MiB na inilaan dito ng JVM option na {options}.}}",
-          "fix": "{options, select, none {Dagdagan ang memory ng Instance: subukan muna ang {suggested, number, ::group-off} MiB. Mas marami ang kailangan kapag maraming Mod, may mga Shader, o malayo ang render distance.} other {Alisin ang {options} sa mga JVM option ng Instance at itakda ang memory sa mga setting nito: subukan muna ang {suggested, number, ::group-off} MiB. Mas nasusunod ang JVM option kaysa sa setting na iyon.}}"
+          "fix": "{options, select, none {{suggested, select, none {Wala nang mailalaang memory ang telepono para sa laro. Bawasan ang render distance o alisin ang ilang Mod o Shader, tapos simulan ulit ang laro.} other {Dagdagan ang memory ng Instance: subukan muna ang {suggested, number, ::group-off} MiB. Mas marami ang kailangan kapag maraming Mod, may mga Shader, o malayo ang render distance.}}} other {Alisin ang {options} sa mga JVM option ng Instance at itakda ang memory sa mga setting nito: subukan muna ang {suggested, number, ::group-off} MiB. Mas nasusunod ang JVM option kaysa sa setting na iyon.}}"
         },
         "pack_needs_memory": {
           "title": "Kailangan ng Modpack ng dagdag na memory",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "Nag-crash ang graphics ng telepono",
-          "cause": "Nag-crash ang laro sa graphics ng telepono{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues layer)} gl4es { (gl4es layer)} other {}}: {module}.",
-          "fix": "Babaan ang mga setting ng graphics at i-off ang mga Shader. Kung paulit-ulit itong nangyayari, i-update ang system ng telepono at ipadala sa amin ang ulat ng pag-crash para masuri namin ang teleponong ito."
+          "cause": "Nag-crash ang laro sa graphics driver ng inyong telepono{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues layer)} gl4es { (gl4es layer)} other {}}: {module}.",
+          "fix": "Babaan ang mga setting ng graphics at i-off ang mga Shader. Kung paulit-ulit itong nangyayari, i-update ang system ng inyong telepono at ipadala sa amin ang ulat ng pag-crash para masuri namin ang problema sa modelo ng inyong telepono."
         },
         "phone_crash": {
           "title": "Nag-crash ang laro sa labas ng Java sa telepono",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Naayos na ito sa Fenek {version}. I-update ang Launcher at buksan ulit ang laro.",
       "updateLauncher": "I-update ang Launcher",
-      "compatAuto": "Hindi nabuksan ng graphics card mo ang laro, kaya awtomatikong in-on ng Launcher ang compatibility mode at binubuksan ulit ang laro. Puwede mo itong i-off sa mga setting ng Instance."
+      "compatAuto": "Hindi nabuksan ng graphics card mo ang laro, kaya awtomatikong in-on ng Launcher ang compatibility mode at binubuksan ulit ang laro. Puwede mo itong i-off sa mga setting ng Instance.",
+      "loaderModList": {
+        "title": "Error sa listahan ng Mod ng {loader}",
+        "cause": "Nag-crash ang {loader} sa sarili nitong listahan ng Mod. Error ito ng Mod Loader, hindi ng mga Mod ninyo.",
+        "fix": "Sa susunod, huwag gamitin ang paghahanap at pag-sort sa listahan ng Mod. Walang problema sa mga Mod at Mundo ninyo."
+      }
     },
     "reports": {
       "offer": "Magpadala ng ulat sa mga developer",
@@ -3386,7 +3394,19 @@
       "allMine": "Lahat ng review ko",
       "fresh": "Bago",
       "retry": "Subukan muli",
-      "needWords": "Magsulat muna ng ilang salita."
+      "needWords": "Magsulat muna ng ilang salita.",
+      "complaint": {
+        "legend": "Ano ang problema sa Server na {name}?",
+        "reasons": {
+          "not_working": "Hindi makapasok o hindi gumagana",
+          "scam": "Panloloko: humihingi ng pera o password",
+          "abuse": "Pambabastos, pagmumura o 18+ na content",
+          "wrong_info": "Hindi totoo ang paglalarawan",
+          "other": "Iba pa"
+        },
+        "details": "Detalye (opsyonal)",
+        "detailsExample": "Halimbawa: may humihingi sa chat ng password ng inyong Account"
+      }
     },
     "deleteInstance": {
       "delete": "Burahin ang Instance",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Ang folder mo bilang user na ibinibigay ng operating system.",
           "custom": "Folder na pinili mo.",
-          "portable": "Portable mode: nakaimbak ang data sa tabi ng Launcher, kaya puwede mong ilipat ang buong folder sa ibang computer."
+          "portable": "Portable mode: nakaimbak ang data sa tabi ng Launcher, kaya puwede mong ilipat ang buong folder sa ibang computer.",
+          "defaultForJava": "Sarili ninyong folder sa ProgramData, dahil hindi mabasa ng Java ang pangalan ng inyong user folder."
         },
         "choose": "Ilipat sa ibang folder…",
         "toDefault": "Ibalik sa default na folder",
@@ -3969,7 +3990,7 @@
       "friends": "Mga kaibigan sa Feed",
       "friendsHint": "Mga imbitasyon sa Mundo, bukas na Mundo ng mga kaibigan, at friend request.",
       "worldBackups": "Ipaalala ang pag-backup ng Mundo",
-      "worldBackupsHint": "Card kapag dalawang linggo nang hindi na-backup ang isang Mundo na nilaro mo kamakailan.",
+      "worldBackupsHint": "May lalabas na card kapag dalawang linggo nang hindi na-backup ang isang Mundong nilaro ninyo kamakailan.",
       "memories": "Mga dating Screenshot",
       "memoriesHint": "Isang beses bawat linggo, may Screenshot na kuha noong isang buwan o isang taon ang nakalipas.",
       "week": "Buod ng linggo",
@@ -4030,24 +4051,24 @@
       "forYouTitle": "Tab na “Para sa iyo”",
       "forYouHint": "Piliin kung aling mga personal na card ang lalabas sa “Para sa iyo”. Puwede ring itago ang kahit anong card sa menu nitong ⋯.",
       "forYouResume": "Ituloy ang laro",
-      "forYouResumeHint": "Mabilis na pagbukas ng 1–2 Instance na huli mong nilaro, kasama ang oras ng paglalaro.",
+      "forYouResumeHint": "Mabilis na pagbukas ng 1–2 Instance na huli ninyong nilaro.",
       "forYouMods": "Mga Mod at Modpack para sa mga Instance mo",
       "forYouModsHint": "Mga Mod, Shader at Modpack na tugma sa bersiyon ng laro at Mod Loader mo.",
       "forYouServers": "Mga Server para sa bersiyon mo",
-      "forYouServersHint": "Mga aktibong Server mula sa katalogo na tugma sa napili mong Instance.",
+      "forYouServersHint": "Mga aktibong Server mula sa katalogo na tugma sa napili ninyong Instance.",
       "forYouChannels": "Mga channel at stream mo",
       "forYouChannelsHint": "Mga bagong video at live stream mula sa mga paborito at idinagdag mong YouTube at Twitch channel.",
       "forYouTip": "Tip ngayong araw",
       "forYouTipHint": "Maikling tip araw-araw tungkol sa mga feature at keyboard shortcut ng Launcher.",
       "videoLanguagesTitle": "Mga wika ng video at stream",
       "videoLanguagesHint": "Pumili ng isa o higit pang wika (hanggang {max, number}), o sundin ang wika ng interface.",
-      "videoLangInterface": "Wika ng interface ({language})",
-      "videoLangCustom": "Mga napiling wika ({count, number})",
       "videoLangSearch": "Maghanap sa {count, number} wika",
-      "videoLangEmpty": "Walang napiling wika — ginagamit ang wika ng interface ({language}).",
       "videoLangLimit": "Napili na ang pinakamaraming pinapayagang wika: {max, number}. Mag-alis ng isa para makapagdagdag ng iba.",
       "videoLangRemove": "Alisin ang {name}",
-      "videoLangInterfaceNote": "Awtomatikong pinipili ang mga video at stream ayon sa wika ng interface mo ({language})."
+      "videoLangAsInterface": "{language}, gaya ng interface",
+      "videoLangChange": "Baguhin",
+      "videoLangPicked": "{count, number} sa {max, number} ang napili",
+      "videoLangDone": "Tapos na"
     },
     "privacy": {
       "stats": "Anonimong estadistika",
@@ -4533,7 +4554,7 @@
         "otherOpen": "Buksan ang Screenshot ng Instance na {name} noong {date}"
       },
       "start": {
-        "title": "Lalabas ang mga Screenshot kapag nakapaglaro ka na",
+        "title": "Dito lalabas ang inyong mga Screenshot",
         "text": "Kusang naiipon dito ang mga Screenshot mula sa lahat ng Instance, nakaayos ayon sa Instance at araw.",
         "steps": "Paano ito gumagana",
         "create": "Gumawa ng Instance",
@@ -4869,7 +4890,10 @@
         "turnOn": "Sabay ding ia-activate: {names}",
         "held": "{title}: sinusuri pa ng katalogo kung may malware ang file na ito, kaya hindi pa ito mai-install.",
         "instead": "Gumagana sa Instance na ito ang bersiyon {number} ng proyektong ito.",
-        "takeInstead": "Gamitin ang bersiyon {number}"
+        "takeInstead": "Gamitin ang bersiyon {number}",
+        "gameRunning": "Bukas ang Minecraft. Ise-save nito ang inyong Mundo at magsasara, saka magsisimula ang pag-install.",
+        "closeAndInstall": "Isara ang laro at i-install",
+        "closing": "Isinasara ang laro…"
       },
       "problems": {
         "intro": "Batay sa mga file ng mga Mod, maaaring hindi magbukas ang laro dahil dito:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Ayusin at maglaro",
         "playNewer": "I-update sa {n} at maglaro",
         "playOlder": "Ibalik sa {n} at maglaro",
-        "playOff": "I-off at maglaro"
+        "playOff": "I-off at maglaro",
+        "driverTitle": "Nagka-crash ang laro sa graphics driver na ito",
+        "driverHelp": "Madalas mag-crash ang laro ng ibang manlalaro sa bersiyong ito ng driver. Kung itutuloy pa rin ninyo, hindi na namin kayo tatanungin ulit tungkol sa bersiyong ito.",
+        "driverText": "Madalas mag-crash ang laro sa driver na {maker} {version}. Baka maayos ito ng mas bagong driver.",
+        "driverTextFix": "Madalas mag-crash ang laro sa driver na {maker} {version}. Naayos na ito sa bersiyong {fix}.",
+        "driverUpdate": "I-update ang graphics driver"
       },
       "world": {
         "title": "Idagdag ang map na {title} sa {name}",
@@ -6088,7 +6117,7 @@
       "modsFrom": "Mula sa Instance na “{name}”.",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "Mas mababa ang ping kung si {nick} ang magbubukas ng Mundong ito: magiging mga {worst, number} ms ang pinakamataas na ping sa Room sa halip na {now, number} ms.",
-      "modsGuests": "Kapag sumali ang mga kaibigan, makukuha nila ang mga Mod na kailangan ng laro nila at makikita muna kung alin ang bago.",
+      "modsGuests": "Kapag sumali ang mga kaibigan, makikita muna nila kung aling mga Mod ang wala pa sa kanila. Pagkatapos, ii-install ng Launcher ang mga kailangan nila.",
       "restartingNow": "Nagre-restart",
       "stages": {
         "server": "Inihahanda ang Server ng Mundo at Java",
@@ -6315,7 +6344,8 @@
         "wake_failed": "Hindi nabuksan ang Mundo. Mukhang naka-off o abala ang computer ng may-ari. Subukan ulit mamaya.",
         "solo_harmful_mods": "Naka-block ang ilang Mod sa Instance na ito dahil mapanganib ang mga ito.",
         "handoff_active": "Inililipat ngayon ang Mundong ito sa ibang miyembro. Hintaying matapos ang paglilipat o kanselahin ito.",
-        "hosting_active": "Bukas ngayon ang Mundo. Isara muna ito bago ilipat ang pagho-host."
+        "hosting_active": "Bukas ngayon ang Mundo. Isara muna ito bago ilipat ang pagho-host.",
+        "no_files_yet": "Wala pang mga file ang Mundong ito. Lalabas ang mga ito kapag may naglaro na rito sa unang pagkakataon."
       },
       "import": {
         "open": "Mag-import ng Mundo",
@@ -6415,10 +6445,18 @@
         "inviteTitle": "Mag-imbita ng kaibigan",
         "inviteText": "Ipadala ang code sa chat ng Mga Kaibigan o sa kahit anong messaging app.",
         "playTitle": "Maglaro nang sama-sama",
-        "playText": "Bukas ang Mundo habang bukas ang Launcher mo. Pagkatapos ng bawat laro, nagse-save ang Launcher ng Backup."
+        "playText": "Bukas ang Mundo habang bukas ang Launcher mo. Pagkatapos ng bawat laro, nagse-save ang Launcher ng Backup.",
+        "phoneText": "Sumali sa Mundo ng kaibigan gamit ang code, o mag-imbita ng mga kaibigan sa inyong Mundo mula mismo sa laro.",
+        "phoneSteps": "Paano mag-imbita ng mga kaibigan sa inyong Mundo",
+        "openTitle": "Buksan ang inyong Mundo",
+        "openText": "Simulan ang laro at pumasok sa isang single-player na Mundo.",
+        "callTitle": "I-tap ang “Mag-imbita ng mga kaibigan”",
+        "callText": "Makikita ang button sa pause menu ng laro at sa tab na ito.",
+        "phonePlayText": "Bukas ang Mundo habang nasa laro kayo."
       },
       "tip": {
-        "mods": "Gusto mo ng mga Mod sa Mundo mo? Pumili ng Instance na may mga Mod kapag gumagawa ng Mundo. Awtomatikong i-install ng Launcher ang parehong mga Mod para sa mga kaibigan mo."
+        "mods": "Gusto mo ng mga Mod sa Mundo mo? Pumili ng Instance na may mga Mod kapag gumagawa ng Mundo. Awtomatikong i-install ng Launcher ang parehong mga Mod para sa mga kaibigan mo.",
+        "phone": "Simulan ang laro, pumasok sa isang single-player na Mundo at pindutin ang “Mag-imbita ng mga kaibigan” sa pause menu. Mananatiling bukas ang Mundo habang nasa laro kayo."
       },
       "friendsNow": {
         "title": "Mga kaibigang online",
@@ -6526,12 +6564,11 @@
         "quests": "Natapos ni {nick} ang {count, plural, one {# quest} other {# quest}} sa “{room}”"
       },
       "waiting": {
-        "closedTitle": "Sarado ang Mundo. Si {owner} lang ang makakapagbukas",
-        "closedText": "Naka-save ang Mundo sa computer ni {owner}. Makakasali ka habang bukas ito.",
+        "closedText": "Si {owner} lang ang puwedeng magbukas nito",
         "sleepingTitle": "Tulog ang Mundo. Sumali para gisingin",
         "sleepingText": "Naka-save ang Mundo sa computer ni {owner}, na naka-on ngayon. Magbubukas ang Mundo sa loob ng mga 30 segundo.",
-        "openTitle": "Bukas ang Mundo: {online} sa {max} ang naglalaro",
-        "openText": "Bukas ang Mundo sa computer ni {owner}. Pindutin ang Sumali para makapasok.",
+        "openTitle": "{online} sa {max} ang naglalaro",
+        "openText": "Bukas ang Mundo ni {owner}",
         "usual": "Karaniwang bukas mula {from} hanggang {to}",
         "write": "Mensahe",
         "askOpen": "Ipabukas",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "Ang laro, Java at mga Mod ng Mundo. Bago i-install ang mga Mod, ipapakita muna ng Launcher kung ano ang mga ito.",
         "prepButton": "I-download na",
         "prepDone": "Na-download na ang lahat. Makakapasok ka sa loob lang ng ilang segundo kapag bukas na ang Mundo.",
-        "notify": "Ipaalam kapag bukas na ang Mundo"
+        "notify": "Ipaalam kapag bukas na ang Mundo",
+        "closedTitle": "Sarado ang Mundo"
       },
       "signedOut": {
         "ownTitle": "Sariling Mundo kasama ang barkada",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "Mga kaibigan at chat",
         "friendsText": "Makita kung sino ang naglalaro ngayon at kung saang mga Mundo ka puwedeng sumali.",
         "reviewsTitle": "Mga review at katalogo",
-        "reviewsText": "Mag-rate ng mga Mod at idagdag ang sarili mong mga proyekto sa katalogo."
+        "reviewsText": "Mag-rate ng mga Mod at idagdag ang sarili mong mga proyekto sa katalogo.",
+        "phoneOwnText": "Sumali sa mga Mundo ng mga kaibigan gamit ang code, walang IP o port. Imbitahan sila sa sarili ninyong Mundo mula mismo sa laro."
       },
       "check": {
         "menu": "Suriin ang koneksyon",
@@ -6700,7 +6739,9 @@
           "done": "Tapos na ang paglilipat.",
           "failed": "Hindi nailipat."
         }
-      }
+      },
+      "keptOnPhone": "Sa phone na ito",
+      "phoneRoom": "Kailangan ninyo ng computer para magbukas ng Room. Sa telepono, mag-imbita ng mga kaibigan mula mismo sa laro: pumasok sa isang single-player na Mundo at i-tap ang “Mag-imbita ng mga kaibigan”."
     },
     "advancements": {
       "title": "Mga Pagsulong",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Mukhang code o password ito. Hindi ito kailangan ni Fenek, kaya hindi ipinadala ang mensahe.",
         "menu": "Mga aksyon sa chat ni Fenek",
-        "report": "I-report ang huling sagot",
-        "reportHint": "Susuriin ng team ang sagot at ang inyong tanong",
-        "reported": "Salamat! Susuriin ng team ang sagot na ito.",
         "clear": "Burahin ang usapan",
         "clearAsk": "Burahin ang usapan ninyo ni Fenek? Sa device na ito lang ito naka-save.",
         "clearYes": "Burahin",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Gumawa ng Backup ng Mundong {name}",
           "backupWorldDone": "Nagawa na ang Backup ng Mundong {name}",
           "worldMissing": "Walang Mundong {name} sa Instance na ito"
+        },
+        "helped": {
+          "ask": "Nakatulong ba ito?",
+          "yes": "Oo",
+          "no": "Hindi",
+          "why": "Ano ang problema?",
+          "hint": "Ang tanong at sagot na ito lang ang makikita ng team, hindi ang inyong pangalan o ang iba pang bahagi ng usapan.",
+          "reasons": {
+            "off_topic": "Iba ang sinagot",
+            "not_worked": "Hindi gumana",
+            "unclear": "Mahirap intindihin"
+          },
+          "again": "Sumagot sa ibang paraan",
+          "askAgain": "Hindi iyon nakatulong. Sumagot ka sa ibang paraan."
         }
       },
       "safetyTipShort": "Huwag ninyong ibigay kaninuman ang password ninyo o ang mga code mula sa email at text, kahit sa mga kaibigan."
@@ -9091,7 +9143,11 @@
         "afterText": "Kusang matutukoy ng Launcher ang driver at io-off nito ang compatibility mode.",
         "openMaker": "Buksan ang Site ng {maker}",
         "openWindows": "Buksan ang Windows Update",
-        "notNow": "Huwag Muna"
+        "notNow": "Huwag Muna",
+        "crashTitle": "I-update ang graphics driver?",
+        "crashLead": "Biglang nagsara ang laro dahil sa problema sa inyong graphics driver. Karaniwang naaayos ito ng mas bagong driver.",
+        "crashAfterTitle": "Pagkatapos, maglaro ulit",
+        "crashAfterText": "Kung mag-crash ulit ang laro, buksan ito sa compatibility mode."
       },
       "auto": {
         "title": "Mas maayos na ang laro mo",
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "Dapat nasa iisang linya ang mga opsyon ng JVM, nang walang control character.",
     "Couldn’t check Java": "Hindi masuri ang Java",
     "Couldn’t start Java.": "Hindi masimulan ang Java.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Hindi pinayagang magsimula ang Java. Maaaring hinaharang ito ng antivirus o mga setting ng seguridad ng system. Payagang tumakbo ang Java ng Launcher, saka subukan ulit.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Hindi pinayagang magsimula ang Java. Maaaring hinaharang ito ng antivirus o mga setting ng seguridad ng system. Payagang tumakbo ang Java na ginagamit ng Launcher, saka subukan ulit.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "Walang Server ang LabyMod: kailangan ng Fabric, Quilt, Forge o NeoForge para sa Mundong may mga Mod.",
     "LabyMod isn’t available for this game version while parental control is on.": "Hindi available ang LabyMod para sa bersiyong ito ng laro habang naka-on ang Kontrol ng Magulang.",
     "LabyMod isn’t available on this system yet.": "Hindi pa available ang LabyMod sa sistemang ito.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Hindi pa alam ang bersiyon ng laro sa Server na ito.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Para sa Apple silicon ang Java na ito at hindi ito gagana sa Mac na ito. Pumili ng ibang Java sa mga setting ng laro, o hayaang pumili ang Launcher.",
     "Handoff failed: the world’s settings are too big.": "Hindi nailipat sa iba ang pag-host: masyadong malaki ang mga setting ng Mundo.",
-    "Hosting was stopped while the world started.": "Itinigil ang pag-host habang nagsisimula ang Mundo."
+    "Hosting was stopped while the world started.": "Itinigil ang pag-host habang nagsisimula ang Mundo.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Hindi mabasa ng Java ang path ng folder na ito, kaya hindi tatakbo ang mga laro mula rito. Pumili ng folder na puro Latin na letra at numero lang ang nasa path, at walang “!”.",
+    "This world hasn’t been played yet, so it has no files.": "Hindi pa nalalaro ang Mundong ito, kaya wala pa itong mga file."
   }
 }

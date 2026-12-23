@@ -56,6 +56,12 @@ class GameLaunch(
   val facts: String = "",
   val cover: File? = null,
   val dark: Boolean? = null,
+  // Whether the launcher's screen closed while this game plays (phone.rs, leave_launcher):
+  // the game screen opens it again when the game ends (MainActivity.leaveForGame).
+  val leaveLauncher: Boolean = false,
+  // Whether MobileGlues sends the game's texture updates through rows of 64 pixels
+  // (phone.rs pitch_uploads): GameActivity's LAUNCHER_UPLOADS.
+  val pitchUploads: Boolean = false,
 ) {
   companion object {
     private const val FORMAT = 4
@@ -113,11 +119,15 @@ class GameLaunch(
     // The Java agents a game gets (phone.rs, prepare_with), each at most once: the
     // launcher's own Fenek Skins jar for a game without a loader, from its shared folder,
     // with no options; and the compat agent with the game's closed servers, from
-    // the launcher's shared folder, pointed at the run's own list and nothing else.
+    // the launcher's shared folder, pointed at the run's own list and nothing else; and the
+    // same compat agent lowering a new world's spawn chunks on a weak phone (spawn=0 or 1);
+    // and once more limiting how long such a phone catches its world up (ticks=<ms>).
     private const val AGENT = "-javaagent:"
     private val AGENT_JAR = Regex("^fenekskins-agent-[A-Za-z0-9._-]{1,96}\\.jar$")
     private val COMPAT_JAR = Regex("^compat-agent-[0-9a-f]{16}\\.jar$")
     private const val SERVERS = "=servers="
+    private val SPAWN = Regex("=spawn=[01]$")
+    private val STEPS = Regex("=ticks=[0-9]{1,3}(,say)?$")
     private const val CLOSED_SERVERS = "closed-servers"
 
     fun skinsAgent(context: Context, path: String): Boolean {
@@ -150,6 +160,27 @@ class GameLaunch(
       return COMPAT_JAR.matches(jar.name) && folder.name == "launcher" &&
         folder.parentFile?.name == "shared" && jar.isFile &&
         list.name == CLOSED_SERVERS && list.parentFile == run
+    }
+
+    // The compat agent lowering a new world's spawn chunks: `<jar>=spawn=0` or `=spawn=1`.
+    fun spawnAgent(context: Context, value: String) = compatAgent(context, value, SPAWN)
+
+    // The compat agent limiting how long the world is caught up before a frame.
+    fun stepsAgent(context: Context, value: String) = compatAgent(context, value, STEPS)
+
+    private fun compatAgent(context: Context, value: String, option: Regex): Boolean {
+      val found = option.find(value) ?: return false
+      val jarPath = value.substring(0, found.range.first)
+      if (jarPath.isEmpty() || jarPath.contains('=')) return false
+      val jar =
+        try {
+          own(context, jarPath)
+        } catch (e: IllegalStateException) {
+          return false
+        }
+      val folder = jar.parentFile ?: return false
+      return COMPAT_JAR.matches(jar.name) && folder.name == "launcher" &&
+        folder.parentFile?.name == "shared" && jar.isFile
     }
 
     // The game's launch, or another process's (ToolLaunch: "tool.json").
@@ -205,15 +236,19 @@ class GameLaunch(
       val jvm = strings(json.getJSONArray("jvm"))
       var skins = 0
       var servers = 0
+      var spawn = 0
+      var steps = 0
       for (option in jvm) {
         if (option.startsWith(AGENT)) {
           val value = option.removePrefix(AGENT)
           when {
             skinsAgent(context, value) -> skins += 1
             serversAgent(context, value, run) -> servers += 1
+            spawnAgent(context, value) -> spawn += 1
+            stepsAgent(context, value) -> steps += 1
             else -> error("a refused agent")
           }
-          check(skins <= 1 && servers <= 1) { "a refused agent" }
+          check(skins <= 1 && servers <= 1 && spawn <= 1 && steps <= 1) { "a refused agent" }
         } else {
           check(allowed(option)) { "a refused option" }
         }
@@ -261,6 +296,8 @@ class GameLaunch(
       return GameLaunch(
         run, dir, jvm, classpath, modulePath, lwjgl2, main, strings(json.getJSONArray("args")), renderer, touch, hosts,
         safeLinks, links, java, javaHome, resolution, pace, mesaHome, nativesHome, title, facts, cover, dark,
+        json.optBoolean("leave_launcher", false),
+        json.optBoolean("pitch_uploads", false),
       )
     }
 

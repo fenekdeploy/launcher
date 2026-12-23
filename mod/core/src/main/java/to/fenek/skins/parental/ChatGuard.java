@@ -30,7 +30,8 @@ import java.util.Set;
  * <p>No regular expressions: the line is cut into words, each word is folded (lower case,
  * look-alike Latin letters and digits read in both alphabets, letters spaced out
  * one by one joined again) and compared with the lists. Our worlds' 22-character codes are
- * never touched. The game's layers pass only what players and servers wrote, never the
+ * never touched; a chunk of that shape that does not read as random (a word padded out to
+ * the length, a swear word inside) is read like any other. The game's layers pass only what players and servers wrote, never the
  * game's own messages.
  */
 public final class ChatGuard {
@@ -43,6 +44,8 @@ public final class ChatGuard {
     static final int MAX_LINE = 4_096;
     /** Our worlds' invite codes: 22 of these characters. */
     static final int CODE_LENGTH = 22;
+    /** Different characters a code has at least: a random one has about 18. */
+    static final int CODE_DISTINCT = 12;
 
     /** What became of a line. */
     public enum Kind {
@@ -308,7 +311,7 @@ public final class ChatGuard {
                 end++;
             }
             String chunk = line.substring(i, end);
-            if (isCode(chunk)) {
+            if (isCode(l, chunk)) {
                 out.append(chunk);
             } else if (isLink(l, chunk)) {
                 out.append(Texts.linkHidden(language));
@@ -337,17 +340,45 @@ public final class ChatGuard {
         return changed ? new Result(Kind.CHANGED, out.toString()) : new Result(Kind.KEPT, line);
     }
 
-    /** One of our worlds' codes: never changed. */
-    static boolean isCode(String chunk) {
+    /**
+     * One of our worlds' codes: never changed. A code is random, so a chunk of its shape counts
+     * only when it has {@link #CODE_DISTINCT} different characters or more (a word padded out
+     * with dashes has far fewer) and no run of one case's letters and digits in it, four or
+     * longer, reads as a swear word: about one random code in ten thousand has one, and shows
+     * starred.
+     */
+    static boolean isCode(Lists l, String chunk) {
         String t = trimPunct(chunk);
         if (t.length() != CODE_LENGTH) {
             return false;
         }
+        Set<Character> seen = new HashSet<Character>();
         for (int k = 0; k < t.length(); k++) {
             char c = t.charAt(k);
             boolean ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
             if (!ok) {
                 return false;
+            }
+            seen.add(c);
+        }
+        if (seen.size() < CODE_DISTINCT) {
+            return false;
+        }
+        int start = 0;
+        int runCase = 0;
+        for (int k = 0; k <= t.length(); k++) {
+            char c = k < t.length() ? t.charAt(k) : '_';
+            int letterCase = c >= 'a' && c <= 'z' ? 1 : c >= 'A' && c <= 'Z' ? 2 : 0;
+            boolean digit = c >= '0' && c <= '9';
+            boolean goesOn = digit || (letterCase != 0 && (runCase == 0 || letterCase == runCase));
+            if (!goesOn) {
+                if (k - start >= 4 && swear(l, t.substring(start, k))) {
+                    return false;
+                }
+                start = letterCase != 0 ? k : k + 1;
+                runCase = letterCase;
+            } else if (letterCase != 0) {
+                runCase = letterCase;
             }
         }
         return true;
@@ -394,7 +425,15 @@ public final class ChatGuard {
             return false;
         }
         String name = host.substring(0, dot);
-        return l.tlds.contains(host.substring(dot + 1)) && Character.isLetterOrDigit(name.charAt(name.length() - 1));
+        String zone = host.substring(dot + 1);
+        // A zone written with the other alphabet's look-alikes or with accents ("c\u043em",
+        // "c\u00f3m") is read as the plain one too.
+        StringBuilder plainZone = new StringBuilder(zone.length());
+        for (int k = 0; k < zone.length(); k++) {
+            plainZone.append(fromCyrillic(bare(zone.charAt(k))));
+        }
+        boolean known = l.tlds.contains(zone) || l.tlds.contains(plainZone.toString());
+        return known && Character.isLetterOrDigit(name.charAt(name.length() - 1));
     }
 
     private static String trimPunct(String s) {
@@ -539,7 +578,7 @@ public final class ChatGuard {
      */
     static String fold(String word, boolean cyrillic) {
         StringBuilder b = new StringBuilder(word.length());
-        String lower = word.toLowerCase(Locale.ROOT);
+        String lower = bare(word.toLowerCase(Locale.ROOT));
         boolean mixed = false;
         for (int k = 0; k < lower.length() && !mixed; k++) {
             char c = lower.charAt(k);
@@ -556,6 +595,44 @@ public final class ChatGuard {
             b.append(cyrillic ? toCyrillic(c) : toLatin(mixed ? fromCyrillic(c) : c));
         }
         return b.toString();
+    }
+
+    /** The text with each Latin letter's accents taken off ("b\u00e1d" as "bad"); other letters stay. */
+    static String bare(String text) {
+        StringBuilder b = null;
+        for (int k = 0; k < text.length(); k++) {
+            char c = text.charAt(k);
+            char d = bare(c);
+            if (d != c && b == null) {
+                b = new StringBuilder(text.length());
+                b.append(text, 0, k);
+            }
+            if (b != null) {
+                b.append(d);
+            }
+        }
+        return b == null ? text : b.toString();
+    }
+
+    /**
+     * A Latin letter drawn with accents as the letter alone; any other character, a letter of
+     * another alphabet with its marks included (short i, yo), as it is.
+     */
+    private static char bare(char c) {
+        if (c < 0x80 || Character.isSurrogate(c)) {
+            return c;
+        }
+        String d = Normalizer.normalize(String.valueOf(c), Normalizer.Form.NFD);
+        char base = d.charAt(0);
+        if (d.length() < 2 || base >= 0x80 || !Character.isLetter(base)) {
+            return c;
+        }
+        for (int k = 1; k < d.length(); k++) {
+            if (Character.getType(d.charAt(k)) != Character.NON_SPACING_MARK) {
+                return c;
+            }
+        }
+        return base;
     }
 
     private static char toLatin(char c) {

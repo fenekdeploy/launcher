@@ -92,7 +92,7 @@
         "faq1q": "Imam malo pratilaca. Mogu li da učestvujem?",
         "faq1a": "Da. Plaćamo preglede, a ne pratioce. I Short sa novog kanala može da sakupi hiljade pregleda.",
         "faq2q": "Da li je to pravi novac?",
-        "faq2a": "Da. Kada sakupiš {threshold} na računu, isplate stižu u tvoj novčanik u kriptovalutama poput USDT-a, čija bi vrednost trebalo da ostane oko jednog američkog dolara.",
+        "faq2a": "Da. Kada sakupiš {threshold} na računu, isplate stižu u tvoj novčanik u kriptovalutama poput USDT-a, čija je vrednost vezana za američki dolar i trebalo bi da ostane oko jednog dolara.",
         "faq3q": "Gde mogu da objavljujem?",
         "faq3a": "Na YouTube-u, u VK Video i VK objavama, na Twitch-u i u Twitch klipovima, na Telegram-u i Rutube-u. Kasnije ćemo dodati još platformi. Isti snimak možeš da objaviš na svima."
       },
@@ -2376,7 +2376,8 @@
       "runningCommand": "Izvršavanje komande…",
       "offline": "Nema internet veze. Instalirane verzije i dalje mogu da se pokrenu, ali Microsoft nalozi ne mogu da se provere preko interneta, pa igra za više igrača i Realms možda neće raditi. Instalacije i popravke će čekati u redu dok se veza ne vrati.",
       "graphicsRestarted": "Igra je ponovo pokrenuta u drugom grafičkom režimu.",
-      "userData": "Popravka nikada ne menja tvoje svetove, snimke ekrana ni podešavanja u fascikli igre."
+      "userData": "Popravka nikada ne menja tvoje svetove, snimke ekrana ni podešavanja u fascikli igre.",
+      "backToGame": "Nazad u igru"
     },
     "createForm": {
       "title": "Nova instalacija",
@@ -2698,7 +2699,7 @@
           "lock": "Zaključaj težinu",
           "lockHint": "Tada ne može da se menja u igri, ali ovde uvek možeš da je otključaš.",
           "cheats": "Dozvoli varanje",
-          "cheatsHint": "Omogućava komande /gamemode, /time, /tp i druge. Dostignuća i dalje rade.",
+          "cheatsHint": "Omogućava ti da koristiš /gamemode, /time, /tp i druge komande. Dostignuća i dalje možeš da osvajaš.",
           "hardcore": "Hardkor svet: težina je uvek „Teško“ i igra je zaključava.",
           "inUse": "Ovaj svet je otvoren u igri. Zatvori ga da promeniš pravila.",
           "written": "Sačuvano u svetu. Igra će primeniti promene pri sledećem otvaranju sveta.",
@@ -2731,7 +2732,7 @@
           "openElsewhere": "otvoren na drugom uređaju",
           "openNotice": "Jedan od ovih svetova je trenutno otvoren na drugom uređaju. Ako ga otvoriš i ovde, obe kopije će biti sačuvane."
         },
-        "syncOff": "„{name}“ ostaje samo na ovom uređaju. Kopija u oblaku ostaje tamo.",
+        "syncOff": "Svet „{name}“ se od sada čuva samo na ovom uređaju. Kopija u oblaku se ne briše.",
         "syncOn": "„{name}“ se ponovo sinhronizuje."
       },
       "graphicsByPack": "Podesio autor modpaka",
@@ -2747,10 +2748,11 @@
       "phoneRendererAuto": "Auto",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Automatski bira MobileGlues za 1.17+ i GL4ES za 1.16 i starije modpakove. Promenite ovo samo ako igra ili mod ima greške u prikazu.",
-      "phoneRendererWarnMobileglues": "MobileGlues ne podržava fiksne funkcije OpenGL 2.1 — u Minecraftu 1.16 i starijim verzijama ekran može biti prazan. Koristite GL4ES (ili Automatski).",
+      "phoneRendererHint": "Automatski bira MobileGlues za modpakove za Minecraft 1.17 i novije, a GL4ES za 1.16 i starije. Promeni ovo samo ako igra ili mod ima greške u prikazu.",
+      "phoneRendererWarnMobileglues": "MobileGlues ne podržava fiksne funkcije OpenGL 2.1 — u Minecraftu 1.16 i starijim verzijama ekran može biti prazan. Izaberi GL4ES ili Automatski.",
       "holds": "{worlds, plural, =0 {Nema svetova} one {# svet} few {# sveta} other {# svetova}}, {shots, plural, =0 {nema snimaka ekrana} one {# snimak ekrana} few {# snimka ekrana} other {# snimaka ekrana}}",
-      "shotsTitle": "Najnoviji snimci ekrana"
+      "shotsTitle": "Najnoviji snimci ekrana",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Preporučeno: {mib, number, ::group-off} MiB za {reason}.",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "Pokreni na drugoj grafičkoj kartici",
         "compat_mode": "Pokreni u režimu kompatibilnosti",
         "without_sandbox": "Pokreni bez izolacije",
-        "move_data": "Premesti podatke u bezbednu fasciklu"
+        "move_data": "Premesti podatke u bezbednu fasciklu",
+        "update_driver": "Ažuriraj grafički drajver"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,7 +2892,7 @@
         "mixin_failed": {
           "title": "Mod nije mogao da izmeni kod igre",
           "cause": "{modId, select, none {Jedan mod} other {Mod {modId}}} nije uspeo da primeni svoje izmene na igru (Mixin). To obično znači da je napravljen za drugu verziju igre Minecraft ili drugog moda, ili da nije kompatibilan sa drugim modom.",
-          "fix": "Ažuriraj ili ukloni ovaj mod. Na njegovoj stranici je navedena verzija za ovu verziju igre Minecraft i učitavača."
+          "fix": "Ažuriraj ili ukloni ovaj mod. Na njegovoj stranici piše koja verzija odgovara tvojoj verziji igre Minecraft i učitavaču modova."
         },
         "mod_failed_to_load": {
           "title": "Mod nije uspeo da se pokrene",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "Igri je ponestalo memorije",
           "cause": "{options, select, none {Igra je potrošila svih {memory, number, ::group-off} MiB memorije koja joj je dodeljena.} other {Igra je potrošila svih {memory, number, ::group-off} MiB memorije koju joj je dodelio JVM parametar {options}.}}",
-          "fix": "{options, select, none {Dodeli instalaciji više memorije: za početak {suggested, number, ::group-off} MiB. Za mnogo modova, šejdere ili veliku daljinu iscrtavanja treba više.} other {Ukloni {options} iz JVM parametara instalacije i podesi memoriju u njenim podešavanjima: za početak {suggested, number, ::group-off} MiB. JVM parametar ima prednost nad tim podešavanjem.}}"
+          "fix": "{options, select, none {{suggested, select, none {Telefon nema više slobodne memorije za igru. Smanji daljinu iscrtavanja ili ukloni neke modove ili šejdere, pa ponovo pokreni igru.} other {Dodeli instalaciji više memorije: za početak {suggested, number, ::group-off} MiB. Za mnogo modova, šejdere ili veliku daljinu iscrtavanja treba više.}}} other {Ukloni {options} iz JVM parametara instalacije i podesi memoriju u njenim podešavanjima: za početak {suggested, number, ::group-off} MiB. JVM parametar ima prednost nad tim podešavanjem.}}"
         },
         "pack_needs_memory": {
           "title": "Modpak traži više memorije",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "Pad grafike telefona",
-          "cause": "Igra se srušila u grafičkom sistemu telefona{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (sloj MobileGlues)} gl4es { (sloj gl4es)} other {}}: {module}.",
-          "fix": "Smanji grafička podešavanja i isključi šejdere. Ako se rušenje ponavlja, ažuriraj sistem telefona i pošalji nam izveštaj o rušenju da bismo ispitali problem na ovom telefonu."
+          "cause": "Igra se srušila zbog greške u grafičkom drajveru telefona{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (sloj MobileGlues)} gl4es { (sloj gl4es)} other {}}: {module}.",
+          "fix": "Smanji grafička podešavanja i isključi šejdere. Ako se rušenje ponavlja, ažuriraj sistem telefona i pošalji nam izveštaj o rušenju da bismo ispitali problem na tvom modelu telefona."
         },
         "phone_crash": {
           "title": "Igra se srušila van Jave na telefonu",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Ovaj problem je rešen u verziji Fenek {version}. Ažuriraj Launcher i ponovo pokreni igru.",
       "updateLauncher": "Ažuriraj Launcher",
-      "compatAuto": "Grafička kartica nije mogla da pokrene igru, pa je Launcher automatski uključio režim kompatibilnosti i ponovo je pokreće. Možeš da isključiš ovaj režim u podešavanjima instalacije."
+      "compatAuto": "Grafička kartica nije mogla da pokrene igru, pa je Launcher automatski uključio režim kompatibilnosti i ponovo je pokreće. Možeš da isključiš ovaj režim u podešavanjima instalacije.",
+      "loaderModList": {
+        "title": "Greška u listi modova za {loader}",
+        "cause": "{loader} se srušio pri radu sa svojom listom modova. Greška je u samom učitavaču, a ne u tvojim modovima.",
+        "fix": "Sledeći put nemoj da koristiš pretragu ni sortiranje u listi modova. Tvoji modovi i svetovi su u redu."
+      }
     },
     "reports": {
       "offer": "Pošalji izveštaj programerima",
@@ -3386,7 +3394,19 @@
       "needWords": "Prvo napišite nekoliko reči.",
       "fromGallery": "iz snimaka ekrana",
       "noScreenshots": "Još nema snimaka ekrana.",
-      "screenshotOf": "Snimak ekrana: {name}"
+      "screenshotOf": "Snimak ekrana: {name}",
+      "complaint": {
+        "legend": "Šta nije u redu sa serverom {name}?",
+        "reasons": {
+          "not_working": "Ne mogu da se pridružim ili ne radi",
+          "scam": "Prevara: traže novac ili lozinku",
+          "abuse": "Vređanje, psovanje ili sadržaj za odrasle",
+          "wrong_info": "Opis nije tačan",
+          "other": "Nešto drugo"
+        },
+        "details": "Detalji (neobavezno)",
+        "detailsExample": "Na primer: neko u ćaskanju traži lozinku tvog naloga"
+      }
     },
     "deleteInstance": {
       "delete": "Obriši instalaciju",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Korisnička fascikla koju dodeljuje operativni sistem.",
           "custom": "Fascikla koju izabereš.",
-          "portable": "Prenosivi režim: podaci se čuvaju uz Launcher, pa celu fasciklu možeš da prebaciš na drugi računar."
+          "portable": "Prenosivi režim: podaci se čuvaju uz Launcher, pa celu fasciklu možeš da prebaciš na drugi računar.",
+          "defaultForJava": "Tvoja zasebna fascikla u ProgramData, jer Java ne može da pročita naziv tvoje korisničke fascikle."
         },
         "choose": "Premesti u drugu fasciklu…",
         "toDefault": "Vrati u podrazumevanu fasciklu",
@@ -3969,7 +3990,7 @@
       "friends": "Prijatelji u vestima",
       "friendsHint": "Pozivi u svetove, otvoreni svetovi prijatelja i zahtevi za prijateljstvo.",
       "worldBackups": "Podseti me na rezerve svetova",
-      "worldBackupsHint": "Kartica kada dve nedelje nije napravljena rezerva sveta u kom si nedavno igrao.",
+      "worldBackupsHint": "Kartica se prikazuje ako već dve nedelje nije napravljena rezerva sveta u kom si nedavno igrao.",
       "week": "Nedeljni pregled",
       "weekHint": "Računa se samo na ovom računaru i nigde se ne šalje.",
       "alerts": "Minecraft događaji i smetnje",
@@ -4028,26 +4049,26 @@
       "forYouTitle": "Kartica „Za vas”",
       "forYouHint": "Izaberite koje će se lične kartice prikazivati u „Za vas”. Svaku karticu možete i da sakrijete preko menija ⋯.",
       "forYouResume": "Nastavi igru",
-      "forYouResumeHint": "Brzo pokretanje 1–2 instalacije koje si poslednje igrao, uz pregled vremena igranja.",
+      "forYouResumeHint": "Brzo pokretanje jedne ili dve instalacije u kojima si poslednji put igrao.",
       "forYouMods": "Modovi i modpakovi za vaše instalacije",
       "forYouModsHint": "Izbor kompatibilnih modova, šejdera i modpakova za vašu verziju igre i učitavač modova.",
       "forYouServers": "Serveri za vašu verziju",
-      "forYouServersHint": "Aktivni serveri iz kataloga koji odgovaraju vašoj izabranoj instalaciji.",
+      "forYouServersHint": "Aktivni serveri iz kataloga koji odgovaraju tvojoj izabranoj instalaciji.",
       "forYouChannels": "Vaši kanali i strimovi",
       "forYouChannelsHint": "Novi snimci i strimovi uživo sa omiljenih i dodatih YouTube i Twitch kanala.",
       "forYouTip": "Savet dana",
       "forYouTipHint": "Kratak dnevni savet o funkcijama Launchera i prečicama na tastaturi.",
       "videoLanguagesTitle": "Jezici snimaka i strimova",
       "videoLanguagesHint": "Izaberite jedan ili više jezika (najviše {max, number}) ili ostavite jezik interfejsa.",
-      "videoLangInterface": "Jezik interfejsa ({language})",
-      "videoLangCustom": "Izabrani jezici ({count, number})",
       "videoLangSearch": "Pretraži jezike ({count, number})",
-      "videoLangEmpty": "Nijedan jezik nije izabran — koristi se jezik interfejsa ({language}).",
       "videoLangLimit": "Izabran je maksimalan broj jezika: {max, number}. Uklonite jedan da dodate drugi.",
       "videoLangRemove": "Ukloni {name}",
-      "videoLangInterfaceNote": "Snimci i strimovi se automatski biraju prema jeziku interfejsa ({language}).",
       "memories": "Snimci ekrana iz prošlosti",
-      "memoriesHint": "Jednom nedeljno — snimak ekrana napravljen pre mesec dana ili godinu dana."
+      "memoriesHint": "Jednom nedeljno — snimak ekrana napravljen pre mesec dana ili godinu dana.",
+      "videoLangAsInterface": "{language}, kao u interfejsu",
+      "videoLangChange": "Promeni",
+      "videoLangPicked": "Izabrano {count, number} od {max, number}",
+      "videoLangDone": "Gotovo"
     },
     "privacy": {
       "stats": "Anonimna statistika",
@@ -4532,7 +4553,7 @@
         "pressHint": "Slika se čuva u fascikli instalacije",
         "look": "Pogledaj ih ovde",
         "lookHint": "Otvori, prikaži u fascikli, obriši",
-        "title": "Snimci ekrana će se pojaviti posle prve igre",
+        "title": "Ovde će se pojaviti tvoji snimci ekrana",
         "text": "Snimci ekrana iz svih tvojih instalacija automatski se skupljaju ovde, razvrstani po instalacijama i danima.",
         "broughtIn": "Uvezene instalacije zadržavaju svoje snimke ekrana"
       },
@@ -4869,7 +4890,10 @@
         "turnOn": "Uključiće se i: {names}",
         "held": "{title}: katalog proverava da li ova datoteka sadrži zlonamerni kod, pa za sada ne može da se instalira.",
         "instead": "Verzija {number} ovog projekta radi sa ovom instalacijom.",
-        "takeInstead": "Koristi verziju {number}"
+        "takeInstead": "Koristi verziju {number}",
+        "gameRunning": "Minecraft je pokrenut. Sačuvaće tvoj svet i zatvoriti se, pa će početi instalacija.",
+        "closeAndInstall": "Zatvori igru i instaliraj",
+        "closing": "Zatvaramo igru…"
       },
       "problems": {
         "intro": "Prema podacima iz datoteka modova, igra se možda neće pokrenuti zbog sledećeg:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Ispravi i igraj",
         "playNewer": "Ažuriraj na {n} i igraj",
         "playOlder": "Vrati na {n} i igraj",
-        "playOff": "Isključi i igraj"
+        "playOff": "Isključi i igraj",
+        "driverTitle": "Ovaj grafički drajver ruši igru",
+        "driverHelp": "Drugim igračima se igra često ruši sa ovom verzijom drajvera. Ako ipak pokreneš igru, nećemo te ponovo pitati za ovu verziju.",
+        "driverText": "Igra se često ruši sa drajverom {maker} {version}. Noviji drajver bi mogao da reši problem.",
+        "driverTextFix": "Igra se često ruši sa drajverom {maker} {version}. U verziji {fix} ovaj problem je rešen.",
+        "driverUpdate": "Ažuriraj grafički drajver"
       },
       "world": {
         "title": "Dodaj mapu {title} u {name}",
@@ -6087,8 +6116,8 @@
       "memberBanned": "Blokiran",
       "modsFrom": "Iz instalacije „{name}“.",
       "memberPing": "{path} · {ms, number} ms",
-      "betterHost": "Ping bi svima bio niži kada bi {nick} otvorio ovaj svet: najviši ping u sobi bio bi oko {worst, number} ms umesto {now, number} ms.",
-      "modsGuests": "Kada uđu, prijatelji dobijaju modove potrebne njihovoj igri, a pre toga mogu da vide koji su od njih novi.",
+      "betterHost": "Ping bi bio niži kada bi {nick} otvorio ovaj svet: najviši ping u sobi bio bi oko {worst, number} ms umesto {now, number} ms.",
+      "modsGuests": "Kada ulaze u sobu, prijatelji prvo vide koje modove još nemaju. Zatim Launcher instalira one koji su im potrebni.",
       "restartingNow": "Ponovno pokretanje",
       "stages": {
         "server": "Pripremamo server sveta i Javu",
@@ -6315,7 +6344,8 @@
         "wake_failed": "Svet se nije otvorio. Izgleda da je računar vlasnika isključen ili zauzet. Pokušaj kasnije.",
         "solo_harmful_mods": "Neki modovi u ovoj instalaciji su blokirani jer su štetni.",
         "handoff_active": "Ovaj svet se trenutno prenosi drugom članu. Sačekajte da se prenos završi ili ga otkažite.",
-        "hosting_active": "Svet je trenutno otvoren. Zatvorite ga pre nego što prepustite ulogu domaćina."
+        "hosting_active": "Svet je trenutno otvoren. Zatvorite ga pre nego što prepustite ulogu domaćina.",
+        "no_files_yet": "Ovaj svet još nema datoteke. Pojaviće se kada neko prvi put zaigra u njemu."
       },
       "import": {
         "open": "Uvezi svet",
@@ -6415,10 +6445,18 @@
         "inviteTitle": "Pozovi prijatelje",
         "inviteText": "Pošalji kod u ćaskanju „Prijatelji“ ili preko bilo koje aplikacije za poruke.",
         "playTitle": "Igrajte zajedno",
-        "playText": "Svet je dostupan dok je tvoj Launcher otvoren. Posle svakog igranja Launcher čuva rezervu."
+        "playText": "Svet je dostupan dok je tvoj Launcher otvoren. Posle svakog igranja Launcher čuva rezervu.",
+        "phoneText": "Pridruži se svetu prijatelja pomoću koda ili pozovi prijatelje u svoj svet direktno iz igre.",
+        "phoneSteps": "Kako da pozoveš prijatelje u svoj svet",
+        "openTitle": "Uđi u svoj svet",
+        "openText": "Pokreni igru i uđi u svet za jednog igrača.",
+        "callTitle": "Pritisni „Pozovi prijatelje“",
+        "callText": "Dugme se nalazi u meniju pauze u igri i na ovoj kartici.",
+        "phonePlayText": "Svet je dostupan dok si u igri."
       },
       "tip": {
-        "mods": "Želiš modove u svom svetu? Pri pravljenju sveta izaberi instalaciju sa modovima. Launcher će tvojim prijateljima automatski instalirati iste modove."
+        "mods": "Želiš modove u svom svetu? Pri pravljenju sveta izaberi instalaciju sa modovima. Launcher će tvojim prijateljima automatski instalirati iste modove.",
+        "phone": "Pokreni igru, uđi u svet za jednog igrača i pritisni „Pozovi prijatelje“ u meniju pauze. Svet ostaje otvoren dok si u igri."
       },
       "friendsNow": {
         "title": "Prijatelji na mreži",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} završava {count, plural, one {# zadatak} few {# zadatka} other {# zadataka}} u svetu „{room}“"
       },
       "waiting": {
-        "closedTitle": "Svet je zatvoren. Samo {owner} može da ga otvori",
-        "closedText": "Svet se čuva na računaru čiji je vlasnik {owner}. Možeš da uđeš dok je otvoren.",
+        "closedText": "Samo {owner} može da ga otvori",
         "sleepingTitle": "Svet spava. Uđi da ga probudiš",
         "sleepingText": "Svet se čuva na računaru čiji je vlasnik {owner}. Računar je uključen, a svet će se otvoriti za oko pola minuta.",
-        "openTitle": "Svet je otvoren: igra {online} od {max}",
-        "openText": "Svet je otvoren na računaru čiji je vlasnik {owner}. Pritisni „Uđi“ da se pridružiš.",
+        "openTitle": "Broj igrača: {online} od {max}",
+        "openText": "{owner} drži svet otvorenim",
         "usual": "Obično otvoren od {from} do {to}",
         "write": "Piši",
         "askOpen": "Zatraži otvaranje",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "Igra, Java i modovi sveta. Pre instaliranja modova, Launcher će ti pokazati koji su to modovi.",
         "prepButton": "Preuzmi sada",
         "prepDone": "Sve je preuzeto. Ulazak će trajati svega nekoliko sekundi kada se svet otvori.",
-        "notify": "Obavesti me kada se svet otvori"
+        "notify": "Obavesti me kada se svet otvori",
+        "closedTitle": "Svet je zatvoren"
       },
       "signedOut": {
         "ownTitle": "Tvoj svet s prijateljima",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "Prijatelji i ćaskanje",
         "friendsText": "Vidi ko sada igra i kojim svetovima možeš da se pridružiš.",
         "reviewsTitle": "Recenzije i katalog",
-        "reviewsText": "Ocenjuj modove i dodaj svoje projekte u katalog."
+        "reviewsText": "Ocenjuj modove i dodaj svoje projekte u katalog.",
+        "phoneOwnText": "Pridruži se svetovima prijatelja pomoću koda, bez IP adresa i portova. U svoj svet ih pozovi direktno iz igre."
       },
       "check": {
         "menu": "Provera veze",
@@ -6700,7 +6739,9 @@
           "done": "Predaja je završena.",
           "failed": "Predaja nije uspela."
         }
-      }
+      },
+      "keptOnPhone": "Na ovom telefonu",
+      "phoneRoom": "Za otvaranje sobe potreban ti je računar. Na telefonu pozovi prijatelje direktno iz igre: uđi u svet za jednog igrača i dodirni „Pozovi prijatelje“."
     },
     "advancements": {
       "title": "Napreci",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Ovo liči na kôd ili lozinku. Feneku to nije potrebno, pa poruka nije poslata.",
         "menu": "Opcije ćaskanja s Fenekom",
-        "report": "Prijavi poslednji odgovor",
-        "reportHint": "Tim će pregledati odgovor i tvoje pitanje",
-        "reported": "Hvala! Tim će pregledati ovaj odgovor.",
         "clear": "Obriši razgovor",
         "clearAsk": "Želiš li da obrišeš razgovor s Fenekom? Čuva se samo na ovom uređaju.",
         "clearYes": "Obriši",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Napravi rezervu sveta {name}",
           "backupWorldDone": "Rezerva sveta {name} je napravljena",
           "worldMissing": "U ovoj instalaciji nema sveta pod nazivom {name}"
+        },
+        "helped": {
+          "ask": "Da li je ovo pomoglo?",
+          "yes": "Da",
+          "no": "Ne",
+          "why": "Šta nije u redu?",
+          "hint": "Tim vidi samo ovo pitanje i odgovor, bez tvog imena i ostatka razgovora.",
+          "reasons": {
+            "off_topic": "Promašena tema",
+            "not_worked": "Nije uspelo",
+            "unclear": "Nejasno"
+          },
+          "again": "Odgovori drugačije",
+          "askAgain": "Ovo nije pomoglo. Odgovori drugačije."
         }
       },
       "safetyTipShort": "Nikome ne otkrivaj lozinku ni kodove iz imejlova i SMS poruka, čak ni prijateljima."
@@ -9091,7 +9143,11 @@
         "afterText": "Launcher će sam prepoznati upravljački program i isključiti režim kompatibilnosti.",
         "openMaker": "Otvori sajt {maker}",
         "openWindows": "Otvori Windows Update",
-        "notNow": "Ne sada"
+        "notNow": "Ne sada",
+        "crashTitle": "Ažurirati drajver grafike?",
+        "crashLead": "Igra se srušila zbog greške u drajveru grafičke kartice. Noviji drajver obično rešava ovaj problem.",
+        "crashAfterTitle": "Zatim igraj ponovo",
+        "crashAfterText": "Ako se igra ponovo sruši, pokreni je u režimu kompatibilnosti."
       },
       "auto": {
         "title": "Učinili smo igru tečnijom",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Verzija igre na ovom serveru još nije poznata.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Ova Java je namenjena za Mac računare sa Apple silicon čipom i ne može da se pokrene na ovom računaru. Izaberi drugu Javu u podešavanjima igre ili prepusti izbor Launcheru.",
     "Handoff failed: the world’s settings are too big.": "Prenos nije uspeo: podešavanja sveta su prevelika.",
-    "Hosting was stopped while the world started.": "Hostovanje je zaustavljeno dok se svet pokretao."
+    "Hosting was stopped while the world started.": "Hostovanje je zaustavljeno dok se svet pokretao.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java ne može da pročita putanju do ove fascikle, pa igre iz nje ne bi mogle da se pokrenu. Izaberi fasciklu čija putanja sadrži samo latinična slova i cifre, bez znaka „!“.",
+    "This world hasn’t been played yet, so it has no files.": "U ovom svetu još niko nije igrao, pa još nema datoteka."
   }
 }

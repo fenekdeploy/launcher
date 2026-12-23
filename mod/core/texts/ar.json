@@ -1,4 +1,6 @@
 {
+  "invite.friends": "دعوة الأصدقاء",
+  "invite.internet": "دعوة صديق عبر الإنترنت (Fenek)",
   "link.missing": "تنقصك بعض التعديلات: {mods}. انضم بنقرة واحدة عبر Fenek، وسيتولى تثبيت كل ما تحتاجه تلقائيًا: {link}",
   "link.missingOne": "ينقصك تعديل: {mods}. انضم بنقرة واحدة عبر Fenek، وسيتولى تثبيت كل ما تحتاجه تلقائيًا: {link}",
   "link.more": "{first} و{count} غيره",

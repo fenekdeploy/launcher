@@ -92,7 +92,7 @@
         "faq1q": "粉丝很少也能参加吗？",
         "faq1a": "可以。我们按播放量付费，不看粉丝数，新频道发布的 Shorts 也能获得数千次播放。",
         "faq2q": "真的能赚到钱吗？",
-        "faq2a": "是的。余额达到 {threshold} 后，收益会以 USDT 等加密货币支付到你的钱包。USDT 的设计目标是让每枚价值保持在约 1 美元。",
+        "faq2a": "是的。余额达到 {threshold} 后，收益会以 USDT 等加密货币支付到您的钱包。USDT 的设计目标是让每枚价值保持在约 1 美元。",
         "faq3q": "可以发布到哪些平台？",
         "faq3a": "YouTube、VK Video 和 VK 帖子、Twitch 及其剪辑、Telegram 和 Rutube。之后还会增加更多平台。同一个视频可以发布到所有这些平台。"
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "游戏正在运行。",
       "runningCommand": "正在执行命令…",
       "offline": "未连接到互联网。已安装的版本仍可启动，但无法在线验证 Microsoft 账户，因此多人游戏和 Realms 可能无法使用。安装和修复任务会排队等待，直到网络连接恢复。",
-      "graphicsRestarted": "游戏已使用另一种图形模式重新启动。"
+      "graphicsRestarted": "游戏已使用另一种图形模式重新启动。",
+      "backToGame": "返回游戏"
     },
     "createForm": {
       "title": "新建实例",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "已在其他设备上打开",
           "openNotice": "其中一个世界正在其他设备上打开。如果也在这里打开，会保留两份副本。"
         },
-        "syncOff": "“{name}”将仅保留在此设备上，云端副本仍会保留。",
+        "syncOff": "世界“{name}”现在仅保存在此设备上，云端副本不会删除。",
         "syncOn": "“{name}”已恢复同步。"
       },
       "graphicsByPack": "由整合包作者设置",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "自动",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "自动模式会为 1.17 及以上版本选择 MobileGlues，为 1.16 及更早版本的整合包选择 GL4ES。仅在游戏或模组显示异常时更改。",
-      "phoneRendererWarnMobileglues": "MobileGlues 不支持 OpenGL 2.1 的固定功能管线，Minecraft 1.16 及更早版本可能出现空白画面；请使用 GL4ES（或自动）。"
+      "phoneRendererHint": "自动模式会为 Minecraft 1.17 及以上版本的整合包选择 MobileGlues，为 1.16 及更早版本的整合包选择 GL4ES。仅在游戏或模组显示异常时更改。",
+      "phoneRendererWarnMobileglues": "MobileGlues 不支持 OpenGL 2.1 的固定功能管线，Minecraft 1.16 及更早版本可能出现空白画面；请选择 GL4ES 或自动模式。",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "建议为{reason}分配 {mib, number, ::group-off} MiB 内存。",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "使用其他显卡启动",
         "compat_mode": "以兼容模式启动",
         "without_sandbox": "不使用沙盒启动",
-        "move_data": "将数据移至安全文件夹"
+        "move_data": "将数据移至安全文件夹",
+        "update_driver": "更新显卡驱动"
       },
       "kinds": {
         "jvm_option": {
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "游戏内存不足",
           "cause": "{options, select, none {游戏已用完分配给它的全部 {memory, number, ::group-off} MiB 内存。} other {游戏已用完 JVM 参数 {options} 为它分配的全部 {memory, number, ::group-off} MiB 内存。}}",
-          "fix": "{options, select, none {为实例分配更多内存：可以先尝试 {suggested, number, ::group-off} MiB。模组较多、使用光影或渲染距离较高时，需要更多内存。} other {从实例的 JVM 参数中移除 {options}，然后在实例设置中分配内存：可以先尝试 {suggested, number, ::group-off} MiB。该 JVM 参数会覆盖设置中的内存分配。}}"
+          "fix": "{options, select, none {{suggested, select, none {手机已没有更多内存可分配给游戏。请降低渲染距离，或移除部分模组和光影，然后重新启动游戏。} other {为实例分配更多内存：可以先尝试 {suggested, number, ::group-off} MiB。模组较多、使用光影或渲染距离较高时，可能需要更多内存。}}} other {从实例的 JVM 参数中移除 {options}，然后在实例设置中分配内存：可以先尝试 {suggested, number, ::group-off} MiB。该 JVM 参数会覆盖设置中的内存分配。}}"
         },
         "pack_needs_memory": {
           "title": "整合包需要更多内存",
@@ -3018,7 +3021,7 @@
         },
         "phone_graphics": {
           "title": "手机图形处理崩溃",
-          "cause": "游戏在手机的图形处理中崩溃{vendor, select, adreno {（Adreno）} mali {（Mali）} powervr {（PowerVR）} xclipse {（Xclipse）} mobileglues {（MobileGlues 层）} gl4es {（gl4es 层）} other {}}：{module}。",
+          "cause": "游戏在手机的图形驱动程序中崩溃{vendor, select, adreno {（Adreno）} mali {（Mali）} powervr {（PowerVR）} xclipse {（Xclipse）} mobileglues {（MobileGlues 层）} gl4es {（gl4es 层）} other {}}：{module}。",
           "fix": "调低画面设置并关闭光影。如果仍然崩溃，请更新手机系统，并向我们发送崩溃报告，以便我们排查这款手机上的问题。"
         },
         "phone_crash": {
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Fenek {version} 已修复此问题。请更新启动器，然后重新启动游戏。",
       "updateLauncher": "更新启动器",
-      "compatAuto": "显卡未能打开游戏，启动器已自动开启兼容模式，正在重新启动游戏。你可以在实例设置中关闭兼容模式。"
+      "compatAuto": "显卡未能打开游戏，启动器已自动开启兼容模式，正在重新启动游戏。你可以在实例设置中关闭兼容模式。",
+      "loaderModList": {
+        "title": "{loader} 模组列表出错",
+        "cause": "{loader} 在显示模组列表时崩溃了。这是模组加载器本身的问题，不是您的模组有问题。",
+        "fix": "下次请不要在模组列表中使用搜索和排序功能。您的模组和世界都没事。"
+      }
     },
     "reports": {
       "offer": "向开发者发送报告",
@@ -3386,7 +3394,19 @@
       "allMine": "我的全部反馈",
       "fresh": "新",
       "retry": "重试",
-      "needWords": "先写点内容吧。"
+      "needWords": "先写点内容吧。",
+      "complaint": {
+        "legend": "服务器 {name} 有什么问题？",
+        "reasons": {
+          "not_working": "无法加入或无法正常运行",
+          "scam": "诈骗：索要钱财或密码",
+          "abuse": "态度恶劣、脏话或成人内容",
+          "wrong_info": "描述不实",
+          "other": "其他问题"
+        },
+        "details": "详细说明（选填）",
+        "detailsExample": "例如：有人在聊天中索要您的账户密码"
+      }
     },
     "deleteInstance": {
       "delete": "删除实例",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "操作系统为当前用户提供的文件夹。",
           "custom": "你选择的文件夹。",
-          "portable": "便携模式：数据保存在启动器旁边，可以将整个文件夹移到另一台电脑上。"
+          "portable": "便携模式：数据保存在启动器旁边，可以将整个文件夹移到另一台电脑上。",
+          "defaultForJava": "由于 Java 无法读取您的用户文件夹名称，因此使用 ProgramData 中的个人专用文件夹。"
         },
         "choose": "移到其他文件夹…",
         "toDefault": "移回默认文件夹",
@@ -4030,24 +4051,24 @@
       "forYouTitle": "“为你推荐”选项卡",
       "forYouHint": "选择在“为你推荐”中显示哪些个性化卡片。也可以通过卡片的 ⋯ 菜单隐藏任意卡片。",
       "forYouResume": "继续游戏",
-      "forYouResumeHint": "快速启动最近玩过的 1–2 个实例，并查看游玩时长统计。",
+      "forYouResumeHint": "快速启动最近玩过的 1–2 个实例。",
       "forYouMods": "适合你的实例的模组和整合包",
       "forYouModsHint": "推荐与你的游戏版本和模组加载器兼容的模组、光影和整合包。",
       "forYouServers": "适合你的版本的服务器",
-      "forYouServersHint": "从服务器列表中推荐与所选实例兼容的活跃服务器。",
+      "forYouServersHint": "服务器列表中与所选实例兼容的在线服务器。",
       "forYouChannels": "你的频道和直播",
       "forYouChannelsHint": "你收藏和添加的 YouTube 和 Twitch 频道的最新视频和直播。",
       "forYouTip": "每日提示",
       "forYouTipHint": "每天一条关于启动器功能和快捷键的小提示。",
       "videoLanguagesTitle": "视频和直播的语言",
       "videoLanguagesHint": "选择一种或多种语言（最多 {max, number} 种），也可以跟随界面语言。",
-      "videoLangInterface": "界面语言（{language}）",
-      "videoLangCustom": "已选语言（{count, number}）",
       "videoLangSearch": "搜索 {count, number} 种语言",
-      "videoLangEmpty": "未选择语言，将使用界面语言（{language}）。",
       "videoLangLimit": "已选满 {max, number} 种语言。移除一种后才能添加其他语言。",
       "videoLangRemove": "移除{name}",
-      "videoLangInterfaceNote": "视频和直播会自动按界面语言（{language}）推荐。"
+      "videoLangAsInterface": "{language}，与界面语言相同",
+      "videoLangChange": "更改",
+      "videoLangPicked": "已选 {count, number}/{max, number}",
+      "videoLangDone": "完成"
     },
     "privacy": {
       "stats": "匿名统计",
@@ -4533,7 +4554,7 @@
         "otherOpen": "打开实例 {name} 在 {date} 的截图"
       },
       "start": {
-        "title": "开始游戏后，截图就会出现在这里",
+        "title": "您的截图会出现在这里",
         "text": "所有实例的截图都会自动汇集到这里，按实例和日期整理。",
         "steps": "使用方法",
         "create": "创建实例",
@@ -4869,7 +4890,10 @@
         "turnOn": "将一同启用：{names}",
         "held": "{title}：目录正在检查此文件是否含有恶意代码，暂时无法安装。",
         "instead": "此项目的 {number} 版本适用于此实例。",
-        "takeInstead": "使用 {number} 版本"
+        "takeInstead": "使用 {number} 版本",
+        "gameRunning": "游戏正在运行。游戏将保存世界并关闭，然后开始安装。",
+        "closeAndInstall": "关闭游戏并安装",
+        "closing": "正在关闭游戏…"
       },
       "problems": {
         "intro": "根据模组文件中的信息，以下问题可能导致游戏无法启动：",
@@ -4918,7 +4942,12 @@
         "fixPlay": "修复并开始游戏",
         "playNewer": "更新至 {n} 并开始游戏",
         "playOlder": "退回 {n} 并开始游戏",
-        "playOff": "禁用并开始游戏"
+        "playOff": "禁用并开始游戏",
+        "driverTitle": "此显卡驱动会导致游戏崩溃",
+        "driverHelp": "我们发现，其他玩家使用此版本驱动时，游戏经常崩溃。如果您选择继续启动游戏，我们将不再针对这个驱动版本发出提醒。",
+        "driverText": "使用 {maker} {version} 驱动时，游戏经常崩溃。更新驱动可能解决此问题。",
+        "driverTextFix": "使用 {maker} {version} 驱动时，游戏经常崩溃。{fix} 版本已修复此问题。",
+        "driverUpdate": "更新显卡驱动"
       },
       "world": {
         "title": "将地图 {title} 添加到 {name}",
@@ -6087,8 +6116,8 @@
       "memberBanned": "已封禁",
       "modsFrom": "来自实例“{name}”。",
       "memberPing": "{path} · {ms, number} 毫秒",
-      "betterHost": "如果由 {nick} 开放此世界，大家的延迟都会更低：房间内的最高延迟将从 {now, number} 毫秒降至约 {worst, number} 毫秒。",
-      "modsGuests": "好友加入时会获取游戏所需的模组，并会先看到其中有哪些新模组。",
+      "betterHost": "如果由 {nick} 开放此世界，房间内的延迟会更低：最高延迟将从 {now, number} 毫秒降至约 {worst, number} 毫秒。",
+      "modsGuests": "好友加入房间时，会先看到自己还缺少哪些模组，然后启动器会安装所需的模组。",
       "restartingNow": "正在重启",
       "stages": {
         "server": "正在准备世界服务器和 Java",
@@ -6315,7 +6344,8 @@
         "wake_failed": "世界未能开放。房主的电脑可能已关机或正忙。请稍后重试。",
         "solo_harmful_mods": "此实例中的部分模组因被判定为有害而遭到屏蔽。",
         "handoff_active": "此世界正在移交给另一位成员。请等待移交完成，或取消移交。",
-        "hosting_active": "世界目前已开放。请先关闭世界，再移交托管。"
+        "hosting_active": "世界目前已开放。请先关闭世界，再移交托管。",
+        "no_files_yet": "此世界暂无文件。有人首次进入游玩后，文件就会出现。"
       },
       "import": {
         "open": "导入世界",
@@ -6415,10 +6445,18 @@
         "inviteTitle": "邀请朋友",
         "inviteText": "在“朋友”聊天或其他聊天软件中发送邀请码。",
         "playTitle": "一起玩",
-        "playText": "只要你的启动器开着，世界就会保持开放。每次游戏结束后，启动器都会保存一份备份。"
+        "playText": "只要你的启动器开着，世界就会保持开放。每次游戏结束后，启动器都会保存一份备份。",
+        "phoneText": "凭邀请码加入朋友的世界，或直接在游戏中邀请朋友加入您的世界。",
+        "phoneSteps": "如何邀请朋友加入自己的世界",
+        "openTitle": "进入自己的世界",
+        "openText": "启动游戏，进入一个单人世界。",
+        "callTitle": "点击“邀请朋友”",
+        "callText": "游戏的暂停菜单和此选项卡中都有这个按钮。",
+        "phonePlayText": "只要您还在游戏中，世界就会保持开放。"
       },
       "tip": {
-        "mods": "想在世界里使用模组？创建世界时，选择带有模组的实例。启动器会自动为你的朋友安装相同的模组。"
+        "mods": "想在世界里使用模组？创建世界时，选择带有模组的实例。启动器会自动为你的朋友安装相同的模组。",
+        "phone": "启动游戏，进入单人世界，然后在暂停菜单中点击“邀请朋友”。只要您还在游戏中，世界就会保持开放。"
       },
       "friendsNow": {
         "title": "在线好友",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} 在“{room}”中完成了 {count, plural, other {# 个任务}}"
       },
       "waiting": {
-        "closedTitle": "世界已关闭，只有 {owner} 能开启",
-        "closedText": "世界保存在 {owner} 的电脑上，开启时才能加入。",
+        "closedText": "只有 {owner} 能开启世界",
         "sleepingTitle": "世界正在休眠，加入即可唤醒",
         "sleepingText": "世界保存在 {owner} 的电脑上，电脑已开机。世界将在约半分钟后开启。",
-        "openTitle": "世界已开启：{online}/{max} 人在玩",
-        "openText": "世界已在 {owner} 的电脑上开启，点击“加入”即可进入。",
+        "openTitle": "{online}/{max} 人在玩",
+        "openText": "{owner} 已开放此世界",
         "usual": "通常在 {from} 至 {to} 开启",
         "write": "发消息",
         "askOpen": "请求开启",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "游戏、Java 和此世界的模组。安装模组前，启动器会列出具体有哪些模组。",
         "prepButton": "提前下载",
         "prepDone": "所有内容已下载完毕，世界开启后只需几秒就能加入。",
-        "notify": "世界开启时通知我"
+        "notify": "世界开启时通知我",
+        "closedTitle": "世界已关闭"
       },
       "signedOut": {
         "ownTitle": "和好友共玩自己的世界",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "好友与聊天",
         "friendsText": "看看谁正在玩，以及有哪些世界可以加入。",
         "reviewsTitle": "评价与目录",
-        "reviewsText": "为模组评分，也能将自己的作品添加到目录。"
+        "reviewsText": "为模组评分，也能将自己的作品添加到目录。",
+        "phoneOwnText": "凭代码即可加入好友的世界，无需 IP 地址或端口。也能直接在游戏中邀请好友加入您的世界。"
       },
       "check": {
         "menu": "连接诊断",
@@ -6700,7 +6739,9 @@
           "done": "转让完成。",
           "failed": "转让失败。"
         }
-      }
+      },
+      "keptOnPhone": "在这部手机上",
+      "phoneRoom": "开放房间需要电脑。在手机上，您可以直接在游戏中邀请好友：进入单人世界，然后点击“邀请好友”。"
     },
     "advancements": {
       "title": "进度",
@@ -8083,9 +8124,6 @@
         },
         "secret": "消息中似乎有验证码或密码。芬尼克不需要这些信息，因此消息未发送。",
         "menu": "芬尼克聊天操作",
-        "report": "举报上一条回答",
-        "reportHint": "团队会审核这条回答和您的问题",
-        "reported": "谢谢！团队会审核这条回答。",
         "clear": "清空聊天记录",
         "clearAsk": "要清空与芬尼克的聊天记录吗？记录仅保存在此设备上。",
         "clearYes": "清空",
@@ -8234,6 +8272,20 @@
           "backupWorld": "备份世界“{name}”",
           "backupWorldDone": "世界“{name}”已备份",
           "worldMissing": "此实例中没有名为“{name}”的世界"
+        },
+        "helped": {
+          "ask": "有帮助吗？",
+          "yes": "有",
+          "no": "没有",
+          "why": "哪里有问题？",
+          "hint": "团队只会看到这次提问和回答，不会看到您的名字或其他聊天记录。",
+          "reasons": {
+            "off_topic": "答非所问",
+            "not_worked": "没起作用",
+            "unclear": "看不懂"
+          },
+          "again": "换个回答",
+          "askAgain": "这个回答没帮上忙。换个回答试试。"
         }
       },
       "safetyTipShort": "不要把密码、邮件或短信中的验证码告诉任何人，即使是好友也不行。"
@@ -9091,7 +9143,11 @@
         "afterText": "启动器会自动检测到驱动，并关闭兼容模式。",
         "openMaker": "打开 {maker} 网站",
         "openWindows": "打开 Windows 更新",
-        "notNow": "暂不安装"
+        "notNow": "暂不安装",
+        "crashTitle": "更新显卡驱动？",
+        "crashLead": "显卡驱动出错导致游戏崩溃，更新驱动通常就能解决。",
+        "crashAfterTitle": "然后再玩一次",
+        "crashAfterText": "如果游戏仍然崩溃，请以兼容模式启动。"
       },
       "auto": {
         "title": "已让游戏更流畅",
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "JVM 参数必须写在同一行，且不能包含控制字符。",
     "Couldn’t check Java": "无法检查 Java",
     "Couldn’t start Java.": "无法启动 Java。",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java 启动被阻止，可能是杀毒软件或系统安全设置拦截了它。请允许启动器的 Java 运行，然后重试。",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java 启动被阻止，可能是杀毒软件或系统安全设置拦截了它。请允许启动器使用的 Java 运行，然后重试。",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod 没有服务端：带模组的世界需要 Fabric、Quilt、Forge 或 NeoForge。",
     "LabyMod isn’t available for this game version while parental control is on.": "开启家长控制时，此游戏版本无法使用 LabyMod。",
     "LabyMod isn’t available on this system yet.": "LabyMod 暂不支持此系统。",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "暂时无法确定此服务器的游戏版本。",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "此 Java 适用于搭载 Apple 芯片的 Mac，无法在这台 Mac 上运行。请在游戏设置中选择其他 Java，或让启动器自动选择。",
     "Handoff failed: the world’s settings are too big.": "移交失败：世界设置数据过大。",
-    "Hosting was stopped while the world started.": "世界启动过程中，房间托管已停止。"
+    "Hosting was stopped while the world started.": "世界启动过程中，房间托管已停止。",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java 无法读取此文件夹的路径，游戏将无法从中启动。请选择路径中只含英文字母和数字、不含“!”的文件夹。",
+    "This world hasn’t been played yet, so it has no files.": "此世界尚未游玩，因此还没有文件。"
   }
 }

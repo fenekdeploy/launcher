@@ -1,5 +1,6 @@
 import { Loading } from '../../components/Loading';
 import { useRef } from 'react';
+import { onPhone } from '../../lib/phone';
 import { Button } from '../../components/Button';
 import { Notice } from '../../components/Notice';
 import { Panel } from '../../components/Panel';
@@ -132,15 +133,17 @@ function SaveTile({
           </span>
         </span>
         <div className={styles.saveAction}>
-          <Button
-            size="small"
-            aria-label={t.importNamed({ name: isolate(save) })}
-            onClick={() => {
-              onImport(source.instanceId, save);
-            }}
-          >
-            {strings.worlds.import.submit}
-          </Button>
+          {!onPhone() && (
+            <Button
+              size="small"
+              aria-label={t.importNamed({ name: isolate(save) })}
+              onClick={() => {
+                onImport(source.instanceId, save);
+              }}
+            >
+              {strings.worlds.import.submit}
+            </Button>
+          )}
         </div>
       </div>
     </li>

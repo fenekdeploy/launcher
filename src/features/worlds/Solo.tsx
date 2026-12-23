@@ -2,7 +2,7 @@
 // for friends while they play it. The button sits in the launch bar and on a band on top
 // of the Worlds tab; the window is the one that shares servers and mods.
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { Tag } from '../../components/Tag';
@@ -41,6 +41,8 @@ export function SoloInvite({
   primary,
   manualMods = false,
   label,
+  startOpen = false,
+  onStarted,
 }: {
   solo: WorldsSolo;
   instance: InstanceSummary;
@@ -48,12 +50,20 @@ export function SoloInvite({
   /** Open with uncatalogued mods without publishing a room pack; friends bring their own. */
   manualMods?: boolean;
   label?: string;
+  /** The window is open from the start: the game's own menu asked for it. */
+  startOpen?: boolean;
+  /** It opened that way, once. */
+  onStarted?: () => void;
 }) {
   const t = strings.worlds.solo;
+  useEffect(() => {
+    if (startOpen) onStarted?.();
+  }, [startOpen, onStarted]);
   const name = solo.world?.name ?? solo.open?.folder ?? instance.displayName;
   return (
     <ShareWithFriends
       labelled
+      startOpen={startOpen}
       className={[btn.button, primary ? btn.primary : btn.secondary, btn.small, styles.invite].join(
         ' ',
       )}
@@ -108,15 +118,22 @@ function clock(ms: number): string {
 export function SoloBand({
   state,
   instances,
+  inviteAsked = false,
 }: {
   state: WorldsState;
   instances: readonly InstanceSummary[];
+  /** The game's own menu asked for "Invite friends": its window opens once. */
+  inviteAsked?: boolean;
 }) {
   const t = strings.worlds.solo;
   const solo = state.solo ?? null;
   const [closing, setClosing] = useState(false);
   const [turnedOn, setTurnedOn] = useState<string | null>(null);
   const [turning, setTurning] = useState(false);
+  const [asked, setAsked] = useState(inviteAsked);
+  const started = useCallback(() => {
+    setAsked(false);
+  }, []);
   if (solo === null) return null;
   const instance = instances.find((i) => i.id === solo.instanceId);
   if (instance === undefined) return null;
@@ -280,7 +297,13 @@ export function SoloBand({
             )}
           </div>
           <div className={ws.bandActions}>
-            <SoloInvite solo={solo} instance={instance} primary={false} />
+            <SoloInvite
+              solo={solo}
+              instance={instance}
+              primary={false}
+              startOpen={asked}
+              onStarted={started}
+            />
             <Button
               size="small"
               aria-disabled={closing || undefined}
@@ -314,7 +337,13 @@ export function SoloBand({
           {limit !== null && <p className={ws.bandHint}>{t.phoneLimit({ count: limit })}</p>}
         </div>
         <div className={ws.bandActions}>
-          <SoloInvite solo={solo} instance={instance} primary />
+          <SoloInvite
+            solo={solo}
+            instance={instance}
+            primary
+            startOpen={asked}
+            onStarted={started}
+          />
         </div>
         {failed}
       </div>

@@ -19,7 +19,7 @@ java {
 def own = findProperty('layer') ? file("${rootDir}/${findProperty('layer')}") : file("${projectDir}/..")
 
 sourceSets.main {
-    java.srcDirs = ["${rootDir}/core/src/main/java", "${rootDir}/mc-26.3/common/src/main/java",
+    java.srcDirs = ["${rootDir}/core/src/main/java", "${rootDir}/menu/java", "${rootDir}/mc-26.3/common/src/main/java",
                     // Screens drawn with 26.x's GuiGraphicsExtractor, which 1.21.11 (sharing common)
                     // lacks; 26.4 on keep their own copy (mc-kept/26.4/screen, `layer`).
                     file("${own}/screen/java").isDirectory() ? "${own}/screen/java"

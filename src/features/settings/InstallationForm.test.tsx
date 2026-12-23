@@ -190,7 +190,7 @@ describe('InstallationForm', () => {
     });
     // The launcher changes the memory meanwhile: the untouched field follows it.
     rerender(<Shown instance={instanceFixture({ maxHeapMib: 6144 })} memory={memory} />);
-    expect(screen.getByLabelText('Maximum memory (MiB)')).toHaveValue(6144);
+    expect(screen.getByLabelText('Memory')).toHaveValue(6144);
     expect(screen.getByLabelText('Minecraft arguments')).toHaveValue('--demo');
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => {
@@ -253,7 +253,7 @@ describe('InstallationForm', () => {
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Reset to shared, 6 GiB' }));
-    expect(screen.getByLabelText('Maximum memory (MiB)')).toHaveValue(6144);
+    expect(screen.getByLabelText('Memory')).toHaveValue(6144);
   });
 
   it('takes a typed amount of memory off automatic', async () => {
@@ -273,7 +273,7 @@ describe('InstallationForm', () => {
       />,
     );
     expect(screen.queryByRole('button', { name: 'Reset to shared, automatic' })).toBeNull();
-    fireEvent.change(screen.getByLabelText('Maximum memory (MiB)'), {
+    fireEvent.change(screen.getByLabelText('Memory'), {
       target: { value: '6144' },
     });
     expect(screen.getByRole('button', { name: 'Reset to shared, automatic' })).toBeVisible();
@@ -303,7 +303,7 @@ describe('InstallationForm', () => {
       instanceId: instance.id,
     });
     fireEvent.click(screen.getByRole('button', { name: 'Use recommended' }));
-    expect(screen.getByLabelText('Maximum memory (MiB)')).toHaveValue(8192);
+    expect(screen.getByLabelText('Memory')).toHaveValue(8192);
     expect(screen.queryByRole('button', { name: 'Use recommended' })).toBeNull();
   });
 
@@ -325,6 +325,11 @@ describe('InstallationForm', () => {
     render(<Shown instance={instance} memory={snapshotFixture().memory} />);
     expect(screen.getByRole('radio', { name: 'Same as in game' })).toBeChecked();
     expect(screen.getByText('Last time: Vulkan')).toBeVisible();
+    // Which mods need OpenGL waits behind the "?" of Graphics.
+    expect(
+      screen.queryByText('Iris before 1.12, Oculus and OptiFine only work on OpenGL'),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Help: Graphics' }));
     expect(
       screen.getByText('Iris before 1.12, Oculus and OptiFine only work on OpenGL'),
     ).toBeVisible();

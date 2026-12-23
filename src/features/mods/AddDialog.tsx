@@ -1,5 +1,5 @@
 import { Loading } from '../../components/Loading';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '../../components/Button';
 import { Field } from '../../components/Field';
 import { Notice } from '../../components/Notice';
@@ -8,6 +8,7 @@ import forms from '../../components/forms.module.css';
 import type { InstanceSummary, ModsKind, ModsPlan } from '../../lib/contracts';
 import { formatBytes } from '../../lib/format';
 import { describeIpcError, ipc } from '../../lib/ipc';
+import { appStore } from '../../lib/store';
 import { strings } from '../../lib/strings';
 import { Dialog } from '../../components/Dialog';
 import styles from './Mods.module.css';
@@ -36,6 +37,26 @@ type Stage =
   | { step: 'plan'; plan: ModsPlan }
   | { step: 'queueing'; plan: ModsPlan };
 
+/** The run of this installation's game while it plays: nothing installs beside it. */
+function runningGame(instanceId: string): string | null {
+  const state = appStore.getState();
+  const run = state.status === 'ready' ? state.snapshot.currentRun : null;
+  return run !== null && run.kind === 'game' && run.instanceId === instanceId ? run.runId : null;
+}
+
+/** The game holds its installation a moment longer than its run lasts. */
+function heldByGame(instanceId: string): boolean {
+  const state = appStore.getState();
+  const active = state.status === 'ready' ? state.snapshot.activeOperation : null;
+  return (
+    runningGame(instanceId) !== null ||
+    (active !== null && active.kind === 'launch' && active.instanceId === instanceId)
+  );
+}
+
+/** How long the game has to save and close before the dialog offers to stop it at once. */
+const CLOSE_MS = 20_000;
+
 /**
  * What adding a version to an installation brings (the mods it needs, what is in the
  * way). Install queues it in "Downloads" and closes; `onQueued` hears
@@ -63,6 +84,15 @@ export function AddDialog({
   const [error, setError] = useState<string | null>(null);
   // Another version of the project, when the plan offers one that runs here.
   const [versionId, setVersionId] = useState(target.versionId);
+
+  const playing = useSyncExternalStore(appStore.subscribe, () => runningGame(instance.id));
+  const held = useSyncExternalStore(appStore.subscribe, () => heldByGame(instance.id));
+  // "Close game and install": the plan that goes in once the game is closed.
+  const [closing, setClosing] = useState<{ plan: ModsPlan; run: string } | null>(null);
+  // This run did not close with a save: stopping it at once loses what is not saved.
+  const [unsaved, setUnsaved] = useState<{ run: string; why: 'ask' | 'overdue' } | null>(null);
+  // Counts the tries to close the game: a late answer to an earlier one is dropped.
+  const closeTry = useRef(0);
 
   useEffect(() => {
     if (!choosing) return;
@@ -110,7 +140,10 @@ export function AddDialog({
   }, []);
 
   const install = (ready: ModsPlan) => {
+    closeTry.current += 1;
     setError(null);
+    setClosing(null);
+    setUnsaved(null);
     setStage({ step: 'queueing', plan: ready });
     // The launcher's own skins mod is the installation's "Launcher skins":
     // installing it turns that on, and the launcher puts the jar in at the next start.
@@ -155,6 +188,48 @@ export function AddDialog({
         setStage({ step: 'plan', plan: ready });
       });
   };
+
+  const closeAndInstall = (ready: ModsPlan, how: 'save' | 'now') => {
+    if (playing === null) {
+      install(ready);
+      return;
+    }
+    setError(null);
+    setUnsaved(null);
+    setClosing({ plan: ready, run: playing });
+    closeTry.current += 1;
+    const mine = closeTry.current;
+    ipc
+      .stopGame(playing, how)
+      .then((answer) => {
+        if (answer !== 'ask' || mine !== closeTry.current) return;
+        setClosing(null);
+        setUnsaved({ run: playing, why: 'ask' });
+      })
+      .catch((e: unknown) => {
+        if (mine !== closeTry.current) return;
+        setClosing(null);
+        setError(describeIpcError(e));
+      });
+  };
+  const installNow = useRef(install);
+  useEffect(() => {
+    installNow.current = install;
+  });
+  useEffect(() => {
+    if (closing === null) return;
+    if (!held) {
+      installNow.current(closing.plan);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setClosing(null);
+      setUnsaved({ run: closing.run, why: 'overdue' });
+    }, CLOSE_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [closing, held]);
 
   const close = () => {
     if (stage.step === 'queueing') return;
@@ -215,11 +290,20 @@ export function AddDialog({
         <PlanView
           plan={stage.plan}
           queueing={stage.step === 'queueing'}
+          playing={(playing !== null || closing !== null) && !isLauncherModPlan(stage.plan)}
+          closing={closing !== null}
+          unsaved={unsaved !== null && unsaved.run === playing ? unsaved.why : null}
+          onCloseGame={(how) => {
+            closeAndInstall(stage.plan, how);
+          }}
           error={error}
           onInstall={() => {
             install(stage.plan);
           }}
           onInstead={(version) => {
+            closeTry.current += 1;
+            setClosing(null);
+            setUnsaved(null);
             setVersionId(version);
             plan(version);
           }}
@@ -267,6 +351,10 @@ const emptyPlan: ModsPlan = {
 function PlanView({
   plan,
   queueing,
+  playing,
+  closing,
+  unsaved,
+  onCloseGame,
   error,
   onInstall,
   onInstead,
@@ -274,6 +362,10 @@ function PlanView({
 }: {
   plan: ModsPlan;
   queueing: boolean;
+  playing: boolean;
+  closing: boolean;
+  unsaved: 'ask' | 'overdue' | null;
+  onCloseGame: (how: 'save' | 'now') => void;
   error: string | null;
   onInstall: () => void;
   onInstead: (version: string) => void;
@@ -286,7 +378,7 @@ function PlanView({
   return (
     <>
       {plan.misfit !== null && <Notice tone="warning">{t.misfit[plan.misfit]}</Notice>}
-      {plan.instead !== null && !queueing && (
+      {plan.instead !== null && !queueing && !closing && (
         <Notice tone="info">
           <p>{t.instead({ number: plan.instead.number })}</p>
           <Button
@@ -382,18 +474,40 @@ function PlanView({
           </p>
         </Notice>
       )}
+      {playing && ready && needed && (
+        <Notice tone={unsaved === null ? 'info' : 'warning'}>
+          {unsaved === null
+            ? t.gameRunning
+            : unsaved === 'ask'
+              ? strings.runs.stopWarning
+              : strings.runs.stopOverdue}
+        </Notice>
+      )}
       {error !== null && <Notice tone="danger">{error}</Notice>}
       <div className={forms.actions}>
-        <Button
-          variant="primary"
-          disabled={!ready || !needed}
-          aria-disabled={queueing || undefined}
-          onClick={() => {
-            if (!queueing) onInstall();
-          }}
-        >
-          {t.install}
-        </Button>
+        {playing && ready && needed ? (
+          <Button
+            variant={unsaved === null ? 'primary' : 'danger'}
+            aria-disabled={closing || undefined}
+            aria-busy={closing || undefined}
+            onClick={() => {
+              if (!closing) onCloseGame(unsaved === null ? 'save' : 'now');
+            }}
+          >
+            {closing ? t.closing : unsaved === null ? t.closeAndInstall : strings.runs.stopConfirm}
+          </Button>
+        ) : (
+          <Button
+            variant="primary"
+            disabled={!ready || !needed}
+            aria-disabled={queueing || undefined}
+            onClick={() => {
+              if (!queueing) onInstall();
+            }}
+          >
+            {t.install}
+          </Button>
+        )}
         <Button onClick={onClose}>{t.cancel}</Button>
       </div>
     </>

@@ -9,7 +9,9 @@ import java.io.File;
  * ({@link LabyModGuard}); {@code world=<port>} lets only the launcher's marked
  * connections into a hosted world's server ({@link WorldGate}, a security review);
  * {@code low} gives Java's write check back to a game the Windows sandbox runs at Low
- * integrity ({@link LowWrites});
+ * integrity ({@link LowWrites}); {@code spawn=<radius>} lowers a new world's spawn
+ * chunks on a weak phone ({@link SpawnChunks}); {@code ticks=<ms>} limits how
+ * long a weak phone catches its world up before a frame ({@link CatchUp});
  * anything else is compatibility mode's.
  *
  * <p>Compatibility mode: Mesa's OpenGL for a graphics card whose driver gives
@@ -52,6 +54,14 @@ public final class Agent {
             LowWrites.install(inst);
             return;
         }
+        if (options != null && options.startsWith(SpawnChunks.OPTION)) {
+            SpawnChunks.install(options.substring(SpawnChunks.OPTION.length()), inst);
+            return;
+        }
+        if (options != null && options.startsWith(CatchUp.OPTION)) {
+            CatchUp.install(options.substring(CatchUp.OPTION.length()), inst);
+            return;
+        }
         premain(options);
     }
 
@@ -70,6 +80,14 @@ public final class Agent {
         }
         if (options != null && options.startsWith(WorldGate.OPTION)) {
             System.out.println(WorldGate.FAILED + "no instrumentation");
+            return;
+        }
+        if (options != null && options.startsWith(SpawnChunks.OPTION)) {
+            System.out.println(SpawnChunks.FAILED + "no instrumentation");
+            return;
+        }
+        if (options != null && options.startsWith(CatchUp.OPTION)) {
+            System.out.println(CatchUp.FAILED + "no instrumentation");
             return;
         }
         String failed = load(options);

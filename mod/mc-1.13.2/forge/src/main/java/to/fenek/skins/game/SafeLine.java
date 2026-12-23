@@ -72,7 +72,8 @@ public final class SafeLine {
         });
     }
 
-    private static void later(Runnable task) {
+    /** Runs this on the game's own thread. */
+    static void later(Runnable task) {
         Minecraft.getInstance().addScheduledTask(task);
     }
 
@@ -230,5 +231,10 @@ public final class SafeLine {
         ClickEvent click = style.getClickEvent();
         HoverEvent hover = style.getHoverEvent();
         return click != null || hover != null || style.getInsertion() != null;
+    }
+
+    /** The game's language, as its options keep it. */
+    static String lang() {
+        return Minecraft.getInstance().gameSettings.language;
     }
 }

@@ -1,4 +1,6 @@
 {
+  "invite.friends": "להזמין חברים",
+  "invite.internet": "להזמין חבר דרך האינטרנט (Fenek)",
   "link.missing": "חסרים לך מודים: {mods}. היכנס בלחיצה אחת דרך Fenek, והכול יותקן אוטומטית: {link}",
   "link.missingOne": "חסר לך מוד: {mods}. היכנס בלחיצה אחת דרך Fenek, והכול יותקן אוטומטית: {link}",
   "link.more": "{first} ועוד {count}",

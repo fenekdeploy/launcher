@@ -1,3 +1,4 @@
+import { onPhone } from '../../lib/phone';
 import { useEffect, useId, useRef } from 'react';
 import { Button } from '../../components/Button';
 import { useFocusBack } from '../../components/useFocusBack';
@@ -75,7 +76,13 @@ export function RoomRow({ room, local, state, active, cameFrom = false, onLocal,
           }),
           mods === null ? null : t.modsCount({ count: mods }),
           single ? t.solo.tag : null,
-          owner && !single ? (local === null ? t.keptElsewhere : t.keptHere) : null,
+          owner && !single
+            ? local === null
+              ? t.keptElsewhere
+              : onPhone()
+                ? t.keptOnPhone
+                : t.keptHere
+            : null,
         ]
           .filter((fact) => fact !== null)
           .map((fact, i) => (i === 0 ? fact : lowerFirst(fact)))

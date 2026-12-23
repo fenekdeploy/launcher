@@ -14,6 +14,7 @@ pub mod auth;
 pub mod autostart;
 pub mod backup;
 pub mod bisect;
+pub mod broken_drivers;
 pub mod catalog;
 pub mod clicked;
 pub mod clipboard;
@@ -70,6 +71,7 @@ pub mod net;
 pub mod nick;
 pub mod opened;
 pub mod parental;
+pub mod pc_driver;
 pub mod pc_fps;
 pub mod phone_fps;
 pub mod phone_mesa;
@@ -768,8 +770,9 @@ fn resolve_data_root(app: &tauri::AppHandle) -> LauncherResult<DataRoot> {
         return DataRoot::new(PathBuf::from(path));
     }
     let location = app.state::<commands::Location>();
-    let path = location.current()?.path;
-    DataRoot::new(path)
+    let current = location.current()?;
+    location::prepare(&current, &current.path)?;
+    DataRoot::new(current.path)
 }
 
 /// Where the data folder is and how it was chosen.
@@ -782,11 +785,12 @@ fn resolve_location(app: &tauri::AppHandle) -> LauncherResult<location::DataLoca
     };
     let default = app.path().app_local_data_dir().map_err(|_| unavailable())?;
     let config = app.path().app_config_dir().map_err(|_| unavailable())?;
-    Ok(location::resolve(
+    let found = location::resolve(
         location::launcher_folder().as_deref(),
         &config,
-        default,
-    ))
+        default.clone(),
+    );
+    Ok(location::settle(found, &default))
 }
 
 /// Creates state and services; any failure stops the launcher before a window opens.
@@ -2053,6 +2057,7 @@ fn every_command<R: tauri::Runtime>()
         commands::get_app_info,
         commands::game_licenses,
         commands::site_link_take,
+        commands::game_invite_take,
         commands::game_shot_take,
         commands::get_app_snapshot,
         commands::create_instance,
@@ -2142,6 +2147,7 @@ fn every_command<R: tauri::Runtime>()
         commands::smooth_off,
         commands::smooth_need,
         commands::driver_offer,
+        commands::broken_driver_before_launch,
         commands::open_driver_page,
         commands::gamepad_on,
         commands::gamepad_off,

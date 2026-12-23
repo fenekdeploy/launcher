@@ -169,6 +169,7 @@ export function useAdPlay(ad: ServerAd, snapshot: AppSnapshot, spot: AdSpot | nu
       subject: strings.feed.serverAd.reportSubject({ name: ad.name }),
       message: strings.feed.serverAd.reportMessage({ name: ad.name, address: ad.address }),
       logs: false,
+      complaint: ad.name,
     });
   };
 

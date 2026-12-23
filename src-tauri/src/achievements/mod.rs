@@ -244,6 +244,7 @@ fn known(
         played,
         games: crate::play_history::read(root, now)
             .iter()
+            .filter(|e| !e.unplayed)
             .map(|e| e.started_at)
             .collect(),
         most_mods: instances

@@ -92,7 +92,7 @@
         "faq1q": "訂閱者很少也能參加嗎？",
         "faq1a": "可以。我們按觀看次數付費，不看訂閱人數。新頻道的 Shorts 也能有數千次觀看。",
         "faq2q": "真的能領到錢嗎？",
-        "faq2a": "可以。餘額累積滿 {threshold} 後，就能以 USDT 等加密貨幣領款，款項會轉入你的錢包。USDT 的設計目標是讓每枚價值維持在約 1 美元。",
+        "faq2a": "可以。餘額累積滿 {threshold} 後，就能以 USDT 等加密貨幣領款，款項會轉入您的錢包。USDT 的設計目標是讓每枚價值維持在約 1 美元。",
         "faq3q": "可以發布在哪些平台？",
         "faq3a": "YouTube、VK Video 和 VK 貼文、Twitch 和 Twitch 剪輯、Telegram，以及 Rutube。之後還會新增更多平台。同一支影片可以發布到所有平台。"
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "遊戲執行中。",
       "runningCommand": "正在執行指令…",
       "offline": "沒有網際網路連線。已安裝的版本仍可啟動，但無法在線上驗證 Microsoft 帳號，因此多人遊戲和 Realms 可能無法使用。安裝與修復會在佇列中等待，直到恢復連線。",
-      "graphicsRestarted": "遊戲已改用另一種圖形模式重新啟動。"
+      "graphicsRestarted": "遊戲已改用另一種圖形模式重新啟動。",
+      "backToGame": "返回遊戲"
     },
     "createForm": {
       "title": "新增實例",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "已在其他裝置開啟",
           "openNotice": "其中一個世界目前已在其他裝置開啟。如果也在這裡開啟，兩份世界都會保留。"
         },
-        "syncOff": "「{name}」只會保留在這台裝置上，雲端的副本仍會保留。",
+        "syncOff": "世界「{name}」現在只會儲存在這台裝置上，雲端的副本仍會保留。",
         "syncOn": "「{name}」已恢復同步。"
       },
       "graphicsByPack": "由模組包作者設定",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "自動",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "自動模式會為 1.17 以上版本選用 MobileGlues，為 1.16 及更舊的模組包選用 GL4ES。只有遊戲或模組的畫面顯示異常時，才需要變更。",
-      "phoneRendererWarnMobileglues": "MobileGlues 不支援 OpenGL 2.1 的固定功能管線，Minecraft 1.16 及更舊版本可能會出現空白畫面，請使用 GL4ES（或「自動」）。"
+      "phoneRendererHint": "「自動」會為 Minecraft 1.17 以上版本的模組包選用 MobileGlues，為 1.16 及更舊版本的模組包選用 GL4ES。只有遊戲或模組的畫面顯示異常時，才需要變更。",
+      "phoneRendererWarnMobileglues": "MobileGlues 不支援 OpenGL 2.1 的固定功能管線，Minecraft 1.16 及更舊版本可能會出現空白畫面，請使用 GL4ES（或「自動」）。",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "建議配置：{mib, number, ::group-off} MiB，適用於{reason}。",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "使用其他顯示卡啟動",
         "compat_mode": "以相容模式啟動",
         "without_sandbox": "不使用沙箱啟動",
-        "move_data": "將資料移至安全的資料夾"
+        "move_data": "將資料移至安全的資料夾",
+        "update_driver": "更新顯示卡驅動程式"
       },
       "kinds": {
         "jvm_option": {
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "遊戲記憶體不足",
           "cause": "{options, select, none {遊戲已用完分配到的全部 {memory, number, ::group-off} MiB 記憶體。} other {遊戲已用完 JVM 參數 {options} 分配的全部 {memory, number, ::group-off} MiB 記憶體。}}",
-          "fix": "{options, select, none {請為實例分配更多記憶體：可以先試試 {suggested, number, ::group-off} MiB。使用大量模組、光影或較遠的繪製距離時，需要更多記憶體。} other {請從實例的 JVM 參數中移除 {options}，改在實例設定中調整記憶體：可以先試試 {suggested, number, ::group-off} MiB。JVM 參數會覆蓋這項設定。}}"
+          "fix": "{options, select, none {{suggested, select, none {手機已沒有更多記憶體可分配給遊戲。請降低繪製距離，或移除部分模組或光影，再重新啟動遊戲。} other {請為實例分配更多記憶體：可以先試試 {suggested, number, ::group-off} MiB。使用大量模組、光影或較遠的繪製距離時，可能需要更多記憶體。}}} other {請從實例的 JVM 參數中移除 {options}，改在實例設定中調整記憶體：可以先試試 {suggested, number, ::group-off} MiB。JVM 參數會覆蓋這項設定。}}"
         },
         "pack_needs_memory": {
           "title": "模組包需要更多記憶體",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "手機圖形處理發生當機",
-          "cause": "遊戲在手機的圖形處理中當機{vendor, select, adreno {（Adreno）} mali {（Mali）} powervr {（PowerVR）} xclipse {（Xclipse）} mobileglues {（MobileGlues 轉換層）} gl4es {（gl4es 轉換層）} other {}}：{module}。",
-          "fix": "降低畫質設定並關閉光影。如果持續發生，請更新手機系統並傳送當機報告給我們，讓我們查看這款手機的問題。"
+          "cause": "遊戲在手機的顯示驅動程式中當機{vendor, select, adreno {（Adreno）} mali {（Mali）} powervr {（PowerVR）} xclipse {（Xclipse）} mobileglues {（MobileGlues 轉換層）} gl4es {（gl4es 轉換層）} other {}}：{module}。",
+          "fix": "請降低畫質設定並關閉光影。如果持續發生，請更新手機系統並傳送當機報告給我們，讓我們調查這款手機的問題。"
         },
         "phone_crash": {
           "title": "手機上的遊戲在 Java 以外當機",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Fenek {version} 已修正這個問題。請更新啟動器，再重新啟動遊戲。",
       "updateLauncher": "更新啟動器",
-      "compatAuto": "顯示卡無法開啟遊戲，因此啟動器已自動開啟相容模式，正在重新啟動遊戲。你可以在實例設定中關閉相容模式。"
+      "compatAuto": "顯示卡無法開啟遊戲，因此啟動器已自動開啟相容模式，正在重新啟動遊戲。你可以在實例設定中關閉相容模式。",
+      "loaderModList": {
+        "title": "{loader} 模組清單發生錯誤",
+        "cause": "{loader} 在顯示自己的模組清單時當機了。這是模組載入器本身的錯誤，不是您的模組有問題。",
+        "fix": "下次請不要在模組清單中使用搜尋或排序功能。您的模組和世界都沒事。"
+      }
     },
     "reports": {
       "offer": "傳送報告給開發團隊",
@@ -3386,7 +3394,19 @@
       "allMine": "我的所有意見",
       "retry": "重試",
       "fresh": "新",
-      "needWords": "請先寫幾個字。"
+      "needWords": "請先寫幾個字。",
+      "complaint": {
+        "legend": "伺服器 {name} 有什麼問題？",
+        "reasons": {
+          "not_working": "無法加入或無法正常運作",
+          "scam": "詐騙：索取金錢或密碼",
+          "abuse": "態度惡劣、髒話或成人內容",
+          "wrong_info": "介紹內容不實",
+          "other": "其他"
+        },
+        "details": "詳細說明（選填）",
+        "detailsExample": "例如：有人在聊天中索取您的帳號密碼"
+      }
     },
     "deleteInstance": {
       "delete": "刪除實例",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "作業系統提供的使用者資料夾。",
           "custom": "你選擇的資料夾。",
-          "portable": "可攜式模式：資料存放在啟動器旁，可將整個資料夾移到其他電腦。"
+          "portable": "可攜式模式：資料存放在啟動器旁，可將整個資料夾移到其他電腦。",
+          "defaultForJava": "由於 Java 無法讀取您的使用者資料夾名稱，因此改用您在 ProgramData 中的專用資料夾。"
         },
         "choose": "移到其他資料夾…",
         "toDefault": "移回預設資料夾",
@@ -4030,24 +4051,24 @@
       "forYouTitle": "「為你推薦」分頁",
       "forYouHint": "選擇要在「為你推薦」中顯示哪些個人化卡片。你也可以透過卡片的 ⋯ 選單隱藏任何卡片。",
       "forYouResume": "繼續遊玩",
-      "forYouResumeHint": "快速啟動最近玩過的 1–2 個實例，並顯示遊玩時間統計。",
+      "forYouResumeHint": "快速啟動最近玩過的 1–2 個實例。",
       "forYouMods": "適合你實例的模組與模組包",
       "forYouModsHint": "依你的遊戲版本與模組載入器，推薦相容的模組、光影與模組包。",
       "forYouServers": "適合你版本的伺服器",
-      "forYouServersHint": "從伺服器清單中推薦與所選實例相容的活躍伺服器。",
+      "forYouServersHint": "伺服器清單中目前運作中、與所選實例相容的伺服器。",
       "forYouChannels": "你的頻道與實況",
       "forYouChannelsHint": "來自你喜愛或新增的 YouTube 與 Twitch 頻道的最新影片與實況。",
       "forYouTip": "每日小提示",
       "forYouTipHint": "每天提供一則關於啟動器功能與快捷鍵的小提示。",
       "videoLanguagesTitle": "影片與實況的語言",
       "videoLanguagesHint": "選擇一種或多種語言（最多 {max, number} 種），或使用介面語言。",
-      "videoLangInterface": "介面語言（{language}）",
-      "videoLangCustom": "已選語言（{count, number}）",
       "videoLangSearch": "搜尋 {count, number} 種語言",
-      "videoLangEmpty": "尚未選擇語言，將使用介面語言（{language}）。",
       "videoLangLimit": "已選滿 {max, number} 種語言。請先移除一種，再新增其他語言。",
       "videoLangRemove": "移除 {name}",
-      "videoLangInterfaceNote": "自動依介面語言（{language}）挑選影片與實況。"
+      "videoLangAsInterface": "{language}，與介面相同",
+      "videoLangChange": "變更",
+      "videoLangPicked": "已選 {count, number} / {max, number}",
+      "videoLangDone": "完成"
     },
     "privacy": {
       "stats": "匿名統計",
@@ -4533,7 +4554,7 @@
         "otherOpen": "開啟 {name} 於 {date} 的螢幕擷取畫面"
       },
       "start": {
-        "title": "開始遊玩後就會有擷取畫面",
+        "title": "您的螢幕擷取畫面會顯示在這裡",
         "text": "所有實例的螢幕擷取畫面都會自動集中在這裡，依實例和日期分類。",
         "steps": "使用方式",
         "create": "建立實例",
@@ -4869,7 +4890,10 @@
         "turnOn": "將一併啟用：{names}",
         "held": "{title}：目錄正在檢查此檔案是否含有惡意程式碼，因此暫時無法安裝。",
         "instead": "此專案的 {number} 版本適用於這個實例。",
-        "takeInstead": "使用 {number} 版本"
+        "takeInstead": "使用 {number} 版本",
+        "gameRunning": "Minecraft 正在執行。遊戲會先儲存世界並關閉，接著開始安裝。",
+        "closeAndInstall": "關閉遊戲並安裝",
+        "closing": "正在關閉遊戲…"
       },
       "problems": {
         "intro": "根據模組檔案的資訊，以下問題可能導致遊戲無法啟動：",
@@ -4918,7 +4942,12 @@
         "fixPlay": "修正並開始遊戲",
         "playNewer": "更新至 {n} 並開始遊戲",
         "playOlder": "還原至 {n} 並開始遊戲",
-        "playOff": "停用並開始遊戲"
+        "playOff": "停用並開始遊戲",
+        "driverTitle": "此顯示驅動程式會讓遊戲當掉",
+        "driverHelp": "其他玩家使用這個版本的驅動程式時，遊戲經常當掉。如果您仍選擇啟動遊戲，我們就不會再詢問您是否要使用這個版本。",
+        "driverText": "使用 {maker} 驅動程式 {version} 時，遊戲經常當掉。更新驅動程式可能可以解決問題。",
+        "driverTextFix": "使用 {maker} 驅動程式 {version} 時，遊戲經常當掉。{fix} 版已修正這個問題。",
+        "driverUpdate": "更新顯示驅動程式"
       },
       "world": {
         "title": "將地圖 {title} 加入 {name}",
@@ -6088,7 +6117,7 @@
       "modsFrom": "取自實例「{name}」。",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "如果改由 {nick} 開放這個世界，延遲會更低：房間內的最高延遲會從 {now, number} ms 降至約 {worst, number} ms。",
-      "modsGuests": "朋友加入時會取得遊戲所需的模組，並先看到哪些是新加入的模組。",
+      "modsGuests": "朋友加入房間時，會先看到自己還缺哪些模組，再由啟動器安裝所需的模組。",
       "restartingNow": "重新啟動中",
       "stages": {
         "server": "正在準備世界伺服器和 Java",
@@ -6315,7 +6344,8 @@
         "wake_failed": "世界未能開放。世界擁有者的電腦似乎已關機或忙碌中。請稍後再試。",
         "solo_harmful_mods": "這個實例中的部分模組被判定有害，已遭封鎖。",
         "handoff_active": "這個世界正在移交給另一位成員。請等待移交完成，或取消移交。",
-        "hosting_active": "世界目前仍開放中。請先關閉世界，再移交主持權。"
+        "hosting_active": "世界目前仍開放中。請先關閉世界，再移交主持權。",
+        "no_files_yet": "這個世界還沒有檔案。有人第一次進入遊玩後，檔案就會出現。"
       },
       "import": {
         "open": "匯入世界",
@@ -6415,10 +6445,18 @@
         "inviteTitle": "邀請朋友",
         "inviteText": "透過「朋友」聊天室或任何通訊軟體傳送邀請碼。",
         "playTitle": "一起玩",
-        "playText": "只要你的啟動器開著，世界就會保持開放。每次遊玩結束後，啟動器都會儲存備份。"
+        "playText": "只要你的啟動器開著，世界就會保持開放。每次遊玩結束後，啟動器都會儲存備份。",
+        "phoneText": "使用邀請碼加入朋友的世界，或直接在遊戲中邀請朋友加入您的世界。",
+        "phoneSteps": "如何邀請朋友加入自己的世界",
+        "openTitle": "進入您的世界",
+        "openText": "啟動遊戲並進入單人世界。",
+        "callTitle": "點選「邀請朋友」",
+        "callText": "遊戲的暫停選單和這個分頁都有這個按鈕。",
+        "phonePlayText": "只要您還在遊戲中，世界就會保持開放。"
       },
       "tip": {
-        "mods": "想在世界中使用模組？建立世界時，請選擇有模組的實例。啟動器會自動為朋友安裝相同的模組。"
+        "mods": "想在世界中使用模組？建立世界時，請選擇有模組的實例。啟動器會自動為朋友安裝相同的模組。",
+        "phone": "啟動遊戲，進入單人世界，然後在暫停選單中點選「邀請朋友」。只要您還在遊戲中，世界就會保持開放。"
       },
       "friendsNow": {
         "title": "線上好友",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} 在「{room}」完成了 {count, plural, other {# 個任務}}"
       },
       "waiting": {
-        "closedTitle": "世界已關閉，只有 {owner} 能開啟",
-        "closedText": "世界儲存在 {owner} 的電腦上，開放時才能加入。",
+        "closedText": "只有 {owner} 能開放這個世界",
         "sleepingTitle": "世界休眠中，加入即可喚醒",
         "sleepingText": "世界儲存在 {owner} 的電腦上，電腦目前已開機。世界大約半分鐘後就會開放。",
-        "openTitle": "世界已開放：{online}/{max} 人遊玩中",
-        "openText": "世界已在 {owner} 的電腦上開放，按下「加入」即可進入。",
+        "openTitle": "{online}/{max} 人遊玩中",
+        "openText": "{owner} 已開放這個世界",
         "usual": "通常於 {from} 至 {to} 開放",
         "write": "傳訊息",
         "askOpen": "請求開放",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "遊戲、Java 和世界使用的模組。安裝模組前，啟動器會先列出有哪些模組。",
         "prepButton": "預先下載",
         "prepDone": "所有內容都已下載完成。世界開放後，只要幾秒就能加入。",
-        "notify": "世界開放時通知我"
+        "notify": "世界開放時通知我",
+        "closedTitle": "世界未開放"
       },
       "signedOut": {
         "ownTitle": "和朋友玩自己的世界",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "好友與聊天",
         "friendsText": "看看誰正在玩，以及你可以加入哪些世界。",
         "reviewsTitle": "評論與目錄",
-        "reviewsText": "為模組評分，也能將自己的作品加入目錄。"
+        "reviewsText": "為模組評分，也能將自己的作品加入目錄。",
+        "phoneOwnText": "輸入代碼就能加入朋友的世界，不用設定 IP 位址或連接埠。也能直接在遊戲中邀請朋友加入您的世界。"
       },
       "check": {
         "menu": "連線檢查",
@@ -6700,7 +6739,9 @@
           "done": "移交完成。",
           "failed": "移交失敗。"
         }
-      }
+      },
+      "keptOnPhone": "在這支手機上",
+      "phoneRoom": "開放房間需要使用電腦。用手機時，可以直接從遊戲中邀請朋友：進入單人世界，再點選「邀請朋友」。"
     },
     "advancements": {
       "title": "進度",
@@ -8083,9 +8124,6 @@
         },
         "secret": "這看起來像是代碼或密碼。芬尼克不需要這些資訊，因此並未傳送訊息。",
         "menu": "芬尼克聊天選項",
-        "report": "檢舉上一則回答",
-        "reportHint": "團隊會檢查回答和您的問題",
-        "reported": "謝謝！團隊會檢查這則回答。",
         "clear": "清除對話",
         "clearAsk": "要清除與芬尼克的對話嗎？對話只儲存在這部裝置上。",
         "clearYes": "清除",
@@ -8234,6 +8272,20 @@
           "backupWorld": "備份世界「{name}」",
           "backupWorldDone": "世界「{name}」已備份",
           "worldMissing": "此實例中沒有名為「{name}」的世界"
+        },
+        "helped": {
+          "ask": "有幫助嗎？",
+          "yes": "有",
+          "no": "沒有",
+          "why": "哪裡有問題？",
+          "hint": "團隊只會看到這個問題和回答，不會看到您的名字或其他對話內容。",
+          "reasons": {
+            "off_topic": "答非所問",
+            "not_worked": "沒有效果",
+            "unclear": "看不懂"
+          },
+          "again": "換個回答",
+          "askAgain": "這個回答沒有幫助，請換個方式回答。"
         }
       },
       "safetyTipShort": "別把密碼、電子郵件或簡訊中的驗證碼告訴任何人，就算是好友也一樣。"
@@ -9091,7 +9143,11 @@
         "afterText": "啟動器會自動偵測驅動程式，並關閉相容模式。",
         "openMaker": "開啟 {maker} 網站",
         "openWindows": "開啟 Windows Update",
-        "notNow": "暫時不要"
+        "notNow": "暫時不要",
+        "crashTitle": "要更新顯示卡驅動程式嗎？",
+        "crashLead": "顯示卡驅動程式發生錯誤，導致遊戲當掉。更新驅動程式通常就能解決。",
+        "crashAfterTitle": "再試著玩一次",
+        "crashAfterText": "如果遊戲還是當掉，請以相容模式啟動遊戲。"
       },
       "auto": {
         "title": "遊戲變得更流暢了",
@@ -9442,7 +9498,7 @@
       "changePin": "變更 PIN 碼",
       "turnOff": "關閉家長監護",
       "wholeComputer": "限制整台電腦的使用時間：",
-      "microsoftFamily": "Microsoft Family Safety",
+      "microsoftFamily": "Microsoft 家庭安全",
       "pinNewTitle": "家長 PIN 碼",
       "pinNew": "新 PIN 碼，4 至 6 位數字",
       "pinAgain": "再次輸入",
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "JVM 參數必須在同一行，且不得包含控制字元。",
     "Couldn’t check Java": "無法檢查 Java",
     "Couldn’t start Java.": "無法啟動 Java。",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java 啟動遭到封鎖，可能是防毒軟體或系統安全性設定所造成。請允許啟動器的 Java 執行後再試一次。",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java 啟動遭到封鎖，可能是防毒軟體或系統安全性設定所造成。請允許啟動器使用的 Java 執行後再試一次。",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod 不提供伺服器：有模組的世界需要 Fabric、Quilt、Forge 或 NeoForge。",
     "LabyMod isn’t available for this game version while parental control is on.": "開啟家長監護時，此遊戲版本無法使用 LabyMod。",
     "LabyMod isn’t available on this system yet.": "LabyMod 目前尚不支援此系統。",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "目前還不知道這個伺服器的遊戲版本。",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "這個 Java 適用於搭載 Apple 晶片的 Mac，無法在這台 Mac 上執行。請在遊戲設定中選擇其他 Java，或讓啟動器自動選擇。",
     "Handoff failed: the world’s settings are too big.": "轉移房主失敗：世界設定資料太大。",
-    "Hosting was stopped while the world started.": "世界啟動時，已停止託管。"
+    "Hosting was stopped while the world started.": "世界啟動時，已停止託管。",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java 無法讀取這個資料夾的路徑，因此無法從這裡啟動遊戲。請選擇路徑只含英文字母和數字、不含「!」的資料夾。",
+    "This world hasn’t been played yet, so it has no files.": "這個世界還沒玩過，因此目前沒有檔案。"
   }
 }

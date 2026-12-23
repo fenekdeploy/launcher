@@ -92,7 +92,7 @@
         "faq1q": "Má ég vera með þótt ég hafi fáa áskrifendur?",
         "faq1a": "Já. Við borgum fyrir áhorf, ekki áskrifendur. Short á nýrri rás getur líka fengið þúsundir áhorfa.",
         "faq2q": "Er þetta alvöru peningur?",
-        "faq2a": "Já. Þegar inneignin þín nær {threshold} færðu greitt í veskið þitt í rafmyntum eins og USDT, sem er ætlað að halda verðgildi sem nemur um einum Bandaríkjadal.",
+        "faq2a": "Já. Þegar inneignin þín nær {threshold} færðu greitt í veskið þitt í rafmyntum eins og USDT, sem er tengd Bandaríkjadal og er ætlað að vera um eins Bandaríkjadals virði.",
         "faq3q": "Hvar má ég birta?",
         "faq3a": "Á YouTube, VK Video og í VK-færslum, á Twitch og í Twitch-myndskeiðum, á Telegram og Rutube. Við bætum við fleiri miðlum síðar. Þú mátt birta sama myndbandið á þeim öllum."
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "Leikurinn er í gangi.",
       "runningCommand": "Keyri skipun…",
       "offline": "Engin nettenging. Enn er hægt að ræsa uppsettar útgáfur, en ekki er hægt að staðfesta Microsoft-aðganga á netinu. Því er ekki víst að fjölspilun og Realms virki. Uppsetningar og viðgerðir bíða í röð þar til nettengingin kemst aftur á.",
-      "graphicsRestarted": "Leikurinn var endurræstur í öðrum grafíkham."
+      "graphicsRestarted": "Leikurinn var endurræstur í öðrum grafíkham.",
+      "backToGame": "Aftur í leikinn"
     },
     "createForm": {
       "title": "Ný uppsetning",
@@ -2700,7 +2701,7 @@
           "lock": "Læsa erfiðleikastigi",
           "lockHint": "Þá er ekki hægt að breyta því í leiknum, en þú getur alltaf aflæst því hér.",
           "cheats": "Leyfa svindl",
-          "cheatsHint": "Leyfir þér að nota /gamemode, /time, /tp og aðrar skipanir. Framfarir virka áfram.",
+          "cheatsHint": "Hægt er að nota /gamemode, /time, /tp og aðrar skipanir. Framfarir virka áfram.",
           "hardcore": "Harðkjarnaheimur: erfiðleikastigið er alltaf Erfitt og leikurinn læsir því.",
           "inUse": "Þessi heimur er opinn í leiknum. Lokaðu honum til að breyta reglunum.",
           "written": "Vistað í heiminn. Breytingarnar taka gildi næst þegar heimurinn er opnaður.",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "opinn í öðru tæki",
           "openNotice": "Einn af þessum heimum er opinn í öðru tæki. Ef þú opnar hann líka hér verða bæði eintökin varðveitt."
         },
-        "syncOff": "„{name}“ er nú aðeins geymt á þessu tæki. Afritið í skýinu verður áfram þar.",
+        "syncOff": "Heimurinn „{name}“ er nú aðeins geymdur á þessu tæki. Afritið í skýinu verður áfram þar.",
         "syncOn": "„{name}“ samstillist aftur."
       },
       "graphicsByPack": "Ákveðið af höfundi modpakkans",
@@ -2750,7 +2751,8 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Sjálfvirkt velur MobileGlues fyrir 1.17+ og GL4ES fyrir 1.16 og eldri modpakka. Breyttu þessu aðeins ef myndvillur koma upp í leiknum eða í modi.",
-      "phoneRendererWarnMobileglues": "MobileGlues styður ekki föst teikniföll OpenGL 2.1 — skjárinn gæti verið auður í Minecraft 1.16 og eldri útgáfum. Notaðu GL4ES (eða Sjálfvirkt)."
+      "phoneRendererWarnMobileglues": "MobileGlues styður ekki föst teikniföll OpenGL 2.1 — skjárinn gæti verið auður í Minecraft 1.16 og eldri útgáfum. Notaðu GL4ES (eða Sjálfvirkt).",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Ráðlagt: {mib, number, ::group-off} MiB: {reason}.",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "Ræsa með öðru skjákorti",
         "compat_mode": "Ræsa í samhæfingarham",
         "without_sandbox": "Ræsa án sandkassa",
-        "move_data": "Færa gögn í örugga möppu"
+        "move_data": "Færa gögn í örugga möppu",
+        "update_driver": "Uppfæra skjákortsrekil"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,12 +2892,12 @@
         "mixin_failed": {
           "title": "Mod gat ekki breytt kóða leiksins",
           "cause": "{modId, select, none {Mod} other {Modið {modId}}} gat ekki gert breytingar sínar á leiknum (Mixin). Yfirleitt er það gert fyrir aðra útgáfu af Minecraft eða öðru modi, eða það rekst á annað mod.",
-          "fix": "Uppfærðu eða fjarlægðu þetta mod. Á síðu þess sérðu hvaða útgáfa er fyrir þessa Minecraft-útgáfu og modhleðara."
+          "fix": "Uppfærðu eða fjarlægðu þetta mod. Á síðu þess sérðu hvaða útgáfa passar við þína Minecraft-útgáfu og modhleðara."
         },
         "mod_failed_to_load": {
           "title": "Mod ræstist ekki",
           "cause": "Villa kom upp í {modId, select, none {modi} other {modinu {modId}}} þegar modhleðarinn var að ræsa það.",
-          "fix": "Uppfærðu eða fjarlægðu það. Ef hrunið byrjaði nýlega skaltu fjarlægja modin sem þú bættir síðast við."
+          "fix": "Uppfærðu eða fjarlægðu það. Ef leikurinn byrjaði nýlega að hrynja skaltu fjarlægja modin sem þú bættir síðast við."
         },
         "optifine_conflict": {
           "title": "OptiFine virkar ekki hér",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "Leikurinn varð uppiskroppa með minni",
           "cause": "{options, select, none {Leikurinn notaði öll {memory, number, ::group-off} MiB sem hann fékk.} other {Leikurinn notaði öll {memory, number, ::group-off} MiB sem JVM-stillingin {options} úthlutaði honum.}}",
-          "fix": "{options, select, none {Gefðu uppsetningunni meira minni: {suggested, number, ::group-off} MiB er góð byrjun. Mörg mod, shaderar eða löng sýnifjarlægð þurfa meira.} other {Fjarlægðu {options} úr JVM-stillingum uppsetningarinnar og veldu minnismagn í stillingum hennar: {suggested, number, ::group-off} MiB er góð byrjun. JVM-stillingin gengur framar þeirri stillingu.}}"
+          "fix": "{options, select, none {{suggested, select, none {Síminn á ekki meira laust minni fyrir leikinn. Veljið styttri sýnifjarlægð eða fjarlægið nokkur mod eða shadera og ræsið svo leikinn aftur.} other {Úthlutið uppsetningunni meira minni: {suggested, number, ::group-off} MiB er góð byrjun. Það getur þurft meira minni ef mörg mod eru í notkun, kveikt er á shaderum eða sýnifjarlægðin er mikil.}}} other {Fjarlægið {options} úr JVM-stillingum uppsetningarinnar og veljið minnismagn í stillingum hennar: {suggested, number, ::group-off} MiB er góð byrjun. JVM-stillingin gengur framar þeirri stillingu.}}"
         },
         "pack_needs_memory": {
           "title": "Modpakkinn þarf meira minni",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "Grafíkvinnsla símans hrundi",
-          "cause": "Leikurinn hrundi í grafíkvinnslu símans{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues-lagið)} gl4es { (gl4es-lagið)} other {}}: {module}.",
-          "fix": "Lækkaðu grafíkstillingarnar og slökktu á shaderum. Ef þetta heldur áfram skaltu uppfæra stýrikerfi símans og senda okkur hrunskýrsluna svo við getum skoðað vandann í þessum síma."
+          "cause": "Leikurinn hrundi í skjárekli símans{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues-lagið)} gl4es { (gl4es-lagið)} other {}}: {module}.",
+          "fix": "Lækkaðu grafíkstillingarnar og slökktu á shaderum. Ef þetta heldur áfram skaltu uppfæra stýrikerfi símans og senda okkur hrunskýrsluna svo við getum skoðað vandann í þinni símagerð."
         },
         "phone_crash": {
           "title": "Leikurinn hrundi utan Java í símanum",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Þetta hefur verið lagað í Fenek {version}. Uppfærðu ræsiforritið og ræstu leikinn aftur.",
       "updateLauncher": "Uppfæra ræsiforrit",
-      "compatAuto": "Skjákortið þitt gat ekki opnað leikinn. Ræsiforritið kveikti því á samhæfingarham og ræsir leikinn aftur. Þú getur slökkt á honum í stillingum uppsetningarinnar."
+      "compatAuto": "Skjákortið þitt gat ekki opnað leikinn. Ræsiforritið kveikti því á samhæfingarham og ræsir leikinn aftur. Þú getur slökkt á honum í stillingum uppsetningarinnar.",
+      "loaderModList": {
+        "title": "Villa í modlista {loader}",
+        "fix": "Notið hvorki leit né röðun í modlistanum næst. Það er allt í lagi með modin og heimana.",
+        "cause": "Villa kom upp í modlista {loader}. Villan er í modhleðaranum sjálfum, ekki í modunum sem eru uppsett."
+      }
     },
     "reports": {
       "offer": "Senda skýrslu til þróunarteymis",
@@ -3386,7 +3394,19 @@
       "allMine": "Allar umsagnir mínar",
       "fresh": "Ný",
       "retry": "Reyna aftur",
-      "needWords": "Skrifaðu fyrst nokkur orð."
+      "needWords": "Skrifaðu fyrst nokkur orð.",
+      "complaint": {
+        "legend": "Hvað er að netþjóninum {name}?",
+        "reasons": {
+          "not_working": "Kemst ekki inn eða hann virkar ekki",
+          "scam": "Svindl: beðið um peninga eða lykilorð",
+          "abuse": "Dónaskapur, blótsyrði eða efni fyrir fullorðna",
+          "wrong_info": "Lýsingin er röng",
+          "other": "Eitthvað annað"
+        },
+        "details": "Nánar (valfrjálst)",
+        "detailsExample": "Til dæmis: einhver í spjallinu biður um lykilorðið að aðganginum þínum"
+      }
     },
     "deleteInstance": {
       "delete": "Eyða uppsetningu",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Notandamappan sem stýrikerfið úthlutar.",
           "custom": "Mappa sem þú valdir.",
-          "portable": "Færanleg stilling: gögnin eru geymd við hlið ræsiforritsins svo þú getir flutt alla möppuna í aðra tölvu."
+          "portable": "Færanleg stilling: gögnin eru geymd við hlið ræsiforritsins svo þú getir flutt alla möppuna í aðra tölvu.",
+          "defaultForJava": "Þín eigin mappa í ProgramData, því Java getur ekki lesið heiti notandamöppunnar þinnar."
         },
         "choose": "Flytja í aðra möppu…",
         "toDefault": "Flytja aftur í sjálfgefna möppu",
@@ -4030,7 +4051,7 @@
       "forYouTitle": "Flipinn „Fyrir þig“",
       "forYouHint": "Veldu hvaða persónulegu spjöld birtast í „Fyrir þig“. Þú getur líka falið hvert spjald í valmyndinni ⋯.",
       "forYouResume": "Halda áfram að spila",
-      "forYouResumeHint": "Flýtiræsing fyrir 1–2 uppsetningar sem þú spilaðir síðast, með yfirliti yfir spilatíma.",
+      "forYouResumeHint": "Flýtiræsing fyrir 1–2 uppsetningar sem þú spilaðir síðast.",
       "forYouMods": "Mod og modpakkar fyrir uppsetningarnar þínar",
       "forYouModsHint": "Úrval moda, shadera og modpakka sem passa við leikjaútgáfuna þína og modhleðara.",
       "forYouServers": "Netþjónar fyrir þína útgáfu",
@@ -4041,13 +4062,13 @@
       "forYouTipHint": "Stutt dagleg ábending um eiginleika ræsiforritsins og flýtilykla.",
       "videoLanguagesTitle": "Tungumál myndbanda og streyma",
       "videoLanguagesHint": "Veldu eitt eða fleiri tungumál (allt að {max, number}) eða notaðu tungumál viðmótsins.",
-      "videoLangInterface": "Tungumál viðmóts ({language})",
-      "videoLangCustom": "Valin tungumál ({count, number})",
       "videoLangSearch": "Leita meðal {count, number} tungumála",
-      "videoLangEmpty": "Ekkert tungumál valið — tungumál viðmótsins er notað ({language}).",
       "videoLangLimit": "Þú hefur valið hámarksfjölda tungumála ({max, number}). Fjarlægðu eitt til að bæta öðru við.",
       "videoLangRemove": "Fjarlægja {name}",
-      "videoLangInterfaceNote": "Myndbönd og streymi eru sjálfkrafa valin eftir tungumáli viðmótsins ({language})."
+      "videoLangAsInterface": "{language}, eins og í viðmótinu",
+      "videoLangChange": "Breyta",
+      "videoLangPicked": "Valin tungumál: {count, number} af {max, number}",
+      "videoLangDone": "Lokið"
     },
     "privacy": {
       "stats": "Nafnlaus tölfræði",
@@ -4533,7 +4554,7 @@
         "otherOpen": "Opna skjáskot úr {name} frá {date}"
       },
       "start": {
-        "title": "Skjáskot birtast þegar þú byrjar að spila",
+        "title": "Skjáskotin þín birtast hér",
         "text": "Skjáskot úr öllum uppsetningum safnast hér sjálfkrafa, flokkuð eftir uppsetningu og degi.",
         "steps": "Svona virkar þetta",
         "create": "Búðu til uppsetningu",
@@ -4649,7 +4670,10 @@
         "turnOn": "Verður líka virkjað: {names}",
         "held": "{title}: verið er að athuga hvort þessi skrá innihaldi spillikóða. Ekki er hægt að setja hana upp á meðan.",
         "instead": "Útgáfa {number} af þessu verkefni virkar með þessari uppsetningu.",
-        "takeInstead": "Nota útgáfu {number}"
+        "takeInstead": "Nota útgáfu {number}",
+        "gameRunning": "Minecraft er í gangi. Leikurinn vistar heiminn þinn og lokast áður en uppsetningin hefst.",
+        "closeAndInstall": "Loka leik og setja upp",
+        "closing": "Loka leiknum…"
       },
       "problems": {
         "intro": "Samkvæmt upplýsingum í modskránum gæti þetta komið í veg fyrir að leikurinn ræsist:",
@@ -4698,7 +4722,12 @@
         "fixPlay": "Laga og spila",
         "playNewer": "Uppfæra í {n} og spila",
         "playOlder": "Fara aftur í {n} og spila",
-        "playOff": "Slökkva og spila"
+        "playOff": "Slökkva og spila",
+        "driverTitle": "Leikurinn hrynur með þessum skjárekli",
+        "driverHelp": "Leikurinn hrynur oft hjá öðrum spilurum með þessari útgáfu rekilsins. Ef þú ræsir samt spyrjum við ekki aftur um þessa útgáfu.",
+        "driverText": "Leikurinn hrynur oft með {maker}-reklinum í útgáfu {version}. Nýrri rekill gæti lagað það.",
+        "driverTextFix": "Leikurinn hrynur oft með {maker}-reklinum í útgáfu {version}. Það hefur verið lagað í útgáfu {fix}.",
+        "driverUpdate": "Uppfæra skjárekil"
       },
       "world": {
         "title": "Bæta kortinu {title} við {name}",
@@ -6088,7 +6117,7 @@
       "modsFrom": "Úr uppsetningunni „{name}“.",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "Töfin væri minni ef {nick} opnaði þennan heim: mesta töfin í herberginu væri um {worst, number} ms í stað {now, number} ms.",
-      "modsGuests": "Þegar vinir tengjast fá þeir þau mod sem leikurinn þeirra þarf og geta fyrst séð hvaða mod eru ný.",
+      "modsGuests": "Þegar vinir tengjast sjá þeir fyrst hvaða mod þá vantar. Síðan setur ræsiforritið upp þau sem þeir þurfa.",
       "restartingNow": "Endurræsi",
       "stages": {
         "server": "Undirbý netþjón heimsins og Java",
@@ -6315,7 +6344,8 @@
         "wake_failed": "Heimurinn opnaðist ekki. Það virðist vera slökkt á tölvu eigandans eða hún upptekin. Reyndu aftur síðar.",
         "solo_harmful_mods": "Sum mod í þessari uppsetningu eru lokuð vegna þess að þau eru talin skaðleg.",
         "handoff_active": "Verið er að flytja þennan heim til annars meðlims. Bíddu þar til flutningnum er lokið eða hættu við hann.",
-        "hosting_active": "Þessi heimur er opinn núna. Lokaðu honum áður en þú lætur annan taka við hýsingu."
+        "hosting_active": "Þessi heimur er opinn núna. Lokaðu honum áður en þú lætur annan taka við hýsingu.",
+        "no_files_yet": "Þessi heimur er ekki með neinar skrár enn. Þær birtast þegar einhver hefur spilað í honum í fyrsta sinn."
       },
       "import": {
         "open": "Flytja inn heim",
@@ -6413,12 +6443,20 @@
         "createTitle": "Búðu til heim",
         "createText": "Búðu til nýjan heim eða afrit af einspilunarheimi, með modum úr uppsetningu eða án þeirra.",
         "inviteTitle": "Bjóddu vinum",
-        "inviteText": "Sendu kóðann í spjallinu undir Vinir eða í hvaða skilaboðaforriti sem er.",
+        "inviteText": "Sendið kóðann í spjallinu undir Vinir eða í hvaða skilaboðaforriti sem er.",
         "playTitle": "Spilið saman",
-        "playText": "Heimurinn er opinn á meðan ræsiforritið þitt er opið. Eftir hverja spilun vistar ræsiforritið afrit."
+        "playText": "Heimurinn er opinn á meðan ræsiforritið þitt er opið. Eftir hverja spilun vistar ræsiforritið afrit.",
+        "phoneText": "Tengist heimi vinar með kóða eða bjóðið vinum í ykkar eigin heim beint úr leiknum.",
+        "phoneSteps": "Svona bjóðið þið vinum í heiminn ykkar",
+        "openTitle": "Opnið heiminn ykkar",
+        "openText": "Ræsið leikinn og farið inn í einspilunarheim.",
+        "callTitle": "Ýtið á „Bjóða vinum“",
+        "callText": "Hnappurinn er í hlévalmynd leiksins og á þessum flipa.",
+        "phonePlayText": "Heimurinn er opinn á meðan þið eruð í leiknum."
       },
       "tip": {
-        "mods": "Viltu mod í heiminn þinn? Veldu uppsetningu með modum þegar þú býrð til heiminn. Ræsiforritið setur sjálfkrafa upp sömu mod fyrir vini þína."
+        "mods": "Viltu mod í heiminn þinn? Veldu uppsetningu með modum þegar þú býrð til heiminn. Ræsiforritið setur sjálfkrafa upp sömu mod fyrir vini þína.",
+        "phone": "Ræsið leikinn, farið inn í einspilunarheim og ýtið á „Bjóða vinum“ í hlévalmyndinni. Heimurinn er opinn á meðan þið eruð í leiknum."
       },
       "friendsNow": {
         "title": "Vinir á netinu",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} lauk {count, plural, one {# verkefni} other {# verkefnum}} í „{room}“"
       },
       "waiting": {
-        "closedTitle": "Heimurinn er lokaður. Aðeins {owner} getur opnað hann",
-        "closedText": "Heimurinn er geymdur í tölvunni hjá {owner}. Þú getur tengst á meðan hann er opinn.",
+        "closedText": "Aðeins {owner} getur opnað hann",
         "sleepingTitle": "Heimurinn sefur. Tengstu til að vekja hann",
         "sleepingText": "Heimurinn er geymdur í tölvunni hjá {owner} og kveikt er á henni. Hann opnast eftir um hálfa mínútu.",
-        "openTitle": "Heimurinn er opinn: {online} af {max} að spila",
-        "openText": "Heimurinn er opinn í tölvunni hjá {owner}. Ýttu á „Tengjast“ til að komast inn.",
+        "openTitle": "{online} af {max} að spila",
+        "openText": "Heimurinn er opinn hjá {owner}",
         "usual": "Yfirleitt opinn frá {from} til {to}",
         "write": "Skrifa",
         "askOpen": "Biðja um opnun",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "Leikurinn, Java og mod heimsins. Áður en modin eru sett upp sýnir ræsiforritið þér hvaða mod þetta eru.",
         "prepButton": "Sækja fyrirfram",
         "prepDone": "Allt hefur verið sótt. Það tekur aðeins nokkrar sekúndur að tengjast þegar heimurinn opnast.",
-        "notify": "Láta mig vita þegar heimurinn opnast"
+        "notify": "Láta mig vita þegar heimurinn opnast",
+        "closedTitle": "Heimurinn er lokaður"
       },
       "signedOut": {
         "ownTitle": "Þinn heimur með vinum",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "Vinir og spjall",
         "friendsText": "Sjáðu hverjir eru að spila núna og hvaða heimum þú getur tengst.",
         "reviewsTitle": "Umsagnir og safn",
-        "reviewsText": "Gefðu moddum einkunn og bættu eigin verkefnum í safnið."
+        "reviewsText": "Gefðu moddum einkunn og bættu eigin verkefnum í safnið.",
+        "phoneOwnText": "Tengist heimum vina ykkar með kóða, án IP-talna eða porta. Bjóðið þeim í heiminn ykkar beint úr leiknum."
       },
       "check": {
         "menu": "Tengiprófun",
@@ -6700,7 +6739,9 @@
           "done": "Flutningi lokið.",
           "failed": "Flutningur mistókst."
         }
-      }
+      },
+      "keptOnPhone": "Á þessum síma",
+      "phoneRoom": "Það þarf tölvu til að opna herbergi. Í síma bjóðið þið vinum beint úr leiknum: Farið inn í einspilunarheim og ýtið á „Bjóða vinum“."
     },
     "advancements": {
       "title": "Afrek",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Þetta lítur út fyrir að vera kóði eða lykilorð. Fenek þarf ekki slíkt, svo skilaboðin voru ekki send.",
         "menu": "Aðgerðir fyrir Fenek-spjall",
-        "report": "Tilkynna síðasta svar",
-        "reportHint": "Teymið fer yfir svarið og spurninguna þína",
-        "reported": "Takk! Teymið fer yfir þetta svar.",
         "clear": "Hreinsa samtalið",
         "clearAsk": "Hreinsa samtalið við Fenek? Það er aðeins geymt á þessu tæki.",
         "clearYes": "Hreinsa",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Afrita heiminn „{name}“",
           "backupWorldDone": "Afrit af heiminum „{name}“ er tilbúið",
           "worldMissing": "Enginn heimur heitir „{name}“ í þessari uppsetningu"
+        },
+        "helped": {
+          "ask": "Hjálpaði þetta?",
+          "yes": "Já",
+          "no": "Nei",
+          "why": "Hvað fór úrskeiðis?",
+          "hint": "Teymið sér aðeins þessa spurningu og svarið við henni, ekki nafnið þitt eða restina af samtalinu.",
+          "reasons": {
+            "off_topic": "Óviðkomandi",
+            "not_worked": "Virkaði ekki",
+            "unclear": "Óskýrt"
+          },
+          "again": "Prófa annað svar",
+          "askAgain": "Þetta hjálpaði ekki. Prófaðu að svara öðruvísi."
         }
       },
       "safetyTipShort": "Aldrei gefa neinum upp lykilorðið þitt eða kóða úr tölvupósti og SMS-skilaboðum, ekki einu sinni vinum."
@@ -9091,7 +9143,11 @@
         "afterText": "Ræsiforritið finnur rekilinn og slekkur sjálfkrafa á samhæfingarham.",
         "openMaker": "Opna vefsíðu {maker}",
         "openWindows": "Opna Windows Update",
-        "notNow": "Ekki núna"
+        "notNow": "Ekki núna",
+        "crashTitle": "Uppfæra skjákortsrekil?",
+        "crashLead": "Leikurinn hrundi vegna villu í skjákortsreklinum. Nýrri rekill lagar þetta yfirleitt.",
+        "crashAfterTitle": "Spilaðu svo aftur",
+        "crashAfterText": "Ef leikurinn hrynur aftur skaltu ræsa hann í samhæfingarham."
       },
       "auto": {
         "title": "Nú höktir leikurinn minna",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Ekki er enn vitað hvaða leikjaútgáfu þessi netþjónn notar.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Þetta Java er gert fyrir Apple silicon og getur ekki keyrt á þessari Mac-tölvu. Veldu annað Java í stillingum leiksins eða láttu ræsiforritið um valið.",
     "Handoff failed: the world’s settings are too big.": "Ekki tókst að flytja hýsinguna: stillingar heimsins taka of mikið pláss.",
-    "Hosting was stopped while the world started.": "Hýsingin var stöðvuð á meðan heimurinn var að ræsast."
+    "Hosting was stopped while the world started.": "Hýsingin var stöðvuð á meðan heimurinn var að ræsast.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java getur ekki lesið slóðina að þessari möppu og því er ekki hægt að ræsa leiki úr henni. Veldu möppu með slóð sem inniheldur aðeins latneska bókstafi og tölustafi, án „!“.",
+    "This world hasn’t been played yet, so it has no files.": "Enginn hefur spilað í þessum heimi enn, svo hann hefur engar skrár."
   }
 }

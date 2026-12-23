@@ -1,4 +1,6 @@
 {
+  "invite.friends": "Barátok meghívása",
+  "invite.internet": "Barát meghívása interneten (Fenek)",
   "link.missing": "Hiányoznak ezek a modok: {mods}. Csatlakozz egy kattintással a Feneken keresztül, és minden automatikusan települ: {link}",
   "link.missingOne": "Hiányzik egy mod: {mods}. Csatlakozz egy kattintással a Feneken keresztül, és minden automatikusan települ: {link}",
   "link.more": "{first} és még {count}",

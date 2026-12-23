@@ -11,7 +11,9 @@ import java.nio.file.Paths;
 public class Maker {
     public static void run() {
         for (String key : new String[] {"test.hidden", "test.hiddenfinder", "test.hiddenbean",
-                "test.hiddenhandler", "test.hiddenhandlernew", "test.hiddenmbean"}) {
+                "test.hiddenhandler", "test.hiddenhandlernew", "test.hiddenmbean",
+                "test.hiddendefiner", "test.hiddenfielder", "test.hiddenvarer",
+                "test.hiddenheir", "test.hiddenheirjna", "test.hiddenupdater"}) {
             String file = System.getProperty(key);
             if (file == null) {
                 continue;

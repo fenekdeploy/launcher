@@ -43,6 +43,10 @@ public final class Invite {
     public static final String PUBLISHED = "published";
     public static final String OP = "op";
     public static final String PERMISSIONS = "permissions";
+    /** 1.7.10 to 1.13.2: a stopping server lets go of a held world's saving first. */
+    public static final String STOPPING = "stopping";
+    /** 1.7.10, whose server has no queue of tasks: what is to run on its thread runs after a tick. */
+    public static final String TICKED = "ticked";
     static final String REQUEST = "request.json";
     static final String GAME = "game.json";
     static final long TICK_MS = 250;
@@ -90,7 +94,8 @@ public final class Invite {
     /**
      * Whether this login is to be checked with Mojang ({@code online}, the game's answer).
      * Not for a guest the gate passed; and a connection that came to the door any other way is
-     * closed, so it never gets in.
+     * closed, so it never gets in. Nor, when the launcher asks, for a guest on the same
+     * network in a world opened with "Open to LAN" ({@link Lan}).
      */
     public static boolean auth(boolean online, Object login) {
         Door door = Invite.door;
@@ -101,20 +106,40 @@ public final class Invite {
                 return online;
             }
         }
-        if (door == null) {
-            return online;
-        }
         Channel channel = Reflect.channel(login);
         if (channel == null) {
             return online;
         }
-        if (door.passed(channel)) {
+        if (door != null && door.passed(channel)) {
             return false;
         }
-        if (door.mine(channel)) {
+        if (door != null && door.mine(channel)) {
             channel.close();
+            return online;
         }
-        return online;
+        Host host = Invite.host;
+        Object server = Invite.server;
+        if (!online || !Lan.on() || host == null || server == null) {
+            return online;
+        }
+        return !Lan.open(login, channel, host.host(server), host.folder(server));
+    }
+
+    /** The server a connection listener belongs to, or null. */
+    public static Object owner(Object listener) {
+        return Reflect.server(listener);
+    }
+
+    /** Whether the player is in a world of their own that the door can open for friends. */
+    static boolean playable() {
+        Host host = Invite.host;
+        Object server = Invite.server;
+        try {
+            return host != null && server != null && folder(System.getProperty(PROPERTY)) != null
+                    && host.ready(server) && host.hooked();
+        } catch (RuntimeException | LinkageError e) {
+            return false;
+        }
     }
 
     /** While the door is open the world counts as open to the network: no pause, no second "Open to LAN". */
@@ -546,6 +571,10 @@ public final class Invite {
 
     /** The request's bytes; null if there is none, or it is no regular file or too big to be one. */
     static byte[] read(Path path) {
+        return read(path, Request.MAX_BYTES);
+    }
+
+    static byte[] read(Path path, int most) {
         if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
             return null;
         }
@@ -555,7 +584,7 @@ public final class Invite {
             int count;
             while ((count = in.read(chunk)) > 0) {
                 out.write(chunk, 0, count);
-                if (out.size() > Request.MAX_BYTES) {
+                if (out.size() > most) {
                     return null;
                 }
             }

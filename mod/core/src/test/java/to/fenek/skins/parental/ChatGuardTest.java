@@ -62,7 +62,8 @@ class ChatGuardTest {
         // Our worlds' codes and the words around them stay.
         String code = "\u043a\u043e\u0434 \u043e\u0442 \u043c\u0438\u0440\u0430: Ab3dEf5gH7iJ9kLmN0pQ2r";
         assertEquals(ChatGuard.Kind.KEPT, check(code).kind);
-        assertEquals(ChatGuard.Kind.KEPT, check("\u043a\u043e\u0434 \u043f\u0440\u0438\u0433\u043b\u0430\u0448\u0435\u043d\u0438\u044f fuckshitfuckshit_ab-cd").kind);
+        // A code's shape alone is not a code: swear words made up to its length are read.
+        assertEquals(ChatGuard.Kind.CHANGED, check("\u043a\u043e\u0434 \u043f\u0440\u0438\u0433\u043b\u0430\u0448\u0435\u043d\u0438\u044f fuckshitfuckshit_ab-cd").kind);
     }
 
     @Test
@@ -129,8 +130,41 @@ class ChatGuardTest {
                 assertTrue(i + 1 < cut.length() && Character.isLowSurrogate(cut.charAt(i + 1)));
             }
         }
-        assertTrue(ChatGuard.isCode("Ab3dEf5gH7iJ9kLmN0pQ2r."));
-        assertFalse(ChatGuard.isCode("Ab3dEf5gH7iJ9kLmN0pQ2"));
+        assertTrue(ChatGuard.isCode(lists(), "Ab3dEf5gH7iJ9kLmN0pQ2r."));
+        assertFalse(ChatGuard.isCode(lists(), "Ab3dEf5gH7iJ9kLmN0pQ2"));
+    }
+
+    @Test
+    void only_a_random_code_is_left_alone() {
+        // A swear word padded out to a code's length, or inside one, is read like any word.
+        assertEquals(ChatGuard.Kind.CHANGED, check("_______fuck__________").kind);
+        assertEquals(ChatGuard.Kind.CHANGED, check("x7Q2kp9Zw3_fuck_9XrT4m").kind);
+        assertEquals(ChatGuard.Kind.CHANGED, check("x7Q2kp9Zw3mfuckR4tY8Lq").kind);
+        assertEquals(ChatGuard.Kind.CHANGED, check("X7Q2KP9ZW3FUCKR4tY8Lqz").kind);
+        // Random codes, whatever their letters, stay as they are.
+        java.util.Random random = new java.util.Random(7);
+        String alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+        int kept = 0;
+        for (int i = 0; i < 20_000; i++) {
+            StringBuilder code = new StringBuilder();
+            for (int k = 0; k < ChatGuard.CODE_LENGTH; k++) {
+                code.append(alphabet.charAt(random.nextInt(alphabet.length())));
+            }
+            kept += ChatGuard.isCode(lists(), code.toString()) ? 1 : 0;
+        }
+        assertTrue(kept >= 19_990, "random codes kept: " + kept);
+    }
+
+    @Test
+    void accents_and_look_alike_zones_do_not_hide_a_word_or_a_link() {
+        assertEquals("****", check("f\u00facK").text);
+        assertEquals(ChatGuard.Kind.HIDDEN, check("fr\u00e9e robux").kind);
+        String hidden = check("example.com").text;
+        assertEquals(hidden, check("example.c\u043em").text);
+        assertEquals(hidden, check("example.\u0441om/login").text);
+        assertEquals(hidden, check("example.c\u00f3m").text);
+        // Letters of the other alphabet keep their own marks: short i and yo are not bare.
+        assertEquals("***", check("x\u0443\u0439").text);
     }
 
     @Test

@@ -458,11 +458,45 @@ fn shrink(pixels: &[u8], from: u32, to: u32) -> Vec<u8> {
 
 /// BGRA with straight alpha (an icon's) to the premultiplied form Direct2D draws.
 fn premultiply(pixels: &mut [u8]) {
-    for px in pixels.chunks_exact_mut(4) {
+    for px in pixels.as_chunks_mut::<4>().0 {
         let a = u16::from(px[3]);
         for c in &mut px[..3] {
             *c = ((u16::from(*c) * a + 127) / 255) as u8;
         }
+    }
+}
+
+/// The text on the clipboard, at most `limit` UTF-16 units of it, for a paste into a
+/// field of ours.
+pub fn clipboard_text(hwnd: HWND, limit: usize) -> Option<String> {
+    use windows::Win32::Foundation::HGLOBAL;
+    use windows::Win32::System::DataExchange::{
+        CloseClipboard, GetClipboardData, IsClipboardFormatAvailable, OpenClipboard,
+    };
+    use windows::Win32::System::Memory::{GlobalLock, GlobalSize, GlobalUnlock};
+    use windows::Win32::System::Ole::CF_UNICODETEXT;
+    let format = u32::from(CF_UNICODETEXT.0);
+    // SAFETY: the clipboard is opened for this window and closed on every way out; the
+    // memory is read only while locked, within the size Windows gives for it.
+    unsafe {
+        IsClipboardFormatAvailable(format).ok()?;
+        OpenClipboard(Some(hwnd)).ok()?;
+        let text = (|| {
+            let handle = GetClipboardData(format).ok()?;
+            let memory = HGLOBAL(handle.0);
+            let units = (GlobalSize(memory) / 2).min(limit);
+            let data = GlobalLock(memory).cast::<u16>();
+            if data.is_null() {
+                return None;
+            }
+            let all = std::slice::from_raw_parts(data, units);
+            let end = all.iter().position(|&u| u == 0).unwrap_or(units);
+            let text = String::from_utf16_lossy(&all[..end]);
+            let _ = GlobalUnlock(memory);
+            Some(text)
+        })();
+        let _ = CloseClipboard();
+        text
     }
 }
 

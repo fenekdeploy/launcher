@@ -452,6 +452,30 @@ pub fn low_writes_option(root: &DataRoot, sandbox: crate::sandbox::Record) -> Op
     Some(format!("-javaagent:{jar}=low"))
 }
 
+/// A new world's spawn chunks on a weak phone: `-javaagent:<agent>=spawn=<radius>`,
+/// which lowers the default of the game's rule `spawnChunkRadius` (`SpawnChunks.java`,
+/// `phone_pace::spawn_chunks`). `None` for a radius other than 0 or 1, or when the agent
+/// cannot be written or its path does not fit an option: the game keeps its own.
+pub fn spawn_chunks_option(root: &DataRoot, radius: u8) -> Option<String> {
+    if radius > 1 {
+        return None;
+    }
+    let jar = agent_jar(root).ok()?;
+    let jar = agent_text(&jar)?;
+    Some(format!("-javaagent:{jar}=spawn={radius}"))
+}
+
+/// How long a weak phone catches its world up before a frame:
+/// `-javaagent:<agent>=ticks=<ms>` (`CatchUp.java`, `phone_pace::catch_up`); 0 leaves the
+/// game as it is. A debug build also has it say what the steps took, for the phone lab.
+/// `None` when the agent cannot be written or its path does not fit an option.
+pub fn catch_up_option(root: &DataRoot, ms: u16) -> Option<String> {
+    let jar = agent_jar(root).ok()?;
+    let jar = agent_text(&jar)?;
+    let say = if cfg!(debug_assertions) { ",say" } else { "" };
+    Some(format!("-javaagent:{jar}=ticks={ms}{say}"))
+}
+
 /// LabyMod's guard: `-javaagent:<agent>=labymod=<file>`, which keeps LabyMod to
 /// the files the launcher pinned, and the agent jar itself (one of the run's verified
 /// jars). `None` when the agent cannot be written or a path does not fit an option:

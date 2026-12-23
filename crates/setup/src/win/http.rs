@@ -198,9 +198,25 @@ impl WinHttp {
     /// POSTs a JSON body over HTTPS to `host` (port 443); the status and up to 4 KB of
     /// the answer, or `None` when nothing came back.
     pub fn post_json(&self, host: &str, path: &str, body: &str) -> Option<(u16, String)> {
+        self.post_json_with(host, path, body, None)
+    }
+
+    /// The same with one more header line (`Name: value`), of our own words only.
+    pub fn post_json_with(
+        &self,
+        host: &str,
+        path: &str,
+        body: &str,
+        extra: Option<&str>,
+    ) -> Option<(u16, String)> {
         let host = HSTRING::from(host);
         let path = HSTRING::from(path);
-        let headers: Vec<u16> = "Content-Type: application/json".encode_utf16().collect();
+        let mut lines = String::from("Content-Type: application/json");
+        if let Some(extra) = extra.filter(|e| !e.contains(['\r', '\n'])) {
+            lines.push_str("\r\n");
+            lines.push_str(extra);
+        }
+        let headers: Vec<u16> = lines.encode_utf16().collect();
         // SAFETY: handles are owned by Handle and closed in order; buffers outlive calls.
         unsafe {
             let connect = Handle(WinHttpConnect(self.session.0, &host, 443, 0));

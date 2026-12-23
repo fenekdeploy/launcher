@@ -1,5 +1,4 @@
 use std::collections::{HashMap, HashSet};
-use std::io::Write as _;
 
 use serde_json::json;
 

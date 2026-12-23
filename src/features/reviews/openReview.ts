@@ -19,6 +19,11 @@ export interface ReviewPrefill {
   message?: string;
   /** Whether the game's logs go along; by default only with a problem. */
   logs?: boolean;
+  /**
+   * The server's name on a complaint about an ad or a catalog server: the form then asks
+   * only what is wrong with it, and `message` goes first, before the player's words.
+   */
+  complaint?: string;
 }
 
 const EVENT = 'launcher:open-review';

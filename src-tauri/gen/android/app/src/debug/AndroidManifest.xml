@@ -10,13 +10,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <application>
-        <!-- Sixteen Game Loop scenarios, one bit a try (LabPlay): 1 plays as a player would,
-             +1 the nearest view, +2 Java's quick compiler alone, +4 animated blocks held
-             still, +8 texture uploads through a buffer. run.mjs always names the one it
-             wants. -->
+        <!-- 128 Game Loop scenarios, one bit a try (LabPlay): 1 plays as a player would,
+             +1 the nearest view, +2 Java's quick compiler alone, +4 two starts, +8 no kept
+             shader translations, +16 the newest game, +32 texture updates sent as they
+             come, +64 the world caught up the game's own way. run.mjs always names the
+             one it wants. -->
         <meta-data
             android:name="com.google.test.loops"
-            android:value="16" />
+            android:value="128" />
         <activity
             android:name=".game.GameActivity"
             android:exported="true"

@@ -1,4 +1,6 @@
 {
+  "invite.friends": "邀请好友",
+  "invite.internet": "通过互联网邀请好友 (Fenek)",
   "link.missing": "缺少模组：{mods}。通过 Fenek 一键加入，所需模组会自动安装：{link}",
   "link.missingOne": "缺少模组：{mods}。通过 Fenek 一键加入，所需模组会自动安装：{link}",
   "link.more": "{first} 及另外 {count} 个",

@@ -1,5 +1,3 @@
-use base64::Engine as _;
-
 use super::*;
 
 struct Keys {
@@ -346,6 +344,9 @@ fn a_threshold_from_the_server_counts_only_within_its_bounds() {
         &crate::phone_pace::MAX_HZ,
         &crate::phone_pace::HOT_STATUS,
         &crate::phone_pace::COOL_SECONDS,
+        &crate::phone_pace::SPAWN_CHUNKS,
+        &crate::phone_pace::CATCH_UP_MS,
+        &crate::phone_pace::KEEP_LAUNCHER,
         &crate::duty::RESTARTS,
         &crate::duty::RESTART_HOLD,
         &crate::duty::HANG_AFTER,
@@ -354,6 +355,7 @@ fn a_threshold_from_the_server_counts_only_within_its_bounds() {
         &crate::friends::COMEBACK,
         &crate::smooth::CHECK_MINUTES,
         &crate::smooth::WORSE_PERCENT,
+        &crate::smooth::WORSE_LOW_PERCENT,
         &crate::smooth::CPU_MAX_THREADS,
         &crate::smooth::CPU_BEHIND_MS,
         &crate::smooth::MEMORY_BELOW_MIB,
@@ -379,7 +381,11 @@ fn a_threshold_from_the_server_counts_only_within_its_bounds() {
             knob.name
         );
         assert_eq!(knob.from(&file), knob.built_in);
-        for out in [knob.min.saturating_sub(1), knob.max + 1] {
+        // Nothing is under a lowest value of 0.
+        for out in [knob.min.checked_sub(1), Some(knob.max + 1)]
+            .into_iter()
+            .flatten()
+        {
             assert_eq!(
                 knob.from(&serde_json::json!({ knob.name: out })),
                 knob.built_in
@@ -865,4 +871,17 @@ fn the_broken_mods_kind_is_the_servers() {
     assert_eq!(crate::mods::broken::MAX_GAMES, 32);
     assert_eq!(crate::mods::broken::MAX_VERSION_CHARS, 64);
     assert!(is_path("/v1/signed/broken-mods.json"));
+}
+
+/// The update service takes the broken drivers' kind with the launcher's bounds.
+#[cfg(dev_tree)]
+#[test]
+fn the_broken_drivers_kind_is_the_servers() {
+    let server = include_str!("../../../services/upd/src/signed_data.rs");
+    assert!(KINDS.contains(&(BROKEN_DRIVERS, 64 * 1024)));
+    assert!(server.contains("(\"broken-drivers\", 64 * 1024),"));
+    assert!(server.contains("const MAX_BROKEN_DRIVERS: usize = 500;"));
+    assert_eq!(crate::broken_drivers::MAX_ENTRIES, 500);
+    assert!(is_path("/v1/signed/broken-drivers.json"));
+    assert_eq!(active_on_this_platform(BROKEN_DRIVERS), cfg!(windows));
 }

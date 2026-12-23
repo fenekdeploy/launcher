@@ -1,4 +1,6 @@
 {
+  "invite.friends": "Vrienden uitnodigen",
+  "invite.internet": "Een vriend uitnodigen via internet (Fenek)",
   "link.missing": "Je mist nog mods: {mods}. Doe met één klik mee via Fenek en alles wordt vanzelf geïnstalleerd: {link}",
   "link.missingOne": "Je mist een mod: {mods}. Doe met één klik mee via Fenek en alles wordt vanzelf geïnstalleerd: {link}",
   "link.more": "{first} en nog {count}",

@@ -122,6 +122,22 @@ pub fn destination(offer: Offer, plan: &crate::smooth_plan::Plan) -> Option<Stri
     )
 }
 
+/// What "Update the graphics driver" opens after a game crashed in a driver (`vendor`, the
+/// crash analyser's word for it): that maker's page from the plan, else Windows Update.
+/// Windows only: elsewhere the driver comes with the system.
+pub fn crash_destination(vendor: &str, plan: &crate::smooth_plan::Plan) -> Option<String> {
+    if !cfg!(windows) {
+        return None;
+    }
+    Some(
+        Maker::ALL
+            .into_iter()
+            .find(|maker| maker.as_str() == vendor)
+            .and_then(|maker| plan.drivers.get(&maker).cloned())
+            .unwrap_or_else(|| WINDOWS_UPDATE.to_owned()),
+    )
+}
+
 /// A maker's page as the plan may give it: HTTPS on the maker's own host, default port,
 /// no credentials, at most 256 characters.
 pub fn page_ok(maker: Maker, raw: &str) -> bool {
@@ -277,5 +293,24 @@ mod tests {
             ),
             None
         );
+    }
+
+    #[test]
+    fn a_crash_opens_its_drivers_maker_or_windows_update() {
+        let plan = crate::smooth_plan::built_in();
+        if !cfg!(windows) {
+            assert_eq!(crash_destination("intel", &plan), None);
+            return;
+        }
+        for maker in Maker::ALL {
+            let page = crash_destination(maker.as_str(), &plan).unwrap();
+            assert!(page_ok(maker, &page), "{page}");
+        }
+        for vendor in ["windows", "other", "mesa", "", "https://example.com"] {
+            assert_eq!(
+                crash_destination(vendor, &plan).as_deref(),
+                Some(WINDOWS_UPDATE)
+            );
+        }
     }
 }

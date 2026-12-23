@@ -103,6 +103,53 @@ describe('LaunchBar', () => {
     }
   });
 
+  it('starts without the sandbox only when the player presses it', async () => {
+    const calls: { cmd: string; args: unknown }[] = [];
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      if (cmd === 'launch_game') {
+        if (!calls.some((c) => c.cmd === 'update_instance_settings')) {
+          // eslint-disable-next-line @typescript-eslint/only-throw-error -- mirrors the IPC error envelope
+          throw {
+            code: 'REPAIR_REQUIRED',
+            message: 'The sandbox couldn’t prepare this installation’s files.',
+            retryable: false,
+            diagnosticId: 'd',
+            safeDetails: { sandbox: 'failed' },
+          };
+        }
+        return { runId: 'run-1', kind: 'game', state: 'preflight' };
+      }
+      if (cmd === 'update_instance_settings') return instanceFixture();
+      return null;
+    });
+    const instance = instanceFixture({
+      health: 'ready',
+      sandbox: { on: true, offline: false, support: 'full' },
+    });
+    render(<LaunchBar snapshot={chosen([instance])} onOpenInstallations={vi.fn()} />);
+    const starts = () => calls.filter((c) => c.cmd === 'launch_game').length;
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Play' }));
+    await within(bar()).findByRole('button', { name: 'Launch without sandbox' });
+    expect(within(bar()).getByRole('alert')).toBeVisible();
+    // Another try keeps the sandbox on.
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Try again' }));
+    await waitFor(() => {
+      expect(starts()).toBe(2);
+    });
+    expect(calls.some((c) => c.cmd === 'update_instance_settings')).toBe(false);
+    fireEvent.click(await within(bar()).findByRole('button', { name: 'Launch without sandbox' }));
+    // The settings are being saved: another try waits with it.
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Try again' }));
+    expect(starts()).toBe(2);
+    await waitFor(() => {
+      expect(starts()).toBe(3);
+    });
+    expect(calls.find((c) => c.cmd === 'update_instance_settings')?.args).toMatchObject({
+      request: { payload: { instanceId: instance.id, sandbox: false } },
+    });
+  });
+
   it('asks about settings not saved before Play and starts once they are saved', async () => {
     const calls = backend();
     const instance = instanceFixture({ health: 'ready' });

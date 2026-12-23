@@ -21,6 +21,9 @@ def layer = "${rootDir}/mc-1.16.5-1.20.1"
 
 sourceSets.main {
     java.srcDir "${rootDir}/core/src/main/java"
+    // "Invite friends" in the game's menus.
+    java.srcDir "${rootDir}/menu/java"
+    java.srcDir "${rootDir}/menu/lan"
     java.srcDir "${layer}/common/src/main/java"
     java.exclude 'to/fenek/skins/mixin/**'
     // What glows in the dark: the layer for the release's way of drawing (`glow`).

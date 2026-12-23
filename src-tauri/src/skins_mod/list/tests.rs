@@ -1,5 +1,3 @@
-use base64::Engine as _;
-
 use super::*;
 use crate::loader::LoaderKind;
 use crate::skins_mod::{JARS, MOD_VERSION, OPTIFINE_FROM, choose};

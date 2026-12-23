@@ -1,4 +1,6 @@
 {
+  "invite.friends": "Povabi prijatelje",
+  "invite.internet": "Povabi prijatelja prek interneta (Fenek)",
   "link.missing": "Manjkajo ti modi: {mods}. Pridruži se z enim klikom prek Feneka in vse se bo samodejno namestilo: {link}",
   "link.missingOne": "Manjka ti mod: {mods}. Pridruži se z enim klikom prek Feneka in vse se bo samodejno namestilo: {link}",
   "link.more": "{first} in še {count}",

@@ -175,6 +175,11 @@ final class ClassFile {
         return tag(index) == 7 ? utf8(refs(index)[0]) : null;
     }
 
+    /** The class this one extends, or {@code null} for none. */
+    String superName() {
+        return className(((middle[0] & 0xFF) << 8) | (middle[1] & 0xFF));
+    }
+
     boolean isInterface() {
         return (access & ACC_INTERFACE) != 0;
     }
@@ -198,21 +203,14 @@ final class ClassFile {
     }
 
     /**
-     * Every method reference with this owner, name and descriptor: a class may hold the same
-     * one more than once, each a call site of its own.
+     * Every method reference, of a class or an interface, with this owner, name and
+     * descriptor: a class may hold the same one more than once, each a call site of its own.
      */
     List<Integer> findMethodRefs(String owner, String name, String descriptor) {
         List<Integer> found = new ArrayList<>();
-        for (int i = 1; i < pool.size(); i++) {
-            if (tag(i) != 10) {
-                continue;
-            }
-            int[] r = refs(i);
-            int[] nt = refs(r[1]);
-            if (owner.equals(className(r[0]))
-                    && name.equals(utf8(nt[0]))
-                    && descriptor.equals(utf8(nt[1]))) {
-                found.add(i);
+        for (int[] ref : methodRefs(owner, name)) {
+            if (descriptor.equals(utf8(ref[1]))) {
+                found.add(ref[0]);
             }
         }
         return found;
@@ -242,11 +240,27 @@ final class ClassFile {
         return changed;
     }
 
-    /** Whether the class refers to any method of this class or interface. */
+    /** Whether the class names this class or interface: by a member, a constant or its own. */
     boolean refersTo(String owner) {
         for (int i = 1; i < pool.size(); i++) {
-            if ((tag(i) == 10 || tag(i) == 11) && owner.equals(className(refs(i)[0]))) {
+            if (owner.equals(className(i))) {
                 return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether the class refers to a method, of any owner, whose name starts with one of these. */
+    boolean refersToMethodNamed(String... prefixes) {
+        for (int i = 1; i < pool.size(); i++) {
+            if (tag(i) != 10 && tag(i) != 11) {
+                continue;
+            }
+            String name = utf8(refs(refs(i)[1])[0]);
+            for (String prefix : prefixes) {
+                if (name != null && name.startsWith(prefix)) {
+                    return true;
+                }
             }
         }
         return false;

@@ -403,20 +403,32 @@ pub async fn ask<R: Runtime>(
     }
 }
 
-/// Reports one of Fenek's answers to the team, with the question before it.
+/// What a player can say was wrong with an answer, as the friends service names it.
+const REASONS: [&str; 3] = ["off_topic", "not_worked", "unclear"];
+
+/// Reports one of Fenek's answers to the team, with the question before it and what was
+/// wrong.
 pub async fn report<R: Runtime>(
     friends: &Friends,
     app: &AppHandle<R>,
     question: &str,
     answer: &FenekAnswer,
+    reason: &str,
+    lang: &str,
 ) -> Result<(), FenekProblem> {
-    if !is_mark(&answer.mark) || clean(&answer.text, MAX_ANSWER).is_none() {
+    if !is_mark(&answer.mark)
+        || clean(&answer.text, MAX_ANSWER).is_none()
+        || !REASONS.contains(&reason)
+        || !lang_ok(lang)
+    {
         return Err(FenekProblem::Invalid);
     }
     let body = json!({
         "question": clean(question, MAX_QUESTION).unwrap_or_default(),
         "answer": answer.text,
         "link": if help_path(&answer.link) { answer.link.as_str() } else { "" },
+        "reason": reason,
+        "lang": lang,
         "mark": answer.mark,
     });
     match friends

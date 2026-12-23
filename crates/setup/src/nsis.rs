@@ -99,8 +99,8 @@ fn entries(header: &[u8], names: &[&str]) -> Result<BTreeMap<u64, String>, Unpac
         let start =
             (strings_at as usize).checked_add(usize::try_from(offset).ok()?.checked_mul(2)?)?;
         let mut units = Vec::new();
-        for pair in header.get(start..)?.chunks_exact(2) {
-            let unit = u16::from_le_bytes([pair[0], pair[1]]);
+        for pair in header.get(start..)?.as_chunks::<2>().0 {
+            let unit = u16::from_le_bytes(*pair);
             if unit == 0 {
                 return String::from_utf16(&units).ok();
             }

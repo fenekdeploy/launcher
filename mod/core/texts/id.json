@@ -1,4 +1,6 @@
 {
+  "invite.friends": "Ajak teman",
+  "invite.internet": "Ajak teman lewat internet (Fenek)",
   "link.missing": "Kamu belum punya beberapa Mod: {mods}. Gabung lewat Fenek dengan sekali klik, semuanya otomatis dipasang: {link}",
   "link.missingOne": "Kamu belum punya Mod ini: {mods}. Gabung lewat Fenek dengan sekali klik, semuanya otomatis dipasang: {link}",
   "link.more": "{first} dan {count} lainnya",

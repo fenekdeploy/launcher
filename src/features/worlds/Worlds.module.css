@@ -581,9 +581,10 @@
   outline: none;
 }
 
+/* The member's menu ends the row at every width. */
 .memberRow {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-1) var(--space-3);
   padding: var(--space-2) var(--space-3);
@@ -654,24 +655,10 @@
 
 .memberActions {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
-  grid-column: 2;
 }
 
 .memberRow .rowWide {
   grid-column: 1 / -1;
-}
-
-@container rows (min-width: 26rem) {
-  .memberRow {
-    grid-template-columns: auto minmax(0, 1fr) fit-content(50%);
-  }
-
-  .memberActions {
-    grid-column: 3;
-    justify-content: flex-end;
-  }
 }
 
 .backupRow {
@@ -1463,7 +1450,25 @@
   min-inline-size: 0;
 }
 
-/* Android: Create, the code key, ⋯ and refresh on one line. */
+/* Android: a room's way back and its ⋯ on one line, its buttons under the title. */
+.phoneTop {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.phoneButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.phoneButtons:empty {
+  display: none;
+}
+
+/* Android: Join with code and its "?" on one line. */
 :root[data-android] .actionRow {
   flex-wrap: nowrap;
 }

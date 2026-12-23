@@ -5,7 +5,6 @@ use std::collections::HashMap;
 use std::io::{Cursor, Write as _};
 
 use serde_json::{Value, json};
-use sha2::Digest as _;
 
 use super::*;
 

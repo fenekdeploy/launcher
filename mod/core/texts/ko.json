@@ -1,4 +1,6 @@
 {
+  "invite.friends": "친구 초대",
+  "invite.internet": "인터넷으로 친구 초대 (Fenek)",
   "link.missing": "필요한 모드가 없어: {mods}. Fenek에서 버튼 한 번만 눌러 접속해 봐. 전부 자동으로 설치돼: {link}",
   "link.missingOne": "필요한 모드가 없어: {mods}. Fenek에서 버튼 한 번만 눌러 접속해 봐. 전부 자동으로 설치돼: {link}",
   "link.more": "{first} 외 {count}개",

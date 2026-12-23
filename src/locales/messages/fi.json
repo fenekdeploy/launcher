@@ -92,7 +92,7 @@
         "faq1q": "Minulla on vähän tilaajia. Voinko osallistua?",
         "faq1a": "Kyllä. Maksamme katselukerroista, emme tilaajista. Uudenkin kanavan Shorts-video voi saada tuhansia katselukertoja.",
         "faq2q": "Onko tämä oikeaa rahaa?",
-        "faq2a": "Kyllä. Kun saldoosi kertyy vähintään {threshold}, maksut tulevat lompakkoosi kryptovaluuttana, kuten USDT:nä. Yhden USDT:n arvon on tarkoitus pysyä noin yhdessä Yhdysvaltain dollarissa.",
+        "faq2a": "Kyllä. Kun saldonne on vähintään {threshold}, maksut tulevat lompakkoonne kryptovaluuttana, kuten USDT:nä. Yhden USDT:n arvon on tarkoitus pysyä noin yhdessä Yhdysvaltain dollarissa.",
         "faq3q": "Missä voin julkaista?",
         "faq3a": "YouTubessa, VK Videossa ja VK-julkaisuissa, Twitchissä ja Twitch-klipeissä sekä Telegramissa ja Rutubessa. Lisäämme myöhemmin muitakin alustoja. Voit julkaista saman videon niissä kaikissa."
       },
@@ -2376,7 +2376,8 @@
       "runningCommand": "Suoritetaan komentoa…",
       "offline": "Ei internetyhteyttä. Asennetut versiot käynnistyvät silti, mutta Microsoft-tilejä ei voida tarkistaa verkossa, joten moninpeli ja Realms eivät välttämättä toimi. Asennukset ja korjaukset odottavat jonossa, kunnes yhteys palautuu.",
       "graphicsRestarted": "Peli käynnistettiin uudelleen eri grafiikkatilassa.",
-      "files": "Tarkistettu {done, number} / {total, plural, one {# tiedosto} other {# tiedostoa}}"
+      "files": "Tarkistettu {done, number} / {total, plural, one {# tiedosto} other {# tiedostoa}}",
+      "backToGame": "Takaisin peliin"
     },
     "createForm": {
       "title": "Uusi asennus",
@@ -2700,7 +2701,7 @@
           "lock": "Lukitse vaikeustaso",
           "lockHint": "Vaikeustasoa ei silloin voi muuttaa pelissä, mutta voit aina poistaa lukituksen täällä.",
           "cheats": "Salli huijaukset",
-          "cheatsHint": "Sallii komennot /gamemode, /time, /tp ja muut komennot. Edistysaskeleet toimivat silti.",
+          "cheatsHint": "Voit käyttää komentoja /gamemode, /time, /tp ja muita komentoja. Voit silti saada edistysaskelia.",
           "hardcore": "Hardcore-maailma: vaikeustaso on aina Vaikea, ja peli lukitsee sen.",
           "inUse": "Tämä maailma on auki pelissä. Sulje se, jotta voit muuttaa sen sääntöjä.",
           "written": "Tallennettu maailmaan. Peli ottaa muutokset käyttöön, kun maailma avataan seuraavan kerran.",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "avoinna toisella laitteella",
           "openNotice": "Yksi näistä maailmoista on avoinna toisella laitteella. Jos avaat sen myös täällä, molemmat kopiot säilytetään."
         },
-        "syncOff": "{name} säilyy vain tällä laitteella. Pilvessä oleva kopio säilyy siellä.",
+        "syncOff": "Maailma ”{name}” tallennetaan nyt vain tälle laitteelle. Pilvessä olevaa kopiota ei poisteta.",
         "syncOn": "{name} synkronoidaan taas."
       },
       "graphicsByPack": "Modipaketin tekijän määrittämä",
@@ -2750,7 +2751,8 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Automaattinen valitsee MobileGluesin versiolle 1.17 ja uudemmille sekä GL4ES:n versiolle 1.16 ja vanhemmille modipaketeille. Muuta tätä vain, jos pelin tai modin grafiikassa on virheitä.",
-      "phoneRendererWarnMobileglues": "MobileGlues ei tue OpenGL 2.1:n kiinteitä grafiikkatoimintoja. Minecraft 1.16:ssa ja vanhemmissa näyttö voi jäädä tyhjäksi. Käytä GL4ES:ää (tai automaattista valintaa)."
+      "phoneRendererWarnMobileglues": "MobileGlues ei tue OpenGL 2.1:n kiinteitä grafiikkatoimintoja. Minecraft 1.16:ssa ja vanhemmissa näyttö voi jäädä tyhjäksi. Valitkaa GL4ES tai Automaattinen.",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Suositus: {mib, number, ::group-off} MiB ({reason}).",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "Käynnistä toisella näytönohjaimella",
         "compat_mode": "Käynnistä yhteensopivuustilassa",
         "without_sandbox": "Käynnistä ilman hiekkalaatikkoa",
-        "move_data": "Siirrä tiedot turvalliseen kansioon"
+        "move_data": "Siirrä tiedot turvalliseen kansioon",
+        "update_driver": "Päivitä näytönohjaimen ajuri"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,12 +2892,12 @@
         "mixin_failed": {
           "title": "Modi ei voinut muuttaa pelin koodia",
           "cause": "{modId, select, none {Jokin modi} other {Modi {modId}}} ei voinut tehdä muutoksiaan peliin (Mixin). Yleensä modi on tehty eri Minecraft-versiolle tai toisen modin eri versiolle, tai se on ristiriidassa toisen modin kanssa.",
-          "fix": "Päivitä tai poista tämä modi. Sen sivulta näet tälle Minecraft-versiolle ja modilataajalle sopivan version."
+          "fix": "Päivittäkää tai poistakaa tämä modi. Sen sivulta näette, mikä versio sopii käyttämäänne Minecraft-versioon ja modilataajaan."
         },
         "mod_failed_to_load": {
           "title": "Modi ei käynnistynyt",
           "cause": "{modId, select, none {Modissa} other {Modissa {modId}}} tapahtui virhe, kun modilataaja käynnisti sitä.",
-          "fix": "Päivitä tai poista se. Jos kaatuminen alkoi hiljattain, poista viimeksi lisäämäsi modit."
+          "fix": "Päivittäkää tai poistakaa se. Jos peli on alkanut kaatua vasta hiljattain, poistakaa viimeksi lisäämänne modit."
         },
         "optifine_conflict": {
           "title": "OptiFine ei toimi tässä",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "Pelin muisti loppui",
           "cause": "{options, select, none {Peli käytti kaiken sille varatun muistin: {memory, number, ::group-off} MiB.} other {Peli käytti kaiken JVM-parametrilla {options} varatun muistin: {memory, number, ::group-off} MiB.}}",
-          "fix": "{options, select, none {Varaa asennukselle enemmän muistia: {suggested, number, ::group-off} MiB on hyvä alku. Monet modit, shaderit tai pitkä piirtoetäisyys tarvitsevat enemmän muistia.} other {Poista {options} asennuksen JVM-parametreista ja määritä muistin määrä asennuksen asetuksissa: {suggested, number, ::group-off} MiB on hyvä alku. JVM-parametri ohittaa tämän asetuksen.}}"
+          "fix": "{options, select, none {{suggested, select, none {Puhelimessa ei ole enempää muistia pelin käyttöön. Pienentäkää piirtoetäisyyttä tai poistakaa osa modeista tai shadereista ja käynnistäkää peli sitten uudelleen.} other {Varatkaa asennukselle enemmän muistia: {suggested, number, ::group-off} MiB on hyvä alku. Monet modit, shaderit tai pitkä piirtoetäisyys tarvitsevat enemmän muistia.}}} other {Poistakaa {options} asennuksen JVM-parametreista ja määrittäkää muistin määrä asennuksen asetuksissa: {suggested, number, ::group-off} MiB on hyvä alku. JVM-parametri ohittaa tämän asetuksen.}}"
         },
         "pack_needs_memory": {
           "title": "Modipaketti tarvitsee lisää muistia",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "Puhelimen grafiikka kaatui",
-          "cause": "Peli kaatui puhelimen grafiikassa{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues-kerros)} gl4es { (gl4es-kerros)} other {}}: {module}.",
-          "fix": "Laske grafiikka-asetuksia ja poista shaderit käytöstä. Jos ongelma toistuu, päivitä puhelimen järjestelmä ja lähetä meille kaatumisraportti, jotta voimme tutkia tämän puhelimen ongelmaa."
+          "cause": "Peli kaatui puhelimen grafiikka-ajurissa{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues-kerros)} gl4es { (gl4es-kerros)} other {}}: {module}.",
+          "fix": "Säätäkää grafiikan laatua heikommaksi ja poistakaa shaderit käytöstä. Jos kaatuminen toistuu, päivittäkää puhelimen järjestelmä ja lähettäkää meille kaatumisraportti, jotta voimme selvittää ongelman puhelinmallillanne."
         },
         "phone_crash": {
           "title": "Peli kaatui puhelimessa Javan ulkopuolella",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Tämä on korjattu Fenekin versiossa {version}. Päivitä käynnistin ja käynnistä peli uudelleen.",
       "updateLauncher": "Päivitä käynnistin",
-      "compatAuto": "Peli ei käynnistynyt näytönohjaimellasi, joten käynnistin otti yhteensopivuustilan käyttöön ja käynnistää pelin uudelleen. Voit poistaa tilan käytöstä asennuksen asetuksista."
+      "compatAuto": "Peli ei käynnistynyt näytönohjaimellasi, joten käynnistin otti yhteensopivuustilan käyttöön ja käynnistää pelin uudelleen. Voit poistaa tilan käytöstä asennuksen asetuksista.",
+      "loaderModList": {
+        "title": "{loader}: virhe modiluettelossa",
+        "cause": "{loader} kaatui omassa modiluettelossaan. Vika on itse modilataajassa, ei modeissanne.",
+        "fix": "Älkää käyttäkö seuraavalla kerralla modiluettelon hakua tai lajittelua. Modinne ja maailmanne ovat kunnossa."
+      }
     },
     "reports": {
       "offer": "Lähetä raportti kehittäjille",
@@ -3386,7 +3394,19 @@
       "allMine": "Kaikki omat palautteet",
       "fresh": "Uusi",
       "retry": "Yritä uudelleen",
-      "needWords": "Kirjoita ensin muutama sana."
+      "needWords": "Kirjoita ensin muutama sana.",
+      "complaint": {
+        "legend": "Mikä palvelimessa {name} on vialla?",
+        "reasons": {
+          "not_working": "Ei päästä sisään tai ei toimi",
+          "scam": "Huijaus: pyydetään rahaa tai salasanaa",
+          "abuse": "Töykeyttä, kiroilua tai aikuisille tarkoitettua sisältöä",
+          "wrong_info": "Kuvaus ei pidä paikkaansa",
+          "other": "Jokin muu"
+        },
+        "details": "Lisätiedot (valinnainen)",
+        "detailsExample": "Esimerkiksi: Chatissa joku pyytää tilisi salasanaa"
+      }
     },
     "deleteInstance": {
       "delete": "Poista asennus",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Käyttöjärjestelmän käyttäjälle varaama kansio.",
           "custom": "Valitsemasi kansio.",
-          "portable": "Siirrettävä tila: tiedot tallennetaan käynnistimen viereen, joten voit siirtää koko kansion toiselle tietokoneelle."
+          "portable": "Siirrettävä tila: tiedot tallennetaan käynnistimen viereen, joten voit siirtää koko kansion toiselle tietokoneelle.",
+          "defaultForJava": "Oma kansionne ProgramData-kansiossa, koska Java ei pysty lukemaan käyttäjäkansionne nimeä."
         },
         "choose": "Siirrä toiseen kansioon…",
         "toDefault": "Siirrä takaisin oletuskansioon",
@@ -4030,7 +4051,7 @@
       "forYouTitle": "Sinulle-välilehti",
       "forYouHint": "Valitse, mitkä omat kortit näkyvät Sinulle-välilehdellä. Voit myös piilottaa minkä tahansa kortin sen ⋯-valikosta.",
       "forYouResume": "Jatka pelaamista",
-      "forYouResumeHint": "Pikakäynnistys 1–2 viimeksi pelattuun asennukseen sekä niiden peliajat.",
+      "forYouResumeHint": "Pikakäynnistys 1–2 viimeksi pelattuun asennukseen.",
       "forYouMods": "Modit ja modipaketit asennuksiisi",
       "forYouModsHint": "Peliversioosi ja modilataajaasi sopivia modeja, shadereita ja modipaketteja.",
       "forYouServers": "Palvelimet versiollesi",
@@ -4041,13 +4062,13 @@
       "forYouTipHint": "Lyhyt päivittäinen vinkki käynnistimen toiminnoista ja pikanäppäimistä.",
       "videoLanguagesTitle": "Videoiden ja striimien kielet",
       "videoLanguagesHint": "Valitse yksi tai useampi kieli (enintään {max, number}) tai käytä käyttöliittymän kieltä.",
-      "videoLangInterface": "Käyttöliittymän kieli ({language})",
-      "videoLangCustom": "Valitut kielet ({count, number})",
       "videoLangSearch": "Hae kielistä ({count, number})",
-      "videoLangEmpty": "Kieliä ei ole valittu – käytetään käyttöliittymän kieltä ({language}).",
       "videoLangLimit": "Valittuna on enimmäismäärä kieliä ({max, number}). Poista yksi, jotta voit lisätä toisen.",
       "videoLangRemove": "Poista {name}",
-      "videoLangInterfaceNote": "Videot ja striimit valitaan automaattisesti käyttöliittymän kielen ({language}) mukaan."
+      "videoLangAsInterface": "{language}, sama kuin käyttöliittymässä",
+      "videoLangChange": "Vaihda",
+      "videoLangPicked": "Valittu {count, number}/{max, number}",
+      "videoLangDone": "Valmis"
     },
     "privacy": {
       "stats": "Anonyymit tilastot",
@@ -4533,7 +4554,7 @@
         "otherOpen": "Avaa asennuksen {name} kuvankaappaus päivältä {date}"
       },
       "start": {
-        "title": "Kuvankaappaukset ilmestyvät pelattuasi",
+        "title": "Kuvankaappauksenne ilmestyvät tänne",
         "text": "Kaikkien asennusten kuvankaappaukset kootaan tänne automaattisesti asennuksen ja päivän mukaan.",
         "steps": "Näin se toimii",
         "create": "Luo asennus",
@@ -4869,7 +4890,10 @@
         "turnOn": "Samalla otetaan käyttöön: {names}",
         "held": "{title}: luettelo tarkistaa tätä tiedostoa haitallisen koodin varalta, joten sitä ei voi vielä asentaa.",
         "instead": "Tämän projektin versio {number} sopii tähän asennukseen.",
-        "takeInstead": "Käytä versiota {number}"
+        "takeInstead": "Käytä versiota {number}",
+        "gameRunning": "Minecraft on käynnissä. Peli tallentaa maailmasi ja sulkeutuu, minkä jälkeen asennus alkaa.",
+        "closeAndInstall": "Sulje peli ja asenna",
+        "closing": "Suljetaan peliä…"
       },
       "problems": {
         "intro": "Modien tiedostojen perusteella peli ei ehkä käynnisty näistä syistä:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Korjaa ja pelaa",
         "playNewer": "Päivitä versioon {n} ja pelaa",
         "playOlder": "Palauta versio {n} ja pelaa",
-        "playOff": "Poista käytöstä ja pelaa"
+        "playOff": "Poista käytöstä ja pelaa",
+        "driverTitle": "Tämä näytönohjainajuri kaataa pelin",
+        "driverHelp": "Muilla pelaajilla peli kaatuu usein tällä ajuriversiolla. Jos käynnistät pelin silti, emme enää kysy tästä versiosta.",
+        "driverText": "Peli kaatuu usein, kun käytössä on {maker}-ajurin versio {version}. Uudempi ajuri voi korjata ongelman.",
+        "driverTextFix": "Peli kaatuu usein, kun käytössä on {maker}-ajurin versio {version}. Ongelma on korjattu versiossa {fix}.",
+        "driverUpdate": "Päivitä näytönohjainajuri"
       },
       "world": {
         "title": "Lisää kartta {title} asennukseen {name}",
@@ -6088,7 +6117,7 @@
       "modsFrom": "Asennuksesta ”{name}”.",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "Viiveet olisivat pienempiä, jos {nick} avaisi tämän maailman: huoneen suurin viive olisi noin {worst, number} ms nykyisen {now, number} ms:n sijaan.",
-      "modsGuests": "Kun kaverit liittyvät, he saavat pelinsä tarvitsemat modit ja näkevät ensin, mitkä niistä ovat uusia.",
+      "modsGuests": "Kun kaverit liittyvät huoneeseen, he näkevät ensin, mitkä modit heiltä vielä puuttuvat. Sitten käynnistin asentaa tarvittavat modit.",
       "restartingNow": "Käynnistyy uudelleen",
       "stages": {
         "server": "Valmistellaan maailman palvelinta ja Javaa",
@@ -6315,7 +6344,8 @@
         "wake_failed": "Maailma ei avautunut. Omistajan tietokone näyttää olevan sammutettu tai varattu. Yritä myöhemmin uudelleen.",
         "solo_harmful_mods": "Jotkin tämän asennuksen modit on estetty haitallisina.",
         "handoff_active": "Tätä maailmaa siirretään parhaillaan toiselle jäsenelle. Odota siirron valmistumista tai peruuta se.",
-        "hosting_active": "Maailma on nyt avoinna. Sulje se ennen kuin siirrät isännyyden toiselle."
+        "hosting_active": "Maailma on nyt avoinna. Sulje se ennen kuin siirrät isännyyden toiselle.",
+        "no_files_yet": "Tällä maailmalla ei ole vielä tiedostoja. Ne tulevat näkyviin, kun joku pelaa maailmassa ensimmäisen kerran."
       },
       "import": {
         "open": "Tuo maailma",
@@ -6413,12 +6443,20 @@
         "createTitle": "Luo maailma",
         "createText": "Luo uusi maailma tai kopioi yksinpelimaailma, asennuksen modeilla tai ilman.",
         "inviteTitle": "Kutsu kavereita",
-        "inviteText": "Lähetä koodi Kaverit-chatissa tai missä tahansa viestisovelluksessa.",
+        "inviteText": "Lähettäkää koodi Kaverit-chatissa tai missä tahansa viestisovelluksessa.",
         "playTitle": "Pelatkaa yhdessä",
-        "playText": "Maailma pysyy auki niin kauan kuin käynnistimesi on auki. Käynnistin tallentaa varmuuskopion jokaisen pelikerran jälkeen."
+        "playText": "Maailma pysyy auki niin kauan kuin käynnistimesi on auki. Käynnistin tallentaa varmuuskopion jokaisen pelikerran jälkeen.",
+        "phoneText": "Liittykää kaverin maailmaan koodilla tai kutsukaa kavereita omaan maailmaanne suoraan pelistä.",
+        "phoneSteps": "Näin kutsutte kavereita maailmaanne",
+        "openTitle": "Avatkaa maailmanne",
+        "openText": "Käynnistäkää peli ja avatkaa yksinpelimaailma.",
+        "callTitle": "Painakaa ”Kutsu kavereita”",
+        "callText": "Painike löytyy pelin taukovalikosta ja tältä välilehdeltä.",
+        "phonePlayText": "Maailma pysyy auki niin kauan kuin olette pelissä."
       },
       "tip": {
-        "mods": "Haluatko maailmaasi modeja? Valitse modeja sisältävä asennus, kun luot maailman. Käynnistin asentaa samat modit automaattisesti kavereillesi."
+        "mods": "Haluatko maailmaasi modeja? Valitse modeja sisältävä asennus, kun luot maailman. Käynnistin asentaa samat modit automaattisesti kavereillesi.",
+        "phone": "Käynnistäkää peli, avatkaa yksinpelimaailma ja napauttakaa taukovalikossa ”Kutsu kavereita”. Maailma pysyy avoinna niin kauan kuin olette pelissä."
       },
       "friendsNow": {
         "title": "Kaverit verkossa",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} suoritti {count, plural, one {# tehtävän} other {# tehtävää}} maailmassa ”{room}”"
       },
       "waiting": {
-        "closedTitle": "Maailma on suljettu. Vain {owner} voi avata sen",
-        "closedText": "Maailma on pelaajan {owner} tietokoneella. Voit liittyä, kun se on auki.",
+        "closedText": "Vain {owner} voi avata sen",
         "sleepingTitle": "Maailma nukkuu. Herätä se liittymällä",
         "sleepingText": "Maailma on pelaajan {owner} tietokoneella, joka on päällä. Maailma avautuu noin puolessa minuutissa.",
-        "openTitle": "Maailma on auki: {online}/{max} pelaajaa",
-        "openText": "Maailma on auki pelaajan {owner} tietokoneella. Pääset mukaan painamalla Liity.",
+        "openTitle": "{online}/{max} pelaajaa",
+        "openText": "Pelaajalla {owner} on maailma auki.",
         "usual": "Yleensä auki klo {from}–{to}",
         "write": "Viesti",
         "askOpen": "Pyydä avaamaan",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "Peli, Java ja maailman modit. Käynnistin näyttää modit ennen niiden asentamista.",
         "prepButton": "Lataa ennakkoon",
         "prepDone": "Kaikki on ladattu. Liittyminen kestää vain sekunteja, kun maailma avautuu.",
-        "notify": "Ilmoita, kun maailma avautuu"
+        "notify": "Ilmoita, kun maailma avautuu",
+        "closedTitle": "Maailma on suljettu"
       },
       "signedOut": {
         "ownTitle": "Oma maailma kavereiden kanssa",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "Kaverit ja chatit",
         "friendsText": "Näe, ketkä pelaavat nyt ja mihin maailmoihin voit liittyä.",
         "reviewsTitle": "Arvostelut ja luettelo",
-        "reviewsText": "Arvostele modeja ja lisää omia projektejasi luetteloon."
+        "reviewsText": "Arvostele modeja ja lisää omia projektejasi luetteloon.",
+        "phoneOwnText": "Liittykää kavereiden maailmoihin koodilla ilman IP-osoitteita tai portteja. Kutsukaa kaverit omaan maailmaanne suoraan pelistä."
       },
       "check": {
         "menu": "Yhteystesti",
@@ -6700,7 +6739,9 @@
           "done": "Siirto valmis.",
           "failed": "Siirto epäonnistui."
         }
-      }
+      },
+      "keptOnPhone": "Tällä puhelimella",
+      "phoneRoom": "Huoneen avaamiseen tarvitsette tietokoneen. Puhelimella voitte kutsua kavereita suoraan pelistä: avatkaa yksinpelimaailma ja napauttakaa ”Kutsu kavereita”."
     },
     "advancements": {
       "title": "Saavutukset",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Viesti näyttää sisältävän koodin tai salasanan. Fenek ei tarvitse niitä, joten viestiä ei lähetetty.",
         "menu": "Fenek-chatin toiminnot",
-        "report": "Ilmoita viimeisestä vastauksesta",
-        "reportHint": "Tiimi tarkistaa vastauksen ja kysymyksenne",
-        "reported": "Kiitos! Tiimi tarkistaa tämän vastauksen.",
         "clear": "Tyhjennä keskustelu",
         "clearAsk": "Tyhjennetäänkö keskustelu Fenekin kanssa? Se tallennetaan vain tälle laitteelle.",
         "clearYes": "Tyhjennä",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Varmuuskopioi maailma {name}",
           "backupWorldDone": "Maailma {name} on varmuuskopioitu",
           "worldMissing": "Tässä asennuksessa ei ole maailmaa nimeltä {name}"
+        },
+        "helped": {
+          "ask": "Oliko tästä apua?",
+          "yes": "Kyllä",
+          "no": "Ei",
+          "why": "Mikä meni pieleen?",
+          "hint": "Tiimi näkee vain tämän kysymyksen ja vastauksen, ei nimeänne eikä muuta keskustelua.",
+          "reasons": {
+            "off_topic": "Aiheen vierestä",
+            "not_worked": "Ei toiminut",
+            "unclear": "Epäselvä"
+          },
+          "again": "Vastaa toisin",
+          "askAgain": "Tästä ei ollut apua. Vastaa toisella tavalla."
         }
       },
       "safetyTipShort": "Älkää kertoko salasanaanne tai sähköposti- ja tekstiviesteissä saamianne koodeja kenellekään, edes kavereille."
@@ -9091,7 +9143,11 @@
         "afterText": "Käynnistin tunnistaa ajurin ja poistaa yhteensopivuustilan käytöstä automaattisesti.",
         "openMaker": "Avaa sivusto: {maker}",
         "openWindows": "Avaa Windows Update",
-        "notNow": "Ei nyt"
+        "notNow": "Ei nyt",
+        "crashTitle": "Päivitetäänkö näytönohjaimen ajuri?",
+        "crashLead": "Peli kaatui näytönohjaimen ajurivirheen takia. Ajurin päivittäminen yleensä auttaa.",
+        "crashAfterTitle": "Pelatkaa sitten uudelleen",
+        "crashAfterText": "Jos peli kaatuu uudelleen, käynnistäkää se yhteensopivuustilassa."
       },
       "auto": {
         "title": "Teimme pelistäsi sujuvamman",
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "JVM-parametrien on oltava yhdellä rivillä ilman ohjausmerkkejä.",
     "Couldn’t check Java": "Javan tarkistaminen epäonnistui",
     "Couldn’t start Java.": "Javan käynnistäminen epäonnistui.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Javan käynnistäminen estettiin. Virustorjunta tai järjestelmän suojausasetukset saattavat estää sen. Salli käynnistimen Javan suorittaminen ja yritä uudelleen.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Javan käynnistäminen estettiin. Virustorjunta tai järjestelmän suojausasetukset saattavat estää sen. Sallikaa käynnistimen käyttämän Javan suorittaminen ja yrittäkää uudelleen.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyModilla ei ole palvelinta: modeja sisältävä maailma tarvitsee Fabricin, Quiltin, Forgen tai NeoForgen.",
     "LabyMod isn’t available for this game version while parental control is on.": "LabyMod ei ole saatavilla tälle peliversiolle, kun lapsilukko on käytössä.",
     "LabyMod isn’t available on this system yet.": "LabyMod ei ole vielä saatavilla tälle järjestelmälle.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Tämän palvelimen peliversio ei ole vielä tiedossa.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Tämä Java on tehty Applen sirulla varustetuille Maceille, eikä se toimi tässä Macissa. Valitse toinen Java pelin asetuksista tai anna käynnistimen valita.",
     "Handoff failed: the world’s settings are too big.": "Isännyyden siirto epäonnistui: maailman asetukset ovat liian suuret.",
-    "Hosting was stopped while the world started.": "Isännöinti lopetettiin maailman käynnistyessä."
+    "Hosting was stopped while the world started.": "Isännöinti lopetettiin maailman käynnistyessä.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java ei pysty lukemaan tämän kansion polkua, joten pelit eivät käynnistyisi siitä. Valitkaa kansio, jonka polussa on vain latinalaisia kirjaimia ja numeroita eikä huutomerkkiä (!).",
+    "This world hasn’t been played yet, so it has no files.": "Tässä maailmassa ei ole vielä pelattu, joten sillä ei ole tiedostoja."
   }
 }

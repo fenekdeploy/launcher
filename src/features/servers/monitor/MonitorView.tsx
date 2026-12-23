@@ -720,6 +720,7 @@ function report(id: string, name: string, address: string) {
     subject: m.reportSubject({ name }),
     message: m.reportMessage({ name, address }),
     logs: false,
+    complaint: name,
   });
 }
 

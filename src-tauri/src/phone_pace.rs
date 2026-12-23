@@ -47,6 +47,62 @@ pub const COOL_SECONDS: Knob = Knob {
     max: 900,
 };
 
+/// A new world's spawn chunk radius on a phone that is not strong: the game's rule
+/// `spawnChunkRadius` (1.20.5 to 1.21.8), whose default the compat agent lowers from 2
+/// (`compat::spawn_chunks_option`). A new world waits for that land before the player
+/// comes in: on the lab's weak phones it opened 11 to 18 seconds sooner at 0 than at 2,
+/// on strong ones the same. 2 leaves the game's own default.
+pub const SPAWN_CHUNKS: Knob = Knob {
+    name: "phoneSpawnChunks",
+    built_in: 0,
+    min: 0,
+    max: 2,
+};
+
+/// The spawn chunk radius a new world gets on a phone of `tier`, when lower than the
+/// game's own: only a phone that is not strong, and only while the update server keeps
+/// [`SPAWN_CHUNKS`] under 2.
+pub fn spawn_chunks(tier: Tier) -> Option<u8> {
+    let radius = SPAWN_CHUNKS.get();
+    (tier != Tier::Strong && radius < 2).then_some(radius as u8)
+}
+
+/// How many milliseconds a phone that is not strong catches its world up before a frame
+/// (`compat::catch_up_option`): the game does up to 10 steps of 50 ms' worth of world, and
+/// while a step takes that long itself every frame carries all 10. On the lab's weakest
+/// phone the first 75 seconds in a world drew 2 frames a second, and 6 to 7 at 100 ms. 0
+/// leaves the game as it is.
+pub const CATCH_UP_MS: Knob = Knob {
+    name: "phoneCatchUpMs",
+    built_in: 100,
+    min: 0,
+    max: 500,
+};
+
+/// The time a phone of `tier` catches its world up before a frame: only a phone that is
+/// not strong, and only while the update server keeps [`CATCH_UP_MS`] above 0.
+pub fn catch_up(tier: Tier) -> Option<u16> {
+    let ms = CATCH_UP_MS.get();
+    (tier != Tier::Strong && ms > 0).then_some(ms as u16)
+}
+
+/// Whether a phone that is not strong keeps the launcher's screen while a game plays (1)
+/// or closes it (0). Its web view held 70 to 100 MB on the lab's phones during a game,
+/// and only goes with the screen; an empty page in it freed nothing.
+pub const KEEP_LAUNCHER: Knob = Knob {
+    name: "phoneKeepLauncher",
+    built_in: 0,
+    min: 0,
+    max: 1,
+};
+
+/// Whether the launcher's screen closes while a game plays on a phone of `tier`: only a
+/// phone that is not strong, where the game's memory is short, and only while the
+/// update server keeps [`KEEP_LAUNCHER`] at 0.
+pub fn leave_launcher(tier: Tier) -> bool {
+    tier != Tier::Strong && KEEP_LAUNCHER.get() == 0
+}
+
 /// What the game screen takes (`PacePlan.from` in `GamePace.kt`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct PhonePace {
@@ -168,65 +224,40 @@ pub fn hint_in(data: Option<&serde_json::Value>, model: Option<&str>) -> (u8, u8
     (0, 0)
 }
 
-/// The launcher's own part, not the game screen's: the game's animated blocks held
-/// still on the phones a rule turns it off for (`still_blocks`).
-pub const ANIMATIONS: &str = "animations";
-/// The most animated block textures the launcher reads, and the longest name of one.
-pub const MAX_ANIMATED: usize = 200;
-const MAX_ANIMATED_CHARS: usize = 64;
+/// The launcher's own part, not the game screen's: the game's texture updates sent
+/// to the driver as they come. A rule that turns it off makes MobileGlues send 8-bit ones
+/// through a buffer with rows of a whole number of 64 pixels (`LAUNCHER_UPLOADS=pitch`,
+/// `GameActivity.kt`), the only rows an Adreno 5xx driver updates a texture from quickly.
+pub const UPLOADS: &str = "uploads";
 /// The update server's file as the launcher was built, for when its signed copy is missing.
 const BUILT_IN: &str = include_str!("../../shared/phone-pace.json");
 
-/// The animated block textures to hold still on `phone`: none unless a rule of the
-/// update server's (or the built-in copy, while the signed one is missing) turns
-/// [`ANIMATIONS`] off for it.
-pub fn still_blocks(phone: Phone<'_>) -> Vec<String> {
+/// Whether the game's texture updates on `phone` go through rows of 64 pixels: only
+/// where a rule of the update server's (or the built-in copy, while the signed one is
+/// missing) turns [`UPLOADS`] off for it.
+pub fn pitch_uploads(phone: Phone<'_>) -> bool {
     match crate::signed_data::current(crate::signed_data::PHONE_PACE) {
-        Some(data) => still_in(&data, phone),
-        None => serde_json::from_str(BUILT_IN)
-            .map(|data| still_in(&data, phone))
-            .unwrap_or_default(),
+        Some(data) => pitch_in(&data, phone),
+        None => serde_json::from_str(BUILT_IN).is_ok_and(|data| pitch_in(&data, phone)),
     }
 }
 
-/// [`still_blocks`] from `data`: `{"rules": [{…, "off": ["animations"]}], "animated":
-/// [names]}`. Names are of small letters, digits and `_`; junk is left out.
-pub fn still_in(data: &serde_json::Value, phone: Phone<'_>) -> Vec<String> {
+/// [`pitch_uploads`] from `data`: `{"rules": [{…, "off": ["uploads"]}]}`.
+pub fn pitch_in(data: &serde_json::Value, phone: Phone<'_>) -> bool {
     let Some(rules) = data.get("rules").and_then(serde_json::Value::as_array) else {
-        return Vec::new();
+        return false;
     };
-    let asked = rules.iter().take(MAX_RULES).any(|rule| {
+    rules.iter().take(MAX_RULES).any(|rule| {
         holds(rule, phone)
             && rule
                 .get("off")
                 .and_then(serde_json::Value::as_array)
                 .is_some_and(|off| {
                     off.iter()
-                        .take(PARTS.len() + 1)
-                        .any(|p| p.as_str() == Some(ANIMATIONS))
+                        .take(PARTS.len() + 2)
+                        .any(|p| p.as_str() == Some(UPLOADS))
                 })
-    });
-    if !asked {
-        return Vec::new();
-    }
-    let mut names: Vec<String> = Vec::new();
-    for name in data
-        .get("animated")
-        .and_then(serde_json::Value::as_array)
-        .into_iter()
-        .flatten()
-        .take(MAX_ANIMATED)
-        .filter_map(serde_json::Value::as_str)
-    {
-        let plain = (1..=MAX_ANIMATED_CHARS).contains(&name.len())
-            && name
-                .chars()
-                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
-        if plain && !names.iter().any(|n| n == name) {
-            names.push(name.to_owned());
-        }
-    }
-    names
+    })
 }
 
 /// The most rules, models in a rule and characters of a model the launcher reads.
@@ -369,6 +400,23 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    #[test]
+    fn only_a_phone_that_is_not_strong_lowers_a_new_worlds_spawn_chunks() {
+        assert_eq!(spawn_chunks(Tier::Light), Some(0));
+        assert_eq!(spawn_chunks(Tier::Middle), Some(0));
+        assert_eq!(spawn_chunks(Tier::Strong), None);
+        assert_eq!(catch_up(Tier::Light), Some(100));
+        assert_eq!(catch_up(Tier::Strong), None);
+        assert_eq!(CATCH_UP_MS.from(&json!({"phoneCatchUpMs": 0})), 0);
+        assert_eq!(CATCH_UP_MS.from(&json!({"phoneCatchUpMs": 501})), 100);
+        assert!(!leave_launcher(Tier::Strong));
+        assert_eq!(KEEP_LAUNCHER.from(&json!({"phoneKeepLauncher": 1})), 1);
+        assert_eq!(KEEP_LAUNCHER.from(&json!({"phoneKeepLauncher": 5})), 0);
+        // The update server turns it off with the game's own 2; junk keeps the built-in.
+        assert_eq!(SPAWN_CHUNKS.from(&json!({"phoneSpawnChunks": 2})), 2);
+        assert_eq!(SPAWN_CHUNKS.from(&json!({"phoneSpawnChunks": 7})), 0);
+    }
+
     const HONOR: Phone<'static> = Phone {
         model: Some("HONOR ELI-NX9"),
         gpu: "adreno-7xx",
@@ -381,34 +429,31 @@ mod tests {
     };
 
     #[test]
-    fn animated_blocks_are_held_still_only_on_the_phones_a_rule_names() {
-        let data = json!({
-            "rules": [{"gpus": ["adreno-5xx"], "off": ["animations"]}],
-            "animated": ["water_still", "lava_flow", "water_still", "../x", "Lava", 7],
-        });
+    fn texture_updates_take_rows_of_64_pixels_only_on_the_phones_a_rule_names() {
+        let data = json!({"rules": [{"gpus": ["adreno-5xx"], "off": ["animations", "uploads"]}]});
         let old = Phone {
             model: Some("FUJITSU F-01L"),
             gpu: "adreno-5xx",
             android: 27,
         };
-        assert_eq!(still_in(&data, old), ["water_still", "lava_flow"]);
-        assert!(still_in(&data, HONOR).is_empty());
+        assert!(pitch_in(&data, old));
+        assert!(!pitch_in(&data, HONOR));
         // The game screen's parts know nothing of it.
         assert!(off_in(&data, old).is_empty());
-        // Without the list there is nothing to hold.
-        assert!(still_in(&json!({"rules": [{"off": ["animations"]}]}), old).is_empty());
+        assert!(!pitch_in(&json!({"rules": [{"off": ["animations"]}]}), old));
+        assert!(!pitch_in(&json!({"rules": "uploads"}), old));
     }
 
     #[test]
-    fn the_built_in_copy_holds_adreno_5xx_blocks_still() {
+    fn the_built_in_copy_sends_adreno_5xx_updates_in_rows_of_64_pixels() {
         let data: serde_json::Value = serde_json::from_str(BUILT_IN).unwrap();
         let old = Phone {
             model: None,
             gpu: "adreno-5xx",
             android: 28,
         };
-        assert!(still_in(&data, old).contains(&"water_still".to_owned()));
-        assert!(still_in(&data, MOTO).is_empty());
+        assert!(pitch_in(&data, old));
+        assert!(!pitch_in(&data, MOTO));
     }
 
     #[test]

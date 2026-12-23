@@ -3,13 +3,21 @@
 //!
 //! The Java launcher decodes its arguments with the platform's native encoding:
 //! the ANSI code page on Windows, the locale's character set elsewhere (under a
-//! plain POSIX locale every non-ASCII character becomes `?`). When an argument
-//! contains non-ASCII text, preflight passes the same text to the managed Java
-//! once as a system property and reads it back. Characters Java could not decode
-//! are printed as `?`; more `?` bytes than the original contains means the path
-//! would be corrupted, so the launch stops with `UNSUPPORTED_PATH_ENCODING`
-//! instead. The output code page does not matter: a character Java decoded
-//! correctly is printed in the same code page and never as `?`.
+//! plain POSIX locale every non-ASCII character becomes `?`).
+//!
+//! On Windows the check is exact and asks no Java: every non-ASCII argument and Java's
+//! own path (the Java launcher finds itself through the code page too) must fit the
+//! system's code page without look-alikes (`data_place::ansi_holds`). Java 8 turns a
+//! missing letter into a look-alike instead of `?` ("ổ" into "ô" under code page
+//! 1258), which a read-back could not tell from the real path. The data folder is
+//! already one Java can take (`location::default_folder`), so this stops only a
+//! player's own odd choice: a Java, a game folder or an option with such letters.
+//!
+//! Elsewhere, when an argument contains non-ASCII text, preflight passes the same text
+//! to the managed Java once as a system property and reads it back. Characters Java
+//! could not decode are printed as `?`; more `?` bytes than the original contains means
+//! the path would be corrupted, so the launch stops with `UNSUPPORTED_PATH_ENCODING`
+//! instead.
 
 use std::path::Path;
 use std::time::Duration;
@@ -49,8 +57,18 @@ pub fn unsupported() -> LauncherError {
     )
 }
 
-/// Blocking: checks all non-ASCII arguments against the managed Java.
+/// Blocking: checks Java's path and all non-ASCII arguments against the system's code
+/// page (Windows) or the managed Java (elsewhere).
 pub fn check(java: &Path, args: &[&str]) -> LauncherResult<()> {
+    if cfg!(windows) {
+        let fits = |text: &str| text.is_ascii() || data_place::ansi_holds(text);
+        let java_fits = java.to_str().is_some_and(fits);
+        return if java_fits && args.iter().all(|a| fits(a)) {
+            Ok(())
+        } else {
+            Err(unsupported())
+        };
+    }
     let mut seen = Vec::new();
     for arg in args.iter().filter(|a| !a.is_ascii()) {
         if !seen.contains(arg) {

@@ -18,8 +18,7 @@ fn good() -> Vec<u8> {
 fn ask(seq: u64, at: i64) -> Ask {
     Ask {
         seq,
-        act: Act::Copy,
-        file: "2026-11-08_06.40.12.png".into(),
+        act: Act::Copy("2026-11-08_06.40.12.png".into()),
         at,
     }
 }
@@ -74,13 +73,20 @@ fn a_good_request_reads_and_unknown_fields_are_left() {
         parse_ask(&friend),
         Some(Ask {
             seq: 9,
-            act: Act::Friend,
-            file: "a.png".into(),
+            act: Act::Friend("a.png".into()),
             at: 5
         })
     );
     let more = br#"{"seq":4,"act":"copy","file":"a.png","at":5,"later":[1,2]}"#;
     assert!(parse_ask(more).is_some());
+    assert_eq!(
+        parse_ask(br#"{"seq":4,"act":"invite","at":5}"#),
+        Some(Ask {
+            seq: 4,
+            act: Act::Invite,
+            at: 5
+        })
+    );
 }
 
 #[test]
@@ -106,6 +112,10 @@ fn junk_and_broken_rules_are_ignored_whole() {
         ask_json("4", r#""copy""#, r#""a.png""#, r#""now""#),
         br#"{"seq":4,"act":"copy","file":"a.png"}"#.to_vec(),
         br#"{"seq":4,"act":"copy","at":5}"#.to_vec(),
+        br#"{"seq":4,"act":"friend","file":null,"at":5}"#.to_vec(),
+        br#"{"seq":4,"act":"invite","file":"a.png","at":5}"#.to_vec(),
+        br#"{"seq":0,"act":"invite","at":5}"#.to_vec(),
+        br#"{"seq":4,"act":"invite"}"#.to_vec(),
         br#"{"seq":4,"seq":5,"act":"copy","file":"a.png","at":5}"#.to_vec(),
         br#"{"seq":4,"act":"copy","act":"friend","file":"a.png","at":5}"#.to_vec(),
         b"[4,\"copy\",\"a.png\",5]".to_vec(),
@@ -303,4 +313,16 @@ fn a_pipe_as_the_request_or_answer_is_not_waited_on() {
     std::os::unix::fs::symlink(&share, &linked).unwrap();
     assert_eq!(read_ask(&linked), None);
     assert!(read_ask(&share).is_some());
+}
+
+#[test]
+fn an_invite_asked_from_the_game_is_taken_once_and_soon() {
+    let shots = GameShots::default();
+    let now = Instant::now();
+    assert!(!shots.take_invite(now));
+    shots.ask_invite(now);
+    assert!(shots.take_invite(now + Duration::from_secs(5)));
+    assert!(!shots.take_invite(now + Duration::from_secs(5)), "once");
+    shots.ask_invite(now);
+    assert!(!shots.take_invite(now + INVITE_WAITS), "too late");
 }

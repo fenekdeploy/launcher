@@ -1341,3 +1341,33 @@ fn refused_metadata_names_a_listed_reason() {
         );
     }
 }
+
+#[test]
+fn failed_java_check_names_a_listed_reason() {
+    use crate::runtime::probe::{JavaProbe, check};
+    use crate::storage::paths::TargetArch;
+    let probe = |major: u16, arch: &str| JavaProbe {
+        java_version: format!("{major}.0.1"),
+        specification_version: major,
+        os_arch: arch.to_owned(),
+        vendor: None,
+    };
+    let failed = |p: JavaProbe| check(&p, 21, TargetArch::X64).unwrap_err();
+    assert_eq!(java_check(&failed(probe(17, "amd64"))), "version");
+    assert_eq!(java_check(&failed(probe(21, "aarch64"))), "arch");
+    let plain = || LauncherError::new(ErrorCode::RuntimeMismatch, "x");
+    assert_eq!(java_check(&plain()), "receipt");
+    for (reason, word) in [
+        ("spawn", "spawn"),
+        ("pipe", "pipe"),
+        ("timeout", "timeout"),
+        ("wait", "wait"),
+        ("exit status", "exit"),
+        ("unrecognized output", "output"),
+        ("not a word", "other"),
+    ] {
+        let word_seen = java_check(&plain().with_detail("reason", reason));
+        assert_eq!(word_seen, word, "{reason}");
+        assert!(crate::stats::usage::JAVA_CHECKS.contains(&word_seen));
+    }
+}

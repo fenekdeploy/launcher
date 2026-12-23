@@ -50,6 +50,27 @@ pub struct Entry {
     /// Advancements taken in this game.
     #[serde(default)]
     pub advancements: u16,
+    /// It ended before anything was played ([`came_to_play`]): a pack that loads for
+    /// minutes and crashes. Its time counts for the parental control alone.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub unplayed: bool,
+}
+
+/// Whether a game came to be played: it closed by itself, or before it failed or was
+/// stopped it got onto a server or into a world, which it writes then (`level.dat`).
+pub fn came_to_play(
+    closed: bool,
+    on_server: bool,
+    game_dir: &std::path::Path,
+    started: std::time::SystemTime,
+) -> bool {
+    closed
+        || on_server
+        || crate::backup::worlds(game_dir).iter().any(|world| {
+            std::fs::symlink_metadata(game_dir.join("saves").join(world).join("level.dat"))
+                .and_then(|meta| meta.modified())
+                .is_ok_and(|at| at >= started)
+        })
 }
 
 fn sound(entry: &Entry, now: i64) -> bool {
@@ -173,7 +194,7 @@ pub fn last_week(
         screenshots,
         advancements: 0,
     };
-    for entry in entries {
+    for entry in entries.iter().filter(|e| !e.unplayed) {
         let Some(day) = day_of(entry.started_at) else {
             continue;
         };
@@ -308,7 +329,29 @@ mod tests {
             new_worlds: 0,
             with_friends: false,
             advancements: 0,
+            unplayed: false,
         }
+    }
+
+    #[test]
+    fn a_crash_while_loading_is_not_a_game_played() {
+        let dir = tempfile::tempdir().unwrap();
+        let started = std::time::SystemTime::now() - std::time::Duration::from_secs(120);
+        let world = dir.path().join("saves/World");
+        std::fs::create_dir_all(&world).unwrap();
+        assert!(!came_to_play(false, false, dir.path(), started));
+        assert!(came_to_play(true, false, dir.path(), started));
+        assert!(came_to_play(false, true, dir.path(), started));
+        // A world from before this game says nothing; one written in it does.
+        let level = std::fs::File::create(world.join("level.dat")).unwrap();
+        level
+            .set_modified(started - std::time::Duration::from_secs(60))
+            .unwrap();
+        assert!(!came_to_play(false, false, dir.path(), started));
+        level
+            .set_modified(started + std::time::Duration::from_secs(60))
+            .unwrap();
+        assert!(came_to_play(false, false, dir.path(), started));
     }
 
     #[test]

@@ -1,8 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WorldsSolo, WorldsState } from '../../lib/contracts';
 import { instanceFixture } from '../../test/fixtures';
+import { onShowFriends } from '../friends/showChat';
+import { forgetFriendsView } from '../friends/useFriends';
 import { SoloBand } from './Solo';
 
 const ME = '11111111-1111-4111-8111-111111111111';
@@ -85,7 +87,10 @@ function answer(): Call[] {
 
 const called = (calls: Call[], cmd: string) => calls.filter((c) => c.cmd === cmd);
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  forgetFriendsView();
+});
 
 describe('SoloBand', () => {
   it('opens the world only when a friend is invited, with a one-time code', async () => {
@@ -242,5 +247,101 @@ describe('SoloBand', () => {
     answer();
     render(<SoloBand state={withSolo({})} instances={[instance]} />);
     expect(screen.queryByText(/за раз|at once/)).toBeNull();
+  });
+
+  it('opens its window once when the game asked for it', async () => {
+    const calls = answer();
+    const { rerender } = render(
+      <SoloBand state={withSolo({ world: null })} instances={[instance]} inviteAsked />,
+    );
+    // The world is not known yet: the window waits for it.
+    expect(screen.queryByRole('dialog')).toBeNull();
+    rerender(<SoloBand state={withSolo({})} instances={[instance]} inviteAsked />);
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    // The launcher comes to the front: a resize then only moves it.
+    fireEvent(window, new Event('resize'));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(called(calls, 'worlds_solo_open')).toHaveLength(0);
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    rerender(
+      <SoloBand
+        state={withSolo({ open: { room: ROOM, folder: 'New World', players: [], backupAt: null } })}
+        instances={[instance]}
+        inviteAsked
+      />,
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('sends nothing for a press meant for the game', async () => {
+    const calls = answer();
+    let now = 50_000;
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => now);
+    render(<SoloBand state={withSolo({})} instances={[instance]} inviteAsked />);
+    const invite = await screen.findByRole('button', { name: 'Invite Guest_One' });
+    // Space or Enter held for the game presses the window itself, which does nothing.
+    expect(screen.getByRole('dialog')).toHaveFocus();
+    fireEvent.click(invite);
+    now += 999;
+    fireEvent.click(invite);
+    // The player went back to the game, and the launcher comes to the front again.
+    now += 5_000;
+    fireEvent(window, new Event('focus'));
+    fireEvent.click(invite);
+    expect(invite).toBeEnabled();
+    expect(called(calls, 'friends_open_direct')).toHaveLength(0);
+    expect(called(calls, 'worlds_solo_open')).toHaveLength(0);
+    now += 1_000;
+    fireEvent.click(invite);
+    await waitFor(() => {
+      expect(called(calls, 'friends_send')).toHaveLength(1);
+    });
+    clock.mockRestore();
+  });
+
+  it('leads on when nobody can be invited yet', async () => {
+    const view = {
+      signedIn: false,
+      connected: false,
+      me: null,
+      friends: [],
+      incoming: [],
+      outgoing: [],
+      blocked: [],
+      rooms: [],
+      unread: 0,
+      visible: true,
+      sanction: null,
+      problem: null,
+    };
+    const opened: unknown[] = [];
+    const show = (signedIn: boolean) => {
+      mockIPC(
+        (cmd, args) => {
+          if (cmd === 'friends_state') return { ...view, signedIn };
+          if (cmd === 'launcher_account_open') opened.push(args);
+          return cmd === 'plugin:event|listen' ? 1 : null;
+        },
+        { shouldMockEvents: true },
+      );
+      render(<SoloBand state={withSolo({})} instances={[instance]} inviteAsked />);
+    };
+    show(false);
+    fireEvent.click(await screen.findByRole('button', { name: /^(Войти|Sign in)$/ }));
+    await waitFor(() => {
+      expect(opened).toHaveLength(1);
+    });
+    cleanup();
+    forgetFriendsView();
+    let friends = 0;
+    const stop = onShowFriends(() => {
+      friends += 1;
+    });
+    show(true);
+    fireEvent.click(await screen.findByRole('button', { name: /^(Добавить друга|Add a friend)$/ }));
+    stop();
+    expect(friends).toBe(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

@@ -14,7 +14,11 @@
     "RestartMixin",
     "PlayerRendererMixin",
     "CapeLayerMixin",
-    "LayersAccess"
+    "LayersAccess",
+    "MainTargetAccess",
+    "RenderScaleMixin",
+    "PauseMenuMixin",
+    "LanMenuMixin"
   ],
   "injectors": {
     "defaultRequire": 1

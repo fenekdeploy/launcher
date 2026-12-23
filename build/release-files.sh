@@ -22,7 +22,7 @@ case "$target" in
     for file in *.dmg *.app.tar.gz *.apk *.exe; do
       [ -f "$file" ] && mv "$file" "unsigned-$file"
     done
-    sed -i.bak -E 's/  ([^ ]+\.(dmg|apk|exe))$/  unsigned-\1/' "$target.SHA256SUMS" && rm -f "$target.SHA256SUMS.bak"
+    sed -i.bak -E 's/  ([^ ]+\.(dmg|app\.tar\.gz|apk|exe))$/  unsigned-\1/' "$target.SHA256SUMS" && rm -f "$target.SHA256SUMS.bak"
     ;;
 esac
 cd - >/dev/null

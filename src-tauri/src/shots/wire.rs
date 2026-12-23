@@ -20,34 +20,42 @@ const ASK_DEADLINE: Duration = Duration::from_secs(10);
 const HERE: u8 = 1;
 const NOT_HERE: u8 = 0;
 
+/// The connection broke, timed out or answered something it should not.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Broken;
+
 /// Asks the sender for the shot with `hash`: its bytes, `None` when it does
 /// not give it, `Err` when the connection broke or it answered more than
 /// `max` bytes.
-pub async fn ask(connection: &Connection, hash: [u8; 32], max: u64) -> Result<Option<Vec<u8>>, ()> {
+pub async fn ask(
+    connection: &Connection,
+    hash: [u8; 32],
+    max: u64,
+) -> Result<Option<Vec<u8>>, Broken> {
     let exchange = async {
-        let (mut send, mut recv) = connection.open_bi().await.map_err(drop)?;
-        send.write_all(&hash).await.map_err(drop)?;
-        send.finish().map_err(drop)?;
+        let (mut send, mut recv) = connection.open_bi().await.map_err(|_| Broken)?;
+        send.write_all(&hash).await.map_err(|_| Broken)?;
+        send.finish().map_err(|_| Broken)?;
         let mut status = [0u8; 1];
-        recv.read_exact(&mut status).await.map_err(drop)?;
+        recv.read_exact(&mut status).await.map_err(|_| Broken)?;
         match status[0] {
             NOT_HERE => return Ok(None),
             HERE => {}
-            _ => return Err(()),
+            _ => return Err(Broken),
         }
         let mut length = [0u8; 8];
-        recv.read_exact(&mut length).await.map_err(drop)?;
+        recv.read_exact(&mut length).await.map_err(|_| Broken)?;
         let length = u64::from_be_bytes(length);
         if length == 0 || length > max {
-            return Err(());
+            return Err(Broken);
         }
-        let mut bytes = vec![0u8; usize::try_from(length).map_err(drop)?];
-        recv.read_exact(&mut bytes).await.map_err(drop)?;
+        let mut bytes = vec![0u8; usize::try_from(length).map_err(|_| Broken)?];
+        recv.read_exact(&mut bytes).await.map_err(|_| Broken)?;
         Ok(Some(bytes))
     };
     tokio::time::timeout(TRANSFER_DEADLINE, exchange)
         .await
-        .unwrap_or(Err(()))
+        .unwrap_or(Err(Broken))
 }
 
 /// Answers a friend's requests on one connection: `give` says what the

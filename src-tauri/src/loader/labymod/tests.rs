@@ -259,10 +259,28 @@ fn the_guard_list_names_every_verified_jar_and_only_allowed_addons() {
         build.patches.len() + build.parental_patches.len()
     );
     // Never: its error reports, the official launcher's folder, accounts and process, or
-    // the LibVLC a server's media canvas would have it download and load.
-    for point in [
+    // the LibVLC a server's media canvas would have it download and load, in a build that
+    // still has the canvas (LabyMod 51.6 dropped it with its LibVLC library).
+    let media = build
+        .patches
+        .iter()
+        .any(|p| p.class.ends_with("/VlcNativeDownloader"));
+    let vlc = [
         "VlcNativeDownloader\tprepareNatives\t",
         "VlcNativeLoader\tloadVLC\t",
+    ];
+    for point in vlc {
+        assert_eq!(text.contains(point), media, "{point}");
+    }
+    assert!(
+        media
+            || !build
+                .libraries
+                .iter()
+                .any(|l| l.path.starts_with("uk/co/caprica/vlcj")),
+        "the media player's library without its patch points"
+    );
+    for point in [
         "DefaultSentryService\tinitialize\t",
         "DefaultSentryService\tcapture\t",
         "DefaultMinecraftLauncherFactory\tcreate\t",

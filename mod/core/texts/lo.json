@@ -1,4 +1,6 @@
 {
+  "invite.friends": "ຊວນໝູ່",
+  "invite.internet": "ຊວນໝູ່ຜ່ານອິນເຕີເນັດ (Fenek)",
   "link.missing": "ຍັງຂາດມອດ: {mods}. ກົດຄັ້ງດຽວເພື່ອເຂົ້າຮ່ວມຜ່ານ Fenek ແລ້ວທຸກຢ່າງຈະຕິດຕັ້ງໃຫ້ເອງ: {link}",
   "link.missingOne": "ຍັງຂາດມອດ: {mods}. ກົດຄັ້ງດຽວເພື່ອເຂົ້າຮ່ວມຜ່ານ Fenek ແລ້ວທຸກຢ່າງຈະຕິດຕັ້ງໃຫ້ເອງ: {link}",
   "link.more": "{first} ແລະອີກ {count}",

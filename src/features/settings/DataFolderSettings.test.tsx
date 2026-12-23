@@ -11,6 +11,7 @@ const location: DataLocation = {
   portablePath: '/opt/launcher/launcher-data',
   pendingPath: null,
   pendingReused: false,
+  defaultForJava: false,
 };
 
 describe('DataFolderSettings', () => {
@@ -53,6 +54,18 @@ describe('DataFolderSettings', () => {
       });
     });
     expect(screen.queryByRole('button', { name: 'Make portable' })).toBeNull();
+  });
+
+  it('says why the default folder is under ProgramData', async () => {
+    const own = 'C:\\ProgramData\\FenekData-0123456789abcdef';
+    mockIPC((cmd) =>
+      cmd === 'get_data_location'
+        ? { ...location, path: own, defaultPath: own, defaultForJava: true }
+        : null,
+    );
+    render(<DataFolderSettings busy={false} />);
+    expect(await screen.findByText(own)).toBeVisible();
+    expect(screen.getByText(/Java can’t read the name of your user folder/)).toBeVisible();
   });
 
   it('says why the folder picker failed', async () => {

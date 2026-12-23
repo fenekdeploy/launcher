@@ -170,6 +170,36 @@ pub fn page(model: &layout::Model, items: &[Item]) -> String {
             Kind::Logo => {
                 let _ = write!(out, r#"<div style="{pos}">{}</div>"#, logo_img());
             }
+            Kind::Field {
+                text,
+                font,
+                color,
+                caret,
+            } => {
+                let caret = (*caret).map_or(String::new(), |c| {
+                    format!(
+                        r#"<span style="border-left:1px solid {};margin-left:1px"></span>"#,
+                        css(c)
+                    )
+                });
+                let _ = write!(
+                    out,
+                    r#"<div style="{pos}overflow:hidden;font-size:{}px;line-height:{}px;color:{};white-space:normal">{}{caret}</div>"#,
+                    font.size,
+                    font.line(),
+                    css(*color),
+                    escape(text)
+                );
+            }
+            Kind::Picture(scene) => {
+                let _ = write!(
+                    out,
+                    r#"<div style="{pos}"><img src="file://{}/art/png/{}-{}.png" width="100%" height="100%" alt=""></div>"#,
+                    env!("CARGO_MANIFEST_DIR"),
+                    scene.name(),
+                    if t.dark { "night" } else { "day" }
+                );
+            }
             Kind::Icon { icon, color } => {
                 let _ = write!(
                     out,

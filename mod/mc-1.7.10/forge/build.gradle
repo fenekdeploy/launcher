@@ -16,6 +16,8 @@ java {
 
 sourceSets.main {
     java.srcDir "${rootDir}/core/src/main/java"
+    // The invite door and the menus' buttons, shared by the releases before 1.14.
+    java.srcDirs "${rootDir}/invite-legacy/java", "${rootDir}/invite-legacy/button/java", "${rootDir}/invite-legacy/coremod"
 }
 
 minecraft {

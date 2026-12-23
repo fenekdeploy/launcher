@@ -75,3 +75,194 @@ index c7eee88..151208a 100644
      essl = forceSupporterOutput(essl);
  
      LOG_D("Originally GLSL to GLSL ES Complete: \n%s", essl.c_str())
+diff --git a/MobileGlues-cpp/gl/texture.cpp b/MobileGlues-cpp/gl/texture.cpp
+index f4dd2f7..728dd9f 100644
+--- a/MobileGlues-cpp/gl/texture.cpp
++++ b/MobileGlues-cpp/gl/texture.cpp
+@@ -1478,7 +1478,10 @@ void glTexSubImage2D(GLenum target, GLint level, GLint xoffset, GLint yoffset, G
+         return;
+     }
+ 
+-    GLES.glTexSubImage2D(target, level, xoffset, yoffset, width, height, fix.format, fix.type, fix.pixels);
++    if (!mg_upload_sub_through_buffer(target, level, xoffset, yoffset, width, height, fix.format, fix.type,
++                                      fix.pixels, fix.converted())) {
++        GLES.glTexSubImage2D(target, level, xoffset, yoffset, width, height, fix.format, fix.type, fix.pixels);
++    }
+ 
+     CHECK_GL_ERROR
+ }
+diff --git a/MobileGlues-cpp/gl/transfer.cpp b/MobileGlues-cpp/gl/transfer.cpp
+index 36f82d9..f6495df 100644
+--- a/MobileGlues-cpp/gl/transfer.cpp
++++ b/MobileGlues-cpp/gl/transfer.cpp
+@@ -12,6 +12,8 @@
+ #include "pixel.h"
+ #include "../egl/context.h"
+ #include "../gles/loader.h"
++#include <android/log.h>
++#include <cstdlib>
+ #include <cstring>
+ #include <vector>
+ 
+@@ -256,6 +258,127 @@ mg_unpack_state_t current_unpack_state() {
+ 
+ } // namespace
+ 
++// For the game's log: reads the rectangle just updated back from the texture through a
++// framebuffer of its own and counts the bytes that differ from what was sent, so a run
++// shows that the texture really took the new pixels. -1 when it can't be read here.
++static long read_back_differs(GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height,
++                       const uint8_t* from, size_t stride) {
++    if (target != GL_TEXTURE_2D || GLES.glGenFramebuffers == nullptr || GLES.glReadPixels == nullptr ||
++        GLES.glFramebufferTexture2D == nullptr || GLES.glGetIntegerv == nullptr)
++        return -1;
++    if (mg_driver_bound_buffer(GL_PIXEL_PACK_BUFFER) != 0) return -1;
++    GLint texture = 0, read_fb = 0, pack_align = 4, pack_row = 0, pack_rows = 0, pack_pixels = 0;
++    GLES.glGetIntegerv(GL_TEXTURE_BINDING_2D, &texture);
++    if (texture == 0) return -1;
++    GLES.glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read_fb);
++    GLES.glGetIntegerv(GL_PACK_ALIGNMENT, &pack_align);
++    GLES.glGetIntegerv(GL_PACK_ROW_LENGTH, &pack_row);
++    GLES.glGetIntegerv(GL_PACK_SKIP_ROWS, &pack_rows);
++    GLES.glGetIntegerv(GL_PACK_SKIP_PIXELS, &pack_pixels);
++    GLuint fb = 0;
++    GLES.glGenFramebuffers(1, &fb);
++    if (fb == 0) return -1;
++    GLES.glBindFramebuffer(GL_READ_FRAMEBUFFER, fb);
++    GLES.glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
++                                static_cast<GLuint>(texture), level);
++    long differs = -1;
++    if (GLES.glCheckFramebufferStatus(GL_READ_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE) {
++        GLES.glPixelStorei(GL_PACK_ALIGNMENT, 1);
++        GLES.glPixelStorei(GL_PACK_ROW_LENGTH, 0);
++        GLES.glPixelStorei(GL_PACK_SKIP_ROWS, 0);
++        GLES.glPixelStorei(GL_PACK_SKIP_PIXELS, 0);
++        const size_t row_bytes = static_cast<size_t>(width) * 4;
++        std::vector<uint8_t> got(row_bytes * static_cast<size_t>(height));
++        GLES.glReadPixels(xoffset, yoffset, width, height, GL_RGBA, GL_UNSIGNED_BYTE, got.data());
++        differs = 0;
++        for (GLsizei y = 0; y < height; y++) {
++            const uint8_t* a = got.data() + static_cast<size_t>(y) * row_bytes;
++            const uint8_t* b = from + static_cast<size_t>(y) * stride;
++            for (size_t i = 0; i < row_bytes; i++) differs += a[i] != b[i];
++        }
++        GLES.glPixelStorei(GL_PACK_ALIGNMENT, pack_align);
++        GLES.glPixelStorei(GL_PACK_ROW_LENGTH, pack_row);
++        GLES.glPixelStorei(GL_PACK_SKIP_ROWS, pack_rows);
++        GLES.glPixelStorei(GL_PACK_SKIP_PIXELS, pack_pixels);
++    }
++    GLES.glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(read_fb));
++    GLES.glDeleteFramebuffers(1, &fb);
++    return differs;
++}
++
++bool mg_upload_sub_through_buffer(GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width,
++                                  GLsizei height, GLenum format, GLenum type, const void* pixels, bool tight) {
++    static const bool asked = [] {
++        const char* how = getenv("LAUNCHER_UPLOADS");
++        return how != nullptr && strcmp(how, "pitch") == 0;
++    }();
++    if (!asked || pixels == nullptr || width <= 0 || height <= 0) return false;
++    if (format != GL_RGBA || type != GL_UNSIGNED_BYTE) return false;
++    if (GLES.glGenBuffers == nullptr || GLES.glBufferData == nullptr || GLES.glMapBufferRange == nullptr) return false;
++    if (mg_driver_bound_buffer(GL_PIXEL_UNPACK_BUFFER) != 0) return false;
++
++    mg_unpack_state_t st;
++    // A converted stream is tight: the conversion set an alignment of 1 and nothing else.
++    if (tight) st.alignment = 1;
++    else st = current_unpack_state();
++    const size_t align = st.alignment > 0 ? static_cast<size_t>(st.alignment) : 4;
++    const size_t row_px = st.row_length > 0 ? static_cast<size_t>(st.row_length) : static_cast<size_t>(width);
++    const size_t stride = (row_px * 4 + align - 1) / align * align;
++    const size_t start =
++        static_cast<size_t>(st.skip_rows) * stride + static_cast<size_t>(st.skip_pixels) * 4;
++    // Rows of a whole number of 64 pixels (256 bytes), every row in full, the last too.
++    const size_t pitch_px = (static_cast<size_t>(width) + 63) / 64 * 64;
++    const size_t pitch = pitch_px * 4;
++    const size_t span = static_cast<size_t>(height) * pitch;
++    if (span > (64u << 20)) return false;
++
++    // A few buffers in turn, each given new storage before it is written: the driver never
++    // waits on one the GPU still reads.
++    static thread_local GLuint ring[4] = {0, 0, 0, 0};
++    static thread_local unsigned next = 0;
++    GLuint& buffer = ring[next++ % 4];
++    if (buffer == 0) GLES.glGenBuffers(1, &buffer);
++    if (buffer == 0) return false;
++    GLES.glBindBuffer(GL_PIXEL_UNPACK_BUFFER, buffer);
++    GLES.glBufferData(GL_PIXEL_UNPACK_BUFFER, static_cast<GLsizeiptr>(span), nullptr, GL_STREAM_DRAW);
++    auto* to = static_cast<uint8_t*>(GLES.glMapBufferRange(GL_PIXEL_UNPACK_BUFFER, 0, static_cast<GLsizeiptr>(span),
++                                                           GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_BUFFER_BIT));
++    if (to == nullptr) {
++        GLES.glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
++        return false;
++    }
++    const auto* from = static_cast<const uint8_t*>(pixels) + start;
++    const size_t row_bytes = static_cast<size_t>(width) * 4;
++    for (GLsizei y = 0; y < height; y++) {
++        memcpy(to + static_cast<size_t>(y) * pitch, from + static_cast<size_t>(y) * stride, row_bytes);
++    }
++    GLES.glUnmapBuffer(GL_PIXEL_UNPACK_BUFFER);
++    // The buffer holds the rows alone: no skips, its own row length and alignment.
++    if (st.skip_rows != 0) GLES.glPixelStorei(GL_UNPACK_SKIP_ROWS, 0);
++    if (st.skip_pixels != 0) GLES.glPixelStorei(GL_UNPACK_SKIP_PIXELS, 0);
++    GLES.glPixelStorei(GL_UNPACK_ROW_LENGTH, static_cast<GLint>(pitch_px));
++    GLES.glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
++    GLES.glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, nullptr);
++    GLES.glPixelStorei(GL_UNPACK_ROW_LENGTH, st.row_length);
++    GLES.glPixelStorei(GL_UNPACK_ALIGNMENT, st.alignment > 0 ? st.alignment : 4);
++    if (st.skip_rows != 0) GLES.glPixelStorei(GL_UNPACK_SKIP_ROWS, st.skip_rows);
++    if (st.skip_pixels != 0) GLES.glPixelStorei(GL_UNPACK_SKIP_PIXELS, st.skip_pixels);
++    GLES.glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
++    // How many took this way, for the game's log: at 1, 10, 100, ... calls.
++    // Each of those also reads the update back: the bytes that differ from what was sent.
++    static thread_local unsigned long taken = 0;
++    static thread_local unsigned long told = 1;
++    if (++taken == told) {
++        const long differs = read_back_differs(target, level, xoffset, yoffset, width, height, from, stride);
++        __android_log_print(ANDROID_LOG_INFO, "game",
++                            "texture updates with rows of 64 pixels: %lu, read back %dx%d level %d: %ld of %ld bytes differ",
++                            taken, static_cast<int>(width), static_cast<int>(height), static_cast<int>(level), differs,
++                            static_cast<long>(width) * height * 4);
++        told *= 10;
++    }
++    return true;
++}
++
+ bool mg_upload_has_data(const void* pixels) {
+     if (pixels != nullptr) return true;
+     // A null pointer still carries bytes when an unpack buffer is bound: there it
+diff --git a/MobileGlues-cpp/gl/transfer.h b/MobileGlues-cpp/gl/transfer.h
+index 13d1d61..6003051 100644
+--- a/MobileGlues-cpp/gl/transfer.h
++++ b/MobileGlues-cpp/gl/transfer.h
+@@ -63,6 +63,10 @@ struct mg_upload_fix_t {
+     // rewritten freely.
+     bool has_data() const { return has_data_; }
+ 
++    // True when the bytes were converted into a tight stream and the driver's
++    // unpack state set tight for it until this ends.
++    bool converted() const { return converted_; }
++
+     // want_format, when non-zero, is the client format the destination is going
+     // to be labelled with. The conversion emits that many channels, so the enum
+     // handed to the driver always describes the bytes behind it. Pass 0 (the
+@@ -107,6 +111,18 @@ struct mg_upload_fix_t {
+ // disagree about the same call.
+ bool mg_upload_has_data(const void* pixels);
+ 
++// A glTexSubImage2D of client memory sent through a pixel unpack buffer of its own
++// instead, its rows padded to a whole number of 64 pixels, when the launcher asks for it
++// (LAUNCHER_UPLOADS=pitch, on the phones its rules name): Adreno 5xx phones spent most of
++// a frame in glTexSubImage2D while a game updates its animated sprites (16 and 32 pixels
++// wide) in one big atlas, and that driver updates a texture quickly only from rows of 64
++// pixels (1 to 2 frames a second in a world before, 30 to 37 after).
++// Takes 8-bit RGBA only; `tight` says the caller's conversion left the unpack state
++// tight. Returns false, having done nothing, for anything else, and the caller
++// uploads as before.
++bool mg_upload_sub_through_buffer(GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width,
++                                  GLsizei height, GLenum format, GLenum type, const void* pixels, bool tight);
++
+ #endif // __cplusplus
+ 
+ #ifdef __cplusplus

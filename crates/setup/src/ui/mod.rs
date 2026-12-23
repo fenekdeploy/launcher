@@ -127,6 +127,12 @@ pub enum Action {
     Reason(u8),
     /// "Send" the answer.
     Send,
+    /// The uninstaller's field for the answer in the player's words.
+    Note,
+    /// "Tell us" on a failure: the report (`report.rs`).
+    Report,
+    /// "Open Discord" once the report is sent.
+    Discord,
     /// The language list's search field.
     LanguageSearch,
     /// A language in the list, by its place in `text::langs()`.
@@ -234,6 +240,8 @@ pub enum Icon {
     Folder,
     /// Windows' sign that it will ask an administrator.
     Shield,
+    /// A speech bubble: "Tell us".
+    Chat,
 }
 
 /// A part of an icon, on a 20 × 20 grid, drawn with a 1.46 pixel round stroke: the
@@ -322,6 +330,20 @@ impl Icon {
                 Bend([(5.18, 14.53), (3.82, 12.46), (3.33, 10.0)]),
                 Bend([(3.33, 10.0), (3.33, 5.0), (10.0, 2.92)]),
             ],
+            Icon::Chat if rtl => vec![
+                Line(16.67, 4.17, 3.33, 4.17),
+                Line(3.33, 4.17, 3.33, 13.33),
+                Line(3.33, 13.33, 13.33, 13.33),
+                Line(13.33, 13.33, 16.67, 16.67),
+                Line(16.67, 16.67, 16.67, 4.17),
+            ],
+            Icon::Chat => vec![
+                Line(3.33, 4.17, 16.67, 4.17),
+                Line(16.67, 4.17, 16.67, 13.33),
+                Line(16.67, 13.33, 6.67, 13.33),
+                Line(6.67, 13.33, 3.33, 16.67),
+                Line(3.33, 16.67, 3.33, 4.17),
+            ],
             Icon::Folder => vec![
                 Bend([(2.5, 4.17), (7.71, 4.17), (9.38, 5.83)]),
                 Bend([(9.38, 5.83), (17.5, 5.83), (17.5, 16.67)]),
@@ -352,6 +374,17 @@ pub enum Kind {
         own: Option<bool>,
     },
     Logo,
+    /// Typed text in a field, wrapped and scrolled so its end shows, with the caret
+    /// after it when `caret` is set.
+    Field {
+        text: String,
+        font: Font,
+        color: Color,
+        caret: Option<Color>,
+    },
+    /// A picture of the game look (`look.rs`): the day one, or the evening one in the
+    /// dark theme.
+    Picture(crate::look::Scene),
     Icon {
         icon: Icon,
         color: Color,

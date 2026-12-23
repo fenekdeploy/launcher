@@ -6,7 +6,7 @@ plugins {
 // The frame counter of "Smooth play": a Java agent
 // (`-javaagent:`) for every release and loader. It touches no game class, only the call
 // that shows a frame (LWJGL 2's Display.update, LWJGL 3's glfwSwapBuffers, SDL's
-// SDL_GL_SwapWindow, and Vulkan's vkQueuePresentKHR for 26.2+ on Vulkan), and counts frame times in the game's own memory; a thread of its
+// SDL_GL_SwapWindow, Vulkan's vkQueuePresentKHR for 26.2+ on Vulkan and the game's DXGI present for 26.4+ on Windows), and counts frame times in the game's own memory; a thread of its
 // own writes the counts to the one file the launcher names. Nothing leaves the computer.
 // On a Mac it also opens the game's window without Retina when the launcher asks
 // (`-Dfenekskins.retina=off`).

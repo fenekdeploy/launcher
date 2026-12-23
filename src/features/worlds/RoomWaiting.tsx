@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Switch } from '../../components/Switch';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
-import type { WorldsRoom } from '../../lib/contracts';
+import type { WorldsMember, WorldsRoom } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
+import { onPhone } from '../../lib/phone';
 import { numberLocale, strings } from '../../lib/strings';
 import { PlayerHead, Presence } from '../friends/People';
 import { showChat } from '../friends/showChat';
@@ -27,8 +28,58 @@ function clock(hour: number): string {
   return new Intl.DateTimeFormat(numberLocale(), { hour: 'numeric', minute: '2-digit' }).format(at);
 }
 
+/** Places drawn at most: a hotbar's worth, the rest as a number in the last one. */
+const PLACES = 8;
+
+/**
+ * The world's places as a hotbar: a face for each player the room knows, a plain figure for
+ * one it does not, and the free ones empty. Decoration: the title says how many play.
+ */
+function Places({
+  room,
+  online,
+  members,
+}: {
+  room: WorldsRoom;
+  online: number;
+  members: readonly WorldsMember[];
+}) {
+  const guests = members.filter((m) => m.playing && m.account !== room.owner).map((m) => m.nick);
+  const known = (online > guests.length ? [room.ownerNick, ...guests] : guests).slice(0, online);
+  const heads = usePlayerHeads(known);
+  const drawn = Math.min(room.maxPlayers, PLACES);
+  const more = room.maxPlayers - PLACES;
+  return (
+    <span className={styles.places} aria-hidden="true">
+      {Array.from({ length: drawn }, (_, place) => {
+        if (more > 0 && place === drawn - 1) {
+          return (
+            <span key={place} className={styles.place}>
+              +{(more + 1).toLocaleString(numberLocale())}
+            </span>
+          );
+        }
+        const nick = known[place];
+        return (
+          <span key={place} className={styles.place} data-taken={place < online ? '' : undefined}>
+            {nick !== undefined ? (
+              <PlayerHead nick={nick} heads={heads} size={28} />
+            ) : (
+              place < online && <Icon name="account" size={18} />
+            )}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 interface Props {
   room: WorldsRoom;
+  /** Who is in the room, once its page is read: the faces of those who play. */
+  members: readonly WorldsMember[];
+  /** A phone's way in, which the computer keeps by the room's name; null without one. */
+  join: ReactNode;
   /** Whether its world is open now, and how many play; asleep when kept open. */
   open: { open: boolean; online: number; sleeping?: boolean };
   /** The room's feed. */
@@ -40,7 +91,7 @@ interface Props {
  * "Waiting for it to open"): who opens it and whether they are here, when it is usually open,
  * and a message to them or a request to open it in their chat.
  */
-export function RoomWaiting({ room, open, feed }: Props) {
+export function RoomWaiting({ room, members, join, open, feed }: Props) {
   const friends = useFriends();
   const heads = usePlayerHeads([room.ownerNick]);
   const action = useAction();
@@ -80,7 +131,7 @@ export function RoomWaiting({ room, open, feed }: Props) {
     ? t.openTitle({ online: open.online, max: room.maxPlayers })
     : asleep
       ? t.sleepingTitle
-      : t.closedTitle({ owner });
+      : t.closedTitle;
   const friend =
     friends?.signedIn === true ? friends.friends.find((f) => f.id === room.owner) : undefined;
   const usual =
@@ -110,18 +161,11 @@ export function RoomWaiting({ room, open, feed }: Props) {
       });
   };
 
+  // Beside a wide button the chat is its picture alone, on a phone.
+  const wide = onPhone() && (join !== null || (!open.open && !asleep));
   return (
     <section className={styles.card} aria-label={title} data-open={open.open ? 'true' : undefined}>
-      <span className={styles.head}>
-        <PlayerHead nick={room.ownerNick} heads={heads} size={56} />
-        {friend !== undefined && (
-          <span
-            className={styles.dot}
-            data-online={friend.online ? 'true' : undefined}
-            aria-hidden="true"
-          />
-        )}
-      </span>
+      {!open.open && <PlayerHead nick={room.ownerNick} heads={heads} size={48} />}
       <div className={styles.text}>
         <h3 className={styles.title}>{title}</h3>
         <p className={styles.muted}>
@@ -131,28 +175,28 @@ export function RoomWaiting({ room, open, feed }: Props) {
               ? t.sleepingText({ owner })
               : t.closedText({ owner })}
         </p>
-        <p className={styles.facts}>
-          {friend !== undefined && <Presence person={friend} />}
-          {usual !== null && !open.open && !asleep && (
-            <span className={styles.usual}>
-              <Icon name="clock" size={16} />
-              {t.usual({ from: clock(usual.from), to: clock(usual.to) })}
-            </span>
-          )}
-        </p>
+        {!open.open && (
+          <p className={styles.facts}>
+            {friend !== undefined && <Presence person={friend} />}
+            {usual !== null && !asleep && (
+              <span className={styles.usual}>
+                <Icon name="clock" size={16} />
+                {t.usual({ from: clock(usual.from), to: clock(usual.to) })}
+              </span>
+            )}
+          </p>
+        )}
         {friend === undefined && friends?.signedIn === true && !open.open && (
           <p className={styles.muted}>{t.notFriend({ owner })}</p>
         )}
       </div>
-      {(friend !== undefined || (!open.open && !asleep && watched !== null)) && (
+      {open.open && <Places room={room} online={open.online} members={members} />}
+      {(join !== null || friend !== undefined || (!open.open && !asleep && watched !== null)) && (
         <div className={styles.actions}>
-          {friend !== undefined && (
+          {(join !== null || friend !== undefined) && (
             <div className={styles.buttons}>
-              <Button aria-disabled={action.pending || undefined} onClick={write}>
-                <Icon name="chat" size={18} />
-                {t.write}
-              </Button>
-              {!open.open && !asleep && (
+              {join}
+              {friend !== undefined && !open.open && !asleep && (
                 <Button
                   variant="primary"
                   aria-disabled={action.pending || asked || undefined}
@@ -164,6 +208,18 @@ export function RoomWaiting({ room, open, feed }: Props) {
                     className={asked ? undefined : styles.mirror}
                   />
                   {t.askOpen}
+                </Button>
+              )}
+              {friend !== undefined && (
+                <Button
+                  aria-disabled={action.pending || undefined}
+                  aria-label={wide ? t.write : undefined}
+                  title={wide ? t.write : undefined}
+                  className={wide ? styles.chat : undefined}
+                  onClick={write}
+                >
+                  <Icon name="chat" size={18} />
+                  {!wide && t.write}
                 </Button>
               )}
             </div>

@@ -444,6 +444,12 @@ async fn a_member_reaches_the_game_through_the_tunnel_and_nobody_else_does() {
 }
 
 #[test]
+fn the_games_menus_get_the_button_only_where_the_world_opens() {
+    assert_eq!(super::menu_buttons(0), None);
+    assert_eq!(super::menu_buttons(8), Some("pause,lan"));
+}
+
+#[test]
 fn a_phone_hosts_as_many_friends_as_its_tier_held_in_the_lab() {
     use crate::smooth::Tier;
     let big = Some(12 * 1024);

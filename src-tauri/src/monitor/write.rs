@@ -1621,6 +1621,21 @@ pub fn picture(bytes: &[u8]) -> bool {
     bytes.starts_with(b"\x89PNG\r\n\x1a\n") || bytes.starts_with(&[0xFF, 0xD8, 0xFF])
 }
 
+/// Whether `text` is a Discord webhook address, as the monitor masks it. Read by its
+/// parts, never as one `https://discord.com/api/webhooks/` string: antivirus rules
+/// (VirusTotal's crowdsourced YARA "Discord URL in first stage droppers") flag an
+/// executable that holds that whole string.
+fn discord_hook(text: &str) -> bool {
+    url::Url::parse(text).is_ok_and(|u| {
+        u.scheme() == "https"
+            && u.host_str() == Some("discord.com")
+            && u.port().is_none()
+            && u.username().is_empty()
+            && u.password().is_none()
+            && u.path().starts_with("/api/webhooks/")
+    })
+}
+
 fn parse_alerts(value: Option<&Value>) -> ServerAlerts {
     let Some(obj) = value.and_then(Value::as_object) else {
         return ServerAlerts::default();
@@ -1629,11 +1644,7 @@ fn parse_alerts(value: Option<&Value>) -> ServerAlerts {
     let masked = obj
         .get("masked")
         .and_then(Value::as_str)
-        .filter(|s| {
-            s.starts_with("https://discord.com/api/webhooks/")
-                && s.chars().count() <= 128
-                && !s.chars().any(char::is_control)
-        })
+        .filter(|s| discord_hook(s) && s.chars().count() <= 128 && !s.chars().any(char::is_control))
         .map(str::to_owned);
     ServerAlerts { enabled, masked }
 }

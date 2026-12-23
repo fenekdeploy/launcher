@@ -956,6 +956,36 @@ fn metadata_reason(error: &LauncherError) -> &'static str {
     }
 }
 
+/// Why the install's Java failed its check, as a word of `stats::usage::JAVA_CHECKS`:
+/// the probe's `reason`, else whether the version or the processor differed, else the
+/// rebuilt files that differ from the recorded ones.
+fn java_check(error: &LauncherError) -> &'static str {
+    use crate::error::SafeValue;
+    let details = error.safe_details.as_ref();
+    if let Some(SafeValue::Text(reason)) = details.and_then(|d| d.get("reason")) {
+        return match reason.as_str() {
+            "spawn" => "spawn",
+            "pipe" => "pipe",
+            "timeout" => "timeout",
+            "wait" => "wait",
+            "exit status" => "exit",
+            "unrecognized output" => "output",
+            _ => "other",
+        };
+    }
+    match details {
+        Some(d) if d.contains_key("expectedMajor") => {
+            if d.get("expectedMajor") == d.get("reportedMajor") {
+                "arch"
+            } else {
+                "version"
+            }
+        }
+        None => "receipt",
+        _ => "other",
+    }
+}
+
 /// A version's kind by its id, as a word of `stats::usage::VERSION_KINDS`: `release`
 /// for `1.21.11` or `26.4`, `old` for a beta, an alpha or an earlier build, and
 /// `snapshot` for every test build (`26.4.1-rc-2`, `1.21.11-pre-1`, `25w45a`).
@@ -1747,6 +1777,21 @@ impl Operation {
                             version_kind(&instance.version_id),
                         ),
                         (crate::stats::Area::MetadataLoader, loader),
+                    ] {
+                        crate::stats::note(state, &Note::Event { area, word });
+                    }
+                }
+                // Java that failed its check: why and where, so one system's antivirus
+                // or a slow first start shows apart from a wrong download.
+                if e.code == ErrorCode::RuntimeMismatch {
+                    let os = crate::stats::usage::OSES
+                        .iter()
+                        .find(|o| **o == std::env::consts::OS)
+                        .copied()
+                        .unwrap_or("other");
+                    for (area, word) in [
+                        (crate::stats::Area::JavaCheck, java_check(e)),
+                        (crate::stats::Area::JavaCheckOs, os),
                     ] {
                         crate::stats::note(state, &Note::Event { area, word });
                     }

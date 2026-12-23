@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 /// Bumped when the rules change, so reports and statistics say which rules
 /// explained a crash.
-pub const ANALYZER_VERSION: u32 = 10;
+pub const ANALYZER_VERSION: u32 = 12;
 
 /// After this many unanswered console questions the launcher ends the game.
 pub const CONSOLE_QUESTION_LIMIT: u32 = 3;
@@ -243,6 +243,9 @@ pub enum CrashAction {
     InstallJava,
     /// Start the game again on the other graphics backend `fix.graphics`.
     SwitchGraphics,
+    /// "Update the graphics driver": the maker's page of the driver the game crashed in,
+    /// else Windows Update.
+    UpdateDriver,
     /// "Start in compatibility mode": Mesa draws the game.
     CompatMode,
     /// "Start without the sandbox": only by the player's press.
@@ -341,6 +344,8 @@ pub fn compute_signature(
         "area",
         "loader",
         "description",
+        // Android's reason for a phone's game it ended: memory, a signal, a native crash.
+        "android",
     ];
     let mut parts: Vec<String> = KEYS
         .iter()

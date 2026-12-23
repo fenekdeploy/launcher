@@ -92,7 +92,7 @@
         "faq1q": "Jeg har få abonnenter. Kan jeg bli med?",
         "faq1a": "Ja. Vi betaler for visninger, ikke abonnenter. En Short fra en ny kanal kan også få tusenvis av visninger.",
         "faq2q": "Er det ekte penger?",
-        "faq2a": "Ja. Når saldoen din når {threshold}, får du utbetalinger til lommeboken din i kryptovaluta som USDT. Én USDT er ment å holde en verdi på omtrent én amerikansk dollar.",
+        "faq2a": "Ja. Når saldoen din når {threshold}, får du utbetalinger til lommeboken din i kryptovaluta som USDT. Én USDT er knyttet til amerikanske dollar og er ment å holde en verdi på omtrent én dollar.",
         "faq3q": "Hvor kan jeg legge ut?",
         "faq3a": "YouTube, VK Video og VK-innlegg, Twitch og Twitch-klipp, Telegram og Rutube. Vi legger til flere plattformer senere. Du kan legge ut samme video på alle sammen."
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "Spillet kjører.",
       "runningCommand": "Kjører kommandoen…",
       "offline": "Ingen internettilkobling. Installerte versjoner kan fortsatt startes, men Microsoft-kontoer kan ikke sjekkes på nett, så flerspiller og Realms fungerer kanskje ikke. Installasjoner og reparasjoner venter i kø til du er på nett igjen.",
-      "graphicsRestarted": "Spillet ble startet på nytt i en annen grafikkmodus."
+      "graphicsRestarted": "Spillet ble startet på nytt i en annen grafikkmodus.",
+      "backToGame": "Tilbake til spillet"
     },
     "createForm": {
       "title": "Ny installasjon",
@@ -2698,7 +2699,7 @@
           "lock": "Lås vanskelighetsgrad",
           "lockHint": "Da kan den ikke endres i spillet, men du kan alltid låse den opp her.",
           "cheats": "Tillat juks",
-          "cheatsHint": "Lar deg bruke /gamemode, /time, /tp og andre kommandoer. Du kan fortsatt gjøre fremskritt.",
+          "cheatsHint": "Lar deg bruke /gamemode, /time, /tp og andre kommandoer. Du kan fortsatt få fremskritt.",
           "hardcore": "Hardcore-verden: Vanskelighetsgraden er alltid Vanskelig, og spillet låser den.",
           "inUse": "Denne verdenen er åpen i spillet. Lukk den for å endre reglene.",
           "written": "Lagret i verdenen. Spillet tar endringene i bruk neste gang verdenen åpnes.",
@@ -2731,7 +2732,7 @@
           "openElsewhere": "åpen på en annen enhet",
           "openNotice": "En av disse verdenene er åpen på en annen enhet. Hvis du åpner den her også, beholdes begge kopiene."
         },
-        "syncOff": "«{name}» beholdes bare på denne enheten. Kopien i skyen blir liggende.",
+        "syncOff": "Verdenen «{name}» lagres nå bare på denne enheten. Kopien i skyen blir liggende.",
         "syncOn": "«{name}» synkroniseres igjen."
       },
       "graphicsByPack": "Bestemt av modpakkens skaper",
@@ -2747,10 +2748,11 @@
       "phoneRendererAuto": "Auto",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Auto velger MobileGlues for 1.17+ og GL4ES for modpakker med 1.16 eller eldre. Endre dette bare hvis spillet eller en mod har grafikkfeil.",
+      "phoneRendererHint": "Auto velger MobileGlues for modpakker med Minecraft 1.17 eller nyere og GL4ES for 1.16 eller eldre. Endre dette bare hvis spillet eller en mod har grafikkfeil.",
       "phoneRendererWarnMobileglues": "MobileGlues mangler støtte for faste funksjoner i OpenGL 2.1 – Minecraft 1.16 og eldre kan derfor vise en tom skjerm. Bruk GL4ES (eller Auto).",
       "launcherSkins": "Launcher-skins",
-      "launcherSkinsHint": "Viser skins og kapper fra Launcher-kontoer i dette spillet, også i HD og med animasjon. Fungerer bare i spillversjoner som støttes."
+      "launcherSkinsHint": "Viser skins og kapper fra Launcher-kontoer i dette spillet, også i HD og med animasjon. Fungerer bare i spillversjoner som støttes.",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Anbefalt: {mib, number, ::group-off} MiB for {reason}.",
@@ -2817,7 +2819,8 @@
         "switch_graphics": "Start med det andre skjermkortet",
         "compat_mode": "Start i kompatibilitetsmodus",
         "without_sandbox": "Start uten sandkasse",
-        "move_data": "Flytt data til en trygg mappe"
+        "move_data": "Flytt data til en trygg mappe",
+        "update_driver": "Oppdater skjermkortdriveren"
       },
       "kinds": {
         "jvm_option": {
@@ -2888,12 +2891,12 @@
         "mixin_failed": {
           "title": "En mod kunne ikke endre spillkoden",
           "cause": "{modId, select, none {En mod} other {Moden {modId}}} kunne ikke legge inn endringene sine i spillet (Mixin). Det betyr vanligvis at den er laget for en annen versjon av Minecraft eller en annen mod, eller at den er i konflikt med en annen mod.",
-          "fix": "Oppdater eller fjern denne moden. På modens side finner du versjonen for denne Minecraft-versjonen og modlasteren."
+          "fix": "Oppdater eller fjern denne modden. På siden til modden ser du hvilken versjon som passer til Minecraft-versjonen og modlasteren din."
         },
         "mod_failed_to_load": {
           "title": "En mod kunne ikke starte",
           "cause": "{modId, select, none {En mod} other {Moden {modId}}} fikk en feil da modlasteren startet den.",
-          "fix": "Oppdater eller fjern den. Hvis krasjene begynte nylig, fjern modene du la til sist."
+          "fix": "Oppdater eller fjern den. Hvis spillet først begynte å krasje nylig, bør du fjerne moddene du la til sist."
         },
         "optifine_conflict": {
           "title": "OptiFine fungerer ikke her",
@@ -2903,7 +2906,7 @@
         "out_of_memory": {
           "title": "Spillet gikk tomt for minne",
           "cause": "{options, select, none {Spillet brukte opp alle {memory, number, ::group-off} MiB det fikk tildelt.} other {Spillet brukte opp alle {memory, number, ::group-off} MiB som JVM-parameteren {options} tildelte det.}}",
-          "fix": "{options, select, none {Gi installasjonen mer minne: {suggested, number, ::group-off} MiB er et godt utgangspunkt. Mange moder, shadere eller lang gjengivelsesavstand krever mer.} other {Fjern {options} fra installasjonens JVM-parametere, og angi minnet i innstillingene: {suggested, number, ::group-off} MiB er et godt utgangspunkt. JVM-parameteren overstyrer denne innstillingen.}}"
+          "fix": "{options, select, none {{suggested, select, none {Telefonen har ikke mer minne å gi spillet. Senk gjengivelsesavstanden, eller fjern noen modder eller shadere, og start spillet på nytt.} other {Gi installasjonen mer minne: {suggested, number, ::group-off} MiB er et godt utgangspunkt. Mange modder, shadere eller lang gjengivelsesavstand krever mer.}}} other {Fjern {options} fra installasjonens JVM-parametere, og angi minnet i innstillingene for installasjonen: {suggested, number, ::group-off} MiB er et godt utgangspunkt. JVM-parameteren overstyrer denne innstillingen.}}"
         },
         "pack_needs_memory": {
           "title": "Modpakken trenger mer minne",
@@ -3017,8 +3020,8 @@
         },
         "phone_graphics": {
           "title": "Telefonens grafikk krasjet",
-          "cause": "Spillet krasjet i telefonens grafikk{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues-laget)} gl4es { (gl4es-laget)} other {}}: {module}.",
-          "fix": "Senk grafikkinnstillingene og slå av shadere. Hvis det fortsetter, oppdater telefonens system og send oss krasjrapporten, slik at vi kan undersøke problemet på denne telefonen."
+          "cause": "Spillet krasjet i telefonens grafikkdriver{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues-laget)} gl4es { (gl4es-laget)} other {}}: {module}.",
+          "fix": "Senk grafikkinnstillingene og slå av shadere. Hvis spillet fortsetter å krasje, bør du oppdatere operativsystemet på telefonen og sende oss krasjrapporten, slik at vi kan undersøke problemet på telefonmodellen din."
         },
         "phone_crash": {
           "title": "Spillet krasjet utenfor Java på telefonen",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Dette er rettet i Fenek {version}. Oppdater launcheren og start spillet på nytt.",
       "updateLauncher": "Oppdater launcher",
-      "compatAuto": "Skjermkortet klarte ikke å starte spillet, så launcheren slo på kompatibilitetsmodus og starter spillet på nytt. Du kan slå av modusen i innstillingene for installasjonen."
+      "compatAuto": "Skjermkortet klarte ikke å starte spillet, så launcheren slo på kompatibilitetsmodus og starter spillet på nytt. Du kan slå av modusen i innstillingene for installasjonen.",
+      "loaderModList": {
+        "title": "Feil i modlisten til {loader}",
+        "cause": "{loader} krasjet i sin egen modliste. Feilen ligger i modlasteren, ikke i moddene dine.",
+        "fix": "Unngå å søke eller sortere i modlisten neste gang. Moddene og verdenene dine er i orden."
+      }
     },
     "reports": {
       "offer": "Send rapport til utviklerne",
@@ -3386,7 +3394,19 @@
       "allMine": "Alle mine tilbakemeldinger",
       "fresh": "Ny",
       "retry": "Prøv igjen",
-      "needWords": "Skriv noen ord først."
+      "needWords": "Skriv noen ord først.",
+      "complaint": {
+        "legend": "Hva er galt med serveren {name}?",
+        "reasons": {
+          "not_working": "Kommer ikke inn, eller den virker ikke",
+          "scam": "Svindel: de ber om penger eller passord",
+          "abuse": "Frekk oppførsel, banning eller vokseninnhold",
+          "wrong_info": "Beskrivelsen stemmer ikke",
+          "other": "Noe annet"
+        },
+        "details": "Detaljer (valgfritt)",
+        "detailsExample": "For eksempel: noen i chatten ber om passordet til kontoen din"
+      }
     },
     "deleteInstance": {
       "delete": "Slett installasjon",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Brukermappen som operativsystemet oppretter.",
           "custom": "En mappe du har valgt.",
-          "portable": "Portabel modus: Dataene lagres ved siden av launcheren, slik at du kan flytte hele mappen til en annen datamaskin."
+          "portable": "Portabel modus: Dataene lagres ved siden av launcheren, slik at du kan flytte hele mappen til en annen datamaskin.",
+          "defaultForJava": "Din egen mappe i ProgramData, fordi Java ikke kan lese navnet på brukermappen din."
         },
         "choose": "Flytt til en annen mappe…",
         "toDefault": "Flytt tilbake til standardmappen",
@@ -3969,7 +3990,7 @@
       "friends": "Venner i nyhetsstrømmen",
       "friendsHint": "Invitasjoner til verdener, venners åpne verdener og venneforespørsler.",
       "worldBackups": "Minn om sikkerhetskopier av verdener",
-      "worldBackupsHint": "Et kort når en verden du nylig har spilt i, ikke er sikkerhetskopiert på to uker.",
+      "worldBackupsHint": "Et kort vises hvis det har gått to uker uten at en verden du nylig har spilt i, har blitt sikkerhetskopiert.",
       "memories": "Skjermbilder fra før",
       "memoriesHint": "Én gang i uken: et skjermbilde tatt for en måned eller et år siden.",
       "week": "Ukesammendrag",
@@ -4030,7 +4051,7 @@
       "forYouTitle": "Fanen «For deg»",
       "forYouHint": "Velg hvilke personlige kort som vises i «For deg». Du kan også skjule hvert kort via ⋯-menyen.",
       "forYouResume": "Fortsett å spille",
-      "forYouResumeHint": "Hurtigstart av de 1–2 installasjonene du spilte sist, med spilletidsstatistikk.",
+      "forYouResumeHint": "Hurtigstart av de 1–2 installasjonene du spilte sist.",
       "forYouMods": "Modder og modpakker til installasjonene dine",
       "forYouModsHint": "Et utvalg modder, shadere og modpakker som passer til spillversjonen og modlasteren din.",
       "forYouServers": "Servere for din versjon",
@@ -4041,13 +4062,13 @@
       "forYouTipHint": "Et kort daglig tips om funksjoner og hurtigtaster i launcheren.",
       "videoLanguagesTitle": "Språk for videoer og strømmer",
       "videoLanguagesHint": "Velg ett eller flere språk (opptil {max, number}), eller bruk grensesnittspråket.",
-      "videoLangInterface": "Grensesnittspråk ({language})",
-      "videoLangCustom": "Valgte språk ({count, number})",
       "videoLangSearch": "Søk blant {count, number} språk",
-      "videoLangEmpty": "Ingen språk er valgt – grensesnittspråket ({language}) brukes.",
       "videoLangLimit": "Du har valgt maks {max, number} språk. Fjern ett for å legge til et annet.",
       "videoLangRemove": "Fjern {name}",
-      "videoLangInterfaceNote": "Videoer og strømmer velges automatisk ut fra grensesnittspråket ditt ({language})."
+      "videoLangAsInterface": "{language}, som i grensesnittet",
+      "videoLangChange": "Endre",
+      "videoLangPicked": "{count, number} av {max, number} valgt",
+      "videoLangDone": "Ferdig"
     },
     "privacy": {
       "stats": "Anonym statistikk",
@@ -4533,7 +4554,7 @@
         "otherOpen": "Åpne skjermbilde fra {date} i {name}"
       },
       "start": {
-        "title": "Skjermbilder vises når du har spilt",
+        "title": "Skjermbildene dine vises her",
         "text": "Skjermbilder fra alle installasjoner samles her automatisk, sortert etter installasjon og dag.",
         "steps": "Slik fungerer det",
         "create": "Opprett en installasjon",
@@ -4869,7 +4890,10 @@
         "turnOn": "Aktiveres samtidig: {names}",
         "held": "{title}: Katalogen sjekker filen for skadelig kode, så den kan ikke installeres ennå.",
         "instead": "Versjon {number} av dette prosjektet fungerer med denne installasjonen.",
-        "takeInstead": "Bruk versjon {number}"
+        "takeInstead": "Bruk versjon {number}",
+        "gameRunning": "Minecraft kjører. Spillet lagrer verdenen din og lukkes før installasjonen starter.",
+        "closeAndInstall": "Lukk spillet og installer",
+        "closing": "Lukker spillet…"
       },
       "problems": {
         "intro": "Ut fra modfilene kan dette hindre spillet i å starte:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Fiks og spill",
         "playNewer": "Oppdater til {n} og spill",
         "playOlder": "Gå tilbake til {n} og spill",
-        "playOff": "Slå av og spill"
+        "playOff": "Slå av og spill",
+        "driverTitle": "Denne grafikkdriveren får spillet til å krasje",
+        "driverHelp": "Spillet krasjer ofte hos andre spillere med denne driverversjonen. Hvis du starter likevel, spør vi ikke om denne versjonen igjen.",
+        "driverText": "Spillet krasjer ofte med driver {version} fra {maker}. En nyere driver kan løse problemet.",
+        "driverTextFix": "Spillet krasjer ofte med driver {version} fra {maker}. Problemet er løst i versjon {fix}.",
+        "driverUpdate": "Oppdater grafikkdriveren"
       },
       "world": {
         "title": "Legg til kartet {title} i {name}",
@@ -6088,7 +6117,7 @@
       "modsFrom": "Fra installasjonen «{name}».",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "Pingen ville vært lavere hvis {nick} åpnet denne verdenen: Den høyeste pingen i rommet ville vært rundt {worst, number} ms i stedet for {now, number} ms.",
-      "modsGuests": "Når venner blir med, får de moddene spillet deres trenger. Først får de se hvilke som er nye.",
+      "modsGuests": "Når venner blir med, får de først se hvilke mods de mangler. Deretter installerer Launcher de moddene de trenger.",
       "restartingNow": "Starter på nytt",
       "stages": {
         "server": "Klargjør serveren til verdenen og Java",
@@ -6315,7 +6344,8 @@
         "wake_failed": "Verdenen ble ikke åpnet. Eierens datamaskin er visst slått av eller opptatt. Prøv igjen senere.",
         "solo_harmful_mods": "Noen modder i denne installasjonen er blokkert fordi de er skadelige.",
         "handoff_active": "Denne verdenen overføres til et annet medlem nå. Vent til overføringen er ferdig, eller avbryt den.",
-        "hosting_active": "Verdenen er åpen nå. Lukk den før du lar noen andre ta over som vert."
+        "hosting_active": "Verdenen er åpen nå. Lukk den før du lar noen andre ta over som vert.",
+        "no_files_yet": "Denne verdenen har ingen filer ennå. De dukker opp når noen har spilt i den for første gang."
       },
       "import": {
         "open": "Importer en verden",
@@ -6415,10 +6445,18 @@
         "inviteTitle": "Inviter venner",
         "inviteText": "Send koden i Venner-chatten eller i en annen meldingsapp.",
         "playTitle": "Spill sammen",
-        "playText": "Verdenen er åpen så lenge launcheren din er åpen. Etter hver spilløkt lagrer launcheren en sikkerhetskopi."
+        "playText": "Verdenen er åpen så lenge launcheren din er åpen. Etter hver spilløkt lagrer launcheren en sikkerhetskopi.",
+        "phoneText": "Bli med i en venns verden med en kode, eller inviter venner til din rett fra spillet.",
+        "phoneSteps": "Slik inviterer du venner til verdenen din",
+        "openTitle": "Åpne verdenen din",
+        "openText": "Start spillet og åpne en enspillerverden.",
+        "callTitle": "Trykk på «Inviter venner»",
+        "callText": "Du finner knappen i spillets pausemeny og på denne fanen.",
+        "phonePlayText": "Verdenen er åpen så lenge du er i spillet."
       },
       "tip": {
-        "mods": "Vil du ha mods i verdenen din? Velg en installasjon med mods når du oppretter verdenen. Launcheren installerer automatisk de samme modsene for vennene dine."
+        "mods": "Vil du ha mods i verdenen din? Velg en installasjon med mods når du oppretter verdenen. Launcheren installerer automatisk de samme modsene for vennene dine.",
+        "phone": "Start spillet, åpne en enspillerverden og trykk på «Inviter venner» i pausemenyen. Verdenen er åpen så lenge du er i spillet."
       },
       "friendsNow": {
         "title": "Venner på nett",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} fullførte {count, plural, one {# oppdrag} other {# oppdrag}} i «{room}»"
       },
       "waiting": {
-        "closedTitle": "Verdenen er stengt. Bare {owner} kan åpne den",
-        "closedText": "Verdenen er lagret på datamaskinen til {owner}. Du kan bli med mens den er åpen.",
+        "closedText": "Bare {owner} kan åpne den",
         "sleepingTitle": "Verdenen sover. Bli med for å vekke den",
         "sleepingText": "Verdenen er lagret på datamaskinen til {owner}, og datamaskinen er slått på. Verdenen åpnes om omtrent et halvt minutt.",
-        "openTitle": "Verdenen er åpen: {online} av {max} spiller",
-        "openText": "Verdenen er åpen på datamaskinen til {owner}. Trykk på «Bli med» for å komme inn.",
+        "openTitle": "{online} av {max} spiller",
+        "openText": "Verdenen er åpen hos {owner}",
         "usual": "Vanligvis åpen fra {from} til {to}",
         "write": "Skriv",
         "askOpen": "Be om åpning",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "Spillet, Java og verdenens mods. Launcheren viser deg hvilke mods det er før de installeres.",
         "prepButton": "Last ned nå",
         "prepDone": "Alt er lastet ned. Det tar bare sekunder å bli med når verdenen åpnes.",
-        "notify": "Varsle meg når verdenen åpnes"
+        "notify": "Varsle meg når verdenen åpnes",
+        "closedTitle": "Verdenen er stengt"
       },
       "signedOut": {
         "ownTitle": "Din egen verden med venner",
@@ -6568,7 +6606,8 @@
         "friendsText": "Se hvem som spiller nå, og hvilke verdener du kan bli med i.",
         "reviewsTitle": "Anmeldelser og katalog",
         "reviewsText": "Vurder modder og legg til dine egne prosjekter i katalogen.",
-        "skinsTitle": "Skins og kapper"
+        "skinsTitle": "Skins og kapper",
+        "phoneOwnText": "Bli med i vennenes verdener via en kode, uten IP-adresser eller porter. Inviter dem til din egen verden rett fra spillet."
       },
       "check": {
         "menu": "Tilkoblingssjekk",
@@ -6700,7 +6739,9 @@
           "done": "Overføringen er fullført.",
           "failed": "Overføringen mislyktes."
         }
-      }
+      },
+      "keptOnPhone": "På denne telefonen",
+      "phoneRoom": "Du trenger en datamaskin for å åpne et rom. På telefonen inviterer du venner rett fra spillet: Gå inn i en enspillerverden og trykk på «Inviter venner»."
     },
     "advancements": {
       "title": "Fremskritt",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Dette ligner på en kode eller et passord. Fenek trenger ikke det, så meldingen ble ikke sendt.",
         "menu": "Valg for Fenek-chatten",
-        "report": "Rapporter siste svar",
-        "reportHint": "Teamet sjekker svaret og spørsmålet ditt",
-        "reported": "Takk! Teamet vil sjekke dette svaret.",
         "clear": "Tøm samtalen",
         "clearAsk": "Vil du tømme samtalen med Fenek? Den lagres bare på denne enheten.",
         "clearYes": "Tøm",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Sikkerhetskopier verdenen {name}",
           "backupWorldDone": "Verdenen {name} er sikkerhetskopiert",
           "worldMissing": "Det finnes ingen verden som heter {name} i denne installasjonen"
+        },
+        "helped": {
+          "ask": "Hjalp dette?",
+          "yes": "Ja",
+          "no": "Nei",
+          "why": "Hva var galt?",
+          "hint": "Teamet ser bare dette spørsmålet og svaret, uten navnet ditt eller resten av samtalen.",
+          "reasons": {
+            "off_topic": "Ikke relevant",
+            "not_worked": "Fungerte ikke",
+            "unclear": "Vanskelig å forstå"
+          },
+          "again": "Prøv et annet svar",
+          "askAgain": "Det hjalp ikke. Prøv et annet svar."
         }
       },
       "safetyTipShort": "Ikke del passordet ditt eller koder fra e-post og SMS med noen, ikke engang venner."
@@ -9091,7 +9143,11 @@
         "afterText": "Launcheren oppdager driveren og slår av kompatibilitetsmodus automatisk.",
         "openMaker": "Åpne nettstedet til {maker}",
         "openWindows": "Åpne Windows Update",
-        "notNow": "Ikke nå"
+        "notNow": "Ikke nå",
+        "crashTitle": "Oppdatere grafikkdriveren?",
+        "crashLead": "Spillet krasjet på grunn av en feil i grafikkdriveren. En nyere driver løser som regel problemet.",
+        "crashAfterTitle": "Spill igjen etterpå",
+        "crashAfterText": "Hvis spillet fortsatt krasjer, kan du starte det i kompatibilitetsmodus."
       },
       "auto": {
         "title": "Vi har gjort spillet jevnere",
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "JVM-argumentene må stå på én linje, uten kontrolltegn.",
     "Couldn’t check Java": "Kunne ikke kontrollere Java",
     "Couldn’t start Java.": "Kunne ikke starte Java.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java fikk ikke lov til å starte. Antivirusprogrammet eller systemets sikkerhetsinnstillinger kan blokkere Java. Tillat launcherens Java, og prøv igjen.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java fikk ikke lov til å starte. Antivirusprogrammet eller systemets sikkerhetsinnstillinger kan blokkere Java. Tillat Java-versjonen som Launcheren bruker, og prøv igjen.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod har ingen server: En verden med modder trenger Fabric, Quilt, Forge eller NeoForge.",
     "LabyMod isn’t available for this game version while parental control is on.": "LabyMod er ikke tilgjengelig for denne spillversjonen når foreldrekontroll er på.",
     "LabyMod isn’t available on this system yet.": "LabyMod er ikke tilgjengelig på dette systemet ennå.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Spillversjonen på denne serveren er ikke kjent ennå.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Denne Java-utgaven er laget for Mac med Apple Silicon og kan ikke kjøres på denne Macen. Velg en annen Java-utgave i spillinnstillingene, eller la launcheren velge.",
     "Handoff failed: the world’s settings are too big.": "Kunne ikke overføre vertsrollen: Innstillingene for verdenen er for store.",
-    "Hosting was stopped while the world started.": "Vertsøkten ble stoppet mens verdenen startet."
+    "Hosting was stopped while the world started.": "Vertsøkten ble stoppet mens verdenen startet.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java kan ikke lese stien til denne mappen, så spill kan ikke startes herfra. Velg en mappe der stien bare inneholder latinske bokstaver og tall, uten «!».",
+    "This world hasn’t been played yet, so it has no files.": "Ingen har spilt i denne verdenen ennå, så den har ingen filer."
   }
 }

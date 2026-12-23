@@ -10,6 +10,7 @@ import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
 import type {
   CrashAction,
   CrashDiagnosis,
+  DriverMaker,
   GameFolder,
   HelperOutcome,
   InstanceSummary,
@@ -30,6 +31,7 @@ import { CrashChanges } from './CrashChanges';
 import { crashPlace } from './crashPlace';
 import { CrashHelper } from './CrashHelper';
 import { CrashSearchOffer } from './CrashSearch';
+import { DriverDialog } from './DriverButton';
 import { LogShareDialog } from '../logShare/LogShareDialog';
 import { ExplanationFeedback } from '../reports/ExplanationFeedback';
 import { ReportDialog } from '../reports/ReportDialog';
@@ -64,6 +66,11 @@ interface CrashHelpProps {
   onPlay?: ((instanceId: string) => void) | undefined;
   /** Without its own frame and title: the window after a crash is the card. */
   bare?: boolean;
+}
+
+/** The maker whose page "Update the graphics driver" opens; others get Windows Update. */
+function driverMaker(vendor: string | undefined): DriverMaker | null {
+  return vendor === 'intel' || vendor === 'amd' || vendor === 'nvidia' ? vendor : null;
 }
 
 /** Why the last game of this installation stopped and what to do. */
@@ -169,6 +176,7 @@ export function CrashHelp({
   const [fixing, setFixing] = useState(false);
   const [working, setWorking] = useState<CrashAction | null>(null);
   const [fixError, setFixError] = useState<string | null>(null);
+  const [driver, setDriver] = useState(false);
   const done = fixed !== null && fixed.run === run.runId ? fixed.action : null;
   const solved = solution?.disable !== undefined;
   const answered = !solved && answer?.disable !== undefined;
@@ -205,7 +213,7 @@ export function CrashHelp({
   };
   // A card without the OpenGL the game needs: the driver first, else the mode.
   const compatOffered =
-    diagnosis.kind === 'opengl_unsupported' &&
+    (diagnosis.kind === 'opengl_unsupported' || diagnosis.kind === 'graphics_driver') &&
     oneClick.compat !== undefined &&
     oneClick.compatRetry !== true;
   const first = solution?.action;
@@ -322,6 +330,7 @@ export function CrashHelp({
         if (started !== undefined) setRepairing(true);
       });
     else if (action === 'backups') onOpenBackups();
+    else if (action === 'update_driver') setDriver(true);
     else if (action === 'update_mod' && fix?.pinned === true && fix.installed !== null) {
       // "Unpin and update": the pin goes first, then the update opens.
       const installed = fix.installed;
@@ -693,6 +702,15 @@ export function CrashHelp({
           }}
           onDone={() => {
             setFound(null);
+          }}
+        />
+      )}
+      {driver && (
+        <DriverDialog
+          maker={driverMaker(diagnosis.details.vendor)}
+          crash={diagnosis.details.vendor ?? 'other'}
+          onClose={() => {
+            setDriver(false);
           }}
         />
       )}

@@ -271,7 +271,7 @@ impl Shots {
                 Ok(Some(bytes)) => bytes,
                 // Its sender no longer has it (seven days, or a new computer).
                 Ok(None) => return Err(ShotProblem::Expired),
-                Err(()) => return Ok(Fetched::Waiting),
+                Err(wire::Broken) => return Ok(Fetched::Waiting),
             };
             let rebuilt = tokio::task::spawn_blocking(move || accept(&bytes, &shot))
                 .await

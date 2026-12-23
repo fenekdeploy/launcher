@@ -103,6 +103,7 @@ fn compile_with(
         chat_guard: None,
         skins_off: false,
         skins_share: None,
+        skins_menu: None,
         trust_store: None,
     })
     .unwrap()
@@ -127,9 +128,14 @@ fn all_placeholders_resolve_and_order_is_kept() {
             assert_eq!(entries.len(), p.classpath.len());
             assert!(entries.last().unwrap().ends_with("client.jar"));
             let n = c.jvm_args.len();
-            assert!(c.jvm_args[n - 3].starts_with("-Dlog4j.configurationFile="));
-            assert_eq!(c.jvm_args[n - 2], NO_LOOKUPS);
-            assert_eq!(c.jvm_args[n - 1], SYSTEM_PROXIES);
+            let lookups = c.jvm_args.iter().position(|a| a == NO_LOOKUPS).unwrap();
+            assert!(c.jvm_args[lookups - 1].starts_with("-Dlog4j.configurationFile="));
+            if os == MetaOs::Linux {
+                assert!(!c.jvm_args.iter().any(|a| a == SYSTEM_PROXIES));
+            } else {
+                assert_eq!(lookups, n - 2);
+                assert_eq!(c.jvm_args[n - 1], SYSTEM_PROXIES);
+            }
             let pairs: Vec<(&str, &str)> = c
                 .game_args
                 .windows(2)
@@ -241,6 +247,7 @@ fn unknown_or_misplaced_placeholders_are_errors() {
         chat_guard: None,
         skins_off: false,
         skins_share: None,
+        skins_menu: None,
         trust_store: None,
     };
     let error = compile(&inputs(&p)).err().unwrap();
@@ -297,6 +304,7 @@ fn user_jvm_options_come_last_and_are_not_substituted() {
         chat_guard: None,
         skins_off: false,
         skins_share: None,
+        skins_menu: None,
         trust_store: None,
     })
     .unwrap();
@@ -344,6 +352,7 @@ fn a_world_probe_alone_keeps_the_skins_off() {
         chat_guard: None,
         skins_off: true,
         skins_share: None,
+        skins_menu: None,
         trust_store: None,
     })
     .unwrap();
@@ -399,6 +408,7 @@ fn the_base64_switch_comes_after_the_players_options_on_java_17_and_later() {
             chat_guard: None,
             skins_off: false,
             skins_share: None,
+            skins_menu: None,
             trust_store: None,
         })
         .unwrap()
@@ -417,6 +427,55 @@ fn the_base64_switch_comes_after_the_players_options_on_java_17_and_later() {
     }
     let legacy = compiled(8);
     assert!(!legacy.iter().any(|a| a == "-XX:-UseBASE64Intrinsics"));
+}
+
+#[test]
+fn linux_gets_the_proxy_by_name_and_never_a_password() {
+    let options = |set: &[(&str, &str)]| {
+        linux_proxies(|name| {
+            set.iter()
+                .find(|(n, _)| *n == name)
+                .map(|(_, value)| (*value).to_owned())
+        })
+    };
+    assert!(options(&[]).is_empty());
+    assert_eq!(
+        options(&[
+            ("https_proxy", "http://someone:secret@proxy.example:3128/"),
+            ("HTTPS_PROXY", "http://other.example:1"),
+            ("http_proxy", " 10.0.0.1:8080 "),
+        ]),
+        [
+            "-Dhttp.proxyHost=10.0.0.1",
+            "-Dhttp.proxyPort=8080",
+            "-Dhttps.proxyHost=proxy.example",
+            "-Dhttps.proxyPort=3128",
+        ]
+    );
+    assert_eq!(
+        options(&[("ALL_PROXY", "http://proxy.example")]),
+        [
+            "-Dhttp.proxyHost=proxy.example",
+            "-Dhttp.proxyPort=80",
+            "-Dhttps.proxyHost=proxy.example",
+            "-Dhttps.proxyPort=80",
+        ]
+    );
+    for junk in [
+        "",
+        "  ",
+        "http://",
+        "socks5://127.0.0.1:1080",
+        "https://proxy.example:443",
+        "file:///etc/passwd",
+        "a b c",
+        "http://proxy.example:99999",
+        "http://x\n-XX:OnError=sh:1",
+    ] {
+        assert!(options(&[("ALL_PROXY", junk)]).is_empty(), "{junk:?}");
+    }
+    // Set for a CGI script by a request's header, not by the player.
+    assert!(options(&[("HTTP_PROXY", "http://proxy.example:1")]).is_empty());
 }
 
 #[test]
@@ -457,6 +516,7 @@ fn the_game_uses_the_system_proxy_unless_the_player_says_otherwise() {
         chat_guard: None,
         skins_off: false,
         skins_share: None,
+        skins_menu: None,
         trust_store: None,
     })
     .unwrap();
@@ -511,6 +571,7 @@ fn the_game_trusts_the_launchers_certificates_unless_the_player_says_otherwise()
         chat_guard: None,
         skins_off: false,
         skins_share: None,
+        skins_menu: None,
         trust_store: Some(&store),
     })
     .unwrap();
@@ -571,6 +632,7 @@ fn the_frame_counter_names_its_file_and_comes_before_the_user_jvm_options() {
         chat_guard: None,
         skins_off: false,
         skins_share: None,
+        skins_menu: None,
         trust_store: None,
     })
     .unwrap();
@@ -632,6 +694,7 @@ fn the_skins_agent_comes_before_the_user_jvm_options() {
             chat_guard: None,
             skins_off: false,
             skins_share: None,
+            skins_menu: None,
             trust_store: None,
         };
         let without = compile(&inputs(None, None)).unwrap();
@@ -715,6 +778,7 @@ fn fullscreen_and_user_game_arguments_come_last_and_are_not_substituted() {
         chat_guard: None,
         skins_off: false,
         skins_share: None,
+        skins_menu: None,
         trust_store: None,
     })
     .unwrap();
@@ -921,6 +985,7 @@ fn a_world_launch_plays_the_nick_with_its_offline_uuid_and_without_demo() {
         chat_guard: None,
         skins_off: false,
         skins_share: None,
+        skins_menu: None,
         trust_store: None,
     })
     .unwrap();
@@ -1062,6 +1127,7 @@ fn the_share_folder_reaches_the_mod_only_when_given() {
         chat_guard: None,
         skins_off: false,
         skins_share: share,
+        skins_menu: Some("pause,lan"),
         trust_store: None,
     };
     let with = compile(&inputs(Some(share.as_path()))).unwrap();
@@ -1069,13 +1135,13 @@ fn the_share_folder_reaches_the_mod_only_when_given() {
         with.jvm_args
             .contains(&"-Dfenekskins.share=/tmp/g/runs/r1/share".to_owned())
     );
-    let without = compile(&inputs(None)).unwrap();
+    assert!(with.jvm_args.contains(&"-Dfenekskins.lan=on".to_owned()));
     assert!(
-        !without
-            .jvm_args
-            .iter()
-            .any(|a| a.contains("fenekskins.share"))
+        with.jvm_args
+            .contains(&"-Dfenekskins.menu=pause,lan".to_owned())
     );
+    let without = compile(&inputs(None)).unwrap();
+    assert!(!without.jvm_args.iter().any(|a| a.contains("fenekskins.")));
 }
 
 #[test]
@@ -1116,6 +1182,7 @@ fn the_touch_file_reaches_the_mod_only_when_given() {
         chat_guard: None,
         skins_off: false,
         skins_share: None,
+        skins_menu: None,
         trust_store: None,
     };
     let with = compile(&inputs(Some(touch.as_path()))).unwrap();
@@ -1170,6 +1237,7 @@ fn the_guard_file_and_skins_off_reach_the_mod_only_when_given() {
         chat_guard: None,
         skins_off,
         skins_share: None,
+        skins_menu: None,
         trust_store: None,
     };
     let with = compile(&inputs(Some(guard.as_path()), true)).unwrap();
@@ -1305,6 +1373,7 @@ fn a_world_probe_gives_its_seconds_only_with_the_probe_and_in_bounds() {
         chat_guard: None,
         skins_off: false,
         skins_share: None,
+        skins_menu: None,
         trust_store: None,
     };
     let world = |c: &CompiledLaunch| {
@@ -1369,6 +1438,7 @@ fn the_parental_files_reach_the_mod_only_when_given() {
         chat_guard,
         skins_off,
         skins_share: None,
+        skins_menu: None,
         trust_store: None,
     };
     let both = compile(&inputs(
@@ -1441,6 +1511,7 @@ fn the_closed_servers_agent_comes_before_the_players_options() {
         chat_guard: None,
         skins_off: false,
         skins_share: None,
+        skins_menu: None,
         trust_store: None,
     };
     let with = compile(&inputs(Some(option), Some(low))).unwrap();
@@ -1502,6 +1573,7 @@ fn labymod_inputs<'a>(
         chat_guard: None,
         skins_off: false,
         skins_share: None,
+        skins_menu: None,
         trust_store: None,
     }
 }

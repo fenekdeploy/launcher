@@ -1,5 +1,3 @@
-use std::io::Write as _;
-
 use super::*;
 
 /// NBT as the game writes it, for the tests.

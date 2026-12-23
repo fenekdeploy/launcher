@@ -155,13 +155,49 @@ pub fn this_phone_tier(physical_mib: Option<u64>) -> Tier {
     phone_tier(physical_mib, top_cpu_khz())
 }
 
-/// This device's tier: a phone's by its memory, a computer's by memory and threads.
+/// Whether the computer draws only with weak built-in graphics: every real display
+/// adapter (not Windows' basic driver, not a virtual machine's) has a name with one of
+/// `weak` (`smooth-plan` `weakGpus`) in it. A laptop with a graphics card beside its
+/// built-in one is not, nor a computer whose adapters the launcher cannot read.
+pub fn weak_graphics(adapters: &[crate::compat::card::Adapter], weak: &[String]) -> bool {
+    use crate::compat::card;
+    let mut real = adapters
+        .iter()
+        .filter(|a| !card::basic(a) && !card::virtual_adapter(a))
+        .peekable();
+    real.peek().is_some()
+        && real.all(|a| {
+            let name = a.name.to_ascii_lowercase();
+            weak.iter().any(|w| name.contains(w.as_str()))
+        })
+}
+
+/// A computer's tier with its graphics: weak built-in graphics are never strong, however
+/// much memory and how many threads it has (an i7 with UHD Graphics drew its first world
+/// at the game's own Fancy settings).
+pub fn tier_with_graphics(tier: Tier, weak_graphics: bool) -> Tier {
+    if weak_graphics && tier == Tier::Strong {
+        Tier::Middle
+    } else {
+        tier
+    }
+}
+
+/// This device's tier: a phone's by its memory, a computer's by memory, threads and its
+/// graphics (Windows only: elsewhere the launcher reads no adapters).
 pub fn device_tier(physical_mib: Option<u64>, threads: usize) -> Tier {
     if PHONE {
-        this_phone_tier(physical_mib)
-    } else {
-        tier(physical_mib, threads)
+        return this_phone_tier(physical_mib);
     }
+    let tier = tier(physical_mib, threads);
+    if tier != Tier::Strong {
+        return tier;
+    }
+    let weak = weak_graphics(
+        &crate::compat::card::adapters(),
+        &crate::smooth_plan::current().weak_gpus,
+    );
+    tier_with_graphics(tier, weak)
 }
 
 /// A file the button put in the game folder.
@@ -339,6 +375,15 @@ pub const WORSE_PERCENT: Knob = Knob {
     min: 2,
     max: 40,
 };
+/// How much worse (in percent) the slowest 1% of frames may come with a step before it
+/// goes out: a step can raise the usual frames while the stutters get longer. The
+/// slowest frames vary more from game to game, so the margin is wider.
+pub const WORSE_LOW_PERCENT: Knob = Knob {
+    name: "smoothWorseLowPercent",
+    built_in: 15,
+    min: 5,
+    max: 60,
+};
 /// A computer with this many processor threads or fewer has a weak processor.
 pub const CPU_MAX_THREADS: Knob = Knob {
     name: "smoothCpuMaxThreads",
@@ -492,15 +537,35 @@ pub fn verdict(record: &SmoothRecord, crashed: bool) -> Verdict {
     let Some(was) = record.after.or(record.before).filter(|s| s.fps > 0) else {
         return Verdict::Keep(now);
     };
-    let lost = u64::from(was.fps.saturating_sub(now.fps)) * 100 / u64::from(was.fps);
-    if lost >= WORSE_PERCENT.get() {
-        Verdict::Undo {
-            percent: u32::try_from(lost).unwrap_or(100),
+    match slower_by(&was, &now) {
+        Some(percent) => Verdict::Undo {
+            percent,
             crashed: false,
-        }
-    } else {
-        Verdict::Keep(now)
+        },
+        None => Verdict::Keep(now),
     }
+}
+
+/// How much slower, in percent, the games with a step ran than the ones before it, when
+/// that is too much to keep the step: fewer frames a second, a slower slowest 1% of frames,
+/// or a world that fell further behind (its lost speed as a share of a minute). More
+/// frames are no gain when the world nearly stops: a mod that drew less and left the
+/// world a quarter of its speed tripled the weak laptop's frames (2026-11-22). None when
+/// the step may stay.
+fn slower_by(was: &FrameSample, now: &FrameSample) -> Option<u32> {
+    let loss = |was: u32, now: u32| {
+        (was > 0).then(|| u64::from(was.saturating_sub(now)) * 100 / u64::from(was))
+    };
+    let fps = loss(was.fps, now.fps).filter(|&p| p >= WORSE_PERCENT.get());
+    let low = loss(was.low, now.low).filter(|&p| p >= WORSE_LOW_PERCENT.get());
+    // Behind is ms a minute: 600 ms more a minute is a world 1% slower.
+    let world = Some(u64::from(now.behind.saturating_sub(was.behind)) / 600)
+        .filter(|&p| p >= WORSE_PERCENT.get());
+    [fps, low, world]
+        .into_iter()
+        .flatten()
+        .max()
+        .map(|p| u32::try_from(p.min(100)).unwrap_or(100))
 }
 
 /// A part that was not added, and why.
@@ -610,7 +675,14 @@ fn rules_for(tier: Tier, phone: bool) -> &'static [(&'static str, Rule, bool)] {
             ("renderDistance", Rule::AtMost(8), true),
             ("simulationDistance", Rule::AtMost(6), true),
             ("graphicsMode", Rule::AtMost(0), true),
-            ("fancyGraphics", Rule::Off, false),
+            // The games before 1.16 read only this one; a new file has no `version:` line,
+            // so a newer game's own fixes turn it into its graphics mode (1.16) and that into
+            // its preset's parts (1.21.11): written in a new file too.
+            ("fancyGraphics", Rule::Off, true),
+            // 1.21.11+ split the graphics mode: Fast is these off, lowered where the game
+            // wrote them.
+            ("cutoutLeaves", Rule::Off, false),
+            ("improvedTransparency", Rule::Off, false),
             // Clouds are written quoted since 1.19 and bare before: only lowered where
             // the game wrote the line itself.
             ("renderClouds", Rule::Clouds("false"), false),
@@ -622,7 +694,9 @@ fn rules_for(tier: Tier, phone: bool) -> &'static [(&'static str, Rule, bool)] {
             ("renderDistance", Rule::AtMost(12), true),
             ("simulationDistance", Rule::AtMost(8), true),
             ("graphicsMode", Rule::AtMost(0), true),
-            ("fancyGraphics", Rule::Off, false),
+            ("fancyGraphics", Rule::Off, true),
+            ("cutoutLeaves", Rule::Off, false),
+            ("improvedTransparency", Rule::Off, false),
             ("renderClouds", Rule::Clouds("fast"), false),
             ("biomeBlendRadius", Rule::AtMost(2), true),
         ],
@@ -920,6 +994,9 @@ mod tests {
         assert_eq!(tier(Some(16_000), 6), Tier::Middle);
         assert_eq!(tier(Some(12_000), 12), Tier::Middle);
         assert_eq!(tier(Some(16_000), 12), Tier::Strong);
+        assert_eq!(tier_with_graphics(Tier::Strong, true), Tier::Middle);
+        assert_eq!(tier_with_graphics(Tier::Strong, false), Tier::Strong);
+        assert_eq!(tier_with_graphics(Tier::Light, true), Tier::Light);
     }
 
     #[test]
@@ -963,6 +1040,19 @@ mod tests {
     }
 
     #[test]
+    fn a_game_with_graphics_presets_gets_its_fast_parts() {
+        // 1.21.11+ writes no graphicsMode: Fast is these lines off.
+        let modern = "version:4786\ngraphicsPreset:\"fancy\"\ncutoutLeaves:true\n\
+            improvedTransparency:true\nrenderDistance:12\n";
+        let (out, changes) = lighten_for(Some(modern), Tier::Middle, false).unwrap();
+        assert_eq!(value(&out, "cutoutLeaves"), Some("false"));
+        assert_eq!(value(&out, "improvedTransparency"), Some("false"));
+        assert!(value(&out, "graphicsMode").is_none());
+        assert!(value(&out, "fancyGraphics").is_none());
+        assert_eq!(restore(&out, &changes).unwrap(), modern);
+    }
+
+    #[test]
     fn a_file_the_game_has_not_written_gets_the_plain_lines_and_loses_them_again() {
         let (out, changes) = lighten(None, Tier::Light).unwrap();
         assert_eq!(value(&out, "renderDistance"), Some("8"));
@@ -984,6 +1074,68 @@ mod tests {
         assert_eq!(value(&out, "renderDistance"), Some("8"));
         assert!(out.contains("junk line"));
         assert_eq!(restore(&out, &changes).unwrap(), old);
+    }
+
+    #[test]
+    fn only_weak_built_in_graphics_keep_a_computer_off_strong() {
+        use crate::compat::card::Adapter;
+        let weak = crate::smooth_plan::built_in().weak_gpus;
+        let adapter = |hardware: &str, section: &str, name: &str| Adapter {
+            hardware: hardware.to_owned(),
+            section: section.to_owned(),
+            name: name.to_owned(),
+            driver: String::new(),
+        };
+        let uhd = adapter(
+            "pci\\ven_8086&dev_5917",
+            "iKBLD_w10_DS",
+            "Intel(R) UHD Graphics 620",
+        );
+        let iris = adapter(
+            "pci\\ven_8086&dev_9a49",
+            "iTGLD_w10_DS",
+            "Intel(R) Iris(R) Xe Graphics",
+        );
+        let vega = adapter(
+            "pci\\ven_1002&dev_1636",
+            "ati2mtag_R",
+            "AMD Radeon(TM) Graphics",
+        );
+        let rtx = adapter(
+            "pci\\ven_10de&dev_25a2",
+            "Section",
+            "NVIDIA GeForce RTX 3050 Laptop GPU",
+        );
+        let arc = adapter(
+            "pci\\ven_8086&dev_56a0",
+            "Section",
+            "Intel(R) Arc(TM) A770 Graphics",
+        );
+        let rx = adapter("pci\\ven_1002&dev_73ff", "ati2mtag_R", "AMD Radeon RX 6600");
+        let basic = adapter(
+            "root\\basicdisplay",
+            "MSBDA",
+            "Microsoft Basic Display Adapter",
+        );
+        for alone in [&uhd, &iris, &vega] {
+            assert!(
+                weak_graphics(std::slice::from_ref(alone), &weak),
+                "{}",
+                alone.name
+            );
+            assert!(weak_graphics(&[alone.clone(), basic.clone()], &weak));
+        }
+        for strong in [&rtx, &arc, &rx] {
+            assert!(
+                !weak_graphics(std::slice::from_ref(strong), &weak),
+                "{}",
+                strong.name
+            );
+            assert!(!weak_graphics(&[uhd.clone(), strong.clone()], &weak));
+        }
+        assert!(!weak_graphics(&[], &weak));
+        assert!(!weak_graphics(&[basic], &weak));
+        assert!(!weak_graphics(&[uhd], &[]));
     }
 
     #[test]
@@ -1074,6 +1226,8 @@ mod tests {
         assert_eq!(value(&text, "renderDistance"), Some("8"));
         assert_eq!(value(&text, "simulationDistance"), Some("6"));
         assert_eq!(value(&text, "graphicsMode"), Some("0"));
+        // 1.8.9 to 1.12.2 read only the old line: Fast there too.
+        assert_eq!(value(&text, "fancyGraphics"), Some("false"));
         assert_eq!(value(&text, "entityShadows"), Some("false"));
         assert_eq!(value(&text, "renderClouds"), None);
         assert_eq!(value(&text, "maxFps"), None);
@@ -1082,6 +1236,7 @@ mod tests {
         let text = std::fs::read_to_string(middle.join(OPTIONS)).unwrap();
         assert_eq!(value(&text, "renderDistance"), Some("12"));
         assert_eq!(value(&text, "simulationDistance"), Some("8"));
+        assert_eq!(value(&text, "fancyGraphics"), Some("false"));
         let strong = dir.path().join("strong");
         assert!(!first_options_for(&strong, Tier::Strong, false).unwrap());
         assert!(!strong.join(OPTIONS).exists());
@@ -1260,6 +1415,37 @@ mod tests {
         assert!(matches!(verdict(&fresh, false), Verdict::Keep(_)));
         fresh.trial = None;
         assert_eq!(verdict(&fresh, false), Verdict::Wait);
+    }
+
+    #[test]
+    fn more_frames_do_not_keep_a_step_that_stutters_or_stops_the_world() {
+        let was = game(10, 600, 0);
+        // Three times the frames, the world at a quarter of its speed (45 s behind a
+        // minute): the step goes out, as the world's lost speed.
+        assert_eq!(slower_by(&was, &game(33, 600, 45_000)), Some(75));
+        // The usual frames up, the slowest 1% down by a fifth: out.
+        let stutters = FrameSample {
+            low: 4,
+            ..game(12, 600, 0)
+        };
+        assert_eq!(slower_by(&was, &stutters), Some(20));
+        // Within each margin: kept.
+        let close = FrameSample {
+            low: 9,
+            ..game(10, 600, 3_000)
+        };
+        assert_eq!(slower_by(&was, &close), None);
+        // A world that was behind before and less now is a gain.
+        assert_eq!(
+            slower_by(&game(10, 600, 20_000), &game(11, 600, 5_000)),
+            None
+        );
+        // Fewer frames and more stutters: the larger loss is shown.
+        let both = FrameSample {
+            low: 2,
+            ..game(8, 600, 0)
+        };
+        assert_eq!(slower_by(&was, &both), Some(60));
     }
 
     #[test]

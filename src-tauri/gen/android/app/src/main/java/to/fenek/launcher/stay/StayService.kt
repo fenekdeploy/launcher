@@ -31,6 +31,7 @@ class StayService : Service() {
     // notification shown before the service may end.
     startForeground(note(line.orEmpty(), channel), line != null && microphone)
     if (line == null) {
+      kept = false
       ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
       stopSelf(startId)
     }
@@ -49,17 +50,20 @@ class StayService : Service() {
     try {
       ServiceCompat.startForeground(this, NOTE_ID, note, type)
       StayService.microphone = mic
+      kept = true
     } catch (e: SecurityException) {
       // Android takes the microphone's type only from an app in front: the call keeps the
       // service without it, and the core asks again (src-tauri/src/tray.rs) until it is.
       if (!mic) throw e
       ServiceCompat.startForeground(this, NOTE_ID, note, base)
       StayService.microphone = false
+      kept = true
     }
   }
 
   override fun onDestroy() {
     microphone = false
+    kept = false
     super.onDestroy()
   }
 
@@ -101,6 +105,10 @@ class StayService : Service() {
     // Whether the service holds the microphone's type now: without it Android 14 and
     // later give the launcher silence from the microphone while it is out of sight.
     @Volatile var microphone = false
+    // Whether the service keeps the process now: only then may the launcher's screen close
+    // while a game plays (MainActivity.leaveForGame), else Android could end the process
+    // that supervises the game.
+    @Volatile var kept = false
     const val EXTRA_LINE = "line"
     const val EXTRA_CHANNEL = "channel"
     const val EXTRA_MICROPHONE = "microphone"

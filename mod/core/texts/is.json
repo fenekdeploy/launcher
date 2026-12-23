@@ -1,4 +1,6 @@
 {
+  "invite.friends": "Bjóða vinum",
+  "invite.internet": "Bjóða vini yfir netið (Fenek)",
   "link.missing": "Þig vantar nokkur mod: {mods}. Tengstu með einum smelli í gegnum Fenek og allt verður sett upp sjálfkrafa: {link}",
   "link.missingOne": "Þig vantar mod: {mods}. Tengstu með einum smelli í gegnum Fenek og allt verður sett upp sjálfkrafa: {link}",
   "link.more": "{first} og {count} í viðbót",

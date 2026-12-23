@@ -2,8 +2,9 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CrashDiagnosis, CrashKind, RunSummary } from '../../lib/contracts';
+import { appStore } from '../../lib/store';
 import { loadLanguage, setLanguage } from '../../lib/strings';
-import { instanceFixture } from '../../test/fixtures';
+import { instanceFixture, snapshotFixture } from '../../test/fixtures';
 import { crashText } from '../diagnostics/crashText';
 import { onShowChat } from '../friends/showChat';
 import { onOpenUpdateAsked } from '../updates/openUpdate';
@@ -300,6 +301,7 @@ describe('CrashHelp', () => {
     mockIPC((cmd, args) => {
       calls.push({ cmd, args });
       if (cmd === 'mods_fix') return answer;
+      if (cmd === 'get_app_snapshot') return snapshotFixture();
       if (cmd === 'mods_plan') {
         return {
           items: [],
@@ -314,6 +316,11 @@ describe('CrashHelp', () => {
         };
       }
       return null;
+    });
+    // An earlier test's late answer may have left the store without a snapshot.
+    appStore.refresh();
+    await waitFor(() => {
+      expect(appStore.getState()).toMatchObject({ snapshot: { currentRun: null } });
     });
     const view = (
       <CrashHelp
@@ -935,6 +942,47 @@ describe('CrashHelp', () => {
     expect(screen.getByText(/Fast rendering couldn’t open the game,/)).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Launch in compatibility mode' })).toBeNull();
     expect(screen.queryByText(/Install the latest driver from your graphics/)).toBeNull();
+  });
+
+  it('offers the driver of a crash inside it first, then the mode', async () => {
+    const calls: { cmd: string; args: unknown }[] = [];
+    mockIPC((cmd, args) => {
+      calls.push({ cmd, args });
+      return null;
+    });
+    const failed: CrashDiagnosis = {
+      ...diagnosis,
+      kind: 'graphics_driver',
+      details: { module: 'ig9icd64.dll', vendor: 'intel' },
+      notes: [],
+      suspects: [],
+      report: null,
+      actions: ['update_driver', 'compat_mode', 'open_game_folder'],
+      fix: { compat: 'fast' },
+    };
+    render(
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1', compat: {} })}
+        run={{ ...run, diagnosis: failed }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        busy={false}
+      />,
+    );
+    whatToDo();
+    expect(screen.getByText(/Install the latest driver from your graphics/)).toBeVisible();
+    expect(actionNames().slice(0, 2)).toEqual([
+      'Update the graphics driver',
+      'Launch in compatibility mode',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Update the graphics driver' }));
+    expect(await screen.findByText(/A newer driver usually fixes this/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: "Open Intel's site" }));
+    await waitFor(() => {
+      expect(calls.filter((c) => c.cmd === 'open_driver_page').map((c) => c.args)).toEqual([
+        { crash: 'intel' },
+      ]);
+    });
   });
 
   it('says the launcher turned the mode on and starts again, without a button', () => {

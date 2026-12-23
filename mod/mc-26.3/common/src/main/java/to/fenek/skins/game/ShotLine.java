@@ -71,4 +71,9 @@ public final class ShotLine {
             Minecraft.getInstance().execute(() -> into.add(Component.literal(text).withStyle(ChatFormatting.GRAY)));
         }
     }
+
+    /** Plain text as a component. */
+    static Component component(String text) {
+        return Component.literal(text);
+    }
 }

@@ -377,8 +377,9 @@ pub fn write_whitelist(root: &DataRoot, id: WorldId, members: &[Nick]) -> Launch
 /// Writes the files the server reads at start: `server.properties`,
 /// `whitelist.json` with the members' offline UUIDs, `ops.json` with `owner`
 /// when the world's commands are on ([`super::ops`]), `eula.txt`, for Forge
-/// before 1.13 a `config/forge.cfg` without the update check, and for NeoForge
-/// 21.0 a `config/fml.toml` without the config watcher. Refuses before the
+/// before 1.13 a `config/forge.cfg` without the update check, for Forge 1.17.1
+/// to 1.20.1 a whole `config/fml.toml` ([`fml_toml::write_forge_settings`]), and
+/// for NeoForge 21.0 a `config/fml.toml` without the config watcher. Refuses before the
 /// player accepted the EULA.
 pub fn prepare_run(
     root: &DataRoot,
@@ -422,6 +423,9 @@ pub fn prepare_run(
         .is_some_and(|pack| pack.loader.kind == LoaderKind::Forge);
     if forge && version.forge_cfg() {
         forge_cfg::turn_off_update_check(&dir).map_err(|e| io(&e))?;
+    }
+    if let Some(pack) = world.pack.as_ref() {
+        fml_toml::write_forge_settings(&dir, &pack.loader).map_err(|e| io(&e))?;
     }
     if world
         .pack

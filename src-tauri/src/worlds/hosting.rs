@@ -184,10 +184,16 @@ impl Served {
         self.port.store(0, Ordering::Release);
     }
 
-    /// `server` took the place of the one that crashed; logins go to it.
-    pub fn restarted(&self, server: Arc<HostedServer>) {
-        let port = server.port();
+    /// `server` takes the place of the one that crashed. Only the swap: it is done
+    /// under the worlds' lock, and the files and the server's console wait for
+    /// [`Self::restarted`], outside it.
+    pub fn took_over(&self, server: Arc<HostedServer>) {
         *lock(&self.server) = server;
+    }
+
+    /// The server that [`Self::took_over`] gets its members, and logins go to it.
+    pub fn restarted(&self) {
+        let port = self.current().port();
         // It started with the owner alone on its whitelist.
         let members = lock(&self.members).clone();
         if !members.is_empty() {

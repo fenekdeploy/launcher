@@ -92,7 +92,7 @@
         "faq1q": "Az abonem var. Katılabilir miyim?",
         "faq1a": "Evet. Aboneye değil, izlenmeye ödeme yapıyoruz. Yeni bir kanalın Shorts videosu da binlerce kez izlenebilir.",
         "faq2q": "Gerçekten para mı?",
-        "faq2a": "Evet. Bakiyen {threshold} tutarına ulaşınca ödemeler cüzdanına USDT gibi kripto paralarla yapılır. USDT'nin değerinin yaklaşık bir ABD doları olarak kalması hedeflenir.",
+        "faq2a": "Evet. Bakiyeniz {threshold} tutarına ulaşınca ödemeler cüzdanınıza USDT gibi kripto paralarla yapılır. USDT'nin değerinin yaklaşık bir ABD doları olarak kalması hedeflenir.",
         "faq3q": "Nerede paylaşabilirim?",
         "faq3a": "YouTube, VK Video ve VK gönderileri, Twitch ve Twitch klipleri, Telegram ve Rutube. Daha sonra başka platformlar da ekleyeceğiz. Aynı videoyu hepsinde paylaşabilirsin."
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "Oyun çalışıyor.",
       "runningCommand": "Komut çalıştırılıyor…",
       "offline": "İnternet bağlantısı yok. Yüklü sürümler yine açılır ancak Microsoft hesapları çevrimiçi doğrulanamaz. Bu yüzden çok oyunculu oyun ve Realms çalışmayabilir. Yükleme ve onarım işlemleri, yeniden internete bağlanana kadar sırada bekler.",
-      "graphicsRestarted": "Oyun farklı bir grafik modunda yeniden başlatıldı."
+      "graphicsRestarted": "Oyun farklı bir grafik modunda yeniden başlatıldı.",
+      "backToGame": "Oyuna dön"
     },
     "createForm": {
       "title": "Yeni kurulum",
@@ -2700,7 +2701,7 @@
           "lock": "Zorluğu kilitle",
           "lockHint": "Böylece oyunda değiştirilemez, ancak buradan kilidi istediğin zaman kaldırabilirsin.",
           "cheats": "Hilelere izin ver",
-          "cheatsHint": "/gamemode, /time, /tp ve diğer komutları kullanmanı sağlar. Gelişimler yine çalışır.",
+          "cheatsHint": "/gamemode, /time, /tp ve diğer komutları kullanmanı sağlar. İlerlemeleri yine kazanabilirsin.",
           "hardcore": "Zorlayıcı dünya: Zorluk her zaman Zor'dur ve oyun tarafından kilitlenir.",
           "inUse": "Bu dünya şu anda oyunda açık. Kurallarını değiştirmek için dünyayı kapat.",
           "written": "Dünyaya kaydedildi. Değişiklikler dünya bir sonraki açıldığında uygulanacak.",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "başka bir cihazda açık",
           "openNotice": "Bu dünyalardan biri şu anda başka bir cihazda açık. Burada da açarsan iki kopyası da saklanır."
         },
-        "syncOff": "“{name}” yalnızca bu cihazda kalacak. Buluttaki kopyası silinmeyecek.",
+        "syncOff": "“{name}” dünyası artık yalnızca bu cihazda saklanacak. Buluttaki kopyası silinmeyecek.",
         "syncOn": "“{name}” yeniden eşitleniyor."
       },
       "graphicsByPack": "Mod paketinin yapımcısı belirledi",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "Otomatik",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Otomatik, 1.17 ve sonrası için MobileGlues, 1.16 ve daha eski mod paketleri için GL4ES seçer. Bunu yalnızca oyunda veya bir modda görüntü hataları varsa değiştirin.",
-      "phoneRendererWarnMobileglues": "MobileGlues, OpenGL 2.1 sabit işlev desteği sunmaz. Minecraft 1.16 ve daha eski sürümlerde ekran boş kalabilir; GL4ES (veya Otomatik) kullanın."
+      "phoneRendererHint": "“Otomatik” seçeneği, Minecraft 1.17 ve sonraki sürümlere yönelik mod paketleri için MobileGlues'ı, 1.16 ve önceki sürümlere yönelik olanlar için GL4ES'i seçer. Bunu yalnızca oyunda veya bir modda görüntü hataları varsa değiştirin.",
+      "phoneRendererWarnMobileglues": "MobileGlues, OpenGL 2.1 sabit işlev desteği sunmaz. Minecraft 1.16 ve daha eski sürümlerde ekran boş kalabilir. GL4ES'i veya “Otomatik” seçeneğini seçin.",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "{reason} için önerilen: {mib, number, ::group-off} MiB.",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "Diğer ekran kartıyla başlat",
         "compat_mode": "Uyumluluk modunda başlat",
         "without_sandbox": "Korumalı alan olmadan başlat",
-        "move_data": "Verileri güvenli bir klasöre taşı"
+        "move_data": "Verileri güvenli bir klasöre taşı",
+        "update_driver": "Ekran kartı sürücüsünü güncelle"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,7 +2892,7 @@
         "mixin_failed": {
           "title": "Mod, oyunun kodunu değiştiremedi",
           "cause": "{modId, select, none {Bir mod} other {{modId} modu}} oyuna değişikliklerini uygulayamadı (Mixin). Genellikle farklı bir Minecraft veya mod sürümü için yapılmıştır ya da başka bir modla çakışıyordur.",
-          "fix": "Bu modu güncelleyin veya kaldırın. Bu Minecraft sürümüne ve yükleyiciye uygun sürümü modun sayfasında bulabilirsiniz."
+          "fix": "Bu modu güncelleyin veya kaldırın. Minecraft ve mod yükleyici sürümünüze uygun sürümü modun sayfasında bulabilirsiniz."
         },
         "mod_failed_to_load": {
           "title": "Bir mod başlatılamadı",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "Oyunun belleği tükendi",
           "cause": "{options, select, none {Oyun, kendisine ayrılan {memory, number, ::group-off} MiB belleğin tamamını kullandı.} other {Oyun, {options} JVM seçeneğiyle ayrılan {memory, number, ::group-off} MiB belleğin tamamını kullandı.}}",
-          "fix": "{options, select, none {Kuruluma daha fazla bellek ayırın: başlangıç için {suggested, number, ::group-off} MiB uygundur. Çok sayıda mod, shader veya yüksek görüş mesafesi daha fazla bellek gerektirir.} other {Kurulumun JVM seçeneklerinden {options} seçeneğini kaldırın ve belleği kurulum ayarlarından belirleyin: başlangıç için {suggested, number, ::group-off} MiB uygundur. JVM seçeneği bu ayarı geçersiz kılar.}}"
+          "fix": "{options, select, none {{suggested, select, none {Bu telefonda oyuna ayrılabilecek başka bellek kalmadı. Görüş mesafesini azaltın veya bazı modları ya da shader'ları kaldırın. Ardından oyunu yeniden başlatın.} other {Kuruluma daha fazla bellek ayırın: başlangıç için {suggested, number, ::group-off} MiB uygundur. Çok sayıda mod, shader veya yüksek görüş mesafesi daha fazla bellek gerektirir.}}} other {Kurulumun JVM seçeneklerinden {options} seçeneğini kaldırın ve belleği kurulum ayarlarından belirleyin: başlangıç için {suggested, number, ::group-off} MiB uygundur. JVM seçeneği bu ayarı geçersiz kılar.}}"
         },
         "pack_needs_memory": {
           "title": "Mod paketine daha fazla bellek gerekiyor",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "Telefonun grafikleri çöktü",
-          "cause": "Oyun, telefonun grafik sisteminde çöktü{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues katmanı)} gl4es { (gl4es katmanı)} other {}}: {module}.",
-          "fix": "Grafik ayarlarını düşür ve shader'ları kapat. Sorun devam ederse telefonun sistemini güncelle ve bu telefondaki sorunu inceleyebilmemiz için bize çökme raporunu gönder."
+          "cause": "Oyun, telefonunuzun grafik sürücüsünde çöktü{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues katmanı)} gl4es { (gl4es katmanı)} other {}}: {module}.",
+          "fix": "Grafik ayarlarını düşürün ve shader'ları kapatın. Sorun devam ederse telefonunuzun sistemini güncelleyin ve telefon modelinizdeki sorunu inceleyebilmemiz için bize çökme raporunu gönderin."
         },
         "phone_crash": {
           "title": "Oyun telefonda Java dışında çöktü",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Bu sorun Fenek {version} sürümünde düzeltildi. Başlatıcıyı güncelleyin ve oyunu yeniden başlatın.",
       "updateLauncher": "Başlatıcıyı güncelle",
-      "compatAuto": "Ekran kartın oyunu açamadığı için başlatıcı uyumluluk modunu açtı ve oyunu yeniden başlatıyor. Bu modu kurulum ayarlarından kapatabilirsin."
+      "compatAuto": "Ekran kartın oyunu açamadığı için başlatıcı uyumluluk modunu açtı ve oyunu yeniden başlatıyor. Bu modu kurulum ayarlarından kapatabilirsin.",
+      "loaderModList": {
+        "title": "{loader} mod listesinde hata",
+        "cause": "{loader}, kendi mod listesinde çöktü. Hata modlarınızda değil, mod yükleyicinin kendisinde.",
+        "fix": "Bir dahaki sefere mod listesinde arama ve sıralamayı kullanmayın. Modlarınız ve dünyalarınız güvende."
+      }
     },
     "reports": {
       "offer": "Geliştiricilere rapor gönder",
@@ -3386,7 +3394,19 @@
       "allMine": "Tüm yorumlarım",
       "fresh": "Yeni",
       "retry": "Tekrar dene",
-      "needWords": "Önce birkaç kelime yazın."
+      "needWords": "Önce birkaç kelime yazın.",
+      "complaint": {
+        "legend": "{name} sunucusunda ne sorun var?",
+        "reasons": {
+          "not_working": "Katılamıyorum veya sunucu çalışmıyor",
+          "scam": "Dolandırıcılık: para veya şifre istiyorlar",
+          "abuse": "Kabalık, küfür veya 18+ içerik",
+          "wrong_info": "Açıklama gerçeği yansıtmıyor",
+          "other": "Başka bir şey"
+        },
+        "details": "Ayrıntılar (isteğe bağlı)",
+        "detailsExample": "Örneğin: Sohbette biri hesap şifreni istiyor"
+      }
     },
     "deleteInstance": {
       "delete": "Kurulumu sil",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "İşletim sisteminin sana ayırdığı kullanıcı klasörü.",
           "custom": "Seçtiğin klasör.",
-          "portable": "Taşınabilir mod: Veriler başlatıcının yanında tutulur. Böylece tüm klasörü başka bir bilgisayara taşıyabilirsin."
+          "portable": "Taşınabilir mod: Veriler başlatıcının yanında tutulur. Böylece tüm klasörü başka bir bilgisayara taşıyabilirsin.",
+          "defaultForJava": "Java, kullanıcı klasörünüzün adını okuyamadığı için ProgramData içinde size özel bir klasör kullanılır."
         },
         "choose": "Başka klasöre taşı…",
         "toDefault": "Varsayılan klasöre geri taşı",
@@ -3969,7 +3990,7 @@
       "friends": "Akışta arkadaşlar",
       "friendsHint": "Dünya davetleri, arkadaşlarının açık dünyaları ve arkadaşlık istekleri.",
       "worldBackups": "Dünya yedeklerini hatırlat",
-      "worldBackupsHint": "Yakın zamanda oynadığın bir dünya iki haftadır yedeklenmediyse bir kart gösterilir.",
+      "worldBackupsHint": "Yakın zamanda oynadığınız bir dünya iki haftadır yedeklenmediyse bir kart gösterilir.",
       "memories": "Geçmişten ekran görüntüleri",
       "memoriesHint": "Haftada bir, bir ay veya bir yıl önce alınmış bir ekran görüntüsü.",
       "week": "Haftalık özet",
@@ -4030,24 +4051,24 @@
       "forYouTitle": "“Size özel” sekmesi",
       "forYouHint": "“Size özel” sekmesinde hangi kişisel kartların gösterileceğini seçin. Her kartı ⋯ menüsünden de gizleyebilirsiniz.",
       "forYouResume": "Oyuna devam edin",
-      "forYouResumeHint": "Son oynadığınız 1–2 kurulum için oynama süresi istatistikleriyle hızlı başlatma.",
+      "forYouResumeHint": "En son oynadığınız 1–2 kurulum için hızlı başlatma.",
       "forYouMods": "Kurulumlarınıza uygun modlar ve mod paketleri",
       "forYouModsHint": "Oyun sürümünüze ve mod yükleyicinize uygun modlar, shader'lar ve mod paketleri.",
       "forYouServers": "Sürümünüze uygun sunucular",
-      "forYouServersHint": "Katalogdaki seçili kurulumunuzla uyumlu aktif sunucular.",
+      "forYouServersHint": "Katalogda yer alan ve seçili kurulumla uyumlu olan aktif sunucular.",
       "forYouChannels": "Kanallarınız ve yayınlarınız",
       "forYouChannelsHint": "Favorilerinize aldığınız ve eklediğiniz YouTube ve Twitch kanallarından yeni videolar ve canlı yayınlar.",
       "forYouTip": "Günün ipucu",
       "forYouTipHint": "Her gün başlatıcının özellikleri ve klavye kısayolları hakkında kısa bir ipucu.",
       "videoLanguagesTitle": "Video ve yayın dilleri",
       "videoLanguagesHint": "Bir veya birden fazla dil seçin (en fazla {max, number}) ya da arayüz dilini kullanın.",
-      "videoLangInterface": "Arayüz dili ({language})",
-      "videoLangCustom": "Seçili diller ({count, number})",
       "videoLangSearch": "{count, number} dil arasında ara",
-      "videoLangEmpty": "Dil seçilmedi — arayüz dili ({language}) kullanılıyor.",
       "videoLangLimit": "En fazla {max, number} dil seçildi. Başka bir dil eklemek için birini kaldırın.",
       "videoLangRemove": "{name} dilini kaldırın",
-      "videoLangInterfaceNote": "Videolar ve yayınlar otomatik olarak arayüz diline ({language}) göre seçilir."
+      "videoLangAsInterface": "{language}, arayüzle aynı",
+      "videoLangChange": "Değiştir",
+      "videoLangPicked": "{count, number} / {max, number} seçildi",
+      "videoLangDone": "Bitti"
     },
     "privacy": {
       "stats": "Anonim istatistikler",
@@ -4533,7 +4554,7 @@
         "otherOpen": "{name} kurulumunun {date} tarihli ekran görüntüsünü aç"
       },
       "start": {
-        "title": "Oynadıktan sonra ekran görüntülerin burada görünür",
+        "title": "Ekran görüntüleriniz burada görünecek",
         "text": "Tüm kurulumların ekran görüntüleri burada otomatik olarak toplanır, kuruluma ve güne göre sıralanır.",
         "steps": "Nasıl çalışır?",
         "create": "Bir kurulum oluştur",
@@ -4869,7 +4890,10 @@
         "turnOn": "Bununla birlikte etkinleşecekler: {names}",
         "held": "{title}: Katalog bu dosyayı zararlı yazılımlara karşı kontrol ediyor. Bu yüzden dosya henüz yüklenemez.",
         "instead": "Bu projenin {number} sürümü bu kurulumla çalışır.",
-        "takeInstead": "{number} sürümünü kullan"
+        "takeInstead": "{number} sürümünü kullan",
+        "gameRunning": "Minecraft şu anda açık. Dünya kaydedilip oyun kapandıktan sonra yükleme başlayacak.",
+        "closeAndInstall": "Oyunu kapat ve yükle",
+        "closing": "Oyun kapatılıyor…"
       },
       "problems": {
         "intro": "Mod dosyalarına göre şu sorunlar oyunun açılmasını engelleyebilir:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Düzelt ve oyna",
         "playNewer": "{n} sürümüne güncelle ve oyna",
         "playOlder": "{n} sürümüne dön ve oyna",
-        "playOff": "Devre dışı bırak ve oyna"
+        "playOff": "Devre dışı bırak ve oyna",
+        "driverTitle": "Bu ekran kartı sürücüsü oyunu çökertiyor",
+        "driverHelp": "Bu sürücü sürümünde diğer oyuncuların oyunlarının sık sık çöktüğünü görüyoruz. Yine de başlatırsan bu sürüm için bir daha sormayacağız.",
+        "driverText": "{maker} sürücüsünün {version} sürümünde oyun sık sık çöküyor. Daha yeni bir sürücü sorunu çözebilir.",
+        "driverTextFix": "{maker} sürücüsünün {version} sürümünde oyun sık sık çöküyor. {fix} sürümünde bu sorun giderildi.",
+        "driverUpdate": "Ekran kartı sürücüsünü güncelle"
       },
       "world": {
         "title": "{title} haritasını {name} içine ekle",
@@ -6087,8 +6116,8 @@
       "memberBanned": "Yasaklı",
       "modsFrom": "“{name}” kurulumundan alınır.",
       "memberPing": "{path} · {ms, number} ms",
-      "betterHost": "Bu dünyayı {nick} açsaydı herkesin pingi daha düşük olurdu: odadaki en yüksek ping {now, number} ms yerine yaklaşık {worst, number} ms olurdu.",
-      "modsGuests": "Arkadaşların katılırken oyunları için gereken modları alır. Önce hangi modların yeni olduğunu görebilirler.",
+      "betterHost": "Bu dünyayı {nick} açarsa odadaki ping değerleri düşer: en yüksek ping {now, number} ms yerine yaklaşık {worst, number} ms olur.",
+      "modsGuests": "Arkadaşlarınız odaya katılırken önce kendilerinde hangi modların eksik olduğunu görür. Ardından Başlatıcı gereken modları yükler.",
       "restartingNow": "Yeniden başlatılıyor",
       "stages": {
         "server": "Dünyanın sunucusu ve Java hazırlanıyor",
@@ -6247,7 +6276,8 @@
         "wake_failed": "Dünya açılamadı. Sahibinin bilgisayarı kapalı veya meşgul görünüyor. Daha sonra tekrar deneyin.",
         "solo_harmful_mods": "Bu kurulumdaki bazı modlar zararlı oldukları için engellendi.",
         "handoff_active": "Bu dünya şu anda başka bir üyeye devrediliyor. Devrin tamamlanmasını bekleyin veya devri iptal edin.",
-        "hosting_active": "Dünya şu anda açık. Ev sahipliğini devretmeden önce dünyayı kapatın."
+        "hosting_active": "Dünya şu anda açık. Ev sahipliğini devretmeden önce dünyayı kapatın.",
+        "no_files_yet": "Bu dünyanın henüz dosyası yok. Birisi bu dünyada ilk kez oynadıktan sonra dosyalar görünecek."
       },
       "import": {
         "open": "Dünya içe aktar",
@@ -6345,12 +6375,20 @@
         "createTitle": "Dünya oluştur",
         "createText": "Yeni bir dünya oluştur veya tek oyunculu bir dünyayı kopyala. Kurulumdaki modları kullanıp kullanmamak sana kalmış.",
         "inviteTitle": "Arkadaşlarını davet et",
-        "inviteText": "Kodu Arkadaşlar sohbetinden veya herhangi bir mesajlaşma uygulamasından gönder.",
+        "inviteText": "Kodu Arkadaşlar sohbetinden veya herhangi bir mesajlaşma uygulamasından gönderin.",
         "playTitle": "Birlikte oynayın",
-        "playText": "Başlatıcın açık kaldığı sürece dünya da açık kalır. Başlatıcı her oyun sonrası bir yedek kaydeder."
+        "playText": "Başlatıcın açık kaldığı sürece dünya da açık kalır. Başlatıcı her oyun sonrası bir yedek kaydeder.",
+        "phoneText": "Kodla bir arkadaşınızın dünyasına katılın veya arkadaşlarınızı doğrudan oyundan kendi dünyanıza davet edin.",
+        "phoneSteps": "Arkadaşlarınızı dünyanıza nasıl davet edebilirsiniz?",
+        "openTitle": "Dünyanıza girin",
+        "openText": "Oyunu başlatın ve tek oyunculu bir dünyaya girin.",
+        "callTitle": "“Arkadaşlarını davet et” düğmesine dokunun",
+        "callText": "Düğmeyi oyunun duraklatma menüsünde ve bu sekmede bulabilirsiniz.",
+        "phonePlayText": "Siz oyundayken dünya açık kalır."
       },
       "tip": {
-        "mods": "Modlu bir dünya mı istiyorsun? Dünyayı oluştururken modlu bir kurulum seç. Başlatıcı, arkadaşların için de aynı modları otomatik olarak yükler."
+        "mods": "Modlu bir dünya mı istiyorsun? Dünyayı oluştururken modlu bir kurulum seç. Başlatıcı, arkadaşların için de aynı modları otomatik olarak yükler.",
+        "phone": "Oyunu başlatın, tek oyunculu bir dünyaya girin ve duraklatma menüsünde “Arkadaşlarını davet et”e basın. Siz oyundayken dünya açık kalır."
       },
       "friendsNow": {
         "title": "Çevrimiçi arkadaşlar",
@@ -6458,12 +6496,11 @@
         "quests": "{nick}, “{room}” dünyasında {count, plural, one {# görev} other {# görev}} tamamladı"
       },
       "waiting": {
-        "closedTitle": "Dünya kapalı. Yalnızca {owner} açabilir",
-        "closedText": "Dünya, {owner} adlı oyuncunun bilgisayarında kayıtlı. Açıkken katılabilirsin.",
+        "closedText": "Yalnızca {owner} açabilir",
         "sleepingTitle": "Dünya uykuda. Uyandırmak için katıl",
         "sleepingText": "Dünya, {owner} adlı oyuncunun bilgisayarında kayıtlı ve bilgisayar açık. Dünya yaklaşık yarım dakika içinde açılacak.",
-        "openTitle": "Dünya açık: {online}/{max} oyuncu",
-        "openText": "Dünya, {owner} adlı oyuncunun bilgisayarında açık. Girmek için “Katıl”a bas.",
+        "openTitle": "{online}/{max} oyuncu oynuyor",
+        "openText": "{owner} dünyayı açık tutuyor",
         "usual": "Genellikle {from} – {to} arası açık",
         "write": "Mesaj yaz",
         "askOpen": "Açmasını iste",
@@ -6482,7 +6519,8 @@
         "prepNoteMods": "Oyun, Java ve dünyanın modları. Başlatıcı, yüklemeden önce hangi modların yükleneceğini gösterir.",
         "prepButton": "Önceden indir",
         "prepDone": "Her şey indirildi. Dünya açıldığında saniyeler içinde katılabilirsin.",
-        "notify": "Dünya açıldığında haber ver"
+        "notify": "Dünya açıldığında haber ver",
+        "closedTitle": "Dünya kapalı"
       },
       "signedOut": {
         "ownTitle": "Arkadaşlarınla kendi dünyan",
@@ -6500,7 +6538,8 @@
         "friendsTitle": "Arkadaşlar ve sohbetler",
         "friendsText": "Kimlerin oyunda olduğunu ve hangi dünyalara katılabileceğini gör.",
         "reviewsTitle": "Yorumlar ve katalog",
-        "reviewsText": "Modlara puan ver, kendi projelerini kataloğa ekle."
+        "reviewsText": "Modlara puan ver, kendi projelerini kataloğa ekle.",
+        "phoneOwnText": "Arkadaşlarınızın dünyalarına IP adresi veya port gerekmeden bir kodla katılın. Onları kendi dünyanıza doğrudan oyundan davet edin."
       },
       "check": {
         "menu": "Bağlantı testi",
@@ -6700,7 +6739,9 @@
           "done": "Devir tamamlandı.",
           "failed": "Devir başarısız oldu."
         }
-      }
+      },
+      "keptOnPhone": "Bu telefonda",
+      "phoneRoom": "Oda açmak için bilgisayar gerekir. Telefonda arkadaşlarınızı doğrudan oyundan davet edebilirsiniz: tek oyunculu bir dünyaya girin ve “Arkadaşlarını davet et” düğmesine dokunun."
     },
     "advancements": {
       "title": "Gelişimler",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Bu bir kod veya şifre gibi görünüyor. Fenek'in bunlara ihtiyacı olmadığı için mesaj gönderilmedi.",
         "menu": "Fenek sohbeti işlemleri",
-        "report": "Son yanıtı şikâyet et",
-        "reportHint": "Ekip, yanıtı ve sorunuzu inceleyecek",
-        "reported": "Teşekkürler! Ekip bu yanıtı inceleyecek.",
         "clear": "Sohbeti temizle",
         "clearAsk": "Fenek ile sohbetiniz temizlensin mi? Bu sohbet yalnızca bu cihazda saklanır.",
         "clearYes": "Temizle",
@@ -8234,6 +8272,20 @@
           "backupWorld": "{name} dünyasını yedekle",
           "backupWorldDone": "{name} dünyası yedeklendi",
           "worldMissing": "Bu kurulumda {name} adlı bir dünya yok"
+        },
+        "helped": {
+          "ask": "İşe yaradı mı?",
+          "yes": "Evet",
+          "no": "Hayır",
+          "why": "Sorun neydi?",
+          "hint": "Ekip yalnızca bu soruyu ve yanıtı görecek; adınızı veya sohbetin geri kalanını görmeyecek.",
+          "reasons": {
+            "off_topic": "Konu dışı",
+            "not_worked": "İşe yaramadı",
+            "unclear": "Anlaşılmıyor"
+          },
+          "again": "Başka yanıt dene",
+          "askAgain": "Bu işe yaramadı. Başka bir yanıt dene."
         }
       },
       "safetyTipShort": "Şifrenizi ve e-posta ya da SMS ile gelen kodları arkadaşlarınızla bile paylaşmayın."
@@ -9091,7 +9143,11 @@
         "afterText": "Başlatıcı sürücüyü algılayıp uyumluluk modunu kendisi kapatır.",
         "openMaker": "{maker} sitesini aç",
         "openWindows": "Windows Update'i aç",
-        "notNow": "Şimdi değil"
+        "notNow": "Şimdi değil",
+        "crashTitle": "Ekran kartı sürücüsü güncellensin mi?",
+        "crashLead": "Ekran kartı sürücüsündeki bir hata yüzünden oyun çöktü. Sürücüyü güncellemek genellikle sorunu çözer.",
+        "crashAfterTitle": "Sonra yeniden oynayın",
+        "crashAfterText": "Oyun yine çökerse uyumluluk modunda başlatın."
       },
       "auto": {
         "title": "Oyununu daha akıcı yaptık",
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "JVM seçenekleri tek satırda olmalı ve kontrol karakteri içermemelidir.",
     "Couldn’t check Java": "Java kontrol edilemedi",
     "Couldn’t start Java.": "Java başlatılamadı.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java'nın başlatılmasına izin verilmedi. Antivirüsün veya sistem güvenlik ayarların Java'yı engelliyor olabilir. Başlatıcının kullandığı Java'ya izin verip tekrar dene.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java'nın başlatılmasına izin verilmedi. Antivirüsünüz veya sistem güvenlik ayarlarınız Java'yı engelliyor olabilir. Başlatıcının kullandığı Java'ya izin verip tekrar deneyin.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod'un sunucusu yok: Modlu bir dünya için Fabric, Quilt, Forge veya NeoForge gerekli.",
     "LabyMod isn’t available for this game version while parental control is on.": "Ebeveyn denetimi açıkken bu oyun sürümünde LabyMod kullanılamaz.",
     "LabyMod isn’t available on this system yet.": "LabyMod henüz bu sistemde kullanılamıyor.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Bu sunucunun oyun sürümü henüz bilinmiyor.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Bu Java, Apple Silicon işlemcili Mac'ler için yapılmış ve bu Mac'te çalışmaz. Oyun ayarlarından başka bir Java seçin veya seçimi başlatıcıya bırakın.",
     "Handoff failed: the world’s settings are too big.": "Ev sahipliği devredilemedi: dünya ayarları çok büyük.",
-    "Hosting was stopped while the world started.": "Dünya başlatılırken ev sahipliği durduruldu."
+    "Hosting was stopped while the world started.": "Dünya başlatılırken ev sahipliği durduruldu.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java bu klasörün yolunu okuyamadığı için oyunlar bu klasörden başlatılamaz. Yolunda yalnızca Latin harfleri ve rakamlar bulunan, “!” içermeyen bir klasör seçin.",
+    "This world hasn’t been played yet, so it has no files.": "Bu dünyada henüz oynanmadığı için dosyaları yok."
   }
 }

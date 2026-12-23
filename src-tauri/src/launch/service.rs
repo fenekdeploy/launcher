@@ -764,6 +764,16 @@ impl LaunchService {
         ad: Option<Arc<crate::stats::AdRun>>,
         world: Option<&str>,
     ) -> LauncherResult<RunSummary> {
+        // Which button asked, for a Play refused while a game runs.
+        let from = if ad.is_some() {
+            "ad"
+        } else if server.is_some() {
+            "server"
+        } else if world.is_some() {
+            "world"
+        } else {
+            "plain"
+        };
         let result = self
             .start(request_id, instance_id, mode, server, ad, world, Probe::No)
             .await;
@@ -771,13 +781,28 @@ impl LaunchService {
         if let Err(error) = &result
             && error.code != ErrorCode::OperationCancelled
         {
+            let state = self.host.app_state();
             crate::stats::note(
-                self.host.app_state(),
+                state,
                 &crate::stats::Note::Error {
                     section: crate::stats::Section::Launch,
                     code: error.code,
                 },
             );
+            // A Play while a game runs: which button asked, and on which system.
+            if error.code == ErrorCode::GameAlreadyRunning {
+                let os = crate::stats::usage::OSES
+                    .iter()
+                    .find(|o| **o == std::env::consts::OS)
+                    .copied()
+                    .unwrap_or("other");
+                for (area, word) in [
+                    (crate::stats::Area::LaunchBusy, from),
+                    (crate::stats::Area::LaunchBusyOs, os),
+                ] {
+                    crate::stats::note(state, &crate::stats::Note::Event { area, word });
+                }
+            }
         }
         result
     }
@@ -1013,10 +1038,35 @@ impl LaunchService {
             }
         }
 
+        // Forge 1.17.1 to 1.20.1 gets its whole settings file before its first start
+        // (`fml_toml::forge_settings`): its own one now and then ends the start.
+        let old_forge = instance
+            .loader
+            .as_ref()
+            .is_some_and(|loader| crate::worlds::fml_toml::forge_settings(loader).is_some());
+        if let Some(loader) = instance.loader.clone().filter(|_| old_forge) {
+            let game = root.game_dir(instance_id);
+            let done = tokio::task::spawn_blocking(move || {
+                crate::worlds::fml_toml::write_forge_settings(&game, &loader)
+            })
+            .await;
+            match done {
+                Ok(Ok(true)) => state
+                    .console()
+                    .info("Forge: its settings file written whole"),
+                Ok(Ok(false)) => {}
+                _ => state
+                    .console()
+                    .warn("Forge: its settings file was left as it is"),
+            }
+        }
+
         // NeoForge and Forge start without their own loading window on a phone
-        // (stage 13, `phone::no_early_window`).
+        // (stage 13, `phone::no_early_window`). Forge before 1.20.1 build 47.0.4 has no
+        // such window, and a key it does not know would start the correction above.
         let fml = instance.loader.as_ref().map(|l| l.kind);
         if crate::smooth::PHONE
+            && !old_forge
             && matches!(
                 fml,
                 Some(crate::loader::LoaderKind::NeoForge | crate::loader::LoaderKind::Forge)
@@ -1524,6 +1574,11 @@ impl LaunchService {
                 // A game in compatibility mode, by its driver.
                 if let Some(driver) = compat_used {
                     crate::stats::compat(state, crate::stats::CompatStep::started(driver));
+                } else {
+                    // Else by its card's driver version, to find the bad ones.
+                    for word in crate::pc_driver::here(None) {
+                        crate::stats::event(state, crate::stats::Area::PcDriver, &word);
+                    }
                 }
                 // A phone's game by its graphics chip's family only (stage 10).
                 if cfg!(target_os = "android") {
@@ -2147,6 +2202,9 @@ impl LaunchService {
                 .map(|agent| (agent, frames_out.as_path())),
             skins_api: skins.active.then(skins_mod::mod_api).flatten(),
             skins_share: skins_share.as_deref(),
+            skins_menu: crate::worlds::solo::menu_buttons(crate::worlds::solo::guest_limit(
+                self.host.app_state(),
+            )),
             trust_store: trust_store.as_deref(),
             legacy_tweaker: legacy_tweaker.as_deref(),
             probe: probe.then_some(probe_out.as_path()),
@@ -2235,6 +2293,35 @@ impl LaunchService {
                 skins.agent.as_deref(),
                 closed_servers.as_ref().map(|(option, _)| option.as_str()),
             )?;
+            // A new world's spawn chunks on a phone that is not strong: its default lowered,
+            // so a new world opens sooner (`phone_pace::spawn_chunks`). Not while there is a
+            // world made before the rule: the game would give it the lowered default too.
+            let tier = crate::smooth::this_phone_tier(self.host.app_state().physical_mib());
+            if let Some(radius) = crate::phone_pace::spawn_chunks(tier) {
+                let worlds_dir = game_dir.clone();
+                let only_new = tokio::task::spawn_blocking(move || {
+                    crate::worlds::level_rules::every_world_has(&worlds_dir, "spawnChunkRadius")
+                })
+                .await
+                .unwrap_or(false);
+                if let Some(option) = only_new
+                    .then(|| crate::compat::spawn_chunks_option(root, radius))
+                    .flatten()
+                {
+                    launch.jvm.push(option);
+                }
+            }
+            // Such a phone draws a frame before it has caught its world up all the way
+            // (`phone_pace::catch_up`); the phone lab may ask for the game's own way.
+            let catch_up = crate::phone_pace::catch_up(tier);
+            #[cfg(debug_assertions)]
+            let catch_up = catch_up.filter(|_| !crate::commands::lab_play::game_steps());
+            if let Some(option) = catch_up.and_then(|ms| crate::compat::catch_up_option(root, ms)) {
+                launch.jvm.push(option);
+            }
+            // The launcher's screen closes while the game plays on such a phone, leaving the
+            // game its web view's memory (`phone_pace::leave_launcher`).
+            launch.leave_launcher = crate::phone_pace::leave_launcher(tier);
             launch.lwjgl2 = super::phone::lwjgl2(&plan.libraries);
             launch.applet = super::phone::applet(&plan.main_class, &plan.game_arguments);
             let mut launch = launch.on_java(&java, &root.runtimes_dir())?;
@@ -2288,36 +2375,18 @@ impl LaunchService {
                 crate::smooth::this_phone_tier(self.host.app_state().physical_mib()),
                 this_phone,
             );
-            // Animated blocks held still where the phone's driver takes most of a frame for
-            // each new animation frame; taken out again where the rules no longer
-            // name the phone.
+            // Texture updates in rows of 64 pixels where the phone's driver is slow on any
+            // other rows; the pack older launchers held animated blocks still with
+            // there is taken out.
+            launch.pitch_uploads = crate::phone_pace::pitch_uploads(this_phone);
             {
-                let names = crate::phone_pace::still_blocks(this_phone);
                 let game = root.game_dir(instance_id);
-                let data = root.clone();
-                match tokio::task::spawn_blocking(move || {
-                    let format = (!names.is_empty())
-                        .then(|| {
-                            crate::game_settings::data_version::resource_pack_format(
-                                &data,
-                                instance_id,
-                            )
-                        })
-                        .flatten();
-                    crate::still_blocks::place(&game, &names, format)
-                })
-                .await
+                match tokio::task::spawn_blocking(move || crate::still_blocks::take_out(&game))
+                    .await
                 {
-                    Ok(Ok(crate::still_blocks::Done::TurnedOn)) => {
-                        console.info("Animated blocks are held still on this phone");
-                    }
-                    Ok(Ok(crate::still_blocks::Done::TakenOut)) => {
-                        console.info("Animated blocks move again on this phone");
-                    }
-                    Ok(Ok(_)) => {}
-                    _ => console.warn(
-                        "Animated blocks could not be held still: the pack was left as it is",
-                    ),
+                    Ok(Ok(true)) => console.info("Animated blocks move again on this phone"),
+                    Ok(Ok(false)) => {}
+                    _ => console.warn("The old pack that held animated blocks still was left"),
                 }
             }
             // Zink (stage 8): our Mesa, checked file by file before every game and
@@ -2428,6 +2497,15 @@ impl LaunchService {
         }
         if let Some(rtx) = &rtx_launch {
             command.envs(rtx.env.iter().map(|(k, v)| (*k, v.as_str())));
+        }
+        // Java before 17 can't load a library from a path the system's code page lacks
+        // (JDK-8195129), and LWJGL and JNA unpack theirs into the temporary folder: under
+        // a user folder of such letters, the game takes this run's own one.
+        if data_place::java_path_problem(&std::env::temp_dir()).is_some() {
+            let temp = run_dir.join("tmp");
+            if std::fs::create_dir_all(&temp).is_ok() {
+                command.env("TEMP", &temp).env("TMP", &temp);
+            }
         }
         // The mod sandbox: the game sees its own folders, Java and the shared
         // game files only: those its arguments name, the assets (`--assetsDir`) too.
@@ -2682,7 +2760,8 @@ impl LaunchService {
                     return Err(LauncherError::new(
                         ErrorCode::RepairRequired,
                         "The sandbox couldn’t prepare this installation’s files, so the game can’t start.",
-                    ));
+                    )
+                    .with_detail("sandbox", "failed"));
                 }
                 if let Some(why) = crate::sandbox::failure().filter(|_| !applied.closed()) {
                     state.console().warn(format!(
@@ -2690,6 +2769,9 @@ impl LaunchService {
                     ));
                 } else if crate::sandbox::OFFERED {
                     state.console().info(applied.words());
+                    if let Some(why) = crate::sandbox::failure() {
+                        state.console().info(format!("Sandbox: {why}"));
+                    }
                 }
                 if crate::sandbox::OFFERED {
                     crate::stats::sandbox(state, crate::stats::SandboxStep::of(applied));
@@ -3192,6 +3274,14 @@ impl LaunchService {
             // A probe's crash is the crash searched for, already counted; a crash the
             // launcher answers by starting the game once more by itself is not the player's.
             if let Some(d) = diagnosis.as_ref().filter(|_| !probe) {
+                // A crash inside the card's driver, by that driver's version.
+                if d.kind == super::crash::CrashKind::GraphicsDriver
+                    && let Some(vendor) = d.details.get("vendor")
+                {
+                    for word in crate::pc_driver::here(Some(vendor)) {
+                        crate::stats::event(state, crate::stats::Area::PcDriver, &word);
+                    }
+                }
                 if cfg!(target_os = "android") {
                     let gpu = super::phone::gpu_word();
                     crate::stats::event(state, crate::stats::Area::PhoneCrash, gpu);
@@ -3201,6 +3291,19 @@ impl LaunchService {
                 }
                 let instance = state.instance(instance_id);
                 let loader = instance.as_ref().and_then(|i| i.loader.clone());
+                // The cause by the game's version, so a version's crash alert names it.
+                if let Some(word) = instance.as_ref().and_then(|i| {
+                    crate::stats::crash_game_word(
+                        &i.version_id,
+                        loader
+                            .as_ref()
+                            .map(|l| crate::console::name(&l.kind))
+                            .as_deref(),
+                        &crate::console::name(&d.kind),
+                    )
+                }) {
+                    crate::stats::event(state, crate::stats::Area::CrashGame, &word);
+                }
                 crate::reports::count(
                     state,
                     crate::reports::Event {
@@ -3443,6 +3546,17 @@ impl LaunchService {
                     finished_at.timestamp() - i64::from(seconds),
                 )
             });
+            // A game that failed while loading was not played: no achievement, no time in
+            // game, however long it loaded.
+            let unplayed = !crate::play_history::came_to_play(
+                run_state == RunState::Exited,
+                with_friends
+                    || state
+                        .current_run()
+                        .is_some_and(|run| run.run_id == finish_id && run.server.is_some()),
+                &game_dir,
+                (finished_at - outcome.duration).into(),
+            );
             // Under the parental control a crash search's run counts too.
             if !probe || crate::parental::shared().has_pin() {
                 crate::play_history::add(
@@ -3454,6 +3568,7 @@ impl LaunchService {
                         new_worlds: u16::try_from(new_worlds).unwrap_or(u16::MAX),
                         with_friends,
                         advancements: advancements.unwrap_or(0),
+                        unplayed,
                     },
                     finished_at.timestamp(),
                 );
@@ -3466,7 +3581,7 @@ impl LaunchService {
                     return;
                 }
                 // Time in game, counted as the play history counts it.
-                if seconds >= crate::play_history::MIN_RUN_SECONDS {
+                if !unplayed && seconds >= crate::play_history::MIN_RUN_SECONDS {
                     i.played_seconds = i.played_seconds.saturating_add(u64::from(
                         seconds.min(crate::play_history::MAX_RUN_SECONDS),
                     ));
@@ -3742,7 +3857,8 @@ fn explain(
         let heap = state
             .instance(instance_id)
             .map_or(0, |i| state.heap_for_launch(&i));
-        diagnosis = crash::on_phone(diagnosis, exit.as_ref(), heap);
+        let recommended = state.recommend_memory_for(instance_id).ok().map(|r| r.mib);
+        diagnosis = crash::on_phone(diagnosis, exit.as_ref(), heap, recommended);
     }
     if let Some(diagnosis) = diagnosis.as_mut() {
         offer_fixes(state, instance_id, game_dir, diagnosis);
@@ -3838,6 +3954,7 @@ fn offer_fixes(
             graphics: instance.graphics.offered && !crate::smooth::PHONE,
             // RTX Remix draws through NVIDIA's runtime, never Mesa's.
             compat: (crate::compat::OFFERED && instance.rtx.is_none()).then_some(instance.compat),
+            driver_page: cfg!(windows),
         },
     );
     // A file in use or refused while the data is in a cloud, on a network drive or in a
@@ -3917,6 +4034,7 @@ fn survivor_entry(
         new_worlds: 0,
         with_friends: false,
         advancements: 0,
+        unplayed: false,
     }
 }
 

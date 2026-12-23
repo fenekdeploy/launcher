@@ -55,6 +55,7 @@ use crate::outcome::{self, Admin, Ended, Kind, Outcome, Step, Webview};
 use crate::place;
 use crate::plan::{self, Env, FolderState, Folders, Plan};
 use crate::remove;
+use crate::report;
 use crate::sys;
 use crate::ui::layout::{
     self, Folder, Model, Phase, Present, Progress, Removal, Screen, SpaceNote,
@@ -72,6 +73,9 @@ const CLASS: PCWSTR = w!("FenekLauncherSetup");
 const TIMER: usize = 1;
 /// The language list's search field's caret blinks with this one.
 const CARET_TIMER: usize = 2;
+/// Watches the "Tell us" report: a failure stops the main timer, and the report is sent
+/// from the failure screen.
+const REPORT_TIMER: usize = 3;
 /// Posted to close the window once the current message is done.
 const WM_QUIT_WINDOW: u32 = WM_APP + 1;
 /// In Win32_UI_Controls, which is not otherwise needed.
@@ -83,6 +87,8 @@ const PRIVACY_URL: &str = "https://fenek.to/privacy";
 const STATS_URL: &str = "https://fenek.to/privacy#stats";
 /// "Help translate" under the language list: the site's page for writing to us.
 const HELP_URL: &str = "https://fenek.to/contact/";
+/// Our Discord, for a player who sent a report and wants to talk.
+const DISCORD_URL: &str = "https://fenek.to/ds";
 
 /// Exit codes of the window (the silent ones are in `main`).
 const CLOSED: u8 = 10;
@@ -129,6 +135,8 @@ struct App {
     drag: Option<f32>,
     /// The first half of a letter typed as two UTF-16 units.
     high_surrogate: Option<u16>,
+    /// The caret's blink timer runs.
+    caret_on: bool,
     worker: Option<Worker>,
     plan: Option<Plan>,
     started: Instant,
@@ -143,6 +151,9 @@ struct App {
     /// The answer to "Why are you uninstalling?" on its way, and its batch.
     sender: Option<unwork::Sender>,
     batch: String,
+    /// "Tell us" on a failure, or the answer in the player's words, on its way.
+    reporter: Option<unwork::Reporter>,
+    noter: Option<unwork::Reporter>,
     /// The installed launcher's folder, watched for its window and its game.
     installed: Option<String>,
     /// This run, for the statistics' record of how it went.
@@ -417,6 +428,9 @@ impl App {
             removal: None,
             picker: None,
             space,
+            told: layout::Told::Idle,
+            // An update keeps its usual words: the look is for a first install.
+            look: args.look.clone().filter(|_| !update),
         };
         let mut model = model;
         let mut counter = None;
@@ -426,7 +440,9 @@ impl App {
                 data: t.data.clone(),
                 erasable,
                 game: uninstall::game_running(&t.data),
-                asks: t.asks,
+                // The answer in words goes to us only when the player presses Send, like
+                // a crash report, so it is asked even with the statistics off.
+                asks: t.asks || crate::reason::ASK == crate::reason::Ask::Text,
                 ..Removal::default()
             });
             model.screen = if t.installed() {
@@ -475,6 +491,7 @@ impl App {
             keyboard: false,
             drag: None,
             high_surrogate: None,
+            caret_on: false,
             worker: None,
             plan: None,
             started: Instant::now(),
@@ -493,6 +510,8 @@ impl App {
             remover: None,
             game_checked: Instant::now(),
             sender: None,
+            reporter: None,
+            noter: None,
             batch: crate::reason::batch_id(crate::reason::random_bits()),
             run: Run::default(),
         };
@@ -624,6 +643,10 @@ impl App {
                 lang: self.model.lang.index(),
                 list: layout::language_panel(&self.model),
                 search: (w.lang_search_label, query),
+                note: (
+                    self.model.lang.un().why[0],
+                    self.model.removal.as_ref().map_or("", |r| r.note.as_str()),
+                ),
             },
         );
         uia::update(self.hwnd, nodes, self.focus, dpi as f32 / 96.0);
@@ -738,6 +761,7 @@ impl App {
             check_webview: None,
             creator: self.base.creator.clone(),
             link: self.base.link.clone(),
+            look: self.base.look.clone(),
         }
     }
 
@@ -803,6 +827,7 @@ impl App {
                 self.relayout();
             }
             Err(elevate::Elevation::Failed) => {
+                self.forget_report();
                 self.ended(Ended::Failed(Step::Folder), None);
                 self.model.screen = Screen::Failed(layout::Failure::Folder);
                 self.focus = None;
@@ -822,6 +847,7 @@ impl App {
             })
             .flatten();
         self.worker = Some(Worker::start(plan.clone(), fresh, scan));
+        self.forget_report();
         self.run.tries += 1;
         self.plan = Some(plan);
         self.started = Instant::now();
@@ -873,6 +899,7 @@ impl App {
             tries: self.run.tries,
             version: version::OURS.to_owned(),
             code: matches!(ended, Ended::Failed(_)).then_some(code).flatten(),
+            game_look: self.model.look.is_some(),
         });
         RECORD.with(|r| *r.borrow_mut() = record);
     }
@@ -912,6 +939,10 @@ impl App {
 
     /// Starts the removal: at once, or once the running game ends.
     fn remove(&mut self) {
+        if self.target.is_none() || self.model.removal.is_none() {
+            return;
+        }
+        self.forget_report();
         let (Some(target), Some(r)) = (self.target.clone(), self.model.removal.as_mut()) else {
             return;
         };
@@ -1003,6 +1034,14 @@ impl App {
                 self.sender = None;
             }
         }
+        if let Some(result) = self.noter.as_ref().and_then(unwork::Reporter::result) {
+            self.noter = None;
+            r.feedback = if result.is_some() {
+                layout::Feedback::Sent
+            } else {
+                layout::Feedback::Failed
+            };
+        }
         self.model.progress.band = (self.started.elapsed().as_secs_f32() / 1.6).fract();
         // Drawn again only for news, or for the moving band while it removes.
         let news = r != before || screen != self.model.screen;
@@ -1018,6 +1057,8 @@ impl App {
 
     /// Takes the worker's news into the model.
     fn tick(&mut self) {
+        self.report_tick();
+        self.caret_timer();
         if self.model.removal.is_some() {
             self.removal_tick();
             return;
@@ -1111,6 +1152,173 @@ impl App {
         self.relayout();
     }
 
+    /// The report of "Tell us", once the service answered.
+    fn report_tick(&mut self) {
+        let Some(result) = self.reporter.as_ref().and_then(unwork::Reporter::result) else {
+            return;
+        };
+        self.reporter = None;
+        self.stop_report_timer();
+        self.model.told = match result {
+            Some(id) => layout::Told::Sent(report::number(&id)),
+            None => layout::Told::Failed,
+        };
+        self.relayout();
+    }
+
+    /// The facts every report carries.
+    fn report_facts(&self) -> report::Facts {
+        report::Facts {
+            version: version::OURS.to_owned(),
+            windows: sys::windows_build().map_or_else(|| "10".to_owned(), |b| format!("10.0.{b}")),
+            arch: outcome::arch_word(sys::native_arm64()),
+            locale: self.model.lang.tag(),
+        }
+    }
+
+    /// "Tell us" on a failure screen: what failed and this run's short log.
+    fn tell_us(&mut self) {
+        let Screen::Failed(failure) = self.model.screen else {
+            return;
+        };
+        if self.reporter.is_some()
+            || !matches!(self.model.told, layout::Told::Idle | layout::Told::Failed)
+        {
+            return;
+        }
+        let log = report::log_tail(&crate::log::recent());
+        let code = |c: Option<i32>| c.map(i64::from);
+        let about = match failure {
+            layout::Failure::Remove(c) => report::About::Removal { code: code(c), log },
+            layout::Failure::NotInstalled => return,
+            f => {
+                let (step, c) = match f {
+                    layout::Failure::Folder => ("folder", None),
+                    layout::Failure::Package(c) => ("package", code(c)),
+                    layout::Failure::NoPackage => ("no_package", None),
+                    layout::Failure::Choices => ("choices", None),
+                    layout::Failure::Download(_) => ("download", None),
+                    layout::Failure::DownloadDisk => ("download_disk", None),
+                    layout::Failure::Signature => ("signature", None),
+                    layout::Failure::WebView(c) => ("webview", code(c)),
+                    _ => ("other", None),
+                };
+                report::About::Install { step, code: c, log }
+            }
+        };
+        crate::log::line("report_send");
+        self.reporter = Some(unwork::Reporter::start(about, self.report_facts()));
+        self.model.told = layout::Told::Sending;
+        // SAFETY: a timer on our own window.
+        unsafe { SetTimer(Some(self.hwnd), REPORT_TIMER, 100, None) };
+        self.focus = None;
+        self.relayout();
+    }
+
+    /// Whether the uninstaller's answer field takes the keys now: it is shown and open,
+    /// and the focus is on it or on nothing.
+    fn note_has_keys(&self) -> bool {
+        let open = self.model.screen == Screen::Removed
+            && self.model.picker.is_none()
+            && self.model.removal.as_ref().is_some_and(|r| {
+                r.asks
+                    && r.ask == crate::reason::Ask::Text
+                    && matches!(
+                        r.feedback,
+                        layout::Feedback::Idle | layout::Feedback::Failed
+                    )
+            });
+        let focused = self
+            .focus
+            .and_then(|i| self.targets.get(i))
+            .is_none_or(|t| t.action == Action::Note);
+        open && focused
+    }
+
+    /// The caret's blink runs while a field takes the keys.
+    fn caret_timer(&mut self) {
+        let want = self.model.picker.is_some() || self.note_has_keys();
+        if want == self.caret_on {
+            return;
+        }
+        self.caret_on = want;
+        // SAFETY: GetCaretBlinkTime only reads; the timer is our own window's.
+        unsafe {
+            if want {
+                let blink = GetCaretBlinkTime();
+                if blink > 0 && blink != u32::MAX {
+                    SetTimer(Some(self.hwnd), CARET_TIMER, blink, None);
+                }
+            } else {
+                let _ = KillTimer(Some(self.hwnd), CARET_TIMER);
+            }
+        }
+        let note = self.note_has_keys();
+        if let Some(r) = self.model.removal.as_mut() {
+            r.caret = note;
+        }
+    }
+
+    /// A letter typed into the uninstaller's answer, as WM_CHAR gives it.
+    fn note_char(&mut self, unit: u16) {
+        let c = match unit {
+            0xd800..=0xdbff => {
+                self.high_surrogate = Some(unit);
+                return;
+            }
+            0xdc00..=0xdfff => {
+                let Some(high) = self.high_surrogate.take() else {
+                    return;
+                };
+                char::decode_utf16([high, unit]).next().and_then(Result::ok)
+            }
+            _ => char::from_u32(u32::from(unit)),
+        };
+        self.high_surrogate = None;
+        let pasted = (c == Some('\u{16}'))
+            .then(|| shell::clipboard_text(self.hwnd, 4 * report::MAX_NOTE))
+            .flatten();
+        let Some(r) = self.model.removal.as_mut() else {
+            return;
+        };
+        let changed = match c {
+            // Ctrl+V.
+            Some('\u{16}') => pasted.is_some_and(|text| report::paste(&mut r.note, &text)),
+            // Backspace, and Ctrl+Backspace for the last word.
+            Some('\u{8}') => r.note.pop().is_some(),
+            Some('\u{7f}') => {
+                let kept = r.note.trim_end().rfind(' ').map_or(0, |i| i + 1);
+                let had = !r.note.is_empty();
+                r.note.truncate(kept);
+                had
+            }
+            Some(c) => report::type_char(&mut r.note, c),
+            None => false,
+        };
+        if changed {
+            r.caret = true;
+            if r.feedback == layout::Feedback::Failed {
+                r.feedback = layout::Feedback::Idle;
+            }
+            self.want_focus = Some(Action::Note);
+            self.relayout();
+        }
+    }
+
+    /// A new try's failure may be told again: the last one's report is that try's.
+    fn forget_report(&mut self) {
+        self.reporter = None;
+        self.model.told = layout::Told::Idle;
+        self.stop_report_timer();
+    }
+
+    fn stop_report_timer(&mut self) {
+        // SAFETY: our own window's timer.
+        unsafe {
+            let _ = KillTimer(Some(self.hwnd), REPORT_TIMER);
+        }
+    }
+
     fn stop_timer(&mut self) {
         // SAFETY: our own window's timer.
         unsafe {
@@ -1121,6 +1329,7 @@ impl App {
     /// Closes the window from its message loop, after the current message.
     fn finish(&mut self) {
         self.stop_timer();
+        self.stop_report_timer();
         // Removed: this program and the program's folder go once it has ended.
         if self.model.screen == Screen::Removed
             && let Some(t) = &self.target
@@ -1141,13 +1350,7 @@ impl App {
         }
         self.model.picker = Some(Picker::open(self.model.lang));
         self.want_focus = Some(Action::LanguageSearch);
-        // SAFETY: GetCaretBlinkTime only reads; the timer is our own window's.
-        unsafe {
-            let blink = GetCaretBlinkTime();
-            if blink > 0 && blink != u32::MAX {
-                SetTimer(Some(self.hwnd), CARET_TIMER, blink, None);
-            }
-        }
+        self.caret_timer();
         self.relayout();
     }
 
@@ -1156,10 +1359,7 @@ impl App {
             return;
         }
         self.drag = None;
-        // SAFETY: our own window's timer.
-        unsafe {
-            let _ = KillTimer(Some(self.hwnd), CARET_TIMER);
-        }
+        self.caret_timer();
         self.want_focus = Some(Action::Language);
         self.relayout();
     }
@@ -1432,6 +1632,28 @@ impl App {
                     self.relayout();
                 }
             }
+            Action::Send
+                if self
+                    .model
+                    .removal
+                    .as_ref()
+                    .is_some_and(|r| r.ask == crate::reason::Ask::Text) =>
+            {
+                if self.noter.is_none()
+                    && let Some(r) = self.model.removal.as_mut()
+                    && !r.note.trim().is_empty()
+                    && matches!(
+                        r.feedback,
+                        layout::Feedback::Idle | layout::Feedback::Failed
+                    )
+                {
+                    r.feedback = layout::Feedback::Sending;
+                    let about = report::About::Note(r.note.clone());
+                    self.noter = Some(unwork::Reporter::start(about, self.report_facts()));
+                    self.focus = None;
+                    self.relayout();
+                }
+            }
             Action::Send => {
                 if self.sender.is_none()
                     && let Some(r) = self.model.removal.as_mut()
@@ -1478,6 +1700,12 @@ impl App {
                 }
             }
             Action::HelpTranslate => shell::open_url(self.hwnd, HELP_URL),
+            Action::Report => self.tell_us(),
+            Action::Discord => shell::open_url(self.hwnd, DISCORD_URL),
+            Action::Note => {
+                self.want_focus = Some(Action::Note);
+                self.relayout();
+            }
             Action::ChangeData => self.pending = Some(Modal::Folder(true)),
             Action::ChangeProgram => self.pending = Some(Modal::Folder(false)),
             Action::ToggleStats => {
@@ -1589,6 +1817,8 @@ impl App {
                 (Some(i), true) => (i + n - 1) % n,
             });
             self.invalidate();
+        } else if (vk == VK_RETURN.0 || vk == VK_SPACE.0) && self.note_has_keys() {
+            // Typed into the answer field: its WM_CHAR adds the space; Enter adds nothing.
         } else if vk == VK_RETURN.0 || vk == VK_SPACE.0 {
             let focused = self
                 .focus
@@ -1915,6 +2145,10 @@ fn handle(app: &mut App, hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -
             app.list_char(wparam.0 as u16);
             Some(LRESULT(0))
         }
+        WM_CHAR if app.note_has_keys() => {
+            app.note_char(wparam.0 as u16);
+            Some(LRESULT(0))
+        }
         WM_MOUSEWHEEL if app.model.picker.is_some() => {
             // One row a notch; a touchpad's smaller steps move it by their share.
             let delta = f32::from((wparam.0 >> 16) as u16 as i16);
@@ -1929,7 +2163,16 @@ fn handle(app: &mut App, hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -
             if let Some(p) = app.model.picker.as_mut() {
                 p.caret = !p.caret;
                 app.relayout();
+            } else if app.note_has_keys()
+                && let Some(r) = app.model.removal.as_mut()
+            {
+                r.caret = !r.caret;
+                app.relayout();
             }
+            Some(LRESULT(0))
+        }
+        WM_TIMER if wparam.0 == REPORT_TIMER => {
+            app.report_tick();
             Some(LRESULT(0))
         }
         WM_TIMER if wparam.0 == TIMER => {

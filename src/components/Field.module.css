@@ -19,3 +19,10 @@
   /* The same height with a "?" or without, so fields side by side line up. */
   min-block-size: 1.5rem;
 }
+
+/* A short fact under a control, such as which backend the game used last time. */
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

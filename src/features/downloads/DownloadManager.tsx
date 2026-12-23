@@ -571,7 +571,11 @@ export function DownloadManager({
                       dot={false}
                     />
                   </p>
-                  <p className={[styles.hint, styles.clamp].filter(Boolean).join(' ')}>
+                  <p
+                    className={[styles.hint, job.state === 'done' && styles.clamp]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
                     {job.state === 'done'
                       ? contentDone(job)
                       : job.error === null
@@ -621,7 +625,12 @@ export function DownloadManager({
                       dot={false}
                     />
                   </p>
-                  <p className={[styles.hint, styles.clamp].filter(Boolean).join(' ')}>
+                  {/* A failure shows its whole reason: the row grows to hold it. */}
+                  <p
+                    className={[styles.hint, result.outcome !== 'failed' && styles.clamp]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
                     {resultLine(result)}
                   </p>
                   {result.outcome === 'failed' &&

@@ -92,7 +92,7 @@
         "faq1q": "Am puțini abonați. Pot participa?",
         "faq1a": "Da. Plătim pentru vizionări, nu pentru abonați. Chiar și un Short de pe un canal nou poate aduna mii de vizionări.",
         "faq2q": "Sunt bani reali?",
-        "faq2a": "Da. Când soldul tău ajunge la {threshold}, primești plățile în portofelul tău, în criptomonede precum USDT. USDT este concepută să își păstreze valoarea la aproximativ un dolar american.",
+        "faq2a": "Da. Când soldul tău ajunge la {threshold}, primești plățile în portofelul tău, în criptomonede precum USDT. Valoarea USDT este legată de dolarul american și ar trebui să se mențină la aproximativ un dolar.",
         "faq3q": "Unde pot publica?",
         "faq3a": "Pe YouTube, VK Video și în postări pe VK, pe Twitch și în clipuri Twitch, pe Telegram și Rutube. Vom adăuga și alte platforme. Poți publica același clip pe toate."
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "Jocul rulează.",
       "runningCommand": "Se execută comanda…",
       "offline": "Nu ai conexiune la internet. Versiunile instalate pot fi pornite, dar conturile Microsoft nu pot fi verificate online, așa că modul multiplayer și Realms ar putea să nu funcționeze. Instalările și reparările vor aștepta la coadă până revine conexiunea.",
-      "graphicsRestarted": "Jocul a fost repornit într-un alt mod grafic."
+      "graphicsRestarted": "Jocul a fost repornit într-un alt mod grafic.",
+      "backToGame": "Înapoi la joc"
     },
     "createForm": {
       "title": "Instalare nouă",
@@ -2700,7 +2701,7 @@
           "lock": "Blochează dificultatea",
           "lockHint": "Nu o vei mai putea schimba în joc, dar o poți debloca oricând de aici.",
           "cheats": "Permite trucuri",
-          "cheatsHint": "Îți permite să folosești /gamemode, /time, /tp și alte comenzi. Progresele funcționează în continuare.",
+          "cheatsHint": "Îți permite să folosești /gamemode, /time, /tp și alte comenzi. Poți debloca în continuare progrese.",
           "hardcore": "Lume Hardcore: dificultatea este mereu „Greu”, iar jocul o blochează.",
           "inUse": "Această lume este deschisă în joc. Închide-o ca să îi schimbi regulile.",
           "written": "Salvat în lume. Jocul va aplica modificările la următoarea deschidere a lumii.",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "deschisă pe alt dispozitiv",
           "openNotice": "Una dintre aceste lumi este deschisă pe alt dispozitiv. Dacă o deschizi și aici, se vor păstra ambele copii."
         },
-        "syncOff": "„{name}” rămâne doar pe acest dispozitiv. Copia din cloud rămâne acolo.",
+        "syncOff": "Lumea „{name}” se păstrează acum doar pe acest dispozitiv. Copia din cloud nu se șterge.",
         "syncOn": "„{name}” se sincronizează din nou."
       },
       "graphicsByPack": "Stabilit de autorul modpackului",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "Automat",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Modul Automat alege MobileGlues pentru 1.17+ și GL4ES pentru modpackuri cu versiunea 1.16 sau mai veche. Schimbă această setare doar dacă jocul sau un mod are erori de afișare.",
-      "phoneRendererWarnMobileglues": "MobileGlues nu acceptă funcțiile fixe din OpenGL 2.1 — în Minecraft 1.16 și versiunile mai vechi, ecranul poate rămâne gol. Folosește GL4ES (sau Automat)."
+      "phoneRendererHint": "Modul Automat alege MobileGlues pentru modpackuri cu Minecraft 1.17 sau mai nou și GL4ES pentru cele cu 1.16 sau mai vechi. Schimbă această setare doar dacă jocul sau un mod are erori de afișare.",
+      "phoneRendererWarnMobileglues": "MobileGlues nu acceptă funcțiile fixe din OpenGL 2.1 — în Minecraft 1.16 și versiunile mai vechi, ecranul poate rămâne gol. Folosește GL4ES (sau Automat).",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Recomandat: {mib, number, ::group-off} MiB pentru {reason}.",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "Pornește cu cealaltă placă video",
         "compat_mode": "Pornește în modul de compatibilitate",
         "without_sandbox": "Pornește fără sandbox",
-        "move_data": "Mută datele într-un folder sigur"
+        "move_data": "Mută datele într-un folder sigur",
+        "update_driver": "Actualizează driverul video"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,7 +2892,7 @@
         "mixin_failed": {
           "title": "Un mod nu a putut modifica codul jocului",
           "cause": "{modId, select, none {Un mod} other {Modul {modId}}} nu a putut aplica modificările sale în joc (Mixin). De obicei, este creat pentru altă versiune de Minecraft sau a altui mod ori intră în conflict cu alt mod.",
-          "fix": "Actualizează sau elimină acest mod. Pe pagina lui găsești versiunea pentru acest Minecraft și mod loader."
+          "fix": "Actualizează sau elimină acest mod. Pe pagina lui găsești versiunea potrivită pentru versiunea ta de Minecraft și pentru mod loaderul tău."
         },
         "mod_failed_to_load": {
           "title": "Un mod nu a putut porni",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "Jocul a rămas fără memorie",
           "cause": "{options, select, none {Jocul a folosit toată memoria alocată: {memory, number, ::group-off} MiB.} other {Jocul a folosit toată memoria alocată prin opțiunea JVM {options}: {memory, number, ::group-off} MiB.}}",
-          "fix": "{options, select, none {Alocă mai multă memorie instalării: încearcă pentru început {suggested, number, ::group-off} MiB. Multe moduri, shadere sau o distanță mare de randare cer mai multă memorie.} other {Elimină {options} din opțiunile JVM ale instalării și alocă memoria din setările acesteia: încearcă pentru început {suggested, number, ::group-off} MiB. Opțiunea JVM are prioritate față de acea setare.}}"
+          "fix": "{options, select, none {{suggested, select, none {Telefonul nu mai are memorie disponibilă pentru joc. Redu distanța de randare sau elimină o parte dintre moduri ori shadere, apoi pornește jocul din nou.} other {Alocă mai multă memorie instalării: încearcă pentru început {suggested, number, ::group-off} MiB. Multe moduri, shadere sau o distanță mare de randare cer mai multă memorie.}}} other {Elimină {options} din opțiunile JVM ale instalării și alocă memoria din setările acesteia: încearcă pentru început {suggested, number, ::group-off} MiB. Opțiunea JVM are prioritate față de acea setare.}}"
         },
         "pack_needs_memory": {
           "title": "Modpackul cere mai multă memorie",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "Eroare grafică pe telefon",
-          "cause": "Jocul s-a blocat în sistemul grafic al telefonului{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (stratul MobileGlues)} gl4es { (stratul gl4es)} other {}}: {module}.",
-          "fix": "Redu setările grafice și dezactivează shaderele. Dacă problema persistă, actualizează sistemul telefonului și trimite-ne raportul de eroare ca să putem investiga problema pe acest telefon."
+          "cause": "Jocul s-a închis din cauza unei erori în driverul grafic al telefonului{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (stratul MobileGlues)} gl4es { (stratul gl4es)} other {}}: {module}.",
+          "fix": "Redu setările grafice și dezactivează shaderele. Dacă problema persistă, actualizează sistemul telefonului și trimite-ne raportul de eroare ca să putem investiga problema pe modelul tău de telefon."
         },
         "phone_crash": {
           "title": "Jocul s-a blocat în afara Java pe telefon",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Problema este rezolvată în Fenek {version}. Actualizează Launcherul și pornește din nou jocul.",
       "updateLauncher": "Actualizează Launcherul",
-      "compatAuto": "Placa video nu a putut porni jocul, așa că Launcherul a activat modul de compatibilitate și pornește din nou jocul. Poți dezactiva acest mod din setările instalării."
+      "compatAuto": "Placa video nu a putut porni jocul, așa că Launcherul a activat modul de compatibilitate și pornește din nou jocul. Poți dezactiva acest mod din setările instalării.",
+      "loaderModList": {
+        "title": "Eroare în lista de moduri din {loader}",
+        "cause": "{loader} s-a închis din cauza unei erori în propria listă de moduri. E o eroare a mod loaderului, nu a modurilor tale.",
+        "fix": "Data viitoare, nu folosi căutarea sau sortarea în lista de moduri. Modurile și lumile tale sunt în regulă."
+      }
     },
     "reports": {
       "offer": "Trimite un raport dezvoltatorilor",
@@ -3386,7 +3394,19 @@
       "allMine": "Toate recenziile mele",
       "fresh": "Nouă",
       "retry": "Reîncearcă",
-      "needWords": "Scrie mai întâi câteva cuvinte."
+      "needWords": "Scrie mai întâi câteva cuvinte.",
+      "complaint": {
+        "legend": "Ce nu e în regulă cu serverul {name}?",
+        "reasons": {
+          "not_working": "Nu mă pot conecta sau nu funcționează",
+          "scam": "Înșelătorie: cer bani sau parola",
+          "abuse": "Comportament urât, înjurături sau conținut 18+",
+          "wrong_info": "Descrierea nu e adevărată",
+          "other": "Altceva"
+        },
+        "details": "Detalii (opțional)",
+        "detailsExample": "De exemplu: cineva din chat îți cere parola contului"
+      }
     },
     "deleteInstance": {
       "delete": "Șterge instalarea",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Folderul tău de utilizator, oferit de sistemul de operare.",
           "custom": "Un folder ales de tine.",
-          "portable": "Mod portabil: datele sunt păstrate lângă Launcher, ca să poți muta întregul folder pe alt calculator."
+          "portable": "Mod portabil: datele sunt păstrate lângă Launcher, ca să poți muta întregul folder pe alt calculator.",
+          "defaultForJava": "Folderul tău personal din ProgramData, deoarece Java nu poate citi numele folderului tău de utilizator."
         },
         "choose": "Mută în alt folder…",
         "toDefault": "Mută înapoi în folderul implicit",
@@ -3969,7 +3990,7 @@
       "friends": "Prieteni în Noutăți",
       "friendsHint": "Invitații în lumi, lumile deschise ale prietenilor și cereri de prietenie.",
       "worldBackups": "Amintește-mi de backupurile lumilor",
-      "worldBackupsHint": "Un card când o lume în care ai jucat recent nu are niciun backup din ultimele două săptămâni.",
+      "worldBackupsHint": "Apare un card dacă în ultimele două săptămâni nu s-a făcut niciun backup pentru o lume în care ai jucat recent.",
       "memories": "Capturi de ecran din trecut",
       "memoriesHint": "O dată pe săptămână, o captură de ecran făcută acum o lună sau un an.",
       "week": "Rezumat săptămânal",
@@ -4030,7 +4051,7 @@
       "forYouTitle": "Fila „Pentru tine”",
       "forYouHint": "Alege ce carduri personalizate apar în „Pentru tine”. Poți ascunde orice card și din meniul său ⋯.",
       "forYouResume": "Continuă jocul",
-      "forYouResumeHint": "Pornire rapidă pentru ultimele 1–2 instalări în care ai jucat, cu statistici despre timpul de joc.",
+      "forYouResumeHint": "Pornire rapidă pentru ultimele 1–2 instalări în care ai jucat.",
       "forYouMods": "Moduri și modpackuri pentru instalările tale",
       "forYouModsHint": "Moduri, shadere și modpackuri compatibile cu versiunea jocului și cu mod loaderul tău.",
       "forYouServers": "Servere pentru versiunea ta",
@@ -4041,13 +4062,13 @@
       "forYouTipHint": "Un scurt sfat zilnic despre funcțiile și comenzile rapide de la tastatură ale Launcherului.",
       "videoLanguagesTitle": "Limbile videoclipurilor și transmisiunilor",
       "videoLanguagesHint": "Alege una sau mai multe limbi (cel mult {max, number}) sau folosește limba interfeței.",
-      "videoLangInterface": "Limba interfeței ({language})",
-      "videoLangCustom": "Limbi selectate ({count, number})",
       "videoLangSearch": "Caută printre limbile disponibile ({count, number})",
-      "videoLangEmpty": "Nu ai selectat nicio limbă — se folosește limba interfeței ({language}).",
       "videoLangLimit": "Ai selectat numărul maxim de limbi ({max, number}). Elimină una ca să adaugi alta.",
       "videoLangRemove": "Elimină {name}",
-      "videoLangInterfaceNote": "Videoclipurile și transmisiunile sunt alese automat în limba interfeței ({language})."
+      "videoLangAsInterface": "{language}, ca în interfață",
+      "videoLangChange": "Schimbă",
+      "videoLangPicked": "{count, number} din {max, number} selectate",
+      "videoLangDone": "Gata"
     },
     "privacy": {
       "stats": "Statistici anonime",
@@ -4533,7 +4554,7 @@
         "otherOpen": "Deschide captura de ecran a instalării {name} din {date}"
       },
       "start": {
-        "title": "Capturile apar după ce joci",
+        "title": "Capturile tale de ecran vor apărea aici",
         "text": "Capturile de ecran din toate instalările se adună automat aici, grupate pe instalări și zile.",
         "steps": "Cum funcționează",
         "create": "Creează o instalare",
@@ -4869,7 +4890,10 @@
         "turnOn": "Se vor activa și: {names}",
         "held": "{title}: catalogul verifică acest fișier pentru cod malițios, deci nu poate fi instalat momentan.",
         "instead": "Versiunea {number} a acestui proiect este compatibilă cu această instalare.",
-        "takeInstead": "Folosește versiunea {number}"
+        "takeInstead": "Folosește versiunea {number}",
+        "gameRunning": "Minecraft rulează. Jocul îți va salva lumea și se va închide, apoi va începe instalarea.",
+        "closeAndInstall": "Închide jocul și instalează",
+        "closing": "Se închide jocul…"
       },
       "problems": {
         "intro": "Conform fișierelor modurilor, jocul ar putea să nu pornească din aceste motive:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Repară și joacă",
         "playNewer": "Actualizează la {n} și joacă",
         "playOlder": "Revino la {n} și joacă",
-        "playOff": "Dezactivează și joacă"
+        "playOff": "Dezactivează și joacă",
+        "driverTitle": "Acest driver grafic provoacă închiderea neașteptată a jocului",
+        "driverHelp": "La alți jucători care folosesc această versiune a driverului, jocul se închide adesea pe neașteptate. Dacă pornești jocul oricum, nu te vom mai întreba despre această versiune.",
+        "driverText": "Cu driverul {maker} {version}, jocul se închide adesea pe neașteptate. Un driver mai nou ar putea rezolva problema.",
+        "driverTextFix": "Cu driverul {maker} {version}, jocul se închide adesea pe neașteptate. Versiunea {fix} rezolvă problema.",
+        "driverUpdate": "Actualizează driverul grafic"
       },
       "world": {
         "title": "Adaugă harta {title} în {name}",
@@ -6087,8 +6116,8 @@
       "memberBanned": "Blocat",
       "modsFrom": "Din instalarea „{name}”.",
       "memberPing": "{path} · {ms, number} ms",
-      "betterHost": "Pingul ar fi mai mic pentru toți dacă {nick} ar deschide această lume: cel mai mare ping din cameră ar fi de aproximativ {worst, number} ms în loc de {now, number} ms.",
-      "modsGuests": "Când intră, prietenii primesc modurile necesare jocului lor și pot vedea mai întâi care dintre ele sunt noi.",
+      "betterHost": "Pingul ar fi mai mic dacă {nick} ar deschide această lume: cel mai mare ping din cameră ar fi de aproximativ {worst, number} ms în loc de {now, number} ms.",
+      "modsGuests": "Când intră în cameră, prietenii văd mai întâi ce moduri le lipsesc. Apoi Launcherul le instalează pe cele necesare.",
       "restartingNow": "Se repornește",
       "stages": {
         "server": "Se pregătesc serverul lumii și Java",
@@ -6315,7 +6344,8 @@
         "wake_failed": "Lumea nu s-a deschis. Computerul proprietarului pare să fie oprit sau ocupat. Încearcă mai târziu.",
         "solo_harmful_mods": "Unele moduri din această instalare sunt blocate deoarece sunt dăunătoare.",
         "handoff_active": "Această lume este în curs de transfer către alt membru. Așteaptă să se încheie transferul sau anulează-l.",
-        "hosting_active": "Lumea este deschisă acum. Închide-o înainte să transferi găzduirea."
+        "hosting_active": "Lumea este deschisă acum. Închide-o înainte să transferi găzduirea.",
+        "no_files_yet": "Această lume nu are încă fișiere. Vor apărea după ce cineva se joacă în ea pentru prima dată."
       },
       "import": {
         "open": "Importă o lume",
@@ -6413,12 +6443,20 @@
         "createTitle": "Creează o lume",
         "createText": "Creează o lume nouă sau copiază o lume pentru un singur jucător, cu sau fără modurile unei instalări.",
         "inviteTitle": "Invită prieteni",
-        "inviteText": "Trimite codul în chatul „Prieteni” sau în orice aplicație de mesagerie.",
+        "inviteText": "Trimite codul în chatul „Prieteni” sau prin orice aplicație de mesagerie.",
         "playTitle": "Jucați împreună",
-        "playText": "Lumea rămâne deschisă cât timp Launcherul tău este deschis. După fiecare sesiune de joc, Launcherul salvează un backup."
+        "playText": "Lumea rămâne deschisă cât timp Launcherul tău este deschis. După fiecare sesiune de joc, Launcherul salvează un backup.",
+        "phoneText": "Intră în lumea unui prieten cu un cod sau invită-ți prietenii în lumea ta direct din joc.",
+        "phoneSteps": "Cum inviți prieteni în lumea ta",
+        "openTitle": "Intră în lumea ta",
+        "openText": "Pornește jocul și intră într-o lume pentru un singur jucător.",
+        "callTitle": "Apasă „Invită prieteni”",
+        "callText": "Găsești butonul în meniul de pauză al jocului și în această filă.",
+        "phonePlayText": "Lumea rămâne deschisă cât timp ești în joc."
       },
       "tip": {
-        "mods": "Vrei moduri în lumea ta? Când creezi lumea, alege o instalare cu moduri. Launcherul le va instala automat aceleași moduri și prietenilor tăi."
+        "mods": "Vrei moduri în lumea ta? Când creezi lumea, alege o instalare cu moduri. Launcherul le va instala automat aceleași moduri și prietenilor tăi.",
+        "phone": "Pornește jocul, intră într-o lume pentru un singur jucător și apasă pe „Invită prieteni” în meniul de pauză. Lumea rămâne deschisă cât timp ești în joc."
       },
       "friendsNow": {
         "title": "Prieteni online",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} a terminat {count, plural, one {# misiune} few {# misiuni} other {# de misiuni}} în „{room}”"
       },
       "waiting": {
-        "closedTitle": "Lumea e închisă. Doar {owner} o poate deschide",
-        "closedText": "Lumea este salvată pe computerul lui {owner}. Poți intra cât timp e deschisă.",
+        "closedText": "Doar {owner} o poate deschide",
         "sleepingTitle": "Lumea doarme. Intră ca s-o trezești",
         "sleepingText": "Lumea este salvată pe computerul lui {owner}, care este pornit. Se va deschide în aproximativ jumătate de minut.",
-        "openTitle": "Lumea e deschisă: joacă {online} din {max}",
-        "openText": "Lumea este deschisă pe computerul lui {owner}. Apasă pe „Intră” ca să te alături.",
+        "openTitle": "Joacă {online} din {max}",
+        "openText": "{owner} are lumea deschisă",
         "usual": "De obicei deschisă între {from} și {to}",
         "write": "Scrie",
         "askOpen": "Cere deschiderea",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "Jocul, Java și modurile lumii. Înainte de a instala modurile, Launcherul îți arată care sunt acestea.",
         "prepButton": "Descarcă din timp",
         "prepDone": "Totul este descărcat. Vei putea intra în câteva secunde când se deschide lumea.",
-        "notify": "Anunță-mă când se deschide lumea"
+        "notify": "Anunță-mă când se deschide lumea",
+        "closedTitle": "Lumea este închisă"
       },
       "signedOut": {
         "ownTitle": "Lumea ta cu prietenii",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "Prieteni și chaturi",
         "friendsText": "Vezi cine se joacă acum și în ce lumi poți intra.",
         "reviewsTitle": "Recenzii și catalog",
-        "reviewsText": "Evaluează moduri și adaugă propriile proiecte în catalog."
+        "reviewsText": "Evaluează moduri și adaugă propriile proiecte în catalog.",
+        "phoneOwnText": "Intră în lumile prietenilor cu un cod, fără adrese IP sau porturi. Invită-i în lumea ta direct din joc."
       },
       "check": {
         "menu": "Verificare conexiune",
@@ -6700,7 +6739,9 @@
           "done": "Transfer încheiat.",
           "failed": "Transfer eșuat."
         }
-      }
+      },
+      "keptOnPhone": "Pe acest telefon",
+      "phoneRoom": "Ai nevoie de un computer ca să deschizi o cameră. Pe telefon, invită-ți prietenii direct din joc: intră într-o lume pentru un singur jucător și apasă pe „Invită prieteni”."
     },
     "advancements": {
       "title": "Realizări",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Pare să fie un cod sau o parolă. Fenek nu are nevoie de așa ceva, așa că mesajul nu a fost trimis.",
         "menu": "Opțiuni chat Fenek",
-        "report": "Raportează ultimul răspuns",
-        "reportHint": "Echipa va verifica răspunsul și întrebarea ta",
-        "reported": "Mulțumim! Echipa va verifica acest răspuns.",
         "clear": "Șterge conversația",
         "clearAsk": "Ștergi conversația cu Fenek? Aceasta este păstrată doar pe acest dispozitiv.",
         "clearYes": "Șterge",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Fă un backup al lumii {name}",
           "backupWorldDone": "Backup creat pentru lumea {name}",
           "worldMissing": "Nu există nicio lume numită {name} în această instalare"
+        },
+        "helped": {
+          "ask": "Te-a ajutat?",
+          "yes": "Da",
+          "no": "Nu",
+          "why": "Ce nu a mers bine?",
+          "hint": "Echipa va vedea doar această întrebare și răspunsul, fără numele tău sau restul conversației.",
+          "reasons": {
+            "off_topic": "Pe lângă subiect",
+            "not_worked": "Nu a funcționat",
+            "unclear": "Greu de înțeles"
+          },
+          "again": "Încearcă alt răspuns",
+          "askAgain": "Nu m-a ajutat. Încearcă alt răspuns."
         }
       },
       "safetyTipShort": "Nu spune nimănui parola sau codurile din e-mailuri și SMS-uri, nici măcar prietenilor."
@@ -9091,7 +9143,11 @@
         "afterText": "Launcherul va detecta driverul și va dezactiva singur modul de compatibilitate.",
         "openMaker": "Deschide site-ul {maker}",
         "openWindows": "Deschide Windows Update",
-        "notNow": "Nu acum"
+        "notNow": "Nu acum",
+        "crashTitle": "Actualizezi driverul video?",
+        "crashLead": "Jocul s-a închis din cauza unei erori a driverului plăcii video. De obicei, un driver mai nou rezolvă problema.",
+        "crashAfterTitle": "Apoi joacă din nou",
+        "crashAfterText": "Dacă jocul se închide din nou, pornește-l în modul de compatibilitate."
       },
       "auto": {
         "title": "Am făcut jocul mai fluid",
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "Opțiunile JVM trebuie să fie pe un singur rând, fără caractere de control.",
     "Couldn’t check Java": "Java nu a putut fi verificată",
     "Couldn’t start Java.": "Java nu a putut fi pornită.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Pornirea Java a fost blocată. Este posibil ca antivirusul sau setările de securitate ale sistemului să o blocheze. Permite pornirea Java din Launcher, apoi încearcă din nou.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Pornirea Java a fost blocată. Este posibil ca antivirusul sau setările de securitate ale sistemului să o blocheze. Permite pornirea versiunii Java folosite de Launcher, apoi încearcă din nou.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod nu are server: o lume cu moduri necesită Fabric, Quilt, Forge sau NeoForge.",
     "LabyMod isn’t available for this game version while parental control is on.": "LabyMod nu este disponibil pentru această versiune a jocului cât timp controlul parental este activat.",
     "LabyMod isn’t available on this system yet.": "LabyMod nu este încă disponibil pe acest sistem.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Versiunea jocului de pe acest server nu este cunoscută încă.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Această versiune Java este pentru Mac cu Apple silicon și nu poate rula pe acest Mac. Alege altă versiune Java în setările jocului sau lasă Launcherul să aleagă.",
     "Handoff failed: the world’s settings are too big.": "Transferul găzduirii a eșuat: setările lumii sunt prea mari.",
-    "Hosting was stopped while the world started.": "Găzduirea a fost oprită în timp ce lumea pornea."
+    "Hosting was stopped while the world started.": "Găzduirea a fost oprită în timp ce lumea pornea.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java nu poate citi calea către acest folder, așa că jocurile nu vor putea porni din el. Alege un folder a cărui cale conține doar litere latine și cifre, fără „!”.",
+    "This world hasn’t been played yet, so it has no files.": "Nimeni nu a jucat încă în această lume, așa că nu are fișiere."
   }
 }

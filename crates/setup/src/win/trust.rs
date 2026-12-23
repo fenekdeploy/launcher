@@ -211,7 +211,7 @@ pub fn original_name(path: &Path) -> Option<String> {
         let mut languages = vec![(0x0409u16, 0x04B0u16), (0x0409, 0x04E4), (0x0000, 0x04B0)];
         if let Some((ptr, len)) = value(r"\VarFileInfo\Translation", 1) {
             let pairs = std::slice::from_raw_parts(ptr.cast::<u16>(), len / 2);
-            let found = pairs.chunks_exact(2).map(|p| (p[0], p[1]));
+            let found = pairs.as_chunks::<2>().0.iter().map(|&[a, b]| (a, b));
             languages.splice(0..0, found.take(8).collect::<Vec<_>>());
         }
         languages.into_iter().find_map(|(language, page)| {

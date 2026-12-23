@@ -1,6 +1,7 @@
 package to.fenek.skins.forge;
 
 import to.fenek.skins.game.InviteHost;
+import to.fenek.skins.game.InviteMenu;
 import to.fenek.skins.game.SafeLine;
 import to.fenek.skins.game.ShotLine;
 import to.fenek.skins.invite.Invite;
@@ -8,6 +9,7 @@ import to.fenek.skins.shot.Shots;
 import com.mojang.authlib.GameProfile;
 import java.net.SocketAddress;
 import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 
@@ -62,6 +64,24 @@ public final class DoorHooks {
             return ShotLine.ours(event) ? null : event;
         } catch (LinkageError e) {
             return event;
+        }
+    }
+
+    /** The end of the pause menu's {@code init}: "Invite friends" goes in. */
+    public static void pauseMenu(Object screen) {
+        try {
+            InviteMenu.pause((Screen) screen);
+        } catch (LinkageError e) {
+            // The menu as the game made it.
+        }
+    }
+
+    /** The end of the "Open to LAN" screen's {@code init}. */
+    public static void lanMenu(Object screen) {
+        try {
+            InviteMenu.lan((Screen) screen);
+        } catch (LinkageError e) {
+            // The screen as the game made it.
         }
     }
 

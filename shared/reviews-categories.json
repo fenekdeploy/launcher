@@ -1,5 +1,6 @@
 {
   "kinds": ["bug", "idea", "question", "impression"],
+  "complaintReasons": ["not_working", "scam", "abuse", "wrong_info", "other"],
   "categories": [
     { "id": "launch", "sub": ["wont_start", "crashes", "freezes", "graphics_sound", "java"] },
     { "id": "install", "sub": ["slow_download", "version_fails", "loaders", "backups"] },

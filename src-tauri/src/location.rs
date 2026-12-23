@@ -7,7 +7,9 @@
 //!    [`PORTABLE_DATA_DIR`] beside it, so the folder can move to another computer.
 //! 2. **Chosen folder:** [`POINTER_FILE`] in the per-user configuration directory
 //!    names a folder the user picked in Settings.
-//! 3. **Default:** the per-user application data directory.
+//! 3. **Default:** the per-user application data directory, or, when its path
+//!    isn't plain letters Java surely takes (a user folder with other letters or a `!`),
+//!    the player's own folder under ProgramData ([`default_folder`]).
 //!
 //! Moving to another folder copies the data while nothing else runs, then records
 //! the new folder; the launcher uses it from its next start. The old folder is
@@ -57,8 +59,11 @@ pub enum LocationMode {
 pub struct DataLocation {
     pub mode: LocationMode,
     pub path: PathBuf,
-    /// The per-user default folder.
+    /// The default folder.
     pub default_path: PathBuf,
+    /// The default folder is the player's own one under ProgramData, because Java can't
+    /// take the per-user folder's path ([`default_folder`]).
+    pub default_for_java: bool,
     /// Where portable mode keeps its data (beside the launcher), if known.
     pub portable_path: Option<PathBuf>,
     /// A move recorded this session; the launcher uses it from its next start.
@@ -77,11 +82,7 @@ pub enum TargetState {
     LauncherData,
 }
 
-/// A folder the launcher wrote: settings plus its instances or compatibility list.
-pub(crate) fn holds_launcher_data(path: &Path) -> bool {
-    path.join("settings.json").is_file()
-        && (path.join("instances").is_dir() || path.join("compatibility.json").is_file())
-}
+pub(crate) use data_place::holds_launcher_data;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -109,9 +110,81 @@ pub fn launcher_folder() -> Option<PathBuf> {
     Some(dir.to_path_buf())
 }
 
-/// Resolves the data folder. `config_dir` holds the pointer file; `default` is
-/// the per-user data directory.
-pub fn resolve(launcher_dir: Option<&Path>, config_dir: &Path, default: PathBuf) -> DataLocation {
+/// The default data folder: `per_user`, or, when its path isn't plain letters, the
+/// player's own folder under ProgramData (`data_place::default_place`, Windows), which
+/// the installer picks the same way; and whether it is that one.
+pub fn default_folder(per_user: PathBuf) -> (PathBuf, bool) {
+    #[cfg(windows)]
+    if let Some(place) = std::env::var_os("ProgramData")
+        .map(PathBuf::from)
+        .and_then(|data| data_place::default_place(&data, &per_user))
+    {
+        return (place, true);
+    }
+    (per_user, false)
+}
+
+/// Makes the default folder under ProgramData the player's alone before it is used or
+/// copied to ([`default_folder`]; Windows): another account of the computer may write in
+/// ProgramData, so the folder is refused when another account made it, and closed to
+/// every other account otherwise.
+pub fn prepare(location: &DataLocation, path: &Path) -> LauncherResult<()> {
+    if !location.default_for_java || path != location.default_path {
+        return Ok(());
+    }
+    #[cfg(windows)]
+    game_sandbox::windows::own_folder(path).map_err(|code| {
+        LauncherError::new(
+            ErrorCode::UnsupportedDataPath,
+            "The launcher’s data folder isn’t available.",
+        )
+        .with_detail("code", code.to_string())
+    })?;
+    Ok(())
+}
+
+/// Whether [`prepare`]'s refusal (`own_folder`'s code) means the place under ProgramData
+/// was never this player's: it couldn't be made (a computer that forbids it), can't be
+/// opened, is a link, belongs to another account or holds things from before it was
+/// closed. Anything else may be a passing failure of a folder with the player's data.
+#[cfg(any(windows, test))]
+fn never_ours(code: u32) -> bool {
+    matches!(code, 10 | 11 | 12 | 14 | 16)
+}
+
+/// The location the launcher opens with: when the default place under ProgramData can't
+/// be had, the per-user folder after all, so the launcher still opens. Games start from
+/// there where Java takes its path; where it doesn't, the launch says why.
+pub fn settle(location: DataLocation, per_user: &Path) -> DataLocation {
+    #[cfg(windows)]
+    if location.mode == LocationMode::Default
+        && location.default_for_java
+        && let Err(code) = game_sandbox::windows::own_folder(&location.path)
+        && never_ours(code)
+        && !holds_launcher_data(&location.path)
+    {
+        return back_to(location, per_user);
+    }
+    #[cfg(not(windows))]
+    let _ = per_user;
+    location
+}
+
+/// `location` with the per-user folder as its default and its data.
+#[cfg(any(windows, test))]
+fn back_to(location: DataLocation, per_user: &Path) -> DataLocation {
+    DataLocation {
+        path: per_user.to_path_buf(),
+        default_path: per_user.to_path_buf(),
+        default_for_java: false,
+        ..location
+    }
+}
+
+/// Resolves the data folder. `config_dir` holds the pointer file; `per_user` is the
+/// per-user data directory, the default unless Java can't take it ([`default_folder`]).
+pub fn resolve(launcher_dir: Option<&Path>, config_dir: &Path, per_user: PathBuf) -> DataLocation {
+    let (default, default_for_java) = default_folder(per_user);
     let portable_path = launcher_dir.map(|d| d.join(PORTABLE_DATA_DIR));
     if let Some(dir) = launcher_dir
         && dir.join(PORTABLE_MARKER).is_file()
@@ -120,6 +193,7 @@ pub fn resolve(launcher_dir: Option<&Path>, config_dir: &Path, default: PathBuf)
             mode: LocationMode::Portable,
             path: dir.join(PORTABLE_DATA_DIR),
             default_path: default,
+            default_for_java,
             portable_path,
             pending_path: None,
             pending_reused: false,
@@ -135,6 +209,7 @@ pub fn resolve(launcher_dir: Option<&Path>, config_dir: &Path, default: PathBuf)
             mode: LocationMode::Custom,
             path,
             default_path: default,
+            default_for_java,
             portable_path,
             pending_path: None,
             pending_reused: false,
@@ -143,6 +218,7 @@ pub fn resolve(launcher_dir: Option<&Path>, config_dir: &Path, default: PathBuf)
             mode: LocationMode::Default,
             path: default.clone(),
             default_path: default,
+            default_for_java,
             portable_path,
             pending_path: None,
             pending_reused: false,
@@ -150,10 +226,15 @@ pub fn resolve(launcher_dir: Option<&Path>, config_dir: &Path, default: PathBuf)
     }
 }
 
-/// Whether a folder can receive a copy: missing, or empty.
+/// Whether a folder can receive a copy: missing, or empty (on Windows, but for the mark
+/// [`prepare`] leaves in the default folder under ProgramData).
 fn is_empty_or_missing(path: &Path) -> LauncherResult<bool> {
+    #[cfg(windows)]
+    let mark = |e: &fs::DirEntry| e.file_name() == game_sandbox::windows::OWN_FOLDER_MARK;
+    #[cfg(not(windows))]
+    let mark = |_: &fs::DirEntry| false;
     match fs::read_dir(path) {
-        Ok(mut entries) => Ok(entries.next().is_none()),
+        Ok(entries) => Ok(entries.filter_map(Result::ok).all(|e| mark(&e))),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(true),
         Err(e) => Err(LauncherError::from_io(&e, "Reading the new data folder")),
     }
@@ -165,6 +246,12 @@ pub fn check_target(current: &Path, target: &Path) -> LauncherResult<(DataRoot, 
         return Err(LauncherError::invalid_input("Enter a full folder path."));
     }
     let root = DataRoot::new(target.to_path_buf())?;
+    if data_place::java_path_problem(target).is_some() {
+        return Err(LauncherError::new(
+            ErrorCode::UnsupportedPathEncoding,
+            "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.",
+        ));
+    }
     let same = |a: &Path, b: &Path| {
         fs::canonicalize(a)
             .ok()
@@ -380,6 +467,48 @@ mod tests {
             resolve(Some(&app), &config, default).mode,
             LocationMode::Default
         );
+    }
+
+    #[test]
+    fn a_folder_java_cannot_read_is_refused_and_a_plain_default_stays() {
+        let dir = tempfile::tempdir().unwrap();
+        let err = check_target(&dir.path().join("now"), &dir.path().join("games!")).unwrap_err();
+        assert_eq!(err.code, ErrorCode::UnsupportedPathEncoding);
+        let plain = dir.path().join("FenekData");
+        assert_eq!(default_folder(plain.clone()), (plain, false));
+        // Only Windows has a place of its own for it; elsewhere the default stays.
+        #[cfg(not(windows))]
+        {
+            let odd = dir.path().join("a!b");
+            assert_eq!(default_folder(odd.clone()), (odd, false));
+        }
+    }
+
+    #[test]
+    fn a_place_that_was_never_ours_gives_way_to_the_per_user_folder() {
+        assert!([10, 11, 12, 14, 16].into_iter().all(never_ours));
+        // The player's own folder that failed for a moment is never left for an empty one.
+        assert!(![1, 13, 15, 17].into_iter().any(never_ours));
+        let dir = tempfile::tempdir().unwrap();
+        let per_user = dir.path().join("per-user");
+        let mut place = resolve(None, dir.path(), dir.path().join("place"));
+        place.default_for_java = true;
+        let back = back_to(place, &per_user);
+        assert_eq!((&back.path, &back.default_path), (&per_user, &per_user));
+        assert!(!back.default_for_java);
+        assert_eq!(back.mode, LocationMode::Default);
+    }
+
+    /// A real folder another file stands in for: the launcher still gets a folder.
+    #[cfg(windows)]
+    #[test]
+    fn a_place_that_cannot_be_made_is_settled() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut place = resolve(None, dir.path(), dir.path().join("place"));
+        place.default_for_java = true;
+        fs::write(&place.path, b"a file").unwrap();
+        let per_user = dir.path().join("per-user");
+        assert_eq!(settle(place, &per_user).path, per_user);
     }
 
     #[test]

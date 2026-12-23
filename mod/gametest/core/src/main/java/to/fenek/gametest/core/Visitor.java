@@ -147,13 +147,12 @@ public final class Visitor implements Runnable {
 
         // The status as the launcher reads it, through a mark of its own.
         String status = status(port);
-        Matcher protocol = status == null ? null : PROTOCOL.matcher(status);
-        if (protocol == null || !protocol.find()) {
+        int version = protocol(status);
+        if (version < 0) {
             failed.add("no status through the door");
             return;
         }
         passed.add("status");
-        int version = Integer.parseInt(protocol.group(1));
         String address = "127.0.0.1" + marker(status);
 
         // A guest gets in without Mojang: the game's first answer is no encryption request,
@@ -398,7 +397,30 @@ public final class Visitor implements Runnable {
     private String status(int port) throws IOException, GeneralSecurityException {
         try (Socket socket = socket(port)) {
             OutputStream out = socket.getOutputStream();
-            out.write(join(mark("*", now() + 30_000, key), handshake(-1, "127.0.0.1", port, 1), new byte[] {1, 0}));
+            out.write(mark("*", now() + 30_000, key));
+            return status(socket, port);
+        }
+    }
+
+    /** The status of a world open to the network, as the game's server list asks for it. */
+    static String lanStatus(InetAddress address, int port) throws IOException {
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(address, port), 5_000);
+            socket.setSoTimeout(READ_MS);
+            return status(socket, port);
+        }
+    }
+
+    /** The protocol a status names, or -1. */
+    static int protocol(String status) {
+        Matcher protocol = status == null ? null : PROTOCOL.matcher(status);
+        return protocol != null && protocol.find() ? Integer.parseInt(protocol.group(1)) : -1;
+    }
+
+    private static String status(Socket socket, int port) throws IOException {
+        try {
+            OutputStream out = socket.getOutputStream();
+            out.write(join(handshake(-1, "127.0.0.1", port, 1), new byte[] {1, 0}));
             out.flush();
             InputStream in = socket.getInputStream();
             int length = varint(in);
@@ -421,7 +443,7 @@ public final class Visitor implements Runnable {
     }
 
     /** The id of the first packet the game answers with; -1 when it closes without one. */
-    private int first(Socket socket, byte[] bytes) {
+    static int first(Socket socket, byte[] bytes) {
         try {
             socket.getOutputStream().write(bytes);
             socket.getOutputStream().flush();

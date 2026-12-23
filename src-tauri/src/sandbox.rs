@@ -533,14 +533,15 @@ fn unshare(places: &[PathBuf]) -> bool {
 
 /// Closes `command` in. `record` is the installation's choice.
 /// The steps of the last [`apply`] that failed, in fixed words and in order.
-static FAILURE: std::sync::Mutex<Vec<&'static str>> = std::sync::Mutex::new(Vec::new());
+static FAILURE: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 /// At most this many steps are kept.
 const MAX_FAILURE_STEPS: usize = 4;
 
 /// Why the sandbox could not close a game in, on the launcher's standard error in fixed
 /// words (the Game test machine reads it) and for the console ([`failure`]).
 #[cfg_attr(not(any(unix, windows)), allow(dead_code))]
-fn why(words: &'static str) {
+fn why(words: impl Into<String>) {
+    let words = words.into();
     eprintln!("sandbox: {words}");
     let mut steps = FAILURE
         .lock()
@@ -1336,17 +1337,18 @@ mod imp {
         // Each start passes its places' entries on below again (`win::grant`), so this
         // takes as long as the places are large: the console says how long.
         let began = std::time::Instant::now();
-        if let Some(at) = steps
+        if let Some((entry, code)) = steps
             .iter()
-            .position(|(path, entry)| win::grant(path, sid, *entry).is_err())
+            .find_map(|(path, entry)| Some((entry, win::grant(path, sid, *entry).err()?)))
         {
-            why(match steps[at].1 {
+            let step = match entry {
                 win::Entry::Read => "a read grant failed",
                 win::Entry::Write => "a write grant failed",
                 win::Entry::List => "a list grant failed",
                 win::Entry::DenyHere | win::Entry::DenyBelow => "the data folder's deny failed",
                 win::Entry::DenyWrite => "the program folder's deny failed",
-            });
+            };
+            why(format!("{step} (code {code})"));
             return Err(Shut::Failed);
         }
         // A file with other names (another installation's, the store's) is not the
@@ -1367,9 +1369,18 @@ mod imp {
             why("a shared file's deny failed");
             return Err(Shut::Failed);
         }
-        if !folders.own.iter().all(|p| win::label_low(p).is_ok()) {
-            why("a low label failed");
-            return Err(Shut::Failed);
+        for place in &folders.own {
+            match win::label_low(place) {
+                Ok(left) if left.count > 0 => why(format!(
+                    "{} files stay closed to the game (first code {})",
+                    left.count, left.code
+                )),
+                Ok(_) => {}
+                Err(code) => {
+                    why(format!("a low label failed (code {code})"));
+                    return Err(Shut::Failed);
+                }
+            }
         }
         eprintln!("sandbox: rights set in {} ms", began.elapsed().as_millis());
         // A folder of the data folder no game place lies in: closed, as all such are.

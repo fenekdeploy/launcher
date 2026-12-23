@@ -8,6 +8,7 @@ use std::time::Duration;
 
 use crate::reason::{self, Reply};
 use crate::remove::{self, Scan};
+use crate::report::{self, About, Facts};
 use crate::ui::layout::{Feedback, RemovePhase};
 use crate::uninstall::{self, Failure, Target};
 use crate::win::http::WinHttp;
@@ -215,6 +216,51 @@ impl Sender {
     pub fn state(&self) -> Feedback {
         *lock(&self.state)
     }
+}
+
+/// A report on its way to the crash service (`report.rs`), sent when the player asks.
+pub struct Reporter {
+    /// `None` while it is sent; then the stored report's ID, or `None` inside when it
+    /// failed.
+    result: Arc<Mutex<Option<Option<String>>>>,
+}
+
+impl Reporter {
+    pub fn start(about: About, facts: Facts) -> Self {
+        let result = Arc::new(Mutex::new(None));
+        let r = Arc::clone(&result);
+        let sending = std::thread::spawn(move || {
+            let stored = send_report(&about, &facts);
+            *lock(&r) = Some(stored);
+        });
+        lock(&SENDING).push(sending);
+        Self { result }
+    }
+
+    pub fn result(&self) -> Option<Option<String>> {
+        lock(&self.result).clone()
+    }
+}
+
+/// Posts a report under a new random ID with the work the service asks for; the
+/// stored report's ID.
+fn send_report(about: &About, facts: &Facts) -> Option<String> {
+    let http = WinHttp::new()?;
+    let id = reason::batch_id(reason::random_bits());
+    let body = report::body(&id, facts, about);
+    let day = reason::today();
+    let mut bits = report::DEFAULT_BITS;
+    for _ in 0..2 {
+        let header = format!("{}: {}", report::WORK_HEADER, report::work(&id, &day, bits));
+        let (status, answer) =
+            http.post_json_with(report::HOST, report::PATH, &body, Some(&header))?;
+        match report::reply(status, &answer) {
+            report::Reply::Stored(stored) => return Some(stored),
+            report::Reply::Work(asked) if asked > bits => bits = asked,
+            _ => return None,
+        }
+    }
+    None
 }
 
 fn send(batch: &str, reason: usize, erased: bool, version: &str) -> bool {

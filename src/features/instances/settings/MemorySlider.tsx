@@ -9,11 +9,15 @@ const STEP = 256;
 /** The most numbers under the scale. */
 const TICKS = 5;
 
-/** Whole gibibytes along the scale, at most TICKS of them, both ends included. */
+/**
+ * Whole gibibytes along the scale, at most TICKS of them, both ends included; the two ends
+ * themselves on a weak device whose scale has no whole gibibyte.
+ */
 function ticks(min: number, max: number): number[] {
   const first = Math.ceil(min / 1024);
   const last = Math.floor(max / 1024);
-  if (last <= first) return [first];
+  if (last < first) return [min / 1024, max / 1024];
+  if (last === first) return [first];
   const every = Math.max(1, Math.ceil((last - first) / (TICKS - 1)));
   const found: number[] = [];
   for (let gib = first; gib < last; gib += every) found.push(gib);
@@ -61,11 +65,13 @@ export function MemorySlider({
     );
   }
   const min = policy.minHeapMib;
-  const max = Math.max(policy.maxHeapMib, min + STEP);
+  // Never past what the policy allows: a weak computer or phone may allow little more
+  // than the minimum, and a larger amount would only be refused on save.
+  const max = Math.max(policy.maxHeapMib, min);
   const mib = toInt(value);
   const shown = Number.isNaN(mib) ? min : Math.min(Math.max(mib, min), max);
   const at = (amount: number): CSSProperties =>
-    ({ '--at': String((amount - min) / (max - min)) }) as CSSProperties;
+    ({ '--at': String(max > min ? (amount - min) / (max - min) : 0) }) as CSSProperties;
   return (
     <div className={styles.scale}>
       <input

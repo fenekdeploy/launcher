@@ -92,7 +92,7 @@
         "faq1q": "Turiu mažai prenumeratorių. Ar galiu dalyvauti?",
         "faq1a": "Taip. Mokame už peržiūras, o ne už prenumeratorius. Net ir naujo kanalo „Shorts“ įrašas gali surinkti tūkstančius peržiūrų.",
         "faq2q": "Ar tai tikri pinigai?",
-        "faq2a": "Taip. Kai sukaupsite bent {threshold}, išmokas gausite į savo piniginę kriptovaliuta, pavyzdžiui, USDT. Vienos USDT monetos vertę siekiama išlaikyti lygią maždaug vienam JAV doleriui.",
+        "faq2a": "Taip. Kai sukaupsi bent {threshold}, išmokas gausi į savo piniginę kriptovaliuta, pavyzdžiui, USDT. Vienos USDT monetos vertę siekiama išlaikyti lygią maždaug vienam JAV doleriui.",
         "faq3q": "Kur galiu skelbti?",
         "faq3a": "„YouTube“, „VK Video“ ir VK įrašuose, „Twitch“ ir jo klipuose, „Telegram“ bei „Rutube“. Vėliau pridėsime ir kitų platformų. Tą patį vaizdo įrašą galite skelbti visose."
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "Žaidimas paleistas.",
       "runningCommand": "Vykdoma komanda…",
       "offline": "Nėra interneto ryšio. Įdiegtos versijos vis tiek paleidžiamos, bet „Microsoft“ paskyrų negalima patikrinti internetu, todėl kelių žaidėjų režimas ir „Realms“ gali neveikti. Diegimas ir taisymas lauks eilėje, kol vėl atsiras ryšys.",
-      "graphicsRestarted": "Žaidimas paleistas iš naujo kitu grafikos režimu."
+      "graphicsRestarted": "Žaidimas paleistas iš naujo kitu grafikos režimu.",
+      "backToGame": "Grįžti į žaidimą"
     },
     "createForm": {
       "title": "Nauja įdiegtis",
@@ -2700,7 +2701,7 @@
           "lock": "Užrakinti sudėtingumą",
           "lockHint": "Žaidime sunkumo pakeisti nebus galima, bet čia visada galėsi jį atrakinti.",
           "cheats": "Leisti sukčiauti",
-          "cheatsHint": "Leidžia naudoti /gamemode, /time, /tp ir kitas komandas. Pasiekimai vis tiek veikia.",
+          "cheatsHint": "Leidžia naudoti /gamemode, /time, /tp ir kitas komandas. Pasiekimus ir toliau gali pelnyti.",
           "hardcore": "Atšiaurusis pasaulis: sudėtingumas visada sunkus, o žaidimas neleidžia jo pakeisti.",
           "inUse": "Šis pasaulis dabar atvertas žaidime. Užverk jį, kad galėtum pakeisti taisykles.",
           "written": "Išsaugota pasaulyje. Pakeitimai įsigalios kitą kartą jį atvėrus.",
@@ -2708,7 +2709,7 @@
           "titleRules": "Pasaulio taisyklės",
           "mode": "Žaidėjo režimas",
           "modeHint": "Tam, kas žaidžia šiame pasaulyje šiuo kompiuteriu.",
-          "makeNormal": "Pakeisti į įprastą išlikimą",
+          "makeNormal": "Pereiti į įprastą išlikimo režimą",
           "optionsHint": "Šioje žaidimo versijoje visų įdiegties pasaulių sudėtingumas bendras.",
           "earlier": "Paleidiklis paskutinį kartą keitė šias taisykles: {when}.",
           "gameRules": "Žaidimo taisyklės",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "atvertas kitame įrenginyje",
           "openNotice": "Vienas iš šių pasaulių dabar atvertas kitame įrenginyje. Jei atversi jį ir čia, bus išsaugotos abi kopijos."
         },
-        "syncOff": "„{name}“ lieka tik šiame įrenginyje. Kopija debesyje išlieka.",
+        "syncOff": "Pasaulis „{name}“ nuo šiol saugomas tik šiame įrenginyje. Kopija debesyje neištrinama.",
         "syncOn": "„{name}“ vėl sinchronizuojama."
       },
       "graphicsByPack": "Nustatė modų paketo autorius",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "Automatiškai",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Automatiškai parenkamas MobileGlues 1.17 ir naujesnėms versijoms, o GL4ES – 1.16 ir senesniems modų paketams. Keiskite tik jei žaidimo ar modo vaizdas rodomas su klaidomis.",
-      "phoneRendererWarnMobileglues": "MobileGlues nepalaiko OpenGL 2.1 fiksuotųjų funkcijų, todėl Minecraft 1.16 ir senesnėse versijose ekranas gali likti tuščias. Rinkitės GL4ES (arba parinktį „Automatiškai“)."
+      "phoneRendererHint": "Pasirinkus „Automatiškai“, modų paketams su Minecraft 1.17 ir naujesnėmis versijomis parenkamas MobileGlues, o su 1.16 ir senesnėmis – GL4ES. Keisk tik jei žaidimo ar modo vaizdas rodomas su klaidomis.",
+      "phoneRendererWarnMobileglues": "MobileGlues nepalaiko OpenGL 2.1 fiksuotųjų funkcijų, todėl Minecraft 1.16 ir senesnėse versijose ekranas gali likti tuščias. Rinkis GL4ES arba „Automatiškai“.",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Rekomenduojama {mib, number, ::group-off} MiB: {reason}.",
@@ -2817,7 +2819,8 @@
         "switch_graphics": "Paleisti su kita vaizdo plokšte",
         "compat_mode": "Paleisti suderinamumo režimu",
         "without_sandbox": "Paleisti be smėlio dėžės",
-        "move_data": "Perkelti duomenis į saugų aplanką"
+        "move_data": "Perkelti duomenis į saugų aplanką",
+        "update_driver": "Atnaujinti vaizdo tvarkyklę"
       },
       "kinds": {
         "jvm_option": {
@@ -2888,12 +2891,12 @@
         "mixin_failed": {
           "title": "Modui nepavyko pakeisti žaidimo kodo",
           "cause": "{modId, select, none {Modui} other {Modui {modId}}} nepavyko pritaikyti savo pakeitimų žaidimui (Mixin). Paprastai tai reiškia, kad jis skirtas kitai Minecraft ar kito modo versijai arba nesuderinamas su kitu modu.",
-          "fix": "Atnaujinkite arba pašalinkite šį modą. Jo puslapyje nurodyta, kuri versija tinka šiai Minecraft versijai ir modų įkėlikliui."
+          "fix": "Atnaujink arba pašalink šį modą. Jo puslapyje nurodyta, kuri versija tinka tavo Minecraft versijai ir modų įkėlikliui."
         },
         "mod_failed_to_load": {
           "title": "Modas nepasileido",
           "cause": "{modId, select, none {Mode} other {Mode {modId}}} įvyko klaida, kai modų įkėliklis jį paleidinėjo.",
-          "fix": "Atnaujinkite arba pašalinkite jį. Jei strigti pradėjo neseniai, pašalinkite paskutinius pridėtus modus."
+          "fix": "Atnaujink arba pašalink jį. Jei žaidimas tik neseniai pradėjo netikėtai užsidaryti, pašalink paskutinius pridėtus modus."
         },
         "optifine_conflict": {
           "title": "OptiFine čia neveikia",
@@ -2903,7 +2906,7 @@
         "out_of_memory": {
           "title": "Žaidimui pritrūko atminties",
           "cause": "{options, select, none {Žaidimas išnaudojo visą jam skirtą atmintį – {memory, number, ::group-off} MiB.} other {Žaidimas išnaudojo visą JVM parametru {options} jam skirtą atmintį – {memory, number, ::group-off} MiB.}}",
-          "fix": "{options, select, none {Skirkite įdiegčiai daugiau atminties: pradžiai tiktų {suggested, number, ::group-off} MiB. Daug modų, šeideriai ar didelis vaizdavimo nuotolis reikalauja daugiau.} other {Pašalinkite {options} iš įdiegties JVM parametrų ir nustatykite atminties kiekį įdiegties nustatymuose: pradžiai tiktų {suggested, number, ::group-off} MiB. JVM parametras turi pirmenybę prieš šį nustatymą.}}"
+          "fix": "{options, select, none {{suggested, select, none {Telefone nebėra daugiau atminties, kurią būtų galima skirti žaidimui. Sumažink vaizdavimo nuotolį arba pašalink dalį modų ar šeiderių ir paleisk žaidimą iš naujo.} other {Skirk įdiegčiai daugiau atminties: pradžiai tiktų {suggested, number, ::group-off} MiB. Jei modų daug, įjungti šeideriai ar nustatytas didelis vaizdavimo nuotolis, atminties gali reikėti daugiau.}}} other {Pašalink {options} iš įdiegties JVM parametrų ir nustatyk atminties kiekį įdiegties nustatymuose: pradžiai tiktų {suggested, number, ::group-off} MiB. JVM parametras turi pirmenybę prieš šį nustatymą.}}"
         },
         "pack_needs_memory": {
           "title": "Modų paketui reikia daugiau atminties",
@@ -3017,8 +3020,8 @@
         },
         "phone_graphics": {
           "title": "Telefono grafikos strigtis",
-          "cause": "Žaidimas užstrigo telefono grafikos sistemoje{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues sluoksnyje)} gl4es { (gl4es sluoksnyje)} other {}}: {module}.",
-          "fix": "Sumažinkite grafikos nustatymus ir išjunkite šeiderius. Jei strigtis kartojasi, atnaujinkite telefono sistemą ir atsiųskite mums strigties ataskaitą, kad galėtume ištirti šio telefono problemą."
+          "cause": "Žaidimas netikėtai užsidarė dėl klaidos telefono grafikos tvarkyklėje{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues sluoksnyje)} gl4es { (gl4es sluoksnyje)} other {}}: {module}.",
+          "fix": "Nustatyk žemesnę grafikos kokybę ir išjunk šeiderius. Jei strigtis kartojasi, atnaujink telefono sistemą ir atsiųsk mums strigties ataskaitą, kad galėtume ištirti problemą tavo telefono modelyje."
         },
         "phone_crash": {
           "title": "Žaidimas telefone užstrigo už Java ribų",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Ši klaida ištaisyta Fenek {version}. Atnaujink paleidiklį ir paleisk žaidimą iš naujo.",
       "updateLauncher": "Atnaujinti paleidiklį",
-      "compatAuto": "Su tavo vaizdo plokšte žaidimas nepasileido, todėl paleidiklis įjungė suderinamumo režimą ir paleidžia žaidimą iš naujo. Šį režimą gali išjungti įdiegties nustatymuose."
+      "compatAuto": "Su tavo vaizdo plokšte žaidimas nepasileido, todėl paleidiklis įjungė suderinamumo režimą ir paleidžia žaidimą iš naujo. Šį režimą gali išjungti įdiegties nustatymuose.",
+      "loaderModList": {
+        "title": "Klaida {loader} modų sąraše",
+        "cause": "{loader} modų sąraše įvyko strigtis. Tai paties modų įkėliklio, o ne tavo modų klaida.",
+        "fix": "Kitą kartą modų sąraše nenaudok paieškos ir rūšiavimo. Tavo modams ir pasauliams nieko nenutiko."
+      }
     },
     "reports": {
       "offer": "Siųsti ataskaitą kūrėjams",
@@ -3386,7 +3394,19 @@
       "allMine": "Visi mano atsiliepimai",
       "fresh": "Naujas",
       "retry": "Bandyti vėl",
-      "needWords": "Pirmiausia parašykite kelis žodžius."
+      "needWords": "Pirmiausia parašykite kelis žodžius.",
+      "complaint": {
+        "legend": "Kas negerai su serveriu {name}?",
+        "reasons": {
+          "not_working": "Nepavyksta prisijungti arba neveikia",
+          "scam": "Apgaulė: prašo pinigų ar slaptažodžio",
+          "abuse": "Grubus elgesys, keiksmai ar turinys suaugusiesiems",
+          "wrong_info": "Aprašymas neatitinka tikrovės",
+          "other": "Kita"
+        },
+        "details": "Plačiau (nebūtina)",
+        "detailsExample": "Pavyzdžiui: pokalbyje kažkas prašo tavo paskyros slaptažodžio"
+      }
     },
     "deleteInstance": {
       "delete": "Ištrinti įdiegtį",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Operacinės sistemos skirtas naudotojo aplankas.",
           "custom": "Jūsų pasirinktas aplankas.",
-          "portable": "Nešiojamasis režimas: duomenys laikomi šalia paleidiklio, todėl visą aplanką galite perkelti į kitą kompiuterį."
+          "portable": "Nešiojamasis režimas: duomenys laikomi šalia paleidiklio, todėl visą aplanką galite perkelti į kitą kompiuterį.",
+          "defaultForJava": "Tavo asmeninis aplankas ProgramData aplanke, nes Java negali perskaityti tavo naudotojo aplanko pavadinimo."
         },
         "choose": "Perkelti į kitą aplanką…",
         "toDefault": "Grąžinti į numatytąjį aplanką",
@@ -3968,7 +3989,7 @@
       "friends": "Draugai naujienose",
       "friendsHint": "Kvietimai į pasaulius, atviri draugų pasauliai ir draugystės užklausos.",
       "worldBackups": "Priminti apie pasaulių atsargines kopijas",
-      "worldBackupsHint": "Kortelė, kai dvi savaites nesukurta neseniai žaisto pasaulio atsarginė kopija.",
+      "worldBackupsHint": "Kortelė bus rodoma, jei pasaulio, kuriame neseniai žaidei, atsarginė kopija nebuvo sukurta jau dvi savaites.",
       "memories": "Ekrano nuotraukos iš praeities",
       "memoriesHint": "Kartą per savaitę – prieš mėnesį ar metus padaryta ekrano nuotrauka.",
       "week": "Savaitės apžvalga",
@@ -4030,7 +4051,7 @@
       "forYouTitle": "Skirtukas „Jums“",
       "forYouHint": "Pasirinkite, kurias asmenines korteles rodyti skirtuke „Jums“. Bet kurią kortelę taip pat galite paslėpti per jos meniu ⋯.",
       "forYouResume": "Tęsti žaidimą",
-      "forYouResumeHint": "Greitas 1–2 paskutinių žaistų įdiegčių paleidimas ir žaidimo laiko statistika.",
+      "forYouResumeHint": "Greitai paleisk 1–2 įdiegtis, kuriose žaidei paskiausiai.",
       "forYouMods": "Modai ir modų paketai jūsų įdiegtims",
       "forYouModsHint": "Modai, šeideriai ir modų paketai, tinkantys jūsų žaidimo versijai ir modų įkėlikliui.",
       "forYouServers": "Serveriai jūsų versijai",
@@ -4041,13 +4062,13 @@
       "forYouTipHint": "Trumpas kasdienis patarimas apie paleidiklio funkcijas ir sparčiuosius klavišus.",
       "videoLanguagesTitle": "Įrašų ir transliacijų kalbos",
       "videoLanguagesHint": "Pasirinkite vieną ar kelias kalbas (iki {max, number}) arba palikite sąsajos kalbą.",
-      "videoLangInterface": "Sąsajos kalba ({language})",
-      "videoLangCustom": "Pasirinktos kalbos ({count, number})",
       "videoLangSearch": "Ieškoti tarp {count, number} kalbų",
-      "videoLangEmpty": "Nepasirinkta jokia kalba – naudojama sąsajos kalba ({language}).",
       "videoLangLimit": "Pasiektas kalbų skaičiaus limitas ({max, number}). Norėdami pridėti kitą kalbą, vieną pašalinkite.",
       "videoLangRemove": "Pašalinti {name}",
-      "videoLangInterfaceNote": "Vaizdo įrašai ir transliacijos automatiškai parenkami pagal sąsajos kalbą ({language})."
+      "videoLangAsInterface": "{language} (tokia pati kaip sąsajos kalba)",
+      "videoLangChange": "Keisti",
+      "videoLangPicked": "Pasirinkta {count, number} iš {max, number}",
+      "videoLangDone": "Atlikta"
     },
     "privacy": {
       "stats": "Anoniminė statistika",
@@ -4533,7 +4554,7 @@
         "otherOpen": "Atverti įdiegties „{name}“ ekrano nuotrauką, darytą {date}"
       },
       "start": {
-        "title": "Ekrano nuotraukos atsiras pažaidus",
+        "title": "Čia atsiras tavo ekrano nuotraukos",
         "text": "Visų įdiegčių ekrano nuotraukos čia surenkamos automatiškai ir surūšiuojamos pagal įdiegtį bei dieną.",
         "steps": "Kaip tai veikia",
         "create": "Sukurk įdiegtį",
@@ -4869,7 +4890,10 @@
         "turnOn": "Kartu bus įjungta: {names}",
         "held": "{title}: katalogas tikrina, ar faile nėra kenkėjiško kodo, todėl jo kol kas negalima įdiegti.",
         "instead": "Šio projekto versija {number} tinka šiai įdiegčiai.",
-        "takeInstead": "Naudoti versiją {number}"
+        "takeInstead": "Naudoti versiją {number}",
+        "gameRunning": "Minecraft dabar paleistas. Žaidimas išsaugos tavo pasaulį ir užsidarys, tada prasidės diegimas.",
+        "closeAndInstall": "Uždaryti žaidimą ir įdiegti",
+        "closing": "Uždaromas žaidimas…"
       },
       "problems": {
         "intro": "Sprendžiant iš modų failų, žaidimas gali nepasileisti dėl šių priežasčių:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Pataisyti ir žaisti",
         "playNewer": "Atnaujinti į {n} ir žaisti",
         "playOlder": "Grąžinti {n} ir žaisti",
-        "playOff": "Išjungti ir žaisti"
+        "playOff": "Išjungti ir žaisti",
+        "driverTitle": "Dėl šios vaizdo tvarkyklės žaidimas netikėtai užsidaro",
+        "driverHelp": "Kitiems žaidėjams žaidimas dažnai netikėtai užsidaro naudojant šią tvarkyklės versiją. Jei vis tiek paleisi žaidimą, apie šią versiją daugiau nebeklausime.",
+        "driverText": "Naudojant {maker} tvarkyklės versiją {version}, žaidimas dažnai netikėtai užsidaro. Naujesnė tvarkyklė gali padėti.",
+        "driverTextFix": "Naudojant {maker} tvarkyklės versiją {version}, žaidimas dažnai netikėtai užsidaro. Versijoje {fix} ši problema ištaisyta.",
+        "driverUpdate": "Atnaujinti vaizdo tvarkyklę"
       },
       "world": {
         "title": "Pridėti žemėlapį „{title}“ į „{name}“",
@@ -6088,7 +6117,7 @@
       "modsFrom": "Iš įdiegties „{name}“.",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "Delsa būtų mažesnė, jei pasaulį atvertų {nick}: didžiausia delsa kambaryje būtų apie {worst, number} ms vietoj {now, number} ms.",
-      "modsGuests": "Prisijungdami draugai gauna jų žaidimui reikalingus modus ir pirmiausia pamato, kurie iš jų nauji.",
+      "modsGuests": "Jungdamiesi prie kambario draugai pirmiausia pamato, kurių modų dar neturi. Tada paleidiklis įdiegia reikiamus.",
       "restartingNow": "Paleidžiama iš naujo",
       "stages": {
         "server": "Ruošiamas pasaulio serveris ir Java",
@@ -6315,7 +6344,8 @@
         "wake_failed": "Pasaulis neatsivėrė. Atrodo, jo savininko kompiuteris išjungtas arba užimtas. Bandykite vėliau.",
         "solo_harmful_mods": "Kai kurie šios įdiegties modai užblokuoti kaip kenkėjiški.",
         "handoff_active": "Šis pasaulis šiuo metu perduodamas kitam nariui. Palaukite, kol perdavimas bus baigtas, arba jį atšaukite.",
-        "hosting_active": "Pasaulis šiuo metu atvertas. Prieš perduodami jo prieglobą, jį uždarykite."
+        "hosting_active": "Pasaulis šiuo metu atvertas. Prieš perduodami jo prieglobą, jį uždarykite.",
+        "no_files_yet": "Šis pasaulis dar neturi failų. Jie atsiras, kai kas nors jame pirmą kartą pažais."
       },
       "import": {
         "open": "Importuoti pasaulį",
@@ -6413,12 +6443,20 @@
         "createTitle": "Sukurkite pasaulį",
         "createText": "Sukurkite naują pasaulį arba nukopijuokite vieno žaidėjo pasaulį – su įdiegties modais arba be jų.",
         "inviteTitle": "Pakvieskite draugus",
-        "inviteText": "Siųskite kodą „Draugų“ pokalbyje arba bet kurioje susirašinėjimo programėlėje.",
+        "inviteText": "Siųsk kodą „Draugų“ pokalbyje arba per bet kurią susirašinėjimo programėlę.",
         "playTitle": "Žaiskite kartu",
-        "playText": "Pasaulis pasiekiamas, kol jūsų paleidiklis atidarytas. Po kiekvieno žaidimo paleidiklis išsaugo atsarginę kopiją."
+        "playText": "Pasaulis pasiekiamas, kol jūsų paleidiklis atidarytas. Po kiekvieno žaidimo paleidiklis išsaugo atsarginę kopiją.",
+        "phoneText": "Prisijunk prie draugo pasaulio su kodu arba pakviesk draugus į savąjį tiesiai iš žaidimo.",
+        "phoneSteps": "Kaip pakviesti draugus į savo pasaulį",
+        "openTitle": "Atverk savo pasaulį",
+        "openText": "Paleisk žaidimą ir įeik į vieno žaidėjo pasaulį.",
+        "callTitle": "Spausk „Pakviesti draugus“",
+        "callText": "Šį mygtuką rasi žaidimo pauzės meniu ir šiame skirtuke.",
+        "phonePlayText": "Pasaulis pasiekiamas, kol esi žaidime."
       },
       "tip": {
-        "mods": "Norite pasaulio su modais? Kurdami pasaulį pasirinkite įdiegtį su modais. Paleidiklis automatiškai įdiegs tuos pačius modus ir jūsų draugams."
+        "mods": "Norite pasaulio su modais? Kurdami pasaulį pasirinkite įdiegtį su modais. Paleidiklis automatiškai įdiegs tuos pačius modus ir jūsų draugams.",
+        "phone": "Paleisk žaidimą, įeik į vieno žaidėjo pasaulį ir pauzės meniu paspausk „Pakviesti draugus“. Pasaulis liks atviras, kol būsi žaidime."
       },
       "friendsNow": {
         "title": "Prisijungę draugai",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} atliko {count, plural, one {# užduotį} few {# užduotis} many {# užduoties} other {# užduočių}} pasaulyje „{room}“"
       },
       "waiting": {
-        "closedTitle": "Pasaulis uždarytas. Jį atidaryti gali tik {owner}",
-        "closedText": "Pasaulis saugomas {owner} kompiuteryje. Prisijungti galima, kol jis atidarytas.",
+        "closedText": "Jį atidaryti gali tik {owner}",
         "sleepingTitle": "Pasaulis miega. Prisijunk ir pažadink",
         "sleepingText": "Pasaulis saugomas {owner} kompiuteryje, kuris yra įjungtas. Pasaulis atsidarys maždaug per pusę minutės.",
-        "openTitle": "Pasaulis atidarytas: žaidžia {online} iš {max}",
-        "openText": "Pasaulis atidarytas {owner} kompiuteryje. Spausk „Prisijungti“, kad įeitum.",
+        "openTitle": "Žaidžia {online} iš {max}",
+        "openText": "{owner} šiuo metu yra atsidaręs pasaulį",
         "usual": "Paprastai atidarytas nuo {from} iki {to}",
         "write": "Parašyti",
         "askOpen": "Paprašyti atidaryti",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "Žaidimas, Java ir pasaulio modai. Prieš įdiegdamas modus, paleidiklis parodys, kokie jie.",
         "prepButton": "Atsisiųsti dabar",
         "prepDone": "Viskas atsisiųsta. Kai pasaulis atsidarys, prisijungsi per kelias sekundes.",
-        "notify": "Pranešti, kai pasaulis atsidarys"
+        "notify": "Pranešti, kai pasaulis atsidarys",
+        "closedTitle": "Pasaulis uždarytas"
       },
       "signedOut": {
         "ownTitle": "Tavo pasaulis su draugais",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "Draugai ir pokalbiai",
         "friendsText": "Matyk, kas dabar žaidžia ir prie kurių pasaulių gali prisijungti.",
         "reviewsTitle": "Atsiliepimai ir katalogas",
-        "reviewsText": "Vertink modus ir pridėk savo projektus į katalogą."
+        "reviewsText": "Vertink modus ir pridėk savo projektus į katalogą.",
+        "phoneOwnText": "Prisijunk prie draugų pasaulių su kodu – be IP adresų ir prievadų. Į savo pasaulį kviesk tiesiai iš žaidimo."
       },
       "check": {
         "menu": "Ryšio patikra",
@@ -6700,7 +6739,9 @@
           "done": "Perdavimas baigtas.",
           "failed": "Perduoti nepavyko."
         }
-      }
+      },
+      "keptOnPhone": "Šiame telefone",
+      "phoneRoom": "Kambariui atverti reikia kompiuterio. Telefone draugus pakviesk tiesiai iš žaidimo: įeik į vieno žaidėjo pasaulį ir bakstelėk „Pakviesti draugus“."
     },
     "advancements": {
       "title": "Pasiekimai",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Panašu į kodą ar slaptažodį. „Fenek“ jų nereikia, todėl žinutė neišsiųsta.",
         "menu": "Pokalbio su „Fenek“ veiksmai",
-        "report": "Pranešti apie paskutinį atsakymą",
-        "reportHint": "Komanda patikrins atsakymą ir tavo klausimą",
-        "reported": "Ačiū! Komanda patikrins šį atsakymą.",
         "clear": "Išvalyti pokalbį",
         "clearAsk": "Išvalyti pokalbį su „Fenek“? Jis saugomas tik šiame įrenginyje.",
         "clearYes": "Išvalyti",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Sukurti pasaulio „{name}“ atsarginę kopiją",
           "backupWorldDone": "Pasaulio „{name}“ atsarginė kopija sukurta",
           "worldMissing": "Šioje įdiegtyje nėra pasaulio „{name}“"
+        },
+        "helped": {
+          "ask": "Ar padėjo?",
+          "yes": "Taip",
+          "no": "Ne",
+          "why": "Kas ne taip?",
+          "hint": "Komanda matys tik šį klausimą ir atsakymą, be tavo vardo ir likusio pokalbio.",
+          "reasons": {
+            "off_topic": "Ne į temą",
+            "not_worked": "Nesuveikė",
+            "unclear": "Neaišku"
+          },
+          "again": "Atsakyk kitaip",
+          "askAgain": "Tai nepadėjo. Atsakyk kitaip."
         }
       },
       "safetyTipShort": "Niekam neatskleisk savo slaptažodžio ar kodų iš el. laiškų ir SMS, net draugams."
@@ -9090,7 +9142,11 @@
         "afterText": "Paleidiklis pats aptiks tvarkyklę ir išjungs suderinamumo režimą.",
         "openMaker": "Atverti {maker} svetainę",
         "openWindows": "Atverti „Windows Update“",
-        "notNow": "Ne dabar"
+        "notNow": "Ne dabar",
+        "crashTitle": "Atnaujinti vaizdo tvarkyklę?",
+        "crashLead": "Žaidimas netikėtai užsidarė dėl vaizdo plokštės tvarkyklės klaidos. Paprastai padeda naujesnė tvarkyklė.",
+        "crashAfterTitle": "Tada vėl žaisk",
+        "crashAfterText": "Jei žaidimas vėl netikėtai užsidarys, paleisk jį suderinamumo režimu."
       },
       "modTech": "{count, plural, few {modai} many {modo} one {modas} other {modų}} {list}",
       "auto": {
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "JVM parametrai turi būti vienoje eilutėje, be valdymo simbolių.",
     "Couldn’t check Java": "Nepavyko patikrinti Java",
     "Couldn’t start Java.": "Nepavyko paleisti Java.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Neleista paleisti Java. Ją gali blokuoti antivirusinė programa arba sistemos saugos nuostatos. Leisk paleidiklio Java veikti ir bandyk dar kartą.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Neleista paleisti Java. Ją gali blokuoti antivirusinė programa arba sistemos saugos nuostatos. Leisk paleidiklio naudojamai Java veikti ir bandyk dar kartą.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod neturi serverio: pasauliui su modais reikia Fabric, Quilt, Forge arba NeoForge.",
     "LabyMod isn’t available for this game version while parental control is on.": "Kai įjungta tėvų kontrolė, LabyMod šiai žaidimo versijai neprieinamas.",
     "LabyMod isn’t available on this system yet.": "LabyMod šioje sistemoje kol kas neprieinamas.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Šio serverio žaidimo versija dar nežinoma.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Ši „Java“ skirta „Mac“ su „Apple silicon“ lustu ir šiame kompiuteryje neveiks. Žaidimo nustatymuose pasirink kitą „Java“ arba leisk ją parinkti paleidikliui.",
     "Handoff failed: the world’s settings are too big.": "Nepavyko perduoti prieglobos: pasaulio nustatymai užima per daug vietos.",
-    "Hosting was stopped while the world started.": "Priegloba sustabdyta, kol pasaulis buvo paleidžiamas."
+    "Hosting was stopped while the world started.": "Priegloba sustabdyta, kol pasaulis buvo paleidžiamas.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java negali perskaityti šio aplanko kelio, todėl iš jo nepavyktų paleisti žaidimų. Pasirink aplanką, kurio kelyje būtų tik lotyniškos raidės ir skaitmenys, be „!“.",
+    "This world hasn’t been played yet, so it has no files.": "Šiame pasaulyje dar nežaista, todėl jis dar neturi failų."
   }
 }

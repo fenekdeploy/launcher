@@ -9,7 +9,7 @@ import { Notice } from '../components/Notice';
 import { MoreTimeDialog } from '../features/parental/MoreTimeDialog';
 import { againText, minutesText } from '../features/parental/time';
 import { progressPercent } from '../lib/format';
-import { ipc } from '../lib/ipc';
+import { ipc, isLauncherError } from '../lib/ipc';
 import { strings } from '../lib/strings';
 import { leaveGuarded } from '../lib/unsaved';
 import { useCommand } from '../lib/useCommand';
@@ -178,7 +178,28 @@ function ChosenBar({
 }) {
   const install = useCommand((requestId: string, id: string) => ipc.installInstance(id, requestId));
   const repair = useCommand((requestId: string, id: string) => ipc.repairInstance(id, requestId));
-  const play = useCommand((requestId: string, id: string) => ipc.launchGame(id, requestId));
+  // The sandbox could not prepare the files: only the player's press starts without it.
+  const [sandboxFailed, setSandboxFailed] = useState(false);
+  const play = useCommand(async (requestId: string, id: string) => {
+    setSandboxFailed(false);
+    try {
+      return await ipc.launchGame(id, requestId);
+    } catch (e) {
+      if (isLauncherError(e) && e.safeDetails?.sandbox === 'failed') setSandboxFailed(true);
+      throw e;
+    }
+  });
+  const unsandbox = useCommand((requestId: string, chosen: InstanceSummary) =>
+    ipc.updateInstanceSettings(
+      {
+        instanceId: chosen.id,
+        maxHeapMib: chosen.maxHeapMib,
+        resolution: chosen.resolution,
+        sandbox: false,
+      },
+      requestId,
+    ),
+  );
   // Settings edited and not saved yet would not be in the game: Play asks first, as
   // leaving the screen does, and starts once they are saved or dropped.
   const launch = () => {
@@ -194,7 +215,7 @@ function ChosenBar({
   const worlds = useWorldsState();
   const offline = snapshot.network === 'offline';
   const health = instance.health;
-  const error = play.error ?? install.error ?? repair.error ?? padOn.error;
+  const error = unsandbox.error ?? play.error ?? install.error ?? repair.error ?? padOn.error;
   // A disk already too full for this install offers room first.
   const size = useInstallSize(instance.id, health === 'not_installed');
   const main = mainActionOf(instance, snapshot, {
@@ -260,6 +281,8 @@ function ChosenBar({
   const left = snapshot.parental.leftMinutes;
   const solo = main.kind === 'running' ? soloOf(worlds, instance.id) : null;
   const inWorld = solo !== null && canInvite(solo) ? (solo.world?.name ?? null) : null;
+  const withoutSandbox =
+    sandboxFailed && main.kind === 'play' && closed === null && instance.sandbox?.on === true;
   let action: ReactNode = null;
   if (solo !== null && canInvite(solo)) {
     action = (
@@ -272,6 +295,21 @@ function ChosenBar({
         <SoloBarState solo={solo} instance={instance} />
       </>
     );
+  } else if (phone && main.kind === 'running' && main.label === strings.install.gameRunning) {
+    // On a phone the game is a screen of its own the launcher hides: one press goes back to it.
+    action = (
+      <Button
+        variant="primary"
+        size="large"
+        className={styles.launch}
+        onClick={() => {
+          void ipc.phoneBackToGame().catch(() => false);
+        }}
+      >
+        <Icon name="play" size={18} />
+        {strings.install.backToGame}
+      </Button>
+    );
   } else if (main.kind === 'running' || main.kind === 'busy') {
     action = (
       <p className={styles.state} role="status">
@@ -280,6 +318,40 @@ function ChosenBar({
     );
   } else if (closed !== null) {
     action = <ClosedForToday closed={closed} />;
+  } else if (withoutSandbox) {
+    action = (
+      <div className={[styles.padAsk, styles.noSandbox].join(' ')}>
+        <span className={styles.error} role="alert">
+          {error}
+        </span>
+        <Button
+          size="small"
+          aria-disabled={unsandbox.pending || undefined}
+          aria-busy={unsandbox.pending || undefined}
+          onClick={() => {
+            if (unsandbox.pending) return;
+            void unsandbox.run(instance).then((done) => {
+              if (done === undefined) return;
+              setSandboxFailed(false);
+              launch();
+            });
+          }}
+        >
+          {strings.crash.actions.without_sandbox}
+        </Button>
+        <Button
+          size="small"
+          aria-disabled={unsandbox.pending || undefined}
+          onClick={() => {
+            if (unsandbox.pending) return;
+            setSandboxFailed(false);
+            launch();
+          }}
+        >
+          {strings.bootstrap.retry}
+        </Button>
+      </div>
+    );
   } else if (main.kind === 'play' && (padAsk || padOn.pending)) {
     const g = strings.gamepad;
     action = (
@@ -396,7 +468,7 @@ function ChosenBar({
       ) : (
         <div className={styles.chosen}>{chosen}</div>
       )}
-      {error !== null && (
+      {error !== null && !withoutSandbox && (
         <p className={styles.error} role="alert">
           {error}
         </p>
@@ -407,14 +479,18 @@ function ChosenBar({
         </p>
       )}
       <div className={styles.end}>
-        {main.kind === 'play' && closed === null && !padAsk && !padOn.pending && (
-          <PlayAs
-            instance={instance}
-            account={snapshot.account}
-            compact
-            label={strings.accounts.playAs}
-          />
-        )}
+        {main.kind === 'play' &&
+          closed === null &&
+          !withoutSandbox &&
+          !padAsk &&
+          !padOn.pending && (
+            <PlayAs
+              instance={instance}
+              account={snapshot.account}
+              compact
+              label={strings.accounts.playAs}
+            />
+          )}
         {action}
       </div>
     </section>

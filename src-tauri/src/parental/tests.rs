@@ -463,6 +463,7 @@ fn today_s_time_stays_counted_after_a_reset_or_in_another_data_folder() {
         new_worlds: 0,
         with_friends: false,
         advancements: 0,
+        unplayed: false,
     };
     crate::play_history::add(&root, game.clone(), now.timestamp());
     let expected = crate::play_history::played_between(&[game], None, from, to) / 60;

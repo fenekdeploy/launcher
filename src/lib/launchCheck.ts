@@ -1,4 +1,5 @@
-import type { ModsPackDue, ModsSetProblem, SafetyPrompt } from './contracts';
+import type { BrokenDriver, ModsPackDue, ModsSetProblem, SafetyPrompt } from './contracts';
+import { idStore } from './idStore';
 
 /** A launch waiting on the player's answer about what the mods' files say. */
 export interface LaunchQuestion {
@@ -172,6 +173,65 @@ export async function askPackUpdate(
     packCurrent = question;
     emitPack();
   });
+}
+
+/** A Play waiting on the player's answer about a graphics driver the game crashes in. */
+export interface DriverQuestion {
+  driver: BrokenDriver;
+  /** `true` starts the game, `false` does not now. */
+  answer: (start: boolean) => void;
+}
+
+type DriverListener = (question: DriverQuestion | null) => void;
+
+const driverListeners = new Set<DriverListener>();
+let driverCurrent: DriverQuestion | null = null;
+/** The driver versions the player chose to play on anyway: never asked about again. */
+const playedAnyway = idStore('launch.driverPlayedAnyway', /^(intel|amd|nvidia)\/[0-9.]{3,23}$/, 20);
+
+function emitDriver(): void {
+  for (const listener of driverListeners) listener(driverCurrent);
+}
+
+/** Hears each question about a known bad graphics driver (and `null` once it is answered). */
+export function onDriverQuestion(listener: DriverListener): () => void {
+  driverListeners.add(listener);
+  listener(driverCurrent);
+  return () => {
+    driverListeners.delete(listener);
+  };
+}
+
+/**
+ * Whether to start on a graphics driver the game is known to crash in: "Update the
+ * graphics driver" (not now), "Play anyway" (and never again for this version) or "Not
+ * now". With no such driver, one played on anyway, or nothing on screen to ask with, it
+ * starts.
+ */
+export function askDriverBeforeLaunch(driver: BrokenDriver | null): Promise<boolean> {
+  if (driver === null || driverListeners.size === 0) return Promise.resolve(true);
+  const key = `${driver.maker}/${driver.version}`;
+  if (playedAnyway.has(key)) return Promise.resolve(true);
+  driverCurrent?.answer(false);
+  return new Promise((resolve) => {
+    const question: DriverQuestion = {
+      driver,
+      answer: (start) => {
+        if (driverCurrent !== question) return;
+        if (start) playedAnyway.add(key);
+        driverCurrent = null;
+        emitDriver();
+        resolve(start);
+      },
+    };
+    driverCurrent = question;
+    emitDriver();
+  });
+}
+
+/** For tests: no driver played on anyway. */
+export function forgetDriversPlayed(): void {
+  playedAnyway.forget();
 }
 
 /** Who answers whether an installation has someone to play as: the main window. */

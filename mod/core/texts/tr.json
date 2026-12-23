@@ -1,4 +1,6 @@
 {
+  "invite.friends": "Arkadaşlarını davet et",
+  "invite.internet": "İnternetten arkadaşını davet et (Fenek)",
   "link.missing": "Bazı modların eksik: {mods}. Fenek üzerinden tek tıkla katıl, her şey otomatik kurulsun: {link}",
   "link.missingOne": "Bir modun eksik: {mods}. Fenek üzerinden tek tıkla katıl, her şey otomatik kurulsun: {link}",
   "link.more": "{first} ve {count} tane daha",

@@ -21,6 +21,7 @@
 #include <malloc.h>
 #include <pthread.h>
 #include <sched.h>
+#include <signal.h>
 #include <stdatomic.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -432,11 +433,11 @@ EXPORT void gamehost_set_text_area(int bottom) {
 // ---------------------------------------------------------------------------------------
 // The game's frames (stage 4): how long each took, in the format of the computer's
 // frame counter (mod/agents/frames), so the launcher reads them the same way
-// (src-tauri/src/frames.rs). Bins of 0.1 ms, the last one for longer frames; after a
+// (src-tauri/src/frames.rs). Bins of 0.1 ms up to a second, the last one for longer frames; after a
 // minute of warm-up from the first frame (the loading screens), `<run>/frames.json` gets
 // the frames since then, every ten seconds and as the game ends. Only counts go there.
 
-#define FRAME_BINS 1024
+#define FRAME_BINS 10000
 #define FRAME_STEP_NANOS 100000LL
 #define FRAME_WARM_UP_NANOS 60000000000LL
 #define FRAME_EVERY_SECONDS 10
@@ -694,7 +695,7 @@ static void pace_frame(int64_t now, int64_t last) {
 static void write_frames(void) {
   if (frames_path == NULL) return;
   pthread_mutex_lock(&frames_lock);
-  uint64_t bins[FRAME_BINS];
+  static uint64_t bins[FRAME_BINS];
   uint64_t total = 0;
   for (int i = 0; i < FRAME_BINS; i++) {
     bins[i] = atomic_load_explicit(&frame_bins[i], memory_order_relaxed);
@@ -1049,6 +1050,26 @@ static void watch_stacks(JavaVM *vm) {
 
 typedef jint(JNICALL *create_vm_fn)(JavaVM **, void **, void *);
 
+// HotSpot keeps a fault handler it finds already in place and calls it before its own
+// fatal-error report ("signal chaining"). In an app's process that handler is Android's
+// crash dumper, which ends the process: the VM never wrote its fatal-error file
+// (hs_err_pid*.log, the faulting library, function and the Java frames), on any phone
+// (phone lab test jvm-crash, 2026-12-21). So the game's VM finds none. The call goes
+// through Android's signal chain (libsigchain interposes sigaction for every library, the
+// VM's own calls too), so Android's runtime keeps its own first look at a fault in its
+// code; only the handler behind it is cleared. After the report the VM ends through
+// vm_abort, and Android still records the end of the process.
+static void leave_faults_to_the_vm(void) {
+  static const int faults[] = {SIGSEGV, SIGBUS, SIGILL, SIGFPE};
+  struct sigaction none;
+  memset(&none, 0, sizeof none);
+  none.sa_handler = SIG_DFL;
+  sigemptyset(&none.sa_mask);
+  for (size_t i = 0; i < sizeof faults / sizeof faults[0]; i++) {
+    if (sigaction(faults[i], &none, NULL) != 0) LOG_ERROR("fault handler %d stays", faults[i]);
+  }
+}
+
 static int run(struct launch *launch) {
   // From Android 11, bionic puts a tag in the top byte of heap pointers and aborts a free()
   // of a pointer whose tag was lost. HotSpot 17 and 21 keep some native addresses in fewer
@@ -1087,6 +1108,7 @@ static int run(struct launch *launch) {
   };
   JavaVM *vm = NULL;
   JNIEnv *env = NULL;
+  leave_faults_to_the_vm();
   jint created = create_vm(&vm, (void **)&env, &init);
   free(options);
   if (created != JNI_OK) {
@@ -1154,9 +1176,10 @@ static void *main_thread(void *arg) {
 // Environment variables the game process may be given; everything else stays as Android
 // set it. The JVM's own option variables are removed: the activity's options are the
 // whole command line.
-static const char *const allowed_env[] = {"MG_DIR_PATH",     "HOME",           "TMPDIR",
-                                          "LAUNCHER_GL",     "LIBGL_NOPSA",    "LAUNCHER_HIDDEN",
-                                          "LAUNCHER_MESA",   "LAUNCHER_LWJGL2", NULL};
+static const char *const allowed_env[] = {"MG_DIR_PATH",     "HOME",            "TMPDIR",
+                                          "LAUNCHER_GL",     "LIBGL_NOPSA",     "LAUNCHER_HIDDEN",
+                                          "LAUNCHER_MESA",   "LAUNCHER_LWJGL2", "LAUNCHER_UPLOADS",
+                                          NULL};
 // gl4es takes other libraries and a shader archive's folder from these; Mesa and the
 // Vulkan loader take drivers, layers and libraries from the rest, which only the window
 // stand-in sets, for our own Mesa (src-tauri/src/phone_mesa.rs, REFUSED_ENV).

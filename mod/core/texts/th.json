@@ -1,4 +1,6 @@
 {
+  "invite.friends": "ชวนเพื่อน",
+  "invite.internet": "ชวนเพื่อนผ่านอินเทอร์เน็ต (Fenek)",
   "link.missing": "ยังขาดมอด: {mods} คลิกเดียวเข้าเล่นผ่าน Fenek แล้วระบบจะติดตั้งทุกอย่างให้เอง: {link}",
   "link.missingOne": "ยังขาดมอด: {mods} คลิกเดียวเข้าเล่นผ่าน Fenek แล้วระบบจะติดตั้งทุกอย่างให้เอง: {link}",
   "link.more": "{first} และอีก {count}",

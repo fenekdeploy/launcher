@@ -174,6 +174,28 @@ class ShotsTest {
     }
 
     @Test
+    void aSecondPressTakesTheFirstOnesPlace() throws Exception {
+        List<String> said = new CopyOnWriteArrayList<>();
+        long first = Shots.write(share, new Shots.Ask("invite", null, "en_us"), System.currentTimeMillis());
+        Shots.follow(share, first, new Shots.Ask("invite", null, "en_us"), said::add, 600, 20);
+        assertFalse(Shots.passed(share, first));
+        long second = Shots.write(share, new Shots.Ask("invite", null, "en_us"), System.currentTimeMillis());
+        assertTrue(Shots.passed(share, first));
+        assertFalse(Shots.passed(share, second));
+        // The launcher saw the second only and answered it: nothing is said of the first.
+        Files.write(share.resolve(Shots.DONE), bytes("{\"seq\":" + second + ",\"ok\":true}"));
+        Thread.sleep(1000);
+        assertEquals(java.util.Collections.emptyList(), said);
+        // No launcher at all: the newest press says so, once.
+        long third = Shots.write(share, new Shots.Ask("invite", null, "en_us"), System.currentTimeMillis());
+        Shots.follow(share, third, new Shots.Ask("invite", null, "en_us"), said::add, 200, 20);
+        for (int i = 0; i < 100 && said.isEmpty(); i++) {
+            Thread.sleep(50);
+        }
+        assertEquals(java.util.Collections.singletonList(Shots.Text.of("en_us").silent), said);
+    }
+
+    @Test
     void aBigOrLinkedAnswerIsNotRead() throws Exception {
         byte[] big = new byte[Shots.MAX_FILE + 10];
         java.util.Arrays.fill(big, (byte) ' ');
@@ -198,5 +220,25 @@ class ShotsTest {
 
     private static byte[] bytes(String text) {
         return text.getBytes(StandardCharsets.UTF_8);
+    }
+
+    @Test
+    void anInviteAsksAboutNoFile() throws Exception {
+        List<String> said = new CopyOnWriteArrayList<>();
+        Shots.invite("en_us", said::add);
+        JsonObject ask = new JsonParser().parse(new String(Files.readAllBytes(share.resolve(Shots.SHOT)),
+                StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals("invite", ask.get("act").getAsString());
+        assertFalse(ask.has("file"));
+        assertEquals(1, ask.get("seq").getAsLong());
+        Files.write(share.resolve(Shots.DONE), "{\"seq\":1,\"ok\":false}".getBytes(StandardCharsets.UTF_8));
+        for (int i = 0; i < 100 && said.isEmpty(); i++) {
+            Thread.sleep(50);
+        }
+        assertEquals(1, said.size());
+        // A launcher that is not there at all: said at once.
+        System.clearProperty(Invite.PROPERTY);
+        Shots.invite("en_us", said::add);
+        assertEquals(2, said.size());
     }
 }

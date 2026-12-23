@@ -33,6 +33,8 @@ interface Options {
   siteLink?: unknown;
   /** A screenshot the game's [To a friend] asked the friends window for, taken once. */
   gameShot?: unknown;
+  /** "Invite friends" pressed in the game's own menu, taken once. */
+  gameInvite?: boolean | undefined;
   /** The screenshots folders. */
   gallery?: unknown;
   /** Releases of the game in the version list. */
@@ -153,6 +155,11 @@ function backend(initial: AppSnapshot, options: Options = {}) {
           const shot = options.gameShot ?? null;
           options.gameShot = undefined;
           return shot;
+        }
+        case 'game_invite_take': {
+          const asked = options.gameInvite === true;
+          options.gameInvite = undefined;
+          return asked;
         }
         case 'list_screenshots':
           return options.gallery ?? { installations: [], totalBytes: 0 };
@@ -847,6 +854,22 @@ describe('CommandPalette', () => {
     const panel = await screen.findByRole('dialog', { name: 'Send screenshot' });
     expect(within(panel).getByText(file)).toBeVisible();
     expect(calls.some((c) => c.cmd === 'shot_send')).toBe(false);
+  });
+
+  it('opens Worlds when "Invite friends" was pressed in the game', async () => {
+    const options: Options = {};
+    const calls = backend(withInstances([SURVIVAL]), options);
+    await ready();
+    options.gameInvite = true;
+    await act(async () => {
+      await emit('worlds://invite', null);
+    });
+    await waitFor(() => {
+      expect(calls.some((c) => c.cmd === 'worlds_state')).toBe(true);
+    });
+    expect(options.gameInvite).toBeUndefined();
+    // Nothing opens to friends by itself.
+    expect(calls.some((c) => c.cmd === 'worlds_solo_open')).toBe(false);
   });
 
   it('ignores junk from the core in place of a link', async () => {

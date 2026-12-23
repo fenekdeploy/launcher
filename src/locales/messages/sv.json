@@ -2376,7 +2376,8 @@
       "gameRunning": "Spelet körs.",
       "runningCommand": "Kör kommandot…",
       "offline": "Ingen internetanslutning. Installerade versioner går fortfarande att starta, men Microsoft-konton kan inte verifieras online, så flerspelarläge och Realms kanske inte fungerar. Installationer och reparationer väntar i kön tills du är online igen.",
-      "graphicsRestarted": "Spelet startades om med ett annat grafikläge."
+      "graphicsRestarted": "Spelet startades om med ett annat grafikläge.",
+      "backToGame": "Tillbaka till spelet"
     },
     "createForm": {
       "title": "Ny installation",
@@ -2700,7 +2701,7 @@
           "lock": "Lås svårighetsgrad",
           "lockHint": "Då kan den inte ändras i spelet, men du kan alltid låsa upp den här.",
           "cheats": "Tillåt fusk",
-          "cheatsHint": "Tillåter /gamemode, /time, /tp och andra kommandon. Framsteg fungerar fortfarande.",
+          "cheatsHint": "Låter dig använda /gamemode, /time, /tp och andra kommandon. Du kan fortfarande göra framsteg.",
           "hardcore": "Hardcore-värld: svårighetsgraden är alltid Svår och låses av spelet.",
           "inUse": "Den här världen är öppen i spelet. Stäng den för att ändra reglerna.",
           "written": "Sparat i världen. Spelet använder ändringarna nästa gång världen öppnas.",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "öppen på en annan enhet",
           "openNotice": "En av de här världarna är öppen på en annan enhet. Om du öppnar den här också sparas båda kopiorna."
         },
-        "syncOff": "{name} finns nu bara på den här enheten. Kopian i molnet finns kvar där.",
+        "syncOff": "Världen ”{name}” sparas nu bara på den här enheten. Kopian i molnet finns kvar.",
         "syncOn": "{name} synkas igen."
       },
       "graphicsByPack": "Bestämt av modpaketets skapare",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "Auto",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Auto väljer MobileGlues för 1.17+ och GL4ES för 1.16 och äldre modpaket. Ändra bara om spelet eller en mod visar grafikfel.",
-      "phoneRendererWarnMobileglues": "MobileGlues saknar stöd för fasta grafikfunktioner i OpenGL 2.1 — i Minecraft 1.16 och äldre kan skärmen bli tom. Använd GL4ES (eller Auto)."
+      "phoneRendererHint": "Auto väljer MobileGlues för modpaket med Minecraft 1.17 och nyare, och GL4ES för 1.16 och äldre. Ändra bara om spelet eller en mod visar grafikfel.",
+      "phoneRendererWarnMobileglues": "MobileGlues saknar stöd för fasta grafikfunktioner i OpenGL 2.1, så i Minecraft 1.16 och äldre kan skärmen bli tom. Välj GL4ES eller Auto.",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Rekommenderat: {mib, number, ::group-off} MiB för {reason}.",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "Starta med det andra grafikkortet",
         "compat_mode": "Starta i kompatibilitetsläge",
         "without_sandbox": "Starta utan sandlåda",
-        "move_data": "Flytta data till en säker mapp"
+        "move_data": "Flytta data till en säker mapp",
+        "update_driver": "Uppdatera grafikdrivrutinen"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,7 +2892,7 @@
         "mixin_failed": {
           "title": "En mod kunde inte ändra spelkoden",
           "cause": "{modId, select, none {En mod} other {Modden {modId}}} kunde inte göra sina ändringar i spelet (Mixin). Det betyder oftast att den är gjord för en annan version av Minecraft eller en annan mod, eller att den krockar med en annan mod.",
-          "fix": "Uppdatera eller ta bort modden. På dess sida finns versionen för den här Minecraft-versionen och modladdaren."
+          "fix": "Uppdatera eller ta bort modden. På dess sida står vilken version som fungerar med din Minecraft-version och modladdare."
         },
         "mod_failed_to_load": {
           "title": "En mod kunde inte starta",
@@ -2903,8 +2906,8 @@
         },
         "out_of_memory": {
           "title": "Spelets minne tog slut",
-          "cause": "{options, select, none {Spelet använde alla {memory, number, ::group-off} MiB som det fick.} other {Spelet använde alla {memory, number, ::group-off} MiB som JVM-parametern {options} gav det.}}",
-          "fix": "{options, select, none {Ge installationen mer minne: {suggested, number, ::group-off} MiB är en bra början. Många moddar, shaders eller ett långt renderingsavstånd kräver mer.} other {Ta bort {options} från installationens JVM-parametrar och ange minnet i installationens inställningar: {suggested, number, ::group-off} MiB är en bra början. JVM-parametern går före den inställningen.}}"
+          "cause": "{options, select, none {Spelet använde upp alla {memory, number, ::group-off} MiB som det fick.} other {Spelet använde upp alla {memory, number, ::group-off} MiB som JVM-parametern {options} gav det.}}",
+          "fix": "{options, select, none {{suggested, select, none {Telefonen har inget mer minne att ge spelet. Sänk renderingsavståndet eller ta bort några moddar eller shaders och starta sedan igen.} other {Ge installationen mer minne: {suggested, number, ::group-off} MiB är en bra början. Många moddar, shaders eller ett långt renderingsavstånd kräver mer.}}} other {Ta bort {options} från installationens JVM-parametrar och ange minnet i installationens inställningar: {suggested, number, ::group-off} MiB är en bra början. JVM-parametern går före den inställningen.}}"
         },
         "pack_needs_memory": {
           "title": "Modpaketet behöver mer minne",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "Telefonens grafik kraschade",
-          "cause": "Spelet kraschade i telefonens grafik{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues-lagret)} gl4es { (gl4es-lagret)} other {}}: {module}.",
-          "fix": "Sänk grafikinställningarna och stäng av shaders. Om det fortsätter, uppdatera telefonens system och skicka oss kraschrapporten så att vi kan undersöka problemet på den här telefonen."
+          "cause": "Spelet kraschade i telefonens grafikdrivrutin{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues-lagret)} gl4es { (gl4es-lagret)} other {}}: {module}.",
+          "fix": "Sänk grafikinställningarna och stäng av shaders. Om det fortsätter, uppdatera telefonens system och skicka oss kraschrapporten så att vi kan undersöka problemet på din telefonmodell."
         },
         "phone_crash": {
           "title": "Spelet kraschade utanför Java på telefonen",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Det här är åtgärdat i Fenek {version}. Uppdatera launchern och starta spelet igen.",
       "updateLauncher": "Uppdatera launchern",
-      "compatAuto": "Ditt grafikkort kunde inte starta spelet, så launchern slog på kompatibilitetsläget och startar spelet igen. Du kan stänga av läget i installationens inställningar."
+      "compatAuto": "Ditt grafikkort kunde inte starta spelet, så launchern slog på kompatibilitetsläget och startar spelet igen. Du kan stänga av läget i installationens inställningar.",
+      "loaderModList": {
+        "title": "Fel i modlistan i {loader}",
+        "cause": "{loader} kraschade i sin egen modlista. Felet ligger i modladdaren, inte i dina moddar.",
+        "fix": "Undvik att söka eller sortera i modlistan nästa gång. Dina moddar och världar är oskadda."
+      }
     },
     "reports": {
       "offer": "Skicka en rapport till utvecklarna",
@@ -3386,7 +3394,19 @@
       "allMine": "Alla mina omdömen",
       "fresh": "Nytt",
       "retry": "Försök igen",
-      "needWords": "Skriv några ord först."
+      "needWords": "Skriv några ord först.",
+      "complaint": {
+        "legend": "Vad är fel med servern {name}?",
+        "reasons": {
+          "not_working": "Går inte att ansluta eller fungerar inte",
+          "scam": "Bedrägeri: de ber om pengar eller lösenord",
+          "abuse": "Otrevligt beteende, svordomar eller vuxeninnehåll",
+          "wrong_info": "Beskrivningen stämmer inte",
+          "other": "Något annat"
+        },
+        "details": "Detaljer (valfritt)",
+        "detailsExample": "Till exempel: någon i chatten ber om lösenordet till ditt konto"
+      }
     },
     "deleteInstance": {
       "delete": "Ta bort installation",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Användarmappen som operativsystemet tillhandahåller.",
           "custom": "En mapp som du har valt.",
-          "portable": "Portabelt läge: data sparas bredvid launchern så att du kan flytta hela mappen till en annan dator."
+          "portable": "Portabelt läge: data sparas bredvid launchern så att du kan flytta hela mappen till en annan dator.",
+          "defaultForJava": "Din egen mapp i ProgramData, eftersom Java inte kan läsa namnet på din användarmapp."
         },
         "choose": "Flytta till en annan mapp…",
         "toDefault": "Flytta tillbaka till standardmappen",
@@ -4030,7 +4051,7 @@
       "forYouTitle": "Fliken ”För dig”",
       "forYouHint": "Välj vilka personliga kort som visas i ”För dig”. Du kan också dölja kort via deras ⋯-meny.",
       "forYouResume": "Fortsätt spela",
-      "forYouResumeHint": "Snabbstart för de 1–2 installationer du spelat senast, med statistik över speltiden.",
+      "forYouResumeHint": "Snabbstart för de 1–2 installationer du spelat senast.",
       "forYouMods": "Moddar och modpaket för dina installationer",
       "forYouModsHint": "Kompatibla moddar, shaders och modpaket för din spelversion och modladdare.",
       "forYouServers": "Servrar för din version",
@@ -4041,13 +4062,13 @@
       "forYouTipHint": "Ett kort tips varje dag om launcherns funktioner och kortkommandon.",
       "videoLanguagesTitle": "Språk för videor och livesändningar",
       "videoLanguagesHint": "Välj ett eller flera språk (högst {max, number}), eller använd gränssnittets språk.",
-      "videoLangInterface": "Gränssnittets språk ({language})",
-      "videoLangCustom": "Valda språk ({count, number})",
       "videoLangSearch": "Sök bland {count, number} språk",
-      "videoLangEmpty": "Inget språk valt – gränssnittets språk ({language}) används.",
       "videoLangLimit": "Du har valt maxantalet språk: {max, number}. Ta bort ett för att lägga till ett annat.",
       "videoLangRemove": "Ta bort {name}",
-      "videoLangInterfaceNote": "Videor och livesändningar väljs automatiskt utifrån gränssnittets språk ({language})."
+      "videoLangAsInterface": "{language}, samma som i appen",
+      "videoLangChange": "Ändra",
+      "videoLangPicked": "{count, number} av {max, number} valda",
+      "videoLangDone": "Klart"
     },
     "privacy": {
       "stats": "Anonym statistik",
@@ -4533,7 +4554,7 @@
         "otherOpen": "Öppna skärmdump från {date} i installationen {name}"
       },
       "start": {
-        "title": "Skärmdumpar visas när du har spelat",
+        "title": "Dina skärmdumpar visas här",
         "text": "Skärmdumpar från alla dina installationer samlas här automatiskt, sorterade efter installation och dag.",
         "steps": "Så fungerar det",
         "create": "Skapa en installation",
@@ -4869,7 +4890,10 @@
         "turnOn": "Aktiveras samtidigt: {names}",
         "held": "{title}: katalogen kontrollerar filen för skadlig kod, så den kan inte installeras än.",
         "instead": "Version {number} av det här projektet fungerar med den här installationen.",
-        "takeInstead": "Använd version {number}"
+        "takeInstead": "Använd version {number}",
+        "gameRunning": "Minecraft körs. Spelet sparar din värld och stängs, sedan börjar installationen.",
+        "closeAndInstall": "Stäng spelet och installera",
+        "closing": "Stänger spelet…"
       },
       "problems": {
         "intro": "Enligt moddarnas filer kan det här hindra spelet från att starta:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Fixa och spela",
         "playNewer": "Uppdatera till {n} och spela",
         "playOlder": "Gå tillbaka till {n} och spela",
-        "playOff": "Stäng av och spela"
+        "playOff": "Stäng av och spela",
+        "driverTitle": "Den här grafikdrivrutinen kraschar spelet",
+        "driverHelp": "Spelet kraschar ofta för andra spelare med den här drivrutinsversionen. Om du startar ändå frågar vi inte om den här versionen igen.",
+        "driverText": "Spelet kraschar ofta med grafikdrivrutinen {version} från {maker}. En nyare drivrutin kan lösa problemet.",
+        "driverTextFix": "Spelet kraschar ofta med grafikdrivrutinen {version} från {maker}. I version {fix} är problemet löst.",
+        "driverUpdate": "Uppdatera grafikdrivrutinen"
       },
       "world": {
         "title": "Lägg till kartan {title} i {name}",
@@ -6088,7 +6117,7 @@
       "modsFrom": "Från installationen ”{name}”.",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "Pingen skulle bli lägre om {nick} öppnade den här världen: den högsta pingen i rummet skulle bli ungefär {worst, number} ms i stället för {now, number} ms.",
-      "modsGuests": "När vänner går med får de moddarna som deras spel behöver. De får först se vilka som är nya.",
+      "modsGuests": "När vänner går med i rummet får de först se vilka moddar de saknar. Sedan installerar Launcher de moddar som behövs.",
       "restartingNow": "Startar om",
       "stages": {
         "server": "Förbereder världens server och Java",
@@ -6315,7 +6344,8 @@
         "wake_failed": "Världen öppnades inte. Ägarens dator verkar vara avstängd eller upptagen. Försök igen senare.",
         "solo_harmful_mods": "Vissa moddar i den här installationen är blockerade eftersom de bedöms vara skadliga.",
         "handoff_active": "Den här världen håller på att överföras till en annan medlem. Vänta tills överföringen är klar eller avbryt den.",
-        "hosting_active": "Världen är öppen just nu. Stäng den innan du lämnar över värdskapet."
+        "hosting_active": "Världen är öppen just nu. Stäng den innan du lämnar över värdskapet.",
+        "no_files_yet": "Den här världen har inga filer än. De dyker upp när någon har spelat i den för första gången."
       },
       "import": {
         "open": "Importera en värld",
@@ -6415,10 +6445,18 @@
         "inviteTitle": "Bjud in vänner",
         "inviteText": "Skicka koden i chatten Vänner eller i valfri chattapp.",
         "playTitle": "Spela ihop",
-        "playText": "Världen är öppen så länge din launcher är öppen. Efter varje spelomgång sparar launchern en säkerhetskopia."
+        "playText": "Världen är öppen så länge din launcher är öppen. Efter varje spelomgång sparar launchern en säkerhetskopia.",
+        "phoneText": "Gå med i en väns värld med en kod eller bjud in vänner till er egen värld direkt från spelet.",
+        "phoneSteps": "Så här bjuder man in vänner till sin värld",
+        "openTitle": "Öppna er värld",
+        "openText": "Starta spelet och öppna en enspelarvärld.",
+        "callTitle": "Tryck på ”Bjud in vänner”",
+        "callText": "Knappen finns i spelets pausmeny och på den här fliken.",
+        "phonePlayText": "Världen är öppen så länge ni är inne i spelet."
       },
       "tip": {
-        "mods": "Vill du ha moddar i din värld? Välj en installation med moddar när du skapar världen. Launchern installerar automatiskt samma moddar åt dina vänner."
+        "mods": "Vill du ha moddar i din värld? Välj en installation med moddar när du skapar världen. Launchern installerar automatiskt samma moddar åt dina vänner.",
+        "phone": "Starta spelet, öppna en enspelarvärld och tryck på ”Bjud in vänner” i pausmenyn. Världen är öppen så länge ni är kvar i spelet."
       },
       "friendsNow": {
         "title": "Vänner online",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} slutförde {count, plural, one {# uppdrag} other {# uppdrag}} i ”{room}”"
       },
       "waiting": {
-        "closedTitle": "Världen är stängd. Bara {owner} kan öppna den",
-        "closedText": "Världen finns på datorn hos {owner}. Du kan gå med när den är öppen.",
+        "closedText": "Bara {owner} kan öppna den",
         "sleepingTitle": "Världen sover. Gå med för att väcka den",
         "sleepingText": "Världen finns på datorn hos {owner}, och datorn är påslagen. Världen öppnas om ungefär en halv minut.",
-        "openTitle": "Världen är öppen: {online} av {max} spelar",
-        "openText": "Världen är öppen på datorn hos {owner}. Tryck på Gå med för att komma in.",
+        "openTitle": "{online} av {max} spelar",
+        "openText": "Världen är öppen hos {owner}",
         "usual": "Vanligtvis öppen från {from} till {to}",
         "write": "Skriv",
         "askOpen": "Be att öppna",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "Spelet, Java och världens moddar. Launchern visar vilka moddar det är innan de installeras.",
         "prepButton": "Ladda ner nu",
         "prepDone": "Allt är nedladdat. Det tar bara några sekunder att gå med när världen öppnas.",
-        "notify": "Meddela mig när världen öppnas"
+        "notify": "Meddela mig när världen öppnas",
+        "closedTitle": "Världen är stängd"
       },
       "signedOut": {
         "ownTitle": "Egen värld med vänner",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "Vänner och chattar",
         "friendsText": "Se vem som spelar just nu och vilka världar du kan gå med i.",
         "reviewsTitle": "Omdömen och katalog",
-        "reviewsText": "Betygsätt moddar och lägg till egna projekt i katalogen."
+        "reviewsText": "Betygsätt moddar och lägg till egna projekt i katalogen.",
+        "phoneOwnText": "Gå med i vänners världar med en kod, utan IP-adresser eller portar. Bjud in dem till er egen värld direkt från spelet."
       },
       "check": {
         "menu": "Anslutningstest",
@@ -6700,7 +6739,9 @@
           "done": "Överföringen är klar.",
           "failed": "Överföringen misslyckades."
         }
-      }
+      },
+      "keptOnPhone": "På den här telefonen",
+      "phoneRoom": "För att öppna ett rum behövs en dator. På telefonen går det att bjuda in vänner direkt från spelet: gå in i en enspelarvärld och tryck på ”Bjud in vänner”."
     },
     "advancements": {
       "title": "Framsteg",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Det här ser ut som en kod eller ett lösenord. Fenek behöver inte sådant, så meddelandet skickades inte.",
         "menu": "Åtgärder för Fenek-chatten",
-        "report": "Anmäl senaste svaret",
-        "reportHint": "Teamet granskar svaret och er fråga",
-        "reported": "Tack! Teamet kommer att granska svaret.",
         "clear": "Rensa chatten",
         "clearAsk": "Vill ni rensa chatten med Fenek? Den sparas bara på den här enheten.",
         "clearYes": "Rensa",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Säkerhetskopiera världen {name}",
           "backupWorldDone": "Världen {name} har säkerhetskopierats",
           "worldMissing": "Det finns ingen värld som heter {name} i den här installationen"
+        },
+        "helped": {
+          "ask": "Hjälpte det här?",
+          "yes": "Ja",
+          "no": "Nej",
+          "why": "Vad var fel?",
+          "hint": "Teamet ser bara den här frågan och svaret, utan ert namn eller resten av chatten.",
+          "reasons": {
+            "off_topic": "Fel ämne",
+            "not_worked": "Fungerade inte",
+            "unclear": "Svårt att förstå"
+          },
+          "again": "Ge ett annat svar",
+          "askAgain": "Det hjälpte inte. Ge ett annat svar."
         }
       },
       "safetyTipShort": "Lämna aldrig ut ditt lösenord eller koder från mejl och sms till någon, inte ens till vänner."
@@ -9091,7 +9143,11 @@
         "afterText": "Launchern upptäcker drivrutinen och stänger av kompatibilitetsläget automatiskt.",
         "openMaker": "Öppna webbplatsen för {maker}",
         "openWindows": "Öppna Windows Update",
-        "notNow": "Inte nu"
+        "notNow": "Inte nu",
+        "crashTitle": "Uppdatera grafikdrivrutinen?",
+        "crashLead": "Spelet kraschade på grund av ett fel i grafikdrivrutinen. En nyare drivrutin brukar lösa problemet.",
+        "crashAfterTitle": "Spela sedan igen",
+        "crashAfterText": "Om spelet kraschar igen, starta det i kompatibilitetsläge."
       },
       "auto": {
         "title": "Vi gjorde ditt spel smidigare",
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "JVM-alternativen måste stå på en enda rad, utan styrtecken.",
     "Couldn’t check Java": "Kunde inte kontrollera Java",
     "Couldn’t start Java.": "Kunde inte starta Java.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java fick inte starta. Ditt antivirusprogram eller systemets säkerhetsinställningar kan blockera det. Tillåt Java som hör till launchern och försök igen.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java fick inte starta. Ditt antivirusprogram eller systemets säkerhetsinställningar kan blockera det. Tillåt att Java-versionen som Launcher använder startas och försök igen.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod saknar server: en värld med moddar kräver Fabric, Quilt, Forge eller NeoForge.",
     "LabyMod isn’t available for this game version while parental control is on.": "LabyMod är inte tillgängligt för den här spelversionen när föräldrakontroll är på.",
     "LabyMod isn’t available on this system yet.": "LabyMod är inte tillgängligt på det här systemet än.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Det är ännu inte känt vilken spelversion servern använder.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Den här Java-versionen är gjord för Apple Silicon och kan inte köras på den här Mac-datorn. Välj en annan Java-version i spelets inställningar eller låt launchern välja.",
     "Handoff failed: the world’s settings are too big.": "Det gick inte att lämna över värdskapet: världens inställningar är för stora.",
-    "Hosting was stopped while the world started.": "Värdskapet stoppades medan världen startade."
+    "Hosting was stopped while the world started.": "Värdskapet stoppades medan världen startade.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java kan inte läsa sökvägen till den här mappen, så det går inte att starta spel från den. Välj en mapp vars sökväg bara innehåller latinska bokstäver och siffror, utan ”!”.",
+    "This world hasn’t been played yet, so it has no files.": "Ingen har spelat i den här världen än, så den har inga filer."
   }
 }

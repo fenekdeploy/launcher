@@ -92,7 +92,7 @@
         "faq1q": "Pengikut saya sedikit. Boleh sertai?",
         "faq1a": "Ya. Kami bayar untuk tontonan, bukan pengikut. Short daripada saluran baharu pun boleh mendapat ribuan tontonan.",
         "faq2q": "Betulkah ini wang sebenar?",
-        "faq2a": "Ya. Apabila baki anda mencapai {threshold}, bayaran dihantar ke dompet anda dalam syiling kripto seperti USDT, yang direka untuk mengekalkan nilai sekitar satu dolar AS bagi setiap syiling.",
+        "faq2a": "Ya. Apabila baki anda mencapai {threshold}, bayaran dihantar ke dompet anda dalam syiling kripto seperti USDT. Nilai USDT ditambat pada dolar AS supaya kekal sekitar satu dolar AS bagi setiap syiling.",
         "faq3q": "Di mana boleh saya siarkan?",
         "faq3a": "YouTube, VK Video dan siaran VK, Twitch dan klip Twitch, Telegram serta Rutube. Kami akan tambah platform lain nanti. Anda boleh siarkan video yang sama di semua platform ini."
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "Permainan sedang berjalan.",
       "runningCommand": "Menjalankan arahan…",
       "offline": "Tiada sambungan internet. Versi yang telah dipasang masih boleh dimainkan, tetapi Akaun Microsoft tidak dapat disemak dalam talian, jadi mod berbilang pemain dan Realms mungkin tidak berfungsi. Pemasangan dan pembaikan akan menunggu dalam baris gilir sehingga sambungan internet kembali.",
-      "graphicsRestarted": "Permainan dimulakan semula dalam mod grafik yang berbeza."
+      "graphicsRestarted": "Permainan dimulakan semula dalam mod grafik yang berbeza.",
+      "backToGame": "Kembali ke permainan"
     },
     "createForm": {
       "title": "Pemasangan baharu",
@@ -2698,7 +2699,7 @@
           "lock": "Kunci kesukaran",
           "lockHint": "Kesukaran tidak boleh diubah dalam permainan selepas dikunci, tetapi anda boleh membuka kuncinya di sini pada bila-bila masa.",
           "cheats": "Benarkan tipu daya",
-          "cheatsHint": "Membolehkan anda menggunakan /gamemode, /time, /tp dan arahan lain. Kemajuan masih berfungsi.",
+          "cheatsHint": "Membolehkan anda menggunakan /gamemode, /time, /tp dan arahan lain. Anda masih boleh memperoleh kemajuan.",
           "hardcore": "Dunia Tegar: kesukaran sentiasa Sukar dan dikunci oleh permainan.",
           "inUse": "Dunia ini sedang dibuka dalam permainan. Tutup dunia untuk mengubah peraturannya.",
           "written": "Disimpan dalam dunia. Permainan akan menerapkan perubahan apabila dunia dibuka semula.",
@@ -2706,7 +2707,7 @@
           "titleRules": "Peraturan dunia",
           "mode": "Mod pemain",
           "modeHint": "Untuk pemain yang bermain di dunia ini pada komputer ini.",
-          "makeNormal": "Jadikan Ikhtiar Hidup biasa",
+          "makeNormal": "Tukar ke Ikhtiar Hidup biasa",
           "optionsHint": "Dalam versi permainan ini, semua dunia dalam pemasangan berkongsi kesukaran yang sama.",
           "earlier": "Pelancar kali terakhir mengubah peraturan ini: {when}.",
           "gameRules": "Peraturan permainan",
@@ -2731,7 +2732,7 @@
           "openElsewhere": "dibuka pada peranti lain",
           "openNotice": "Salah satu dunia ini sedang dibuka pada peranti lain. Jika anda membukanya di sini juga, kedua-dua salinan akan disimpan."
         },
-        "syncOff": "{name} disimpan pada peranti ini sahaja. Salinannya dalam awan kekal di sana.",
+        "syncOff": "Dunia “{name}” kini disimpan pada peranti ini sahaja. Salinannya dalam awan tidak dipadamkan.",
         "syncOn": "{name} disegerakkan semula."
       },
       "graphicsByPack": "Ditetapkan oleh pencipta pek mod",
@@ -2747,10 +2748,11 @@
       "phoneRendererAuto": "Auto",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Auto memilih MobileGlues untuk 1.17+ dan GL4ES untuk pek mod 1.16 dan lebih lama. Ubah hanya jika paparan permainan atau mod bermasalah.",
-      "phoneRendererWarnMobileglues": "MobileGlues tidak menyokong fungsi tetap OpenGL 2.1 — Minecraft 1.16 dan lebih lama mungkin memaparkan skrin kosong; gunakan GL4ES (atau Auto).",
+      "phoneRendererHint": "Auto memilih MobileGlues untuk pek mod Minecraft 1.17 dan lebih baharu, dan GL4ES untuk 1.16 dan lebih lama. Ubah hanya jika paparan permainan atau mod bermasalah.",
+      "phoneRendererWarnMobileglues": "MobileGlues tidak menyokong fungsi tetap OpenGL 2.1, jadi Minecraft 1.16 dan lebih lama mungkin memaparkan skrin kosong. Gunakan GL4ES atau Auto.",
       "launcherSkins": "Skin pelancar",
-      "launcherSkinsHint": "Memaparkan skin dan jubah akaun pelancar dalam permainan ini, termasuk yang HD dan beranimasi. Hanya berfungsi pada versi permainan yang disokong."
+      "launcherSkinsHint": "Memaparkan skin dan jubah akaun pelancar dalam permainan ini, termasuk yang HD dan beranimasi. Hanya berfungsi pada versi permainan yang disokong.",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Disyorkan: {mib, number, ::group-off} MiB untuk {reason}.",
@@ -2817,7 +2819,8 @@
         "switch_graphics": "Mula dengan Kad Grafik Lain",
         "compat_mode": "Mula dalam Mod Keserasian",
         "without_sandbox": "Mula tanpa Kotak Pasir",
-        "move_data": "Pindah Data ke Folder Selamat"
+        "move_data": "Pindah Data ke Folder Selamat",
+        "update_driver": "Kemas Kini Pemacu Grafik"
       },
       "kinds": {
         "jvm_option": {
@@ -2888,12 +2891,12 @@
         "mixin_failed": {
           "title": "Mod gagal mengubah kod permainan",
           "cause": "{modId, select, none {Satu mod} other {Mod {modId}}} gagal menerapkan perubahannya pada permainan (Mixin). Biasanya mod itu dibuat untuk versi Minecraft atau mod lain yang berbeza, atau bercanggah dengan mod lain.",
-          "fix": "Kemas kini atau buang mod ini. Halaman mod itu menyenaraikan versi untuk Minecraft dan pemuat ini."
+          "fix": "Kemas kini atau buang mod ini. Halaman mod itu menyenaraikan versi yang serasi dengan Minecraft dan pemuat mod anda."
         },
         "mod_failed_to_load": {
           "title": "Mod gagal dimulakan",
           "cause": "{modId, select, none {Satu mod} other {Mod {modId}}} mengalami ralat semasa pemuat cuba memulakannya.",
-          "fix": "Kemas kini atau buangnya. Jika ranap baru mula berlaku, buang mod yang paling baru ditambahkan."
+          "fix": "Kemas kini atau buang mod ini. Jika permainan baru sahaja mula ranap, buang mod yang terakhir anda tambahkan."
         },
         "optifine_conflict": {
           "title": "OptiFine tidak serasi di sini",
@@ -2903,7 +2906,7 @@
         "out_of_memory": {
           "title": "Permainan kehabisan memori",
           "cause": "{options, select, none {Permainan telah menggunakan kesemua {memory, number, ::group-off} MiB yang diperuntukkan kepadanya.} other {Permainan telah menggunakan kesemua {memory, number, ::group-off} MiB yang diperuntukkan melalui pilihan JVM {options}.}}",
-          "fix": "{options, select, none {Berikan pemasangan lebih banyak memori: cuba {suggested, number, ::group-off} MiB dahulu. Penggunaan banyak mod, shader atau jarak penerapan yang jauh memerlukan lebih banyak memori.} other {Buang {options} daripada pilihan JVM pemasangan dan tetapkan memorinya dalam tetapan pemasangan: cuba {suggested, number, ::group-off} MiB dahulu. Pilihan JVM mengatasi tetapan itu.}}"
+          "fix": "{options, select, none {{suggested, select, none {Telefon ini tiada lagi memori untuk diperuntukkan kepada permainan. Kurangkan jarak pemaparan atau buang sebahagian mod dan shader, kemudian mulakan semula.} other {Peruntukkan lebih banyak memori kepada pemasangan: cuba {suggested, number, ::group-off} MiB dahulu. Jika menggunakan banyak mod, shader atau jarak pemaparan yang jauh, lebih banyak memori mungkin diperlukan.}}} other {Buang {options} daripada pilihan JVM pemasangan dan tetapkan memorinya dalam tetapan pemasangan: cuba {suggested, number, ::group-off} MiB dahulu. Pilihan JVM mengatasi tetapan itu.}}"
         },
         "pack_needs_memory": {
           "title": "Pek mod perlukan lebih memori",
@@ -3017,8 +3020,8 @@
         },
         "phone_graphics": {
           "title": "Grafik telefon ranap",
-          "cause": "Permainan ranap dalam grafik telefon{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (lapisan MobileGlues)} gl4es { (lapisan gl4es)} other {}}: {module}.",
-          "fix": "Rendahkan tetapan grafik dan matikan shader. Jika masalah berulang, kemas kini sistem telefon dan hantarkan laporan ranap kepada kami supaya kami dapat menyiasat masalah pada telefon ini."
+          "cause": "Permainan ranap dalam pemacu grafik telefon{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (lapisan MobileGlues)} gl4es { (lapisan gl4es)} other {}}: {module}.",
+          "fix": "Rendahkan tetapan grafik dan matikan shader. Jika masalah berulang, kemas kini sistem telefon dan hantarkan laporan ranap kepada kami supaya kami dapat menyiasat masalah pada model telefon anda."
         },
         "phone_crash": {
           "title": "Permainan ranap di luar Java pada telefon",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Masalah ini telah dibaiki dalam Fenek {version}. Kemas kini pelancar dan mulakan permainan semula.",
       "updateLauncher": "Kemas kini pelancar",
-      "compatAuto": "Kad grafik anda gagal membuka permainan, jadi pelancar telah menghidupkan mod keserasian dan sedang memulakan permainan semula. Anda boleh mematikan mod ini dalam tetapan pemasangan."
+      "compatAuto": "Kad grafik anda gagal membuka permainan, jadi pelancar telah menghidupkan mod keserasian dan sedang memulakan permainan semula. Anda boleh mematikan mod ini dalam tetapan pemasangan.",
+      "loaderModList": {
+        "title": "Ralat dalam senarai mod {loader}",
+        "cause": "{loader} ranap dalam senarai Modnya sendiri. Ini ralat pemuat mod itu sendiri, bukan masalah mod anda.",
+        "fix": "Lain kali, jangan gunakan carian atau pengisihan dalam senarai Mod. Mod dan dunia anda tidak terjejas."
+      }
     },
     "reports": {
       "offer": "Hantar laporan kepada pembangun",
@@ -3386,7 +3394,19 @@
       "allMine": "Semua ulasan saya",
       "fresh": "Baharu",
       "retry": "Cuba lagi",
-      "needWords": "Tulis beberapa patah perkataan dahulu."
+      "needWords": "Tulis beberapa patah perkataan dahulu.",
+      "complaint": {
+        "legend": "Apa masalah dengan Pelayan {name}?",
+        "reasons": {
+          "not_working": "Tak boleh masuk atau tak berfungsi",
+          "scam": "Penipuan: meminta wang atau kata laluan",
+          "abuse": "Sikap biadab, makian atau kandungan 18+",
+          "wrong_info": "Penerangan tidak benar",
+          "other": "Lain-lain"
+        },
+        "details": "Butiran (pilihan)",
+        "detailsExample": "Contoh: seseorang dalam sembang meminta kata laluan Akaun anda"
+      }
     },
     "deleteInstance": {
       "delete": "Padam Pemasangan",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Folder pengguna anda yang disediakan oleh sistem pengendalian.",
           "custom": "Folder pilihan anda.",
-          "portable": "Mod mudah alih: data disimpan bersebelahan Pelancar, jadi anda boleh memindahkan seluruh folder ke komputer lain."
+          "portable": "Mod mudah alih: data disimpan bersebelahan Pelancar, jadi anda boleh memindahkan seluruh folder ke komputer lain.",
+          "defaultForJava": "Folder peribadi anda dalam ProgramData, kerana Java tidak dapat membaca nama folder pengguna anda."
         },
         "choose": "Pindah ke folder lain…",
         "toDefault": "Kembali ke folder lalai",
@@ -4029,7 +4050,7 @@
       "forYouTitle": "Tab “Untuk anda”",
       "forYouHint": "Pilih kad peribadi yang dipaparkan dalam “Untuk anda”. Mana-mana kad juga boleh disembunyikan melalui menu ⋯.",
       "forYouResume": "Teruskan bermain",
-      "forYouResumeHint": "Lancarkan 1–2 Pemasangan yang terakhir dimainkan dengan cepat, berserta statistik masa bermain.",
+      "forYouResumeHint": "Lancarkan 1–2 Pemasangan yang terakhir dimainkan dengan cepat.",
       "forYouMods": "Mod dan Pek Mod untuk Pemasangan anda",
       "forYouModsHint": "Pilihan Mod, Shader dan Pek Mod yang serasi dengan versi permainan dan Pemuat Mod anda.",
       "forYouServers": "Pelayan untuk versi anda",
@@ -4040,14 +4061,14 @@
       "forYouTipHint": "Petua ringkas harian tentang ciri dan pintasan papan kekunci Pelancar.",
       "videoLanguagesTitle": "Bahasa video dan siaran langsung",
       "videoLanguagesHint": "Pilih satu atau beberapa bahasa (sehingga {max, number}), atau ikut bahasa antara muka.",
-      "videoLangInterface": "Bahasa antara muka ({language})",
-      "videoLangCustom": "Bahasa pilihan ({count, number})",
       "videoLangSearch": "Cari dalam {count, number} bahasa",
-      "videoLangEmpty": "Tiada bahasa dipilih — bahasa antara muka ({language}) digunakan.",
       "videoLangLimit": "Had {max, number} bahasa telah dicapai. Buang satu untuk menambah bahasa lain.",
       "videoLangRemove": "Buang {name}",
-      "videoLangInterfaceNote": "Video dan siaran langsung dipilih secara automatik mengikut bahasa antara muka anda ({language}).",
-      "snapshots": "Snapshot, Praterbitan dan Calon Terbitan"
+      "snapshots": "Snapshot, Praterbitan dan Calon Terbitan",
+      "videoLangAsInterface": "{language}, sama seperti antara muka",
+      "videoLangChange": "Ubah",
+      "videoLangPicked": "{count, number} daripada {max, number} dipilih",
+      "videoLangDone": "Selesai"
     },
     "privacy": {
       "stats": "Statistik tanpa nama",
@@ -4533,7 +4554,7 @@
         "otherOpen": "Buka tangkap layar pemasangan {name} bertarikh {date}"
       },
       "start": {
-        "title": "Tangkap Layar Muncul Selepas Bermain",
+        "title": "Tangkap layar anda akan muncul di sini",
         "text": "Tangkap layar daripada semua pemasangan dikumpulkan di sini secara automatik, disusun mengikut pemasangan dan hari.",
         "steps": "Cara Ia Berfungsi",
         "create": "Cipta Pemasangan",
@@ -4869,7 +4890,10 @@
         "turnOn": "Turut akan diaktifkan: {names}",
         "held": "{title}: katalog sedang menyemak fail ini untuk mengesan perisian hasad, jadi fail ini belum boleh dipasang.",
         "instead": "Versi {number} projek ini sesuai dengan pemasangan ini.",
-        "takeInstead": "Guna versi {number}"
+        "takeInstead": "Guna versi {number}",
+        "gameRunning": "Minecraft sedang berjalan. Dunia akan disimpan dan permainan akan ditutup, kemudian pemasangan akan bermula.",
+        "closeAndInstall": "Tutup permainan dan pasang",
+        "closing": "Menutup permainan…"
       },
       "problems": {
         "intro": "Berdasarkan fail mod, permainan mungkin tidak dapat dimulakan kerana masalah ini:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Baiki dan main",
         "playNewer": "Kemas kini ke {n} dan main",
         "playOlder": "Kembali ke {n} dan main",
-        "playOff": "Nyahaktifkan dan main"
+        "playOff": "Nyahaktifkan dan main",
+        "driverTitle": "Pemacu grafik ini menyebabkan permainan ranap",
+        "driverHelp": "Permainan pemain lain sering ranap apabila menggunakan versi pemacu ini. Jika anda tetap melancarkan permainan, kami tidak akan bertanya lagi tentang versi ini.",
+        "driverText": "Permainan sering ranap apabila menggunakan pemacu {maker} {version}. Pemacu yang lebih baharu mungkin dapat mengatasinya.",
+        "driverTextFix": "Permainan sering ranap apabila menggunakan pemacu {maker} {version}. Versi {fix} mengatasi masalah ini.",
+        "driverUpdate": "Kemas kini pemacu grafik"
       },
       "world": {
         "title": "Tambah peta {title} ke {name}",
@@ -6088,7 +6117,7 @@
       "modsFrom": "Diambil daripada pemasangan “{name}”.",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "Ping akan lebih rendah jika {nick} membuka dunia ini: ping tertinggi dalam bilik akan menjadi sekitar {worst, number} ms berbanding {now, number} ms sekarang.",
-      "modsGuests": "Apabila rakan masuk, mereka mendapat mod yang diperlukan oleh permainan mereka dan boleh melihat dahulu mod mana yang baharu.",
+      "modsGuests": "Apabila rakan masuk ke bilik, mereka akan melihat dahulu mod yang belum mereka miliki. Kemudian, pelancar akan memasang mod yang diperlukan.",
       "restartingNow": "Memulakan semula",
       "stages": {
         "server": "Menyediakan pelayan dunia dan Java",
@@ -6315,7 +6344,8 @@
         "wake_failed": "Dunia tidak dapat dibuka. Komputer pemiliknya mungkin dimatikan atau sedang sibuk. Cuba lagi nanti.",
         "solo_harmful_mods": "Sesetengah mod dalam pemasangan ini disekat kerana berbahaya.",
         "handoff_active": "Dunia ini sedang dipindahkan kepada ahli lain. Tunggu sehingga pemindahan selesai atau batalkannya.",
-        "hosting_active": "Dunia ini sedang dibuka. Tutup dahulu sebelum menyerahkan tugas hos."
+        "hosting_active": "Dunia ini sedang dibuka. Tutup dahulu sebelum menyerahkan tugas hos.",
+        "no_files_yet": "Dunia ini belum mempunyai fail. Fail akan muncul selepas seseorang bermain di dalamnya buat kali pertama."
       },
       "import": {
         "open": "Import dunia",
@@ -6413,12 +6443,20 @@
         "createTitle": "Cipta dunia",
         "createText": "Cipta dunia baharu atau salin dunia pemain tunggal, dengan atau tanpa mod pemasangan.",
         "inviteTitle": "Jemput rakan",
-        "inviteText": "Hantar kod dalam sembang Rakan atau mana-mana aplikasi pemesejan.",
+        "inviteText": "Hantar kod dalam sembang Rakan atau melalui mana-mana aplikasi pemesejan.",
         "playTitle": "Main bersama",
-        "playText": "Dunia kekal dibuka selagi pelancar anda dibuka. Selepas setiap sesi permainan, pelancar menyimpan sandaran."
+        "playText": "Dunia kekal dibuka selagi pelancar anda dibuka. Selepas setiap sesi permainan, pelancar menyimpan sandaran.",
+        "phoneText": "Masuk ke dunia rakan dengan kod, atau jemput rakan ke dunia anda terus dari dalam permainan.",
+        "phoneSteps": "Cara menjemput rakan ke dunia anda",
+        "openTitle": "Buka dunia anda",
+        "openText": "Mulakan permainan dan masuk ke dunia pemain tunggal.",
+        "callTitle": "Ketik “Jemput rakan”",
+        "callText": "Butang ini ada dalam menu jeda permainan dan pada tab ini.",
+        "phonePlayText": "Dunia kekal dibuka selagi anda berada dalam permainan."
       },
       "tip": {
-        "mods": "Nak guna Mod dalam dunia anda? Semasa mencipta dunia, pilih Pemasangan dengan Mod. Pelancar akan memasang Mod yang sama untuk rakan anda secara automatik."
+        "mods": "Nak guna Mod dalam dunia anda? Semasa mencipta dunia, pilih Pemasangan dengan Mod. Pelancar akan memasang Mod yang sama untuk rakan anda secara automatik.",
+        "phone": "Mulakan permainan, masuk ke dunia pemain tunggal dan ketik “Jemput rakan” dalam menu jeda. Dunia kekal terbuka selagi anda berada dalam permainan."
       },
       "friendsNow": {
         "title": "Rakan dalam talian",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} menyelesaikan {count, plural, other {# misi}} di “{room}”"
       },
       "waiting": {
-        "closedTitle": "Dunia ditutup. Hanya {owner} boleh membukanya",
-        "closedText": "Dunia ini disimpan pada komputer {owner}. Anda boleh masuk selagi dunia ini dibuka.",
+        "closedText": "Hanya {owner} boleh membukanya",
         "sleepingTitle": "Dunia sedang tidur. Masuk untuk mengejutkannya",
         "sleepingText": "Dunia ini disimpan pada komputer {owner} yang sedang hidup. Dunia akan dibuka dalam kira-kira 30 saat.",
-        "openTitle": "Dunia dibuka: {online} daripada {max} bermain",
-        "openText": "Dunia ini dibuka pada komputer {owner}. Tekan Sertai untuk masuk.",
+        "openTitle": "{online} daripada {max} bermain",
+        "openText": "Dunia ini masih terbuka pada peranti {owner}",
         "usual": "Biasanya dibuka dari {from} hingga {to}",
         "write": "Mesej",
         "askOpen": "Minta dibuka",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "Permainan, Java dan mod dunia ini. Sebelum memasang mod, pelancar akan menunjukkan mod yang akan dipasang.",
         "prepButton": "Muat turun awal",
         "prepDone": "Semuanya telah dimuat turun. Anda boleh masuk dalam beberapa saat apabila dunia dibuka.",
-        "notify": "Beritahu saya apabila dunia dibuka"
+        "notify": "Beritahu saya apabila dunia dibuka",
+        "closedTitle": "Dunia ditutup"
       },
       "signedOut": {
         "ownTitle": "Dunia sendiri bersama kawan",
@@ -6568,7 +6606,8 @@
         "friendsText": "Lihat siapa yang sedang bermain dan Dunia yang boleh anda sertai.",
         "reviewsTitle": "Ulasan dan katalog",
         "reviewsText": "Beri penilaian untuk Mod dan tambah projek anda sendiri ke katalog.",
-        "skinsTitle": "Skin dan Jubah"
+        "skinsTitle": "Skin dan Jubah",
+        "phoneOwnText": "Masuk ke dunia rakan dengan kod tanpa memerlukan alamat IP atau port. Jemput mereka ke dunia anda terus dari dalam permainan."
       },
       "check": {
         "menu": "Semak sambungan",
@@ -6700,7 +6739,9 @@
           "done": "Penyerahan selesai.",
           "failed": "Penyerahan gagal."
         }
-      }
+      },
+      "keptOnPhone": "Pada telefon ini",
+      "phoneRoom": "Anda perlukan komputer untuk membuka bilik. Pada telefon, jemput rakan terus dari permainan: masuk ke dunia pemain tunggal dan ketik “Jemput rakan”."
     },
     "advancements": {
       "title": "Kemajuan",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Ini nampak seperti kod atau kata laluan. Fenek tak memerlukannya, jadi mesej ini tidak dihantar.",
         "menu": "Tindakan sembang Fenek",
-        "report": "Laporkan jawapan terakhir",
-        "reportHint": "Pasukan kami akan menyemak jawapan dan soalan anda",
-        "reported": "Terima kasih! Pasukan kami akan menyemak jawapan ini.",
         "clear": "Kosongkan perbualan",
         "clearAsk": "Kosongkan perbualan anda dengan Fenek? Perbualan ini hanya disimpan pada peranti ini.",
         "clearYes": "Kosongkan",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Sandarkan dunia {name}",
           "backupWorldDone": "Dunia {name} telah disandarkan",
           "worldMissing": "Tiada dunia bernama {name} dalam pemasangan ini"
+        },
+        "helped": {
+          "ask": "Adakah ini membantu?",
+          "yes": "Ya",
+          "no": "Tidak",
+          "why": "Apa masalahnya?",
+          "hint": "Pasukan hanya akan melihat soalan dan jawapan ini, tanpa nama anda atau perbualan yang lain.",
+          "reasons": {
+            "off_topic": "Lari topik",
+            "not_worked": "Tak berkesan",
+            "unclear": "Susah difahami"
+          },
+          "again": "Cuba jawapan lain",
+          "askAgain": "Itu tak membantu. Cuba beri jawapan lain."
         }
       },
       "safetyTipShort": "Jangan beritahu sesiapa kata laluan atau kod daripada e-mel dan SMS anda, walaupun rakan sendiri."
@@ -9091,7 +9143,11 @@
         "afterText": "Pelancar akan mengesan pemacu dan mematikan mod keserasian secara automatik.",
         "openMaker": "Buka laman {maker}",
         "openWindows": "Buka Windows Update",
-        "notNow": "Bukan sekarang"
+        "notNow": "Bukan sekarang",
+        "crashTitle": "Kemas kini pemacu grafik?",
+        "crashLead": "Permainan terhenti akibat ralat pemacu grafik. Pemacu yang lebih baharu biasanya dapat mengatasinya.",
+        "crashAfterTitle": "Kemudian main semula",
+        "crashAfterText": "Jika permainan masih terhenti, lancarkannya dalam mod keserasian."
       },
       "auto": {
         "title": "Permainan kini lebih lancar",
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "Pilihan JVM mesti dalam satu baris, tanpa aksara kawalan.",
     "Couldn’t check Java": "Java tidak dapat disemak",
     "Couldn’t start Java.": "Java tidak dapat dimulakan.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java tidak dibenarkan bermula. Antivirus atau tetapan keselamatan sistem anda mungkin menyekatnya. Benarkan Java Pelancar, kemudian cuba lagi.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java tidak dapat dimulakan. Antivirus atau tetapan keselamatan sistem anda mungkin menyekatnya. Benarkan Java yang digunakan oleh Pelancar dijalankan, kemudian cuba lagi.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod tiada pelayan: dunia dengan mod memerlukan Fabric, Quilt, Forge atau NeoForge.",
     "LabyMod isn’t available for this game version while parental control is on.": "LabyMod tidak tersedia untuk versi permainan ini semasa Kawalan Ibu Bapa dihidupkan.",
     "LabyMod isn’t available on this system yet.": "LabyMod belum tersedia pada sistem ini.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Versi permainan pelayan ini belum diketahui.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Java ini dibuat untuk Mac dengan Apple silicon dan tidak boleh dijalankan pada Mac ini. Pilih Java lain dalam tetapan permainan atau biarkan pelancar memilihnya.",
     "Handoff failed: the world’s settings are too big.": "Pemindahan gagal: tetapan dunia terlalu besar.",
-    "Hosting was stopped while the world started.": "Pengehosan dihentikan semasa dunia sedang dimulakan."
+    "Hosting was stopped while the world started.": "Pengehosan dihentikan semasa dunia sedang dimulakan.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java tidak dapat membaca laluan folder ini, jadi permainan tidak dapat dijalankan daripadanya. Pilih folder yang laluannya hanya mengandungi huruf Latin dan angka, tanpa “!”.",
+    "This world hasn’t been played yet, so it has no files.": "Dunia ini belum pernah dimainkan, jadi belum ada fail."
   }
 }

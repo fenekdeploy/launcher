@@ -75,6 +75,8 @@
   inset-block-end: calc(var(--bar-height) + var(--space-3));
   z-index: 40;
   display: grid;
+  /* A long installation or file name wraps or is cut, never widens the panel. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-3);
   inline-size: min(26.25rem, calc(100vw - var(--rail-width) - 2 * var(--space-3)));
@@ -128,6 +130,7 @@
 /* The running operation, or the launcher's own update. */
 .card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
@@ -140,6 +143,7 @@
 
 .group {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
 }
 

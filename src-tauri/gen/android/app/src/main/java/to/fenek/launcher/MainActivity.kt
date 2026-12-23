@@ -29,8 +29,11 @@ class MainActivity : TauriActivity() {
     // Light icons on the rail's dark green, which also fills the bars' strips.
     val bars = SystemBarStyle.dark(getColor(R.color.system_bars))
     enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+    // Before the plugins read the screen's links (GamePlugin), which may happen in it.
+    restored = savedInstanceState != null
     super.onCreate(savedInstanceState)
     now = java.lang.ref.WeakReference(this)
+    leftForGame = false
     // Back steps back in the page (its screens and windows keep one history entry while
     // open, src/app/useBackCloses.ts), then leaves. Tauri's own Back follows only the
     // process's first screen and its first page: a screen made again (a kept process, a
@@ -83,10 +86,53 @@ class MainActivity : TauriActivity() {
     if (!isChangingConfigurations) StayPlugin.screen(false)
     if (now?.get() === this) now = null
     super.onDestroy()
+    // The window library never ends its web view, so a screen closed for a game would keep
+    // its page and renderer bound; this one is ended here. A call the core still makes to
+    // it is refused by the web view with a warning, never a crash.
+    if (closedForGame) {
+      page?.let { web ->
+        (web.parent as? android.view.ViewGroup)?.removeView(web)
+        web.stopLoading()
+        web.destroy()
+        android.util.Log.i("game", "launcher screen: page ended")
+      }
+      page = null
+    }
+  }
+
+  // Set when this screen closes for a game, never for a turn of the phone.
+  private var closedForGame = false
+
+  // Whether Android made this screen again from its saved state (a turn, a change of the
+  // phone's settings): the links of its intent were read by the screen before it.
+  var restored = false
+    private set
+
+  // Back in sight while a game runs, by any way at all (the recent apps, the app's icon,
+  // the notification, a link): Android's single task then ends the LauncherBack under
+  // the game without showing it, and this screen must stay (game/GamePlugin.kt,
+  // leaveLauncher).
+  override fun onRestart() {
+    super.onRestart()
+    LauncherBack.waiting = false
+  }
+
+  // Closes this screen while a game plays (game/GamePlugin.kt, leaveLauncher): its renderer
+  // first stops being one Android keeps, then the screen and its web view end.
+  fun closeForGame() {
+    closedForGame = true
+    leftForGame = true
+    page?.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_WAIVED, true)
+    finish()
   }
 
   companion object {
     @Volatile private var now: java.lang.ref.WeakReference<MainActivity>? = null
+
+    // Whether this screen was closed for a game (game/GamePlugin.kt, leaveLauncher), so
+    // LauncherBack opens it again when the launcher's task comes back; a screen made since
+    // says it no longer is.
+    @Volatile var leftForGame = false
 
     // The launcher's screen now. The app's plugins are made once a process, with the
     // first screen: after the player swiped it away and opened the launcher again in a

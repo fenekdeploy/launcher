@@ -7,10 +7,10 @@ import { runGuide } from '../../app/guide';
 import { FriendsCorner } from './FriendsCorner';
 import {
   askFenek,
+  asksHelped,
   earlierTurns,
   handed,
   loadConversation,
-  reportable,
   takeHanded,
 } from './fenekStore';
 
@@ -24,6 +24,11 @@ const ME = { id: '00000000-0000-4000-8000-000000000001', nick: 'Steve_2' };
 const MARK = '0123456789abcdef0123456789abcdef';
 const KEY = `fenek.chat.${ME.id}`;
 const HOSTILE = '<img src=x onerror="alert(1)"><script>alert(2)</script>';
+
+/** The word of a counted step. */
+function step(args: unknown): string {
+  return (args as { step: string }).step;
+}
 
 function view(): FriendsView {
   return {
@@ -65,6 +70,7 @@ function setup(
       calls.push({ cmd, args });
       if (cmd === 'friends_state') return view();
       if (cmd === 'fenek_status') return true;
+      if (cmd === 'get_app_snapshot') return snapshot;
       const answer = answers[cmd];
       if (answer !== undefined) return answer(args);
       return null;
@@ -353,19 +359,110 @@ describe('Fenek in Friends', () => {
     expect(calls.some((c) => c.cmd === 'fenek_ask')).toBe(false);
   });
 
-  it('reports the last answer with its question, once', async () => {
+  it('sends an answer that did not help with what was wrong, and asks for another', async () => {
+    let asked = 0;
+    const { calls } = setup({
+      fenek_ask: () => {
+        asked += 1;
+        return words({ text: `Answer ${String(asked)}.` });
+      },
+    });
+    const panel = await openFenek();
+    ask(panel, 'How do I add mods?');
+    fireEvent.click(await within(panel).findByRole('button', { name: 'No' }));
+    expect(
+      calls.find((c) => c.cmd === 'stats_fenek' && step(c.args) === 'helped_no'),
+    ).toBeDefined();
+    // Nothing goes to the team before the player says what was wrong.
+    expect(calls.some((c) => c.cmd === 'fenek_report')).toBe(false);
+    expect(within(panel).getByRole('button', { name: 'Off topic' })).toHaveFocus();
+    fireEvent.click(within(panel).getByRole('button', { name: "Didn't work" }));
+    const again = await within(panel).findByRole('button', { name: 'Try another answer' });
+    expect(within(panel).getByText('Sent to the team')).toBeVisible();
+    expect(calls.filter((c) => c.cmd === 'fenek_report').map((c) => c.args)).toEqual([
+      {
+        question: 'How do I add mods?',
+        answer: words({ text: 'Answer 1.' }),
+        reason: 'not_worked',
+        lang: 'en',
+      },
+    ]);
+    fireEvent.click(again);
+    expect(await within(panel).findByText('Answer 2.')).toBeVisible();
+    const last = calls.filter((c) => c.cmd === 'fenek_ask').at(-1)?.args as { text: string };
+    expect(last.text).toMatch(/Try another answer/);
+    // The row stands under the last answer alone.
+    expect(within(panel).getAllByRole('button', { name: 'No' })).toHaveLength(1);
+    expect(within(panel).queryByText('Sent to the team')).toBeNull();
+  });
+
+  it('sends what was wrong once, however often it is pressed', async () => {
+    let done: (() => void) | undefined;
+    const { calls } = setup({
+      fenek_ask: () => words(),
+      fenek_report: () =>
+        new Promise<null>((resolve) => {
+          done = () => {
+            resolve(null);
+          };
+        }),
+    });
+    const panel = await openFenek();
+    ask(panel, 'How do I add mods?');
+    fireEvent.click(await within(panel).findByRole('button', { name: 'No' }));
+    fireEvent.click(within(panel).getByRole('button', { name: "Didn't work" }));
+    const other = within(panel).getByRole('button', { name: 'Off topic' });
+    expect(other).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(other);
+    expect(calls.filter((c) => c.cmd === 'fenek_report')).toHaveLength(1);
+    done?.();
+    expect(await within(panel).findByText('Sent to the team')).toBeVisible();
+  });
+
+  it('keeps the question being written when another answer cannot be asked for', async () => {
+    let asked = 0;
+    setup({
+      fenek_ask: () => {
+        asked += 1;
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- the core's problem code, as IPC rejects
+        if (asked > 1) throw 'limit';
+        return words();
+      },
+    });
+    const panel = await openFenek();
+    ask(panel, 'How do I add mods?');
+    fireEvent.click(await within(panel).findByRole('button', { name: 'No' }));
+    fireEvent.click(within(panel).getByRole('button', { name: 'Hard to follow' }));
+    const again = await within(panel).findByRole('button', { name: 'Try another answer' });
+    const field = within(panel).getByRole('textbox', { name: 'Ask Fenek' });
+    fireEvent.change(field, { target: { value: 'And shaders?' } });
+    fireEvent.click(again);
+    expect(await within(panel).findByRole('alert')).toHaveTextContent(/questions for today/);
+    expect(field).toHaveValue('And shaders?');
+    expect(within(panel).getByRole('button', { name: 'Try another answer' })).toBeVisible();
+  });
+
+  it('puts "Did this help?" away on a yes, and sends nothing to the team', async () => {
     const { calls } = setup({ fenek_ask: () => words() });
     const panel = await openFenek();
     ask(panel, 'How do I add mods?');
-    await within(panel).findByRole('button', { name: 'Open Mods' });
-    fireEvent.click(within(panel).getByRole('button', { name: 'Fenek chat actions' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: /Report the last answer/ }));
-    expect(await within(panel).findByText(/team will check/)).toBeVisible();
-    expect(calls.find((c) => c.cmd === 'fenek_report')?.args).toEqual({
-      question: 'How do I add mods?',
-      answer: words(),
-    });
-    expect(reportable(loadConversation(ME.id).lines)).toBeNull();
+    fireEvent.click(await within(panel).findByRole('button', { name: 'Yes' }));
+    expect(within(panel).queryByText('Did this help?')).toBeNull();
+    expect(
+      calls.find((c) => c.cmd === 'stats_fenek' && step(c.args) === 'helped_yes'),
+    ).toBeDefined();
+    expect(calls.some((c) => c.cmd === 'fenek_report')).toBe(false);
+    const { lines } = loadConversation(ME.id);
+    expect(lines.at(-1)?.helped).toBe('yes');
+    expect(asksHelped(lines, lines.length - 1)).toBe(false);
+  });
+
+  it('asks whether it helped only under an answer in its own words', async () => {
+    setup({ fenek_ask: () => words({ kind: 'safety', text: '', mark: '' }) });
+    const panel = await openFenek();
+    ask(panel, 'x');
+    expect(await within(panel).findByText(/adult you trust/)).toBeVisible();
+    expect(within(panel).queryByText('Did this help?')).toBeNull();
   });
 
   it('opens with a question another screen wrote in', async () => {

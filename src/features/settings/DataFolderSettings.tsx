@@ -95,7 +95,11 @@ function DataFolder({ busy }: { busy: boolean }) {
   return (
     <>
       {!pending && !move.pending && <DataPlaceNotice where="settings" />}
-      <p>{t.modes[location.mode]}</p>
+      <p>
+        {location.mode === 'default' && location.defaultForJava
+          ? t.modes.defaultForJava
+          : t.modes[location.mode]}
+      </p>
       <p className={styles.path} dir="ltr">
         {location.path}
       </p>

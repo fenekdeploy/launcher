@@ -91,7 +91,7 @@
         "faq1q": "Man ir maz abonentu. Vai varu piedalīties?",
         "faq1a": "Jā. Mēs maksājam par skatījumiem, nevis abonentiem. Arī jauna kanāla Short var savākt tūkstošiem skatījumu.",
         "faq2q": "Vai tā ir īsta nauda?",
-        "faq2a": "Jā. Kad kontā sakrāti vismaz {threshold}, izmaksas nonāk tavā makā kriptovalūtās, piemēram, USDT. Vienas USDT monētas vērtību paredzēts uzturēt aptuveni viena ASV dolāra līmenī.",
+        "faq2a": "Jā. Kad kontā sakrāti vismaz {threshold}, izmaksas nonāk jūsu makā kriptovalūtās, piemēram, USDT. Vienas USDT monētas vērtību paredzēts uzturēt aptuveni viena ASV dolāra līmenī.",
         "faq3q": "Kur varu publicēt?",
         "faq3a": "YouTube, VK Video un VK ierakstos, Twitch un Twitch klipos, Telegram un Rutube. Vēlāk pievienosim citas platformas. Vienu un to pašu video vari publicēt visās.",
         "step3": "Atsūti mums video, un mēs {days, plural, zero {# dienas} one {# dienu} other {# dienas}} maksāsim par katriem 1 000 skatījumiem."
@@ -2213,7 +2213,8 @@
       "gameRunning": "Spēle ir palaista.",
       "runningCommand": "Izpilda komandu…",
       "offline": "Nav interneta savienojuma. Instalētās versijas joprojām var palaist, bet Microsoft kontus nevar pārbaudīt tiešsaistē, tāpēc vairāku spēlētāju režīms un Realms var nedarboties. Instalēšana un atjaunošana gaidīs rindā, līdz savienojums atjaunosies.",
-      "graphicsRestarted": "Spēle pārstartēta citā grafikas režīmā."
+      "graphicsRestarted": "Spēle pārstartēta citā grafikas režīmā.",
+      "backToGame": "Atpakaļ spēlē"
     },
     "createForm": {
       "title": "Jauna instalācija",
@@ -2537,7 +2538,7 @@
           "lock": "Bloķēt grūtību",
           "lockHint": "Tad to nevarēs mainīt spēlē, bet šeit vienmēr varēsi atbloķēt.",
           "cheats": "Atļaut krāpšanos",
-          "cheatsHint": "Ļauj izmantot /gamemode, /time, /tp un citas komandas. Sasniegumi joprojām darbojas.",
+          "cheatsHint": "Ļauj izmantot /gamemode, /time, /tp un citas komandas. Sasniegumus joprojām var iegūt.",
           "hardcore": "Nežēlīgā režīma pasaule: grūtība vienmēr ir «Grūta», un spēle neļauj to mainīt.",
           "inUse": "Šī pasaule pašlaik ir atvērta spēlē. Aizver to, lai mainītu noteikumus.",
           "written": "Saglabāts pasaulē. Spēle piemēros izmaiņas, nākamreiz atverot pasauli.",
@@ -2545,7 +2546,7 @@
           "titleRules": "Pasaules noteikumi",
           "mode": "Spēlētāja režīms",
           "modeHint": "Tam, kurš spēlē šajā pasaulē šajā datorā.",
-          "makeNormal": "Pārslēgt uz parastu izdzīvošanu",
+          "makeNormal": "Pārslēgt uz parasto izdzīvošanas režīmu",
           "optionsHint": "Šajā spēles versijā visām instalācijas pasaulēm ir kopīga grūtība.",
           "earlier": "Palaidējs pēdējoreiz mainīja šos noteikumus: {when}.",
           "gameRules": "Spēles noteikumi",
@@ -2570,7 +2571,7 @@
           "openElsewhere": "atvērta citā ierīcē",
           "openNotice": "Viena no šīm pasaulēm pašlaik ir atvērta citā ierīcē. Ja atvērsi to arī šeit, tiks saglabātas abas kopijas."
         },
-        "syncOff": "“{name}” paliek tikai šajā ierīcē. Kopija mākonī saglabājas.",
+        "syncOff": "Pasaule “{name}” tagad glabājas tikai šajā ierīcē. Kopija mākonī saglabājas.",
         "syncOn": "“{name}” atkal tiek sinhronizēts."
       },
       "graphicsByPack": "Nosaka modu pakas autors",
@@ -2586,8 +2587,9 @@
       "phoneRendererAuto": "Automātiski",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Automātiski tiek izvēlēts MobileGlues versijai 1.17 un jaunākām, bet GL4ES — modu pakām ar versiju 1.16 un vecākām. Mainiet šo iestatījumu tikai tad, ja spēlē vai modā ir attēlošanas kļūdas.",
-      "phoneRendererWarnMobileglues": "MobileGlues neatbalsta OpenGL 2.1 fiksētās funkcijas — Minecraft versijā 1.16 un vecākās ekrāns var būt tukšs. Izmantojiet GL4ES (vai iestatījumu “Automātiski”)."
+      "phoneRendererHint": "Iestatījums “Automātiski” izvēlas MobileGlues modu pakām ar Minecraft 1.17 un jaunākām versijām, bet GL4ES — ar 1.16 un vecākām. Mainiet šo iestatījumu tikai tad, ja spēlē vai modā ir attēlošanas kļūdas.",
+      "phoneRendererWarnMobileglues": "MobileGlues neatbalsta OpenGL 2.1 fiksētās funkcijas, tāpēc Minecraft versijā 1.16 un vecākās ekrāns var palikt tukšs. Izvēlieties GL4ES vai “Automātiski”.",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Ieteicams: {mib, number, ::group-off} MiB — {reason}.",
@@ -2655,7 +2657,8 @@
         "switch_graphics": "Palaist ar citu videokarti",
         "compat_mode": "Palaist saderības režīmā",
         "without_sandbox": "Palaist bez smilškastes",
-        "move_data": "Pārvietot datus uz drošu mapi"
+        "move_data": "Pārvietot datus uz drošu mapi",
+        "update_driver": "Atjaunināt videokartes draiveri"
       },
       "kinds": {
         "jvm_option": {
@@ -2726,12 +2729,12 @@
         "mixin_failed": {
           "title": "Mods nevarēja mainīt spēles kodu",
           "cause": "{modId, select, none {Modam} other {Modam {modId}}} neizdevās veikt izmaiņas spēlē (Mixin). Parasti tas ir paredzēts citai Minecraft vai cita moda versijai vai nav saderīgs ar citu modu.",
-          "fix": "Atjaunini vai noņem šo modu. Tā lapā ir norādīta šai Minecraft versijai un modu ielādētājam paredzētā versija."
+          "fix": "Atjauniniet vai noņemiet šo modu. Tā lapā ir norādīts, kura versija der jūsu Minecraft versijai un modu ielādētājam."
         },
         "mod_failed_to_load": {
           "title": "Modu neizdevās palaist",
           "cause": "{modId, select, none {Modā} other {Modā {modId}}} radās kļūda, kad modu ielādētājs to palaida.",
-          "fix": "Atjaunini vai noņem to. Ja kļūme sākās nesen, noņem pēdējos pievienotos modus."
+          "fix": "Atjauniniet vai noņemiet to. Ja kļūme sākās nesen, noņemiet pēdējos pievienotos modus."
         },
         "optifine_conflict": {
           "title": "OptiFine šeit nedarbojas",
@@ -2741,7 +2744,7 @@
         "out_of_memory": {
           "title": "Spēlei pietrūka atmiņas",
           "cause": "{options, select, none {Spēle izmantoja visu tai piešķirto atmiņu — {memory, number, ::group-off} MiB.} other {Spēle izmantoja visu atmiņu, ko tai piešķīra JVM parametrs {options}, — {memory, number, ::group-off} MiB.}}",
-          "fix": "{options, select, none {Piešķir instalācijai vairāk atmiņas: sākumam derēs {suggested, number, ::group-off} MiB. Daudziem modiem, šeideriem vai lielam attēlošanas attālumam vajag vairāk.} other {Noņem {options} no instalācijas JVM parametriem un norādi atmiņas apjomu instalācijas iestatījumos: sākumam derēs {suggested, number, ::group-off} MiB. JVM parametrs ignorē šo iestatījumu.}}"
+          "fix": "{options, select, none {{suggested, select, none {Tālrunī vairs nav brīvas atmiņas, ko piešķirt spēlei. Samaziniet attēlošanas attālumu vai noņemiet daļu modu un šeideru, tad palaidiet spēli vēlreiz.} other {Piešķiriet instalācijai vairāk atmiņas: sākumam derēs {suggested, number, ::group-off} MiB. Ja ir daudz modu, ieslēgti šeideri vai liels attēlošanas attālums, atmiņas var vajadzēt vairāk.}}} other {Noņemiet {options} no instalācijas JVM parametriem un norādiet atmiņas apjomu instalācijas iestatījumos: sākumam derēs {suggested, number, ::group-off} MiB. JVM parametrs ignorē šo iestatījumu.}}"
         },
         "pack_needs_memory": {
           "title": "Modu pakai vajag vairāk atmiņas",
@@ -2855,8 +2858,8 @@
         },
         "phone_graphics": {
           "title": "Tālruņa grafikas avārija",
-          "cause": "Spēle avarēja tālruņa grafikas sistēmā{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues slānī)} gl4es { (gl4es slānī)} other {}}: {module}.",
-          "fix": "Samazini grafikas iestatījumus un izslēdz šeiderus. Ja avārijas atkārtojas, atjaunini tālruņa sistēmu un nosūti mums avārijas pārskatu, lai varam izpētīt problēmu šajā tālrunī."
+          "cause": "Spēle avarēja tālruņa grafikas draiverī{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues slānī)} gl4es { (gl4es slānī)} other {}}: {module}.",
+          "fix": "Pazeminiet grafikas kvalitāti un izslēdziet šeiderus. Ja avārijas atkārtojas, atjauniniet tālruņa sistēmu un nosūtiet mums avārijas pārskatu, lai varam izpētīt problēmu jūsu tālruņa modelī."
         },
         "phone_crash": {
           "title": "Spēles avārija tālrunī ārpus Java",
@@ -3030,7 +3033,12 @@
       },
       "fixedIn": "Šī kļūda jau ir novērsta Fenek {version}. Atjauniniet palaidēju un palaidiet spēli vēlreiz.",
       "updateLauncher": "Atjaunināt palaidēju",
-      "compatAuto": "Videokarte nevarēja atvērt spēli, tāpēc palaidējs ieslēdza saderības režīmu un palaiž to vēlreiz. Šo režīmu vari izslēgt instalācijas iestatījumos."
+      "compatAuto": "Videokarte nevarēja atvērt spēli, tāpēc palaidējs ieslēdza saderības režīmu un palaiž to vēlreiz. Šo režīmu vari izslēgt instalācijas iestatījumos.",
+      "loaderModList": {
+        "title": "Kļūda {loader} modu sarakstā",
+        "cause": "{loader} avarēja modu sarakstā. Tā ir paša modu ielādētāja, nevis jūsu modu kļūda.",
+        "fix": "Nākamreiz modu sarakstā neizmantojiet meklēšanu un kārtošanu. Ar jūsu modiem un pasaulēm viss ir kārtībā."
+      }
     },
     "reports": {
       "offer": "Nosūtīt ziņojumu izstrādātājiem",
@@ -3223,7 +3231,19 @@
       "allMine": "Visas manas atsauksmes",
       "fresh": "Jauna",
       "retry": "Mēģināt vēlreiz",
-      "needWords": "Vispirms uzrakstiet dažus vārdus."
+      "needWords": "Vispirms uzrakstiet dažus vārdus.",
+      "complaint": {
+        "legend": "Kas nav kārtībā ar serveri {name}?",
+        "reasons": {
+          "not_working": "Nevar pievienoties vai nedarbojas",
+          "scam": "Krāpšana: prasa naudu vai paroli",
+          "abuse": "Rupjības, lamāšanās vai 18+ saturs",
+          "wrong_info": "Apraksts neatbilst patiesībai",
+          "other": "Kaut kas cits"
+        },
+        "details": "Sīkāk (nav obligāti)",
+        "detailsExample": "Piemēram: čatā kāds prasa jūsu konta paroli"
+      }
     },
     "deleteInstance": {
       "delete": "Dzēst instalāciju",
@@ -3674,7 +3694,8 @@
         "modes": {
           "default": "Operētājsistēmas piešķirtā lietotāja mape.",
           "custom": "Tevis izvēlēta mape.",
-          "portable": "Pārnēsājamais režīms: dati glabājas blakus palaidējam, tāpēc visu mapi vari pārvietot uz citu datoru."
+          "portable": "Pārnēsājamais režīms: dati glabājas blakus palaidējam, tāpēc visu mapi vari pārvietot uz citu datoru.",
+          "defaultForJava": "Jūsu personīgā mape mapē ProgramData, jo Java nevar nolasīt jūsu lietotāja mapes nosaukumu."
         },
         "choose": "Pārvietot uz citu mapi…",
         "toDefault": "Atgriezt noklusējuma mapē",
@@ -3806,7 +3827,7 @@
       "friends": "Draugi plūsmā",
       "friendsHint": "Uzaicinājumi uz pasaulēm, draugu atvērtās pasaules un draudzības pieprasījumi.",
       "worldBackups": "Atgādināt par pasauļu rezerves kopijām",
-      "worldBackupsHint": "Kartīte, ja pasaulei, kurā nesen spēlēji, divas nedēļas nav izveidota rezerves kopija.",
+      "worldBackupsHint": "Kartīte parādās, ja nesen spēlētai pasaulei divas nedēļas nav izveidota rezerves kopija.",
       "memories": "Ekrānuzņēmumi no pagātnes",
       "memoriesHint": "Reizi nedēļā — pirms mēneša vai gada uzņemts ekrānuzņēmums.",
       "week": "Nedēļas kopsavilkums",
@@ -3867,7 +3888,7 @@
       "forYouTitle": "Cilne «Jums»",
       "forYouHint": "Izvēlieties, kuras jums pielāgotās kartītes rādīt cilnē «Jums». Jebkuru kartīti varat arī paslēpt tās izvēlnē ⋯.",
       "forYouResume": "Turpināt spēli",
-      "forYouResumeHint": "Ātra 1–2 pēdējo spēlēto instalāciju palaišana ar tajās pavadītā laika statistiku.",
+      "forYouResumeHint": "Ātra palaišana vienai vai divām instalācijām, kurās pēdējoreiz spēlējāt.",
       "forYouMods": "Modi un modu pakas jūsu instalācijām",
       "forYouModsHint": "Saderīgi modi, šeideri un modu pakas jūsu spēles versijai un modu ielādētājam.",
       "forYouServers": "Serveri jūsu versijai",
@@ -3878,13 +3899,13 @@
       "forYouTipHint": "Īss ikdienas padoms par palaidēja iespējām un īsinājumtaustiņiem.",
       "videoLanguagesTitle": "Video un tiešraižu valodas",
       "videoLanguagesHint": "Izvēlieties vienu vai vairākas valodas (līdz {max, number}) vai izmantojiet saskarnes valodu.",
-      "videoLangInterface": "Saskarnes valoda ({language})",
-      "videoLangCustom": "Izvēlētās valodas ({count, number})",
       "videoLangSearch": "Meklēt valodas ({count, number})",
-      "videoLangEmpty": "Nav izvēlēta neviena valoda — tiek izmantota saskarnes valoda ({language}).",
       "videoLangLimit": "Atlasīts maksimālais valodu skaits: {max, number}. Noņemiet vienu, lai pievienotu citu.",
       "videoLangRemove": "Noņemt {name}",
-      "videoLangInterfaceNote": "Video un tiešraides tiek automātiski atlasīti atbilstoši saskarnes valodai ({language})."
+      "videoLangAsInterface": "{language}, tāpat kā saskarnē",
+      "videoLangChange": "Mainīt",
+      "videoLangPicked": "Izvēlēts: {count, number} no {max, number}",
+      "videoLangDone": "Gatavs"
     },
     "privacy": {
       "stats": "Anonīma statistika",
@@ -4358,7 +4379,7 @@
         "otherOpen": "Atvērt instalācijas {name} ekrānuzņēmumu no {date}"
       },
       "start": {
-        "title": "Ekrānuzņēmumi parādīsies pēc pirmās spēles",
+        "title": "Šeit parādīsies jūsu ekrānuzņēmumi",
         "text": "Visu instalāciju ekrānuzņēmumi šeit parādās automātiski, sakārtoti pēc instalācijas un dienas.",
         "steps": "Kā tas darbojas",
         "create": "Izveido instalāciju",
@@ -4694,7 +4715,10 @@
         "turnOn": "Kopā ar to tiks ieslēgti: {names}",
         "held": "{title}: katalogs pārbauda, vai šajā failā nav ļaunprogrammatūras, tāpēc to pagaidām nevar instalēt.",
         "instead": "Šī projekta versija {number} der šai instalācijai.",
-        "takeInstead": "Izmantot versiju {number}"
+        "takeInstead": "Izmantot versiju {number}",
+        "gameRunning": "Minecraft pašlaik darbojas. Spēle saglabās jūsu pasauli un aizvērsies, tad sāksies instalēšana.",
+        "closeAndInstall": "Aizvērt spēli un instalēt",
+        "closing": "Aizver spēli…"
       },
       "problems": {
         "intro": "Spriežot pēc modu failiem, šo problēmu dēļ spēle var nepalaisties:",
@@ -4743,7 +4767,12 @@
         "fixPlay": "Izlabot un spēlēt",
         "playNewer": "Atjaunināt uz {n} un spēlēt",
         "playOlder": "Atgriezties pie {n} un spēlēt",
-        "playOff": "Izslēgt un spēlēt"
+        "playOff": "Izslēgt un spēlēt",
+        "driverTitle": "Šis videodraiveris izraisa spēles avāriju",
+        "driverHelp": "Ar šo draivera versiju citiem spēlētājiem spēle bieži avarē. Ja tomēr palaidīsiet spēli, par šo versiju vairs nejautāsim.",
+        "driverText": "Ar {maker} draivera versiju {version} spēle bieži avarē. Jaunāks draiveris var to novērst.",
+        "driverTextFix": "Ar {maker} draivera versiju {version} spēle bieži avarē. Versijā {fix} šī problēma ir novērsta.",
+        "driverUpdate": "Atjaunināt videodraiveri"
       },
       "world": {
         "title": "Pievienot karti {title} instalācijai «{name}»",
@@ -5913,7 +5942,7 @@
       "modsFrom": "No instalācijas «{name}».",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "Aizture būtu mazāka, ja pasauli atvērtu {nick}: lielākā aizture istabā būtu ap {worst, number} ms pašreizējo {now, number} ms vietā.",
-      "modsGuests": "Pievienojoties draugi saņem savai spēlei vajadzīgos modus un vispirms redz, kuri no tiem ir jauni.",
+      "modsGuests": "Pievienojoties istabai, draugi vispirms redzēs, kuru modu viņiem vēl nav. Pēc tam Palaidējs instalēs vajadzīgos modus.",
       "restartingNow": "Restartējas",
       "stages": {
         "server": "Sagatavojam pasaules serveri un Java",
@@ -6140,7 +6169,8 @@
         "wake_failed": "Pasaule neatvērās. Šķiet, tās īpašnieka dators ir izslēgts vai aizņemts. Mēģini vēlāk.",
         "solo_harmful_mods": "Daži modi šajā instalācijā ir bloķēti kā kaitīgi.",
         "handoff_active": "Šī pasaule pašlaik tiek nodota citam dalībniekam. Sagaidiet, līdz nodošana ir pabeigta, vai atceliet to.",
-        "hosting_active": "Pasaule pašlaik ir atvērta. Pirms nododat tās uzturēšanu citam dalībniekam, aizveriet to."
+        "hosting_active": "Pasaule pašlaik ir atvērta. Pirms nododat tās uzturēšanu citam dalībniekam, aizveriet to.",
+        "no_files_yet": "Šai pasaulei vēl nav failu. Tie parādīsies, kad kāds tajā pirmoreiz uzspēlēs."
       },
       "import": {
         "open": "Importēt pasauli",
@@ -6238,12 +6268,20 @@
         "createTitle": "Izveido pasauli",
         "createText": "Izveido jaunu pasauli vai nokopē vienspēlētāja pasauli — ar instalācijas modiem vai bez tiem.",
         "inviteTitle": "Uzaicini draugus",
-        "inviteText": "Nosūti kodu čatā «Draugi» vai jebkurā saziņas lietotnē.",
+        "inviteText": "Nosūtiet kodu čatā «Draugi» vai jebkurā saziņas lietotnē.",
         "playTitle": "Spēlējiet kopā",
-        "playText": "Pasaule ir pieejama, kamēr tavs palaidējs ir atvērts. Pēc katras spēlēšanas reizes palaidējs saglabā rezerves kopiju."
+        "playText": "Pasaule ir pieejama, kamēr tavs palaidējs ir atvērts. Pēc katras spēlēšanas reizes palaidējs saglabā rezerves kopiju.",
+        "phoneText": "Pievienojieties drauga pasaulei ar kodu vai uzaiciniet draugus savā pasaulē tieši no spēles.",
+        "phoneSteps": "Kā uzaicināt draugus savā pasaulē",
+        "openTitle": "Atveriet savu pasauli",
+        "openText": "Palaidiet spēli un atveriet vienspēlētāja pasauli.",
+        "callTitle": "Nospiediet «Uzaicināt draugus»",
+        "callText": "Poga ir spēles pauzes izvēlnē un šajā cilnē.",
+        "phonePlayText": "Pasaule ir pieejama, kamēr esat spēlē."
       },
       "tip": {
-        "mods": "Gribi pasauli ar modiem? Veidojot pasauli, izvēlies instalāciju ar modiem. Palaidējs taviem draugiem automātiski instalēs tos pašus modus."
+        "mods": "Gribi pasauli ar modiem? Veidojot pasauli, izvēlies instalāciju ar modiem. Palaidējs taviem draugiem automātiski instalēs tos pašus modus.",
+        "phone": "Palaidiet spēli, atveriet vienspēlētāja pasauli un pauzes izvēlnē nospiediet “Uzaicināt draugus”. Pasaule paliek atvērta, kamēr esat spēlē."
       },
       "friendsNow": {
         "title": "Draugi tiešsaistē",
@@ -6351,12 +6389,11 @@
         "quests": "{nick} izpildīja {count, plural, zero {# uzdevumus} one {# uzdevumu} other {# uzdevumus}} pasaulē “{room}”"
       },
       "waiting": {
-        "closedTitle": "Pasaule ir aizvērta. To var atvērt tikai {owner}",
-        "closedText": "Pasaule glabājas {owner} datorā. Vari pievienoties, kamēr tā ir atvērta.",
+        "closedText": "To var atvērt tikai {owner}",
         "sleepingTitle": "Pasaule guļ. Pievienojies, lai to pamodinātu",
         "sleepingText": "Pasaule glabājas {owner} datorā, kas ir ieslēgts. Tā atvērsies aptuveni pusminūtes laikā.",
-        "openTitle": "Pasaule ir atvērta: spēlē {online} no {max}",
-        "openText": "Pasaule ir atvērta {owner} datorā. Spied «Pievienoties», lai tajā ieietu.",
+        "openTitle": "Spēlē {online} no {max}",
+        "openText": "{owner} ir atvēris pasauli",
         "usual": "Parasti atvērta no {from} līdz {to}",
         "write": "Rakstīt",
         "askOpen": "Lūgt atvērt",
@@ -6375,7 +6412,8 @@
         "prepNoteMods": "Spēle, Java un pasaules modi. Pirms modu instalēšanas palaidējs parādīs, kuri tie ir.",
         "prepButton": "Lejupielādēt laikus",
         "prepDone": "Viss ir lejupielādēts. Kad pasaule būs atvērta, varēsi pievienoties dažu sekunžu laikā.",
-        "notify": "Paziņot, kad pasaule ir atvērta"
+        "notify": "Paziņot, kad pasaule ir atvērta",
+        "closedTitle": "Pasaule ir slēgta"
       },
       "signedOut": {
         "ownTitle": "Sava pasaule ar draugiem",
@@ -6393,7 +6431,8 @@
         "friendsTitle": "Draugi un sarakstes",
         "friendsText": "Redzi, kas pašlaik spēlē un kurām pasaulēm vari pievienoties.",
         "reviewsTitle": "Atsauksmes un katalogs",
-        "reviewsText": "Vērtē modus un pievieno katalogam savus projektus."
+        "reviewsText": "Vērtē modus un pievieno katalogam savus projektus.",
+        "phoneOwnText": "Pievienojieties draugu pasaulēm ar kodu — bez IP adresēm un portiem. Uzaiciniet draugus savā pasaulē tieši no spēles."
       },
       "check": {
         "menu": "Savienojuma pārbaude",
@@ -6525,7 +6564,9 @@
           "done": "Nodošana pabeigta.",
           "failed": "Nodošana neizdevās."
         }
-      }
+      },
+      "keptOnPhone": "Šajā tālrunī",
+      "phoneRoom": "Lai atvērtu istabu, vajadzīgs dators. Tālrunī uzaiciniet draugus tieši spēlē: atveriet vienspēlētāja pasauli un pieskarieties pogai «Uzaicināt draugus»."
     },
     "advancements": {
       "title": "Sasniegumi",
@@ -7908,9 +7949,6 @@
         },
         "secret": "Izskatās pēc koda vai paroles. Fenek tas nav vajadzīgs, tāpēc ziņojums netika nosūtīts.",
         "menu": "Fenek tērzēšanas darbības",
-        "report": "Sūdzēties par pēdējo atbildi",
-        "reportHint": "Komanda pārbaudīs atbildi un jūsu jautājumu",
-        "reported": "Paldies! Komanda pārbaudīs šo atbildi.",
         "clear": "Notīrīt saraksti",
         "clearAsk": "Notīrīt saraksti ar Fenek? Tā glabājas tikai šajā ierīcē.",
         "clearYes": "Notīrīt",
@@ -8059,6 +8097,20 @@
           "backupWorld": "Izveidot pasaules «{name}» rezerves kopiju",
           "backupWorldDone": "Pasaules «{name}» rezerves kopija ir izveidota",
           "worldMissing": "Šajā instalācijā nav pasaules «{name}»"
+        },
+        "helped": {
+          "ask": "Vai tas palīdzēja?",
+          "yes": "Jā",
+          "no": "Nē",
+          "why": "Kas nebija labi?",
+          "hint": "Komanda redzēs tikai šo jautājumu un atbildi, bez jūsu vārda un pārējās sarakstes.",
+          "reasons": {
+            "off_topic": "Nav par tēmu",
+            "not_worked": "Nedarbojās",
+            "unclear": "Nesaprotami"
+          },
+          "again": "Atbildēt citādi",
+          "askAgain": "Tas nepalīdzēja. Atbildi citādi."
         }
       },
       "safetyTipShort": "Nevienam neizpaudiet savu paroli vai kodus no e-pastiem un īsziņām, pat draugiem."
@@ -8915,7 +8967,11 @@
         "afterText": "Palaidējs pats pamanīs draiveri un izslēgs saderības režīmu.",
         "openMaker": "Atvērt {maker} vietni",
         "openWindows": "Atvērt Windows Update",
-        "notNow": "Ne tagad"
+        "notNow": "Ne tagad",
+        "crashTitle": "Atjaunināt videokartes draiveri?",
+        "crashLead": "Spēle avarēja videokartes draivera kļūdas dēļ. Parasti palīdz jaunāks draiveris.",
+        "crashAfterTitle": "Tad spēlējiet atkal",
+        "crashAfterText": "Ja spēle atkal avarē, palaidiet to saderības režīmā."
       },
       "checking": "Ieslēgts · pārbauda: {done} no {need, plural, zero {# minūtēm} one {# minūtes} other {# minūtēm}}",
       "auto": {
@@ -10497,7 +10553,7 @@
     "JVM options must fit on one line, with no control characters.": "JVM parametriem jābūt vienā rindā, bez vadības rakstzīmēm.",
     "Couldn’t check Java": "Neizdevās pārbaudīt Java",
     "Couldn’t start Java.": "Neizdevās palaist Java.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java palaišana ir bloķēta. To var bloķēt antivīruss vai sistēmas drošības iestatījumi. Atļauj palaidēja Java darbību un mēģini vēlreiz.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java palaišana ir bloķēta. To var bloķēt antivīruss vai sistēmas drošības iestatījumi. Atļaujiet palaidēja izmantotās Java palaišanu un mēģiniet vēlreiz.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod nav servera: pasaulei ar modiem vajag Fabric, Quilt, Forge vai NeoForge.",
     "LabyMod isn’t available for this game version while parental control is on.": "Kamēr ieslēgta vecāku kontrole, LabyMod šai spēles versijai nav pieejams.",
     "LabyMod isn’t available on this system yet.": "LabyMod šajā sistēmā vēl nav pieejams.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Šī servera spēles versija vēl nav zināma.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Šī Java ir paredzēta Mac datoriem ar Apple Silicon un šajā Mac datorā nedarbosies. Spēles iestatījumos izvēlieties citu Java vai ļaujiet to izvēlēties palaidējam.",
     "Handoff failed: the world’s settings are too big.": "Neizdevās nodot mitināšanu: pasaules iestatījumi aizņem pārāk daudz vietas.",
-    "Hosting was stopped while the world started.": "Mitināšana tika apturēta, kamēr pasaule vēl tika palaista."
+    "Hosting was stopped while the world started.": "Mitināšana tika apturēta, kamēr pasaule vēl tika palaista.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java nevar nolasīt šīs mapes ceļu, tāpēc spēles no tās nevarēs palaist. Izvēlieties mapi, kuras ceļā ir tikai latīņu burti un cipari, bez “!”.",
+    "This world hasn’t been played yet, so it has no files.": "Šajā pasaulē vēl nav spēlēts, tāpēc tai vēl nav failu."
   }
 }

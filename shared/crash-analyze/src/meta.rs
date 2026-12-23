@@ -149,6 +149,14 @@ static SERVER_PLUGIN_LINE: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
+/// Longest version a mod, plugin or server names itself with here; a longer one is cut,
+/// so a crafted log cannot make every stored row large.
+pub const MAX_VERSION_CHARS: usize = 64;
+
+fn bounded(text: &str) -> String {
+    text.chars().take(MAX_VERSION_CHARS).collect()
+}
+
 /// Extracts Minecraft version, loader/server platform, Java version, and mod/plugin list.
 pub fn game_of(text: &str) -> GameMeta {
     let head: String = text.lines().take(2500).collect::<Vec<_>>().join("\n");
@@ -216,7 +224,7 @@ pub fn game_of(text: &str) -> GameMeta {
                 continue;
             }
             if seen.insert(id.clone()) {
-                let ver = c.get(2).map(|m| m.as_str().trim().to_owned());
+                let ver = c.get(2).map(|m| bounded(m.as_str().trim()));
                 mod_list.push(ModEntry { id, version: ver });
             }
         }
@@ -231,7 +239,7 @@ pub fn game_of(text: &str) -> GameMeta {
         version,
         loader: loader.or_else(|| {
             server_cap.map(|c| match c.get(2) {
-                Some(v) => format!("{} {}", &c[1], v.as_str()),
+                Some(v) => format!("{} {}", &c[1], bounded(v.as_str())),
                 None => c[1].to_owned(),
             })
         }),

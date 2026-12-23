@@ -92,7 +92,7 @@
         "faq1q": "Obunaçilarim kam. Qatnaşsam böladimi?",
         "faq1a": "Ha. Biz obunaçilar üçün emas, körişlar üçün pul tölaymiz. Yangi kanalning Short videosi ham minglab köriş töplaşi mumkin.",
         "faq2q": "Bu haqiqiy pulmi?",
-        "faq2a": "Ha. Balansingiz {threshold} ga yetgaç, tölovlar hamyoningizga USDT kabi kriptovalyutalarda keladi. USDT qiymati taxminan bir AQŞ dollari darajasida saqlanişi közda tutilgan.",
+        "faq2a": "Ha. Balansingiz {threshold} ga yetgaç, tölovlar hamyoningizga USDT kabi kriptovalyutalarda keladi. USDT AQŞ dollariga boğlangan: uning qiymati taxminan bir dollar darajasida saqlanişi közda tutilgan.",
         "faq3q": "Qayerga joylasam böladi?",
         "faq3a": "YouTube, VK Video va VK postlari, Twitch va Twitch kliplari, Telegram hamda Rutube’ga. Keyinroq boşqa platformalarni ham qöşamiz. Bitta videoni hammasiga joylaş mumkin."
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "Öyin işlayapti.",
       "runningCommand": "Buyruq bajarilyapti…",
       "offline": "Internetga ulaniş yöq. Örnatilgan versiyalar işga tuşadi, lekin Microsoft akkauntlarini onlayn tekşirib bölmaydi. Şu sababli tarmoq orqali öynaş va Realms işlamasligi mumkin. Örnatiş va tiklaş internetga ulaniş tiklanguncha navbatda kutadi.",
-      "graphicsRestarted": "Öyin boshqa grafika rejimida qayta işga tuşirildi."
+      "graphicsRestarted": "Öyin boshqa grafika rejimida qayta işga tuşirildi.",
+      "backToGame": "Öyinga qaytiş"
     },
     "createForm": {
       "title": "Yangi öyin nusxasi",
@@ -2700,7 +2701,7 @@
           "lock": "Qiyinlikni qulflash",
           "lockHint": "Şunda uni öyinda özgartirib bölmaydi, lekin bu yerda istalgan payt qulfdan çiqariş mumkin.",
           "cheats": "Çitlarga ruxsat beriş",
-          "cheatsHint": "/gamemode, /time, /tp va boşqa buyruqlardan foydalanishga ruxsat beradi. Yutuqlar ham işlayveradi.",
+          "cheatsHint": "/gamemode, /time, /tp va boşqa buyruqlardan foydalanişga ruxsat beradi. Yutuqlarni ham oliş mumkin.",
           "hardcore": "Hardkor olam: qiyinlik doim «Qiyin» boʻladi va oʻyin uni qulflaydi.",
           "inUse": "Bu olam hozir öyinda oçiq. Qoidalarini özgartiriş uçun uni yoping.",
           "written": "Olamga saqlandi. Keyingi safar olam oçilganda öyin özgarişlarni qöllaydi.",
@@ -2708,7 +2709,7 @@
           "titleRules": "Olam qoidalari",
           "mode": "Öyinçi rejimi",
           "modeHint": "Bu kompyuterda şu olamni öynaydigan kişi uçun.",
-          "makeNormal": "Oddiy omon qolişga ötkaziş",
+          "makeNormal": "Oddiy omon qolişga ötiş",
           "optionsHint": "Bu öyin versiyasida nusxadagi barça olamlar uçun qiyinlik bir xil.",
           "earlier": "Launcher bu qoidalarni oxirgi marta özgartirgan: {when}.",
           "gameRules": "Öyin qoidalari",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "boşqa qurilmada oçiq",
           "openNotice": "Bu olamlardan biri hozir boşqa qurilmada oçiq. Uni bu yerda ham oçsangiz, ikkala nusxasi ham saqlanadi."
         },
-        "syncOff": "«{name}» faqat shu qurilmada qoladi. Bulutdagi nusxasi o‘z joyida qoladi.",
+        "syncOff": "«{name}» olami endi faqat şu qurilmada saqlanadi. Bulutdagi nusxasi öçirilmaydi.",
         "syncOn": "«{name}» yana sinxronlanadi."
       },
       "graphicsByPack": "Mod töplami muallifi belgilagan",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "Avto",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Avto 1.17+ uchun MobileGlues, 1.16 va eski mod to‘plamlari uchun GL4ES ni tanlaydi. Buni faqat o‘yin yoki mod tasvirni xato ko‘rsatsa o‘zgartiring.",
-      "phoneRendererWarnMobileglues": "MobileGlues OpenGL 2.1 ning tayyor grafik funksiyalarini qo‘llab-quvvatlamaydi — Minecraft 1.16 va eski versiyalarda ekran bo‘sh qolishi mumkin. GL4ES (yoki Avto) dan foydalaning."
+      "phoneRendererHint": "«Avto» Minecraft 1.17 va yangiroq versiyalardagi mod töplamlari uçun MobileGlues, 1.16 va eskiroqlari uçun GL4ES ni tanlaydi. Buni faqat öyin yoki mod tasvirni xato körsatsa özgartiring.",
+      "phoneRendererWarnMobileglues": "MobileGlues OpenGL 2.1 ning tayyor grafik funksiyalarini qöllab-quvvatlamaydi — Minecraft 1.16 va eskiroq versiyalarda ekran böş qolişi mumkin. GL4ES yoki «Avto»ni tanlang.",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Tavsiya: {mib, number, ::group-off} MiB — {reason}.",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "Boshqa videokarta bilan boshlash",
         "compat_mode": "Moslik rejimida boshlash",
         "without_sandbox": "Qumdon rejimisiz boshlash",
-        "move_data": "Ma’lumotlarni xavfsiz papkaga ko‘chirish"
+        "move_data": "Ma’lumotlarni xavfsiz papkaga ko‘chirish",
+        "update_driver": "Videodrayverni yangilash"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,7 +2892,7 @@
         "mixin_failed": {
           "title": "Mod öyin kodini özgartirolmadi",
           "cause": "{modId, select, none {Mod} other {{modId} modi}} öyinga öz özgarişlarini qöllay olmadi (Mixin). Odatda bunday mod Minecraft yoki boşqa modning özga versiyasi uçun yaratilgan böladi yoki boşqa mod bilan kelişmaydi.",
-          "fix": "Bu modni yangilang yoki olib taşlang. Uning sahifasida şu Minecraft va yuklagiçga mos versiya körsatilgan."
+          "fix": "Bu modni yangilang yoki olib taşlang. Uning sahifasida sizdagi Minecraft va mod yuklagiçga mos versiya körsatilgan."
         },
         "mod_failed_to_load": {
           "title": "Mod işga tuşmadi",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "Öyinga xotira yetmadi",
           "cause": "{options, select, none {Öyin öziga ajratilgan {memory, number, ::group-off} MiB xotiraning hammasini işlatib böldi.} other {Öyin {options} JVM parametri orqali ajratilgan {memory, number, ::group-off} MiB xotiraning hammasini işlatib böldi.}}",
-          "fix": "{options, select, none {Öyin nusxasiga köproq xotira ajrating: boşlanişiga {suggested, number, ::group-off} MiB. Köp mod, şeyder yoki uzoqdagi joylarni körsatiş uçun köproq xotira kerak.} other {Öyin nusxasining JVM parametrlaridan {options} ni olib taşlang va xotirani nusxa sozlamalarida belgilang: boşlanişiga {suggested, number, ::group-off} MiB. JVM parametri bu sozlamadan ustun turadi.}}"
+          "fix": "{options, select, none {{suggested, select, none {Telefonda öyinga ajratiş uçun boş xotira qolmadi. Körsatiş masofasini kamaytiring yoki ayrim mod va şeyderlarni olib taşlang, keyin qayta işga tuşiring.} other {Öyin nusxasiga köproq xotira ajrating: boşlanişiga {suggested, number, ::group-off} MiB. Modlar köp bölsa, şeyderlar yoqilgan yoki körsatiş masofasi katta bölsa, köproq xotira kerak bölişi mumkin.}}} other {Öyin nusxasining JVM parametrlaridan {options} ni olib taşlang va xotirani nusxa sozlamalarida belgilang: boşlanişiga {suggested, number, ::group-off} MiB. JVM parametri bu sozlamadan ustun turadi.}}"
         },
         "pack_needs_memory": {
           "title": "Mod töplamiga köproq xotira kerak",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "Telefon grafikasida nosozlik",
-          "cause": "Öyin telefon grafikasida ishdan chiqdi{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues qatlami)} gl4es { (gl4es qatlami)} other {}}: {module}.",
-          "fix": "Grafika sozlamalarini pasaytiring va şeyderlarni öçiring. Nosozlik takrorlansa, telefon tizimini yangilang va nosozlik hisobotini bizga yuboring: bu şu telefondagi muammoni tekşirişimizga yordam beradi."
+          "cause": "Telefoningizning grafik drayverida{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues qatlami)} gl4es { (gl4es qatlami)} other {}} xato yuz berib, öyin yopilib qoldi: {module}.",
+          "fix": "Grafika sozlamalarini pasaytiring va şeyderlarni öçiring. Nosozlik takrorlansa, telefon tizimini yangilang va nosozlik hisobotini bizga yuboring: bu sizdagi telefon modelida yuz berayotgan muammoni tekşirişimizga yordam beradi."
         },
         "phone_crash": {
           "title": "Telefonda öyin Java taşqarisida ishdan chiqdi",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Bu xato Fenek {version} versiyasida tuzatilgan. Launcherni yangilang va o‘yinni qayta ishga tushiring.",
       "updateLauncher": "Launcherni yangilash",
-      "compatAuto": "Videokarta o‘yinni ocha olmadi, shuning uchun launcher moslik rejimini o‘zi yoqib, o‘yinni qayta ishga tushiryapti. Bu rejimni o‘yin nusxasi sozlamalarida o‘chirish mumkin."
+      "compatAuto": "Videokarta o‘yinni ocha olmadi, shuning uchun launcher moslik rejimini o‘zi yoqib, o‘yinni qayta ishga tushiryapti. Bu rejimni o‘yin nusxasi sozlamalarida o‘chirish mumkin.",
+      "loaderModList": {
+        "title": "{loader} modlari ro‘yxatida xato",
+        "cause": "{loader} o‘z modlari ro‘yxatidagi xato tufayli ishlamay qoldi. Bu modlaringizdagi emas, yuklagichning o‘zidagi xato.",
+        "fix": "Keyingi safar modlar ro‘yxatida qidiruv va saralashdan foydalanmang. Modlaringiz va olamlaringiz joyida."
+      }
     },
     "reports": {
       "offer": "Dasturchilarga hisobot yuboriş",
@@ -3386,7 +3394,19 @@
       "retry": "Qayta urinish",
       "installation": "O‘yin nusxasi",
       "subjectBugExample": "Masalan: Sheyderlar bilan o‘yin yopilib qoladi",
-      "needWords": "Avval bir-ikki og‘iz yozing."
+      "needWords": "Avval bir-ikki og‘iz yozing.",
+      "complaint": {
+        "legend": "{name} serverida nima muammo bor?",
+        "reasons": {
+          "not_working": "Kiritmayapti yoki ishlamayapti",
+          "scam": "Aldov: pul yoki parol so‘rashadi",
+          "abuse": "Qo‘pollik, so‘kinish yoki 18+ kontent",
+          "wrong_info": "Tavsifdagi ma’lumotlar noto‘g‘ri",
+          "other": "Boshqa"
+        },
+        "details": "Batafsil (ixtiyoriy)",
+        "detailsExample": "Masalan: chatda akkaunt parolini so‘rashadi"
+      }
     },
     "deleteInstance": {
       "delete": "Öyin nusxasini öçiriş",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Operatsion tizim har bir foydalanuvçi uçun ajratgan papka.",
           "custom": "Siz tanlagan papka.",
-          "portable": "Köçma rejim: ma’lumotlar Launcher yonida saqlanadi, şuning uçun butun papkani boşqa kompyuterga köçiriş mumkin."
+          "portable": "Köçma rejim: ma’lumotlar Launcher yonida saqlanadi, şuning uçun butun papkani boşqa kompyuterga köçiriş mumkin.",
+          "defaultForJava": "ProgramData içidagi şaxsiy papkangiz: Java foydalanuvçi papkangiz nomini öqiy olmaydi."
         },
         "choose": "Boşqa papkaga köçiriş…",
         "toDefault": "Standart papkaga qaytariş",
@@ -4030,24 +4051,24 @@
       "forYouTitle": "«Siz uçun» varaqasi",
       "forYouHint": "«Siz uçun» varaqasida qaysi şaxsiy kartoçkalar körsatilişini tanlang. Istalgan kartoçkani ⋯ menyusi orqali ham yaşiriş mumkin.",
       "forYouResume": "Öyinni davom ettiriş",
-      "forYouResumeHint": "Oxirgi öynagan 1–2 ta öyin nusxangizni tez işga tuşiriş va öynalgan vaqtni köriş.",
+      "forYouResumeHint": "Oxirgi öynagan 1–2 ta öyin nusxangizni tez işga tuşiriş.",
       "forYouMods": "Öyin nusxalaringiz uçun mod va mod töplamlari",
       "forYouModsHint": "Öyin versiyangiz va mod yuklagičingizga mos modlar, şeyderlar va mod töplamlari.",
       "forYouServers": "Versiyangizga mos serverlar",
-      "forYouServersHint": "Katalogdan tanlangan öyin nusxangizga mos faol serverlar.",
+      "forYouServersHint": "Tanlagan öyin nusxangizga mos keladigan, katalogdagi faol serverlar.",
       "forYouChannels": "Kanallaringiz va strimlar",
       "forYouChannelsHint": "Sevimli va özingiz qöşgan YouTube hamda Twitch kanallaridan yangi videolar va jonli efirlar.",
       "forYouTip": "Kun maslahati",
       "forYouTipHint": "Har kuni Launcher imkoniyatlari va tezkor tugmalar haqida qisqa maslahat.",
       "videoLanguagesTitle": "Video va strimlar tillari",
       "videoLanguagesHint": "Bir yoki bir neçta tilni tanlang (köpi bilan {max, number} ta) yoki interfeys tilini qoldiring.",
-      "videoLangInterface": "Interfeys tili ({language})",
-      "videoLangCustom": "Tanlangan tillar ({count, number})",
       "videoLangSearch": "{count, number} ta til orasidan qidiriş",
-      "videoLangEmpty": "Til tanlanmagan — interfeys tili ({language}) işlatiladi.",
       "videoLangLimit": "Eng köpi {max, number} ta til tanlandi. Boshqasini qöşiş uçun bittasini olib taşlang.",
       "videoLangRemove": "{name} tilini olib taşlaş",
-      "videoLangInterfaceNote": "Video va strimlar interfeys tiliga ({language}) mos ravişda avtomatik tanlanadi."
+      "videoLangAsInterface": "{language}, interfeysdagi kabi",
+      "videoLangChange": "Özgartiriş",
+      "videoLangPicked": "{max, number} tadan {count, number} tasi tanlandi",
+      "videoLangDone": "Tayyor"
     },
     "storage": {
       "issuesTitle": "Xotira haqida eslatmalar"
@@ -4474,7 +4495,7 @@
         "otherOpen": "{name} öyin nusxasining {date} dagi skrinşotini ochish"
       },
       "start": {
-        "title": "Skrinshotlar ilk o‘yindan so‘ng paydo bo‘ladi",
+        "title": "Skrinşotlaringiz shu yerda paydo bo‘ladi",
         "text": "Barcha o‘yin nusxalaridagi skrinshotlar bu yerga avtomatik yig‘ilib, o‘yin nusxalari va kunlar bo‘yicha saralanadi.",
         "steps": "Bu qanday ishlaydi",
         "create": "Öyin nusxasini yarating",
@@ -4810,7 +4831,10 @@
         "turnOn": "U bilan birga yoqiladi: {names}",
         "held": "{title}: katalog bu faylni zararli kodga tekshirmoqda, shu sababli uni hozircha o‘rnatib bo‘lmaydi.",
         "instead": "Bu loyihaning {number} versiyasi bu öyin nusxasiga mos keladi.",
-        "takeInstead": "{number} versiyasini tanlaş"
+        "takeInstead": "{number} versiyasini tanlaş",
+        "gameRunning": "Öyin hozir işlayapti. Olam saqlanib, öyin yopilgach, örnatiş boşlanadi.",
+        "closeAndInstall": "Öyinni yopib örnatiş",
+        "closing": "Öyin yopilmoqda…"
       },
       "problems": {
         "intro": "Mod fayllariga ko‘ra, quyidagi sabablar bilan o‘yin ishga tushmasligi mumkin:",
@@ -4859,7 +4883,12 @@
         "fixPlay": "Tuzatiş va öynaş",
         "playNewer": "{n} ga yangilaş va öynaş",
         "playOlder": "{n} ga qaytiş va öynaş",
-        "playOff": "Öçiriş va öynaş"
+        "playOff": "Öçiriş va öynaş",
+        "driverTitle": "Bu videodrayverda öyin yopilib qoladi",
+        "driverHelp": "Drayverning bu versiyasida boşqa öyinçilarning öyini tez-tez yopilib qolayotganini köryapmiz. Baribir işga tuşirsangiz, bu versiya haqida qayta söramaymiz.",
+        "driverText": "{maker} drayverining {version} versiyasida öyin tez-tez yopilib qoladi. Yangiroq drayver bu muammoni hal qilişi mumkin.",
+        "driverTextFix": "{maker} drayverining {version} versiyasida öyin tez-tez yopilib qoladi. {fix} versiyasida bu muammo tuzatilgan.",
+        "driverUpdate": "Videodrayverni yangilaş"
       },
       "world": {
         "title": "{title} xaritasini {name} ga qöşiş",
@@ -6028,8 +6057,8 @@
       "memberBanned": "Bloklangan",
       "modsFrom": "«{name}» o‘yin nusxasidan.",
       "memberPing": "{path} · {ms, number} ms",
-      "betterHost": "Bu olamni {nick} ochsa, hammaning pingi pastroq bo‘lardi: xonadagi eng yuqori ping {now, number} ms o‘rniga taxminan {worst, number} ms bo‘lardi.",
-      "modsGuests": "Do‘stlar kirganda, o‘yini uchun kerakli modlarni oladi va avval qaysilari yangi ekanini ko‘radi.",
+      "betterHost": "Bu olamni {nick} ochsa, xonadagi ping pasayadi: eng yuqori ping {now, number} ms o‘rniga taxminan {worst, number} ms bo‘ladi.",
+      "modsGuests": "Do‘stlar xonaga kirayotganda, avval o‘zlarida qaysi modlar yo‘qligini ko‘radi. Keyin Launcher kerakli modlarni o‘rnatadi.",
       "restartingNow": "Qayta işga tuşmoqda",
       "stages": {
         "server": "Olam serveri va Java tayyorlanmoqda",
@@ -6256,7 +6285,8 @@
         "solo_mod_off": "Bu o‘yin nusxasida Launcher modi o‘chirilgan.",
         "solo_harmful_mods": "Bu öyin nusxasidagi ayrim modlar zararli deb topilib, bloklangan.",
         "handoff_active": "Bu olam hozir boshqa a’zoga o‘tkazilyapti. O‘tkazish tugashini kuting yoki uni bekor qiling.",
-        "hosting_active": "Olam hozir ochiq. Mezbonlikni topshirishdan oldin uni yoping."
+        "hosting_active": "Olam hozir ochiq. Mezbonlikni topshirishdan oldin uni yoping.",
+        "no_files_yet": "Bu olamning hali fayllari yo‘q. Unda ilk bor o‘ynalgandan keyin fayllar paydo bo‘ladi."
       },
       "import": {
         "open": "Olamni import qilish",
@@ -6354,12 +6384,20 @@
         "createTitle": "Olam yarating",
         "createText": "Yangi olam yarating yoki yakka o‘yin olamidan nusxa oling — o‘yin nusxasidagi modlar bilan yoki ularsiz.",
         "inviteTitle": "Döstlarni chaqiring",
-        "inviteText": "Kodni «Döstlar» chatida yoki istalgan messenjerda yuboring.",
+        "inviteText": "Kodni «Do‘stlar» chatida yoki istalgan messenjerda yuboring.",
         "playTitle": "Birga öynang",
-        "playText": "Launcher ochiq turganida olam ham ochiq bo‘ladi. Har o‘yindan keyin Launcher zaxira nusxasini saqlaydi."
+        "playText": "Launcher ochiq turganida olam ham ochiq bo‘ladi. Har o‘yindan keyin Launcher zaxira nusxasini saqlaydi.",
+        "phoneText": "Do‘stingizning olamiga kod bilan kiring yoki o‘yinning o‘zidan do‘stlaringizni olamingizga chaqiring.",
+        "phoneSteps": "Do‘stlarni olamingizga qanday chaqirish mumkin",
+        "openTitle": "Olamingizga kiring",
+        "openText": "O‘yinni ishga tushiring va yakka o‘yin olamini oching.",
+        "callTitle": "«Do‘stlarni taklif qilish» tugmasini bosing",
+        "callText": "Bu tugma o‘yinning pauza menyusida va shu varaqda bor.",
+        "phonePlayText": "O‘yinda ekaningizda olam ochiq turadi."
       },
       "tip": {
-        "mods": "Modli olam: olam yaratişda modli öyin nusxasini tanlang. Launcher döstlaringizga ham xuddi şu modlarni özi örnatadi."
+        "mods": "Modli olam: olam yaratişda modli öyin nusxasini tanlang. Launcher döstlaringizga ham xuddi şu modlarni özi örnatadi.",
+        "phone": "O‘yinni ishga tushiring, bir kishilik olamga kiring va pauza menyusidagi «Do‘stlarni taklif qilish» tugmasini bosing. O‘yinda ekaningizda olam ochiq turadi."
       },
       "friendsNow": {
         "title": "Döstlar onlayn",
@@ -6467,12 +6505,11 @@
         "quests": "{nick} «{room}» olamida {count, plural, one {# ta topshiriqni} other {# ta topshiriqni}} bajardi"
       },
       "waiting": {
-        "closedTitle": "Olam yopiq. Faqat {owner} ocha oladi",
-        "closedText": "Olam {owner} kompyuterida saqlanadi. Olam ochiq paytda kirishingiz mumkin.",
+        "closedText": "Uni faqat {owner} ocha oladi",
         "sleepingTitle": "Olam uyquda. Uyg‘otish uchun kiring",
         "sleepingText": "Olam {owner} kompyuterida saqlanadi, kompyuter yoqilgan. Olam taxminan yarim daqiqada ochiladi.",
-        "openTitle": "Olam ochiq: {max} kishidan {online} tasi o‘ynayapti",
-        "openText": "Olam {owner} kompyuterida ochiq. Kirish uchun «Kirish» tugmasini bosing.",
+        "openTitle": "{max} kishidan {online} tasi o‘ynayapti",
+        "openText": "Olam {owner}da ochiq",
         "usual": "Odatda {from} dan {to} gacha ochiq",
         "write": "Yozish",
         "askOpen": "Ochishni so‘rash",
@@ -6491,7 +6528,8 @@
         "prepNoteMods": "O‘yin, Java va olam modlari. Modlarni o‘rnatishdan oldin Launcher ularning qaysilar ekanini ko‘rsatadi.",
         "prepButton": "Oldindan yuklash",
         "prepDone": "Hammasi yuklab olindi. Olam ochilganda bir necha soniyada kirasiz.",
-        "notify": "Olam ochilganda xabar berish"
+        "notify": "Olam ochilganda xabar berish",
+        "closedTitle": "Olam yopiq"
       },
       "signedOut": {
         "ownTitle": "Döstlar bilan öz olamingiz",
@@ -6509,7 +6547,8 @@
         "friendsTitle": "Döstlar va çatlar",
         "friendsText": "Kim hozir o‘ynayotganini va qaysi olamlarga kirish mumkinligini ko‘ring.",
         "reviewsTitle": "Şarhlar va katalog",
-        "reviewsText": "Modlarni baholang va o‘z loyihalaringizni katalogga qo‘shing."
+        "reviewsText": "Modlarni baholang va o‘z loyihalaringizni katalogga qo‘shing.",
+        "phoneOwnText": "Do‘stlaringizning olamlariga kod orqali kiring — IP manzil va portlarsiz. Ularni o‘z olamingizga o‘yinning o‘zidan taklif qiling."
       },
       "check": {
         "menu": "Ulanishni tekshirish",
@@ -6641,7 +6680,9 @@
           "done": "Topshirish yakunlandi.",
           "failed": "Topshirish amalga oshmadi."
         }
-      }
+      },
+      "keptOnPhone": "Shu telefonda",
+      "phoneRoom": "Xona ochish uchun kompyuter kerak. Telefonda esa do‘stlarni o‘yinning o‘zidan taklif qiling: bir kishilik olamga kirib, «Do‘stlarni taklif qilish» tugmasini bosing."
     },
     "advancements": {
       "title": "Yutuqlar",
@@ -8024,9 +8065,6 @@
         },
         "secret": "Bu kod yoki parolga o‘xshaydi. Fenekka ular kerak emas, shuning uchun xabar yuborilmadi.",
         "menu": "Fenek chati amallari",
-        "report": "Oxirgi javobdan shikoyat qilish",
-        "reportHint": "Jamoa javobni va savolingizni tekshiradi",
-        "reported": "Rahmat! Jamoa bu javobni tekshiradi.",
         "clear": "Yozishmalarni tozalash",
         "clearAsk": "Fenek bilan yozishmalar tozalansinmi? Ular faqat shu qurilmada saqlanadi.",
         "clearYes": "Tozalash",
@@ -8175,6 +8213,20 @@
           "backupWorld": "«{name}» olamini zaxiralash",
           "backupWorldDone": "«{name}» olamining zaxira nusxasi yaratildi",
           "worldMissing": "Bu o‘yin nusxasida «{name}» nomli olam yo‘q"
+        },
+        "helped": {
+          "ask": "Yordam berdimi?",
+          "yes": "Ha",
+          "no": "Yo‘q",
+          "why": "Nima bo‘ldi?",
+          "hint": "Jamoa faqat shu savol va javobni ko‘radi. Ismingiz va qolgan yozishmalar ko‘rinmaydi.",
+          "reasons": {
+            "off_topic": "Mavzudan tashqari",
+            "not_worked": "Ish bermadi",
+            "unclear": "Tushunarsiz"
+          },
+          "again": "Boshqa javob olish",
+          "askAgain": "Bu yordam bermadi. Boshqacha javob ber."
         }
       },
       "safetyTipShort": "Parolingizni, elektron xatlar va SMS orqali kelgan kodlarni heç kimga, hatto döstlaringizga ham aytmang."
@@ -8920,7 +8972,11 @@
         "afterText": "Launcher drayverni özi aniqlab, moslik rejimini öçiradi.",
         "openMaker": "{maker} saytini oçiş",
         "openWindows": "Windows Update’ni oçiş",
-        "notNow": "Hozir emas"
+        "notNow": "Hozir emas",
+        "crashTitle": "Videodrayver yangilansinmi?",
+        "crashLead": "Videokarta drayveridagi xato tufayli öyin yopilib qoldi. Odatda drayverni yangilaş yordam beradi.",
+        "crashAfterTitle": "Keyin yana öynang",
+        "crashAfterText": "Öyin yana yopilib qolsa, uni moslik rejimida işga tuşiring."
       },
       "nothing": "Bu yerda özgartiradigan deyarli heç narsa yöq: kerakli narsalar öyin nusxasida allaqaçon bor.",
       "auto": {
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Bu serverdagi o‘yin versiyasi hali noma’lum.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Bu Java Apple silicon protsessorli Mac uchun yaratilgan va bu kompyuterda ishlamaydi. O‘yin sozlamalaridan boshqa Java tanlang yoki tanlashni Launcher’ga qo‘yib bering.",
     "Handoff failed: the world’s settings are too big.": "Xostlikni topshirib bo‘lmadi: olam sozlamalari hajmi juda katta.",
-    "Hosting was stopped while the world started.": "Olam ishga tushayotgan paytda xostlik to‘xtatildi."
+    "Hosting was stopped while the world started.": "Olam ishga tushayotgan paytda xostlik to‘xtatildi.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java bu jildning yo‘lini o‘qiy olmaydi, shuning uchun undagi o‘yinlar ishga tushmaydi. Yo‘lida faqat lotin harflari va raqamlar bo‘lgan, «!» belgisi bo‘lmagan jildni tanlang.",
+    "This world hasn’t been played yet, so it has no files.": "Bu olamda hali öynalmagan, şuning uçun fayllari yöq."
   }
 }

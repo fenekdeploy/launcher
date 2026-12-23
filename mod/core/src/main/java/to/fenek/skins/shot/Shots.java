@@ -73,6 +73,7 @@ public final class Shots {
 
     static final class Ask {
         final String act;
+        /** The shot's name; null for an act about no file. */
         final String file;
         final String lang;
 
@@ -140,18 +141,30 @@ public final class Shots {
         if (ask == null) {
             return false;
         }
+        send(ask, chat);
+        return true;
+    }
+
+    /**
+     * "Invite friends" pressed in one of the game's menus ({@link to.fenek.skins.invite.Menu}):
+     * the same exchange, about no file. {@code chat} hears only of a press that did not work.
+     */
+    public static void invite(String lang, Chat chat) {
+        send(new Ask("invite", null, lang), chat);
+    }
+
+    private static void send(Ask ask, Chat chat) {
         try {
             Path folder = folder();
             long mine = folder == null ? -1 : write(folder, ask, System.currentTimeMillis());
             if (mine < 0) {
                 chat.say(Text.of(ask.lang).failed);
             } else {
-                follow(folder, mine, ask, chat);
+                follow(folder, mine, ask, chat, WAIT_MS, POLL_MS);
             }
         } catch (RuntimeException e) {
             System.err.println(MESSAGE + "the shot click failed (" + e.getClass().getSimpleName() + ")");
         }
-        return true;
     }
 
     /** Whether this number is on one of the recent words: a page number that is ours. */
@@ -223,7 +236,9 @@ public final class Shots {
         JsonObject shot = new JsonObject();
         shot.addProperty("seq", mine);
         shot.addProperty("act", ask.act);
-        shot.addProperty("file", ask.file);
+        if (ask.file != null) {
+            shot.addProperty("file", ask.file);
+        }
         shot.addProperty("at", now);
         Path target = folder.resolve(SHOT);
         Path part = folder.resolve(SHOT + ".tmp");
@@ -244,15 +259,21 @@ public final class Shots {
         }
     }
 
-    /** A thread of its own follows shot-done.json for this seq, and says how it went. */
-    private static void follow(final Path folder, final long mine, final Ask ask, final Chat chat) {
+    /**
+     * A thread of its own follows shot-done.json for this seq, and says how it went; nothing
+     * when a newer click took its place, whose own thread tells.
+     */
+    static void follow(final Path folder, final long mine, final Ask ask, final Chat chat, final long waitMs,
+            final long pollMs) {
         Thread thread = new Thread(new Runnable() {
             @Override
             public void run() {
-                Boolean ok = answer(folder, mine, WAIT_MS, POLL_MS);
+                Boolean ok = answer(folder, mine, waitMs, pollMs);
                 Text text = Text.of(ask.lang);
                 if (ok == null) {
-                    chat.say(text.silent);
+                    if (!passed(folder, mine)) {
+                        chat.say(text.silent);
+                    }
                 } else if (!ok) {
                     chat.say(text.failed);
                 } else if ("copy".equals(ask.act)) {
@@ -264,7 +285,15 @@ public final class Shots {
         thread.start();
     }
 
-    /** The launcher's answer to this seq: ok or not; null when it did not come in time. */
+    /** A newer click lies in shot.json: the launcher may never have seen this one. */
+    static boolean passed(Path folder, long mine) {
+        return seqOf(read(folder.resolve(SHOT))) > mine;
+    }
+
+    /**
+     * The launcher's answer to this seq: ok or not; null when it did not come in time, or a
+     * newer click took its place.
+     */
     static Boolean answer(Path folder, long mine, long waitMs, long pollMs) {
         long end = System.currentTimeMillis() + waitMs;
         while (true) {
@@ -272,7 +301,7 @@ public final class Shots {
             if (ok != null) {
                 return ok;
             }
-            if (System.currentTimeMillis() >= end) {
+            if (System.currentTimeMillis() >= end || passed(folder, mine)) {
                 return null;
             }
             try {

@@ -1,4 +1,6 @@
 {
+  "invite.friends": "বন্ধুদের ডাকো",
+  "invite.internet": "ইন্টারনেটে বন্ধুকে ডাকো (Fenek)",
   "link.missing": "কিছু মড নেই: {mods}। Fenek দিয়ে এক ক্লিকেই যোগ দাও, সব নিজে থেকেই ইনস্টল হয়ে যাবে: {link}",
   "link.missingOne": "একটা মড নেই: {mods}। Fenek দিয়ে এক ক্লিকেই যোগ দাও, সব নিজে থেকেই ইনস্টল হয়ে যাবে: {link}",
   "link.more": "{first} ও আরও {count}টি",

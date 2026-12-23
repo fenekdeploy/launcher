@@ -18,6 +18,7 @@ def own = findProperty('layer') ? file("${rootDir}/${findProperty('layer')}") : 
 
 sourceSets.main {
     java.srcDir "${rootDir}/core/src/main/java"
+    java.srcDir "${rootDir}/menu/java"
     java.srcDir "${rootDir}/mc-26.3/common/src/main/java"
     // Screens drawn with 26.x's GuiGraphicsExtractor (1.21.11 shares common but not these).
     java.srcDir file("${own}/screen/java").isDirectory() ? "${own}/screen/java" : "${rootDir}/mc-26.3/screen/java"

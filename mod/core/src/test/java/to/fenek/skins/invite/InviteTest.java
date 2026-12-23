@@ -984,4 +984,26 @@ class InviteTest {
         assertTrue(Invite.op(true, "Friend"));
         assertFalse(Invite.guest(null));
     }
+
+    @Test
+    void theGamesMenusOfferAnInviteOnlyWhereTheDoorOpens() {
+        try {
+            assertFalse(Menu.shown(Menu.PAUSE), "the launcher asks for none");
+            System.setProperty(Menu.PROPERTY, "lan");
+            assertFalse(Menu.shown(Menu.LAN), "no folder to ask the launcher through");
+            System.setProperty(Invite.PROPERTY, folder.toString());
+            assertTrue(Menu.shown(Menu.LAN));
+            assertFalse(Menu.shown(Menu.PAUSE), "a phone has its own button there");
+            System.setProperty(Menu.PROPERTY, "pause,lan");
+            assertTrue(Menu.shown(Menu.PAUSE));
+            game.ready = false;
+            assertFalse(Menu.shown(Menu.PAUSE), "no world of the player's own");
+            game.ready = true;
+            game.hooked = false;
+            assertFalse(Menu.shown(Menu.PAUSE), "a door that cannot open");
+        } finally {
+            System.clearProperty(Menu.PROPERTY);
+            System.clearProperty(Invite.PROPERTY);
+        }
+    }
 }

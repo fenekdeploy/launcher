@@ -434,6 +434,15 @@ fn loader_dependencies(cx: &Context) -> Option<CoreDiagnosis> {
     static LANGUAGE: LazyLock<Regex> = LazyLock::new(|| {
         re(r"(?:Mod file (\S+) )?needs language provider (\w+):(\S+) or above to load")
     });
+    // Forge and NeoForge 1.17+ load each mod as a Java module; two mods that hold the
+    // same package (a mod and its other edition, such as Xaero's Minimap and its
+    // Fair-Play edition) stop the game before any mod loads. The modules are the mods'
+    // IDs.
+    static SPLIT_PACKAGE: LazyLock<Regex> = LazyLock::new(|| {
+        re(
+            r"Modules (\S+) and (\S+) export package \S+ to module \S+|Module \S+ reads package \S+ from both (\S+) and (\S+)|Package \S+ in both module (\S+) and module (\S+)",
+        )
+    });
     static DUPLICATE: LazyLock<Regex> = LazyLock::new(|| {
         re(
             r"Mod ID: '([^']+)' from mod files: (.+)|Mod (\S+) is present in multiple files: (.+)|Duplicate mod: (\S+)|Duplicate mandatory mod ids \[([^,\]]+)|(?i)(?:found|detected) duplicate mods?|duplicate mods? (?:found|detected)|is duplicated",
@@ -675,21 +684,64 @@ fn loader_dependencies(cx: &Context) -> Option<CoreDiagnosis> {
         d.actions = vec![CrashAction::OpenMods];
         return Some(d);
     }
+    if let Some((line, c)) = cx.find(&SPLIT_PACKAGE) {
+        let mut first = c
+            .get(1)
+            .or(c.get(3))
+            .or(c.get(5))
+            .map_or("", |m| m.as_str());
+        let mut second = c
+            .get(2)
+            .or(c.get(4))
+            .or(c.get(6))
+            .map_or("", |m| m.as_str());
+        // The second one is the one a button turns off: of a mod and its edition
+        // ("xaerominimap", "xaerominimapfair"), the edition, whichever order the log has.
+        if first.starts_with(second) {
+            std::mem::swap(&mut first, &mut second);
+        }
+        let mut d = diagnosis(
+            CrashKind::IncompatibleMods,
+            &[
+                ("mod", first.to_owned()),
+                ("dependency", second.to_owned()),
+                ("dependencyId", first.to_owned()),
+                ("modId", second.to_owned()),
+            ],
+            vec![line],
+        );
+        d.actions = vec![CrashAction::OpenMods];
+        return Some(d);
+    }
     None
 }
 
-/// Quilt lists the files below its line, as "- <mods>/a.jar".
+/// Most files [`listed_files`] names, and its most characters: the note shows a few, and
+/// a log that lists thousands must not make every stored cause large.
+const MAX_LISTED_FILES: usize = 10;
+const MAX_LISTED_CHARS: usize = 300;
+
+/// Quilt lists the files below its line, as "- <mods>/a.jar": the first few.
 fn listed_files(cx: &Context, after: &str) -> String {
     let Some(start) = cx.lines.iter().position(|l| l == after) else {
         return String::new();
     };
-    cx.lines[start + 1..]
+    let mut listed = String::new();
+    for name in cx.lines[start + 1..]
         .iter()
         .map(|l| l.trim())
         .take_while(|l| l.starts_with("- ") && l.ends_with(".jar"))
+        .take(MAX_LISTED_FILES)
         .map(file_name)
-        .collect::<Vec<_>>()
-        .join(", ")
+    {
+        let sep = if listed.is_empty() { "" } else { ", " };
+        if listed.chars().count() + sep.len() + name.chars().count() > MAX_LISTED_CHARS {
+            break;
+        }
+        listed.push_str(sep);
+        listed.push_str(&name);
+    }
+    listed
 }
 
 fn other_loader(cx: &Context) -> Option<CrashNote> {
@@ -1124,7 +1176,7 @@ fn clean_library_name(raw: &str) -> String {
 fn graphics(cx: &Context) -> Option<CoreDiagnosis> {
     static OPENGL: LazyLock<Regex> = LazyLock::new(|| {
         re(
-            r"(?i)GLFW error (65542|65543|65544|65545)|driver does not appear to support OpenGL|Pixel format not accelerated|Couldn't set pixel format|GLXBadFBConfig|WGL_ARB_create_context(?:_profile)? is unavailable|Failed to create the GLFW window|Could not create context|OpenGL 3\.2 (?:is )?(?:required|not supported)|NSGL: Failed to find a suitable pixel format|Unable to initialise OpenGL|GLFW error before init|No supported graphics backend was found|Couldn't find matching GLX visual|Storage qualifier not allowed in GLSL ES version 100|could not preload blit shader|Couldn't compile (?:vertex|fragment) program",
+            r"(?i)GLFW error (65542|65543|65544|65545)|driver does not appear to support OpenGL|Pixel format not accelerated|Couldn't set pixel format|(?:Failed to|Could not) choose (?:ARB )?pixel format|GLXBadFBConfig|WGL_ARB_create_context(?:_profile)? is unavailable|Failed to create the GLFW window|Could not create context|OpenGL 3\.2 (?:is )?(?:required|not supported)|NSGL: Failed to find a suitable pixel format|Unable to initialise OpenGL|GLFW error before init|No supported graphics backend was found|Couldn't find matching GLX visual|Storage qualifier not allowed in GLSL ES version 100|could not preload blit shader|Couldn't compile (?:vertex|fragment) program",
         )
     });
     static NO_GL_CAPS: LazyLock<Regex> =
@@ -1152,7 +1204,19 @@ fn graphics(cx: &Context) -> Option<CoreDiagnosis> {
         ]
     });
     static RIVATUNER: LazyLock<Regex> = LazyLock::new(|| re(r"RivaTuner Statistics Server"));
-    if let Some((line, c)) = cx.find(&OPENGL) {
+    // Not the card: Windows refused the full screen's resolution (a GLFW platform error,
+    // the same number as a failed OpenGL context), and a shader a resource pack brings
+    // that does not compile. Compatibility mode would only make either slower.
+    static VIDEO_MODE: LazyLock<Regex> = LazyLock::new(|| re(r"Failed to set video mode"));
+    static SHADER: LazyLock<Regex> =
+        LazyLock::new(|| re(r"Couldn't compile (?:vertex|fragment) program"));
+    static PACKS: LazyLock<Regex> = LazyLock::new(|| re(r"Reloading ResourceManager: .*\bfile/"));
+    let packs = cx.find(&PACKS).is_some();
+    let opengl = cx
+        .all(&OPENGL)
+        .find(|(line, _)| !VIDEO_MODE.is_match(line) && !(packs && SHADER.is_match(line)));
+    if let Some((line, c)) = opengl {
+        let line = line.to_owned();
         let error = c.get(1).map_or_else(String::new, |m| m.as_str().to_owned());
         return Some(no_window(cx, line, error));
     }
@@ -1413,7 +1477,7 @@ fn mod_native_incompatible(cx: &Context) -> Option<CoreDiagnosis> {
 
 /// The vendor of a graphics driver module, by file name.
 pub fn driver_vendor(module: &str) -> Option<&'static str> {
-    static VENDORS: LazyLock<[(Regex, &'static str); 11]> = LazyLock::new(|| {
+    static VENDORS: LazyLock<[(Regex, &'static str); 12]> = LazyLock::new(|| {
         [
             (
                 // AMD…GLDriver, AMD…MTLDriver: an Intel Mac's AMD card.
@@ -1472,6 +1536,8 @@ pub fn driver_vendor(module: &str) -> Option<&'static str> {
             ),
             (re(r"(?i)^libmobileglues"), "mobileglues"),
             (re(r"(?i)^libgl4es"), "gl4es"),
+            // Windows' own OpenGL layer, which hands every call to the card's driver.
+            (re(r"(?i)^opengl32\.dll$"), "windows"),
         ]
     });
     VENDORS
@@ -1554,6 +1620,17 @@ fn is_benign_access_warning(line: &str) -> bool {
         || line.contains("Fontconfig warning:")
 }
 
+/// A connection refused on the computer (Windows: a firewall or an antivirus blocking
+/// Java, `SocketException: Permission denied: connect`), or Mojang's client library
+/// failing to reach its services: the network, never a file the game may not touch.
+fn is_network_refusal(line: &str) -> bool {
+    line.contains("SocketException")
+        || line.contains("ConnectException")
+        || line.contains("MinecraftClientException")
+        || line.contains("Permission denied: connect")
+        || line.contains("Permission denied: getsockopt")
+}
+
 fn system(cx: &Context) -> Option<CoreDiagnosis> {
     static DISK: LazyLock<Regex> = LazyLock::new(|| {
         re(
@@ -1578,7 +1655,7 @@ fn system(cx: &Context) -> Option<CoreDiagnosis> {
         &cx.report
     };
     let found = search_lines.iter().find_map(|line| {
-        if is_benign_access_warning(line) {
+        if is_benign_access_warning(line) || is_network_refusal(line) {
             return None;
         }
         ACCESS.captures(line).map(|c| (line.clone(), c))
@@ -1710,11 +1787,53 @@ fn crash_report(cx: &Context) -> Option<CoreDiagnosis> {
         let mut d = diagnosis(CrashKind::WorldLoadFailed, &base, lines);
         d.actions = vec![CrashAction::Backups];
         d
+    } else if let Some((frame, loader, version)) = loader_screen(&cx.report) {
+        // Told apart by `area`, so the launcher says it is the loader's own bug.
+        lines.push(frame);
+        diagnosis(
+            CrashKind::GameCrash,
+            &[
+                ("description", description),
+                ("exception", evidence(&exception)),
+                ("area", "loader_mod_list".to_owned()),
+                ("loader", loader.to_owned()),
+                ("version", version),
+            ],
+            lines,
+        )
     } else {
         diagnosis(CrashKind::GameCrash, &base, lines)
     };
     d.actions.push(CrashAction::OpenCrashReports);
     Some(d)
+}
+
+/// The loader's own Mods list at the top of the crash: the first frames below the
+/// exception, before any other code than Java's own. Its frame, the loader's name and
+/// its version when the frame names it (`neoforge@21.9.16-beta`).
+fn loader_screen(report: &[String]) -> Option<(String, &'static str, String)> {
+    static SCREEN: LazyLock<Regex> = LazyLock::new(|| {
+        re(r"\b(net\.neoforged\.neoforge|net\.minecraftforge)\.client\.gui\.ModListScreen\.")
+    });
+    static VERSION: LazyLock<Regex> =
+        LazyLock::new(|| re(r"\b(?:neoforge|forge)@([0-9][0-9A-Za-z.+-]{0,40})/"));
+    let frame = report
+        .iter()
+        .skip_while(|l| !l.starts_with("Description:"))
+        .filter(|l| l.trim_start().starts_with("at "))
+        .take_while(|l| !l.contains("net.minecraft.client.Minecraft."))
+        .find(|l| !l.contains("java.base/"))?;
+    let found = SCREEN.captures(frame)?;
+    let loader = if &found[1] == "net.neoforged.neoforge" {
+        "NeoForge"
+    } else {
+        "Forge"
+    };
+    let version = VERSION
+        .captures(frame)
+        .map(|c| c[1].to_owned())
+        .unwrap_or_default();
+    Some((evidence(frame), loader, version))
 }
 
 /// The message above the first unanswered console question.
@@ -1895,9 +2014,12 @@ fn suspects_in<'a>(lines: impl IntoIterator<Item = &'a str>) -> Vec<String> {
 const OUR_MOD: &str = "fenekskins";
 
 /// Whether our own code is in the failure: a stack frame of `to.fenek.*` (the skins
-/// mod, its agents, the frames counter, the JVM helpers) or of the skins mod's
-/// Mixins, or the skins mod named as the mod that failed. The skins mod in a
-/// list of loaded mods does not count: it is there in almost every game.
+/// mod, its agents, the frames counter, the JVM helpers) or of a skins mod's Mixin
+/// handler (`handler$…$fenekskins$…`), or the skins mod named as the mod that failed.
+/// The skins mod in a list of loaded mods does not count: it is there in almost every
+/// game. Nor does its Mixin config in a (Neo)Forge frame's note
+/// (`{neoforge:mixin[APP:fenekskins.mixins.json:…]}`): that lists every Mixin applied
+/// to the frame's class, so it sits on `Minecraft.run` in every crash of those games.
 fn mentions_our_package(line: &str) -> bool {
     let mut rest = line;
     while let Some(i) = rest.find("to.fenek.") {
@@ -1917,10 +2039,7 @@ fn ours(cx: &Context, d: &CoreDiagnosis) -> bool {
     let framed = cx.lines.iter().any(|line| {
         let line = line.trim_start();
         let frame = line.starts_with("at ") || line.starts_with("Caused by:");
-        frame
-            && (mentions_our_package(line)
-                || line.contains(&format!("${OUR_MOD}$"))
-                || line.contains(&format!("{OUR_MOD}.mixins")))
+        frame && (mentions_our_package(line) || line.contains(&format!("${OUR_MOD}$")))
     });
     let named = ["modId", "mod"]
         .iter()

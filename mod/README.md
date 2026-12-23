@@ -65,6 +65,11 @@ none for them: a profile without textures whose UUID is not a Mojang one (versio
   `GlowLayer.cape`, so the glow waves with it. 1.21.2 to 1.21.8 draw the strips into the
   cape's buffer at once; 1.20.2 to 1.21.1 (`mc-1.21.1/common`) draw it as a chain of 16
   one-row model parts. Releases before 1.20.2 draw the cape as the game does.
+- Render scale (being measured): with `-Dfenekskins.scale=<percent>` (50 to 99) the
+  1.21 and 1.21.1 Fabric, NeoForge and Forge jars draw the world into a smaller picture
+  (`RenderScale`, `RenderScaleMixin` in `mc-1.21.1/common`) and stretch it over the game's
+  own before the interface draws at full size; off with Fabulous graphics and with Iris.
+  The launcher passes nothing yet: the Retina workflow's compare "scale" measures it.
 - Cosmetics: a profile's `decor` lists the items a player wears (`Decor` in
   `core/`); `Skins` fetches each model (`DecorModel`, checked against its hash and bounds)
   and texture (kind `DECOR`, a strip of square frames with its glow mask) and hands them
@@ -329,7 +334,7 @@ for a connection the gate passed), `IntegratedServer.isPublished` (true while th
 open) and `PlayerList.isOp` (false for a guest); 26.x also the integrated server's rights
 for a guest (`fenekskins.guests.mixins.json`, which 1.21.11's jars leave out). Mixin
 requires every hook; an agent names each one it rewrote (`Invite.hook`) and the door opens
-only with all of them. Bands so far: 1.14 to 26.x, on Forge from 1.14.4. Forge before 1.16.5
+only with all of them. Bands: 1.7.10 to 26.x, all but Forge 1.14 to 1.14.3. Forge 1.14.4 to 1.16.4
 has no Mixin, so there `fenekskins-invite-door.js` rewrites the hooks in (calling
 `DoorHooks`) and marks each class it rewrote from the class's static initializer; Forge
 1.14.2 and 1.14.3 run the 1.14.4 jar, whose level classes live in another package there,
@@ -338,6 +343,45 @@ of them, so its `InviteHost` calls only what they all have and finds the rest by
 world's folder from the overworld's data storage, the forced game mode from the one
 `GameType` field of `IntegratedServer` (1.17 on) or `PlayerList`, the name from
 `level.dat`, the host from the client's user.
+
+1.7.10 to 1.13.2 have no Mixin on any loader; `invite-legacy/` is their one game layer.
+`InviteHost` and `DoorHooks` are shared, what a release names its own way is in its
+`OldServer` (`mc-1.7.10`, `mc-1.8.9/forge/src/shot`, `mc-1.12.2/forge/src/shot` for 1.9.4 to
+1.12.2, `mc-1.13.2`). The hooks come in through `InviteTransformer` on Forge 1.7.10 to 1.12.2,
+`fenekskins-invite.js` on Forge 1.13.2 and the agents' `AgentHooks`. Beyond the hooks above
+they have `stopping` (`NetworkSystem.terminateEndpoints`, the first thing a stopping server
+does): 1.7.10 and 1.8.9 save nothing on leaving a world whose saving is held, so the hold is
+let go there first, and without this hook nothing is held at all. 1.7.10's server takes no
+tasks for its thread, so `ticked`, after each of its ticks, runs them. Chunks are written
+there on a thread of their own: `saved` is set once that is done.
+
+## "Open to LAN" without an account
+
+With `-Dfenekskins.lan=on` a guest of the same network comes into a world opened with the
+game's own "Open to LAN" without Mojang's check. `core/…/invite/Lan.java` decides, from the
+guest's address, nick and the world's files, in one place for every release; who is still
+checked is listed there. It is reached through the door's login hook (`Invite.auth`). A class of another
+shape is left alone, and the game then checks everyone as before. The game test's bot opens its world to the network at
+the end of the play and logs in three ways (check `lan`).
+
+## "Invite friends" in the game's menus
+
+`-Dfenekskins.menu` names the buttons the launcher answers: `pause` ("Invite friends" in the
+pause menu, over "Save and Quit") and `lan` ("Invite a friend over the internet (Fenek)" on
+"Open to LAN"), with a comma between them. `core/…/invite/Menu.java` shows them only in the player's own
+world and only while the invite door can open there; without the property nothing is added.
+
+`menu/` holds the code every release from 1.14 on shares: `InviteMenu` makes, places and
+moves buttons by what the game's classes hold (types, parameters, known numbers), never by a
+name that changed, and leaves the screen as it was when anything is not as expected. The end
+of each screen's `init()` calls it: Mixins (`PauseMenuMixin`; `LanMenuMixin`; 26.x's
+goes through `LanMenu` in `mc-26.3/across/`, because from 26.3 that screen is a part of "World
+Options", a list that scrolls), the agents' hooks, whose targets are read from `MenuTargets`,
+and `fenekskins-menu.js` on Forge 1.14.4 to 1.16.4. 1.7.10 to 1.13.2 have an `InviteMenu` of
+their own in `invite-legacy/`, laid out alike, with the hooks at the end of `initGui()`.
+
+A press writes `shot.json` as the screenshot words do (below), with `"act": "invite"` and no
+`file`; the button says so when the launcher does not answer.
 
 ## Screenshot words
 
@@ -357,7 +401,7 @@ A click writes `shot.json` (`<name>.tmp`, then renamed over it):
 ```
 
 `seq` goes on from the highest in `shot.json` and `shot-done.json`; `act` is `copy` or
-`friend`. The launcher answers `{"seq": 4, "ok": true}` in `shot-done.json` (at most 4 KiB, a
+`friend` (`invite`, without `file`, is the menus' button above). The launcher answers `{"seq": 4, "ok": true}` in `shot-done.json` (at most 4 KiB, a
 regular file, read for 30 seconds): after a copy the game says "Copied" in a grey line,
 "That did not work" for `"ok": false` and "The launcher did not answer" with no answer in time. The
 launcher checks the name itself and looks only in that installation's `screenshots`.

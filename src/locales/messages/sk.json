@@ -92,7 +92,7 @@
         "faq1q": "Mám málo odberateľov. Môžem sa zapojiť?",
         "faq1a": "Áno. Platíme za zhliadnutia, nie za odberateľov. Aj Short z nového kanála môže mať tisíce zhliadnutí.",
         "faq2q": "Sú to skutočné peniaze?",
-        "faq2a": "Áno. Keď tvoj zostatok dosiahne {threshold}, výplatu dostaneš do peňaženky v kryptomenách ako USDT. Hodnota jednej mince USDT by sa mala držať približne na úrovni jedného amerického dolára.",
+        "faq2a": "Áno. Keď váš zostatok dosiahne {threshold}, výplaty budete dostávať do peňaženky v kryptomenách ako USDT. Hodnota jednej mince USDT by sa mala držať približne na úrovni jedného amerického dolára.",
         "faq3q": "Kde môžem zverejňovať videá?",
         "faq3a": "Na YouTube, VK Video a v príspevkoch VK, na Twitchi aj ako klipy, na Telegrame a Rutube. Neskôr pridáme ďalšie platformy. To isté video môžeš zverejniť všade."
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "Hra je spustená.",
       "runningCommand": "Vykonáva sa príkaz…",
       "offline": "Žiadne pripojenie na internet. Nainštalované verzie sa dajú spustiť, ale účty Microsoft sa nedajú overiť online, takže hra pre viacerých hráčov a Realms nemusia fungovať. Inštalácie a opravy počkajú v poradí, kým sa pripojenie neobnoví.",
-      "graphicsRestarted": "Hra sa reštartovala v inom grafickom režime."
+      "graphicsRestarted": "Hra sa reštartovala v inom grafickom režime.",
+      "backToGame": "Späť do hry"
     },
     "createForm": {
       "title": "Nová inštalácia",
@@ -2700,7 +2701,7 @@
           "lock": "Uzamknúť náročnosť",
           "lockHint": "V hre ju potom nebude možné zmeniť, ale tu ju môžeš kedykoľvek odomknúť.",
           "cheats": "Povoliť cheaty",
-          "cheatsHint": "Povolí príkazy /gamemode, /time, /tp a ďalšie. Pokroky budú naďalej fungovať.",
+          "cheatsHint": "Povolí príkazy /gamemode, /time, /tp a ďalšie. Pokroky sa dajú získavať aj naďalej.",
           "hardcore": "Hardcore svet: náročnosť je vždy Ťažká a hra ju uzamyká.",
           "inUse": "Tento svet je otvorený v hre. Ak chceš zmeniť jeho pravidlá, zavri ho.",
           "written": "Uložené do sveta. Hra použije zmeny pri jeho ďalšom otvorení.",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "otvorený na inom zariadení",
           "openNotice": "Jeden z týchto svetov je teraz otvorený na inom zariadení. Ak ho otvoríš aj tu, zachovajú sa obe kópie."
         },
-        "syncOff": "„{name}“ zostáva len na tomto zariadení. Kópia v cloude tam zostane.",
+        "syncOff": "Svet „{name}“ sa teraz ukladá len na tomto zariadení. Jeho kópia v cloude sa neodstráni.",
         "syncOn": "„{name}“ sa znova synchronizuje."
       },
       "graphicsByPack": "Nastavené autorom modpacku",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "Automaticky",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Automaticky vyberie MobileGlues pre 1.17+ a GL4ES pre 1.16 a staršie modpacky. Toto nastavenie meňte len vtedy, ak hra alebo mod nesprávne vykresľuje grafiku.",
-      "phoneRendererWarnMobileglues": "MobileGlues nepodporuje pevné funkcie OpenGL 2.1 — v Minecrafte 1.16 a staršom sa môže zobraziť prázdna obrazovka. Použite GL4ES (alebo Automaticky)."
+      "phoneRendererHint": "Voľba „Automaticky“ vyberie MobileGlues pre modpacky na Minecraft 1.17 a novší a GL4ES pre 1.16 a staršie. Toto nastavenie meňte len vtedy, ak hra alebo mod nesprávne vykresľuje grafiku.",
+      "phoneRendererWarnMobileglues": "MobileGlues nepodporuje pevné funkcie OpenGL 2.1, takže v Minecrafte 1.16 a staršom sa môže zobraziť prázdna obrazovka. Vyberte GL4ES alebo „Automaticky“.",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Odporúčané: {mib, number, ::group-off} MiB – {reason}.",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "Spustiť s inou grafickou kartou",
         "compat_mode": "Spustiť v režime kompatibility",
         "without_sandbox": "Spustiť bez sandboxu",
-        "move_data": "Presunúť dáta do bezpečného priečinka"
+        "move_data": "Presunúť dáta do bezpečného priečinka",
+        "update_driver": "Aktualizovať ovládač grafiky"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,12 +2892,12 @@
         "mixin_failed": {
           "title": "Mod nedokázal zmeniť kód hry",
           "cause": "{modId, select, none {Mod} other {Mod {modId}}} nedokázal vykonať svoje zmeny v hre (Mixin). Zvyčajne je určený pre inú verziu Minecraftu alebo iného modu, prípadne sa bije s iným modom.",
-          "fix": "Aktualizuj alebo odstráň tento mod. Na jeho stránke nájdeš verziu pre tento Minecraft a mod loader."
+          "fix": "Aktualizujte alebo odstráňte tento mod. Na jeho stránke nájdete verziu pre váš Minecraft a mod loader."
         },
         "mod_failed_to_load": {
           "title": "Mod sa nespustil",
           "cause": "{modId, select, none {V mode} other {V mode {modId}}} nastala chyba, keď ho mod loader spúšťal.",
-          "fix": "Aktualizuj ho alebo odstráň. Ak hra začala padať len nedávno, odstráň naposledy pridané mody."
+          "fix": "Aktualizujte ho alebo odstráňte. Ak hra začala padať len nedávno, odstráňte naposledy pridané mody."
         },
         "optifine_conflict": {
           "title": "OptiFine tu nefunguje",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "Hre došla pamäť",
           "cause": "{options, select, none {Hra využila celú pridelenú pamäť: {memory, number, ::group-off} MiB.} other {Hra využila celú pamäť pridelenú parametrom JVM {options}: {memory, number, ::group-off} MiB.}}",
-          "fix": "{options, select, none {Prideľ inštalácii viac pamäte: na začiatok skús {suggested, number, ::group-off} MiB. Veľa modov, shadery alebo veľká vzdialenosť vykresľovania potrebujú viac.} other {Odstráň {options} z parametrov JVM inštalácie a prideľ jej pamäť v jej nastaveniach: na začiatok skús {suggested, number, ::group-off} MiB. Parameter JVM má pred týmto nastavením prednosť.}}"
+          "fix": "{options, select, none {{suggested, select, none {Telefón už nemá ďalšiu pamäť, ktorú by mohol prideliť hre. Znížte vzdialenosť vykresľovania alebo odstráňte časť modov či shaderov a potom hru spustite znova.} other {Prideľte inštalácii viac pamäte: na začiatok skúste {suggested, number, ::group-off} MiB. Veľa modov, shadery alebo veľká vzdialenosť vykresľovania môžu vyžadovať viac pamäte.}}} other {Odstráňte {options} z parametrov JVM inštalácie a prideľte jej pamäť v jej nastaveniach: na začiatok skúste {suggested, number, ::group-off} MiB. Parameter JVM má pred týmto nastavením prednosť.}}"
         },
         "pack_needs_memory": {
           "title": "Modpack potrebuje viac pamäte",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "Zlyhala grafika telefónu",
-          "cause": "Hra spadla v grafike telefónu{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (vrstva MobileGlues)} gl4es { (vrstva gl4es)} other {}}: {module}.",
-          "fix": "Zníž nastavenia grafiky a vypni shadery. Ak sa pád opakuje, aktualizuj systém telefónu a pošli nám hlásenie o páde, aby sme mohli preskúmať problém na tomto telefóne."
+          "cause": "Hra spadla v grafickom ovládači telefónu{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (vrstva MobileGlues)} gl4es { (vrstva gl4es)} other {}}: {module}.",
+          "fix": "Znížte kvalitu grafiky a vypnite shadery. Ak sa pád opakuje, aktualizujte systém telefónu a pošlite nám hlásenie o páde, aby sme mohli preskúmať problém na vašom modeli telefónu."
         },
         "phone_crash": {
           "title": "Hra na telefóne spadla mimo Javy",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Vo Feneku {version} je už táto chyba opravená. Aktualizujte launcher a spustite hru znova.",
       "updateLauncher": "Aktualizovať launcher",
-      "compatAuto": "Grafická karta nedokázala spustiť hru, preto Launcher automaticky zapol režim kompatibility a spúšťa ju znova. Vypnúť ho môžeš v nastaveniach inštalácie."
+      "compatAuto": "Grafická karta nedokázala spustiť hru, preto Launcher automaticky zapol režim kompatibility a spúšťa ju znova. Vypnúť ho môžeš v nastaveniach inštalácie.",
+      "loaderModList": {
+        "title": "Chyba v zozname modov {loader}",
+        "cause": "V zozname modov v {loader} došlo k pádu. Je to chyba samotného mod loadera, nie vašich modov.",
+        "fix": "Nabudúce v zozname modov nepoužívajte vyhľadávanie ani zoradenie. Vaše mody a svety sú v poriadku."
+      }
     },
     "reports": {
       "offer": "Odoslať hlásenie vývojárom",
@@ -3386,7 +3394,19 @@
       "allMine": "Všetky moje hodnotenia",
       "fresh": "Nové",
       "retry": "Skúsiť znova",
-      "needWords": "Najprv napíšte pár slov."
+      "needWords": "Najprv napíšte pár slov.",
+      "complaint": {
+        "legend": "Čo nie je v poriadku so serverom {name}?",
+        "reasons": {
+          "not_working": "Nedá sa pripojiť alebo nefunguje",
+          "scam": "Podvod: pýtajú peniaze alebo heslo",
+          "abuse": "Hrubé správanie, nadávky alebo obsah 18+",
+          "wrong_info": "Nepravdivý opis",
+          "other": "Niečo iné"
+        },
+        "details": "Podrobnosti (nepovinné)",
+        "detailsExample": "Napríklad: niekto si v čete pýta heslo k vášmu účtu"
+      }
     },
     "deleteInstance": {
       "delete": "Odstrániť inštaláciu",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Tvoj používateľský priečinok, ktorý poskytuje operačný systém.",
           "custom": "Priečinok, ktorý si vyberieš.",
-          "portable": "Prenosný režim: údaje sú uložené vedľa launchera, takže celý priečinok môžeš preniesť na iný počítač."
+          "portable": "Prenosný režim: údaje sú uložené vedľa launchera, takže celý priečinok môžeš preniesť na iný počítač.",
+          "defaultForJava": "Váš vlastný priečinok v ProgramData, pretože Java nedokáže prečítať názov vášho používateľského priečinka."
         },
         "choose": "Presunúť do iného priečinka…",
         "toDefault": "Vrátiť do predvoleného priečinka",
@@ -3969,7 +3990,7 @@
       "friends": "Priatelia v Novinkách",
       "friendsHint": "Pozvánky do svetov, otvorené svety priateľov a žiadosti o priateľstvo.",
       "worldBackups": "Pripomínať zálohy svetov",
-      "worldBackupsHint": "Karta, keď svet, v ktorom si nedávno hral, nemá už dva týždne novú zálohu.",
+      "worldBackupsHint": "Karta sa zobrazí, ak svet, v ktorom ste nedávno hrali, nebol zálohovaný už dva týždne.",
       "memories": "Snímky obrazovky z minulosti",
       "memoriesHint": "Raz týždenne snímka obrazovky spred mesiaca alebo roka.",
       "week": "Týždenný súhrn",
@@ -4030,7 +4051,7 @@
       "forYouTitle": "Karta „Pre vás“",
       "forYouHint": "Vyberte, ktoré osobné karty sa zobrazia na karte „Pre vás“. Každú z nich môžete skryť aj cez ponuku ⋯.",
       "forYouResume": "Pokračovať v hre",
-      "forYouResumeHint": "Rýchle spustenie 1–2 naposledy hraných inštalácií s prehľadom odohraného času.",
+      "forYouResumeHint": "Rýchle spustenie jednej alebo dvoch inštalácií, v ktorých ste hrali naposledy.",
       "forYouMods": "Mody a modpacky pre vaše inštalácie",
       "forYouModsHint": "Výber kompatibilných modov, shaderov a modpackov pre vašu verziu hry a mod loader.",
       "forYouServers": "Servery pre vašu verziu",
@@ -4041,13 +4062,13 @@
       "forYouTipHint": "Každý deň krátky tip o funkciách a klávesových skratkách launchera.",
       "videoLanguagesTitle": "Jazyky videí a streamov",
       "videoLanguagesHint": "Vyberte jeden alebo viac jazykov (najviac {max, number}) alebo ponechajte jazyk rozhrania.",
-      "videoLangInterface": "Jazyk rozhrania ({language})",
-      "videoLangCustom": "Vybrané jazyky ({count, number})",
       "videoLangSearch": "Hľadať medzi jazykmi ({count, number})",
-      "videoLangEmpty": "Nie je vybraný žiadny jazyk — používa sa jazyk rozhrania ({language}).",
       "videoLangLimit": "Dosiahli ste limit počtu jazykov ({max, number}). Ak chcete pridať ďalší, najprv jeden odstráňte.",
       "videoLangRemove": "Odstrániť {name}",
-      "videoLangInterfaceNote": "Videá a streamy sa automaticky vyberajú podľa jazyka rozhrania ({language})."
+      "videoLangAsInterface": "{language}, ako v rozhraní",
+      "videoLangChange": "Zmeniť",
+      "videoLangPicked": "Vybrané: {count, number} z {max, number}",
+      "videoLangDone": "Hotovo"
     },
     "privacy": {
       "stats": "Anonymné štatistiky",
@@ -4533,7 +4554,7 @@
         "otherOpen": "Otvoriť snímku inštalácie {name} z {date}"
       },
       "start": {
-        "title": "Snímky sa objavia po prvom hraní",
+        "title": "Tu sa objavia vaše snímky obrazovky",
         "text": "Snímky obrazovky zo všetkých inštalácií sa tu zhromažďujú automaticky, zoradené podľa inštalácie a dňa.",
         "steps": "Ako to funguje",
         "create": "Vytvor inštaláciu",
@@ -4869,7 +4890,10 @@
         "turnOn": "Zároveň sa zapnú: {names}",
         "held": "{title}: katalóg kontroluje, či súbor neobsahuje škodlivý kód, preto sa zatiaľ nedá nainštalovať.",
         "instead": "Pre túto inštaláciu je vhodná verzia {number} tohto projektu.",
-        "takeInstead": "Použiť verziu {number}"
+        "takeInstead": "Použiť verziu {number}",
+        "gameRunning": "Hra je práve spustená. Uloží svet a zatvorí sa, potom sa spustí inštalácia.",
+        "closeAndInstall": "Zavrieť hru a inštalovať",
+        "closing": "Zatváram hru…"
       },
       "problems": {
         "intro": "Podľa údajov v súboroch modov sa hra nemusí spustiť z týchto dôvodov:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Opraviť a hrať",
         "playNewer": "Aktualizovať na {n} a hrať",
         "playOlder": "Vrátiť sa na {n} a hrať",
-        "playOff": "Vypnúť a hrať"
+        "playOff": "Vypnúť a hrať",
+        "driverTitle": "S týmto grafickým ovládačom hra padá",
+        "driverHelp": "S touto verziou ovládača hra iným hráčom často padá. Ak ju aj tak spustíte, na túto verziu sa už nebudeme pýtať.",
+        "driverText": "S ovládačom {maker} {version} hra často padá. Novší ovládač to môže opraviť.",
+        "driverTextFix": "S ovládačom {maker} {version} hra často padá. Vo verzii {fix} je to opravené.",
+        "driverUpdate": "Aktualizovať grafický ovládač"
       },
       "world": {
         "title": "Pridať mapu {title} do {name}",
@@ -6088,7 +6117,7 @@
       "modsFrom": "Z inštalácie „{name}“.",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "Ak by tento svet otvoril hráč {nick}, pingy by boli nižšie: najvyšší ping v miestnosti by bol približne {worst, number} ms namiesto {now, number} ms.",
-      "modsGuests": "Pri pripojení dostanú priatelia mody potrebné pre ich hru a najprv uvidia, ktoré z nich sú nové.",
+      "modsGuests": "Pri pripájaní do miestnosti priatelia najprv uvidia, ktoré mody ešte nemajú. Launcher potom nainštaluje tie, ktoré potrebujú.",
       "restartingNow": "Reštartuje sa",
       "stages": {
         "server": "Pripravuje sa server sveta a Java",
@@ -6315,7 +6344,8 @@
         "wake_failed": "Svet sa neotvoril. Počítač vlastníka je zrejme vypnutý alebo zaneprázdnený. Skús to neskôr.",
         "solo_harmful_mods": "Niektoré mody v tejto inštalácii sú zablokované, pretože sú škodlivé.",
         "handoff_active": "Tento svet sa práve odovzdáva inému členovi. Počkajte na dokončenie odovzdávania alebo ho zrušte.",
-        "hosting_active": "Svet je práve otvorený. Pred odovzdaním hostovania ho zatvorte."
+        "hosting_active": "Svet je práve otvorený. Pred odovzdaním hostovania ho zatvorte.",
+        "no_files_yet": "Tento svet zatiaľ nemá žiadne súbory. Objavia sa, keď si v ňom niekto prvýkrát zahrá."
       },
       "import": {
         "open": "Importovať svet",
@@ -6413,12 +6443,20 @@
         "createTitle": "Vytvor svet",
         "createText": "Vytvor nový svet alebo skopíruj svet pre jedného hráča, s modmi z inštalácie alebo bez nich.",
         "inviteTitle": "Pozvi priateľov",
-        "inviteText": "Pošli kód cez čet v časti Priatelia alebo cez ľubovoľnú četovaciu aplikáciu.",
+        "inviteText": "Pošlite kód cez čet v časti Priatelia alebo cez ľubovoľnú četovaciu aplikáciu.",
         "playTitle": "Hrajte spolu",
-        "playText": "Svet je dostupný, kým je tvoj launcher otvorený. Po každom hraní launcher uloží zálohu."
+        "playText": "Svet je dostupný, kým je tvoj launcher otvorený. Po každom hraní launcher uloží zálohu.",
+        "phoneText": "Pripojte sa pomocou kódu do sveta priateľa alebo pozvite priateľov do svojho sveta priamo z hry.",
+        "phoneSteps": "Ako pozvať priateľov do svojho sveta",
+        "openTitle": "Otvorte svoj svet",
+        "openText": "Spustite hru a otvorte svet pre jedného hráča.",
+        "callTitle": "Ťuknite na „Pozvať priateľov“",
+        "callText": "Tlačidlo nájdete v ponuke pozastavenia hry aj na tejto karte.",
+        "phonePlayText": "Svet zostane otvorený, kým ste v hre."
       },
       "tip": {
-        "mods": "Chceš svet s modmi? Pri vytváraní sveta vyber inštaláciu s modmi. Launcher tvojim kamarátom automaticky nainštaluje tie isté mody."
+        "mods": "Chceš svet s modmi? Pri vytváraní sveta vyber inštaláciu s modmi. Launcher tvojim kamarátom automaticky nainštaluje tie isté mody.",
+        "phone": "Spustite hru, otvorte svet pre jedného hráča a v ponuke pozastavenia kliknite na „Pozvať kamarátov“. Svet zostane otvorený, kým ste v hre."
       },
       "friendsNow": {
         "title": "Priatelia online",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} dokončuje {count, plural, one {# úlohu} few {# úlohy} many {# úlohy} other {# úloh}} vo svete „{room}“"
       },
       "waiting": {
-        "closedTitle": "Svet je zatvorený. Otvoriť ho môže iba {owner}",
-        "closedText": "Svet je uložený na počítači hráča {owner}. Pripojiť sa môžeš, kým je otvorený.",
+        "closedText": "Otvoriť ho môže iba {owner}",
         "sleepingTitle": "Svet spí. Pripoj sa a zobuď ho",
         "sleepingText": "Svet je uložený na počítači hráča {owner}. Počítač je zapnutý a svet sa otvorí asi o pol minúty.",
-        "openTitle": "Svet je otvorený: hrá {online} z {max}",
-        "openText": "Svet je otvorený na počítači hráča {owner}. Klikni na „Pripojiť sa“ a vstúp doň.",
+        "openTitle": "Hrá {online} z {max}",
+        "openText": "Hráč {owner} má svet otvorený",
         "usual": "Zvyčajne otvorený od {from} do {to}",
         "write": "Napísať",
         "askOpen": "Požiadať o otvorenie",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "Hra, Java a mody sveta. Pred inštaláciou modov ti launcher ukáže, ktoré to sú.",
         "prepButton": "Stiahnuť vopred",
         "prepDone": "Všetko je stiahnuté. Keď sa svet otvorí, pripojenie potrvá len pár sekúnd.",
-        "notify": "Upozorniť ma na otvorenie sveta"
+        "notify": "Upozorniť ma na otvorenie sveta",
+        "closedTitle": "Svet je zatvorený"
       },
       "signedOut": {
         "ownTitle": "Vlastný svet s priateľmi",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "Priatelia a čety",
         "friendsText": "Zisti, kto práve hrá a do ktorých svetov sa môžeš pripojiť.",
         "reviewsTitle": "Recenzie a katalóg",
-        "reviewsText": "Hodnoť mody a pridávaj do katalógu vlastné projekty."
+        "reviewsText": "Hodnoť mody a pridávaj do katalógu vlastné projekty.",
+        "phoneOwnText": "Pripojte sa do svetov priateľov pomocou kódu, bez IP adries a portov. Do svojho sveta ich pozvite priamo z hry."
       },
       "check": {
         "menu": "Test spojenia",
@@ -6700,7 +6739,9 @@
           "done": "Odovzdávanie dokončené.",
           "failed": "Odovzdávanie zlyhalo."
         }
-      }
+      },
+      "keptOnPhone": "Na tomto telefóne",
+      "phoneRoom": "Na otvorenie miestnosti potrebujete počítač. Na telefóne pozvite priateľov priamo z hry: otvorte svet pre jedného hráča a ťuknite na „Pozvať priateľov“."
     },
     "advancements": {
       "title": "Pokroky",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Vyzerá to ako kód alebo heslo. Fenek ich nepotrebuje, preto sa správa neodoslala.",
         "menu": "Možnosti chatu s Fenekom",
-        "report": "Nahlásiť poslednú odpoveď",
-        "reportHint": "Tím skontroluje odpoveď aj vašu otázku",
-        "reported": "Ďakujeme! Tím túto odpoveď skontroluje.",
         "clear": "Vymazať konverzáciu",
         "clearAsk": "Vymazať konverzáciu s Fenekom? Je uložená iba v tomto zariadení.",
         "clearYes": "Vymazať",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Zálohovať svet {name}",
           "backupWorldDone": "Záloha sveta {name} je vytvorená",
           "worldMissing": "V tejto inštalácii nie je svet s názvom {name}"
+        },
+        "helped": {
+          "ask": "Pomohlo to?",
+          "yes": "Áno",
+          "no": "Nie",
+          "why": "Čo nebolo v poriadku?",
+          "hint": "Tím uvidí iba túto otázku a odpoveď, bez vášho mena a zvyšku konverzácie.",
+          "reasons": {
+            "off_topic": "Mimo témy",
+            "not_worked": "Nefungovalo to",
+            "unclear": "Nezrozumiteľné"
+          },
+          "again": "Odpovedať inak",
+          "askAgain": "Toto nepomohlo. Skús odpovedať inak."
         }
       },
       "safetyTipShort": "Nikomu neprezrádzajte svoje heslo ani kódy z e-mailov a SMS, ani priateľom."
@@ -9090,7 +9142,11 @@
         "afterText": "Launcher sám rozpozná ovládač a vypne režim kompatibility.",
         "openMaker": "Otvoriť web {maker}",
         "openWindows": "Otvoriť Windows Update",
-        "notNow": "Teraz nie"
+        "notNow": "Teraz nie",
+        "crashTitle": "Aktualizovať grafický ovládač?",
+        "crashLead": "Hra spadla pre chybu v ovládači grafickej karty. Zvyčajne pomôže novší ovládač.",
+        "crashAfterTitle": "Potom hrajte znova",
+        "crashAfterText": "Ak hra znova spadne, spustite ju v režime kompatibility."
       },
       "modTech": "{count, plural, one {mod} few {mody} many {mody} other {mody}} {list}",
       "auto": {
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "Parametre JVM musia byť na jednom riadku, bez riadiacich znakov.",
     "Couldn’t check Java": "Javu sa nepodarilo skontrolovať",
     "Couldn’t start Java.": "Javu sa nepodarilo spustiť.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Spustenie Javy bolo zablokované. Môže ju blokovať antivírus alebo nastavenia zabezpečenia systému. Povoľ Javu Launchera a skús to znova.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Spustenie Javy bolo zablokované. Môže ju blokovať antivírus alebo nastavenia zabezpečenia systému. Povoľte spustenie Javy, ktorú používa Launcher, a skúste to znova.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod nemá server: svet s modmi potrebuje Fabric, Quilt, Forge alebo NeoForge.",
     "LabyMod isn’t available for this game version while parental control is on.": "Kým je zapnutá rodičovská kontrola, LabyMod nie je pre túto verziu hry dostupný.",
     "LabyMod isn’t available on this system yet.": "LabyMod zatiaľ nie je dostupný pre tento systém.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Verzia hry na tomto serveri zatiaľ nie je známa.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Táto Java je určená pre Macy s čipom Apple Silicon a na tomto Macu sa nedá spustiť. Vyberte inú Javu v nastaveniach hry alebo nechajte výber na launcheri.",
     "Handoff failed: the world’s settings are too big.": "Odovzdanie úlohy hostiteľa zlyhalo: nastavenia sveta sú príliš veľké.",
-    "Hosting was stopped while the world started.": "Počas spúšťania sveta sa hosting zastavil."
+    "Hosting was stopped while the world started.": "Počas spúšťania sveta sa hosting zastavil.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java nedokáže prečítať cestu k tomuto priečinku, takže sa z neho hry nespustia. Vyberte priečinok, ktorého cesta obsahuje iba písmená latinskej abecedy a číslice, bez znaku „!“.",
+    "This world hasn’t been played yet, so it has no files.": "V tomto svete sa ešte nehralo, preto zatiaľ nemá žiadne súbory."
   }
 }

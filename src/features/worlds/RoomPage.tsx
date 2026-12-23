@@ -62,6 +62,7 @@ import {
 } from './useWorlds';
 import styles from './Worlds.module.css';
 import { gameVersionName } from '../../lib/format';
+import { onPhone } from '../../lib/phone';
 
 const t = strings.worlds;
 
@@ -70,9 +71,6 @@ const HOURS = [1, 6, 24, 72, 168] as const;
 const USES = [1, 3, 10] as const;
 
 /** Who may moderate whom: only those of a lower role, never oneself. */
-/** A phone takes worlds; it does not host a server of its own. */
-const onPhone = () => typeof navigator !== 'undefined' && navigator.userAgent.includes('Android');
-
 const RANK: Record<WorldsRole, number> = { owner: 3, manager: 2, member: 1 };
 
 type Asking = { kind: 'remove' | 'ban' | 'unban'; member: WorldsMember } | { kind: 'leave' };
@@ -299,38 +297,63 @@ export function RoomPage({
                 })),
       };
 
+  const buttons = here ? (
+    <RoomPlayButtons actions={bandActions} roomId={room} state={state} playRef={play} />
+  ) : (
+    <RoomStartButtons actions={actions} room={found} local={world} state={state} startRef={start} />
+  );
+
+  const inRoom = state.preparing !== null || state.hosting !== null || state.guest !== null;
+  const joins = !inRoom && (found.hosting || found.sleeping === true);
+  // A member's card: on a phone it holds the way in, right under the room's name.
+  const waiting =
+    member && !here ? (
+      <RoomWaiting
+        room={found}
+        members={page?.members ?? []}
+        join={onPhone() && joins ? buttons : null}
+        open={now}
+        feed={feed}
+      />
+    ) : null;
+
   return (
     <Screen
       title={found.name}
       isolateTitle
       headingRef={headingRef}
-      top={back}
+      top={
+        // A phone's head: the way back and ⋯ on one line, as an app bar.
+        onPhone() ? (
+          <div className={styles.phoneTop}>
+            {back}
+            {menu}
+          </div>
+        ) : (
+          back
+        )
+      }
       onBack={onBack}
       back={<RoomTile room={found} />}
       aside={
         <>
-          <RoomState now={now} max={found.maxPlayers} />
+          {(waiting === null || !onPhone()) && <RoomState now={now} max={found.maxPlayers} />}
           <Tag>{t.roles[found.role]}</Tag>
-          {owner && <Tag>{world === null ? t.keptElsewhere : t.keptHere}</Tag>}
+          {owner && (
+            <Tag>{world === null ? t.keptElsewhere : onPhone() ? t.keptOnPhone : t.keptHere}</Tag>
+          )}
         </>
       }
       actions={
-        <>
-          {here ? (
-            <RoomPlayButtons actions={bandActions} roomId={room} state={state} playRef={play} />
-          ) : (
-            <RoomStartButtons
-              actions={actions}
-              room={found}
-              local={world}
-              state={state}
-              startRef={start}
-            />
-          )}
-          {menu}
-        </>
+        onPhone() ? undefined : (
+          <>
+            {buttons}
+            {menu}
+          </>
+        )
       }
     >
+      {onPhone() && (waiting ?? <div className={styles.phoneButtons}>{buttons}</div>)}
       <div className={styles.roomHint}>
         {found.description !== '' && (
           <p className={styles.description} dir="auto">
@@ -344,7 +367,10 @@ export function RoomPage({
             members: found.members,
           })}
         </p>
-        {owner && world !== null && !world.eulaAccepted && (
+        {owner && onPhone() && !here && !found.hosting && (
+          <p className={styles.panelHint}>{t.phoneRoom}</p>
+        )}
+        {owner && !onPhone() && world !== null && !world.eulaAccepted && (
           <p className={styles.panelHint}>{t.eulaNeeded}</p>
         )}
       </div>
@@ -406,7 +432,7 @@ export function RoomPage({
           <RoomMessages actions={actions} />
         </div>
       )}
-      {member && !here && <RoomWaiting room={found} open={now} feed={feed} />}
+      {!onPhone() && waiting}
       <HandoffBanner
         room={found}
         me={me}

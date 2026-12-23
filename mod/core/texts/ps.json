@@ -1,4 +1,6 @@
 {
+  "invite.friends": "ملګري راوبله",
+  "invite.internet": "د انټرنېټ له لارې ملګری راوبله (Fenek)",
   "link.missing": "دا موډونه درسره نشته: {mods}. د Fenek له لارې په یوه کلیک ورننوځه، هر څه به پخپله نصب شي: {link}",
   "link.missingOne": "دا موډ درسره نشته: {mods}. د Fenek له لارې په یوه کلیک ورننوځه، هر څه به پخپله نصب شي: {link}",
   "link.more": "{first} او {count} نور",

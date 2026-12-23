@@ -50,6 +50,8 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
   private var frameY = 1f
   // The screen's refresh rate and steady frames, once the launch is read.
   private var pace: GamePace? = null
+  // Worlds on the player's own Wi-Fi (GameLan).
+  private val lan = GameLan(this)
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -124,6 +126,16 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
         Class.forName("to.fenek.launcher.game.PaceChecks").getMethod("run").invoke(null)
       } catch (e: ReflectiveOperationException) {
         Log.w("game", "pace checks: not run")
+      }
+      try {
+        Class.forName("to.fenek.launcher.game.LanChecks").getMethod("run").invoke(null)
+      } catch (e: ReflectiveOperationException) {
+        Log.w("game", "lan checks: not run")
+      }
+      try {
+        Class.forName("to.fenek.launcher.game.InviteChecks").getMethod("run").invoke(null)
+      } catch (e: ReflectiveOperationException) {
+        Log.w("game", "invite checks: not run")
       }
     }
     capture = MouseCapture(controls, ::button) { GameHost.grabbed() }
@@ -225,6 +237,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     clipboard.start()
     links.start()
     linkSheet.back()
+    lan.start()
     if (started) GameHost.sound(openal(), true)
   }
 
@@ -233,6 +246,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     gamepad.stop()
     clipboard.stop()
     links.stop()
+    lan.stop()
     if (started) GameHost.sound(openal(), false)
     super.onStop()
   }
@@ -409,16 +423,34 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
         controls.onInvite = { GameWorld.toLauncher(this, "worlds") }
       }
       // "Invite friends" in the menus while the game plays its own world, on a phone that
-      // may keep it for friends (stage 15): game.json is looked at every two seconds.
+      // may keep it for friends (stage 15): game.json is looked at every two seconds,
+      // and twice a second whether the mod's button on "Open to LAN" was pressed.
       val share = if (it.hosts) GameWorld.shareOf(this, it.jvm) else null
       if (share != null) {
         Thread(
             {
+              // What an earlier run left there is not followed.
+              val gate = InviteGate(GameWorld.invite(share)?.first ?: 0L)
+              var looks = 0
               while (!isFinishing && !isDestroyed) {
-                val own = GameWorld.own(share)
-                runOnUiThread { controls.invitable = own }
+                if (looks++ % 4 == 0) {
+                  val own = GameWorld.own(share)
+                  runOnUiThread { controls.invitable = own }
+                }
+                val invite = GameWorld.invite(share)
+                if (
+                  invite != null &&
+                    gate.take(
+                      invite.first,
+                      invite.second,
+                      System.currentTimeMillis(),
+                      SystemClock.elapsedRealtime(),
+                    )
+                ) {
+                  runOnUiThread { GameWorld.toLauncher(this, "worlds") }
+                }
                 try {
-                  Thread.sleep(2_000)
+                  Thread.sleep(500)
                 } catch (e: InterruptedException) {
                   break
                 }
@@ -591,6 +623,12 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
       "LAUNCHER_HIDDEN=${if (java == 8) "pause" else "run"}",
       // An LWJGL 2 game is told a new window size on more than one poll (android/game/glfw).
       "LAUNCHER_LWJGL2=${if (game?.lwjgl2 == true) "1" else "0"}",
+      // Where the core asks (an Adreno 5xx), MobileGlues sends the game's 8-bit
+      // texture updates through a buffer of its own with rows padded to 64 pixels, the only
+      // rows that driver updates a texture from quickly (android/engine/mobileglues.diff).
+      // The labs' tries (debug only) send them as they come (Test Lab's LabPlay) or through
+      // those rows on any phone (the phone lab's play-pitch test), to compare.
+      "LAUNCHER_UPLOADS=${if (game != null && uploadsPitched(game.pitchUploads)) "pitch" else ""}",
     )
     val javaHome = game?.javaHome ?: File(files, "jre")
     // A native patch the core checked for this game is found before the APK's own.
@@ -835,6 +873,14 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
 
   private fun written(file: File, text: String) {
     if (!RunFile.now(file, text)) Log.e(TAG, "the run's folder cannot be written")
+  }
+
+  // Whether MobileGlues sends texture updates through rows of 64 pixels: as the
+  // core asks, unless a debug lab try's file says otherwise.
+  private fun uploadsPitched(asked: Boolean): Boolean {
+    if (!BuildConfig.DEBUG) return asked
+    if (File(filesDir, "lab-direct-uploads").isFile) return false
+    return asked || File(filesDir, "lab-pitch-uploads").isFile
   }
 
   companion object {

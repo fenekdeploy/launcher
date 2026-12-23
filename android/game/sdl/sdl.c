@@ -1746,7 +1746,10 @@ EXPORT bool SDL_GL_LoadLibrary(const char *path) {
   return true;
 }
 
+// gl4es belongs to load_egl, which keeps it loaded with the EGL whose lookup points into
+// it (egl.glx_get_proc_address), so only a library the game named goes.
 EXPORT void SDL_GL_UnloadLibrary(void) {
+  if (sdl.gl4es) return;
   if (sdl.gl != NULL) dlclose(sdl.gl);
   sdl.gl = NULL;
 }
@@ -2247,6 +2250,41 @@ static VKAPI_ATTR void VKAPI_CALL vk_destroy_swapchain(VkDevice device, VkSwapch
   pthread_mutex_unlock(&vk.lock);
 }
 
+// The window went between two checks: Android lost the surface under a swapchain the game
+// still draws on (the app sent to the background mid-frame). Games 26.x make their
+// swapchain again on OUT_OF_DATE, while they stop with a crash report on SURFACE_LOST
+// ("Render Frame", VK_ERROR_SURFACE_LOST_KHR: Failed to present image). Told OUT_OF_DATE,
+// the game asks for the surface again, and vk_current waits for the next window.
+static VkResult vk_lost_as_out_of_date(VkResult result) {
+  if (result != VK_ERROR_SURFACE_LOST_KHR) return result;
+  static atomic_int told;
+  if (!atomic_exchange(&told, 1)) {
+    fputs("gamehost: vulkan surface lost under a swapchain, told out of date\n", stdout);
+    fflush(stdout);
+  }
+  return VK_ERROR_OUT_OF_DATE_KHR;
+}
+
+// The driver's surfaces under these swapchains are made again on the next ask, on the
+// window there is then: one Android lost stays lost even when the window stays the same.
+// The game drops its swapchain before it asks (configure), so the window is free again.
+static void vk_forget_surfaces(const VkSwapchainKHR *swapchains, uint32_t count) {
+  if (swapchains == NULL) return;
+  pthread_mutex_lock(&vk.lock);
+  uint32_t stale = gamehost_window_generation() - 1;
+  for (uint32_t c = 0; c < count; c++) {
+    for (int i = 0; i < VK_SWAPCHAINS; i++) {
+      if (swapchains[c] == VK_NULL_HANDLE || vk.swapchains[i].swapchain != swapchains[c]) continue;
+      vk.swapchains[i].generation = stale;
+      for (int j = 0; j < VK_SURFACES; j++) {
+        if (vk.surfaces[j].used && vk.surfaces[j].real == vk.swapchains[i].real)
+          vk.surfaces[j].generation = stale;
+      }
+    }
+  }
+  pthread_mutex_unlock(&vk.lock);
+}
+
 static VKAPI_ATTR VkResult VKAPI_CALL vk_acquire(VkDevice device, VkSwapchainKHR swapchain,
                                                  uint64_t timeout, VkSemaphore semaphore,
                                                  VkFence fence, uint32_t *index) {
@@ -2271,7 +2309,8 @@ static VKAPI_ATTR VkResult VKAPI_CALL vk_acquire(VkDevice device, VkSwapchainKHR
     atomic_fetch_add(&vk_suboptimal_acquired, 1);
     got = VK_SUCCESS;  // as in vk_present: the image is good to draw on
   }
-  return got;
+  if (got == VK_ERROR_SURFACE_LOST_KHR) vk_forget_surfaces(&swapchain, 1);
+  return vk_lost_as_out_of_date(got);
 }
 
 static VKAPI_ATTR VkResult VKAPI_CALL vk_present(VkQueue queue, const VkPresentInfoKHR *info) {
@@ -2290,6 +2329,15 @@ static VKAPI_ATTR VkResult VKAPI_CALL vk_present(VkQueue queue, const VkPresentI
     }
   }
   if (result == VK_SUBOPTIMAL_KHR) result = VK_SUCCESS;
+  int lost = result == VK_ERROR_SURFACE_LOST_KHR;
+  if (info != NULL && info->pResults != NULL) {
+    for (uint32_t i = 0; i < info->swapchainCount; i++) {
+      lost |= info->pResults[i] == VK_ERROR_SURFACE_LOST_KHR;
+      info->pResults[i] = vk_lost_as_out_of_date(info->pResults[i]);
+    }
+  }
+  if (lost && info != NULL) vk_forget_surfaces(info->pSwapchains, info->swapchainCount);
+  result = vk_lost_as_out_of_date(result);
   if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR) {
     // Nothing reached the screen (the window went, the device was lost): the frame clock
     // must not count it as shown, as after a failed eglSwapBuffers.

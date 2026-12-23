@@ -600,6 +600,7 @@ describe('MonitorView', () => {
       subcategory: 'servers_catalog',
       listing: 12,
       logs: false,
+      complaint: 'Server 12',
     });
     expect(asked[0]?.message).toContain('play12.example.net');
   });

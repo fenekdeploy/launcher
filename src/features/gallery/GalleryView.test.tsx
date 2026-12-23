@@ -654,7 +654,7 @@ describe('GalleryView', () => {
     const onCreate = vi.fn();
     setup({ installations: [], totalBytes: 0 }, {}, { instances: [], onCreate });
     const start = await screen.findByRole('region', {
-      name: 'Screenshots will show up once you play',
+      name: 'Your screenshots will show up here',
     });
     expect(within(start).getAllByRole('listitem')).toHaveLength(3);
     fireEvent.click(within(start).getByRole('button', { name: 'New installation' }));

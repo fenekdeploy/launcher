@@ -22,6 +22,24 @@ pub const REASONS: [&str; 6] = [
     "other",
 ];
 
+/// How the uninstaller asks: one of the six answers (sent here, counted), or the
+/// player's own words.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[allow(dead_code)]
+pub enum Ask {
+    Reasons,
+    Text,
+}
+
+impl Default for Ask {
+    fn default() -> Self {
+        ASK
+    }
+}
+
+/// The way the uninstaller asks now.
+pub const ASK: Ask = Ask::Text;
+
 /// The name the work is done for (the same on every way in).
 pub const HOST: &str = "stats.lapi.sh";
 /// Where a record is sent, in turn: the service itself, then its doors in Europe and
@@ -212,10 +230,10 @@ pub fn sha256(data: &[u8]) -> [u8; 32] {
         msg.push(0);
     }
     msg.extend_from_slice(&bits.to_be_bytes());
-    for block in msg.chunks_exact(64) {
+    for block in msg.as_chunks::<64>().0 {
         let mut w = [0u32; 64];
-        for (i, word) in block.chunks_exact(4).enumerate() {
-            w[i] = u32::from_be_bytes([word[0], word[1], word[2], word[3]]);
+        for (i, word) in block.as_chunks::<4>().0.iter().enumerate() {
+            w[i] = u32::from_be_bytes(*word);
         }
         for i in 16..64 {
             let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
@@ -251,7 +269,7 @@ pub fn sha256(data: &[u8]) -> [u8; 32] {
         }
     }
     let mut out = [0u8; 32];
-    for (chunk, word) in out.chunks_exact_mut(4).zip(h) {
+    for (chunk, word) in out.as_chunks_mut::<4>().0.iter_mut().zip(h) {
         chunk.copy_from_slice(&word.to_be_bytes());
     }
     out

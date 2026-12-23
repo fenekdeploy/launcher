@@ -15,6 +15,9 @@ java {
 
 sourceSets.main {
     java.srcDir "${rootDir}/core/src/main/java"
+    // "Invite friends" in the game's menus.
+    java.srcDir "${rootDir}/menu/java"
+    java.srcDir "${rootDir}/menu/lan"
     java.srcDir "${projectDir}/../../common/src/main/java"
     java.srcDir "${projectDir}/../src/main/java"
     resources.srcDir "${projectDir}/../../common/src/main/resources"

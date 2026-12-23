@@ -1,4 +1,4 @@
-use std::io::{Read as _, Write as _};
+use std::io::Write as _;
 
 use super::*;
 
@@ -1333,4 +1333,32 @@ fn a_shared_map_leaves_its_single_players_id_out() {
     // An id of another type is not cut blindly.
     let odd = level(vec![("singleplayer_uuid", N::Int(1))]);
     assert!(without_player(&odd).is_none());
+}
+
+#[test]
+fn a_world_from_before_a_rule_is_told_from_one_that_keeps_it() {
+    let game = tempfile::tempdir().unwrap();
+    let rule = "spawnChunkRadius";
+    assert!(every_world_has(game.path(), rule), "no worlds yet");
+    let put = |folder: &str, rules: Vec<(&'static str, N)>| {
+        let dir = game.path().join("saves").join(folder);
+        std::fs::create_dir_all(&dir).unwrap();
+        let level = N::Compound(vec![(
+            "Data",
+            N::Compound(vec![("GameRules", N::Compound(rules))]),
+        )]);
+        let mut bytes = vec![10, 0, 0];
+        level.write(&mut bytes);
+        let file = std::fs::File::create(dir.join("level.dat")).unwrap();
+        let mut gz = flate2::write::GzEncoder::new(file, flate2::Compression::fast());
+        gz.write_all(&bytes).unwrap();
+        gz.finish().unwrap();
+    };
+    put("new", vec![(rule, N::Text("2"))]);
+    assert!(every_world_has(game.path(), rule));
+    put("old", vec![("doFireTick", N::Text("true"))]);
+    assert!(!every_world_has(game.path(), rule));
+    put("old", vec![(rule, N::Text("2"))]);
+    std::fs::write(game.path().join("saves/new/level.dat"), b"junk").unwrap();
+    assert!(!every_world_has(game.path(), rule));
 }

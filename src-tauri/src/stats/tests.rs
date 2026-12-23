@@ -1349,6 +1349,8 @@ fn the_words_are_the_services() {
         ("PC_CARDS", &crate::pc_fps::CARDS[..]),
         ("PC_FPS_RANGES", &crate::pc_fps::FPS[..]),
         ("PC_SMOOTH", &crate::pc_fps::SMOOTH[..]),
+        ("PC_DRIVER_MAKERS", &crate::pc_driver::MAKERS[..]),
+        ("PC_DRIVER_OUTCOMES", &crate::pc_driver::OUTCOMES[..]),
         ("PHONE_PACES", &usage::PHONE_PACES[..]),
         ("REPORTS", &usage::REPORTS[..]),
         ("MOODS", &usage::MOODS[..]),
@@ -1356,6 +1358,8 @@ fn the_words_are_the_services() {
         ("MOOD_STEPS", &usage::MOOD_STEPS[..]),
         ("CRASH_SEARCHES", &usage::CRASH_SEARCHES[..]),
         ("METADATA_REASONS", &usage::METADATA_REASONS[..]),
+        ("JAVA_CHECKS", &usage::JAVA_CHECKS[..]),
+        ("LAUNCH_BUSY", &usage::LAUNCH_BUSY[..]),
         ("VERSION_KINDS", &usage::VERSION_KINDS[..]),
         ("TOUCH", &usage::TOUCH[..]),
         ("RESUMES", &usage::RESUMES[..]),
@@ -1434,6 +1438,9 @@ fn the_words_are_the_services() {
         ("MOOD_STEPS", &usage::MOOD_STEPS[..]),
         ("CRASH_SEARCHES", &usage::CRASH_SEARCHES[..]),
         ("METADATA_REASONS", &usage::METADATA_REASONS[..]),
+        ("JAVA_CHECKS", &usage::JAVA_CHECKS[..]),
+        ("LAUNCH_BUSY", &usage::LAUNCH_BUSY[..]),
+        ("OSES", &usage::OSES[..]),
         ("VERSION_KINDS", &usage::VERSION_KINDS[..]),
         ("TOUCH", &usage::TOUCH[..]),
         ("RESUMES", &usage::RESUMES[..]),
@@ -3250,4 +3257,43 @@ async fn a_quiet_game_counts_its_time_up_to_the_line_that_left() {
     run.ended_at(&state, t0 + minutes(60));
     let counted = total(&state, "2026-10-22", "9");
     assert_eq!((counted.joined, counted.minutes), (1, 12));
+}
+
+#[test]
+fn a_game_crash_counts_by_the_games_version_cause_and_system() {
+    let os = usage::OSES
+        .iter()
+        .find(|o| **o == std::env::consts::OS)
+        .unwrap_or(&"other");
+    let word = usage::crash_game_word("1.21.1", Some("fabric"), "phone_memory").unwrap();
+    assert_eq!(word, format!("1.21.1/fabric/phone_memory/{os}"));
+    assert_eq!(
+        usage::event_cap(&format!("crash_game:{word}")),
+        Some(usage::MAX_CRASH_GAME)
+    );
+    // An unknown version or loader is `other`, as in the runs; a cause outside the words
+    // goes nowhere.
+    assert_eq!(
+        usage::crash_game_word("my modpack/1", Some("quiltish"), "out_of_memory").unwrap(),
+        format!("other/other/out_of_memory/{os}")
+    );
+    assert_eq!(
+        usage::crash_game_word("1.21.1", None, "out_of_memory").unwrap(),
+        format!("1.21.1/vanilla/out_of_memory/{os}")
+    );
+    assert_eq!(
+        usage::crash_game_word("1.21.1", None, "Out Of Memory"),
+        None
+    );
+    for junk in [
+        "crash_game:1.21.1/fabric/phone_memory",
+        "crash_game:1.21.1/fabric/phone_memory/android/x",
+        "crash_game:1.21.1/quiltish/phone_memory/android",
+        "crash_game:1.21.1/fabric/phone_memory/haiku",
+        "crash_game:1.21.1/fabric/Phone Memory/android",
+        "crash_game:/fabric/phone_memory/android",
+        "crash_game:C:\\x/fabric/phone_memory/android",
+    ] {
+        assert_eq!(usage::event_cap(junk), None, "{junk}");
+    }
 }

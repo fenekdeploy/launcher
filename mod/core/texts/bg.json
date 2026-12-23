@@ -1,4 +1,6 @@
 {
+  "invite.friends": "Покани приятели",
+  "invite.internet": "Покани приятел през интернет (Fenek)",
   "link.missing": "Липсват ти модове: {mods}. Влез с един клик през Fenek и всичко ще се настрои автоматично: {link}",
   "link.missingOne": "Липсва ти мод: {mods}. Влез с един клик през Fenek и всичко ще се настрои автоматично: {link}",
   "link.more": "{first} и още {count}",

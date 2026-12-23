@@ -50,7 +50,9 @@ export interface FenekLine {
   title: string;
   action: FenekAction | '';
   mark: string;
-  /** The player reported this answer to the team. */
+  /** What the player pressed under "Did this help?", or empty. */
+  helped: 'yes' | 'no' | '';
+  /** The player sent this answer to the team, with what was wrong. */
   reported: boolean;
   /** The player sent the question before this answer to the help's list. */
   suggested: boolean;
@@ -149,6 +151,7 @@ function lineOf(value: unknown): FenekLine | null {
       who === 'fenek' && kind === 'words' && typeof v.mark === 'string' && MARK.test(v.mark)
         ? v.mark
         : '',
+    helped: who === 'fenek' && (v.helped === 'yes' || v.helped === 'no') ? v.helped : '',
     reported: v.reported === true,
     suggested: who === 'fenek' && v.suggested === true,
     show: who === 'fenek' && kind === 'words' ? shotOf(v.show) : null,
@@ -230,6 +233,7 @@ export function answerLine(answer: FenekAnswer, at: number): FenekLine {
     title: words ? answer.title : '',
     action: words ? answer.action : '',
     mark: words ? answer.mark : '',
+    helped: '',
     reported: false,
     suggested: false,
     show: words ? shotOf(answer.show) : null,
@@ -238,21 +242,18 @@ export function answerLine(answer: FenekAnswer, at: number): FenekLine {
   };
 }
 
-/** The latest answer the player can report, and the question before it. */
-export function reportable(
-  lines: readonly FenekLine[],
-): { index: number; question: string } | null {
-  for (let i = lines.length - 1; i >= 0; i--) {
-    const line = lines[i];
-    if (line === undefined || line.who !== 'fenek') continue;
-    if (line.kind !== 'words' || line.mark === '' || line.reported) return null;
-    const asked = lines
-      .slice(0, i)
-      .reverse()
-      .find((l) => l.who === 'player');
-    return { index: i, question: asked?.text ?? '' };
-  }
-  return null;
+/** Whether "Did this help?" stands under the line at `index`: the conversation's last
+ * line, an answer in Fenek's own words that the player has not said "Yes" to. */
+export function asksHelped(lines: readonly FenekLine[], index: number): boolean {
+  const line = lines[index];
+  return (
+    line !== undefined &&
+    index === lines.length - 1 &&
+    line.who === 'fenek' &&
+    line.kind === 'words' &&
+    line.mark !== '' &&
+    line.helped !== 'yes'
+  );
 }
 
 /** Whether the player put the tip away. */

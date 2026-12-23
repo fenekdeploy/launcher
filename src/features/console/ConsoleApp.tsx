@@ -279,6 +279,16 @@ export function ConsoleApp({ onBack }: { onBack?: () => void } = {}) {
     [keys, heights, view],
   );
   const drawn = useMemo(() => shown.slice(range.start, range.end), [shown, range]);
+  // How far the view moves for lines above it measured anew. It moves once the block
+  // standing in for those lines has its new height: before that, the browser would clamp
+  // the move, and near the end the view would land on the newest line and follow it.
+  const shift = useRef(0);
+  useLayoutEffect(() => {
+    const element = list.current;
+    const by = shift.current;
+    shift.current = 0;
+    if (element !== null && by !== 0 && !follow) element.scrollTop += by;
+  }, [heights, follow]);
   useLayoutEffect(() => {
     const element = list.current;
     if (element === null) return;
@@ -309,7 +319,12 @@ export function ConsoleApp({ onBack }: { onBack?: () => void } = {}) {
     // they move the lines being read just as much.
     const unmeasured = keys.slice(0, range.start).filter((seq) => !next.has(seq)).length;
     above += unmeasured * (estimate(next) - guess);
-    if (above !== 0 && !follow) element.scrollTop += above;
+    // The view's own top moves in the same render as the heights, so the lines drawn
+    // next are the ones the view will show, never a slice above them.
+    if (above !== 0 && !follow) {
+      shift.current += above;
+      setView((was) => ({ ...was, top: Math.max(0, was.top + above) }));
+    }
     setMeasured({ layout, heights: next });
   }, [drawn, heights, keys, layout, follow, range.start]);
 

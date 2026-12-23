@@ -18,25 +18,79 @@
   }
 }
 
-.head {
-  position: relative;
-  display: block;
-  align-self: start;
+/* An open world needs no head beside the words: its places show who plays. */
+.card[data-open] {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.dot {
-  position: absolute;
-  inset-inline-end: -0.25rem;
-  inset-block-end: -0.25rem;
-  inline-size: 1rem;
-  block-size: 1rem;
-  border: 3px solid var(--color-surface);
-  border-radius: 50%;
-  background: var(--color-border-strong);
+@container screen (min-width: 48rem) {
+  .card[data-open] {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
 }
 
-.dot[data-online] {
-  background: var(--color-accent);
+@container screen (min-width: 48rem) {
+  .card[data-open] .actions {
+    grid-column: auto;
+  }
+}
+
+/* The places of an open world, as a hotbar. */
+.places {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 2.5rem);
+  gap: var(--space-1);
+}
+
+.place {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.place[data-taken] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+/* A face fills its place, whatever the place's size. */
+.place > :global(canvas),
+.place > img {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* A phone: one wide button, the chat a square at its end. */
+:global(:root[data-android]) .card {
+  gap: var(--space-3) var(--space-3);
+  padding: var(--space-4);
+}
+
+:global(:root[data-android]) .actions {
+  justify-items: stretch;
+}
+
+:global(:root[data-android]) .buttons {
+  flex-wrap: nowrap;
+}
+
+:global(:root[data-android]) .buttons > button {
+  flex: 1;
+}
+
+:global(:root[data-android]) .buttons > .chat {
+  flex: none;
+  inline-size: var(--control-height);
+  padding-inline: 0;
 }
 
 .text {
@@ -187,6 +241,15 @@
 .prepIcon[data-done] {
   background: var(--color-accent-soft);
   color: var(--color-accent-text);
+}
+
+/* On a phone the button goes under the words, as wide as the panel. */
+:global(:root[data-android]) .prepRow {
+  grid-template-columns: 2rem minmax(0, 1fr);
+}
+
+:global(:root[data-android]) .prepRow > button {
+  grid-column: 1 / -1;
 }
 
 .prepText {

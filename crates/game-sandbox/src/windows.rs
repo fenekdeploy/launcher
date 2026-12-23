@@ -308,7 +308,7 @@ pub fn grant(path: &Path, sid: &str, entry: Entry) -> Result<(), u32> {
         }
         let result = if has_entry(dacl, sid.0, entry, folder) {
             if folder && matches!(entry, Entry::Read | Entry::Write) {
-                pass_on(path, Walk::Access(&sid_bytes(sid.0)))
+                pass_on(path, Walk::Access(&sid_bytes(sid.0))).map(|_| ())
             } else {
                 Ok(())
             }
@@ -600,16 +600,18 @@ fn set_own(path: &HSTRING, walk: Walk, own: &[Vec<u8>]) -> Result<(), u32> {
 /// with all it holds, links and junctions are not followed, and for the label a file
 /// with more than one name keeps its own. (SetNamedSecurityInfoW with an unchanged list
 /// does not visit what is below, and TreeSetNamedSecurityInfoW sets protected folders
-/// too: probes 2026-11-18.)
-fn pass_on(root: &Path, walk: Walk) -> Result<(), u32> {
+/// too: probes 2026-11-18.) An object whose access entries cannot be set ends the walk
+/// with an error; one that does not take the label is counted.
+fn pass_on(root: &Path, walk: Walk) -> Result<Unlabelled, u32> {
     let wide = HSTRING::from(root.as_os_str());
     let Some(top) = read_list(&wide, walk)? else {
-        return Ok(());
+        return Ok(Unlabelled::default());
     };
     let mut walker = Walker {
         walk,
         left: WALK_MAX,
         capped: false,
+        unlabelled: Unlabelled::default(),
     };
     let result = walker.below(root, &top.entries, 0);
     if walker.capped {
@@ -618,36 +620,61 @@ fn pass_on(root: &Path, walk: Walk) -> Result<(), u32> {
             WALK_MAX - walker.left
         );
     }
-    result
+    result.map(|()| walker.unlabelled)
 }
 
 struct Walker<'a> {
     walk: Walk<'a>,
     left: usize,
     capped: bool,
+    unlabelled: Unlabelled,
 }
 
 impl Walker<'_> {
+    /// Counts what did not take the label and goes on; an access entry's error stands.
+    fn forgive<T>(&mut self, result: Result<T, u32>) -> Result<Option<T>, u32> {
+        match (result, self.walk) {
+            (Ok(value), _) => Ok(Some(value)),
+            (Err(code), Walk::Access(_)) => Err(code),
+            (Err(code), Walk::Label) => {
+                if self.unlabelled.count == 0 {
+                    self.unlabelled.code = code;
+                }
+                self.unlabelled.count += 1;
+                Ok(None)
+            }
+        }
+    }
+
     fn below(&mut self, folder: &Path, parent: &[Ace], depth: usize) -> Result<(), u32> {
         if depth >= WALK_DEPTH {
             self.capped = true;
             return Ok(());
         }
-        for item in std::fs::read_dir(folder).map_err(|_| 8u32)? {
-            let item = item.map_err(|_| 8u32)?;
+        let Some(items) = self.forgive(std::fs::read_dir(folder).map_err(|_| 8u32))? else {
+            return Ok(());
+        };
+        for item in items {
+            // A listing that breaks off gives no next item to go on with.
+            let Some(item) = self.forgive(item.map_err(|_| 8u32))? else {
+                return Ok(());
+            };
             let Some(rest) = self.left.checked_sub(1) else {
                 self.capped = true;
                 return Ok(());
             };
             self.left = rest;
-            let kind = item.file_type().map_err(|_| 8u32)?;
+            let Some(kind) = self.forgive(item.file_type().map_err(|_| 8u32))? else {
+                continue;
+            };
             // A link or junction: what it points to is not the place's.
             if kind.is_symlink() {
                 continue;
             }
             let path = item.path();
             let dir = kind.is_dir();
-            if let Some(entries) = self.inherit_anew(&path, parent, dir)?
+            let taken = self.inherit_anew(&path, parent, dir);
+            if let Some(Some(entries)) = self.forgive(taken)?
                 && dir
             {
                 self.below(&path, &entries, depth + 1)?;
@@ -986,6 +1013,96 @@ pub fn keep_private_open(file: &std::fs::File) -> Result<(), u32> {
     keep_private_at(&Held::Open(HANDLE(file.as_raw_handle())))
 }
 
+/// Administrators, the owner of what a process with an administrator's full token makes.
+const ADMINISTRATORS: &str = "S-1-5-32-544";
+
+/// Makes `path`, a folder right inside one every account may write to (ProgramData),
+/// the player's alone: the launcher's data when Java can't take the user folder's path
+/// (`data_place::default_place`). Made when missing; refused when it is a link or junction,
+/// or another account made it (an administrator's run of this player's launcher counts as
+/// the player); then closed to every other account as [`keep_private`] does. Until it
+/// holds the player's [`OWN_FOLDER_MARK`], it must still be empty once closed: anything
+/// another account slipped in before would be theirs.
+pub fn own_folder(path: &Path) -> Result<(), u32> {
+    use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
+    use windows::Win32::Storage::FileSystem::{
+        FILE_ATTRIBUTE_REPARSE_POINT, FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT,
+        FILE_LIST_DIRECTORY, READ_CONTROL, WRITE_DAC,
+    };
+    let fresh = match std::fs::create_dir(path) {
+        Ok(()) => true,
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => false,
+        Err(_) => return Err(10),
+    };
+    // The folder itself, never what a link or junction in its place leads to.
+    let folder = std::fs::OpenOptions::new()
+        .access_mode(READ_CONTROL.0 | WRITE_DAC.0 | FILE_LIST_DIRECTORY.0)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0 | FILE_FLAG_OPEN_REPARSE_POINT.0)
+        .open(path)
+        .map_err(|_| 11u32)?;
+    let meta = folder.metadata().map_err(|_| 11u32)?;
+    if !meta.is_dir() || meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT.0 != 0 {
+        return Err(12);
+    }
+    let me = current_user_sid().ok_or(13u32)?;
+    let owner = open_owner(&folder).ok_or(13u32)?;
+    if owner != me && owner != ADMINISTRATORS {
+        return Err(14);
+    }
+    keep_private_open(&folder)?;
+    // Closed before: our own mark, made only after closing. Without it (just made, or a
+    // run stopped between making and closing) the folder must still be empty.
+    let mark = path.join(OWN_FOLDER_MARK);
+    let closed_before = !fresh
+        && std::fs::OpenOptions::new()
+            .access_mode(READ_CONTROL.0)
+            .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT.0)
+            .open(&mark)
+            .ok()
+            .and_then(|file| open_owner(&file))
+            .is_some_and(|owner| owner == me || owner == ADMINISTRATORS);
+    if !closed_before {
+        if std::fs::read_dir(path).map_err(|_| 15u32)?.next().is_some() {
+            return Err(16);
+        }
+        std::fs::write(&mark, b"").map_err(|_| 17u32)?;
+    }
+    Ok(())
+}
+
+/// The file [`own_folder`] leaves once the folder is closed.
+pub const OWN_FOLDER_MARK: &str = ".private";
+
+/// The SID of the owner of a file held open with `READ_CONTROL`.
+fn open_owner(file: &std::fs::File) -> Option<String> {
+    use std::os::windows::io::AsRawHandle;
+    use windows::Win32::Security::Authorization::GetSecurityInfo;
+    use windows::Win32::Security::OWNER_SECURITY_INFORMATION;
+    let mut owner = PSID::default();
+    let mut descriptor = PSECURITY_DESCRIPTOR::default();
+    // SAFETY: the caller's open handle; Windows allocates the descriptor, which holds
+    // `owner` and is freed after the SID is read.
+    unsafe {
+        let got = GetSecurityInfo(
+            HANDLE(file.as_raw_handle()),
+            SE_FILE_OBJECT,
+            OWNER_SECURITY_INFORMATION,
+            Some(&mut owner),
+            None,
+            None,
+            None,
+            Some(&mut descriptor),
+        );
+        let text = (got == ERROR_SUCCESS && !owner.is_invalid())
+            .then(|| sid_text(owner))
+            .flatten();
+        if !descriptor.is_invalid() {
+            LocalFree(Some(HLOCAL(descriptor.0)));
+        }
+        text
+    }
+}
+
 /// A file by its path, or by a handle its caller keeps open.
 enum Held {
     Named(HSTRING),
@@ -1198,7 +1315,11 @@ pub fn label_medium(path: &Path) -> Result<(), u32> {
 /// Lets a game at low integrity write in `folder` and what is made there later: its
 /// label becomes low, inherited. Reading anywhere is not touched. When the label is
 /// there already it is set again, so that files moved in from elsewhere get it too.
-pub fn label_low(folder: &Path) -> Result<(), u32> {
+///
+/// Only the folder itself has to take the label. What below it does not (a file whose
+/// own entries keep the player from changing it) is counted and left as it is: the game
+/// cannot change it, which gives it less, never more.
+pub fn label_low(folder: &Path) -> Result<Unlabelled, u32> {
     let low = OwnedSid::parse(LOW_LEVEL).ok_or(1u32)?;
     let path = HSTRING::from(folder.as_os_str());
     // SAFETY: our own list is a buffer that outlives the calls.
@@ -1240,6 +1361,15 @@ pub fn label_low(folder: &Path) -> Result<(), u32> {
         }
     }
     pass_on(folder, Walk::Label)
+}
+
+/// What [`label_low`] left without the low label.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Unlabelled {
+    /// Files and folders that did not take it.
+    pub count: usize,
+    /// Windows' number for the first of them; 0 when there is none.
+    pub code: u32,
 }
 
 /// A token or another handle of ours, closed when dropped.
@@ -1947,8 +2077,6 @@ fn read_passwords_file(path: &Path) -> Option<(String, String)> {
     use std::io::Read;
     use std::os::windows::fs::MetadataExt;
     use std::os::windows::io::FromRawHandle;
-    use windows::Win32::Security::Authorization::GetSecurityInfo;
-    use windows::Win32::Security::OWNER_SECURITY_INFORMATION;
     use windows::Win32::Storage::FileSystem::{
         BY_HANDLE_FILE_INFORMATION, CreateFileW, DELETE, FILE_ATTRIBUTE_REPARSE_POINT,
         FILE_FLAG_DELETE_ON_CLOSE, FILE_FLAG_OPEN_REPARSE_POINT, FILE_GENERIC_READ,
@@ -1985,30 +2113,7 @@ fn read_passwords_file(path: &Path) -> Option<(String, String)> {
     if info.nNumberOfLinks != 1 {
         return None;
     }
-    let mut owner = PSID::default();
-    let mut descriptor = PSECURITY_DESCRIPTOR::default();
-    // SAFETY: the open handle; Windows allocates the descriptor, which holds `owner`
-    // and is freed after the SID is read.
-    let owner = unsafe {
-        let got = GetSecurityInfo(
-            handle,
-            SE_FILE_OBJECT,
-            OWNER_SECURITY_INFORMATION,
-            Some(&mut owner),
-            None,
-            None,
-            None,
-            Some(&mut descriptor),
-        );
-        let text = (got == ERROR_SUCCESS && !owner.is_invalid())
-            .then(|| sid_text(owner))
-            .flatten();
-        if !descriptor.is_invalid() {
-            LocalFree(Some(HLOCAL(descriptor.0)));
-        }
-        text
-    }
-    .filter(|sid| valid_user_sid(sid))?;
+    let owner = open_owner(&opened).filter(|sid| valid_user_sid(sid))?;
     let mut text = String::new();
     (&mut opened)
         .take(MAX_PASSWORDS_FILE + 1)
@@ -2596,6 +2701,27 @@ mod tests {
         label_low(&place).expect("the check folder");
         label_low(&place).expect("the check folder");
         assert!(is_low(&config), "the label is passed on to a moved file");
+        // A file the player may only read (a tool set its entries): the label skips it,
+        // says so, and still reaches the rest.
+        let shut_file = place.join("inner").join("shut.dll");
+        std::fs::write(elsewhere.join("shut.dll"), "x").expect("the check folder");
+        std::fs::rename(elsewhere.join("shut.dll"), &shut_file).expect("the check folder");
+        let shut = std::process::Command::new(r"C:\Windows\System32\icacls.exe")
+            .arg(&shut_file)
+            .args(["/inheritance:r", "/grant", "*S-1-1-0:R", "/q"])
+            .status()
+            .expect("icacls runs");
+        assert!(shut.success(), "the read-only file is made");
+        let later = place.join("later.txt");
+        std::fs::write(elsewhere.join("later.txt"), "x").expect("the check folder");
+        std::fs::rename(elsewhere.join("later.txt"), &later).expect("the check folder");
+        assert_eq!(
+            label_low(&place),
+            Ok(Unlabelled { count: 1, code: 5 }),
+            "access denied for that file alone"
+        );
+        assert!(!is_low(&shut_file), "the game cannot write it");
+        assert!(is_low(&later), "the rest has the label");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

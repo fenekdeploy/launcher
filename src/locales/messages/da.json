@@ -92,7 +92,7 @@
         "faq1q": "Jeg har få abonnenter. Må jeg være med?",
         "faq1a": "Ja. Vi betaler for visninger, ikke abonnenter. En Short fra en ny kanal kan også få tusindvis af visninger.",
         "faq2q": "Er det rigtige penge?",
-        "faq2a": "Ja. Når din saldo når {threshold}, får du pengene udbetalt til din wallet i kryptovaluta som USDT, der er beregnet til at holde en værdi på cirka én amerikansk dollar.",
+        "faq2a": "Ja. Når din saldo når {threshold}, får du pengene udbetalt til din wallet i kryptovaluta som USDT, der følger den amerikanske dollar og er beregnet til at holde en værdi på cirka én dollar.",
         "faq3q": "Hvor kan jeg lægge videoer op?",
         "faq3a": "På YouTube, VK Video og i VK-opslag, på Twitch og i Twitch-klip samt på Telegram og Rutube. Vi tilføjer flere platforme senere. Du kan lægge den samme video op alle steder."
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "Spillet kører.",
       "runningCommand": "Kører kommandoen…",
       "offline": "Ingen internetforbindelse. Installerede versioner kan stadig startes, men Microsoft-konti kan ikke tjekkes online, så multiplayer og Realms virker muligvis ikke. Installationer og reparationer venter i køen, til du er online igen.",
-      "graphicsRestarted": "Spillet blev genstartet med en anden grafiktilstand."
+      "graphicsRestarted": "Spillet blev genstartet med en anden grafiktilstand.",
+      "backToGame": "Tilbage til spillet"
     },
     "createForm": {
       "title": "Ny installation",
@@ -2700,7 +2701,7 @@
           "lock": "Lås sværhedsgrad",
           "lockHint": "Så kan den ikke ændres i spillet, men du kan altid låse den op her.",
           "cheats": "Tillad snyd",
-          "cheatsHint": "Lader dig bruge /gamemode, /time, /tp og andre kommandoer. Fremskridt virker stadig.",
+          "cheatsHint": "Lader dig bruge /gamemode, /time, /tp og andre kommandoer. Du kan stadig opnå fremskridt.",
           "hardcore": "Hardcore-verden: Sværhedsgraden er altid Svær og låses af spillet.",
           "inUse": "Denne verden er åben i spillet. Luk den for at ændre dens regler.",
           "written": "Gemt i verdenen. Spillet bruger ændringerne, næste gang verdenen åbnes.",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "åben på en anden enhed",
           "openNotice": "En af disse verdener er åben på en anden enhed. Hvis du også åbner den her, gemmes begge kopier."
         },
-        "syncOff": "{name} gemmes nu kun på denne enhed. Kopien i skyen bliver der.",
+        "syncOff": "Verden ”{name}” gemmes nu kun på denne enhed. Kopien i skyen bliver ikke slettet.",
         "syncOn": "{name} synkroniseres igen."
       },
       "graphicsByPack": "Valgt af modpakkens skaber",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "Auto",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Auto vælger MobileGlues til 1.17+ og GL4ES til 1.16 og ældre modpakker. Skift kun dette, hvis spillet eller et mod viser grafikfejl.",
-      "phoneRendererWarnMobileglues": "MobileGlues understøtter ikke de faste grafikfunktioner i OpenGL 2.1 — i Minecraft 1.16 og ældre kan skærmen derfor være tom. Brug GL4ES (eller Auto)."
+      "phoneRendererHint": "Auto vælger MobileGlues til modpakker med Minecraft 1.17 og nyere og GL4ES til 1.16 og ældre. Skift kun dette, hvis spillet eller et mod viser grafikfejl.",
+      "phoneRendererWarnMobileglues": "MobileGlues understøtter ikke de faste grafikfunktioner i OpenGL 2.1 — i Minecraft 1.16 og ældre kan skærmen derfor være tom. Brug GL4ES (eller Auto).",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Anbefalet: {mib, number, ::group-off} MiB til {reason}.",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "Start med det andet grafikkort",
         "compat_mode": "Start i kompatibilitetstilstand",
         "without_sandbox": "Start uden sandkasse",
-        "move_data": "Flyt data til en sikker mappe"
+        "move_data": "Flyt data til en sikker mappe",
+        "update_driver": "Opdater grafikdriveren"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,12 +2892,12 @@
         "mixin_failed": {
           "title": "En mod kunne ikke ændre spillets kode",
           "cause": "{modId, select, none {En mod} other {Modden {modId}}} kunne ikke anvende sine ændringer i spillet (Mixin). Det betyder normalt, at den er lavet til en anden version af Minecraft eller af en anden mod, eller at den er i konflikt med en anden mod.",
-          "fix": "Opdater eller fjern denne mod. På dens side kan du finde den version, der passer til denne Minecraft-version og modloader."
+          "fix": "Opdater eller fjern denne mod. På moddens side kan du se, hvilken version der passer til din Minecraft-version og modloader."
         },
         "mod_failed_to_load": {
           "title": "En mod kunne ikke starte",
           "cause": "Der opstod en fejl i {modId, select, none {en mod} other {modden {modId}}}, mens modloaderen startede den.",
-          "fix": "Opdater eller fjern den. Hvis spillet først er begyndt at gå ned for nylig, skal du fjerne de mods, du tilføjede sidst."
+          "fix": "Opdater eller fjern den. Hvis spillet først er begyndt at gå ned for nylig, skal De fjerne de mods, De tilføjede sidst."
         },
         "optifine_conflict": {
           "title": "OptiFine virker ikke her",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "Spillet løb tør for hukommelse",
           "cause": "{options, select, none {Spillet brugte alle de {memory, number, ::group-off} MiB, det havde fået tildelt.} other {Spillet brugte alle de {memory, number, ::group-off} MiB, som JVM-parameteren {options} gav det.}}",
-          "fix": "{options, select, none {Giv installationen mere hukommelse: {suggested, number, ::group-off} MiB er et godt udgangspunkt. Mange mods, shadere eller en lang renderingsafstand kræver mere.} other {Fjern {options} fra installationens JVM-parametre, og vælg hukommelsesmængden i installationens indstillinger: {suggested, number, ::group-off} MiB er et godt udgangspunkt. JVM-parameteren tilsidesætter denne indstilling.}}"
+          "fix": "{options, select, none {{suggested, select, none {Telefonen har ikke mere hukommelse at give spillet. Sænk renderingsafstanden, eller fjern nogle mods eller shadere, og start så igen.} other {Giv installationen mere hukommelse: {suggested, number, ::group-off} MiB er et godt udgangspunkt. Mange mods, shadere eller en lang renderingsafstand kræver mere.}}} other {Fjern {options} fra installationens JVM-parametre, og vælg hukommelsesmængden i installationens indstillinger: {suggested, number, ::group-off} MiB er et godt udgangspunkt. JVM-parameteren tilsidesætter denne indstilling.}}"
         },
         "pack_needs_memory": {
           "title": "Modpakken kræver mere hukommelse",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "Telefonens grafik gik ned",
-          "cause": "Spillet gik ned i telefonens grafik{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues-laget)} gl4es { (gl4es-laget)} other {}}: {module}.",
-          "fix": "Sænk grafikindstillingerne, og slå shadere fra. Hvis det bliver ved, så opdater telefonens system, og send os nedbrudsrapporten, så vi kan undersøge problemet på denne telefon."
+          "cause": "Spillet gik ned i telefonens grafikdriver{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues-laget)} gl4es { (gl4es-laget)} other {}}: {module}.",
+          "fix": "Sænk grafikindstillingerne, og slå shadere fra. Hvis det bliver ved, så opdater telefonens system, og send os nedbrudsrapporten, så vi kan undersøge problemet på din telefonmodel."
         },
         "phone_crash": {
           "title": "Spillet gik ned uden for Java på telefonen",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Det er rettet i Fenek {version}. Opdater launcheren, og start spillet igen.",
       "updateLauncher": "Opdater launcher",
-      "compatAuto": "Dit grafikkort kunne ikke åbne spillet, så launcheren har slået kompatibilitetstilstand til og starter spillet igen. Du kan slå den fra i installationens indstillinger."
+      "compatAuto": "Dit grafikkort kunne ikke åbne spillet, så launcheren har slået kompatibilitetstilstand til og starter spillet igen. Du kan slå den fra i installationens indstillinger.",
+      "loaderModList": {
+        "title": "Fejl i modlisten i {loader}",
+        "cause": "{loader} gik ned i sin egen modliste. Fejlen ligger i modloaderen, ikke i dine mods.",
+        "fix": "Undgå at søge og sortere i modlisten næste gang. Dine mods og verdener har det fint."
+      }
     },
     "reports": {
       "offer": "Send rapport til udviklerne",
@@ -3386,7 +3394,19 @@
       "allMine": "Alle mine anmeldelser",
       "fresh": "Ny",
       "retry": "Prøv igen",
-      "needWords": "Skriv et par ord først."
+      "needWords": "Skriv et par ord først.",
+      "complaint": {
+        "legend": "Hvad er der galt med serveren {name}?",
+        "reasons": {
+          "not_working": "Kan ikke komme ind, eller den virker ikke",
+          "scam": "Svindel: de beder om penge eller adgangskoder",
+          "abuse": "Grov opførsel, bandeord eller 18+-indhold",
+          "wrong_info": "Beskrivelsen passer ikke",
+          "other": "Noget andet"
+        },
+        "details": "Detaljer (valgfrit)",
+        "detailsExample": "Fx: Nogen i chatten beder om adgangskoden til din konto"
+      }
     },
     "deleteInstance": {
       "delete": "Slet installation",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Den brugermappe, som operativsystemet stiller til rådighed.",
           "custom": "En mappe, du selv har valgt.",
-          "portable": "Portabel tilstand: Data gemmes ved siden af launcheren, så du kan flytte hele mappen til en anden computer."
+          "portable": "Portabel tilstand: Data gemmes ved siden af launcheren, så du kan flytte hele mappen til en anden computer.",
+          "defaultForJava": "Din egen mappe i ProgramData, fordi Java ikke kan læse navnet på din brugermappe."
         },
         "choose": "Flyt til en anden mappe…",
         "toDefault": "Flyt tilbage til standardmappen",
@@ -4030,7 +4051,7 @@
       "forYouTitle": "Fanen »Til dig«",
       "forYouHint": "Vælg, hvilke personlige kort der vises under »Til dig«. Du kan også skjule hvert kort via menuen ⋯.",
       "forYouResume": "Spil videre",
-      "forYouResumeHint": "Hurtig start af de 1–2 installationer, du senest har spillet, med statistik over spilletid.",
+      "forYouResumeHint": "Hurtig start af de 1–2 installationer, du senest har spillet.",
       "forYouMods": "Mods og modpakker til dine installationer",
       "forYouModsHint": "Kompatible mods, shadere og modpakker til din spilversion og modloader.",
       "forYouServers": "Servere til din version",
@@ -4041,13 +4062,13 @@
       "forYouTipHint": "Et kort dagligt tip om launcherens funktioner og tastaturgenveje.",
       "videoLanguagesTitle": "Sprog i videoer og streams",
       "videoLanguagesHint": "Vælg et eller flere sprog (op til {max, number}), eller brug grænsefladens sprog.",
-      "videoLangInterface": "Grænsefladens sprog ({language})",
-      "videoLangCustom": "Valgte sprog ({count, number})",
       "videoLangSearch": "Søg blandt {count, number} sprog",
-      "videoLangEmpty": "Ingen sprog valgt — grænsefladens sprog bruges ({language}).",
       "videoLangLimit": "Du har valgt det maksimale antal sprog: {max, number}. Fjern et for at tilføje et andet.",
       "videoLangRemove": "Fjern {name}",
-      "videoLangInterfaceNote": "Videoer og streams vælges automatisk ud fra grænsefladens sprog ({language})."
+      "videoLangAsInterface": "{language}, som i grænsefladen",
+      "videoLangChange": "Skift",
+      "videoLangPicked": "{count, number} af {max, number} valgt",
+      "videoLangDone": "Færdig"
     },
     "privacy": {
       "stats": "Anonym statistik",
@@ -4533,7 +4554,7 @@
         "otherOpen": "Åbn skærmbillede fra {date} i {name}"
       },
       "start": {
-        "title": "Skærmbilleder vises, når du har spillet",
+        "title": "Dine skærmbilleder vises her",
         "text": "Skærmbilleder fra alle dine installationer samles automatisk her, sorteret efter installation og dag.",
         "steps": "Sådan virker det",
         "create": "Opret en installation",
@@ -4869,7 +4890,10 @@
         "turnOn": "Slås også til: {names}",
         "held": "{title}: Kataloget tjekker filen for skadelig kode, så den kan ikke installeres endnu.",
         "instead": "Version {number} af dette projekt virker med denne installation.",
-        "takeInstead": "Brug version {number}"
+        "takeInstead": "Brug version {number}",
+        "gameRunning": "Minecraft kører. Spillet gemmer din verden og lukker, og så starter installationen.",
+        "closeAndInstall": "Luk spil og installer",
+        "closing": "Lukker spillet…"
       },
       "problems": {
         "intro": "Ifølge modfilerne kan disse problemer forhindre spillet i at starte:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Ret og spil",
         "playNewer": "Opdater til {n} og spil",
         "playOlder": "Gå tilbage til {n} og spil",
-        "playOff": "Deaktiver og spil"
+        "playOff": "Deaktiver og spil",
+        "driverTitle": "Denne grafikdriver får spillet til at gå ned",
+        "driverHelp": "Spillet går ofte ned hos andre spillere med denne driverversion. Hvis du starter alligevel, spørger vi ikke igen om denne version.",
+        "driverText": "Spillet går ofte ned med grafikdriveren {version} fra {maker}. En nyere driver kan måske løse problemet.",
+        "driverTextFix": "Spillet går ofte ned med grafikdriveren {version} fra {maker}. Problemet er løst i version {fix}.",
+        "driverUpdate": "Opdater grafikdriveren"
       },
       "world": {
         "title": "Føj kortet {title} til {name}",
@@ -6087,8 +6116,8 @@
       "memberBanned": "Blokeret",
       "modsFrom": "Fra installationen »{name}«.",
       "memberPing": "{path} · {ms, number} ms",
-      "betterHost": "Alle ville få lavere ping, hvis {nick} åbnede denne verden: Den højeste ping i rummet ville være omkring {worst, number} ms i stedet for {now, number} ms.",
-      "modsGuests": "Når venner deltager, får de de mods, deres spil har brug for, og kan på forhånd se, hvilke der er nye.",
+      "betterHost": "Der ville være lavere ping, hvis {nick} åbnede denne verden: Den højeste ping i rummet ville være omkring {worst, number} ms i stedet for {now, number} ms.",
+      "modsGuests": "Når venner deltager, ser de først, hvilke mods de mangler. Derefter installerer Launcheren dem, de har brug for.",
       "restartingNow": "Genstarter",
       "stages": {
         "server": "Klargør verdens server og Java",
@@ -6315,7 +6344,8 @@
         "wake_failed": "Verdenen blev ikke åbnet. Ejerens computer er nok slukket eller optaget. Prøv igen senere.",
         "solo_harmful_mods": "Nogle mods i denne installation er blokeret, fordi de er skadelige.",
         "handoff_active": "Denne verden er ved at blive overdraget til et andet medlem. Vent, til overførslen er færdig, eller annuller den.",
-        "hosting_active": "Verdenen er åben lige nu. Luk den, før du overdrager værtsrollen."
+        "hosting_active": "Verdenen er åben lige nu. Luk den, før du overdrager værtsrollen.",
+        "no_files_yet": "Denne verden har ingen filer endnu. De dukker op, når nogen har spillet i den for første gang."
       },
       "import": {
         "open": "Importér en verden",
@@ -6415,10 +6445,18 @@
         "inviteTitle": "Inviter venner",
         "inviteText": "Send koden i chatten under Venner eller i en anden chatapp.",
         "playTitle": "Spil sammen",
-        "playText": "Verdenen er åben, så længe din launcher er åben. Launcheren gemmer en sikkerhedskopi, hver gang I er færdige med at spille."
+        "playText": "Verdenen er åben, så længe din launcher er åben. Launcheren gemmer en sikkerhedskopi, hver gang I er færdige med at spille.",
+        "phoneText": "Gå ind i en vens verden med en kode, eller inviter venner til din egen direkte fra spillet.",
+        "phoneSteps": "Sådan inviterer du venner til din verden",
+        "openTitle": "Åbn din verden",
+        "openText": "Start spillet, og åbn en singleplayer-verden.",
+        "callTitle": "Tryk på »Inviter venner«",
+        "callText": "Du finder knappen i spillets pausemenu og på denne fane.",
+        "phonePlayText": "Verdenen er åben, så længe du er i spillet."
       },
       "tip": {
-        "mods": "Vil du have mods i din verden? Vælg en installation med mods, når du opretter verdenen. Launcheren installerer automatisk de samme mods til dine venner."
+        "mods": "Vil du have mods i din verden? Vælg en installation med mods, når du opretter verdenen. Launcheren installerer automatisk de samme mods til dine venner.",
+        "phone": "Start spillet, åbn en singleplayer-verden, og tryk på »Inviter venner« i pausemenuen. Verdenen er åben, så længe du er i spillet."
       },
       "friendsNow": {
         "title": "Venner online",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} fuldførte {count, plural, one {# opgave} other {# opgaver}} i ”{room}”"
       },
       "waiting": {
-        "closedTitle": "Verdenen er lukket. Kun {owner} kan åbne den",
-        "closedText": "Verdenen ligger på computeren hos {owner}. Du kan deltage, mens den er åben.",
+        "closedText": "Kun {owner} kan åbne den",
         "sleepingTitle": "Verdenen sover. Deltag for at vække den",
         "sleepingText": "Verdenen ligger på computeren hos {owner}, og computeren er tændt. Verdenen åbner om cirka et halvt minut.",
-        "openTitle": "Verdenen er åben: {online} af {max} spiller",
-        "openText": "Verdenen er åben på computeren hos {owner}. Tryk på Deltag for at komme ind.",
+        "openTitle": "{online} af {max} spiller",
+        "openText": "Verdenen er åben hos {owner}",
         "usual": "Normalt åben fra {from} til {to}",
         "write": "Skriv",
         "askOpen": "Bed om åbning",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "Spillet, Java og verdenens mods. Launcheren viser dig, hvilke mods det er, før de installeres.",
         "prepButton": "Download nu",
         "prepDone": "Alt er downloadet. Det tager kun få sekunder at deltage, når verdenen åbner.",
-        "notify": "Giv mig besked, når verdenen åbner"
+        "notify": "Giv mig besked, når verdenen åbner",
+        "closedTitle": "Verdenen er lukket"
       },
       "signedOut": {
         "ownTitle": "Din egen verden med venner",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "Venner og chats",
         "friendsText": "Se, hvem der spiller nu, og hvilke verdener du kan være med i.",
         "reviewsTitle": "Anmeldelser og katalog",
-        "reviewsText": "Bedøm mods, og føj dine egne projekter til kataloget."
+        "reviewsText": "Bedøm mods, og føj dine egne projekter til kataloget.",
+        "phoneOwnText": "Vær med i dine venners verdener via en kode, uden IP-adresser eller porte. Inviter dem til din egen verden direkte fra spillet."
       },
       "check": {
         "menu": "Forbindelsestest",
@@ -6700,7 +6739,9 @@
           "done": "Overdragelsen er gennemført.",
           "failed": "Overdragelsen mislykkedes."
         }
-      }
+      },
+      "keptOnPhone": "På denne telefon",
+      "phoneRoom": "Du skal bruge en computer for at åbne et rum. På en telefon inviterer du venner direkte fra spillet: Gå ind i en singleplayer-verden, og tryk på ”Inviter venner”."
     },
     "advancements": {
       "title": "Fremskridt",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Det ligner en kode eller en adgangskode. Fenek har ikke brug for den, så beskeden blev ikke sendt.",
         "menu": "Handlinger i Fenek-chatten",
-        "report": "Anmeld sidste svar",
-        "reportHint": "Teamet gennemgår svaret og Deres spørgsmål",
-        "reported": "Tak! Teamet vil gennemgå svaret.",
         "clear": "Ryd samtalen",
         "clearAsk": "Vil De rydde samtalen med Fenek? Den gemmes kun på denne enhed.",
         "clearYes": "Ryd",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Sikkerhedskopiér verdenen {name}",
           "backupWorldDone": "Verdenen {name} er sikkerhedskopieret",
           "worldMissing": "Der er ingen verden med navnet {name} i denne installation"
+        },
+        "helped": {
+          "ask": "Hjalp det?",
+          "yes": "Ja",
+          "no": "Nej",
+          "why": "Hvad gik galt?",
+          "hint": "Teamet ser kun dette spørgsmål og svar, uden Deres navn eller resten af samtalen.",
+          "reasons": {
+            "off_topic": "Ved siden af",
+            "not_worked": "Virkede ikke",
+            "unclear": "Svært at forstå"
+          },
+          "again": "Prøv et andet svar",
+          "askAgain": "Det hjalp ikke. Prøv et andet svar."
         }
       },
       "safetyTipShort": "Del aldrig adgangskoden eller koder fra mails og SMS'er med nogen, heller ikke venner."
@@ -9091,7 +9143,11 @@
         "afterText": "Launcheren opdager selv driveren og slår kompatibilitetstilstand fra.",
         "openMaker": "Åbn {maker}s hjemmeside",
         "openWindows": "Åbn Windows Update",
-        "notNow": "Ikke nu"
+        "notNow": "Ikke nu",
+        "crashTitle": "Opdater grafikdriveren?",
+        "crashLead": "Spillet gik ned på grund af en fejl i grafikdriveren. En nyere driver løser som regel problemet.",
+        "crashAfterTitle": "Spil så igen",
+        "crashAfterText": "Hvis spillet går ned igen, kan du starte det i kompatibilitetstilstand."
       },
       "auto": {
         "title": "Vi har gjort dit spil mere flydende",
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "JVM-parametre skal stå på én linje uden kontroltegn.",
     "Couldn’t check Java": "Kunne ikke kontrollere Java",
     "Couldn’t start Java.": "Kunne ikke starte Java.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java fik ikke lov til at starte. Dit antivirusprogram eller systemets sikkerhedsindstillinger blokerer muligvis Java. Tillad launcherens Java, og prøv igen.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java fik ikke lov til at starte. Dit antivirusprogram eller systemets sikkerhedsindstillinger blokerer muligvis Java. Tillad, at den version af Java, som launcheren bruger, kan starte, og prøv igen.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod har ingen server: En verden med mods kræver Fabric, Quilt, Forge eller NeoForge.",
     "LabyMod isn’t available for this game version while parental control is on.": "LabyMod er ikke tilgængelig til denne spilversion, mens forældrekontrol er slået til.",
     "LabyMod isn’t available on this system yet.": "LabyMod er endnu ikke tilgængelig på dette system.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Spilversionen på denne server er endnu ukendt.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Denne Java er lavet til Mac med Apple Silicon og kan ikke køre på denne Mac. Vælg en anden Java i spillets indstillinger, eller lad launcheren vælge en.",
     "Handoff failed: the world’s settings are too big.": "Overdragelsen mislykkedes: Verdensindstillingerne fylder for meget.",
-    "Hosting was stopped while the world started.": "Hosting blev stoppet, mens verdenen startede."
+    "Hosting was stopped while the world started.": "Hosting blev stoppet, mens verdenen startede.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java kan ikke læse stien til denne mappe, så spil kan ikke starte fra den. Vælg en mappe, hvor stien kun indeholder latinske bogstaver og tal, uden »!«.",
+    "This world hasn’t been played yet, so it has no files.": "Der er ikke spillet i denne verden endnu, så den har ingen filer."
   }
 }

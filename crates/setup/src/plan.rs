@@ -35,6 +35,9 @@ pub struct Env {
     pub shared: Vec<String>,
     /// Where the launcher is installed now, if it is.
     pub installed_dir: Option<String>,
+    /// The player's own data folder under ProgramData, when Java can't take the path of
+    /// the one in `%LOCALAPPDATA%` (`data_place::default_place`): the launcher picks the same.
+    pub java_place: Option<String>,
 }
 
 /// What a folder holds.
@@ -115,6 +118,8 @@ pub struct Plan {
     /// The choices file's text, if anything was chosen.
     pub choices: Option<String>,
     pub run: bool,
+    /// What the launcher opens at once (`fenek://version/<id>`, `look.rs`).
+    pub open_link: Option<String>,
     /// The folders only an administrator can make (`admin`), program's first.
     pub admin: Vec<String>,
 }
@@ -124,13 +129,20 @@ impl Env {
         winpath::join(&self.local_appdata, PRODUCT_DIR)
     }
 
-    /// The launcher's own folder holds both the default data and its configuration.
-    pub fn default_data_dir(&self) -> String {
+    /// The launcher's own folder (`%LOCALAPPDATA%\FenekData`): its configuration, and the
+    /// default data unless Java can't take its path.
+    pub fn own_dir(&self) -> String {
         winpath::join(&self.local_appdata, OWN_FOLDER)
     }
 
+    /// Where the launcher keeps games by default: its own folder, or the player's own one
+    /// under ProgramData when Java can't take that path ([`Env::java_place`]).
+    pub fn default_data_dir(&self) -> String {
+        self.java_place.clone().unwrap_or_else(|| self.own_dir())
+    }
+
     pub fn config_dir(&self) -> String {
-        self.default_data_dir()
+        self.own_dir()
     }
 
     fn is_shared(&self, path: &str) -> bool {
@@ -238,6 +250,11 @@ fn program_dir(args: &Args, env: &Env, folders: &dyn Folders) -> Result<String, 
     Ok(dir)
 }
 
+/// Whether Java can't take `dir`'s path: games would not start from there.
+fn java_cannot(dir: &str) -> bool {
+    data_place::java_text_problem(dir, data_place::ansi_holds).is_some()
+}
+
 fn data_dir(
     args: &Args,
     env: &Env,
@@ -256,6 +273,9 @@ fn data_dir(
         };
     };
     let mut dir = chosen(asked, PlanError::Data)?;
+    if java_cannot(&dir) {
+        return Err(PlanError::Data(PathProblem::JavaLetters));
+    }
     if in_windows(env, &dir, folders) {
         return Err(PlanError::Data(PathProblem::SystemFolder));
     }
@@ -320,6 +340,9 @@ fn portable(
     if !args.portable {
         return Ok(false);
     }
+    if java_cannot(&winpath::join(program, crate::remove::PORTABLE_DATA)) {
+        return Err(PlanError::Data(PathProblem::JavaLetters));
+    }
     let pointer = winpath::join(&env.config_dir(), choices::POINTER_FILE);
     if folders.exists(&pointer)
         || folders.state(&env.default_data_dir()) == FolderState::LauncherData
@@ -360,6 +383,7 @@ pub fn plan(args: &Args, env: &Env, folders: &dyn Folders) -> Result<Plan, PlanE
             args.link.as_deref(),
         ),
         run: args.run || !args.silent,
+        open_link: args.look.as_ref().and_then(crate::look::Look::link),
         program_dir: program,
     })
 }
@@ -475,7 +499,44 @@ mod tests {
                 r"C:\Users\Alex\Desktop".into(),
             ],
             installed_dir: None,
+            java_place: None,
         }
+    }
+
+    #[test]
+    fn a_user_folder_java_cannot_take_keeps_the_data_in_programdata() {
+        let place = r"C:\ProgramData\FenekData-0123456789abcdef";
+        let env = Env {
+            local_appdata: r"C:\Users\Cool!Kid\AppData\Local".into(),
+            java_place: Some(place.into()),
+            ..env()
+        };
+        assert_eq!(env.default_data_dir(), place);
+        assert_eq!(
+            env.config_dir(),
+            r"C:\Users\Cool!Kid\AppData\Local\FenekData"
+        );
+        // The default needs no pointer: the launcher picks the same folder itself.
+        let plan = plan(&Args::default(), &env, &Disk::default()).unwrap();
+        assert_eq!(plan.data_dir, None);
+        // A chosen folder or portable data Java can't take is refused.
+        assert!(matches!(
+            plan_of(&args(None, Some(r"D:\Games!"))),
+            Err(PlanError::Data(PathProblem::JavaLetters))
+        ));
+        let portable = Args {
+            dir: Some(r"D:\Fun!\Fenek".into()),
+            portable: true,
+            ..Args::default()
+        };
+        assert!(matches!(
+            plan_of(&portable),
+            Err(PlanError::Data(PathProblem::JavaLetters))
+        ));
+    }
+
+    fn plan_of(a: &Args) -> Result<Plan, PlanError> {
+        plan(a, &env(), &Disk::default())
     }
 
     fn args(dir: Option<&str>, data: Option<&str>) -> Args {

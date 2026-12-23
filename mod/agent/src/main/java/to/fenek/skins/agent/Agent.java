@@ -36,7 +36,8 @@ import org.objectweb.asm.tree.VarInsnNode;
  * strings. So the targets are read from {@code AgentHooks.targets}: each game method called
  * there is followed by a call to its hook, and both names are the game's own after
  * remapping. A hook {@code hook(method(args), object, args)} that takes the method's result,
- * its object and its arguments is called before each return of that method; a hook
+ * its object and its arguments is called before each return of that method, and so is a hook
+ * {@code hook(object)} with no result, of a method with none; a hook
  * {@code hook(method(), other)} on an object of another class is called after each call to
  * that method in that class; a hook {@code hook(arg, object)} that takes and gives back the
  * first argument of a method with no result, given its object and its other arguments too
@@ -54,9 +55,19 @@ public final class Agent {
      * 1.19.1): a class of their own beside {@link AgentHooks}, read the same way.
      */
     static final String CHAT_HOOKS = "to/fenek/skins/agent/ChatHooks";
+    /**
+     * Which screens' {@code init()} ends in a hook: a class of the game's package, for its
+     * protected methods, from 1.14 on and before.
+     */
+    private static final List<String> MENU_TARGETS = Arrays.asList("net/minecraft/client/gui/screens/MenuTargets",
+            "net/minecraft/client/gui/MenuTargets");
+    /** 1.7.10's protected tick, with a hook of {@link #HOOKS}. */
+    private static final String TICK_TARGETS = "net/minecraft/server/integrated/TickTargets";
+    /** The hooks {@link #MENU_TARGETS} name. */
+    static final String MENU_HOOKS = "to/fenek/skins/game/InviteMenu";
     private static final String MESSAGE = "Fenek Skins: ";
     private static final List<String> INVITE = Arrays.asList(Invite.AUTH, Invite.PUBLISHED, Invite.OP,
-            Invite.PERMISSIONS);
+            Invite.PERMISSIONS, Invite.STOPPING, Invite.TICKED);
     /** The hook the screenshot line goes through, and the one a clicked word's event does. */
     static final String SHOT = "shot";
     static final String CLICKED = "clicked";
@@ -122,22 +133,26 @@ public final class Agent {
         instrumentation.addTransformer(new Transformer(pairs));
     }
 
-    /** The pairs in {@code AgentHooks.targets} and {@code ChatHooks.targets}, as this jar has them. */
+    /** The pairs in the {@code targets} of the hooks classes and of the game's packages, as this jar has them. */
     static List<Pair> targets() {
         List<Pair> pairs = new ArrayList<>();
         try {
-            pairs.addAll(targets(HOOKS));
-            pairs.addAll(targets(CHAT_HOOKS));
+            pairs.addAll(targets(HOOKS, HOOKS));
+            pairs.addAll(targets(CHAT_HOOKS, CHAT_HOOKS));
+            for (String menus : MENU_TARGETS) {
+                pairs.addAll(targets(menus, MENU_HOOKS));
+            }
+            pairs.addAll(targets(TICK_TARGETS, HOOKS));
         } catch (IOException e) {
             pairs.clear();
         }
         return pairs;
     }
 
-    /** The pairs in one hooks class's {@code targets}; none when this jar has no such class. */
-    private static List<Pair> targets(String hooks) throws IOException {
+    /** The pairs in one class's {@code targets}, with hooks of {@code hooks}; none when this jar has no such class. */
+    private static List<Pair> targets(String from, String hooks) throws IOException {
         List<Pair> pairs = new ArrayList<>();
-        try (InputStream in = Agent.class.getClassLoader().getResourceAsStream(hooks + ".class")) {
+        try (InputStream in = Agent.class.getClassLoader().getResourceAsStream(from + ".class")) {
             if (in == null) {
                 return pairs;
             }
@@ -187,6 +202,11 @@ public final class Agent {
                 }
             }
             return new Pair(getter, hook, getter.owner, false, true);
+        }
+        // The end of a method with no result: the hook gets its object.
+        if (value.getSort() == Type.VOID && params.length == 1
+                && params[0].getSort() == Type.OBJECT && Type.getReturnType(hook.desc).getSort() == Type.VOID) {
+            return new Pair(getter, hook);
         }
         if (!Type.getReturnType(hook.desc).equals(value) || params.length < 2 || !params[0].equals(value)
                 || params[1].getSort() != Type.OBJECT) {
@@ -347,6 +367,9 @@ public final class Agent {
         // A getter returns an object, or a boolean (1.7.10's hasCape) or a number.
         int returns = Type.getReturnType(found.desc).getOpcode(Opcodes.IRETURN);
         Type[] args = Type.getArgumentTypes(found.desc);
+        if (returns == Opcodes.RETURN) {
+            args = new Type[0];
+        }
         int size = 1;
         for (AbstractInsnNode insn : found.instructions.toArray()) {
             if (insn.getOpcode() == returns) {

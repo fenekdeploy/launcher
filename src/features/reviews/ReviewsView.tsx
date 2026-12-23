@@ -115,6 +115,10 @@ function subLabel(sub: string): string {
   return (t.subcategories as Record<string, string | undefined>)[sub] ?? sub;
 }
 
+function reasonLabel(reason: string): string {
+  return (t.complaint.reasons as Record<string, string | undefined>)[reason] ?? reason;
+}
+
 /**
  * What a review is about: the subject the player wrote, or as briefly as its
  * place says it ("Crashes").
@@ -395,13 +399,19 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
   const previewId = useId();
   const doneId = useId();
   const saved = prefill === null ? loadDraft() : null;
+  /** The server a complaint is about: the form then asks only what is wrong. */
+  const complaint = prefill?.complaint ?? null;
+  const [reason, setReason] = useState<string>(tree.complaintReasons[0] ?? 'other');
   const [kind, setKind] = useState<ReviewKind>(prefill?.kind ?? saved?.kind ?? 'bug');
   const [category, setCategory] = useState(prefill?.category ?? saved?.category ?? 'launch');
   const [subcategory, setSubcategory] = useState(
     prefill?.subcategory ?? saved?.subcategory ?? subsOf(prefill?.category ?? 'launch')[0] ?? '',
   );
   const [subject, setSubject] = useState(prefill?.subject ?? saved?.subject ?? '');
-  const [message, setMessage] = useState(prefill?.message ?? saved?.message ?? '');
+  // A complaint's filled-in words go first when it is sent; the field is the player's own.
+  const [message, setMessage] = useState(
+    complaint !== null ? '' : (prefill?.message ?? saved?.message ?? ''),
+  );
   const [rating, setRating] = useState<number | null>(null);
   const instances = snapshot.instances;
   // A draft's installation counts only while it is still there.
@@ -442,12 +452,14 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
   const dropField = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // A complaint is not the draft of a review: the player's own draft stays.
+    if (complaint !== null) return;
     saveDraft(
       message.trim() === '' && subject.trim() === ''
         ? null
         : { kind, category, subcategory, subject, message, instanceId, logs: includeLogs },
     );
-  }, [kind, category, subcategory, subject, message, instanceId, includeLogs]);
+  }, [complaint, kind, category, subcategory, subject, message, instanceId, includeLogs]);
 
   // The logs: found again when the installation changes.
   useEffect(() => {
@@ -640,14 +652,19 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
   };
 
   const chars = message.trim().length;
+  // A complaint's filled-in words go before the player's, inside the same limit.
+  const before = complaint !== null ? (prefill?.message ?? '') : '';
+  const room = Math.max(0, MAX_MESSAGE - (before === '' ? 0 : before.length + 2));
   // Why it cannot go yet, said when Send is pressed: a hint under "?" is easy to miss.
-  const missing = chars < MIN_MESSAGE || category === '' ? t.needWords : null;
+  // A complaint goes with its filled-in words alone.
+  const missing =
+    complaint === null && (chars < MIN_MESSAGE || category === '') ? t.needWords : null;
   // The words' note goes once there are enough of them.
   const shownError = error === t.needWords && missing === null ? null : error;
 
   const send = () => {
     if (sending) return;
-    if (missing !== null || chars > MAX_MESSAGE) {
+    if (missing !== null || chars > room) {
       if (missing !== null) setError(missing);
       return;
     }
@@ -660,17 +677,21 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
         category,
         subcategory: subcategory === '' ? null : subcategory,
         subject: subject.trim() === '' ? null : subject.trim(),
-        message: message.trim(),
+        message:
+          complaint !== null
+            ? [before, message.trim()].filter((part) => part !== '').join('\n\n')
+            : message.trim(),
         rating: kind === 'impression' ? rating : null,
         linkAccount: signedIn && linkAccount,
         diagnosticId: prefill?.diagnosticId ?? null,
         ad: prefill?.ad ?? null,
         listing: prefill?.listing ?? null,
+        reason: complaint !== null ? reason : null,
         files: [...attachments.map((a) => a.file), ...logFiles],
       })
       .then((result) => {
         setDelivery(result);
-        saveDraft(null);
+        if (complaint === null) saveDraft(null);
         onSent();
       })
       .catch((reason: unknown) => {
@@ -707,139 +728,163 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
 
   return (
     <div className={forms.form} onPaste={onPaste}>
-      <fieldset className={forms.choices} disabled={sending}>
-        <legend>{t.kindLegend}</legend>
-        <div className={styles.choiceRow}>
-          {KINDS.map((choice) => (
-            <Choice
-              key={choice}
-              type="radio"
-              name="review-kind"
-              value={choice}
-              checked={kind === choice}
-              title={t.kinds[choice]}
-              onChange={() => {
-                setKind(choice);
-                setIncludeLogs(choice === 'bug');
-              }}
-            />
-          ))}
-        </div>
-      </fieldset>
-
-      <div className={styles.selects}>
-        <Field label={t.category}>
-          {(field) => (
-            <select
-              {...field}
-              className={forms.select}
-              value={category}
-              disabled={sending}
-              onChange={(event) => {
-                setCategory(event.target.value);
-                setSubcategory(subsOf(event.target.value)[0] ?? '');
-              }}
-            >
-              {tree.categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {categoryLabel(c.id)}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
-        {subsOf(category).length > 0 && (
-          <Field label={t.subcategory}>
-            {(field) => (
-              <select
-                {...field}
-                className={forms.select}
-                value={subcategory}
-                disabled={sending}
-                onChange={(event) => {
-                  setSubcategory(event.target.value);
-                }}
-              >
-                {subsOf(category).map((sub) => (
-                  <option key={sub} value={sub}>
-                    {subLabel(sub)}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Field>
-        )}
-      </div>
-      {kind === 'bug' && instances.length > 0 && runId === null && (
-        // A row of its own: a long name is never cut, right to left from its start.
-        <div className={styles.wide}>
-          <Field label={t.installation}>
-            {(field) => (
-              <select
-                {...field}
-                className={forms.select}
-                value={instanceId ?? ''}
-                disabled={sending}
-                onChange={(event) => {
-                  setInstanceId(event.target.value === '' ? null : event.target.value);
-                }}
-              >
-                <option value="">{t.noInstallation}</option>
-                {instances.map((instance) => (
-                  <option key={instance.id} value={instance.id}>
-                    {instance.displayName} ({gameLabel(instance)})
-                  </option>
-                ))}
-              </select>
-            )}
-          </Field>
-        </div>
-      )}
-
-      {kind === 'impression' && (
+      {complaint !== null && (
         <fieldset className={forms.choices} disabled={sending}>
-          <legend>{t.rating}</legend>
-          <div className={styles.choiceRow}>
-            {[1, 2, 3, 4, 5].map((n) => (
+          <legend>{t.complaint.legend({ name: complaint })}</legend>
+          <div className={styles.choiceColumn}>
+            {tree.complaintReasons.map((choice) => (
               <Choice
-                key={n}
+                key={choice}
                 type="radio"
-                name="review-rating"
-                checked={rating === n}
-                title={t.stars({ count: n })}
+                name="review-reason"
+                value={choice}
+                checked={reason === choice}
+                title={reasonLabel(choice)}
                 onChange={() => {
-                  setRating(n);
+                  setReason(choice);
                 }}
               />
             ))}
           </div>
         </fieldset>
       )}
+      {complaint === null && (
+        <>
+          <fieldset className={forms.choices} disabled={sending}>
+            <legend>{t.kindLegend}</legend>
+            <div className={styles.choiceRow}>
+              {KINDS.map((choice) => (
+                <Choice
+                  key={choice}
+                  type="radio"
+                  name="review-kind"
+                  value={choice}
+                  checked={kind === choice}
+                  title={t.kinds[choice]}
+                  onChange={() => {
+                    setKind(choice);
+                    setIncludeLogs(choice === 'bug');
+                  }}
+                />
+              ))}
+            </div>
+          </fieldset>
 
-      <Field label={t.subject} hint={t.subjectHint}>
-        {(field) => (
-          <input
-            {...field}
-            type="text"
-            className={forms.input}
-            value={subject}
-            maxLength={MAX_SUBJECT}
-            disabled={sending}
-            placeholder={kind === 'bug' ? t.subjectBugExample : t.subjectExample}
-            onChange={(event) => {
-              setSubject(event.target.value);
-            }}
-          />
-        )}
-      </Field>
+          <div className={styles.selects}>
+            <Field label={t.category}>
+              {(field) => (
+                <select
+                  {...field}
+                  className={forms.select}
+                  value={category}
+                  disabled={sending}
+                  onChange={(event) => {
+                    setCategory(event.target.value);
+                    setSubcategory(subsOf(event.target.value)[0] ?? '');
+                  }}
+                >
+                  {tree.categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {categoryLabel(c.id)}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+            {subsOf(category).length > 0 && (
+              <Field label={t.subcategory}>
+                {(field) => (
+                  <select
+                    {...field}
+                    className={forms.select}
+                    value={subcategory}
+                    disabled={sending}
+                    onChange={(event) => {
+                      setSubcategory(event.target.value);
+                    }}
+                  >
+                    {subsOf(category).map((sub) => (
+                      <option key={sub} value={sub}>
+                        {subLabel(sub)}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Field>
+            )}
+          </div>
+          {kind === 'bug' && instances.length > 0 && runId === null && (
+            // A row of its own: a long name is never cut, right to left from its start.
+            <div className={styles.wide}>
+              <Field label={t.installation}>
+                {(field) => (
+                  <select
+                    {...field}
+                    className={forms.select}
+                    value={instanceId ?? ''}
+                    disabled={sending}
+                    onChange={(event) => {
+                      setInstanceId(event.target.value === '' ? null : event.target.value);
+                    }}
+                  >
+                    <option value="">{t.noInstallation}</option>
+                    {instances.map((instance) => (
+                      <option key={instance.id} value={instance.id}>
+                        {instance.displayName} ({gameLabel(instance)})
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Field>
+            </div>
+          )}
+
+          {kind === 'impression' && (
+            <fieldset className={forms.choices} disabled={sending}>
+              <legend>{t.rating}</legend>
+              <div className={styles.choiceRow}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Choice
+                    key={n}
+                    type="radio"
+                    name="review-rating"
+                    checked={rating === n}
+                    title={t.stars({ count: n })}
+                    onChange={() => {
+                      setRating(n);
+                    }}
+                  />
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          <Field label={t.subject} hint={t.subjectHint}>
+            {(field) => (
+              <input
+                {...field}
+                type="text"
+                className={forms.input}
+                value={subject}
+                maxLength={MAX_SUBJECT}
+                disabled={sending}
+                placeholder={kind === 'bug' ? t.subjectBugExample : t.subjectExample}
+                onChange={(event) => {
+                  setSubject(event.target.value);
+                }}
+              />
+            )}
+          </Field>
+        </>
+      )}
 
       <Field
-        label={t.message}
+        label={complaint !== null ? t.complaint.details : t.message}
         hint={
           <>
-            {chars < MIN_MESSAGE
+            {chars < MIN_MESSAGE && complaint === null
               ? t.messageShort({ count: MIN_MESSAGE - chars })
-              : t.messageCount({ count: chars, max: MAX_MESSAGE })}{' '}
+              : t.messageCount({ count: chars, max: room })}{' '}
             {t.noSecrets}
           </>
         }
@@ -849,10 +894,16 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
             {...field}
             className={[forms.input, styles.message].join(' ')}
             value={message}
-            rows={5}
-            maxLength={MAX_MESSAGE}
+            rows={complaint !== null ? 3 : 5}
+            maxLength={room}
             disabled={sending}
-            placeholder={kind === 'bug' ? t.messageBugHint : t.messageHint}
+            placeholder={
+              complaint !== null
+                ? t.complaint.detailsExample
+                : kind === 'bug'
+                  ? t.messageBugHint
+                  : t.messageHint
+            }
             onChange={(event) => {
               setMessage(event.target.value);
             }}
@@ -970,16 +1021,18 @@ function ReviewForm({ snapshot, prefill, onSent, onShowMine }: ReviewFormProps) 
       </div>
 
       <div className={styles.logs}>
-        <Choice
-          type="checkbox"
-          checked={includeLogs}
-          disabled={sending}
-          title={t.includeLogs}
-          tip={includeLogs && logs !== null ? t.logsFound : undefined}
-          onChange={(event) => {
-            setIncludeLogs(event.target.checked);
-          }}
-        />
+        {complaint === null && (
+          <Choice
+            type="checkbox"
+            checked={includeLogs}
+            disabled={sending}
+            title={t.includeLogs}
+            tip={includeLogs && logs !== null ? t.logsFound : undefined}
+            onChange={(event) => {
+              setIncludeLogs(event.target.checked);
+            }}
+          />
+        )}
         <LiveStatus className={styles.indent}>
           {includeLogs && logs === null && error === null ? t.findingLogs : null}
         </LiveStatus>

@@ -237,7 +237,12 @@ fn slot_of(p: &[u8]) -> Option<usize> {
 pub fn recolour(recolor: [bool; 3], rgba: &mut [u8], slots: &[u8], targets: [Rgb; 3]) {
     let mut mean = [0.0f64; 3];
     let mut count = [0usize; 3];
-    for (p, s) in rgba.chunks_exact(4).zip(slots.chunks_exact(4)) {
+    for (p, s) in rgba
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .zip(slots.as_chunks::<4>().0.iter())
+    {
         if p[3] < 10 {
             continue;
         }
@@ -252,7 +257,12 @@ pub fn recolour(recolor: [bool; 3], rgba: &mut [u8], slots: &[u8], targets: [Rgb
         }
     }
     let goal = targets.map(hsl);
-    for (p, s) in rgba.chunks_exact_mut(4).zip(slots.chunks_exact(4)) {
+    for (p, s) in rgba
+        .as_chunks_mut::<4>()
+        .0
+        .iter_mut()
+        .zip(slots.as_chunks::<4>().0.iter())
+    {
         if p[3] < 10 {
             continue;
         }

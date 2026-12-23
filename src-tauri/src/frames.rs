@@ -13,8 +13,10 @@ use serde::{Deserialize, Serialize};
 
 /// The file in the run's folder.
 pub const FILE: &str = "frames.json";
-const MAX_BYTES: u64 = 64 * 1024;
-const BINS: usize = 1024;
+const MAX_BYTES: u64 = 512 * 1024;
+/// Up to a second; the last bin holds the longer frames. (Counters before 1.0.66 stop at
+/// 102.3 ms.)
+const BINS: usize = 10_000;
 const STEP_NANOS: u64 = 100_000;
 /// Shorter games say too little.
 pub const MIN_SECONDS: u32 = 60;
@@ -160,11 +162,22 @@ mod tests {
     }
 
     #[test]
+    fn slow_frames_of_a_weak_computer_are_told_apart() {
+        // The weak laptop's slowest 1%: 184 ms and, after a step that made it worse, 272 ms.
+        let low = |bin: usize| {
+            let text = report(120, &format!("[[280,3000],[{bin},100]]"));
+            parse(&text, Utc::now(), true).unwrap().low
+        };
+        assert_eq!((low(1840), low(2720)), (5, 3));
+        assert_eq!(low(BINS - 1), 1);
+    }
+
+    #[test]
     fn junk_and_short_games_give_nothing() {
         let now = Utc::now();
         for junk in [
             report(30, "[[166,9900]]"),
-            report(120, "[[1024,10]]"),
+            report(120, "[[10000,10]]"),
             report(120, "[[166,10],[166,10]]"),
             report(120, "[[166,1]]"),
             report(120, &format!("[[166,{}]]", MAX_COUNT + 1)),

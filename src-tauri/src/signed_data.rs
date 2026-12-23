@@ -99,9 +99,15 @@ pub const KINDS: &[(&str, u64)] = &[
     // The natives games on desktop Linux on ARM run with:
     // `shared/linux-arm-natives.json`.
     ("linux-arm-natives", 64 * 1024),
+    // Graphics cards that cannot run the game as they are, of every maker:
+    // `shared/graphics-cards.json`.
+    ("graphics-cards", 16 * 1024),
     // Mod versions known to break the game, as the crash service keeps them
     // once a person confirmed each.
     ("broken-mods", 256 * 1024),
+    // Graphics driver versions known to crash the game, as the stats service
+    // keeps them once a thread or the owner listed each.
+    ("broken-drivers", 64 * 1024),
 ];
 /// The phone's Javas.
 pub const PHONE_RUNTIMES: &str = "phone-runtimes";
@@ -159,9 +165,13 @@ pub const DISCORD_CONFIG: &str = "discord-config";
 pub const HELP_GUIDE: &str = "help-guide";
 /// The natives games on desktop Linux on ARM run with.
 pub const LINUX_ARM_NATIVES: &str = "linux-arm-natives";
-/// Where they are on the update server: `<PATH_PREFIX><kind>.json`.
+/// Graphics cards that cannot run the game as they are.
+pub const GRAPHICS_CARDS: &str = "graphics-cards";
 /// Mod versions known to break the game.
 pub const BROKEN_MODS: &str = "broken-mods";
+/// Graphics driver versions known to crash the game.
+pub const BROKEN_DRIVERS: &str = "broken-drivers";
+/// Where they are on the update server: `<PATH_PREFIX><kind>.json`.
 pub const PATH_PREFIX: &str = "/v1/signed/";
 /// The serial index on the update server (`{"serials": {"<kind>": <serial>}}`).
 pub const INDEX_PATH: &str = "/v1/signed/index.json";
@@ -182,7 +192,7 @@ pub fn active_on_this_platform(kind: &str) -> bool {
         PHONE_RUNTIMES | PHONE_AUTO | PHONE_PACE | PHONE_VULKAN | PHONE_MESA | PHONE_NATIVES => {
             crate::smooth::PHONE
         }
-        COMPAT_MESA => cfg!(windows),
+        COMPAT_MESA | GRAPHICS_CARDS | BROKEN_DRIVERS => cfg!(windows),
         LINUX_ARM_NATIVES => {
             !crate::smooth::PHONE && cfg!(all(target_os = "linux", target_arch = "aarch64"))
         }

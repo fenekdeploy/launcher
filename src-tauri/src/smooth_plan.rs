@@ -7,7 +7,8 @@
 //! within the launcher's own bounds. Java options stay in the launcher
 //! (`smooth::GC_OPTIONS`); the data can only turn them on. The pages of the graphics
 //! card makers' drivers (`drivers`) are each held to its maker's host
-//! (`compat::driver`).
+//! (`compat::driver`). The names of weak built-in graphics (`weakGpus`) keep a computer
+//! that has nothing stronger off the strong tier (`smooth::device_tier`).
 
 use std::collections::BTreeMap;
 
@@ -25,6 +26,9 @@ const MAX_STEP_PARTS: usize = 6;
 const MAX_PROJECTS: usize = 4;
 const MAX_IDS: usize = 16;
 const MAX_OPTIONS: usize = 4;
+/// The most names of weak built-in graphics, and the bounds of one.
+const MAX_WEAK_GPUS: usize = 32;
+const WEAK_GPU_LEN: std::ops::RangeInclusive<usize> = 4..=48;
 
 /// What slows a computer's game down the most.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, serde::Deserialize)]
@@ -81,6 +85,9 @@ pub struct Plan {
     pub bottlenecks: BTreeMap<Bottleneck, Vec<Vec<String>>>,
     /// Each maker's driver page, for "Install the driver".
     pub drivers: BTreeMap<Maker, String>,
+    /// Pieces of the names of weak built-in graphics, in lower case, like
+    /// `intel(r) uhd graphics` (`smooth::weak_graphics`).
+    pub weak_gpus: Vec<String>,
 }
 
 impl Plan {
@@ -94,6 +101,17 @@ impl Plan {
 
     pub fn part(&self, name: &str) -> Option<&Part> {
         self.parts.get(name)
+    }
+
+    /// Whether `step` for `need` reads the catalog: it has speed mods and the installation
+    /// takes them (`modded`). Only such a step waits for the network; settings go in offline.
+    pub fn needs_catalog(&self, need: Bottleneck, step: usize, modded: bool) -> bool {
+        modded
+            && self
+                .step(need, step)
+                .unwrap_or_default()
+                .iter()
+                .any(|name| matches!(self.part(name), Some(Part::Mods { .. })))
     }
 
     /// Whether the part can go in on this computer for this game: fewer pixels only on a
@@ -151,6 +169,15 @@ fn names(value: Option<&Value>, max_items: usize, max_len: usize) -> Option<Vec<
         .collect()
 }
 
+/// A piece of a graphics card's name: lower case letters, digits, spaces and `( ) - .`.
+fn weak_gpu_ok(name: &str) -> bool {
+    WEAK_GPU_LEN.contains(&name.len())
+        && name.trim() == name
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b" ()-.".contains(&b))
+}
+
 fn part(value: &Value) -> Option<Part> {
     let object = value.as_object()?;
     let only = |keys: &[&str]| object.keys().all(|k| keys.contains(&k.as_str()));
@@ -198,14 +225,30 @@ fn part(value: &Value) -> Option<Part> {
 /// The plan in `data`, or `None` when anything in it is junk: an unknown field, a part of
 /// no known kind, a step that names a part the plan has not, a bottleneck the launcher
 /// does not know or does not find, a value past its bounds, a driver page of a maker the
-/// launcher does not know or off its maker's host.
+/// launcher does not know or off its maker's host, a graphics name that is not plain.
 pub fn parse(data: &Value) -> Option<Plan> {
     let object = data.as_object()?;
-    if object
-        .keys()
-        .any(|k| !matches!(k.as_str(), "about" | "parts" | "bottlenecks" | "drivers"))
-    {
+    if object.keys().any(|k| {
+        !matches!(
+            k.as_str(),
+            "about" | "parts" | "bottlenecks" | "drivers" | "weakGpus"
+        )
+    }) {
         return None;
+    }
+    let mut weak_gpus = Vec::new();
+    if let Some(raw) = object.get("weakGpus") {
+        let list = raw.as_array()?;
+        if list.len() > MAX_WEAK_GPUS {
+            return None;
+        }
+        for name in list {
+            let name = name.as_str().filter(|n| weak_gpu_ok(n))?;
+            if weak_gpus.iter().any(|w| w == name) {
+                return None;
+            }
+            weak_gpus.push(name.to_owned());
+        }
     }
     let mut drivers = BTreeMap::new();
     if let Some(raw) = object.get("drivers") {
@@ -255,6 +298,7 @@ pub fn parse(data: &Value) -> Option<Plan> {
         parts,
         bottlenecks,
         drivers,
+        weak_gpus,
     })
 }
 
@@ -273,11 +317,10 @@ mod tests {
         for need in Bottleneck::ALL {
             assert!(plan.step(need, 0).is_some_and(|s| !s.is_empty()));
         }
-        assert_eq!(
-            plan.step(Bottleneck::Cpu, 0).unwrap()[0],
-            "c2me",
-            "a weak processor starts with C2ME (n6000, 2026-11-20)"
-        );
+        // C2ME drew more frames of half the world (the weak laptop, 2026-12-22): never in.
+        assert!(plan.part("c2me").is_none());
+        // Sodium has a step, and so a check, of its own there (2026-12-22).
+        assert_eq!(plan.step(Bottleneck::Cpu, 1).unwrap(), ["renderer"]);
         // Every game has the collector options: no part puts them in.
         assert!(plan.part("gc").is_none());
         assert_eq!(
@@ -353,6 +396,14 @@ mod tests {
             Box::new(|d| d["drivers"]["intel"] = json!(1)),
             Box::new(|d| d["drivers"]["matrox"] = json!("https://www.matrox.com/")),
             Box::new(|d| d["drivers"] = json!(["https://www.intel.com/"])),
+            Box::new(|d| d["weakGpus"] = json!("intel(r) uhd graphics")),
+            Box::new(|d| d["weakGpus"] = json!(["Intel(R) UHD Graphics"])),
+            Box::new(|d| d["weakGpus"] = json!(["uhd"])),
+            Box::new(|d| d["weakGpus"] = json!([" intel(r) uhd graphics"])),
+            Box::new(|d| d["weakGpus"] = json!(["intel(r) uhd graphics*"])),
+            Box::new(|d| d["weakGpus"] = json!(["intel(r) iris", "intel(r) iris"])),
+            Box::new(|d| d["weakGpus"] = json!([1])),
+            Box::new(|d| d["weakGpus"] = json!(vec!["intel(r) iris"; 33])),
         ];
         for (i, case) in cases.iter().enumerate() {
             let mut data = plain();
@@ -361,6 +412,17 @@ mod tests {
         }
         assert!(parse(&json!("text")).is_none());
         assert!(parse(&plain()).is_some());
+    }
+
+    #[test]
+    fn weak_graphics_names_read() {
+        let plan = built_in();
+        assert!(plan.weak_gpus.iter().any(|n| n == "intel(r) uhd graphics"));
+        assert!(plan.weak_gpus.iter().all(|n| weak_gpu_ok(n)));
+        // Without the field no graphics keeps a computer off the strong tier.
+        let mut data = plain();
+        data.as_object_mut().unwrap().remove("weakGpus");
+        assert!(parse(&data).is_some_and(|p| p.weak_gpus.is_empty()));
     }
 
     #[test]

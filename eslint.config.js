@@ -53,6 +53,13 @@ export default tseslint.config(
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {
+    // A script's name that a move left behind stops only the run that reaches it, such as
+    // the translations after a merge: here it fails the pull request.
+    files: ['scripts/**/*.mjs', 'site/scripts/**/*.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+    rules: { 'no-undef': 'error' },
+  },
+  {
     files: ['eslint.config.js'],
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },

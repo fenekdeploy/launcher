@@ -8,7 +8,8 @@
 //! used once, the day, the work, and fixed words: the outcome and the step it ended
 //! at, the kind of install, where WebView2 came from, whether Windows asked for an
 //! administrator, the Windows line, the processor, the time as a range, the tries and
-//! the launcher version this installer puts in, and a failure's number (Windows'
+//! the launcher version this installer puts in, whether the game look was on, and a
+//! failure's number (Windows'
 //! error, an exit code, an HTTP status). `--silent` sends nothing.
 
 use std::time::Duration;
@@ -223,6 +224,8 @@ pub struct Outcome {
     /// A failed run's number (stage 4): Windows' error, an exit code of the
     /// package or of Microsoft's installer, or the download's HTTP status.
     pub code: Option<i64>,
+    /// The game look was on (`look.rs`), to compare it with the usual one.
+    pub game_look: bool,
 }
 
 /// The request's body: words only, besides the batch, the day and the nonce.
@@ -243,6 +246,7 @@ pub fn body(batch: &str, day: &str, nonce: &str, o: &Outcome) -> String {
         "tries": tries_range(o.tries),
         "version": o.version,
         "code": o.code,
+        "look": if o.game_look { "game" } else { "plain" },
     })
     .to_string()
 }
@@ -269,6 +273,7 @@ mod tests {
             tries: 1,
             version: "0.1.0".into(),
             code: None,
+            game_look: false,
         }
     }
 
@@ -286,7 +291,8 @@ mod tests {
         assert_eq!(v["step"], "signature");
         assert_eq!(v["time"], "30-60s");
         assert_eq!(v["tries"], "1");
-        assert_eq!(v.as_object().unwrap().len(), 15);
+        assert_eq!(v.as_object().unwrap().len(), 16);
+        assert_eq!(v["look"], "plain");
         assert_eq!(v["code"], serde_json::Value::Null);
         let mut failed = outcome(Ended::Failed(Step::Package));
         failed.code = Some(-2_147_024_891);

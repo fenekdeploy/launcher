@@ -186,7 +186,9 @@ done
 # uniform initialisers takes "uniform" as a keyword only, not inside the game's names
 # (_uniform_instance_00_01); its dev line fixes that in another way (7bb2325). And a
 # fragment output array becomes one output per element, since OpenGL ES (and Mali's
-# compiler) lets an output array be indexed by a constant only.
+# compiler) lets an output array be indexed by a constant only. And 8-bit texture
+# updates through a buffer with rows of 64 pixels where the launcher sets
+# LAUNCHER_UPLOADS=pitch (Adreno 5xx); off unless that variable is set.
 git -c core.hooksPath=/dev/null -C "$work/mobileglues" apply --whitespace=nowarn "$here/mobileglues.diff"
 # Its default folder is shared storage (/sdcard/MG), where another app could leave a
 # config.json or a shader cache for it to read. Ours has no default: without MG_DIR_PATH

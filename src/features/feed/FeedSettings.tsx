@@ -4,7 +4,6 @@ import { HelpTip } from '../../components/HelpTip';
 import { Notice } from '../../components/Notice';
 import { Panel } from '../../components/Panel';
 import { GroupHead, ResetButton } from '../../components/ResetButton';
-import resetStyles from '../../components/ResetButton.module.css';
 import { useSettingsDefaults } from '../../lib/useSettingsDefaults';
 import { Switch } from '../../components/Switch';
 import { useFocusBack } from '../../components/useFocusBack';
@@ -475,19 +474,20 @@ export function FeedSettings({ settings }: { settings: SettingsView }) {
         count={feed.videoLanguages.length > 0 ? feed.videoLanguages.length : undefined}
         level={3}
       >
-        {factory !== null && feed.videoLanguages.length > 0 && (
-          <span className={resetStyles.labelled}>
-            <ResetButton
-              value={t.videoLanguages.ui}
-              disabled={disabled}
-              pending={update.pending}
-              onReset={() => {
-                save({ videoLanguages: [] });
-              }}
-            />
-          </span>
-        )}
         <VideoLanguagesPicker
+          reset={
+            factory !== null &&
+            feed.videoLanguages.length > 0 && (
+              <ResetButton
+                value={t.videoLanguages.ui}
+                disabled={disabled}
+                pending={update.pending}
+                onReset={() => {
+                  save({ videoLanguages: [] });
+                }}
+              />
+            )
+          }
           selected={feed.videoLanguages}
           disabled={disabled}
           pending={update.pending}

@@ -16,6 +16,8 @@ java {
 
 sourceSets.main {
     java.srcDir "${rootDir}/core/src/main/java"
+    // The invite door and the menus' buttons, shared by the releases before 1.14.
+    java.srcDirs "${rootDir}/invite-legacy/java", "${rootDir}/invite-legacy/button/java", "${rootDir}/invite-legacy/coremod"
     // The screenshot words' text code, in 1.9.4 to 1.12.2's names (1.8.9 has its own).
     java.srcDir "${projectDir}/src/shot/java"
     // What the guard's hooks need that 1.8.9 names otherwise.

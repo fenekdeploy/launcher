@@ -349,6 +349,18 @@ pub const METADATA_REASONS: [&str; 8] = [
     "catalog",
     "other",
 ];
+/// Why the Java an install put in failed its check (`RUNTIME_MISMATCH`): it would not
+/// start (`spawn`), its output could not be read (`pipe`), it ran too long (`timeout`),
+/// its end could not be awaited (`wait`), it ended with an error (`exit`), it said
+/// something else than its settings (`output`), it is another major version (`version`)
+/// or made for another processor (`arch`), its files differ from the recorded ones
+/// (`receipt`), or something else.
+pub const JAVA_CHECKS: [&str; 10] = [
+    "spawn", "pipe", "timeout", "wait", "exit", "output", "version", "arch", "receipt", "other",
+];
+/// Where a Play the launcher refused because a game was already running came from: a
+/// plain Play, a server to join, a world to open, or a server ad (`GAME_ALREADY_RUNNING`).
+pub const LAUNCH_BUSY: [&str; 4] = ["plain", "server", "world", "ad"];
 /// What kind of game version such an install was: a release, a test build (a
 /// snapshot, a pre-release or a release candidate) or an old beta or alpha.
 pub const VERSION_KINDS: [&str; 3] = ["release", "snapshot", "old"];
@@ -637,7 +649,7 @@ pub const TOUCH: [&str; 12] = [
 pub const SPEED_FROM_BYTES: u64 = 20 * 1024 * 1024;
 
 /// Fenek AI assistant interactions inside the launcher.
-pub const FENEK: [&str; 11] = [
+pub const FENEK: [&str; 13] = [
     "opened",
     "from_crash",
     "asked",
@@ -648,6 +660,8 @@ pub const FENEK: [&str; 11] = [
     "act_done",
     "act_undo",
     "suggest",
+    "helped_yes",
+    "helped_no",
     "report",
 ];
 /// Fenek action-card kinds executed by the player (`shared/fenek-actions.json`).
@@ -694,7 +708,7 @@ pub const FENEK_ACTS: [&str; 39] = [
 ];
 /// The areas whose keys are words, with what one launcher counts of each
 /// word in a day at most: a tab opened or a check's finding counts once.
-pub const EVENT_AREAS: [(&str, &[&str], u32); 72] = [
+pub const EVENT_AREAS: [(&str, &[&str], u32); 76] = [
     ("update", &UPDATES, 10),
     ("tab", &TABS, 1),
     ("pack", &PACKS, 20),
@@ -737,6 +751,12 @@ pub const EVENT_AREAS: [(&str, &[&str], u32); 72] = [
     ("metadata_reason", &METADATA_REASONS, 100),
     ("metadata_version", &VERSION_KINDS, 100),
     ("metadata_loader", &LOADERS, 100),
+    // An install whose Java failed its check: why, and on which system.
+    ("java_check", &JAVA_CHECKS, 100),
+    ("java_check_os", &OSES, 100),
+    // A Play refused because a game was already running: from where, and the system.
+    ("launch_busy", &LAUNCH_BUSY, 100),
+    ("launch_busy_os", &OSES, 100),
     ("touch", &TOUCH, 1),
     ("resume", &RESUMES, 50),
     ("quiet", &QUIET, 20),
@@ -963,6 +983,11 @@ pub enum Area {
     PhoneFps,
     /// How a computer's game ran: `pc_fps::key`.
     PcFps,
+    /// Which driver version a computer's game ran or crashed on: `pc_driver::words`.
+    PcDriver,
+    /// A game crash by the game's version and loader, its cause and the system:
+    /// `crash_game_word`, so an alert on a version's crashes can name the cause.
+    CrashGame,
     /// How a phone's 26.2+ game drew: `phone_vulkan::count::key`.
     PhoneVulkan,
     PhonePace,
@@ -979,6 +1004,14 @@ pub enum Area {
     MetadataVersion,
     /// That installation's loader (`LOADERS`).
     MetadataLoader,
+    /// Why an install's Java failed its check (`JAVA_CHECKS`).
+    JavaCheck,
+    /// The system it failed on (`OSES`).
+    JavaCheckOs,
+    /// Where a Play refused while a game ran came from (`LAUNCH_BUSY`).
+    LaunchBusy,
+    /// The system it was refused on (`OSES`).
+    LaunchBusyOs,
     Touch,
     Resume,
     Quiet,
@@ -1050,6 +1083,8 @@ impl Area {
             Self::PhoneResolution => "phone_resolution",
             Self::PhoneFps => "phone_fps",
             Self::PcFps => "pc_fps",
+            Self::PcDriver => "pc_driver",
+            Self::CrashGame => "crash_game",
             Self::PhoneVulkan => "phone_vulkan",
             Self::PhonePace => "phone_pace",
             Self::Report => "report",
@@ -1061,6 +1096,10 @@ impl Area {
             Self::MetadataReason => "metadata_reason",
             Self::MetadataVersion => "metadata_version",
             Self::MetadataLoader => "metadata_loader",
+            Self::JavaCheck => "java_check",
+            Self::JavaCheckOs => "java_check_os",
+            Self::LaunchBusy => "launch_busy",
+            Self::LaunchBusyOs => "launch_busy_os",
             Self::Touch => "touch",
             Self::Resume => "resume",
             Self::Quiet => "quiet",
@@ -1118,6 +1157,41 @@ pub fn phone_mod_crash_fine(word: &str) -> bool {
     PHONE_GPUS.contains(&gpu) && PHONE_MOD_CRASH_KINDS.contains(&kind) && mod_id_fine(mod_id)
 }
 
+/// One `crash_game` key of one launcher in a day.
+pub const MAX_CRASH_GAME: u32 = 20;
+
+/// `1.21.1/fabric/out_of_memory/android`: a game crash by the game's version and
+/// loader as `run_key` words them, its cause and this system; `None` for a cause
+/// outside the words.
+pub fn crash_game_word(version: &str, loader: Option<&str>, kind: &str) -> Option<String> {
+    if !kind_word(kind) {
+        return None;
+    }
+    let os = OSES
+        .iter()
+        .find(|o| **o == std::env::consts::OS)
+        .unwrap_or(&"other");
+    Some(format!("{}/{kind}/{os}", run_key(version, loader)))
+}
+
+/// Whether `word` is one `crash_game_word` makes.
+fn crash_game_fine(word: &str) -> bool {
+    let mut parts = word.split('/');
+    let (Some(version), Some(loader), Some(kind), Some(os), None) = (
+        parts.next(),
+        parts.next(),
+        parts.next(),
+        parts.next(),
+        parts.next(),
+    ) else {
+        return false;
+    };
+    (version == "other" || crate::feed::ads::version_id(version))
+        && (loader == "other" || LOADERS.contains(&loader))
+        && kind_word(kind)
+        && OSES.contains(&os)
+}
+
 /// What one launcher counts of an `events` key in a day, or `None` for a
 /// key that is not one of the service's.
 pub fn event_cap(key: &str) -> Option<u32> {
@@ -1139,6 +1213,10 @@ pub fn event_cap(key: &str) -> Option<u32> {
         "phone_fps" => crate::phone_fps::fine(word).then_some(MAX_RUNS),
         // How a computer's game ran: nine words, each of its own list.
         "pc_fps" => crate::pc_fps::fine(word).then_some(MAX_RUNS),
+        // Which driver version a computer's game ran or crashed on.
+        "pc_driver" => crate::pc_driver::fine(word).then_some(crate::pc_driver::MAX_A_DAY),
+        // A game crash by the game's version, its cause and the system.
+        "crash_game" => crash_game_fine(word).then_some(MAX_CRASH_GAME),
         // How a phone's 26.2+ game drew: eight plain words, 20 a day.
         "phone_vulkan" => crate::phone_vulkan::count::fine(word).then_some(MAX_PHONE_VULKAN),
         // Android per-GPU mod crash (Layer 4): counted at most once per launcher-day per key.

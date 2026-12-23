@@ -13,12 +13,17 @@ import { type Player, playerName } from './players';
 export function PlayerTag({ player, isDefault = false }: { player: Player; isDefault?: boolean }) {
   return (
     <span className={styles.tag}>
-      {isDefault && <Icon name="star" size={14} className={styles.star} />}
-      {player.kind === 'microsoft' && <MicrosoftMark />}
-      {player.kind === 'launcher' && <Logo className={styles.launcher} />}
+      <span className={styles.slot}>
+        {player.kind === 'microsoft' && <MicrosoftMark size={16} />}
+        {player.kind === 'launcher' && <Logo className={styles.launcher} />}
+        {player.kind !== 'microsoft' && player.kind !== 'launcher' && (
+          <Icon name="account" size={16} className={styles.plain} />
+        )}
+      </span>
       <span className={styles.name} dir="auto">
         {playerName(player)}
       </span>
+      {isDefault && <Icon name="star" size={14} className={styles.star} />}
     </span>
   );
 }

@@ -84,6 +84,21 @@ static LOG_LINE: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 
+/// What Java prints when it can't start at all: no game line follows, so these two or
+/// three lines are the whole log.
+static JAVA_NOT_STARTED: LazyLock<Regex> = LazyLock::new(|| {
+    re(concat!(
+        r"^(?:Error occurred during initialization of (?:VM|boot layer)",
+        r"|Error: (?:Could not create the Java Virtual Machine|A fatal exception has occurred|A JNI error has occurred|Could not find or load main class|Unable to access jarfile|Unable to initialize main class)",
+        r"|Error opening zip file or JAR manifest missing",
+        r"|(?:agent|JVMTI agent) library failed",
+        r"|Invalid (?:initial|maximum) heap size",
+        r"|Unrecognized (?:VM )?option",
+        r"|Could not reserve enough space",
+        r"|(?:# )?There is insufficient memory for the Java Runtime)",
+    ))
+});
+
 /// At least one sampled line must carry a real Minecraft, loader, server, JVM, or launcher
 /// signature so timestamp-prefixed spam cannot pass `looks_like_log`.
 static LOG_ANCHOR: LazyLock<Regex> = LazyLock::new(|| {
@@ -115,11 +130,10 @@ static CHAT: LazyLock<Regex> =
 static EMAIL: LazyLock<Regex> =
     LazyLock::new(|| re(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63})+"));
 static IPV4: LazyLock<Regex> = LazyLock::new(|| re(r"\b(?:\d{1,3}\.){3}\d{1,3}\b"));
-static IPV6: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)\b(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}\b|\b(?:[0-9a-f]{1,4}:){1,6}:(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,5})?\b",
-    )
-});
+/// What may be an IPv6 address, compressed at either end too (`::1234:5678`,
+/// `2001:db8::`): its bounds and form are checked where it is replaced, since `\b` does
+/// not stand between a space and a colon.
+static IPV6: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}"));
 /// Keys whose value is a credential, in `key=value`, `key: value` and JSON, in any
 /// letter case and with `_` or not: `refresh_token`, `refreshToken`, `RpsTicket`.
 const SECRET_KEYS: &str = concat!(
@@ -130,21 +144,38 @@ const SECRET_KEYS: &str = concat!(
 );
 /// A quote, or one escaped as JSON inside a string (`\"`).
 const QUOTE: &str = r#"(?:\\?["'])"#;
-/// The value of a key that is not quoted: up to a space, quote, separator or an escaped
-/// quote. A `<` belongs to it (`token=abc<def` is all secret); a value that already is one
-/// of this scrubber's marks is left alone by `redact`.
-const BARE_VALUE: &str = r#"((?:[^\s"',;&\\]|\\[^"'])+)"#;
+/// The value of a key that is not quoted: up to a space, quote or an escaped quote. A
+/// `<`, `;`, `,` or `&` belongs to it (`token=abc<def`, `password=abc;def` is all
+/// secret): hiding a little more is safer than leaving a tail. A value that already is
+/// one of this scrubber's marks is left alone by `redact`.
+const BARE_VALUE: &str = r#"((?:[^\s"'\\]|\\[^"'])+)"#;
+/// A command line's credential flag (`--accessToken`, `-api-key`), with what follows it.
+const SECRET_FLAG: &str = r"--?(?:access|refresh|session|client|auth|xuid|uuid|rcon|api)?[_-]?(?:token|key|secret|id|password)[ =:,]+";
 
 static SECRET_ARG: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
-        r#"(?i)(--?(?:access|refresh|session|client|auth|xuid|uuid|rcon|api)?[_-]?(?:token|key|secret|id|password)[ =:,]+|\b{SECRET_KEYS}{QUOTE}?\s*[=:]\s*{QUOTE}?(?:Bearer\s+)?){BARE_VALUE}"#
+        r#"(?i)({SECRET_FLAG}|\b{SECRET_KEYS}{QUOTE}?\s*[=:]\s*{QUOTE}?(?:Bearer\s+)?){BARE_VALUE}"#
     ))
 });
-/// A credential key's whole quoted value in JSON, spaces included, also when the JSON is
-/// itself escaped inside a string.
+/// A credential flag's or key's value in plain double quotes (`--accessToken "…"`,
+/// `password = "a b"`, `{"password":"a\"b"}`): to the first quote that is not escaped,
+/// spaces included.
+static QUOTED_SECRET: LazyLock<Regex> = LazyLock::new(|| {
+    re(&format!(
+        r#"(?i)((?:{SECRET_FLAG}|\b{SECRET_KEYS}"?\s*[=:]\s*)")((?:[^"\\\r\n]|\\.)+)"#
+    ))
+});
+/// The same in single quotes (`{'password': 'a b'}`, `--token 'abc'`).
+static SINGLE_QUOTED_SECRET: LazyLock<Regex> = LazyLock::new(|| {
+    re(&format!(
+        r#"(?i)((?:{SECRET_FLAG}|\b{SECRET_KEYS}'?\s*[=:]\s*)')((?:[^'\\\r\n]|\\.)+)"#
+    ))
+});
+/// A credential key's whole quoted value in JSON that is itself escaped inside a string
+/// (`{\"password\":\"a b\"}`), whose value ends at the next escaped quote.
 static JSON_SECRET: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
-        r#"(?i)(\\?"{SECRET_KEYS}\\?"\s*:\s*\\?")((?:[^"\\]|\\[^"])+)"#
+        r#"(?i)(\\"{SECRET_KEYS}\\"\s*:\s*\\")((?:[^"\\]|\\[^"])+)"#
     ))
 });
 /// An `Authorization` header, whatever its scheme (`Bearer`, `Basic`, `Bot`, `Token`,
@@ -155,6 +186,10 @@ static AUTH_HEADER: LazyLock<Regex> = LazyLock::new(|| {
         r#"(?i)(\b(?:proxy-)?authorization{QUOTE}\s*[=:]\s*{QUOTE})((?:[^"'\r\n\\]|\\[^"'])+)"#
     ))
 });
+/// The same in plain JSON, whose value may hold escaped quotes (`Bearer a\"b`): to the
+/// first quote that is not escaped.
+static AUTH_HEADER_JSON: LazyLock<Regex> =
+    LazyLock::new(|| re(r#"(?i)(\b(?:proxy-)?authorization"\s*:\s*")((?:[^"\\\r\n]|\\.)+)"#));
 static AUTH_HEADER_PLAIN: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)(\b(?:proxy-)?authorization\s*[=:]\s*)([^\r\n]+)"));
 /// A cookie header, whatever the cookies are called. Quoted (JSON, also escaped), to the
@@ -178,7 +213,7 @@ static COOKIE_HEADER: LazyLock<Regex> =
 static BEARER: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\b(bearer(?:\s+|%20))[A-Za-z0-9._~+/=-]{8,}"));
 /// Xbox identity anywhere: `XBL3.0 x=<user hash>;<token>`.
-static XBL: LazyLock<Regex> = LazyLock::new(|| re(r#"(?i)\b(XBL3\.0(?:\s+|%20)x=)[^\s"'\\<]+"#));
+static XBL: LazyLock<Regex> = LazyLock::new(|| re(r#"(?i)\b(XBL3\.0(?:\s+|%20)x=)([^\s"'\\]+)"#));
 /// Microsoft compact tickets (`d=EwA…`, `t=EwA…`).
 static MS_TICKET: LazyLock<Regex> = LazyLock::new(|| re(r"\b([dt]=)EwA[A-Za-z0-9!*%._~+/=-]+"));
 /// A Discord bot token's shape: id, time and signature, dot-separated.
@@ -186,7 +221,7 @@ static DISCORD_TOKEN: LazyLock<Regex> =
     LazyLock::new(|| re(r"\b[MNO][A-Za-z0-9_-]{23,27}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,40}\b"));
 /// The OS account name as a Java property (`-Duser.name=…`).
 static USER_NAME_PROP: LazyLock<Regex> =
-    LazyLock::new(|| re(r#"(?i)((?:-D|\b)user\.name\s*[=:]\s*)("[^"]*"|[^\s,;"<]+)"#));
+    LazyLock::new(|| re(r#"(?i)((?:-D|\b)user\.name\s*[=:]\s*)("[^"]*"|[^\s,;"]+)"#));
 static NICK: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(Setting user: |--username[ =,]+|\buser(?:name)?[=:] ?|Player name: )([A-Za-z0-9_]{1,16})")
 });
@@ -259,20 +294,29 @@ pub fn looks_like_log(text: &str) -> bool {
     let mut seen = 0usize;
     let mut matched = 0usize;
     let mut anchored = false;
+    let mut java_not_started = false;
     for line in text
         .lines()
         .filter(|l| !l.trim().is_empty())
         .take(SAMPLE_LINES)
     {
         seen += 1;
-        if LOG_LINE.is_match(line) {
+        if JAVA_NOT_STARTED.is_match(line) {
+            java_not_started = true;
+            matched += 1;
+        } else if LOG_LINE.is_match(line) {
             matched += 1;
         }
         if !anchored && LOG_ANCHOR.is_match(line) {
             anchored = true;
         }
     }
-    seen >= 3 && anchored && matched * 100 >= seen * LOG_SHARE_PERCENT
+    let enough = if java_not_started {
+        seen >= 2
+    } else {
+        seen >= 3 && anchored
+    };
+    enough && matched * 100 >= seen * LOG_SHARE_PERCENT
 }
 
 /// A file name as shown on the page: a plain name, no folders, no control or
@@ -375,6 +419,52 @@ fn redact(out: &mut String, pattern: &Regex, with: &str, count: &mut u32) {
     }
 }
 
+/// A long run that is a class or resource path (`net/minecraft/client/Main`), not a
+/// key: more than two slashes, no `+` or `=` of base64, every folder a package's
+/// lowercase word and the last part a name. Random base64 with slashes is not.
+fn looks_like_a_path(run: &str) -> bool {
+    let parts: Vec<&str> = run.split('/').collect();
+    let Some((last, folders)) = parts.split_last() else {
+        return false;
+    };
+    parts.len() > 3
+        && !run.contains(['+', '='])
+        && folders.iter().all(|f| {
+            f.starts_with(|c: char| c.is_ascii_lowercase())
+                && f.bytes().all(|b| {
+                    b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'_' | b'-')
+                })
+        })
+        && last.starts_with(|c: char| c.is_ascii_alphabetic())
+}
+
+/// The next query parameter in a bare value (`&v=2` of `token=abc&v=2`): where the
+/// secret ends in a URL.
+static NEXT_PARAMETER: LazyLock<Regex> = LazyLock::new(|| re(r"&[A-Za-z0-9_.-]+="));
+
+/// [`SECRET_ARG`]'s values, hidden whole but for a URL's next parameter, which stays to
+/// be read on its own.
+fn hide_bare_values(out: &mut String, count: &mut u32) {
+    let mut found = 0usize;
+    let replaced = SECRET_ARG
+        .replace_all(out, |c: &regex::Captures<'_>| {
+            let value = &c[2];
+            let cut = NEXT_PARAMETER
+                .find(value)
+                .map_or(value.len(), |m| m.start());
+            if cut == 0 || is_mark(&value[..cut]) {
+                return c[0].to_owned();
+            }
+            found += 1;
+            format!("{}<hidden>{}", &c[1], &value[cut..])
+        })
+        .into_owned();
+    if found > 0 {
+        *count = count.saturating_add(u32::try_from(found).unwrap_or(u32::MAX));
+        *out = replaced;
+    }
+}
+
 /// A mark this scrubber writes in place of what it hid (`<hidden>`, `<url>`, `<id>`).
 fn is_mark(value: &str) -> bool {
     value.strip_prefix('<').is_some_and(|rest| {
@@ -420,6 +510,12 @@ fn scrub_line(text: &str, summary: &mut ScrubSummary) -> String {
             .into_owned();
     }
     // Keyed values first, whole, then credentials by their shape anywhere.
+    redact(
+        &mut out,
+        &AUTH_HEADER_JSON,
+        "${1}<hidden>",
+        &mut summary.tokens,
+    );
     redact(&mut out, &AUTH_HEADER, "${1}<hidden>", &mut summary.tokens);
     redact(
         &mut out,
@@ -452,7 +548,19 @@ fn scrub_line(text: &str, summary: &mut ScrubSummary) -> String {
         &mut summary.tokens,
     );
     redact(&mut out, &JSON_SECRET, "${1}<hidden>", &mut summary.tokens);
-    redact(&mut out, &SECRET_ARG, "${1}<hidden>", &mut summary.tokens);
+    redact(
+        &mut out,
+        &QUOTED_SECRET,
+        "${1}<hidden>",
+        &mut summary.tokens,
+    );
+    redact(
+        &mut out,
+        &SINGLE_QUOTED_SECRET,
+        "${1}<hidden>",
+        &mut summary.tokens,
+    );
+    hide_bare_values(&mut out, &mut summary.tokens);
     redact(&mut out, &BEARER, "${1}<hidden>", &mut summary.tokens);
     redact(&mut out, &XBL, "${1}<hidden>", &mut summary.tokens);
     redact(&mut out, &MS_TICKET, "${1}<hidden>", &mut summary.tokens);
@@ -505,9 +613,18 @@ fn scrub_line(text: &str, summary: &mut ScrubSummary) -> String {
             }
         })
         .into_owned();
+    let text = out.clone();
     out = IPV6
-        .replace_all(&out, |c: &regex::Captures<'_>| {
-            if c[0].parse::<std::net::Ipv6Addr>().is_ok() && &c[0] != "::1" {
+        .replace_all(&text, |c: &regex::Captures<'_>| {
+            let whole = c.get(0).map_or(0..0, |m| m.range());
+            let free = |c: Option<char>| {
+                !c.is_some_and(|c| c.is_ascii_alphanumeric() || matches!(c, ':' | '.' | '_'))
+            };
+            if free(text[..whole.start].chars().next_back())
+                && free(text[whole.end..].chars().next())
+                && c[0].parse::<std::net::Ipv6Addr>().is_ok()
+                && !matches!(&c[0], "::" | "::1")
+            {
                 summary.ips = summary.ips.saturating_add(1);
                 "<ip>".to_owned()
             } else {
@@ -523,7 +640,7 @@ fn scrub_line(text: &str, summary: &mut ScrubSummary) -> String {
     }
     out = KEY_RUN
         .replace_all(&out, |c: &regex::Captures<'_>| {
-            if c[0].contains('/') && c[0].matches('/').count() > 2 {
+            if looks_like_a_path(&c[0]) {
                 c[0].to_owned()
             } else {
                 summary.tokens = summary.tokens.saturating_add(1);
@@ -728,6 +845,60 @@ mod tests {
         let (out, _, summary) = scrub_text("-Duser.name=FakeAccount -Xmx2G");
         assert_eq!(out, "-Duser.name=<user> -Xmx2G\n");
         assert_eq!(summary.homes, 1);
+    }
+
+    /// Values that ran past an older pattern's stop: `<`, `;`, `&`, `,`, quotes on a
+    /// command line, escaped quotes in JSON, single-quoted values with a space, base64
+    /// with slashes and IPv6 compressed at either end.
+    #[test]
+    fn tails_after_separators_quotes_and_compressed_addresses_are_hidden() {
+        for (line, secret) in [
+            ("Authorization XBL3.0 x=abc<FakeXblTail1", "FakeXblTail1"),
+            ("XBL3.0 x=<hidden><FakeXblTail2", "FakeXblTail2"),
+            ("-Duser.name=abc<FakeAccount3 -Xmx2G", "FakeAccount3"),
+            ("password=abc;FakeSemi4", "FakeSemi4"),
+            ("token=abc&FakeAmp5", "FakeAmp5"),
+            ("secret=abc,FakeComma6", "FakeComma6"),
+            (
+                r#"Launch args: --accessToken "FakeQuotedCli7""#,
+                "FakeQuotedCli7",
+            ),
+            (
+                r#"Launch args: --accessToken "Fake Quoted 8" --x"#,
+                "Quoted 8",
+            ),
+            ("--session-token 'FakeSingle9'", "FakeSingle9"),
+            (r#"{"password":"abc\"FakeJsonTail10"}"#, "FakeJsonTail10"),
+            (
+                r#"{"Authorization":"Bearer abc\"FakeAuthTail11"}"#,
+                "FakeAuthTail11",
+            ),
+            ("{'password': 'fake single 12'}", "single 12"),
+            (r#"password = "fake spaced 13""#, "spaced 13"),
+            (
+                "raw_b64 AAAAbbbbCCCCdddd/EEEEffffGGGG/hhhhIIIIjjjj/KKKKllll1234MMMMnnnnOOOO=",
+                "KKKKllll1234",
+            ),
+            (
+                "raw_b64 Aa9bQ1zXcV7nM2kL/pO8iU4yT6rE3wQ0/aS5dF7gH9jK2lZ/xC4vB6nM8qW1eR3tY5uI7oP",
+                "xC4vB6nM8qW1",
+            ),
+            ("peer ::1234:5678 and", "1234:5678"),
+            ("peer 2001:db8:: failed", "2001:db8"),
+            ("[2001:db8::42]:25565", "db8::42"),
+        ] {
+            assert_eq!(leaks(line, secret), None, "{line}");
+        }
+        // A class or resource path is not a key; a time, `::` and loopback are kept.
+        for line in [
+            "at net/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher.render",
+            "assets/minecraft/textures/block/polished_blackstone_bricks_cracked.png",
+            "[12:00:01] [Render thread/INFO]: Foo::bar called on ::1 and ::",
+        ] {
+            let (out, _, summary) = scrub_text(line);
+            assert_eq!(out, format!("{line}\n"));
+            assert_eq!(summary.total(), 0, "{line}");
+        }
     }
 
     #[test]

@@ -717,7 +717,9 @@ pub(super) mod nbt {
             match self {
                 Tag::Ints(bytes) => Some(
                     bytes
-                        .chunks_exact(4)
+                        .as_chunks::<4>()
+                        .0
+                        .iter()
                         .map(|b| i32::from_be_bytes([b[0], b[1], b[2], b[3]]))
                         .collect(),
                 ),
@@ -729,7 +731,9 @@ pub(super) mod nbt {
             match self {
                 Tag::Longs(bytes) => Some(
                     bytes
-                        .chunks_exact(8)
+                        .as_chunks::<8>()
+                        .0
+                        .iter()
                         .map(|b| {
                             i64::from_be_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]])
                         })

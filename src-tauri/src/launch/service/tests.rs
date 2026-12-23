@@ -342,6 +342,8 @@ async fn a_custom_java_and_jvm_options_are_used_after_confirmation() {
         .unwrap();
     let done = s.finished(&run.run_id).await;
     assert_eq!(done.state, RunState::Exited, "{:?}", done.error);
+    // The next launch waits for this run's permit, released after its result.
+    s.settled(&run.run_id).await;
     let tail = done.output_tail.join("\n");
     assert!(tail.contains("CUSTOM-JAVA"), "{tail}");
     assert!(!marker(&s.f).exists(), "the private runtime did not run");

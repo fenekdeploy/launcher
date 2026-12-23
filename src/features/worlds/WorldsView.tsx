@@ -1,6 +1,5 @@
 import { onPhone } from '../instances/onPhone';
 import { MoreMenu } from '../../app/MoreMenu';
-import catalog from '../mods/Catalog.module.css';
 import { Loading } from '../../components/Loading';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/Button';
@@ -39,6 +38,8 @@ interface Props {
   /** Opens Create a world again, with mods from this installation: the one made for it
    * after the dialog asked for one. */
   initialCreate?: { source: string | null } | null;
+  /** "Invite friends" was pressed in the game's own menu: its window opens. */
+  inviteAsked?: boolean;
   /** A new installation with a mod loader, or the catalog's modpacks, asked for from
    * Create a world; it comes back once one is ready. */
   onNeedMods?: ((way: 'create' | 'pack') => void) | undefined;
@@ -57,6 +58,7 @@ export function WorldsView({
   snapshot,
   initialRoom = null,
   initialCreate = null,
+  inviteAsked = false,
   onNeedMods,
 }: Props) {
   const t = strings.worlds;
@@ -228,88 +230,86 @@ export function WorldsView({
     setDialog({ kind: 'code' });
   };
 
+  const tools = (
+    <div className={styles.actionTools}>
+      {onPhone() ? (
+        <MoreMenu
+          label={strings.nav.more}
+          ariaLabel={strings.nav.more}
+          icon={<Icon name="more" />}
+          caret={false}
+          current={false}
+          buttonClassName={styles.moreButton}
+          entries={[
+            {
+              kind: 'item',
+              key: 'devices',
+              label: t.devices.open,
+              onSelect: () => {
+                setDialog({ kind: 'devices' });
+              },
+            },
+          ]}
+        />
+      ) : (
+        <>
+          <Button
+            onClick={() => {
+              setDialog({ kind: 'import' });
+            }}
+          >
+            <Icon name="import" size={18} />
+            {t.import.open}
+          </Button>
+          <Button
+            onClick={() => {
+              setDialog({ kind: 'devices' });
+            }}
+          >
+            <Icon name="server" size={18} />
+            {t.devices.open}
+          </Button>
+        </>
+      )}
+      <RefreshButton
+        label={t.refresh}
+        iconOnly
+        className={styles.iconOnly}
+        onRefresh={() => {
+          setRefreshes((count) => count + 1);
+          return Promise.all([load(), loadSaves()]);
+        }}
+      />
+    </div>
+  );
+
   return (
-    <Screen title={t.title} headingRef={heading}>
-      <div className={styles.actionRow}>
-        {!welcome && (
-          <>
-            <span className={styles.withTip}>
-              <Button variant="primary" onClick={openCreate}>
-                <Icon name="plus" size={18} />
-                {t.create}
-              </Button>
-              <HelpTip label={t.create}>{t.tip.mods}</HelpTip>
-            </span>
-            <Button
-              onClick={openCode}
-              aria-label={onPhone() ? t.joinByCode : undefined}
-              title={onPhone() ? t.joinByCode : undefined}
-            >
-              <Icon name="key" size={18} />
-              {!onPhone() && t.joinByCode}
-            </Button>
-          </>
-        )}
-        <div className={styles.actionTools}>
-          {onPhone() ? (
-            <MoreMenu
-              label={strings.nav.more}
-              icon={<Icon name="more" size={18} />}
-              iconOnly
-              caret={false}
-              current={false}
-              buttonClassName={catalog.smallButton}
-              entries={[
-                {
-                  kind: 'item',
-                  key: 'import',
-                  label: t.import.open,
-                  onSelect: () => {
-                    setDialog({ kind: 'import' });
-                  },
-                },
-                {
-                  kind: 'item',
-                  key: 'devices',
-                  label: t.devices.open,
-                  onSelect: () => {
-                    setDialog({ kind: 'devices' });
-                  },
-                },
-              ]}
-            />
-          ) : (
+    // A phone keeps ⋯ and refresh beside the title.
+    <Screen title={t.title} headingRef={heading} actions={onPhone() ? tools : undefined}>
+      {!(onPhone() && welcome) && (
+        <div className={styles.actionRow}>
+          {!welcome && (
             <>
-              <Button
-                onClick={() => {
-                  setDialog({ kind: 'import' });
-                }}
-              >
-                <Icon name="import" size={18} />
-                {t.import.open}
+              {!onPhone() && (
+                <span className={styles.withTip}>
+                  <Button variant="primary" onClick={openCreate}>
+                    <Icon name="plus" size={18} />
+                    {t.create}
+                  </Button>
+                  <HelpTip label={t.create}>{t.tip.mods}</HelpTip>
+                </span>
+              )}
+              <Button variant={onPhone() ? 'primary' : 'secondary'} onClick={openCode}>
+                <Icon name="key" size={18} />
+                {t.joinByCode}
               </Button>
-              <Button
-                onClick={() => {
-                  setDialog({ kind: 'devices' });
-                }}
-              >
-                <Icon name="server" size={18} />
-                {t.devices.open}
-              </Button>
+              {onPhone() && <HelpTip label={t.welcome.phoneSteps}>{t.tip.phone}</HelpTip>}
             </>
           )}
-          <RefreshButton
-            label={t.refresh}
-            iconOnly
-            className={styles.iconOnly}
-            onRefresh={() => {
-              setRefreshes((count) => count + 1);
-              return Promise.all([load(), loadSaves()]);
-            }}
-          />
+          {!onPhone() && tools}
         </div>
-      </div>
-      <SoloBand state={state} instances={snapshot.instances} />
+      )}
+      <SoloBand state={state} instances={snapshot.instances} inviteAsked={inviteAsked} />
       <WorldsStatus state={state} rooms={rooms ?? []} actions={bandActions} bandRef={band} />
       <div className={styles.columns}>
         <div className={styles.column}>

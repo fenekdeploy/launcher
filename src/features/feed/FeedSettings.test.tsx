@@ -129,14 +129,20 @@ describe('FeedSettings', () => {
     await saved(calls, { feed: { startTab: 'last' } });
     fireEvent.click(screen.getByRole('radio', { name: 'In the browser' }));
     await saved(calls, { feed: { player: 'browser' } });
-    // Switch video languages from interface language to multi-select and add a second language.
-    fireEvent.click(screen.getByRole('button', { name: /Selected languages/ }));
-    await saved(calls, { feed: { videoLanguages: ['en'] } });
-    fireEvent.change(screen.getByRole('searchbox', { name: /Search 64 languages/ }), {
+    // Video languages follow the interface until some are picked in their dialog.
+    expect(screen.getByText('English, same as the app')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+    const languages = screen.getByRole('dialog', { name: 'Languages of videos and streams' });
+    fireEvent.change(within(languages).getByRole('searchbox', { name: /Search 64 languages/ }), {
       target: { value: 'Deutsch' },
     });
-    fireEvent.click(screen.getByRole('checkbox', { name: /Deutsch/ }));
-    await saved(calls, { feed: { videoLanguages: ['en', 'de'] } });
+    fireEvent.click(within(languages).getByRole('checkbox', { name: /Deutsch/ }));
+    await saved(calls, { feed: { videoLanguages: ['de'] } });
+    expect(within(languages).getByText('1 of 8 picked')).toBeVisible();
+    fireEvent.click(within(languages).getByRole('button', { name: 'Done' }));
+    expect(screen.queryByRole('dialog', { name: 'Languages of videos and streams' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Deutsch' }));
+    await saved(calls, { feed: { videoLanguages: [] } });
     fireEvent.click(screen.getByRole('switch', { name: /Continue playing/ }));
     await saved(calls, { feed: { forYouResume: false } });
     fireEvent.click(within(hide).getByRole('checkbox', { name: 'Streams' }));

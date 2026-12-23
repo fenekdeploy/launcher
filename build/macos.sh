@@ -50,12 +50,14 @@ else
 fi
 rm -f "$log"
 
-node scripts/package-metadata.mjs --target "$name" --out "$out" \
-  --signing "unsigned (signed with the owner's Developer ID only in the release)" \
-  "$release"/bundle/dmg/*.dmg
 # No AppleDouble `._` entries or extended attributes in the updater's archive: the
 # updater would unpack them as files into the signed bundle.
 xattr -cr "$release/bundle/macos/Fenek Launcher.app"
-COPYFILE_DISABLE=1 tar --no-xattrs -czf "$out/Fenek-Launcher-$name.app.tar.gz" \
+COPYFILE_DISABLE=1 tar --no-xattrs -czf "$release/bundle/Fenek-Launcher-$name.app.tar.gz" \
   -C "$release/bundle/macos" "Fenek Launcher.app"
+# Both in SHA256SUMS: the release's unsigned updater bundle is one of the build's files,
+# so a site file under its name is refused (the public Signed files workflow).
+node scripts/package-metadata.mjs --target "$name" --out "$out" \
+  --signing "unsigned (signed with the owner's Developer ID only in the release)" \
+  "$release"/bundle/dmg/*.dmg "$release/bundle/Fenek-Launcher-$name.app.tar.gz"
 echo "DMG_LAYOUT=$layout"

@@ -24,6 +24,8 @@ const MAX_LINE_BYTES: usize = 256;
 struct State {
     file: Option<File>,
     lines: usize,
+    /// This run's lines, for a report the player sends (`report.rs`).
+    kept: Vec<String>,
 }
 
 struct Logger {
@@ -40,6 +42,7 @@ impl Logger {
             state: Mutex::new(State {
                 file: open_log_file(path),
                 lines: 0,
+                kept: Vec::new(),
             }),
         }
     }
@@ -51,15 +54,15 @@ impl Logger {
         if state.lines >= MAX_LINES {
             return;
         }
-        let Some(file) = state.file.as_mut() else {
-            return;
-        };
         let clean = sanitize(message);
         let ms = self.started.elapsed().as_millis();
-        if writeln!(file, "[pid={} +{ms}ms] {clean}", self.pid).is_ok() {
+        state.lines += 1;
+        if let Some(file) = state.file.as_mut()
+            && writeln!(file, "[pid={} +{ms}ms] {clean}", self.pid).is_ok()
+        {
             let _ = file.flush();
-            state.lines += 1;
         }
+        state.kept.push(format!("+{ms}ms {clean}"));
     }
 }
 
@@ -116,6 +119,15 @@ fn default_logger() -> &'static Logger {
 /// Writes one fixed diagnostic line to `%TEMP%\fenek-setup.log`.
 pub fn line(message: &str) {
     default_logger().write_line(message);
+}
+
+/// This run's lines, oldest first.
+pub fn recent() -> Vec<String> {
+    default_logger()
+        .state
+        .lock()
+        .map(|s| s.kept.clone())
+        .unwrap_or_default()
 }
 
 #[cfg(test)]

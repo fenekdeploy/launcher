@@ -27,6 +27,9 @@ pub enum PathProblem {
     /// The player cannot write there, and it is no folder the installer asks an
     /// administrator for (`admin`).
     Locked,
+    /// Java can't read the path (`data_place::java_path_problem`): letters the system's
+    /// code page lacks, or a `!`; for the data folder only.
+    JavaLetters,
 }
 
 /// Names Windows reserves for devices, with or without an extension.

@@ -12,6 +12,7 @@ import android.os.Process
 import android.view.accessibility.AccessibilityManager
 import android.webkit.WebView
 import java.util.Locale
+import to.fenek.launcher.LauncherBack
 import to.fenek.launcher.LauncherExit
 import to.fenek.launcher.OldWebView
 import app.tauri.annotation.Command
@@ -52,10 +53,7 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
   // start, and half a minute after it was kept: it carries the access token.
   override fun load(webView: WebView) {
     GameLaunch.forget(activity)
-    screenOf(activity.intent)?.let { wanted = it }
-    linkCode = codeOf(activity.intent)
-    takeLink = takeOf(activity.intent)
-    playLink = playOf(activity.intent)
+    takeFrom(activity)
   }
 
   // The game screen's "Invite friends" (stage 15) and its link windows
@@ -71,10 +69,41 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
   }
 
   override fun onNewIntent(intent: Intent) {
-    screenOf(intent)?.let { wanted = it }
-    codeOf(intent)?.let { linkCode = it }
-    takeOf(intent)?.let { takeLink = it }
-    playOf(intent)?.let { playLink = it }
+    take(intent)
+  }
+
+  // A launcher screen made again in a kept process (closed for a game on a phone short of
+  // memory, MainActivity.closeForGame) gets "Invite friends", a game link or an App Link
+  // as the intent it starts with, not as a new one, and the plugins are not loaded again:
+  // read it there, once, and leave the rest of the intent to the other plugins.
+  override fun onResume(activity: androidx.appcompat.app.AppCompatActivity) {
+    val screen = MainActivity.screen(activity)
+    if (screen === this.activity) return
+    takeFrom(screen)
+  }
+
+  // A screen's links, read once: taken out of its intent, and never from a screen Android
+  // made again from its saved state, which starts with the same intent as the one before.
+  private fun takeFrom(screen: Activity) {
+    if ((screen as? MainActivity)?.restored == true) return
+    val intent = screen.intent ?: return
+    if (take(intent)) {
+      screen.intent = Intent(intent).apply {
+        action = Intent.ACTION_MAIN
+        data = null
+        removeExtra(EXTRA_SCREEN)
+      }
+    }
+  }
+
+  // Whether the intent carried something for the interface.
+  private fun take(intent: Intent?): Boolean {
+    var took = false
+    screenOf(intent)?.let { wanted = it; took = true }
+    codeOf(intent)?.let { linkCode = it; took = true }
+    takeOf(intent)?.let { takeLink = it; took = true }
+    playOf(intent)?.let { playLink = it; took = true }
+    return took
   }
 
   // A computer's sign-in code from https://oauth.lapi.sh/link?code=… (stage 6): Android
@@ -200,10 +229,20 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
       // (Stop in the launcher, Android's low-memory killer) is still there, and started
       // into it Android would bring back the old screen from its saved state, which the
       // game screen takes for the recent apps and closes, so the game never came.
-      MainActivity.screen(activity).startActivity(
+      val screen = MainActivity.screen(activity)
+      val game =
         Intent(activity, GameActivity::class.java)
           .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-      )
+      if (leaves(args.launch)) {
+        // LauncherBack goes into the launcher's task under the game, never shown, and holds
+        // it while the launcher's screen is closed: the task comes back when the game ends.
+        LauncherBack.waiting = true
+        screen.startActivities(arrayOf(Intent(screen, LauncherBack::class.java), game))
+        leaving++
+        leaveLauncher(screen, 0, leaving)
+      } else {
+        screen.startActivity(game)
+      }
       Handler(Looper.getMainLooper()).postDelayed({ GameLaunch.forget(activity, keptAt) }, FORGET_AFTER_MS)
       invoke.resolve()
     } catch (e: Exception) {
@@ -284,7 +323,15 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
       }
       val frames = JSArray()
       for (frame in found.frames) frames.put(frame)
-      invoke.resolve(JSObject().put("reason", found.reason).put("signal", found.signal).put("frames", frames))
+      invoke.resolve(
+        JSObject()
+          .put("reason", found.reason)
+          .put("signal", found.signal)
+          .put("frames", frames)
+          .put("pssMib", found.pssMib)
+          .put("rssMib", found.rssMib)
+          .put("importance", found.importance),
+      )
     } catch (e: Exception) {
       invoke.reject(e.javaClass.simpleName)
     }
@@ -468,6 +515,8 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
     private const val TAKE_HOST = "fenek.to"
     // Longer than the core waits for the game screen (PID_WAIT_STARTED in launch/android.rs).
     private const val FORGET_AFTER_MS = 75_000L
+    private const val LEAVE_STEP_MS = 5_000L
+    private const val LEAVE_TRIES = 12
     private const val GAME_ASSETS = "game"
     // The core's own bounds (game_licenses.rs).
     private const val MAX_TEXT = 512 * 1024
@@ -481,6 +530,40 @@ class GamePlugin(private val activity: Activity) : Plugin(activity) {
     return manager.runningAppProcesses.orEmpty().filter {
       it.processName == name && it.uid == Process.myUid()
     }
+  }
+
+  // Whether the core asked the launcher's screen to close while this game plays (phone.rs,
+  // leave_launcher): a phone short of memory.
+  private fun leaves(launch: String): Boolean =
+    try {
+      org.json.JSONObject(launch).optBoolean("leave_launcher", false)
+    } catch (e: org.json.JSONException) {
+      false
+    }
+
+  // The launcher's screen closes while the game plays, and its web view's process with it
+  // (70 to 100 MB on the lab's phones, which an empty page did not give back): once the
+  // game's process is there, the service keeps the launcher's and the screen is out of
+  // sight. Tried every few seconds for a minute, once a game; a screen the player opens
+  // again during the game stays.
+  // Which game's tries go on: a newer game's start ends an older one's.
+  private var leaving = 0
+
+  private fun leaveLauncher(screen: Activity, tries: Int, game: Int) {
+    Handler(Looper.getMainLooper()).postDelayed({
+      val main = screen as? MainActivity
+      if (game == leaving && main != null && !main.isFinishing && !main.isDestroyed && tries < LEAVE_TRIES) {
+        val hidden = !main.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
+        if (!LauncherBack.waiting) {
+          android.util.Log.i("game", "launcher screen: kept, the player came back to it")
+        } else if (hidden && to.fenek.launcher.stay.StayService.kept && running(":game").isNotEmpty()) {
+          android.util.Log.i("game", "launcher screen: closed while the game plays")
+          main.closeForGame()
+        } else {
+          leaveLauncher(screen, tries + 1, game)
+        }
+      }
+    }, LEAVE_STEP_MS)
   }
 
   // The app's process `process` (only the one of `pid`, when given) ends.

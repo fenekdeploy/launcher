@@ -17,7 +17,16 @@ object GameExit {
   private const val MAX_FRAMES = 8
   private val FILE = Regex("^[A-Za-z0-9._+-]{1,64}$")
 
-  class Found(val reason: String, val signal: Int, val frames: List<String>)
+  // `pssMib`, `rssMib`: the process's last memory Android measured (0 when it has none);
+  // `importance`: how much Android cared to keep it, a fixed word.
+  class Found(
+    val reason: String,
+    val signal: Int,
+    val frames: List<String>,
+    val pssMib: Int = 0,
+    val rssMib: Int = 0,
+    val importance: String = "unknown",
+  )
 
   fun of(context: Context, pid: Int): Found? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || pid <= 1) return null
@@ -34,7 +43,7 @@ object GameExit {
   // launcher's own process (LauncherExit).
   @RequiresApi(Build.VERSION_CODES.R)
   fun describe(info: ApplicationExitInfo): Found {
-    val reason = word(info.reason)
+    val reason = word(info.reason, info.description)
     val native = info.reason == ApplicationExitInfo.REASON_CRASH_NATIVE
     val signal = if (native || info.reason == ApplicationExitInfo.REASON_SIGNALED) info.status else 0
     val frames =
@@ -43,8 +52,41 @@ object GameExit {
       } else {
         listOf()
       }
-    return Found(reason, if (signal in 1..64) signal else 0, frames)
+    return Found(
+      reason,
+      if (signal in 1..64) signal else 0,
+      frames,
+      mib(info.pss),
+      mib(info.rss),
+      importance(info.importance),
+    )
   }
+
+  // Kibibytes to whole mebibytes, at most a terabyte: Android says 0 for none.
+  private fun mib(kib: Long): Int = (kib.coerceIn(0, 1L shl 30) / 1024).toInt()
+
+  private fun importance(value: Int): String =
+    when {
+      // 0 (or less) is Android saying nothing, not a process in the foreground.
+      value <= 0 -> "unknown"
+      value <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND -> "foreground"
+      value <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND_SERVICE -> "foreground_service"
+      value <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE -> "visible"
+      value <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_PERCEPTIBLE -> "perceptible"
+      value <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_SERVICE -> "service"
+      value <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED -> "cached"
+      else -> "gone"
+    }
+
+  private fun word(reason: Int, description: String?): String =
+    when {
+      // Android 17's memory limiter: its own reason (17), and on its first releases
+      // REASON_OTHER described "MemoryLimiter:…". Out of memory, as Android ends it.
+      reason == 17 ||
+        (reason == ApplicationExitInfo.REASON_OTHER && description?.startsWith("MemoryLimiter") == true) ->
+        "low_memory"
+      else -> word(reason)
+    }
 
   private fun word(reason: Int): String =
     when (reason) {

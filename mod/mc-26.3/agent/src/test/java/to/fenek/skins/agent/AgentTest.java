@@ -136,6 +136,21 @@ class AgentTest {
     }
 
     @Test
+    void theGamesMenusEndInTheInviteHook() {
+        for (String[] menu : new String[][] {{Agent.PAUSE, "pauseMenu"}, {Agent.LAN, "lanMenu"},
+                {Agent.LAN_OPTIONS, "lanMenu"}, {Agent.WORLD_OPTIONS, "lanMenu"}}) {
+            byte[] screen = ClassFile.of().build(ClassDesc.ofInternalName(menu[0]), cls -> cls
+                    .withSuperclass(ClassDesc.of("net.minecraft.client.gui.screens.Screen"))
+                    .withMethodBody("init", MethodTypeDesc.ofDescriptor("()V"), ClassFile.ACC_PROTECTED,
+                            code -> code.return_())
+                    .withMethodBody("init", MethodTypeDesc.ofDescriptor("(II)V"), ClassFile.ACC_PUBLIC,
+                            code -> code.return_()));
+            assertEquals(List.of(HOOKS + "." + menu[1]), calls(Agent.menu(screen, menu[1]), "init"));
+        }
+        assertNull(Agent.menu(ClassFile.of().build(ClassDesc.ofInternalName(Agent.PAUSE), cls -> { }), "pauseMenu"));
+    }
+
+    @Test
     void everyPlayerRendererGetsTheDecorAndGlowLayers() {
         ClassDesc avatar = ClassDesc.ofInternalName(Agent.AVATAR);
         byte[] renderer = ClassFile.of().build(avatar, cls -> cls

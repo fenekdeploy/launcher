@@ -6,6 +6,10 @@
 //! `shot-done.json`, which the game turns into a grey line. The contract is the
 //! mod's (`mod/README.md`, «Screenshot words»).
 //!
+//! The same file carries "Invite friends" from the game's own menus: act
+//! `invite`, about no file. The launcher comes to the front on Worlds with the
+//! window that picks a friend; the world opens only once the player sends an invite there.
+//!
 //! Only a file name comes from the game. It is taken only in the mod's own
 //! narrow form and looked up only in the screenshots of the installation that
 //! runs, as a regular file, never through a link. "To a friend" never sends anything
@@ -32,6 +36,10 @@ pub const ASK: &str = "shot.json";
 pub const DONE: &str = "shot-done.json";
 /// Told to the interface when a shot waits for the friends window.
 pub const READY_EVENT: &str = "gallery://to-friend";
+/// Told to the interface when the game's menu asked for "Invite friends".
+pub const INVITE_EVENT: &str = "worlds://invite";
+/// An interface that was not there takes the request this late at most.
+const INVITE_WAITS: Duration = Duration::from_secs(60);
 const MAX_BYTES: u64 = 4096;
 /// The game waits this long for the answer; an older request is left alone.
 const WAIT_MS: i64 = 30_000;
@@ -45,11 +53,13 @@ const POLL: Duration = Duration::from_millis(500);
 /// it goes within this time.
 const SENT_WITHIN: Duration = Duration::from_secs(15 * 60);
 
-/// What the player clicked.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// What the player clicked, with the screenshot it is about.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Act {
-    Copy,
-    Friend,
+    Copy(String),
+    Friend(String),
+    /// "Invite friends" in the game's own menus.
+    Invite,
 }
 
 /// A request from the game, checked.
@@ -57,7 +67,6 @@ pub enum Act {
 pub struct Ask {
     pub seq: u64,
     pub act: Act,
-    pub file: String,
     /// When the game wrote it, in milliseconds since 1970.
     pub at: i64,
 }
@@ -80,7 +89,8 @@ pub fn valid_name(name: &str) -> bool {
 struct RawAsk {
     seq: u64,
     act: String,
-    file: String,
+    #[serde(default)]
+    file: Option<String>,
     at: i64,
 }
 
@@ -91,18 +101,18 @@ pub fn parse_ask(bytes: &[u8]) -> Option<Ask> {
         return None;
     }
     let raw: RawAsk = serde_json::from_slice(bytes).ok()?;
-    let act = match raw.act.as_str() {
-        "copy" => Act::Copy,
-        "friend" => Act::Friend,
+    let act = match (raw.act.as_str(), raw.file) {
+        ("copy", Some(file)) if valid_name(&file) => Act::Copy(file),
+        ("friend", Some(file)) if valid_name(&file) => Act::Friend(file),
+        ("invite", None) => Act::Invite,
         _ => return None,
     };
-    if raw.seq == 0 || raw.at <= 0 || !valid_name(&raw.file) {
+    if raw.seq == 0 || raw.at <= 0 {
         return None;
     }
     Some(Ask {
         seq: raw.seq,
         act,
-        file: raw.file,
         at: raw.at,
     })
 }
@@ -232,6 +242,7 @@ pub struct ForFriend {
 pub struct GameShots {
     waiting: Mutex<Option<ForFriend>>,
     opened: Mutex<Option<(ForFriend, Instant)>>,
+    invite: Mutex<Option<Instant>>,
 }
 
 impl GameShots {
@@ -246,6 +257,19 @@ impl GameShots {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .take()
+    }
+
+    fn ask_invite(&self, now: Instant) {
+        *self.invite.lock().unwrap_or_else(PoisonError::into_inner) = Some(now);
+    }
+
+    /// Whether the game's menu asked for "Invite friends" just now, once.
+    pub fn take_invite(&self, now: Instant) -> bool {
+        self.invite
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take()
+            .is_some_and(|at| now.duration_since(at) < INVITE_WAITS)
     }
 
     /// Where a screenshot sent now came from: the game when the game asked for
@@ -281,35 +305,51 @@ fn look(state: &AppState) -> Option<(String, InstanceId, PathBuf)> {
 
 /// Carries out a request taken; whether it went.
 async fn carry_out<R: Runtime>(app: &AppHandle<R>, instance: InstanceId, ask: Ask) -> bool {
-    let handle = app.clone();
-    let file = ask.file.clone();
-    let found = tauri::async_runtime::spawn_blocking(move || {
-        let state = handle.state::<AppState>();
-        match ask.act {
-            Act::Copy => super::copy_from(&state, instance, &file, ShotFrom::Game).is_ok(),
-            Act::Friend => super::shot(&state, instance, &file).is_ok(),
+    match ask.act {
+        Act::Copy(file) => {
+            let handle = app.clone();
+            tauri::async_runtime::spawn_blocking(move || {
+                let state = handle.state::<AppState>();
+                super::copy_from(&state, instance, &file, ShotFrom::Game).is_ok()
+            })
+            .await
+            .unwrap_or(false)
         }
-    })
-    .await
-    .unwrap_or(false);
-    if !found || ask.act == Act::Copy {
-        return found;
+        Act::Friend(file) => {
+            let handle = app.clone();
+            let name = file.clone();
+            let found = tauri::async_runtime::spawn_blocking(move || {
+                super::shot(&handle.state::<AppState>(), instance, &name).is_ok()
+            })
+            .await
+            .unwrap_or(false);
+            // Only the window opens: the player picks the friend, and sends, there.
+            found
+                && show(app, READY_EVENT, |shots| {
+                    shots.offer(
+                        ForFriend {
+                            instance_id: instance,
+                            file,
+                        },
+                        Instant::now(),
+                    );
+                })
+        }
+        // Only the window opens here too: the world opens with the invite sent from it.
+        Act::Invite => show(app, INVITE_EVENT, |shots| shots.ask_invite(Instant::now())),
     }
-    // Only the window opens: the player picks the friend, and sends, there.
+}
+
+/// Keeps what the game asked for, brings the launcher to the front and tells the interface.
+fn show<R: Runtime>(app: &AppHandle<R>, event: &str, keep: impl FnOnce(&GameShots)) -> bool {
     let Some(shots) = app.try_state::<GameShots>() else {
         return false;
     };
-    shots.offer(
-        ForFriend {
-            instance_id: instance,
-            file: ask.file,
-        },
-        Instant::now(),
-    );
+    keep(&shots);
     if let Some(lifecycle) = app.try_state::<crate::lifecycle::LifecycleController>() {
         lifecycle.show_main_window(app);
     }
-    let _ = app.emit(READY_EVENT, ());
+    let _ = app.emit(event, ());
     true
 }
 

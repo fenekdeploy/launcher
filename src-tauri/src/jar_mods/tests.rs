@@ -1,5 +1,3 @@
-use std::io::Write as _;
-
 use super::*;
 use crate::install::plan::plan_game;
 use crate::install::rules::{MetaOs, RuleContext};

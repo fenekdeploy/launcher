@@ -8,6 +8,7 @@ import forms from '../../components/forms.module.css';
 import type { LocalWorld, WorldsRoom, WorldsState } from '../../lib/contracts';
 import { formatBytes, gameVersionName } from '../../lib/format';
 import { ipc } from '../../lib/ipc';
+import { onPhone } from '../../lib/phone';
 import { strings } from '../../lib/strings';
 import { useRoomActions, type RoomActionsApi, type RoomTarget } from './useRoomActions';
 import styles from './Worlds.module.css';
@@ -39,7 +40,7 @@ export function RoomStartButtons({
   const sized = size ?? 'normal';
   return (
     <>
-      {owner && local !== null && !local.eulaAccepted && (
+      {!onPhone() && owner && local !== null && !local.eulaAccepted && (
         <>
           <Button
             variant={variant}
@@ -59,7 +60,7 @@ export function RoomStartButtons({
           </Button>
         </>
       )}
-      {owner && local?.eulaAccepted === true && !inRoom && (
+      {!onPhone() && owner && local?.eulaAccepted === true && !inRoom && (
         <Button
           ref={startRef ?? null}
           variant={variant}
@@ -293,7 +294,7 @@ export function RoomActions({
         startRef={start}
       />
       {owner && local === null && <span className={styles.muted}>{t.keptElsewhere}</span>}
-      {owner && local !== null && !local.eulaAccepted && (
+      {!onPhone() && owner && local !== null && !local.eulaAccepted && (
         <span className={styles.muted}>{t.eulaNeeded}</span>
       )}
       <RoomMessages actions={actions} />

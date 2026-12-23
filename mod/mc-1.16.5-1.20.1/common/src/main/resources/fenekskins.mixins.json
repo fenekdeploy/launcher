@@ -10,7 +10,9 @@
     "IntegratedServerMixin",
     "PlayerListMixin",
     "ChatComponentMixin",
-    "ScreenClickMixin"
+    "ScreenClickMixin",
+    "PauseMenuMixin",
+    "LanMenuMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -63,6 +63,39 @@ final class Reflect {
         return NONE;
     }
 
+    /**
+     * The nick a login asks for: the listener's one text that is a nick (1.20.2 on), or the
+     * name in its profile (Mojang's own library, whose names no mapping changes).
+     */
+    static String nick(Object login) {
+        String nick = null;
+        try {
+            for (Field field : fields(login.getClass())) {
+                Object value = field.get(login);
+                String name = value instanceof String ? (String) value
+                        : value != null && value.getClass().getName().equals("com.mojang.authlib.GameProfile")
+                                ? profile(value) : null;
+                if (Invite.hostNick(name)) {
+                    if (nick != null && !nick.equals(name)) {
+                        return null;
+                    }
+                    nick = name;
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
+        return nick;
+    }
+
+    private static String profile(Object profile) throws ReflectiveOperationException {
+        try {
+            return (String) profile.getClass().getMethod("getName").invoke(profile);
+        } catch (NoSuchMethodException e) {
+            return (String) profile.getClass().getMethod("name").invoke(profile);
+        }
+    }
+
     /** The server a connection listener belongs to: its one field of a game type. */
     static Object server(Object listener) {
         try {

@@ -1,4 +1,6 @@
 {
+  "invite.friends": "Uzaicināt draugus",
+  "invite.internet": "Uzaicināt draugu internetā (Fenek)",
   "link.missing": "Tev trūkst modu: {mods}. Pievienojies ar vienu klikšķi caur Fenek, un viss instalēsies automātiski: {link}",
   "link.missingOne": "Tev trūkst moda: {mods}. Pievienojies ar vienu klikšķi caur Fenek, un viss instalēsies automātiski: {link}",
   "link.more": "{first} un vēl {count}",

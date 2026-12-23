@@ -1,0 +1,56 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { mockIPC } from '@tauri-apps/api/mocks';
+import { describe, expect, it, vi } from 'vitest';
+import { instanceFixture, snapshotFixture } from '../test/fixtures';
+import { LaunchBar } from './LaunchBar';
+
+vi.mock('../features/instances/onPhone', () => ({ onPhone: () => true }));
+
+describe('LaunchBar on a phone', () => {
+  it('offers the way back to the running game', async () => {
+    const calls: string[] = [];
+    mockIPC((cmd) => {
+      calls.push(cmd);
+      if (cmd === 'phone_back_to_game') return true;
+      if (cmd === 'worlds_state')
+        return { preparing: null, hosting: null, guest: null, failed: null, maintenance: false };
+      return null;
+    });
+    const instance = instanceFixture({ health: 'ready' });
+    const run = {
+      runId: 'r1',
+      kind: 'game' as const,
+      instanceId: instance.id,
+      state: 'running' as const,
+      startedAt: '2026-12-21T12:00:00Z',
+      endedAt: null,
+      exitCode: null,
+      durationMs: null,
+      drainTimedOut: false,
+      outputTail: [],
+      outputLinesDropped: 0,
+      error: null,
+      loggingDegraded: false,
+      signal: null,
+      diagnosis: null,
+      server: null,
+    };
+    const snapshot = (windowOpened: boolean) =>
+      snapshotFixture({
+        instances: [instance],
+        settings: { ...snapshotFixture().settings, selectedInstanceId: instance.id },
+        currentRun: { ...run, windowOpened },
+      });
+    const { rerender } = render(
+      <LaunchBar snapshot={snapshot(false)} onOpenInstallations={vi.fn()} />,
+    );
+    const bar = () => screen.getByRole('region', { name: /./ });
+    // While the game is still starting there is nothing to go back to.
+    expect(screen.queryByRole('button', { name: 'Back to game' })).toBeNull();
+    rerender(<LaunchBar snapshot={snapshot(true)} onOpenInstallations={vi.fn()} />);
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Back to game' }));
+    await waitFor(() => {
+      expect(calls).toContain('phone_back_to_game');
+    });
+  });
+});

@@ -1,6 +1,7 @@
 // The moment one of the launcher's achievements is earned: a toast above
 // the launch bar, at the top of a phone's screen, one at a time. When any just earned
 // brings a cosmetic, the reward window shows them all at once instead.
+import { useDialogOpen } from '../../components/dialogStack';
 import { Icon } from '../../components/Icon';
 import { strings } from '../../lib/strings';
 import { dismissToast, dismissToasts, openAchievements, useAchievements } from './achievements';
@@ -23,6 +24,9 @@ export function AchievementToast({
 }) {
   const { toasts } = useAchievements();
   const { catalog, rewards } = useRewards(toasts.length > 0);
+  // After a crash its window comes first; the achievements show once it is closed.
+  const covered = useDialogOpen();
+  if (covered) return null;
   if (catalog !== null && toasts.some((a) => rewards.has(a.id))) {
     return (
       <RewardMoment

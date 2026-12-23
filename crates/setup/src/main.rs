@@ -45,6 +45,7 @@ mod found;
 #[cfg(test)]
 mod imports;
 mod log;
+mod look;
 mod moved;
 mod nsis;
 mod outcome;
@@ -53,6 +54,7 @@ mod place;
 mod plan;
 mod reason;
 mod remove;
+mod report;
 #[cfg(windows)]
 mod sys;
 mod ui;
@@ -190,6 +192,7 @@ fn main() -> ExitCode {
             // A creator's link named the file.
             args.creator = creator::of_this_program();
             args.link = creator::link_of_this_program();
+            args.look = look::of_this_program();
             ExitCode::from(run(&args))
         }
         Err(_) => ExitCode::from(1),

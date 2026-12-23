@@ -179,7 +179,14 @@ object GameCds {
   /** The `:tool` process's pid while it may still dump; the file goes with it. */
   fun dumpPid(context: Context): Int? {
     val file = File(root(context), DUMPING)
-    val pid = file.takeIf { it.isFile }?.readText()?.trim()?.toIntOrNull()
+    // The `:tool` process removes the file too when its dump ends: gone between the check
+    // and the read is no dump, never a reason to refuse the game's start.
+    val pid =
+      try {
+        file.takeIf { it.isFile }?.readText()?.trim()?.toIntOrNull()
+      } catch (e: java.io.IOException) {
+        null
+      }
     file.delete()
     return pid
   }

@@ -31,12 +31,19 @@ use windows::Win32::Graphics::DirectWrite::{
     IDWriteFontFallback, IDWriteInMemoryFontFileLoader, IDWriteTextFormat1, IDWriteTextLayout,
 };
 use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_B8G8R8A8_UNORM;
+use windows::Win32::Graphics::Imaging::{
+    CLSID_WICImagingFactory, GUID_WICPixelFormat32bppPBGRA, IWICImagingFactory,
+    WICBitmapDitherTypeNone, WICBitmapInterpolationModeFant, WICBitmapPaletteTypeCustom,
+    WICDecodeMetadataCacheOnDemand,
+};
+use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
 use windows::core::{BOOL, HSTRING, Interface, Result};
 
 use crate::fonts;
 use crate::win::shell;
 use windows_numerics::Vector2;
 
+use crate::look::Scene;
 use crate::ui::theme::Theme;
 use crate::ui::{Action, Align, Color, Font, Item, Kind, Measure, Rect, Span, Stroke, Weight};
 
@@ -67,6 +74,9 @@ pub struct Renderer {
     /// The app's icon made for the target, with its side in pixels.
     /// The logo at each size the window draws it (a header and a page's own), made once.
     logos: Vec<(u32, ID2D1Bitmap)>,
+    /// The game look's pictures (`look.rs`) at the size in pixels they are drawn at,
+    /// made once: scene, evening, width and height.
+    pictures: Vec<((Scene, bool, u32, u32), ID2D1Bitmap)>,
     round: ID2D1StrokeStyle,
     pub rtl: bool,
     /// The language's letters are all in our fonts (`Lang::own_font`); else the text is
@@ -152,6 +162,7 @@ impl Renderer {
                 own,
                 target: None,
                 logos: Vec::new(),
+                pictures: Vec::new(),
                 round,
                 rtl: false,
                 own_font: true,
@@ -335,6 +346,44 @@ impl Renderer {
         Some(bitmap)
     }
 
+    /// The game look's picture of `scene` as a bitmap of `width` × `height` pixels on
+    /// `rt`, made once per size and target.
+    fn picture(
+        &mut self,
+        rt: &ID2D1HwndRenderTarget,
+        scene: Scene,
+        dark: bool,
+        width: u32,
+        height: u32,
+    ) -> Option<ID2D1Bitmap> {
+        let (most_w, most_h) = crate::look::PNG_SIZE;
+        let (width, height) = (width.clamp(1, 2 * most_w), height.clamp(1, 2 * most_h));
+        let key = (scene, dark, width, height);
+        if let Some((_, bitmap)) = self.pictures.iter().find(|(made, _)| *made == key) {
+            return Some(bitmap.clone());
+        }
+        let pixels = png_pixels(scene.png(dark), width, height)?;
+        // SAFETY: `pixels` holds `height` rows of `width * 4` bytes, copied by the call.
+        let bitmap = unsafe {
+            rt.CreateBitmap(
+                D2D_SIZE_U { width, height },
+                Some(pixels.as_ptr().cast()),
+                width * 4,
+                &D2D1_BITMAP_PROPERTIES {
+                    pixelFormat: D2D1_PIXEL_FORMAT {
+                        format: DXGI_FORMAT_B8G8R8A8_UNORM,
+                        alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED,
+                    },
+                    dpiX: 96.0,
+                    dpiY: 96.0,
+                },
+            )
+            .ok()?
+        };
+        self.pictures.push((key, bitmap.clone()));
+        Some(bitmap)
+    }
+
     pub fn resize(&mut self, width: u32, height: u32, dpi: u32) {
         if let Some(t) = &self.target {
             // SAFETY: plain calls on a live render target.
@@ -342,6 +391,7 @@ impl Renderer {
                 if t.Resize(&D2D_SIZE_U { width, height }).is_err() {
                     self.target = None;
                     self.logos.clear();
+                    self.pictures.clear();
                     return;
                 }
                 t.SetDpi(dpi as f32, dpi as f32);
@@ -398,11 +448,16 @@ impl Renderer {
                 };
             }
         };
-        // Each logo from a bitmap of its own size in device pixels, never stretched.
+        // Each logo and picture from a bitmap of its own size in device pixels, never
+        // stretched.
+        let px = |v: f32| (v * dpi as f32 / 96.0).round() as u32;
         let logos: Vec<Option<ID2D1Bitmap>> = items
             .iter()
             .map(|i| match i.kind {
-                Kind::Logo => self.logo(&rt, (i.rect.w * dpi as f32 / 96.0).round() as u32),
+                Kind::Logo => self.logo(&rt, px(i.rect.w)),
+                Kind::Picture(scene) => {
+                    self.picture(&rt, scene, theme.dark, px(i.rect.w), px(i.rect.h))
+                }
                 _ => None,
             })
             .collect();
@@ -442,6 +497,7 @@ impl Renderer {
                 crate::log::line(&format!("paint_end err=0x{:08x}", e.code().0 as u32));
                 self.target = None;
                 self.logos.clear();
+                self.pictures.clear();
                 recreate = true;
             }
         }
@@ -572,7 +628,7 @@ impl Renderer {
                     rt.DrawTextLayout(v(r.x, r.y), &layout, brush, D2D1_DRAW_TEXT_OPTIONS_NONE);
                     rt.PopAxisAlignedClip();
                 }
-                Kind::Logo => {
+                Kind::Logo | Kind::Picture(_) => {
                     if let Some(bitmap) = logo {
                         rt.DrawBitmap(
                             bitmap,
@@ -582,6 +638,47 @@ impl Renderer {
                             None,
                         );
                     }
+                }
+                Kind::Field {
+                    text,
+                    font,
+                    color: c,
+                    caret,
+                } => {
+                    let spans = [Span::plain(text.as_str())];
+                    let Ok((layout, _)) =
+                        self.text_layout(&spans, *font, r.w, Align::Start, true, None)
+                    else {
+                        return;
+                    };
+                    // Scrolled so the end of what was typed shows.
+                    let mut m = DWRITE_TEXT_METRICS::default();
+                    let _ = layout.GetMetrics(&mut m);
+                    let top = r.y - (m.height - r.h).max(0.0);
+                    rt.PushAxisAlignedClip(&rect_f(r), Default::default());
+                    brush.SetColor(&color(*c));
+                    rt.DrawTextLayout(v(r.x, top), &layout, brush, D2D1_DRAW_TEXT_OPTIONS_NONE);
+                    if let Some(cc) = caret {
+                        let end = text.encode_utf16().count() as u32;
+                        let (mut x, mut y) = (0.0f32, 0.0f32);
+                        let mut hit = DWRITE_HIT_TEST_METRICS::default();
+                        if layout
+                            .HitTestTextPosition(end, false, &mut x, &mut y, &mut hit)
+                            .is_ok()
+                        {
+                            brush.SetColor(&color(*cc));
+                            let h = if hit.height > 0.0 {
+                                hit.height
+                            } else {
+                                font.line()
+                            };
+                            rt.FillRectangle(
+                                &rect_f(Rect::new(r.x + x, top + y + 1.0, 1.0, h - 2.0)),
+                                brush,
+                            );
+                        }
+                    }
+                    rt.PopAxisAlignedClip();
                 }
                 Kind::Icon { icon, color: c } => {
                     brush.SetColor(&color(*c));
@@ -867,4 +964,48 @@ fn own_fonts(dwrite: &IDWriteFactory) -> Option<(IDWriteFontCollection, IDWriteF
         let fallback = builder.CreateFontFallback().ok()?;
         Some((latin, fallback))
     }
+}
+
+/// A PNG of ours as premultiplied BGRA pixels, rows from the top, shrunk to `width` ×
+/// `height` by Windows' imaging component (Fant's averaging, sharp at every size).
+fn png_pixels(png: &[u8], width: u32, height: u32) -> Option<Vec<u8>> {
+    let len = usize::try_from(u64::from(width) * u64::from(height) * 4).ok()?;
+    let mut pixels = vec![0u8; len];
+    // SAFETY: COM calls on objects made here; `CopyPixels` writes at most `pixels.len()`
+    // bytes, `height` rows of `width * 4`. The stream reads `png`, which outlives it.
+    unsafe {
+        let factory: IWICImagingFactory =
+            CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER).ok()?;
+        let stream = factory.CreateStream().ok()?;
+        stream.InitializeFromMemory(png).ok()?;
+        let decoder = factory
+            .CreateDecoderFromStream(&stream, std::ptr::null(), WICDecodeMetadataCacheOnDemand)
+            .ok()?;
+        let frame = decoder.GetFrame(0).ok()?;
+        // Premultiplied before the shrink, so the edges against the clear parts stay clean.
+        let premultiplied = factory.CreateFormatConverter().ok()?;
+        premultiplied
+            .Initialize(
+                &frame,
+                &GUID_WICPixelFormat32bppPBGRA,
+                WICBitmapDitherTypeNone,
+                None,
+                0.0,
+                WICBitmapPaletteTypeCustom,
+            )
+            .ok()?;
+        let scaler = factory.CreateBitmapScaler().ok()?;
+        scaler
+            .Initialize(
+                &premultiplied,
+                width,
+                height,
+                WICBitmapInterpolationModeFant,
+            )
+            .ok()?;
+        scaler
+            .CopyPixels(std::ptr::null(), width * 4, &mut pixels)
+            .ok()?;
+    }
+    Some(pixels)
 }

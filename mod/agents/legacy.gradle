@@ -36,6 +36,13 @@ sourceSets.main.java {
     srcDir "${rootDir}/core/src/main/java"
     srcDir gameLayer
     srcDir "${rootDir}/agents/legacy/${agent_hooks}"
+    // The invite door and the menus' buttons, shared with the Forge jars; the
+    // 1.13.2 game layer has a button of its own.
+    srcDir "${rootDir}/invite-legacy/java"
+    srcDir "${rootDir}/invite-legacy/agent/java"
+    if (minecraft_version != '1.13.2') {
+        srcDir "${rootDir}/invite-legacy/button/java"
+    }
     // The screenshot words' text code where it is not in the game layer (1.8.9 to 1.12.2).
     if (findProperty('shot_layer')) {
         srcDir "${rootDir}/${shot_layer}"
@@ -56,12 +63,13 @@ sourceSets.main.java {
             srcDir "${rootDir}/${tick_layer}"
         }
     }
-    // The Forge jar's entry point and coremod stay out. The invite door's core is in for
-    // the shared agent, which names the hooks it rewrote; these releases have none yet.
+    // The Forge jar's entry point and coremod stay out. The classes under
+    // net/minecraft only name protected methods for the agent and are never loaded.
     include 'to/fenek/skins/core/**', 'to/fenek/skins/game/**', 'to/fenek/skins/agent/**',
             'to/fenek/skins/invite/**', 'to/fenek/skins/shot/**', 'to/fenek/skins/probe/**', 'to/fenek/skins/parental/**',
             'to/fenek/skins/texts/**',
-            'to/fenek/skins/guard/**'
+            'to/fenek/skins/guard/**', 'net/minecraft/client/gui/MenuTargets.java',
+            'net/minecraft/server/integrated/TickTargets.java'
 }
 
 configurations {

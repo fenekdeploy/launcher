@@ -3347,6 +3347,7 @@ async fn relocate<R: Runtime>(
     total: Option<u64>,
 ) -> LauncherResult<crate::location::DataLocation> {
     use crate::location::{self as loc, LocationMode};
+    loc::prepare(&current, &target)?;
     let (target_root, target_state) = loc::check_target(&current.path, &target)?;
     let reuse = target_state == loc::TargetState::LauncherData;
     let operation_id = uuid::Uuid::new_v4().to_string();
@@ -4448,6 +4449,13 @@ pub fn game_shot_take<R: Runtime>(app: AppHandle<R>) -> Option<crate::gallery::g
     app.state::<crate::gallery::game::GameShots>().take()
 }
 
+/// Whether the game's menu asked for "Invite friends" just now, once.
+#[tauri::command]
+pub fn game_invite_take<R: Runtime>(app: AppHandle<R>) -> bool {
+    app.state::<crate::gallery::game::GameShots>()
+        .take_invite(std::time::Instant::now())
+}
+
 /// The website link that waits for the interface, once. On a phone a server's
 /// page on our site that opened the app comes first; a short name in it is asked
 /// for the server's number.
@@ -5031,17 +5039,21 @@ pub async fn fenek_ask<R: Runtime>(
     crate::fenek::ask(&friends(&app), &app, &text, &lang, latest).await
 }
 
-/// Reports one of Fenek's answers to the team, with the question before it.
+/// Reports one of Fenek's answers to the team, with the question before it and what was
+/// wrong.
 #[tauri::command]
 pub async fn fenek_report<R: Runtime>(
     app: AppHandle<R>,
     question: String,
     answer: crate::fenek::FenekAnswer,
+    reason: String,
+    lang: String,
 ) -> FenekResult<()> {
-    if question.len() > 8 * 1024 || answer.text.len() > 8 * 1024 {
+    if question.len() > 8 * 1024 || answer.text.len() > 8 * 1024 || lang.len() > 64 {
         return Err(crate::fenek::FenekProblem::Invalid);
     }
-    let result = crate::fenek::report(&friends(&app), &app, &question, &answer).await;
+    let result =
+        crate::fenek::report(&friends(&app), &app, &question, &answer, &reason, &lang).await;
     if result.is_ok()
         && let Some(state) = app.try_state::<AppState>()
     {
@@ -6706,6 +6718,13 @@ async fn smooth_step_in<R: Runtime>(
     Ok((parts, skipped))
 }
 
+/// Whether speed mods can go into the installation: it has a mod loader (OptiFine on its
+/// own takes none).
+fn smooth_takes_mods(instance: &crate::storage::models::InstanceFile) -> bool {
+    let loader = instance.loader.as_ref().map(|l| l.kind);
+    !matches!(loader, None | Some(crate::loader::LoaderKind::OptiFine))
+}
+
 #[allow(clippy::too_many_arguments)]
 async fn smooth_parts_in<R: Runtime>(
     app: &AppHandle<R>,
@@ -6727,8 +6746,7 @@ async fn smooth_parts_in<R: Runtime>(
     let id = instance.id;
     let state = app.state::<AppState>();
     let mods = mods(app);
-    let loader = instance.loader.as_ref().map(|l| l.kind);
-    let modded = !matches!(loader, None | Some(crate::loader::LoaderKind::OptiFine));
+    let modded = smooth_takes_mods(instance);
     // The folder as it is, read once a step when a part brings mods.
     let mut folder: Option<(Vec<content::Identified>, Vec<content::LocalJar>)> = None;
     // The worlds are copied before the first speed mod goes in, as before any change of
@@ -6882,39 +6900,91 @@ async fn smooth_turn_on<R: Runtime>(
     let tier = smooth::device_tier(mib, threads);
     let need = smooth::bottleneck(instance.compat.on, mib, threads, instance.frames.as_ref());
     let plan = crate::smooth_plan::current();
-    let (parts, skipped) = smooth_step_in(
-        app,
-        &root,
-        &instance,
-        &plan,
-        need,
-        0,
-        tier,
-        0,
-        &claim.cancel,
-    )
-    .await?;
-    let record = smooth::SmoothRecord {
+    let mut record = smooth::SmoothRecord {
         since: chrono::Utc::now(),
         tier,
         need,
         slow: smooth::drawing_slow(instance.frames.as_ref()),
-        parts,
-        next: 1,
-        upcoming: plan.shown(need, 1, &instance.version_id),
-        trial: Some(smooth::Trial::new(0)),
+        parts: Vec::new(),
+        next: 0,
+        upcoming: Vec::new(),
+        trial: None,
         gpu: false,
-        skipped,
+        skipped: Vec::new(),
         removed: Vec::new(),
         before: instance.frames.filter(|sample| !sample.smooth),
         after: None,
         auto,
         told: false,
     };
+    let stepped = smooth_next_step(app, &root, &instance, &plan, &mut record, &claim.cancel).await;
+    if let Err(error) = stepped {
+        let _ = run_blocking(move || smooth_undo(&root, id, &record.parts)).await;
+        return Err(error);
+    }
     let result = state.set_smooth(id, Some(record.clone()));
     if result.is_err() {
         let _ = run_blocking(move || smooth_undo(&root, id, &record.parts)).await;
     }
+    result
+}
+
+/// Puts in the next step of the plan that changes anything, and starts its check; steps
+/// with nothing to put in on this installation are passed at once, so no check counts
+/// minutes of play for a step that changed nothing. A step with speed mods waits for the
+/// network (the catalog); settings go in offline. The parts put in on an error are taken
+/// back by the caller with the record's.
+async fn smooth_next_step<R: Runtime>(
+    app: &AppHandle<R>,
+    root: &crate::storage::paths::DataRoot,
+    instance: &crate::storage::models::InstanceFile,
+    plan: &crate::smooth_plan::Plan,
+    record: &mut crate::smooth::SmoothRecord,
+    cancel: &crate::download::CancelToken,
+) -> LauncherResult<()> {
+    let state = app.state::<AppState>();
+    let modded = smooth_takes_mods(instance);
+    let mut result = Ok(());
+    while plan.step(record.need, usize::from(record.next)).is_some() {
+        let step = record.next;
+        if plan.needs_catalog(record.need, usize::from(step), modded)
+            && crate::mods::online(&state).is_err()
+        {
+            break;
+        }
+        let already = record.mods().count();
+        match smooth_step_in(
+            app,
+            root,
+            instance,
+            plan,
+            record.need,
+            step,
+            record.tier,
+            already,
+            cancel,
+        )
+        .await
+        {
+            Ok((parts, skipped)) => {
+                record.next = step.saturating_add(1);
+                record.skipped.extend(skipped);
+                if !parts.is_empty() {
+                    record.parts.extend(parts);
+                    record.trial = Some(crate::smooth::Trial::new(step));
+                    state
+                        .console()
+                        .info(format!("Smooth play: step {} put in", step + 1));
+                    break;
+                }
+            }
+            Err(error) => {
+                result = Err(error);
+                break;
+            }
+        }
+    }
+    record.upcoming = plan.shown(record.need, usize::from(record.next), &instance.version_id);
     result
 }
 
@@ -6975,6 +7045,25 @@ pub async fn smooth_need<R: Runtime>(
     .await
 }
 
+/// Before Play: this computer's graphics driver when the signed list names it as
+/// one the game crashes in, for the installation's game; none when the game draws with
+/// Mesa (compatibility mode, never under RTX Remix) and so never touches the driver, or
+/// outside Windows.
+#[tauri::command]
+pub async fn broken_driver_before_launch<R: Runtime>(
+    app: AppHandle<R>,
+    instance_id: crate::storage::paths::InstanceId,
+) -> LauncherResult<Option<crate::broken_drivers::Warning>> {
+    blocking(app, move |state| {
+        let instance = state.require_instance(instance_id)?;
+        if instance.compat.on && instance.rtx.is_none() {
+            return Ok(None);
+        }
+        Ok(crate::broken_drivers::here())
+    })
+    .await
+}
+
 /// "Install the driver" in Smooth play: whether this computer's graphics card
 /// runs on Windows' own basic driver, and whose page the button opens (Windows only).
 #[tauri::command]
@@ -6985,21 +7074,32 @@ pub async fn driver_offer() -> LauncherResult<Option<crate::compat::driver::Offe
 }
 
 /// Opens the card maker's driver page from the signed plan, or Windows Update's optional
-/// updates. The destination is worked out here, never taken from the page.
+/// updates; `crash`: the vendor of the driver a game crashed in. The destination is worked
+/// out here, never taken from the page.
 #[tauri::command]
-pub async fn open_driver_page<R: Runtime>(app: AppHandle<R>) -> LauncherResult<()> {
+pub async fn open_driver_page<R: Runtime>(
+    app: AppHandle<R>,
+    crash: Option<String>,
+) -> LauncherResult<()> {
     use tauri_plugin_opener::OpenerExt;
-    let offer = tokio::task::spawn_blocking(crate::compat::driver::current)
-        .await
-        .unwrap_or(None);
-    let page = offer
-        .and_then(|offer| crate::compat::driver::destination(offer, &crate::smooth_plan::current()))
-        .ok_or_else(|| {
-            crate::error::LauncherError::new(
-                crate::error::ErrorCode::UnsupportedPlatform,
-                "This computer has no graphics driver to install.",
-            )
-        })?;
+    let plan = crate::smooth_plan::current();
+    let page = match crash {
+        // After a crash in a driver: the vendor the analyser named, a short word.
+        Some(vendor) if vendor.len() <= 16 => {
+            crate::compat::driver::crash_destination(&vendor, &plan)
+        }
+        Some(_) => None,
+        None => tokio::task::spawn_blocking(crate::compat::driver::current)
+            .await
+            .unwrap_or(None)
+            .and_then(|offer| crate::compat::driver::destination(offer, &plan)),
+    };
+    let page = page.ok_or_else(|| {
+        crate::error::LauncherError::new(
+            crate::error::ErrorCode::UnsupportedPlatform,
+            "This computer has no graphics driver to install.",
+        )
+    })?;
     app.opener()
         .open_url(page.as_str(), None::<&str>)
         .map_err(|_| crate::error::LauncherError::internal("Couldn’t open the driver page."))
@@ -7109,46 +7209,9 @@ pub async fn smooth_after_game<R: Runtime>(
         record.trial = None;
     }
     // The next step that puts anything in; steps with nothing to add are passed.
-    let mut added = Vec::new();
-    let mut result = Ok(());
-    while plan.step(record.need, usize::from(record.next)).is_some() {
-        // Speed mods need the catalog: offline, the step waits for the next game.
-        if crate::mods::online(&state).is_err() {
-            break;
-        }
-        let step = record.next;
-        let already = record.mods().count();
-        match smooth_step_in(
-            &app,
-            &root,
-            &instance,
-            &plan,
-            record.need,
-            step,
-            record.tier,
-            already,
-            &claim.cancel,
-        )
-        .await
-        {
-            Ok((parts, skipped)) => {
-                record.next = step.saturating_add(1);
-                record.skipped.extend(skipped);
-                if !parts.is_empty() {
-                    added.extend(parts.iter().cloned());
-                    record.parts.extend(parts);
-                    record.trial = Some(smooth::Trial::new(step));
-                    console.info(format!("Smooth play: step {} put in", step + 1));
-                    break;
-                }
-            }
-            Err(error) => {
-                result = Err(error);
-                break;
-            }
-        }
-    }
-    record.upcoming = plan.shown(record.need, usize::from(record.next), &instance.version_id);
+    let kept = record.parts.len();
+    let result = smooth_next_step(&app, &root, &instance, &plan, &mut record, &claim.cancel).await;
+    let added: Vec<_> = record.parts[kept..].to_vec();
     if state.set_smooth(id, Some(record)).is_err() {
         let _ = run_blocking(move || smooth_undo(&root, id, &added)).await;
     }
@@ -15564,7 +15627,17 @@ pub fn worlds_open_folder<R: Runtime>(
     let root = state.require_data_root()?;
     let record = crate::worlds::world::load(&root, world)?;
     // The server may write in its folder: never through a link it left there.
-    let dir = if crate::worlds::safety::played(&root, world) {
+    let played = crate::worlds::safety::played(&root, world);
+    // A phone shows only a world's save to the file manager (LauncherDocumentsProvider):
+    // before the first game there is none to show.
+    if cfg!(target_os = "android") && !played {
+        return Err(LauncherError::new(
+            ErrorCode::InvalidInput,
+            "This world hasn’t been played yet, so it has no files.",
+        )
+        .with_detail("worldsProblem", "no_files_yet".to_owned()));
+    }
+    let dir = if played {
         crate::worlds::safety::save_dir(&root, world)
     } else {
         root.world_dir(world)

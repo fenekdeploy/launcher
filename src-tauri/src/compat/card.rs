@@ -1,7 +1,8 @@
 //! The check before an installation's first game (stage 3): a Windows computer
 //! whose every graphics adapter is one the launcher knows to lack the OpenGL the game
 //! needs gets compatibility mode turned on (`By::Check`) before the game, rather
-//! than an error after it.
+//! than an error after it. The cards it knows, of every maker, come from the server
+//! (`shared/graphics-cards.json`), so a newly found one needs no launcher update.
 //!
 //! Only what Windows keeps about its display adapters in the registry is read: the
 //! hardware id each driver was installed for, its section of the driver's INF file and,
@@ -31,24 +32,134 @@ pub struct Adapter {
     pub driver: String,
 }
 
-/// Intel chips whose Windows driver stops at OpenGL 3.1 or below: GMA 950 to
-/// GMA 4500, the first HD Graphics (Ironlake) and HD 2000/3000 (Sandy Bridge). Intel
-/// never released a newer driver for them.
-const OLD_INTEL: &[&str] = &[
-    // GMA 950, 3100, 3150
-    "2772", "27a2", "27ae", "29b2", "29c2", "29d2", "a001", "a011",
-    // GMA X3000, X3100, X3500
-    "2972", "2982", "2992", "29a2", "2a02", "2a12", "2a13", // GMA 4500 family
-    "2a42", "2e02", "2e12", "2e22", "2e32", "2e42", "2e92", // HD Graphics (Ironlake)
-    "0042", "0046", // HD Graphics 2000 and 3000 (Sandy Bridge)
-    "0102", "0106", "010a", "0112", "0116", "0122", "0126",
-];
+/// The cards the launcher knows, from the server (`graphics-cards`) or its
+/// built-in copy: `shared/graphics-cards.json`.
+const BUILT_IN: &str = include_str!("../../../shared/graphics-cards.json");
+/// Bounds of the list: entries, devices or ranges in one, a name's characters.
+const MAX_CARDS: usize = 64;
+const MAX_DEVICES: usize = 400;
+const MAX_NAME_CHARS: usize = 120;
 
-/// Virtual machines' adapters without 3D: VirtualBox, QEMU's standard VGA and QXL,
-/// Cirrus.
-const NO_3D_VENDORS: &[&str] = &["ven_80ee", "ven_1234", "ven_1b36", "ven_1013"];
-/// Hyper-V's synthetic video, on its own bus.
-const HYPER_V: &str = "vmbus\\{da0a7802-e377-4aac-8e77-0558eb1073f8}";
+/// One kind of card the list names.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Card {
+    /// The PCI vendor, lowercase hex, or none for an exact hardware id.
+    vendor: Option<String>,
+    /// Its devices, lowercase hex; empty: every device of the vendor.
+    devices: Vec<String>,
+    /// An exact hardware id, lowercase, such as Hyper-V's.
+    hardware: Option<String>,
+    lacks: Lack,
+    /// A virtual machine's adapter: no maker's driver to install.
+    virtual_: bool,
+}
+
+impl Card {
+    fn matches(&self, hardware: &str, ids: Option<(&str, Option<&str>)>) -> bool {
+        if let Some(exact) = &self.hardware {
+            return hardware == exact;
+        }
+        let Some((vendor, device)) = ids else {
+            return false;
+        };
+        self.vendor.as_deref() == Some(vendor)
+            && (self.devices.is_empty()
+                || device.is_some_and(|d| self.devices.iter().any(|x| x == d)))
+    }
+}
+
+/// The cards in use: the signed list when it holds and passes, else the built-in one.
+pub fn cards() -> Vec<Card> {
+    crate::signed_data::current(crate::signed_data::GRAPHICS_CARDS)
+        .and_then(|data| cards_in(&data))
+        .or_else(|| cards_in(&serde_json::from_str(BUILT_IN).ok()?))
+        .unwrap_or_default()
+}
+
+fn hex4(text: &str) -> bool {
+    text.len() == 4 && text.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+/// The list's cards, or `None` when anything in it is junk: an unknown field, a vendor
+/// or device that is not four lowercase hex digits, an entry with both or neither of a
+/// vendor and a hardware id, an unknown lack, too many.
+pub(crate) fn cards_in(data: &serde_json::Value) -> Option<Vec<Card>> {
+    let object = data.as_object()?;
+    if object.keys().any(|k| k != "about" && k != "cards")
+        || object.get("about").is_some_and(|a| !a.is_string())
+    {
+        return None;
+    }
+    let list = object.get("cards")?.as_array()?;
+    if list.len() > MAX_CARDS {
+        return None;
+    }
+    let mut out = Vec::with_capacity(list.len());
+    for entry in list {
+        let entry = entry.as_object()?;
+        if entry.keys().any(|k| {
+            !matches!(
+                k.as_str(),
+                "name" | "vendor" | "devices" | "hardware" | "lacks" | "virtual"
+            )
+        }) {
+            return None;
+        }
+        let name = entry.get("name")?.as_str()?;
+        if name.is_empty() || name.chars().count() > MAX_NAME_CHARS {
+            return None;
+        }
+        let vendor = match entry.get("vendor") {
+            None => None,
+            Some(v) => Some(v.as_str().filter(|v| hex4(v))?.to_owned()),
+        };
+        let hardware = match entry.get("hardware") {
+            None => None,
+            Some(h) => {
+                let h = h.as_str()?;
+                if h.is_empty()
+                    || h.chars().count() > MAX_VALUE_CHARS
+                    || h != h.to_ascii_lowercase()
+                {
+                    return None;
+                }
+                Some(h.to_owned())
+            }
+        };
+        if vendor.is_some() == hardware.is_some() {
+            return None;
+        }
+        let devices = match entry.get("devices") {
+            None => Vec::new(),
+            Some(d) => {
+                let d = d.as_array()?;
+                if d.is_empty() || d.len() > MAX_DEVICES || vendor.is_none() {
+                    return None;
+                }
+                d.iter()
+                    .map(|x| x.as_str().filter(|x| hex4(x)).map(str::to_owned))
+                    .collect::<Option<Vec<_>>>()?
+            }
+        };
+        let lacks = match entry.get("lacks")?.as_str()? {
+            "gl32" => Lack::Gl32,
+            "any" => Lack::Any,
+            _ => return None,
+        };
+        let virtual_ = match entry.get("virtual") {
+            None => false,
+            Some(v) => v.as_bool()?,
+        };
+        out.push(Card {
+            vendor,
+            devices,
+            hardware,
+            lacks,
+            virtual_,
+        });
+    }
+    Some(out)
+}
 
 /// At most this many adapters are looked at; more is not a computer we know.
 pub const MAX_ADAPTERS: usize = 16;
@@ -56,20 +167,24 @@ pub const MAX_VALUE_CHARS: usize = 200;
 
 /// What one adapter lacks, when the launcher knows.
 pub fn lack_of(adapter: &Adapter) -> Option<Lack> {
+    lack_in(adapter, &cards())
+}
+
+fn lack_in(adapter: &Adapter, cards: &[Card]) -> Option<Lack> {
     let hardware = adapter.hardware.trim().to_ascii_lowercase();
     let section = adapter.section.trim().to_ascii_lowercase();
     if hardware.chars().count() > MAX_VALUE_CHARS || section.chars().count() > MAX_VALUE_CHARS {
         return None;
     }
     // "Microsoft Basic Display Adapter": no driver of the card's maker yet.
-    if section == "msbda" || hardware == HYPER_V {
+    if section == "msbda" {
         return Some(Lack::Any);
     }
-    let (vendor, device) = pci_ids(&hardware)?;
-    if virtual_vendor(vendor) {
-        return Some(Lack::Any);
-    }
-    (vendor == "8086" && device.is_some_and(|d| OLD_INTEL.contains(&d))).then_some(Lack::Gl32)
+    let ids = pci_ids(&hardware);
+    cards
+        .iter()
+        .find(|c| c.matches(&hardware, ids))
+        .map(|c| c.lacks)
 }
 
 /// The vendor and device of a lowercase PCI hardware id (`pci\ven_8086&dev_0126`).
@@ -87,17 +202,26 @@ fn pci_ids(hardware: &str) -> Option<(&str, Option<&str>)> {
     Some((vendor?, device))
 }
 
+/// The PCI vendor (lowercase hex) of the adapter, by its hardware id.
+pub fn vendor_of(adapter: &Adapter) -> Option<String> {
+    let hardware = adapter.hardware.trim().to_ascii_lowercase();
+    pci_ids(&hardware).map(|(vendor, _)| vendor.to_owned())
+}
+
 /// Whether the PCI vendor (lowercase hex) is a virtual machine's adapter without 3D.
 pub fn virtual_vendor(vendor: &str) -> bool {
-    NO_3D_VENDORS
+    cards()
         .iter()
-        .any(|v| v.strip_prefix("ven_") == Some(vendor))
+        .any(|c| c.virtual_ && c.devices.is_empty() && c.vendor.as_deref() == Some(vendor))
 }
 
 /// Whether the adapter is a virtual machine's without 3D, by its hardware id.
 pub fn virtual_adapter(adapter: &Adapter) -> bool {
     let hardware = adapter.hardware.trim().to_ascii_lowercase();
-    hardware == HYPER_V || pci_ids(&hardware).is_some_and(|(vendor, _)| virtual_vendor(vendor))
+    let ids = pci_ids(&hardware);
+    cards()
+        .iter()
+        .any(|c| c.virtual_ && c.matches(&hardware, ids))
 }
 
 /// Whether the adapter runs on Windows' own basic display driver.
@@ -112,9 +236,10 @@ pub fn lack(adapters: &[Adapter]) -> Option<Lack> {
     if adapters.is_empty() || adapters.len() > MAX_ADAPTERS {
         return None;
     }
+    let cards = cards();
     adapters
         .iter()
-        .map(lack_of)
+        .map(|a| lack_in(a, &cards))
         .collect::<Option<Vec<_>>>()?
         .into_iter()
         .min()
@@ -292,6 +417,54 @@ mod tests {
         ] {
             assert_eq!(lack_of(&junk), None, "{junk:?}");
         }
+    }
+
+    #[test]
+    fn the_list_names_every_maker_and_refuses_junk() {
+        let built_in: serde_json::Value = serde_json::from_str(BUILT_IN).unwrap();
+        assert!(cards_in(&built_in).is_some_and(|c| !c.is_empty()));
+        let gl32 = Some(Lack::Gl32);
+        assert_eq!(lack_of(&adapter("PCI\\VEN_10DE&DEV_0391", "")), gl32); // GeForce 7600 GT
+        assert_eq!(lack_of(&adapter("PCI\\VEN_1002&DEV_7240", "")), gl32); // Radeon X1950 XTX
+        assert_eq!(lack_of(&adapter("PCI\\VEN_8086&DEV_0BE1", "")), gl32); // GMA 3600
+        assert_eq!(
+            lack_of(&adapter("PCI\\VEN_1A03&DEV_2000", "")),
+            Some(Lack::Any)
+        );
+        for good in [
+            "PCI\\VEN_1002&DEV_9480", // Mobility Radeon HD 4650: OpenGL 3.3
+            "PCI\\VEN_10DE&DEV_0191", // GeForce 8800: OpenGL 3.3
+            "PCI\\VEN_8086&DEV_0162", // HD 4000: OpenGL 4.0
+        ] {
+            assert_eq!(lack_of(&adapter(good, "")), None, "{good}");
+        }
+        assert!(virtual_vendor("80ee") && virtual_vendor("1b36"));
+        assert!(!virtual_vendor("8086") && !virtual_vendor("1a03"));
+        let card = |entry: serde_json::Value| cards_in(&serde_json::json!({ "cards": [entry] }));
+        assert!(
+            card(serde_json::json!({"name": "A", "vendor": "8086", "lacks": "gl32"})).is_some()
+        );
+        for junk in [
+            serde_json::json!({"name": "A", "vendor": "8086", "lacks": "gl31"}),
+            serde_json::json!({"name": "A", "vendor": "80860", "lacks": "any"}),
+            serde_json::json!({"name": "A", "vendor": "VEN_8086", "lacks": "any"}),
+            serde_json::json!({"name": "A", "vendor": "8086", "devices": ["0126x"], "lacks": "any"}),
+            serde_json::json!({"name": "A", "vendor": "8086", "devices": [], "lacks": "any"}),
+            serde_json::json!({"name": "A", "lacks": "any"}),
+            serde_json::json!({"name": "A", "vendor": "8086", "hardware": "x", "lacks": "any"}),
+            serde_json::json!({"name": "A", "hardware": "VMBUS\\X", "lacks": "any"}),
+            serde_json::json!({"name": "A", "hardware": "x", "devices": ["0126"], "lacks": "any"}),
+            serde_json::json!({"name": "", "vendor": "8086", "lacks": "any"}),
+            serde_json::json!({"name": "A", "vendor": "8086", "lacks": "any", "virtual": "yes"}),
+            serde_json::json!({"name": "A", "vendor": "8086", "lacks": "any", "page": "x"}),
+        ] {
+            assert!(card(junk.clone()).is_none(), "{junk}");
+        }
+        let many: Vec<_> = (0..=MAX_CARDS)
+            .map(|_| serde_json::json!({"name": "A", "vendor": "8086", "lacks": "any"}))
+            .collect();
+        assert!(cards_in(&serde_json::json!({ "cards": many })).is_none());
+        assert!(cards_in(&serde_json::json!({ "cards": [], "more": 1 })).is_none());
     }
 
     #[test]

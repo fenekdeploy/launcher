@@ -266,10 +266,31 @@ pub fn writable(folder: &Path) -> bool {
     let Some(existing) = folder.ancestors().find(|a| a.is_dir()) else {
         return false;
     };
-    let probe = existing.join(format!(".write-probe-{}", std::process::id()));
-    let wrote = std::fs::write(&probe, b"probe").is_ok();
-    let removed = std::fs::remove_file(&probe).is_ok();
-    wrote && removed
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
+    // A fresh file only (never one that is there already, or a link to another), and only
+    // the file made here is deleted.
+    for attempt in 0..8u32 {
+        let probe = existing.join(format!(
+            ".write-probe-{}-{stamp:x}-{attempt}",
+            std::process::id()
+        ));
+        let mut file = match std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&probe)
+        {
+            Ok(file) => file,
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(_) => return false,
+        };
+        let wrote = std::io::Write::write_all(&mut file, b"probe").is_ok();
+        drop(file);
+        let removed = std::fs::remove_file(&probe).is_ok();
+        return wrote && removed;
+    }
+    false
 }
 
 /// Windows' marks a cloud's files carry: pinned, unpinned, or fetched when opened.
@@ -290,6 +311,12 @@ pub fn cloud_attributes(path: &Path) -> bool {
         false
     }
 }
+
+mod java;
+pub use java::{
+    JavaPathProblem, ansi_holds, default_place, holds_launcher_data, java_path_problem,
+    java_text_problem,
+};
 
 #[cfg(feature = "system")]
 mod system;

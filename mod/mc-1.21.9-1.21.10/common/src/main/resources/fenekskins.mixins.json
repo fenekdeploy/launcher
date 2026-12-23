@@ -14,7 +14,9 @@
     "RestartMixin",
     "AvatarRendererMixin",
     "CapeLayerMixin",
-    "LayersAccess"
+    "LayersAccess",
+    "PauseMenuMixin",
+    "LanMenuMixin"
   ],
   "injectors": {
     "defaultRequire": 1

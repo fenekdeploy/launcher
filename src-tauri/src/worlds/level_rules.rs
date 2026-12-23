@@ -1258,6 +1258,20 @@ pub fn rules(dir: &Path) -> Option<WorldRules> {
     })
 }
 
+/// Whether every world of the installation keeps a value of `rule` in its `level.dat`
+/// (up to 1.21.10). A world made before the game had the rule takes the rule's default
+/// when it is opened, as a new world does. A world that does not read counts as such.
+pub fn every_world_has(game_dir: &Path, rule: &str) -> bool {
+    crate::backup::worlds(game_dir).iter().all(|folder| {
+        super::saves::world_dir(game_dir, folder)
+            .ok()
+            .and_then(|dir| map::level(&dir))
+            .is_some_and(|level| {
+                spots(&level).is_some_and(|s| has(&s, &["Data", "GameRules", rule]))
+            })
+    })
+}
+
 /// Where a world's change is made and its copy kept.
 #[derive(Debug, Clone, Copy)]
 pub struct Place<'a> {

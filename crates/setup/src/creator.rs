@@ -7,7 +7,8 @@
 //!
 //! A short link's visit names it the same way with
 //! `.s-<code>` before the creator's: `<stem>.s-tt2.r-<code>.exe`. The launcher
-//! sends that code with a newcomer's steps.
+//! sends that code with a newcomer's steps. The game look's mark (`look.rs`) goes among
+//! them the same way.
 
 /// The letters of a creator's code (`services/earn`'s `CODE_LETTERS`).
 const LETTERS: &[u8] = b"abcdefghjkmnpqrstuvwxyz23456789";
@@ -16,12 +17,13 @@ const LENGTH: usize = 7;
 /// Longer names are not the site's.
 const MAX_NAME: usize = 255;
 
-/// The site's marks after a file's own name, `r-` (a creator) and `s-` (a short link).
-const MARKS: [&str; 2] = ["r-", "s-"];
+/// The site's marks after a file's own name, `r-` (a creator), `s-` (a short link) and
+/// `g-` (the game look, `look.rs`).
+const MARKS: [&str; 3] = ["r-", "s-", "g-"];
 
 /// The word after `mark` among the marks the name ends with, the last one when
 /// there are more.
-fn marked<'a>(name: &'a str, mark: &str) -> Option<&'a str> {
+pub(crate) fn marked<'a>(name: &'a str, mark: &str) -> Option<&'a str> {
     if name.len() > MAX_NAME {
         return None;
     }
@@ -68,7 +70,7 @@ fn without_copy_mark(stem: &str) -> &str {
 }
 
 /// This program's own file name.
-fn own_name() -> Option<String> {
+pub(crate) fn own_name() -> Option<String> {
     let exe = std::env::current_exe().ok()?;
     Some(exe.file_name()?.to_string_lossy().into_owned())
 }

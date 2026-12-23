@@ -1,5 +1,7 @@
-//! NeoForge's `config/fml.toml` on a world server of NeoForge 21.0 (Minecraft
-//! 1.21), which keeps the config file watcher off.
+//! FML's `config/fml.toml`: on a world server of NeoForge 21.0 (Minecraft
+//! 1.21) it keeps the config file watcher off, and for Forge 1.17.1 to 1.20.1
+//! (build 47.0.3) the launcher writes it whole before the first start, on a
+//! world server and in a game folder alike ([`write_forge_settings`]).
 //!
 //! NeoForge 21.0 watches its config files with night-config 3.8.0. Once one of
 //! them changes while the server runs (NeoForge writes them itself as it
@@ -29,6 +31,70 @@ const SET: &str = "disableConfigWatcher = true";
 /// What is written first in a file without the key.
 const TURNED_OFF: &str = "# The launcher turns the config watcher off: on NeoForge 21.0 it can keep a stopped server running.\n\
 disableConfigWatcher = true\n";
+
+/// FML's own lines for Forge 1.17.1 to 1.19 build 41.0.86, and the line every
+/// later build up to 1.20.1 build 47.0.3 adds.
+const FORGE_SETTINGS: &str = "# does the splashscreen run\nsplashscreen = true\n\
+# max threads for parallel loading : -1 uses Runtime#availableProcessors\nmaxThreads = -1\n\
+# Enable forge global version checking\nversionCheck = true\n";
+const FORGE_DFU: &str = "# Disables Optimized DFU client-side.\ndisableOptimizedDFU = true\n";
+/// The key FML's own file leaves out, with the value FML corrects it to.
+const FORGE_DEFAULT_PATH: &str =
+    "# Default config path for servers\ndefaultConfigPath = \"defaultconfigs\"\n";
+
+/// The whole `config/fml.toml` for a Forge build that starts from a file of its
+/// own without `defaultConfigPath`: Minecraft 1.17.1 (build 37) to 1.20.1 build
+/// 47.0.3. FML copies that file, finds the key missing and corrects it while
+/// night-config's watcher reloads the file just saved on a thread of its own;
+/// now and then the start ends at once in a `ConcurrentModificationException`
+/// (a nightly world server check, Forge 1.17.1-37.1.1). A file with exactly the
+/// keys FML defines needs no correction. Every build's own file and keys were
+/// read from its `fmlloader` jar: `disableOptimizedDFU` comes with 1.19 build
+/// 41.0.87, and from 47.0.4 FML's own file is complete and nothing is watched.
+pub fn forge_settings(loader: &LoaderChoice) -> Option<String> {
+    if loader.kind != LoaderKind::Forge {
+        return None;
+    }
+    let (_, build) = loader.version.rsplit_once('-')?;
+    let mut parts = build.split('.').map(|part| part.parse::<u32>().ok());
+    let (Some(major), Some(minor), Some(patch), None) =
+        (parts.next()?, parts.next()?, parts.next()?, parts.next())
+    else {
+        return None;
+    };
+    if !(37..=47).contains(&major) || (major == 47 && (minor, patch) > (0, 3)) {
+        return None;
+    }
+    let dfu = major > 41 || (major == 41 && (minor, patch) >= (0, 87));
+    Some(format!(
+        "{FORGE_SETTINGS}{}{FORGE_DEFAULT_PATH}",
+        if dfu { FORGE_DFU } else { "" }
+    ))
+}
+
+/// Writes [`forge_settings`] as `config/fml.toml` in `dir`, a world server's or
+/// a game's folder, when it has no such file yet. A file that is there, from an
+/// earlier start or from the mods, is left as it is. True when it was written.
+pub fn write_forge_settings(dir: &Path, loader: &LoaderChoice) -> std::io::Result<bool> {
+    let Some(text) = forge_settings(loader) else {
+        return Ok(false);
+    };
+    // A folder in the sandbox is its server's or game's own: never through its link.
+    if !crate::sandbox::plain_way(dir, Path::new(PATH)) {
+        return Err(std::io::Error::other("the config folder is a link"));
+    }
+    let path = dir.join(PATH);
+    match std::fs::symlink_metadata(&path) {
+        Ok(_) => return Ok(false),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(e) => return Err(e),
+    }
+    if let Some(config) = path.parent() {
+        std::fs::create_dir_all(config)?;
+    }
+    atomic::write(&path, text.as_bytes())?;
+    Ok(true)
+}
 
 /// Whether a world server with `loader` needs the watcher turned off.
 pub fn applies(loader: &LoaderChoice) -> bool {
@@ -147,6 +213,97 @@ mod tests {
             .collect();
         assert_eq!(keys, [SET], "{text}");
         text
+    }
+
+    fn forge(version: &str) -> LoaderChoice {
+        LoaderChoice {
+            kind: LoaderKind::Forge,
+            version: version.into(),
+        }
+    }
+
+    /// The keys of each build's `FMLConfig`, read from its `fmlloader` jar.
+    #[test]
+    fn forge_1_17_to_47_0_3_gets_every_key_it_defines() {
+        let base = [
+            "splashscreen",
+            "maxThreads",
+            "versionCheck",
+            "defaultConfigPath",
+        ];
+        for (version, dfu) in [
+            ("1.17.1-37.0.0", false),
+            ("1.17.1-37.1.1", false),
+            ("1.18-38.0.17", false),
+            ("1.18.1-39.1.2", false),
+            ("1.18.2-40.3.12", false),
+            ("1.19-41.0.86", false),
+            ("1.19-41.0.87", true),
+            ("1.19-41.1.0", true),
+            ("1.19.2-43.5.0", true),
+            ("1.19.4-45.4.5", true),
+            ("1.20-46.0.14", true),
+            ("1.20.1-47.0.3", true),
+        ] {
+            let text = forge_settings(&forge(version)).unwrap();
+            let keys: Vec<&str> = text
+                .lines()
+                .filter(|line| !line.starts_with('#'))
+                .filter_map(|line| line.split_once(" = ").map(|(key, _)| key))
+                .collect();
+            let mut want = base.to_vec();
+            if dfu {
+                want.insert(3, "disableOptimizedDFU");
+            }
+            assert_eq!(keys, want, "{version}");
+            assert!(text.contains("defaultConfigPath = \"defaultconfigs\"\n"));
+        }
+        for loader in [
+            forge("1.20.1-47.0.4"),
+            forge("1.20.1-47.4.10"),
+            forge("1.16.5-36.2.39"),
+            forge("1.12.2-14.23.5.2860"),
+            forge("1.21.1-52.1.0"),
+            forge("1.17.1-37.1"),
+            forge("1.17.1-37.x.1"),
+            forge("37.1.1"),
+            LoaderChoice {
+                kind: LoaderKind::NeoForge,
+                version: "21.0.167".into(),
+            },
+        ] {
+            assert_eq!(forge_settings(&loader), None, "{}", loader.version);
+        }
+    }
+
+    #[test]
+    fn forge_settings_go_only_where_there_are_none() {
+        let dir = tempfile::tempdir().unwrap();
+        let old = forge("1.17.1-37.1.1");
+        assert!(write_forge_settings(dir.path(), &old).unwrap());
+        let path = dir.path().join(PATH);
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            forge_settings(&old).unwrap()
+        );
+        // The file of an earlier start or of the mods stays as it is.
+        std::fs::write(&path, "maxThreads = 2\n").unwrap();
+        assert!(!write_forge_settings(dir.path(), &old).unwrap());
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "maxThreads = 2\n");
+        // A later Forge writes its own whole file.
+        let later = tempfile::tempdir().unwrap();
+        assert!(!write_forge_settings(later.path(), &forge("1.20.1-47.4.10")).unwrap());
+        assert!(!later.path().join(PATH).exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn forge_settings_never_go_through_a_link() {
+        let dir = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        std::os::unix::fs::symlink(outside.path(), dir.path().join("config")).unwrap();
+        assert!(write_forge_settings(dir.path(), &forge("1.18.2-40.3.0")).is_err());
+        assert_eq!(std::fs::read_dir(outside.path()).unwrap().count(), 0);
     }
 
     #[test]

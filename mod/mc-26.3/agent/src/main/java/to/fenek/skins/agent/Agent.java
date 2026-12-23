@@ -46,6 +46,11 @@ public final class Agent {
     static final String MINECRAFT = "net/minecraft/client/Minecraft";
     static final String AVATAR = "net/minecraft/client/renderer/entity/player/AvatarRenderer";
     static final String CAPE = "net/minecraft/client/renderer/entity/layers/CapeLayer";
+    static final String PAUSE = "net/minecraft/client/gui/screens/PauseScreen";
+    /** The screen that opens a world to LAN: 26.1's, 26.2's and the one from 26.3 on. */
+    static final String LAN = "net/minecraft/client/gui/screens/ShareToLanScreen";
+    static final String LAN_OPTIONS = "net/minecraft/client/gui/screens/MultiplayerOptionsScreen";
+    static final String WORLD_OPTIONS = "net/minecraft/client/gui/screens/WorldOptionsScreen";
     private static final String LAYER = "Lnet/minecraft/client/renderer/entity/layers/RenderLayer;";
     private static final String COLLECTOR = "net/minecraft/client/renderer/SubmitNodeCollector";
     /** What a cape is drawn with: model, state, pose, render type, light, overlay, outline. */
@@ -127,6 +132,12 @@ public final class Agent {
                     case GUI:
                     case MINECRAFT:
                         return screens(bytes);
+                    case PAUSE:
+                        return menu(bytes, "pauseMenu");
+                    case LAN:
+                    case LAN_OPTIONS:
+                    case WORLD_OPTIONS:
+                        return menu(bytes, "lanMenu");
                     case AVATAR:
                         return glowLayer(bytes);
                     case CAPE:
@@ -321,6 +332,11 @@ public final class Agent {
                     }
                 }));
         return sites.get() == 0 ? null : out;
+    }
+
+    /** A menu's {@code init} ends in the hook that adds "Invite friends". */
+    static byte[] menu(byte[] bytes, String hook) {
+        return returns(bytes, "init", "()V", Opcode.RETURN, true, hook, "(" + SCREEN + ")V", null);
     }
 
     /**

@@ -92,7 +92,7 @@
         "faq1q": "구독자가 적어도 참여할 수 있나요?",
         "faq1a": "네. 구독자 수가 아닌 조회수를 기준으로 지급해요. 새 채널의 쇼츠도 조회수가 수천 회 나올 수 있어요.",
         "faq2q": "정말 돈을 받나요?",
-        "faq2a": "네. 잔액이 {threshold} 이상 모이면 USDT 같은 코인으로 내 지갑에 지급돼요. USDT는 1개당 약 1달러의 가치를 유지하도록 만든 코인이에요.",
+        "faq2a": "네. 잔액이 {threshold} 이상 모이면 USDT 같은 코인으로 내 지갑에 지급돼요. USDT는 미국 달러에 가치를 연동해 1개당 약 1달러의 가치를 유지하도록 만든 코인이에요.",
         "faq3q": "어디에 올릴 수 있나요?",
         "faq3a": "YouTube, VK Video와 VK 게시물, Twitch 방송과 클립, Telegram, Rutube에 올릴 수 있어요. 앞으로 다른 플랫폼도 추가할 예정이에요. 같은 영상을 모든 플랫폼에 올려도 돼요."
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "게임이 실행 중이에요.",
       "runningCommand": "명령 실행 중…",
       "offline": "인터넷에 연결되어 있지 않아요. 설치된 버전은 실행할 수 있지만, Microsoft 계정을 온라인으로 인증할 수 없어 멀티플레이와 Realms가 작동하지 않을 수 있어요. 설치와 복구는 인터넷에 다시 연결될 때까지 대기열에서 기다려요.",
-      "graphicsRestarted": "다른 그래픽 모드로 게임을 다시 시작했어요."
+      "graphicsRestarted": "다른 그래픽 모드로 게임을 다시 시작했어요.",
+      "backToGame": "게임으로 돌아가기"
     },
     "createForm": {
       "title": "새 설치본",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "다른 기기에서 열려 있음",
           "openNotice": "이 세계들 중 하나가 다른 기기에서 열려 있어요. 여기서도 같은 세계를 열면 두 기기의 세계가 각각 저장돼요."
         },
-        "syncOff": "‘{name}’ 세계는 이 기기에만 저장돼요. 클라우드에 있는 사본은 그대로 남아 있어요.",
+        "syncOff": "‘{name}’ 세계는 이제 이 기기에만 저장돼요. 클라우드에 있는 사본은 그대로 남아 있어요.",
         "syncOn": "‘{name}’ 세계를 다시 동기화해요."
       },
       "graphicsByPack": "모드팩 제작자가 설정함",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "자동",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "자동으로 설정하면 1.17 이상에서는 MobileGlues를, 1.16 이하 모드팩에서는 GL4ES를 사용해요. 게임이나 모드의 화면이 제대로 표시되지 않을 때만 바꾸세요.",
-      "phoneRendererWarnMobileglues": "MobileGlues는 OpenGL 2.1의 고정 기능을 지원하지 않아 Minecraft 1.16 이하에서는 화면이 안 나올 수 있어요. GL4ES 또는 자동으로 설정하세요."
+      "phoneRendererHint": "자동으로 설정하면 Minecraft 1.17 이상 모드팩에서는 MobileGlues를, 1.16 이하 모드팩에서는 GL4ES를 사용해요. 게임이나 모드의 화면이 제대로 표시되지 않을 때만 바꾸세요.",
+      "phoneRendererWarnMobileglues": "MobileGlues는 OpenGL 2.1의 고정 기능을 지원하지 않아 Minecraft 1.16 이하에서는 화면이 안 나올 수 있어요. GL4ES 또는 자동으로 설정하세요.",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "{reason} 권장 메모리: {mib, number, ::group-off} MiB.",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "다른 그래픽 카드로 실행",
         "compat_mode": "호환 모드로 실행",
         "without_sandbox": "샌드박스 없이 실행",
-        "move_data": "안전한 폴더로 데이터 이동"
+        "move_data": "안전한 폴더로 데이터 이동",
+        "update_driver": "그래픽 드라이버 업데이트"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,7 +2892,7 @@
         "mixin_failed": {
           "title": "모드가 게임 코드를 수정하지 못함",
           "cause": "{modId, select, none {모드 중 하나가} other {{modId} 모드가}} 게임에 변경 사항을 적용하지 못했어요(Mixin). 보통 다른 버전의 Minecraft나 모드용으로 만들어졌거나, 다른 모드와 충돌할 때 발생해요.",
-          "fix": "이 모드를 업데이트하거나 삭제하세요. 모드 페이지에서 이 Minecraft 버전과 로더에 맞는 버전을 확인할 수 있어요."
+          "fix": "이 모드를 업데이트하거나 삭제하세요. 모드 페이지에서 사용 중인 Minecraft와 모드 로더에 맞는 버전을 확인할 수 있어요."
         },
         "mod_failed_to_load": {
           "title": "모드를 시작하지 못함",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "게임 메모리 부족",
           "cause": "{options, select, none {게임이 할당된 메모리 {memory, number, ::group-off} MiB를 모두 사용했어요.} other {게임이 JVM 옵션 {options}으로 할당된 메모리 {memory, number, ::group-off} MiB를 모두 사용했어요.}}",
-          "fix": "{options, select, none {설치본에 메모리를 더 할당하세요. 우선 {suggested, number, ::group-off} MiB로 설정해 보세요. 모드나 셰이더가 많거나 렌더 거리가 길면 더 많은 메모리가 필요해요.} other {설치본의 JVM 옵션에서 {options}을 삭제하고, 설치본 설정에서 메모리를 지정하세요. 우선 {suggested, number, ::group-off} MiB로 설정해 보세요. JVM 옵션이 있으면 설정값보다 우선 적용돼요.}}"
+          "fix": "{options, select, none {{suggested, select, none {휴대전화에 게임에 더 할당할 수 있는 메모리가 없어요. 렌더 거리를 줄이거나 모드나 셰이더를 일부 삭제한 뒤 다시 실행하세요.} other {설치본에 메모리를 더 할당하세요. 우선 {suggested, number, ::group-off} MiB로 설정해 보세요. 모드나 셰이더가 많거나 렌더 거리가 길면 더 많은 메모리가 필요해요.}}} other {설치본의 JVM 옵션에서 {options}을 삭제하고, 설치본 설정에서 메모리를 지정하세요. 우선 {suggested, number, ::group-off} MiB로 설정해 보세요. JVM 옵션이 있으면 설정값보다 우선 적용돼요.}}"
         },
         "pack_needs_memory": {
           "title": "모드팩에 더 많은 메모리가 필요함",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "휴대전화 그래픽 오류",
-          "cause": "휴대전화의 그래픽 처리 중 게임이 충돌했어요{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues 계층)} gl4es { (gl4es 계층)} other {}}: {module}.",
-          "fix": "그래픽 설정을 낮추고 셰이더를 끄세요. 계속 충돌한다면 휴대전화 시스템을 업데이트하고, 이 기기의 문제를 확인할 수 있도록 충돌 보고서를 보내 주세요."
+          "cause": "휴대전화의 그래픽 드라이버{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (MobileGlues 계층)} gl4es { (gl4es 계층)} other {}}에서 게임이 충돌했어요: {module}.",
+          "fix": "그래픽 설정을 낮추고 셰이더를 끄세요. 계속 충돌한다면 휴대전화 시스템을 업데이트하고, 사용 중인 휴대전화 모델의 문제를 확인할 수 있도록 충돌 보고서를 보내 주세요."
         },
         "phone_crash": {
           "title": "휴대전화에서 Java 외부 게임 충돌",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "이 문제는 페넥 {version} 버전에서 해결됐어요. 런처를 업데이트하고 게임을 다시 실행해 주세요.",
       "updateLauncher": "런처 업데이트",
-      "compatAuto": "그래픽 카드가 게임을 실행하지 못해 런처가 자동으로 호환 모드를 켜고 다시 실행하고 있어요. 설치본 설정에서 호환 모드를 끌 수 있어요."
+      "compatAuto": "그래픽 카드가 게임을 실행하지 못해 런처가 자동으로 호환 모드를 켜고 다시 실행하고 있어요. 설치본 설정에서 호환 모드를 끌 수 있어요.",
+      "loaderModList": {
+        "title": "{loader} 모드 목록 오류",
+        "cause": "{loader}의 모드 목록에서 충돌이 발생했어요. 모드가 아니라 모드 로더 자체의 오류예요.",
+        "fix": "다음에는 모드 목록에서 검색이나 정렬 기능을 사용하지 마세요. 모드와 세계에는 문제가 없어요."
+      }
     },
     "reports": {
       "offer": "개발자에게 보고서 보내기",
@@ -3386,7 +3394,19 @@
       "allMine": "내 의견 전체",
       "fresh": "새 항목",
       "retry": "다시 시도",
-      "needWords": "먼저 짧게라도 내용을 적어 주세요."
+      "needWords": "먼저 짧게라도 내용을 적어 주세요.",
+      "complaint": {
+        "legend": "{name} 서버에 어떤 문제가 있나요?",
+        "reasons": {
+          "not_working": "접속이 안 되거나 작동하지 않아요",
+          "scam": "사기: 돈이나 비밀번호를 요구해요",
+          "abuse": "무례한 행동, 욕설, 성인용 콘텐츠가 있어요",
+          "wrong_info": "설명이 사실과 달라요",
+          "other": "기타"
+        },
+        "details": "자세한 내용 (선택)",
+        "detailsExample": "예: 채팅에서 계정 비밀번호를 요구해요"
+      }
     },
     "deleteInstance": {
       "delete": "설치본 삭제",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "운영 체제가 사용자별로 제공하는 폴더예요.",
           "custom": "직접 선택한 폴더예요.",
-          "portable": "포터블 모드: 데이터를 런처와 같은 위치에 저장해 폴더 전체를 다른 컴퓨터로 옮길 수 있어요."
+          "portable": "포터블 모드: 데이터를 런처와 같은 위치에 저장해 폴더 전체를 다른 컴퓨터로 옮길 수 있어요.",
+          "defaultForJava": "Java가 사용자 폴더 이름을 읽을 수 없어 ProgramData에 마련한 개인 폴더예요."
         },
         "choose": "다른 폴더로 이동…",
         "toDefault": "기본 폴더로 되돌리기",
@@ -4030,7 +4051,7 @@
       "forYouTitle": "‘맞춤 추천’ 탭",
       "forYouHint": "‘맞춤 추천’에 표시할 개인화 카드를 선택하세요. 각 카드의 ⋯ 메뉴에서도 숨길 수 있어요.",
       "forYouResume": "이어서 플레이",
-      "forYouResumeHint": "최근 플레이한 설치본 1~2개의 플레이 시간을 확인하고 빠르게 실행할 수 있어요.",
+      "forYouResumeHint": "최근 플레이한 설치본 1~2개를 빠르게 실행할 수 있어요.",
       "forYouMods": "내 설치본에 맞는 모드와 모드팩",
       "forYouModsHint": "게임 버전과 모드 로더에 맞는 모드, 셰이더, 모드팩을 추천해요.",
       "forYouServers": "내 버전에 맞는 서버",
@@ -4041,13 +4062,13 @@
       "forYouTipHint": "런처 기능과 단축키에 관한 짧은 팁을 매일 보여줘요.",
       "videoLanguagesTitle": "동영상 및 방송 언어",
       "videoLanguagesHint": "언어를 최대 {max, number}개 선택하거나 인터페이스 언어를 그대로 사용하세요.",
-      "videoLangInterface": "인터페이스 언어({language})",
-      "videoLangCustom": "선택한 언어({count, number}개)",
       "videoLangSearch": "{count, number}개 언어 검색",
-      "videoLangEmpty": "선택한 언어가 없어 인터페이스 언어({language})를 사용해요.",
       "videoLangLimit": "언어를 최대 {max, number}개까지 선택했어요. 다른 언어를 추가하려면 하나를 삭제하세요.",
       "videoLangRemove": "{name} 삭제",
-      "videoLangInterfaceNote": "인터페이스 언어({language})에 맞는 동영상과 방송을 자동으로 보여줘요."
+      "videoLangAsInterface": "{language}, 인터페이스와 동일",
+      "videoLangChange": "변경",
+      "videoLangPicked": "{max, number}개 중 {count, number}개 선택",
+      "videoLangDone": "완료"
     },
     "privacy": {
       "stats": "익명 통계",
@@ -4533,7 +4554,7 @@
         "otherOpen": "{name} 설치본의 {date} 스크린샷 열기"
       },
       "start": {
-        "title": "게임을 플레이하면 스크린샷이 여기에 표시돼요",
+        "title": "찍은 스크린샷이 여기에 표시돼요",
         "text": "모든 설치본의 스크린샷이 여기에 자동으로 모여요. 설치본과 날짜별로 정리돼요.",
         "steps": "사용 방법",
         "create": "설치본 만들기",
@@ -4869,7 +4890,10 @@
         "turnOn": "함께 켜질 항목: {names}",
         "held": "{title}: 카탈로그에서 이 파일에 악성 코드가 있는지 검사 중이라 아직 설치할 수 없어요.",
         "instead": "이 프로젝트의 {number} 버전은 이 설치본에서 사용할 수 있어요.",
-        "takeInstead": "{number} 버전 사용"
+        "takeInstead": "{number} 버전 사용",
+        "gameRunning": "Minecraft가 실행 중이에요. 세계를 저장하고 게임을 종료한 다음 설치를 시작해요.",
+        "closeAndInstall": "게임 종료 후 설치",
+        "closing": "게임 종료 중…"
       },
       "problems": {
         "intro": "모드 파일을 확인해 보니, 다음 문제로 게임이 실행되지 않을 수 있어요:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "수정 후 플레이",
         "playNewer": "{n}(으)로 업데이트 후 플레이",
         "playOlder": "{n}(으)로 되돌린 후 플레이",
-        "playOff": "끄고 플레이"
+        "playOff": "끄고 플레이",
+        "driverTitle": "이 그래픽 드라이버는 게임 충돌을 일으켜요",
+        "driverHelp": "이 드라이버 버전에서 다른 플레이어들의 게임이 자주 비정상 종료돼요. 무시하고 실행하면 이 버전에 대해서는 다시 묻지 않을게요.",
+        "driverText": "{maker} 드라이버 {version} 버전에서 게임이 자주 비정상 종료돼요. 드라이버를 업데이트하면 해결될 수 있어요.",
+        "driverTextFix": "{maker} 드라이버 {version} 버전에서 게임이 자주 비정상 종료돼요. {fix} 버전에서는 이 문제가 해결됐어요.",
+        "driverUpdate": "그래픽 드라이버 업데이트"
       },
       "world": {
         "title": "{name}에 {title} 맵 추가",
@@ -6088,7 +6117,7 @@
       "modsFrom": "‘{name}’ 설치본에서 가져와요.",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "{nick} 님이 이 세계를 열면 핑이 낮아져요. 방에서 가장 높은 핑이 {now, number} ms에서 약 {worst, number} ms로 줄어들어요.",
-      "modsGuests": "친구가 참가하면 게임에 필요한 모드를 받게 돼요. 받기 전에 어떤 모드가 새로 추가되는지 확인할 수 있어요.",
+      "modsGuests": "친구가 방에 참가하면 먼저 어떤 모드가 없는지 확인할 수 있어요. 그런 다음 런처가 필요한 모드를 설치해요.",
       "restartingNow": "다시 시작 중",
       "stages": {
         "server": "세계 서버와 Java 준비 중",
@@ -6315,7 +6344,8 @@
         "wake_failed": "세계를 열지 못했어요. 소유자의 컴퓨터가 꺼져 있거나 다른 작업 중인 것 같아요. 나중에 다시 시도하세요.",
         "solo_harmful_mods": "이 설치본의 일부 모드는 유해한 모드로 판단되어 차단되었어요.",
         "handoff_active": "지금 이 세계를 다른 멤버에게 이전 중이에요. 이전이 끝날 때까지 기다리거나 취소하세요.",
-        "hosting_active": "지금 세계가 열려 있어요. 호스팅을 넘기려면 먼저 세계를 닫으세요."
+        "hosting_active": "지금 세계가 열려 있어요. 호스팅을 넘기려면 먼저 세계를 닫으세요.",
+        "no_files_yet": "이 세계에는 아직 파일이 없어요. 누군가 처음으로 이 세계에서 플레이하면 파일이 생겨요."
       },
       "import": {
         "open": "세계 가져오기",
@@ -6415,10 +6445,18 @@
         "inviteTitle": "친구 초대",
         "inviteText": "친구 채팅이나 다른 메신저로 코드를 보내세요.",
         "playTitle": "함께 플레이",
-        "playText": "런처가 열려 있는 동안 세계도 열려 있어요. 플레이를 마칠 때마다 런처가 백업을 저장해요."
+        "playText": "런처가 열려 있는 동안 세계도 열려 있어요. 플레이를 마칠 때마다 런처가 백업을 저장해요.",
+        "phoneText": "코드로 친구의 세계에 들어가거나 게임 안에서 바로 내 세계로 친구들을 초대하세요.",
+        "phoneSteps": "내 세계에 친구를 초대하는 방법",
+        "openTitle": "내 세계 열기",
+        "openText": "게임을 실행하고 싱글플레이 세계에 들어가세요.",
+        "callTitle": "‘친구 초대’ 누르기",
+        "callText": "게임의 일시 정지 메뉴와 이 탭에 버튼이 있어요.",
+        "phonePlayText": "게임에 접속해 있는 동안 세계가 열려 있어요."
       },
       "tip": {
-        "mods": "세계에 모드를 넣고 싶나요? 세계를 만들 때 모드가 있는 설치본을 선택하세요. 런처가 친구들에게도 같은 모드를 자동으로 설치해 줘요."
+        "mods": "세계에 모드를 넣고 싶나요? 세계를 만들 때 모드가 있는 설치본을 선택하세요. 런처가 친구들에게도 같은 모드를 자동으로 설치해 줘요.",
+        "phone": "게임을 실행하고 싱글플레이 세계에 들어간 뒤, 일시 정지 메뉴에서 ‘친구 초대’를 누르세요. 게임에 접속해 있는 동안 세계가 열려 있어요."
       },
       "friendsNow": {
         "title": "접속 중인 친구",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} 님이 ‘{room}’에서 {count, plural, other {퀘스트 #개를}} 완료했어요"
       },
       "waiting": {
-        "closedTitle": "세계가 닫혀 있어요. {owner}님만 열 수 있어요",
-        "closedText": "이 세계는 {owner}님의 컴퓨터에 저장되어 있어요. 열려 있을 때만 참여할 수 있어요.",
+        "closedText": "{owner}님만 열 수 있어요",
         "sleepingTitle": "세계가 잠들어 있어요. 참여해서 깨워 보세요",
         "sleepingText": "이 세계가 저장된 {owner}님의 컴퓨터가 켜져 있어요. 약 30초 후에 세계가 열려요.",
-        "openTitle": "세계가 열려 있어요: {max}명 중 {online}명 플레이 중",
-        "openText": "{owner}님의 컴퓨터에서 세계가 열려 있어요. 참여를 눌러 들어가세요.",
+        "openTitle": "{max}명 중 {online}명 플레이 중",
+        "openText": "{owner}님이 세계를 열어 두었어요.",
         "usual": "주로 {from}~{to}에 열려 있어요",
         "write": "메시지",
         "askOpen": "열기 요청",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "게임, Java, 세계 모드예요. 모드를 설치하기 전에 런처에서 어떤 모드인지 보여 줘요.",
         "prepButton": "미리 다운로드",
         "prepDone": "모두 다운로드했어요. 세계가 열리면 몇 초 만에 참여할 수 있어요.",
-        "notify": "세계가 열리면 알림 받기"
+        "notify": "세계가 열리면 알림 받기",
+        "closedTitle": "세계가 닫혀 있어요"
       },
       "signedOut": {
         "ownTitle": "친구와 함께하는 나만의 세계",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "친구와 채팅",
         "friendsText": "지금 누가 플레이 중인지, 어떤 세계에 참여할 수 있는지 확인해 보세요.",
         "reviewsTitle": "리뷰와 카탈로그",
-        "reviewsText": "모드를 평가하고 내 프로젝트를 카탈로그에 등록해 보세요."
+        "reviewsText": "모드를 평가하고 내 프로젝트를 카탈로그에 등록해 보세요.",
+        "phoneOwnText": "IP 주소나 포트 없이 코드로 친구의 세계에 접속해 보세요. 내 세계로 초대할 때는 게임 안에서 바로 할 수 있어요."
       },
       "check": {
         "menu": "연결 진단",
@@ -6700,7 +6739,9 @@
           "done": "호스팅을 넘겼어요.",
           "failed": "호스팅을 넘기지 못했어요."
         }
-      }
+      },
+      "keptOnPhone": "이 휴대폰에 저장됨",
+      "phoneRoom": "방을 열려면 컴퓨터가 필요해요. 휴대폰에서는 게임 안에서 친구를 초대하세요. 싱글플레이 세계에 들어가서 ‘친구 초대’를 누르면 돼요."
     },
     "advancements": {
       "title": "발전 과제",
@@ -8083,9 +8124,6 @@
         },
         "secret": "코드나 비밀번호가 포함된 것 같아요. 페넥에게는 필요하지 않은 정보라 메시지를 보내지 않았어요.",
         "menu": "페넥 채팅 메뉴",
-        "report": "마지막 답변 신고",
-        "reportHint": "팀에서 답변과 질문을 확인해요",
-        "reported": "감사해요! 팀에서 이 답변을 확인할게요.",
         "clear": "대화 지우기",
         "clearAsk": "페넥과 나눈 대화를 지울까요? 대화는 이 기기에만 저장돼요.",
         "clearYes": "지우기",
@@ -8234,6 +8272,20 @@
           "backupWorld": "‘{name}’ 세계 백업",
           "backupWorldDone": "‘{name}’ 세계를 백업했어요.",
           "worldMissing": "이 설치본에는 ‘{name}’ 세계가 없어요."
+        },
+        "helped": {
+          "ask": "도움이 됐나요?",
+          "yes": "네",
+          "no": "아니요",
+          "why": "어떤 점이 문제였나요?",
+          "hint": "팀에는 이 질문과 답변만 전달돼요. 이름이나 나머지 대화 내용은 전달되지 않아요.",
+          "reasons": {
+            "off_topic": "엉뚱한 답변이에요",
+            "not_worked": "해결되지 않았어요",
+            "unclear": "이해하기 어려워요"
+          },
+          "again": "다른 답변 받기",
+          "askAgain": "도움이 안 됐어. 다르게 답해 줘."
         }
       },
       "safetyTipShort": "비밀번호나 이메일·문자로 받은 코드는 친구에게도 절대 알려주지 마세요."
@@ -9091,7 +9143,11 @@
         "afterText": "런처가 드라이버를 감지하고 자동으로 호환 모드를 꺼요.",
         "openMaker": "{maker} 사이트 열기",
         "openWindows": "Windows 업데이트 열기",
-        "notNow": "나중에"
+        "notNow": "나중에",
+        "crashTitle": "그래픽 드라이버를 업데이트할까요?",
+        "crashLead": "그래픽 드라이버 오류로 게임이 꺼졌어요. 보통 드라이버를 최신 버전으로 업데이트하면 해결돼요.",
+        "crashAfterTitle": "업데이트 후 다시 플레이해 보세요",
+        "crashAfterText": "게임이 또 꺼지면 호환 모드로 실행해 보세요."
       },
       "auto": {
         "title": "게임을 더 부드럽게 바꿨어요",
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "JVM 옵션은 제어 문자 없이 한 줄로 입력해야 해요.",
     "Couldn’t check Java": "Java를 확인하지 못했어요",
     "Couldn’t start Java.": "Java를 실행하지 못했어요.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java 실행이 차단되었어요. 백신이나 시스템 보안 설정 때문일 수 있어요. 런처의 Java 실행을 허용한 뒤 다시 시도해 주세요.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Java 실행이 차단되었어요. 백신이나 시스템 보안 설정 때문일 수 있어요. 런처에서 사용하는 Java의 실행을 허용한 뒤 다시 시도해 주세요.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod는 서버를 지원하지 않아요. 모드가 있는 세계에는 Fabric, Quilt, Forge 또는 NeoForge가 필요해요.",
     "LabyMod isn’t available for this game version while parental control is on.": "자녀 보호 기능이 켜져 있으면 이 게임 버전에서 LabyMod를 사용할 수 없어요.",
     "LabyMod isn’t available on this system yet.": "이 시스템에서는 아직 LabyMod를 사용할 수 없어요.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "이 서버의 게임 버전은 아직 알 수 없어요.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "이 Java는 Apple Silicon용이라 이 Mac에서 실행할 수 없어요. 게임 설정에서 다른 Java를 선택하거나 런처가 자동으로 선택하게 해 주세요.",
     "Handoff failed: the world’s settings are too big.": "세계 설정의 용량이 너무 커서 호스트를 넘기지 못했어요.",
-    "Hosting was stopped while the world started.": "세계를 시작하는 도중에 호스팅이 중지됐어요."
+    "Hosting was stopped while the world started.": "세계를 시작하는 도중에 호스팅이 중지됐어요.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java가 이 폴더의 경로를 읽을 수 없어 여기서는 게임을 실행할 수 없어요. 경로에 “!” 없이 영문자와 숫자만 들어가는 폴더를 선택해 주세요.",
+    "This world hasn’t been played yet, so it has no files.": "아직 이 세계에서 플레이한 적이 없어 파일이 없어요."
   }
 }

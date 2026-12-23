@@ -1952,10 +1952,21 @@ impl Worlds {
                         .is_some_and(|h| Arc::ptr_eq(h, &hosting))
                         && hosting.host.ended().is_none();
                     if current {
-                        hosting.served.restarted(Arc::clone(&server));
+                        hosting.served.took_over(Arc::clone(&server));
                     }
                     current
                 };
+                // The whitelist and the server's console outside the lock: a stop from
+                // now on stops this server, and a write to it then just fails.
+                // A stop that came after the swap ends the room: the restart is over
+                // either way, so the room never stays marked as restarting.
+                if current {
+                    if hosting.host.ended().is_none() {
+                        hosting.served.restarted();
+                    } else {
+                        hosting.served.not_restarted();
+                    }
+                }
                 if !current {
                     // Hosting stopped while the server started again.
                     stop_server(server).await;

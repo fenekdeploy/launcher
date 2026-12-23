@@ -169,22 +169,38 @@ fn diagnose_with(input: &CrashInput<'_>, patterns: &[(String, String)]) -> Optio
 /// A crash on a phone (stage 10), with why Android ended the game when it left no
 /// exit code: Android's own reason and, for a crash below Java, the crashing thread's
 /// first frames. The computer's causes that speak of a computer become the phone's.
+///
+/// A Java heap that ran out asks for more memory only up to the phone's own share
+/// (`recommended_heap_mib`, a quarter of it): more makes Android end the game sooner. Other
+/// kinds of running out (Metaspace, an array too big) get no number at all, and a game
+/// that died with no reason from Android is not said to be force-closed.
 pub fn on_phone(
     diagnosis: Option<CrashDiagnosis>,
     exit: Option<&super::phone::PhoneExit>,
     max_heap_mib: u32,
+    recommended_heap_mib: Option<u32>,
 ) -> Option<CrashDiagnosis> {
+    // The VM's own fatal-error file names the faulting library and the Java frames
+    // (gamehost.c leaves faults to the VM): it says more than Android's record of the end.
     let below_java = |d: &CrashDiagnosis| {
         matches!(
             d.kind,
             CrashKind::Killed | CrashKind::NativeCrash | CrashKind::Unknown | CrashKind::Terminated
-        )
+        ) && !(d.kind == CrashKind::NativeCrash && d.report.is_some())
     };
     let mut d = match (diagnosis, exit) {
         (Some(d), Some(exit)) if below_java(&d) => phone_exit(exit, max_heap_mib).unwrap_or(d),
         (None, Some(exit)) => phone_exit(exit, max_heap_mib)?,
         (d, _) => d?,
     };
+    // The exit of a game Android ended stands in for a kill (signal 9) when Android kept
+    // no reason for it (android.rs, try_wait): nothing says what ended it.
+    if d.kind == CrashKind::Killed && exit.is_none() {
+        d = self::diagnosis(CrashKind::Unknown, &[], Vec::new());
+    }
+    if d.kind == CrashKind::OutOfMemory {
+        phone_heap(&mut d, max_heap_mib, recommended_heap_mib);
+    }
     match d.kind {
         CrashKind::SystemMemory => d.kind = CrashKind::PhoneMemory,
         CrashKind::GraphicsDriver => d.kind = CrashKind::PhoneGraphics,
@@ -193,6 +209,20 @@ pub fn on_phone(
     }
     if let Some(exit) = exit {
         d.details.insert("android".to_owned(), exit.reason.clone());
+        // What the game took when Android last measured it, and how much Android cared
+        // to keep it: numbers and a fixed word for the report, never in the signature.
+        if exit.pss_mib > 0 {
+            d.details
+                .insert("exitPss".to_owned(), exit.pss_mib.to_string());
+        }
+        if exit.rss_mib > 0 {
+            d.details
+                .insert("exitRss".to_owned(), exit.rss_mib.to_string());
+        }
+        if !exit.importance.is_empty() {
+            d.details
+                .insert("importance".to_owned(), exit.importance.clone());
+        }
     }
     // Named for the phone's cause, as the statistics server and the crash fixes read it:
     // the computer's signature (or none, for a cause from Android's reason alone) was
@@ -200,6 +230,30 @@ pub fn on_phone(
     d.signature = d.compute_signature();
     Some(d)
 }
+
+/// The memory a phone's Java heap that ran out may ask for: the phone's own share when
+/// that is a real raise, else none (the words then say the phone has no more to give).
+/// A heap set by the installation's JVM options is moved back to that share too.
+fn phone_heap(d: &mut CrashDiagnosis, max_heap_mib: u32, recommended_heap_mib: Option<u32>) {
+    const HEAP: &[&str] = &["Java heap space", "GC overhead limit exceeded"];
+    let options = d.details.contains_key("options");
+    let heap = options || HEAP.contains(&d.details.get("area").map_or("", String::as_str));
+    let raise = recommended_heap_mib
+        .filter(|r| heap && (options || *r >= max_heap_mib.saturating_add(MIN_PHONE_RAISE_MIB)));
+    match raise {
+        Some(mib) => {
+            d.details.insert("suggested".to_owned(), mib.to_string());
+        }
+        // The JVM option's words name a number: theirs stays when the phone has none.
+        None if options => {}
+        None => {
+            d.details.remove("suggested");
+        }
+    }
+}
+
+/// Less than this more memory on a phone is not worth asking for.
+const MIN_PHONE_RAISE_MIB: u32 = 512;
 
 /// The cause from Android's reason alone; None when it tells nothing more than the exit.
 fn phone_exit(exit: &super::phone::PhoneExit, max_heap_mib: u32) -> Option<CrashDiagnosis> {

@@ -1,7 +1,7 @@
 .tag {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
   min-inline-size: 0;
 }
 
@@ -11,9 +11,23 @@
   fill: currentcolor;
 }
 
+/* One square for every kind of player, so the names line up. */
+.slot {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 22px;
+  block-size: 22px;
+}
+
+/* The launcher's mark: its drawing needs the whole square to stay clear. */
 .launcher {
-  inline-size: 1rem;
-  block-size: 1rem;
+  inline-size: 22px;
+  block-size: 22px;
+}
+
+.plain {
+  color: var(--color-text-muted);
 }
 
 .name {

@@ -75,10 +75,12 @@ fn argument(tag: &str, inner: &str, args: &[(&str, Arg<'_>)]) -> Option<String> 
     }
     if let Some(after) = trimmed.strip_prefix("select") {
         let branches = after.trim_start().strip_prefix(',')?;
-        let Arg::Text(choice) = value else {
-            return None;
+        // A number selects by its digits, as in ICU: only `other` fits one in practice.
+        let choice = match value {
+            Arg::Text(t) => t.to_owned(),
+            Arg::Number(n) => n.to_string(),
         };
-        return format_select(tag, branches, choice, args);
+        return format_select(tag, branches, &choice, args);
     }
     if let Some(after) = trimmed.strip_prefix("number")
         && (after.is_empty() || after.trim_start().starts_with(','))
@@ -525,6 +527,16 @@ mod tests {
             )
             .as_deref(),
             Some("Give 4096 MiB")
+        );
+        // A number given to a select takes `other`, and its digits stay for the branch.
+        let nested = "{s, select, none {No more} other {Give {s, number, ::group-off} MiB}}";
+        assert_eq!(
+            fill("en", nested, &[("s", Arg::Number(1024))]).as_deref(),
+            Some("Give 1024 MiB")
+        );
+        assert_eq!(
+            fill("en", nested, &[("s", Arg::Text("none"))]).as_deref(),
+            Some("No more")
         );
         assert_eq!(fill("en", "unclosed {x", &[("x", Arg::Text("a"))]), None);
         assert_eq!(fill("en", "stray }", &[]), None);

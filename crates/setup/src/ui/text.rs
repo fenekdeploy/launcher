@@ -238,6 +238,8 @@ impl Reader<'_> {
             caption: c.word("caption"),
             title: c.word("title"),
             title_webview: c.word("title_webview"),
+            game_title_any: c.word("game_title_any"),
+            game_working_any: c.word("game_working_any"),
             lead: c.word("lead"),
             lead_update: c.word("lead_update"),
             webview_bold: c.word("webview_bold"),
@@ -277,6 +279,10 @@ impl Reader<'_> {
             lang_none: c.word("lang_none"),
             lang_help: c.word("lang_help"),
             close: c.word("close"),
+            report: c.word("report"),
+            report_failed: c.word("report_failed"),
+            report_sent_rest: c.word("report_sent_rest"),
+            discord: c.word("discord"),
             retry: c.word("retry"),
             open_again: c.word("open_again"),
             opening_title: c.word("opening_title"),
@@ -316,6 +322,7 @@ impl Reader<'_> {
             problem_bad_name: c.word("problem_bad_name"),
             problem_system: c.word("problem_system"),
             problem_locked: c.word("problem_locked"),
+            problem_java: c.word("problem_java"),
             program_not_empty: c.word("program_not_empty"),
             data_not_empty: c.word("data_not_empty"),
             data_already_there: c.word("data_already_there"),
@@ -380,6 +387,8 @@ impl Reader<'_> {
                 c.word("un.reasons.5"),
             ],
             why_note: c.word("un.why_note"),
+            why_note_text: c.word("un.why_note_text"),
+            note_placeholder: c.word("un.note_placeholder"),
             send: c.word("un.send"),
             sending: c.word("un.sending"),
             sent: c.word("un.sent"),
@@ -393,6 +402,9 @@ pub struct Words {
     pub caption: &'static str,
     pub title: &'static str,
     pub title_webview: &'static str,
+    /// The game look's titles with no version (`look.rs`).
+    pub game_title_any: &'static str,
+    pub game_working_any: &'static str,
     pub lead: &'static str,
     pub lead_update: &'static str,
     pub webview_bold: &'static str,
@@ -437,6 +449,11 @@ pub struct Words {
     pub lang_none: &'static str,
     pub lang_help: &'static str,
     pub close: &'static str,
+    /// "Tell us" on a failure (`report.rs`), its failure, and "Open Discord" after.
+    pub report: &'static str,
+    pub report_failed: &'static str,
+    pub report_sent_rest: &'static str,
+    pub discord: &'static str,
     pub retry: &'static str,
     pub open_again: &'static str,
     pub opening_title: &'static str,
@@ -476,6 +493,7 @@ pub struct Words {
     pub problem_bad_name: &'static str,
     pub problem_system: &'static str,
     pub problem_locked: &'static str,
+    pub problem_java: &'static str,
     pub program_not_empty: &'static str,
     pub data_not_empty: &'static str,
     pub data_already_there: &'static str,
@@ -750,6 +768,33 @@ fn with_version(lang: Lang, key: &str, version: &str) -> String {
     lang.say(key, &[("version", Arg::Text(&ltr(lang, version)))])
 }
 
+/// The game look's words for the version the player came for (`look.rs`): the first
+/// screen's title and lead, the install's title and what comes next.
+pub fn game_title(lang: Lang, version: &str) -> String {
+    with_version(lang, "game_title", version)
+}
+
+pub fn game_lead(lang: Lang, version: &str) -> String {
+    with_version(lang, "game_lead", version)
+}
+
+pub fn game_working(lang: Lang, version: &str) -> String {
+    with_version(lang, "game_working", version)
+}
+
+pub fn game_next(lang: Lang, version: &str) -> String {
+    with_version(lang, "game_next", version)
+}
+
+/// "Report sent, number 3F2A-91C4." in bold, then what comes next.
+pub fn report_sent(lang: Lang, number: &str) -> Vec<Span> {
+    let bold = lang.say(
+        "report_sent_bold",
+        &[("number", Arg::Text(&ltr(lang, number)))],
+    );
+    vec![Span::bold(bold), Span::plain(lang.words().report_sent_rest)]
+}
+
 /// "Update the launcher to 0.2.0".
 pub fn update_title(lang: Lang, ours: &str) -> String {
     with_version(lang, "update_title", ours)
@@ -844,6 +889,7 @@ pub fn problem(lang: Lang, p: PathProblem) -> &'static str {
         PathProblem::BadName => w.problem_bad_name,
         PathProblem::SystemFolder => w.problem_system,
         PathProblem::Locked => w.problem_locked,
+        PathProblem::JavaLetters => w.problem_java,
     }
 }
 
@@ -879,6 +925,9 @@ pub struct UnWords {
     /// In the order of `reason::REASONS`.
     pub reasons: [&'static str; 6],
     pub why_note: &'static str,
+    /// What is sent of the answer typed (`reason::Ask::Text`), and the field's example.
+    pub why_note_text: &'static str,
+    pub note_placeholder: &'static str,
     pub send: &'static str,
     pub sending: &'static str,
     pub sent: &'static str,
@@ -1134,6 +1183,7 @@ mod tests {
             ("from_size", Arg::Text("4")),
             ("to", Arg::Text("D:")),
             ("to_size", Arg::Text("380")),
+            ("number", Arg::Text("3F2A-91C4")),
         ];
         let en = &Lang::En.catalog().map;
         for l in langs() {

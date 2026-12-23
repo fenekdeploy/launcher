@@ -965,3 +965,22 @@ async fn alerts_and_thirty_day_mine_history_are_handled() {
         Some("https://discord.com/api/webhooks/123456/…abcd")
     );
 }
+
+#[test]
+fn only_discord_webhooks_count_as_alert_addresses() {
+    assert!(discord_hook(
+        "https://discord.com/api/webhooks/123456/…abcd"
+    ));
+    for junk in [
+        "http://discord.com/api/webhooks/1/a",
+        "https://discord.com.example/api/webhooks/1/a",
+        "https://user@discord.com/api/webhooks/1/a",
+        "https://discord.com:8443/api/webhooks/1/a",
+        "https://discord.com/api/webhook/1/a",
+        "https://example.com/?https://discord.com/api/webhooks/1/a",
+        "discord.com/api/webhooks/1/a",
+        "",
+    ] {
+        assert!(!discord_hook(junk), "{junk}");
+    }
+}

@@ -62,7 +62,7 @@ export function WorldsSignedOut({ snapshot }: { snapshot: AppSnapshot }) {
               <h3 id={ownId} className={styles.pathTitle}>
                 {t.ownTitle}
               </h3>
-              <p className={styles.pathText}>{t.ownText}</p>
+              <p className={styles.pathText}>{onPhone() ? t.phoneOwnText : t.ownText}</p>
               {account.needsSignIn && <p className={styles.pathNote}>{t.signInAgain}</p>}
               <LauncherSignIn account={account} />
             </div>

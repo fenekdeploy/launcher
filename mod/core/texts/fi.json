@@ -1,4 +1,6 @@
 {
+  "invite.friends": "Kutsu kavereita",
+  "invite.internet": "Kutsu kaveri netin kautta (Fenek)",
   "link.missing": "Sinulta puuttuu modeja: {mods}. Liity yhdellä klikkauksella Fenekin kautta, niin kaikki asentuu automaattisesti: {link}",
   "link.missingOne": "Sinulta puuttuu modi: {mods}. Liity yhdellä klikkauksella Fenekin kautta, niin kaikki asentuu automaattisesti: {link}",
   "link.more": "{first} ja {count} muuta",

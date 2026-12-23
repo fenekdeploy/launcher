@@ -1,4 +1,6 @@
 {
+  "invite.friends": "Kutsu sõpru",
+  "invite.internet": "Kutsu sõber interneti kaudu (Fenek)",
   "link.missing": "Sul on puudu mõned modid: {mods}. Liitu ühe klõpsuga Feneki kaudu ja kõik vajalik paigaldatakse automaatselt: {link}",
   "link.missingOne": "Sul on puudu üks mod: {mods}. Liitu ühe klõpsuga Feneki kaudu ja kõik vajalik paigaldatakse automaatselt: {link}",
   "link.more": "{first} ja veel {count}",

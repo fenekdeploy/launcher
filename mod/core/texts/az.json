@@ -1,4 +1,6 @@
 {
+  "invite.friends": "Dostlarını çağır",
+  "invite.internet": "Dostunu internetlə çağır (Fenek)",
   "link.missing": "Bəzi modlar çatışmır: {mods}. Fenek vasitəsilə bir kliklə qoşul, hər şey avtomatik quraşdırılacaq: {link}",
   "link.missingOne": "Bir mod çatışmır: {mods}. Fenek vasitəsilə bir kliklə qoşul, hər şey avtomatik quraşdırılacaq: {link}",
   "link.more": "{first} və daha {count} mod",

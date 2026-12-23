@@ -476,6 +476,20 @@ pub fn inspect_installation_before_launch(
         .map(|item| (item.path.as_str(), item.sha256.as_str()))
         .collect();
 
+    // What the installation's modpack put there: its files came from the catalog by hash,
+    // like the locked ones; its overrides only from the pack's archive, so a native
+    // library in them is the pack's own and a program is still asked about.
+    let of_pack = |entries: fn(&super::pack::PackLock) -> &Vec<super::pack::PackEntry>| {
+        lock.pack
+            .iter()
+            .flat_map(entries)
+            .filter(|entry| entry.path.starts_with("mods/"))
+            .map(|entry| (entry.path.as_str(), entry.sha256.as_str()))
+            .collect::<HashMap<&str, &str>>()
+    };
+    let pack_files = of_pack(|pack| &pack.files);
+    let pack_overrides = of_pack(|pack| &pack.overrides);
+
     let mut flagged: Vec<SafetyFileReport> = Vec::new();
     let mods_dir = root.game_dir(instance_id).join("mods");
     if let Ok(entries) = std::fs::read_dir(&mods_dir) {
@@ -504,9 +518,17 @@ pub fn inspect_installation_before_launch(
             else {
                 continue;
             };
-            let locked_same = locked_mods
-                .get(rel.as_str())
-                .is_some_and(|&expected| expected.eq_ignore_ascii_case(&sha256));
+            let same_in = |known: &HashMap<&str, &str>| {
+                known
+                    .get(rel.as_str())
+                    .is_some_and(|expected| expected.eq_ignore_ascii_case(&sha256))
+            };
+            // A held file is still being checked, wherever else it is named.
+            let held = lock
+                .items
+                .iter()
+                .any(|item| item.held_code.is_some() && item.path == rel);
+            let locked_same = same_in(&locked_mods) || (!held && same_in(&pack_files));
             if harmful.contains(&sha1) {
                 flagged.push(SafetyFileReport {
                     name: crate::file_dialog::clean_name(file_name),
@@ -528,6 +550,9 @@ pub fn inspect_installation_before_launch(
                 continue;
             }
             let has_program = findings.iter().any(SafetyFinding::is_program_risk);
+            if !has_program && !held && same_in(&pack_overrides) {
+                continue;
+            }
             flagged.push(SafetyFileReport {
                 name: crate::file_dialog::clean_name(file_name),
                 bytes,
@@ -973,6 +998,57 @@ mod tests {
         let removed = remove_flagged_files(&root, instance_id, &harmful);
         assert_eq!(removed, vec![risky_sha1]);
         assert!(!risky.exists());
+    }
+
+    /// A modpack's own files are not taken for files put there by hand (Create Ultimate
+    /// Selection 2 brings c2me and spark, both with native libraries); other bytes under
+    /// their names, and a program in the pack's overrides, are asked about as before.
+    #[test]
+    fn a_modpacks_own_files_are_not_suspicious() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let instance_id = InstanceId::generate();
+        let mods_dir = root.game_dir(instance_id).join("mods");
+        std::fs::create_dir_all(&mods_dir).unwrap();
+        std::fs::create_dir_all(root.instance_dir(instance_id)).unwrap();
+        let native: &[(&str, &[u8])] = &[("natives/lib.dll", b"x"), ("natives/lib.so", b"x")];
+        let sha256 = |path: &Path| super::super::pack::hashes_of(path).unwrap().2;
+        let spark = write_zip(&mods_dir, "spark.jar", native);
+        let c2me = write_zip(&mods_dir, "c2me.jar", native);
+        let tool = write_zip(&mods_dir, "tool.jar", &[("bin/tool.exe", &minimal_pe())]);
+        let mut lock = super::super::content::load_lock(&root, instance_id);
+        lock.pack = Some(
+            serde_json::from_value(serde_json::json!({
+                "projectId": "p",
+                "versionId": "v",
+                "title": "t",
+                "versionNumber": "1",
+                "files": [{ "path": "mods/spark.jar", "sha256": sha256(&spark) }],
+                "overrides": [
+                    { "path": "mods/c2me.jar", "sha256": sha256(&c2me) },
+                    { "path": "mods/tool.jar", "sha256": sha256(&tool) },
+                ],
+                "installedAt": 0,
+            }))
+            .unwrap(),
+        );
+        super::super::content::save_lock(&root, instance_id, &lock).unwrap();
+        let asked = || {
+            inspect_installation_before_launch(
+                &SafetyGate::default(),
+                &root,
+                instance_id,
+                &[],
+                &HashSet::new(),
+            )
+            .map(|prompt| prompt.files.into_iter().map(|f| f.name).collect::<Vec<_>>())
+            .unwrap_or_default()
+        };
+        assert_eq!(asked(), ["tool.jar"]);
+
+        write_zip(&mods_dir, "spark.jar", &[("natives/other.dll", b"y")]);
+        write_zip(&mods_dir, "c2me.jar", &[("natives/other.dll", b"y")]);
+        assert_eq!(asked(), ["c2me.jar", "spark.jar", "tool.jar"]);
     }
 
     /// A catalog file of the same name and size but other bytes is scanned like any

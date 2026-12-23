@@ -46,8 +46,28 @@ final class Bridges {
             "([Ljava/lang/String;[Ljava/lang/String;Ljava/io/File;)Ljava/lang/Process;"},
     };
 
+    /**
+     * Calls that open a native library, or reach any native function, without
+     * {@code System.load} (Java 22 and later): always refused.
+     */
+    private static final String[][] FOREIGN = {
+        {"java/lang/foreign/SymbolLookup", "libraryLookup"},
+        {"java/lang/foreign/Linker", "nativeLinker"},
+    };
+
+    /**
+     * Classes with guarded static methods that another class could extend. A call may name
+     * the subclass, and the JVM still finds the inherited method, so none may be extended.
+     */
+    private static final String[] NOT_EXTENDED = {
+        "com/sun/jna/Native", "com/sun/jna/NativeLibrary",
+    };
+
     /** What the game's output says when a program was not started. */
     static final String NO_PROGRAM = LabyModGuard.REFUSED + "program";
+
+    /** What it says when a call of {@link #FOREIGN} was refused. */
+    static final String NO_FOREIGN = LabyModGuard.REFUSED + "native by address";
 
     private Bridges() {}
 
@@ -57,15 +77,22 @@ final class Bridges {
     /**
      * The class with its calls bridged, or {@code null} when it makes none of them. Its
      * program starts are refused only when {@code starts}: for LabyMod's own code, not the
-     * game's (which opens links and folders that way).
+     * game's (which opens links and folders that way); its native functions by address only
+     * when {@code foreign}, which LWJGL's own classes are spared.
      */
-    static byte[] apply(byte[] bytes, boolean starts) throws IOException {
+    static byte[] apply(byte[] bytes, boolean starts, boolean foreign) throws IOException {
         ClassFile c = new ClassFile(bytes);
+        String parent = c.superName();
+        for (String type : NOT_EXTENDED) {
+            if (type.equals(parent)) {
+                throw new IOException("a class that extends a guarded one");
+            }
+        }
         boolean onInterface = c.isInterface();
         // An interface older than Java 8 cannot hold the bridges' static methods: one that
         // makes a call the bridges take does not load at all, instead of loading unchecked.
         if (onInterface && c.major < 52) {
-            if (guarded(c, starts)) {
+            if (guarded(c, starts, foreign)) {
                 throw new IOException("an old interface with a guarded call");
             }
             return null;
@@ -112,35 +139,27 @@ final class Bridges {
             if (retargetEvery(c, refs, bridge) == 0) {
                 continue;
             }
-            ByteArrayOutputStream code = new ByteArrayOutputStream();
-            int out = c.addFieldRef(c.addClass("java/lang/System"), "out", "Ljava/io/PrintStream;");
-            op(code, 0xB2, out);
-            op(code, 0x13, c.addString(NO_PROGRAM));
-            op(code, 0xB6, c.addMethodRef(c.addClass("java/io/PrintStream"), "println", STRING, false));
-            int error = c.addClass("java/io/IOException");
-            op(code, 0xBB, error);
-            code.write(0x59);
-            op(code, 0x13, c.addString("not started by the launcher"));
-            op(code, 0xB7, c.addMethodRef(error, "<init>", STRING, false));
-            code.write(0xBF);
-            add(c, name, descriptor, onInterface, ClassFile.codeAttribute(4,
-                    ClassFile.argumentSlots(descriptor, true), code.toByteArray()));
+            refuse(c, name, descriptor, onInterface, NO_PROGRAM, "java/io/IOException",
+                    "not started by the launcher");
             bridgesMade++;
         }
         bridgesMade += bridgeJna(c, onInterface);
         bridgesMade += bridgeHidden(c, onInterface);
+        if (foreign) {
+            bridgesMade += bridgeForeign(c, onInterface);
+        }
         return bridgesMade == 0 ? null : c.bytes();
     }
 
     /** Whether the class makes a call the bridges take. */
-    private static boolean guarded(ClassFile c, boolean starts) {
+    private static boolean guarded(ClassFile c, boolean starts, boolean foreign) {
         for (String[] call : LOADS) {
-            if (c.findMethodRef(call[0], call[1], call[2]) >= 0) {
+            if (!c.findMethodRefs(call[0], call[1], call[2]).isEmpty()) {
                 return true;
             }
         }
         for (int i = 0; starts && i < STARTS.length; i++) {
-            if (c.findMethodRef(STARTS[i][0], STARTS[i][1], STARTS[i][2]) >= 0) {
+            if (!c.findMethodRefs(STARTS[i][0], STARTS[i][1], STARTS[i][2]).isEmpty()) {
                 return true;
             }
         }
@@ -150,11 +169,52 @@ final class Bridges {
             }
         }
         for (String[] call : HIDDEN) {
-            if (c.findMethodRef(LOOKUP, call[0], call[1]) >= 0) {
+            if (!c.findMethodRefs(LOOKUP, call[0], call[1]).isEmpty()) {
+                return true;
+            }
+        }
+        for (String[] call : FOREIGN) {
+            if (foreign && !c.methodRefs(call[0], call[1]).isEmpty()) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** Adds a bridge that says a fixed word in the game's output and throws. */
+    private static void refuse(ClassFile c, String name, String descriptor, boolean onInterface,
+            String said, String error, String message) throws IOException {
+        ByteArrayOutputStream code = new ByteArrayOutputStream();
+        int out = c.addFieldRef(c.addClass("java/lang/System"), "out", "Ljava/io/PrintStream;");
+        op(code, 0xB2, out);
+        op(code, 0x13, c.addString(said));
+        op(code, 0xB6, c.addMethodRef(c.addClass("java/io/PrintStream"), "println", STRING, false));
+        int type = c.addClass(error);
+        op(code, 0xBB, type);
+        code.write(0x59);
+        op(code, 0x13, c.addString(message));
+        op(code, 0xB7, c.addMethodRef(type, "<init>", STRING, false));
+        code.write(0xBF);
+        add(c, name, descriptor, onInterface, ClassFile.codeAttribute(4,
+                ClassFile.argumentSlots(descriptor, true), code.toByteArray()));
+    }
+
+    private static int bridgeForeign(ClassFile c, boolean onInterface) throws IOException {
+        int made = 0;
+        for (String[] call : FOREIGN) {
+            for (int[] found : c.methodRefs(call[0], call[1])) {
+                String descriptor = c.utf8(found[1]);
+                String name = "launcher$foreign" + found[0];
+                int bridge = c.addMethodRef(c.thisClass, name, descriptor, onInterface);
+                if (retargetStatic(c, found[0], bridge) == 0) {
+                    continue;
+                }
+                refuse(c, name, descriptor, onInterface, NO_FOREIGN,
+                        "java/lang/UnsupportedOperationException", "not allowed by the launcher");
+                made++;
+            }
+        }
+        return made;
     }
 
     private static final String LOOKUP = "java/lang/invoke/MethodHandles$Lookup";
@@ -259,7 +319,7 @@ final class Bridges {
         return made;
     }
 
-    /** Only {@code invokestatic} calls: JNA's are static, so a mismatch means not ours. */
+    /** Only {@code invokestatic} calls: these are static, so a mismatch means not ours. */
     private static int retargetStatic(ClassFile c, int from, int to) throws IOException {
         return retargetAll(c, from, to) + c.retargetHandles(from, to);
     }
@@ -278,8 +338,8 @@ final class Bridges {
     }
 
     /**
-     * Ways to reach a method by name at run time. Pinned code is read before it is pinned;
-     * a hidden class's bytes are not, so a hidden class may use none of them.
+     * Ways to reach a method or a field by name at run time. Pinned code is read before it is
+     * pinned; a hidden class's bytes are not, so a hidden class may use none of them.
      */
     private static final String[][] REFLECTIVE = {
         {"java/lang/reflect/Method", "invoke"},
@@ -291,6 +351,21 @@ final class Bridges {
         {LOOKUP, "unreflectSpecial"},
         {LOOKUP, "bind"},
         {LOOKUP, "unreflectConstructor"},
+        // A field by name: the guard's own could be emptied through one.
+        {LOOKUP, "findGetter"},
+        {LOOKUP, "findSetter"},
+        {LOOKUP, "findStaticGetter"},
+        {LOOKUP, "findStaticSetter"},
+        {LOOKUP, "findVarHandle"},
+        {LOOKUP, "findStaticVarHandle"},
+        {LOOKUP, "unreflectGetter"},
+        {LOOKUP, "unreflectSetter"},
+        {LOOKUP, "unreflectVarHandle"},
+        {"java/lang/invoke/MethodHandles", "privateLookupIn"},
+        {"java/lang/invoke/ConstantBootstraps", "fieldVarHandle"},
+        {"java/lang/invoke/ConstantBootstraps", "staticFieldVarHandle"},
+        {"java/lang/invoke/ConstantBootstraps", "getStaticFinal"},
+        {"java/lang/Class", "newInstance"},
         {"java/lang/reflect/Constructor", "newInstance"},
         {"java/beans/Statement", "<init>"},
         {"java/beans/Expression", "<init>"},
@@ -308,30 +383,54 @@ final class Bridges {
         {"javax/management/JMX", "newMBeanProxy"},
         {"javax/management/JMX", "newMXBeanProxy"},
         {"java/lang/management/ManagementFactory", "newPlatformMXBeanProxy"},
-        // A native library by path past the bridges of System.load (Java 22 and later).
-        {"java/lang/foreign/SymbolLookup", "libraryLookup"},
-        {"java/lang/foreign/Linker", "nativeLinker"},
     };
 
     /**
-     * Classes every use of which calls methods by name: a handler that calls the method a
-     * text names, XML that calls any method or constructor.
+     * Classes every use of which reaches members past the checks: a handler that calls the
+     * method a text names, XML that calls any method or constructor, a field by name, the
+     * access checks turned off, memory written directly, and this guard itself.
      */
     private static final String[] BY_NAME = {
         "java/beans/EventHandler",
         "java/beans/XMLDecoder",
         "javax/management/MBeanServerInvocationHandler",
+        "java/lang/reflect/Field",
+        "java/lang/reflect/AccessibleObject",
+        "java/util/concurrent/atomic/AtomicReferenceFieldUpdater",
+        "java/util/concurrent/atomic/AtomicIntegerFieldUpdater",
+        "java/util/concurrent/atomic/AtomicLongFieldUpdater",
+        "sun/misc/Unsafe",
+        "jdk/internal/misc/Unsafe",
+        "sun/reflect/ReflectionFactory",
+        "to/fenek/compat/LabyModGuard",
     };
 
-    /** Whether the class reaches a method by name at run time. */
+    /**
+     * Ways to make a class from bytes, by the method's name whatever its owner: the JDK's
+     * ({@code Lookup.defineClass}, {@code ClassLoader.defineClass}, {@code Unsafe}), a class
+     * loader's own, or a loader's method that wraps one (LabyMod's {@code defineClassObject}).
+     * A class made that way from a hidden class's bytes would be named, and taken for code
+     * of the jar the lookup or loader belongs to.
+     */
+    private static final String[] DEFINES = {
+        "defineClass", "defineAnonymousClass", "defineHiddenClass", "redefineClasses",
+        "retransformClasses",
+    };
+
+    /** Whether the class reaches a member by name at run time, or makes a class from bytes. */
     static boolean reflective(ClassFile c) {
+        if (c.refersToMethodNamed(DEFINES)) {
+            return true;
+        }
         for (String owner : BY_NAME) {
             if (c.refersTo(owner)) {
                 return true;
             }
         }
+        // A call may name a subclass of the method's own class, so no such class is extended.
+        String parent = c.superName();
         for (String[] call : REFLECTIVE) {
-            if (!c.methodRefs(call[0], call[1]).isEmpty()) {
+            if (call[0].equals(parent) || !c.methodRefs(call[0], call[1]).isEmpty()) {
                 return true;
             }
         }

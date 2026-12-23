@@ -152,6 +152,28 @@ fn the_write_probe_leaves_nothing() {
 
 #[cfg(unix)]
 #[test]
+fn the_write_probe_never_follows_or_deletes_what_was_there() {
+    let dir = tempfile_dir();
+    let victim = dir.join("victim.conf");
+    std::fs::write(&victim, b"kept").expect("write");
+    let shared = dir.join("shared");
+    std::fs::create_dir_all(&shared).expect("dir");
+    // Every name the old probe would have used, and a few more, set up beforehand.
+    for name in [
+        format!(".write-probe-{}", std::process::id()),
+        "other".into(),
+    ] {
+        std::os::unix::fs::symlink(&victim, shared.join(name)).expect("link");
+    }
+    std::fs::write(shared.join(".write-probe-1"), b"someone's").expect("write");
+    assert!(writable(&shared.join("not-yet")));
+    assert_eq!(std::fs::read(&victim).expect("read"), b"kept");
+    assert_eq!(std::fs::read_dir(&shared).expect("read").count(), 3);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[cfg(unix)]
+#[test]
 fn a_read_only_folder_fails_the_probe() {
     use std::os::unix::fs::PermissionsExt as _;
     let dir = tempfile_dir();
@@ -197,7 +219,7 @@ fn shares_and_mapped_drives_are_network() {
     );
 }
 
-fn tempfile_dir() -> PathBuf {
+pub(crate) fn tempfile_dir() -> PathBuf {
     use std::sync::atomic::{AtomicU32, Ordering};
     static N: AtomicU32 = AtomicU32::new(0);
     let dir = std::env::temp_dir().join(format!(

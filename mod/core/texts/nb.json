@@ -1,4 +1,6 @@
 {
+  "invite.friends": "Inviter venner",
+  "invite.internet": "Inviter en venn over internett (Fenek)",
   "link.missing": "Du mangler noen mods: {mods}. Bli med med ett klikk via Fenek, så installeres alt automatisk: {link}",
   "link.missingOne": "Du mangler en mod: {mods}. Bli med med ett klikk via Fenek, så installeres alt automatisk: {link}",
   "link.more": "{first} og {count} til",

@@ -319,3 +319,45 @@ fieldset legend.legend {
 :root[data-android] .content {
   gap: var(--space-4);
 }
+
+/* Memory and the window side by side, together as wide as the installation's list. */
+.sizeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-4);
+  max-inline-size: 28rem;
+}
+
+/* A number with its unit inside the field, after the digits. */
+.unitBox {
+  position: relative;
+  display: block;
+}
+
+.withUnit {
+  inline-size: 100%;
+  padding-inline-end: 3.25rem;
+}
+
+.unit {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--space-3);
+  display: flex;
+  align-items: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  pointer-events: none;
+}
+
+/* Width × height as one field. */
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.times {
+  color: var(--color-text-muted);
+}

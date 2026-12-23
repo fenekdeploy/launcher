@@ -7,6 +7,11 @@
          the relay's name never resolves (stage 7).
          Granted at install, no prompt. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Worlds on the player's own Wi-Fi, in the game itself (game/GameLan.kt): Android 17
+         asks the player once the game looks for them or opens one to LAN, never at install
+         or start; the multicast lock finds them, granted at install, no prompt. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- The launcher kept while out of sight (stage 6, stay/StayService.kt),
          including active voice calls while the screen is off or another app is open. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -79,6 +84,12 @@
         android:theme="@style/Theme.launcher"
         android:usesCleartextTraffic="${usesCleartextTraffic}"
         android:networkSecurityConfig="@xml/network_security_config">
+        <!-- Holds the launcher's task while its screen is closed for a game on a phone short
+             of memory, and opens the screen again when the task comes back (LauncherBack.kt). -->
+        <activity
+            android:name=".LauncherBack"
+            android:configChanges="orientation|keyboardHidden|keyboard|navigation|screenSize|locale|smallestScreenSize|screenLayout|uiMode|density|layoutDirection|fontScale"
+            android:exported="false" />
         <!-- The launcher's screen takes every usual change itself (a turn, a folding
              phone, the font size or display size, a keyboard or mouse plugged in): made
              again, its page would load from the start. adjustResize: Android 8 to 10 tell

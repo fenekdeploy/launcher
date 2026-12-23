@@ -23,6 +23,13 @@ public class AssetLoader {
             java.nio.file.Files.createDirectories(target.getParent());
             java.nio.file.Files.copy(java.nio.file.Paths.get(from), target);
         }
+        // Other code of the game may lock a jar before the guard first checks it.
+        String locked = System.getProperty("test.locked");
+        java.nio.channels.FileChannel lock = locked == null ? null
+                : java.nio.channels.FileChannel.open(java.nio.file.Paths.get(locked));
+        if (lock != null) {
+            lock.lock(0, Long.MAX_VALUE, true);
+        }
         for (String jar : args) {
             java.net.URLClassLoader loader = new java.net.URLClassLoader(
                     new java.net.URL[] {new java.io.File(jar).toURI().toURL()},

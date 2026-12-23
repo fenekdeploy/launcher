@@ -1,4 +1,6 @@
 {
+  "invite.friends": "Позвать друзей",
+  "invite.internet": "Позвать друга через интернет (Fenek)",
   "link.missing": "Не хватает модов: {mods}. Зайди одной кнопкой через Fenek, всё поставится само: {link}",
   "link.missingOne": "Не хватает мода: {mods}. Зайди одной кнопкой через Fenek, всё поставится само: {link}",
   "link.more": "{first} и ещё {count}",

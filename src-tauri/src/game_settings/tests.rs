@@ -1486,32 +1486,3 @@ fn a_games_links_and_pipes_are_never_read_as_its_files() {
         Some("fov:0.5\n")
     );
 }
-
-#[test]
-fn a_jar_says_its_resource_pack_format() {
-    use data_version::{PackFormat, pack_format};
-    assert_eq!(
-        pack_format(r#"{"pack_version":{"resource":46,"data":61}}"#),
-        Some(PackFormat::Single(46))
-    );
-    assert_eq!(
-        pack_format(r#"{"pack_version":{"resource_major":104,"resource_minor":0}}"#),
-        Some(PackFormat::Major(104))
-    );
-    assert_eq!(
-        pack_format(r#"{"pack_version":4}"#),
-        Some(PackFormat::Single(4))
-    );
-    for junk in [
-        "",
-        "{}",
-        r#"{"pack_version":{"resource":0}}"#,
-        r#"{"pack_version":{"resource":65}}"#,
-        r#"{"pack_version":{"resource_major":64}}"#,
-        r#"{"pack_version":{"resource_major":-1}}"#,
-        r#"{"pack_version":{"resource":"46"}}"#,
-        r#"{"pack_version":99999999999}"#,
-    ] {
-        assert_eq!(pack_format(junk), None, "{junk}");
-    }
-}

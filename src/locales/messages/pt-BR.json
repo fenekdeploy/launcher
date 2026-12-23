@@ -92,7 +92,7 @@
         "faq1q": "Tenho poucos inscritos. Posso participar?",
         "faq1a": "Sim. Pagamos por visualizações, não por inscritos. Um Short de um canal novo também pode ter milhares de visualizações.",
         "faq2q": "É dinheiro de verdade?",
-        "faq2a": "Sim. Quando seu saldo chegar a {threshold}, os pagamentos vão para sua carteira em criptomoedas como USDT, criada para manter o valor de aproximadamente um dólar americano por moeda.",
+        "faq2a": "Sim. Quando seu saldo chegar a {threshold}, os pagamentos vão para sua carteira em criptomoedas como USDT, que tem o valor atrelado ao dólar americano e vale cerca de um dólar por moeda.",
         "faq3q": "Onde posso publicar?",
         "faq3a": "YouTube, VK Video e posts no VK, Twitch e clipes da Twitch, Telegram e Rutube. Vamos adicionar mais plataformas depois. Você pode publicar o mesmo vídeo em todas elas."
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "O jogo está em execução.",
       "runningCommand": "Executando o comando…",
       "offline": "Sem conexão com a internet. As versões instaladas ainda podem ser iniciadas, mas não é possível verificar as Contas Microsoft online. Por isso, o multijogador e o Realms podem não funcionar. Instalações e reparos ficarão na fila até a conexão voltar.",
-      "graphicsRestarted": "O jogo foi reiniciado em outro modo gráfico."
+      "graphicsRestarted": "O jogo foi reiniciado em outro modo gráfico.",
+      "backToGame": "Voltar ao jogo"
     },
     "createForm": {
       "title": "Nova instalação",
@@ -2700,7 +2701,7 @@
           "lock": "Travar dificuldade",
           "lockHint": "Assim, não será possível mudá-la no jogo, mas você pode destravá-la aqui a qualquer momento.",
           "cheats": "Permitir trapaças",
-          "cheatsHint": "Permite usar /gamemode, /time, /tp e outros comandos. Os progressos continuam funcionando.",
+          "cheatsHint": "Permite usar /gamemode, /time, /tp e outros comandos. Você ainda pode obter progressos.",
           "hardcore": "Mundo Hardcore: a dificuldade é sempre Difícil e fica travada pelo jogo.",
           "inUse": "Este Mundo está aberto no jogo. Feche-o para alterar suas regras.",
           "written": "Salvo no Mundo. O jogo aplicará as alterações na próxima vez que ele for aberto.",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "aberto em outro dispositivo",
           "openNotice": "Um destes Mundos está aberto em outro dispositivo. Se você abrir esse Mundo aqui também, as duas cópias serão mantidas."
         },
-        "syncOff": "{name} fica só neste dispositivo. A Cópia na nuvem continua lá.",
+        "syncOff": "O Mundo “{name}” agora fica só neste dispositivo. A Cópia na nuvem continua lá.",
         "syncOn": "{name} volta a sincronizar."
       },
       "graphicsByPack": "Definido pelo autor do Modpack",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "Auto",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "Auto escolhe MobileGlues para 1.17 ou superior e GL4ES para Modpacks na 1.16 ou anterior. Só mude se o jogo ou algum Mod apresentar erros gráficos.",
-      "phoneRendererWarnMobileglues": "MobileGlues não tem suporte às funções fixas do OpenGL 2.1 — no Minecraft 1.16 ou anterior, a tela pode ficar em branco. Use GL4ES (ou Auto)."
+      "phoneRendererHint": "Auto escolhe MobileGlues para Modpacks no Minecraft 1.17 ou superior e GL4ES para 1.16 ou anterior. Só mude se o jogo ou algum Mod apresentar erros gráficos.",
+      "phoneRendererWarnMobileglues": "MobileGlues não tem suporte às funções fixas do OpenGL 2.1 — no Minecraft 1.16 ou anterior, a tela pode ficar em branco. Use GL4ES (ou Auto).",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Recomendado: {mib, number, ::group-off} MiB para {reason}.",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "Iniciar com outra placa de vídeo",
         "compat_mode": "Iniciar em modo de compatibilidade",
         "without_sandbox": "Iniciar sem isolamento",
-        "move_data": "Mover dados para uma pasta segura"
+        "move_data": "Mover dados para uma pasta segura",
+        "update_driver": "Atualizar driver de vídeo"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,7 +2892,7 @@
         "mixin_failed": {
           "title": "Um Mod não conseguiu alterar o código do jogo",
           "cause": "{modId, select, none {Um Mod} other {O Mod {modId}}} não conseguiu aplicar suas alterações ao jogo (Mixin). Geralmente, ele foi feito para outra versão do Minecraft ou de outro Mod, ou entra em conflito com outro Mod.",
-          "fix": "Atualize ou remova esse Mod. Na página dele, confira a versão para este Minecraft e este Carregador de mods."
+          "fix": "Atualize ou remova esse Mod. A página dele mostra qual versão funciona com seu Minecraft e seu Carregador de mods."
         },
         "mod_failed_to_load": {
           "title": "Um Mod não iniciou",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "O jogo ficou sem memória",
           "cause": "{options, select, none {O jogo usou todos os {memory, number, ::group-off} MiB reservados para ele.} other {O jogo usou todos os {memory, number, ::group-off} MiB definidos pela opção da JVM {options}.}}",
-          "fix": "{options, select, none {Reserve mais memória para a Instalação: {suggested, number, ::group-off} MiB é um bom começo. Muitos Mods, Shaders ou uma distância de renderização alta precisam de mais.} other {Remova {options} das opções da JVM da Instalação e defina a memória nas configurações dela: {suggested, number, ::group-off} MiB é um bom começo. A opção da JVM tem prioridade sobre essa configuração.}}"
+          "fix": "{options, select, none {{suggested, select, none {O celular não tem mais memória disponível para o jogo. Reduza a distância de renderização ou remova alguns Mods ou Shaders e inicie o jogo novamente.} other {Reserve mais memória para a Instalação: {suggested, number, ::group-off} MiB é um bom começo. Muitos Mods, Shaders ou uma distância de renderização alta podem exigir mais memória.}}} other {Remova {options} das opções da JVM da Instalação e defina a memória nas configurações dela: {suggested, number, ::group-off} MiB é um bom começo. A opção da JVM tem prioridade sobre essa configuração.}}"
         },
         "pack_needs_memory": {
           "title": "O Modpack pede mais memória",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "Falha gráfica no celular",
-          "cause": "O jogo falhou no sistema gráfico do celular{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (camada MobileGlues)} gl4es { (camada gl4es)} other {}}: {module}.",
-          "fix": "Reduza as configurações gráficas e desative os Shaders. Se a falha continuar, atualize o sistema do celular e envie o relatório de falha para que possamos analisar o problema neste celular."
+          "cause": "O jogo falhou no driver gráfico do celular{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (camada MobileGlues)} gl4es { (camada gl4es)} other {}}: {module}.",
+          "fix": "Reduza as configurações gráficas e desative os Shaders. Se a falha continuar, atualize o sistema do celular e envie o relatório de falha para que possamos analisar o problema no seu modelo de celular."
         },
         "phone_crash": {
           "title": "O jogo falhou fora do Java no celular",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Isso já foi corrigido no Fenek {version}. Atualize o Launcher e inicie o jogo de novo.",
       "updateLauncher": "Atualizar Launcher",
-      "compatAuto": "Sua placa de vídeo não conseguiu abrir o jogo. Por isso, o Launcher ativou o modo de compatibilidade e está iniciando o jogo de novo. Você pode desativar esse modo nas configurações da Instalação."
+      "compatAuto": "Sua placa de vídeo não conseguiu abrir o jogo. Por isso, o Launcher ativou o modo de compatibilidade e está iniciando o jogo de novo. Você pode desativar esse modo nas configurações da Instalação.",
+      "loaderModList": {
+        "title": "Erro na lista de mods do {loader}",
+        "cause": "O {loader} travou na própria lista de mods. O erro é do carregador de mods, não dos seus mods.",
+        "fix": "Da próxima vez, não use a busca nem a ordenação na lista de mods. Está tudo certo com seus mods e mundos."
+      }
     },
     "reports": {
       "offer": "Enviar relatório aos desenvolvedores",
@@ -3386,7 +3394,19 @@
       "allMine": "Todas as minhas avaliações",
       "fresh": "Nova",
       "retry": "Tentar de novo",
-      "needWords": "Escreva algumas palavras primeiro."
+      "needWords": "Escreva algumas palavras primeiro.",
+      "complaint": {
+        "legend": "Qual é o problema com o servidor {name}?",
+        "reasons": {
+          "not_working": "Não consigo entrar ou não funciona",
+          "scam": "Golpe: pedem dinheiro ou senha",
+          "abuse": "Grosseria, palavrões ou conteúdo adulto",
+          "wrong_info": "A descrição não é verdadeira",
+          "other": "Outro"
+        },
+        "details": "Detalhes (opcional)",
+        "detailsExample": "Exemplo: alguém no chat pede a senha da sua conta"
+      }
     },
     "deleteInstance": {
       "delete": "Excluir instalação",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Sua pasta de usuário, fornecida pelo sistema operacional.",
           "custom": "Uma pasta escolhida por você.",
-          "portable": "Modo portátil: os dados ficam junto do Launcher, para você poder levar a pasta inteira para outro computador."
+          "portable": "Modo portátil: os dados ficam junto do Launcher, para você poder levar a pasta inteira para outro computador.",
+          "defaultForJava": "Sua pasta pessoal em ProgramData, porque o Java não consegue ler o nome da sua pasta de usuário."
         },
         "choose": "Mover para outra pasta…",
         "toDefault": "Voltar à pasta padrão",
@@ -3969,7 +3990,7 @@
       "friends": "Amigos em Novidades",
       "friendsHint": "Convites para Mundos, Mundos abertos de amigos e pedidos de amizade.",
       "worldBackups": "Lembrar de fazer Cópias dos Mundos",
-      "worldBackupsHint": "Um cartão quando um Mundo em que você jogou recentemente está há duas semanas sem uma Cópia.",
+      "worldBackupsHint": "Um cartão aparece se faz duas semanas que nenhuma Cópia foi feita de um Mundo em que você jogou recentemente.",
       "memories": "Capturas de tela do passado",
       "memoriesHint": "Uma vez por semana, uma Captura de tela feita há um mês ou um ano.",
       "week": "Resumo da semana",
@@ -4030,7 +4051,7 @@
       "forYouTitle": "Aba “Para você”",
       "forYouHint": "Escolha quais cartões personalizados aparecem em “Para você”. Você também pode ocultar qualquer cartão pelo menu ⋯.",
       "forYouResume": "Continuar jogando",
-      "forYouResumeHint": "Início rápido das suas 1–2 últimas Instalações jogadas, com estatísticas de tempo de jogo.",
+      "forYouResumeHint": "Início rápido de uma ou duas Instalações em que você jogou mais recentemente.",
       "forYouMods": "Mods e Modpacks para suas Instalações",
       "forYouModsHint": "Seleção de Mods, Shaders e Modpacks compatíveis com sua versão do jogo e seu Carregador de mods.",
       "forYouServers": "Servidores para sua versão",
@@ -4041,13 +4062,13 @@
       "forYouTipHint": "Uma dica rápida por dia sobre funções e atalhos de teclado do Launcher.",
       "videoLanguagesTitle": "Idiomas dos vídeos e lives",
       "videoLanguagesHint": "Escolha um ou mais idiomas (até {max, number}) ou use o idioma da interface.",
-      "videoLangInterface": "Idioma da interface ({language})",
-      "videoLangCustom": "Idiomas selecionados ({count, number})",
       "videoLangSearch": "Buscar entre {count, number} idiomas",
-      "videoLangEmpty": "Nenhum idioma selecionado — usando o idioma da interface ({language}).",
       "videoLangLimit": "Limite de {max, number} idiomas atingido. Remova um para adicionar outro.",
       "videoLangRemove": "Remover {name}",
-      "videoLangInterfaceNote": "Os vídeos e as lives são selecionados automaticamente de acordo com o idioma da interface ({language})."
+      "videoLangAsInterface": "{language}, como na interface",
+      "videoLangChange": "Alterar",
+      "videoLangPicked": "{count, number} de {max, number} selecionados",
+      "videoLangDone": "Pronto"
     },
     "privacy": {
       "stats": "Estatísticas anônimas",
@@ -4533,7 +4554,7 @@
         "otherOpen": "Abrir captura de tela da instalação {name} de {date}"
       },
       "start": {
-        "title": "As capturas aparecem depois de jogar",
+        "title": "Suas capturas de tela vão aparecer aqui",
         "text": "As capturas de tela de todas as instalações são reunidas aqui automaticamente, organizadas por instalação e dia.",
         "steps": "Como funciona",
         "create": "Crie uma instalação",
@@ -4869,7 +4890,10 @@
         "turnOn": "Também serão ativados: {names}",
         "held": "{title}: o catálogo está verificando se este arquivo contém código malicioso, então ainda não é possível instalá-lo.",
         "instead": "A versão {number} deste projeto é compatível com esta instalação.",
-        "takeInstead": "Usar versão {number}"
+        "takeInstead": "Usar versão {number}",
+        "gameRunning": "O jogo está aberto. Ele vai salvar seu mundo e fechar. Depois, a instalação vai começar.",
+        "closeAndInstall": "Fechar jogo e instalar",
+        "closing": "Fechando o jogo…"
       },
       "problems": {
         "intro": "Pelos arquivos dos mods, estes problemas podem impedir o jogo de iniciar:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Corrigir e jogar",
         "playNewer": "Atualizar para {n} e jogar",
         "playOlder": "Voltar para {n} e jogar",
-        "playOff": "Desativar e jogar"
+        "playOff": "Desativar e jogar",
+        "driverTitle": "Este driver de vídeo faz o jogo fechar",
+        "driverHelp": "O jogo de outros jogadores fecha com frequência nesta versão do driver. Se você iniciar mesmo assim, não vamos perguntar de novo sobre esta versão.",
+        "driverText": "O jogo fecha com frequência com o driver {maker} {version}. Um driver mais recente pode resolver o problema.",
+        "driverTextFix": "O jogo fecha com frequência com o driver {maker} {version}. A versão {fix} resolve o problema.",
+        "driverUpdate": "Atualizar driver de vídeo"
       },
       "world": {
         "title": "Adicionar o mapa {title} a {name}",
@@ -6088,7 +6117,7 @@
       "modsFrom": "Da instalação “{name}”.",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "O ping seria menor se {nick} abrisse este mundo: o maior ping da sala seria de cerca de {worst, number} ms em vez de {now, number} ms.",
-      "modsGuests": "Ao entrar, os amigos recebem os mods de que o jogo precisa e podem conferir antes quais são novos.",
+      "modsGuests": "Ao entrar na sala, os amigos primeiro veem quais mods ainda não têm. Depois, o Launcher instala os necessários.",
       "restartingNow": "Reiniciando",
       "stages": {
         "server": "Preparando o servidor do mundo e o Java",
@@ -6315,7 +6344,8 @@
         "wake_failed": "O mundo não abriu. O computador do dono parece estar desligado ou ocupado. Tente novamente mais tarde.",
         "solo_harmful_mods": "Alguns mods desta instalação foram bloqueados por serem maliciosos.",
         "handoff_active": "Este mundo está sendo transferido para outro membro. Espere a transferência terminar ou cancele-a.",
-        "hosting_active": "O mundo está aberto agora. Feche-o antes de transferir a hospedagem."
+        "hosting_active": "O mundo está aberto agora. Feche-o antes de transferir a hospedagem.",
+        "no_files_yet": "Este mundo ainda não tem arquivos. Eles vão aparecer depois que alguém jogar nele pela primeira vez."
       },
       "import": {
         "open": "Importar mundo",
@@ -6415,10 +6445,18 @@
         "inviteTitle": "Convide amigos",
         "inviteText": "Envie o código pelo chat de Amigos ou por qualquer app de mensagens.",
         "playTitle": "Joguem juntos",
-        "playText": "O mundo fica aberto enquanto seu Launcher estiver aberto. Depois de cada partida, o Launcher salva uma cópia."
+        "playText": "O mundo fica aberto enquanto seu Launcher estiver aberto. Depois de cada partida, o Launcher salva uma cópia.",
+        "phoneText": "Entre no mundo de um amigo com um código ou convide amigos para o seu direto do jogo.",
+        "phoneSteps": "Como convidar amigos para o seu mundo",
+        "openTitle": "Entre no seu mundo",
+        "openText": "Inicie o jogo e abra um mundo de um jogador.",
+        "callTitle": "Toque em “Convidar amigos”",
+        "callText": "O botão fica no menu de pausa do jogo e nesta aba.",
+        "phonePlayText": "O mundo fica aberto enquanto você estiver no jogo."
       },
       "tip": {
-        "mods": "Quer mods no seu mundo? Ao criar o mundo, escolha uma instalação com mods. O Launcher instalará os mesmos mods para seus amigos automaticamente."
+        "mods": "Quer mods no seu mundo? Ao criar o mundo, escolha uma instalação com mods. O Launcher instalará os mesmos mods para seus amigos automaticamente.",
+        "phone": "Inicie o jogo, entre em um mundo de um jogador e toque em “Convidar amigos” no menu de pausa. O mundo fica aberto enquanto você estiver no jogo."
       },
       "friendsNow": {
         "title": "Amigos online",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} concluiu {count, plural, one {# missão} many {# missões} other {# missões}} em “{room}”"
       },
       "waiting": {
-        "closedTitle": "O mundo está fechado. Só {owner} pode abrir",
-        "closedText": "O mundo fica no computador de {owner}. Você pode entrar enquanto ele estiver aberto.",
+        "closedText": "Só {owner} pode abrir",
         "sleepingTitle": "O mundo está dormindo. Entre para acordar",
         "sleepingText": "O mundo fica no computador de {owner}, que está ligado. O mundo vai abrir em cerca de meio minuto.",
-        "openTitle": "Mundo aberto: {online} de {max} jogando",
-        "openText": "O mundo está aberto no computador de {owner}. Clique em Entrar para jogar.",
+        "openTitle": "{online} de {max} jogando",
+        "openText": "{owner} está com o mundo aberto",
         "usual": "Costuma abrir das {from} às {to}",
         "write": "Mensagem",
         "askOpen": "Pedir para abrir",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "O jogo, o Java e os mods do mundo. Antes de instalar os mods, o Launcher mostra quais são.",
         "prepButton": "Baixar agora",
         "prepDone": "Tudo baixado. Você vai entrar em segundos quando o mundo abrir.",
-        "notify": "Avise quando o mundo abrir"
+        "notify": "Avise quando o mundo abrir",
+        "closedTitle": "O mundo está fechado"
       },
       "signedOut": {
         "ownTitle": "Seu mundo com amigos",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "Amigos e conversas",
         "friendsText": "Veja quem está jogando agora e em quais mundos você pode entrar.",
         "reviewsTitle": "Avaliações e catálogo",
-        "reviewsText": "Avalie mods e adicione seus próprios projetos ao catálogo."
+        "reviewsText": "Avalie mods e adicione seus próprios projetos ao catálogo.",
+        "phoneOwnText": "Entre nos mundos dos seus amigos com um código, sem IP nem portas. Convide seus amigos para o seu mundo direto pelo jogo."
       },
       "check": {
         "menu": "Testar conexão",
@@ -6700,7 +6739,9 @@
           "done": "Transferência concluída.",
           "failed": "Falha na transferência."
         }
-      }
+      },
+      "keptOnPhone": "Neste telefone",
+      "phoneRoom": "Você precisa de um computador para abrir uma sala. No telefone, convide amigos direto pelo jogo: entre em um mundo de um jogador e toque em “Convidar amigos”."
     },
     "advancements": {
       "title": "Progressos",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Isso parece um código ou uma senha. Fenek não precisa disso, então a mensagem não foi enviada.",
         "menu": "Ações do chat com Fenek",
-        "report": "Denunciar a última resposta",
-        "reportHint": "A equipe vai analisar a resposta e sua pergunta",
-        "reported": "Obrigado! A equipe vai analisar essa resposta.",
         "clear": "Limpar conversa",
         "clearAsk": "Limpar sua conversa com Fenek? Ela fica salva apenas neste dispositivo.",
         "clearYes": "Limpar",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Criar cópia do mundo {name}",
           "backupWorldDone": "Cópia do mundo {name} criada",
           "worldMissing": "Não há um mundo chamado {name} nesta instalação"
+        },
+        "helped": {
+          "ask": "Isso ajudou?",
+          "yes": "Sim",
+          "no": "Não",
+          "why": "O que deu errado?",
+          "hint": "A equipe verá apenas esta pergunta e a resposta, sem seu nome nem o restante da conversa.",
+          "reasons": {
+            "off_topic": "Fora do assunto",
+            "not_worked": "Não funcionou",
+            "unclear": "Difícil de entender"
+          },
+          "again": "Tentar outra resposta",
+          "askAgain": "Isso não ajudou. Tente responder de outro jeito."
         }
       },
       "safetyTipShort": "Nunca passe sua senha nem códigos recebidos por e-mail ou SMS para ninguém, nem para amigos."
@@ -9091,7 +9143,11 @@
         "afterText": "O Launcher detectará o driver e desativará o modo de compatibilidade automaticamente.",
         "openMaker": "Abrir site da {maker}",
         "openWindows": "Abrir Windows Update",
-        "notNow": "Agora não"
+        "notNow": "Agora não",
+        "crashTitle": "Atualizar o driver de vídeo?",
+        "crashLead": "O jogo fechou por causa de um erro no driver de vídeo. Atualizar o driver costuma resolver isso.",
+        "crashAfterTitle": "Depois, jogue de novo",
+        "crashAfterText": "Se o jogo fechar de novo, inicie no modo de compatibilidade."
       },
       "auto": {
         "title": "Deixamos seu jogo mais fluido",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "A versão do jogo deste servidor ainda é desconhecida.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Este Java foi feito para Macs com Apple Silicon e não pode ser executado neste Mac. Escolha outro Java nas configurações do jogo ou deixe o Launcher escolher.",
     "Handoff failed: the world’s settings are too big.": "Não foi possível transferir a hospedagem: as configurações do mundo são grandes demais.",
-    "Hosting was stopped while the world started.": "A hospedagem foi interrompida enquanto o mundo estava iniciando."
+    "Hosting was stopped while the world started.": "A hospedagem foi interrompida enquanto o mundo estava iniciando.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "O Java não consegue ler o caminho desta pasta, então os jogos não vão iniciar a partir dela. Escolha uma pasta cujo caminho tenha apenas letras do alfabeto latino e números, sem “!”.",
+    "This world hasn’t been played yet, so it has no files.": "Ninguém jogou neste mundo ainda, por isso ele não tem arquivos."
   }
 }

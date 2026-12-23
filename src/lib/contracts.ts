@@ -187,6 +187,9 @@ export interface DataLocation {
   mode: LocationMode;
   path: string;
   defaultPath: string;
+  /** The default folder is the player's own one under ProgramData: Java can't read the
+   * user folder's path (Windows). */
+  defaultForJava: boolean;
   /** Where portable mode keeps data, beside the launcher. */
   portablePath: string | null;
   /** A move made this session; used from the next start. */
@@ -568,6 +571,14 @@ export type DriverMaker = 'intel' | 'amd' | 'nvidia';
 export interface DriverOffer {
   install: boolean;
   maker: DriverMaker | null;
+}
+
+/** Before Play on Windows: this computer's graphics driver, which the game is known to
+ * crash in; `fix` the version that puts it right, when one is known. */
+export interface BrokenDriver {
+  maker: 'intel' | 'amd' | 'nvidia';
+  version: string;
+  fix: string | null;
 }
 
 /** How a game ran, counted on this computer. */
@@ -1581,6 +1592,9 @@ export interface FenekTurn {
 }
 
 /** Fenek's answer, checked by the core. */
+/** What a player says was wrong with an answer they send to the team. */
+export type FenekReason = 'off_topic' | 'not_worked' | 'unclear';
+
 export interface FenekAnswer {
   /** Words, or one of the catalog's fixed texts. */
   kind: 'words' | 'fallback' | 'safety' | 'off';
@@ -3011,6 +3025,8 @@ export type CrashAction =
   | 'install_java'
   /** Start the game again on the other graphics backend `fix.graphics`. */
   | 'switch_graphics'
+  /** The graphics card maker's driver page, from a window that says why. */
+  | 'update_driver'
   /** Turn compatibility mode on and start the game again. */
   | 'compat_mode'
   /** Turn the installation's sandbox off and start the game again. */
@@ -4236,6 +4252,8 @@ export interface ReviewDraft {
   ad: number | null;
   /** The monitoring's server complained about. */
   listing: number | null;
+  /** What a complaint says is wrong (`complaintReasons` of shared/reviews-categories.json). */
+  reason: string | null;
   files: ReviewFile[];
 }
 
@@ -7142,7 +7160,8 @@ export type WorldsProblem =
   | 'solo_guest_stayed'
   | 'solo_host_nick'
   | 'solo_phone_weak'
-  | 'wake_failed';
+  | 'wake_failed'
+  | 'no_files_yet';
 
 export const WORLDS_PROBLEMS: readonly WorldsProblem[] = [
   'signed_out',
@@ -7185,6 +7204,7 @@ export const WORLDS_PROBLEMS: readonly WorldsProblem[] = [
   'solo_host_nick',
   'solo_phone_weak',
   'wake_failed',
+  'no_files_yet',
 ];
 
 export type WorldsRole = 'owner' | 'manager' | 'member';

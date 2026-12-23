@@ -1,4 +1,6 @@
 {
+  "invite.friends": "フレンドを招待",
+  "invite.internet": "インターネット経由でフレンドを招待 (Fenek)",
   "link.missing": "必要なModが足りないよ：{mods}。Fenekからワンクリックで参加すれば、自動で全部インストールされるよ：{link}",
   "link.missingOne": "必要なModが足りないよ：{mods}。Fenekからワンクリックで参加すれば、自動で全部インストールされるよ：{link}",
   "link.more": "{first}、ほか{count}個",

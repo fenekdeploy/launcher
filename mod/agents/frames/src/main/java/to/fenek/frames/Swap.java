@@ -29,20 +29,24 @@ final class Swap implements ClassFileTransformer {
     static final String WINDOW = "launcherWindow";
     /** What runs at each frame, on the thread that shows it: an unstarted thread (nothing) or {@link Look}. */
     static final String LOOK = "launcherLook";
-    static final int SIZE = 1024;
+    /** Up to a second: a weak computer's slowest frames take hundreds of milliseconds. */
+    static final int SIZE = 10_000;
     /** 0.1 ms. */
     static final long STEP_NANOS = 100_000L;
 
     /**
-     * Class, method and descriptor: LWJGL 3, LWJGL 2, SDL (26.x) and Vulkan present (26.2+
-     * with {@code --graphicsBackend vulkan}). LWJGL's public {@code vkQueuePresentKHR} calls
-     * the unchecked {@code nvkQueuePresentKHR}, so counting that one counts both.
+     * Class, method and descriptor: LWJGL 3, LWJGL 2, SDL (26.x), Vulkan present (26.2+
+     * with {@code --graphicsBackend vulkan}) and the game's own DXGI present on Windows
+     * (26.4+ "preferDXGIPresent": Vulkan draws, a D3D12 swap chain shows the frame and
+     * Vulkan presents nothing). LWJGL's public {@code vkQueuePresentKHR} calls the
+     * unchecked {@code nvkQueuePresentKHR}, so counting that one counts both.
      */
     static final String[][] TARGETS = {
         {"org/lwjgl/glfw/GLFW", "glfwSwapBuffers", "(J)V"},
         {"org/lwjgl/opengl/Display", "update", "(Z)V"},
         {"org/lwjgl/sdl/SDLVideo", "SDL_GL_SwapWindow", "(J)Z"},
         {"org/lwjgl/vulkan/KHRSwapchain", "nvkQueuePresentKHR", "(Lorg/lwjgl/vulkan/VkQueue;J)I"},
+        {"com/mojang/renderpearl/util/dx/dxgi/DXGISwapchain3", "present", "(II)I"},
     };
 
     static String[] target(String className) {
@@ -233,9 +237,12 @@ final class Swap implements ClassFileTransformer {
         @Override
         public MethodVisitor visitMethod(
                 int access, String name, String desc, String signature, String[] exceptions) {
+            // An instance method (the DXGI swap chain's) only where no window is read from
+            // the first argument: its first local is the object.
+            boolean statics = (access & Opcodes.ACC_STATIC) != 0 || !descriptor.startsWith("(J");
             if (method.equals(name)
                     && descriptor.equals(desc)
-                    && (access & Opcodes.ACC_STATIC) != 0
+                    && statics
                     && (access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) == 0) {
                 found = true;
             }

@@ -33,12 +33,18 @@ pub enum Failure {
 
 /// What the installer knows of this computer.
 pub fn environment() -> Option<Env> {
+    let local_appdata = sys::local_appdata()?;
+    let own = crate::winpath::join(&local_appdata, crate::plan::OWN_FOLDER);
+    let java_place = sys::program_data()
+        .and_then(|data| data_place::default_place(Path::new(&data), Path::new(&own)))
+        .and_then(|place| place.to_str().map(str::to_owned));
     Some(Env {
-        local_appdata: sys::local_appdata()?,
+        local_appdata,
         appdata: sys::roaming_appdata()?,
         windir: sys::windows_dir().unwrap_or_else(|| r"C:\Windows".to_owned()),
         shared: sys::shared_folders(),
         installed_dir: sys::installed_dir().filter(|d| still_there(d)),
+        java_place,
     })
 }
 
@@ -65,9 +71,7 @@ impl Folders for Disk {
         if path.join(LAUNCHER_EXE).is_file() {
             return FolderState::Program;
         }
-        if path.join("settings.json").is_file()
-            && (path.join("instances").is_dir() || path.join("compatibility.json").is_file())
-        {
+        if data_place::holds_launcher_data(path) {
             return FolderState::LauncherData;
         }
         match fs::read_dir(path) {
@@ -296,10 +300,16 @@ fn write_choices(plan: &Plan) -> Result<(), Failure> {
 }
 
 /// Opens the launcher and waits until its window shows, so the installer closes
-/// with no gap between the two.
+/// with no gap between the two. With the game look's version it opens that version's
+/// new installation (`look.rs`).
 pub fn open_launcher(plan: &Plan) -> bool {
     let exe = Path::new(&plan.program_dir).join(LAUNCHER_EXE);
-    match Command::new(exe).current_dir(&plan.program_dir).spawn() {
+    let mut command = Command::new(exe);
+    command.current_dir(&plan.program_dir);
+    if let Some(link) = &plan.open_link {
+        command.arg(link);
+    }
+    match command.spawn() {
         Ok(child) => sys::wait_for_window(child.id(), Duration::from_secs(30)),
         Err(_) => false,
     }

@@ -15,6 +15,7 @@ import {
   firstScreenDrawn,
   ipc,
   onAchievementsChanged,
+  onGameInvite,
   onGameShot,
   onReviewsUnseen,
   onSiteLink,
@@ -108,6 +109,7 @@ import { FriendsCorner } from '../features/friends/FriendsCorner';
 import { hideFriends, showFriends } from '../features/friends/showChat';
 import { LaunchCheck } from '../features/mods/LaunchCheck';
 import { LaunchSafetyCheck } from '../features/mods/LaunchSafetyCheck';
+import { DriverWarning } from '../features/mods/DriverWarning';
 import { PackUpdatePrompt } from '../features/mods/PackUpdatePrompt';
 import { SmoothAutoWindow } from '../features/instances/SmoothAutoWindow';
 import { MeteredApproval } from '../features/network/MeteredApproval';
@@ -220,6 +222,8 @@ const PHONE_QUERY = '(max-width: 600px)';
 const PHONE_TABS: readonly View[] = ['servers', 'feed', 'home', 'mods'];
 /** Most previous top-level screens kept for Android Back navigation. */
 const MAX_VIEW_HISTORY = 12;
+/** How long a phone's way back to Worlds counts as part of the game's "Invite friends". */
+const INVITE_MS = 10_000;
 
 /** Whether the window is a phone's (`PHONE_QUERY`), kept current as it turns or resizes. */
 function usePhone(): boolean {
@@ -268,6 +272,8 @@ export function App() {
   // were then. A new one with a mod loader, once installed, opens the dialog again on it.
   const [modsWanted, setModsWanted] = useState<readonly string[] | null>(null);
   const [worldsCreate, setWorldsCreate] = useState<{ source: string; at: number } | null>(null);
+  // "Invite friends" pressed in the game's menu, and when: Worlds opens that window.
+  const [worldsInvite, setWorldsInvite] = useState<number | null>(null);
   // A mod's page asked for from the command palette or a website link: Mods opens on it.
   const [modsProject, setModsProject] = useState<{
     id: string;
@@ -398,6 +404,7 @@ export function App() {
     setGalleryRequest(null);
     setServerRequest(null);
     setWorldsCreate(null);
+    setWorldsInvite(null);
     // Worlds opened by the player: the dialog that asked is given up.
     if (next === 'worlds') setModsWanted(null);
     const remembered = rememberedView(next);
@@ -585,6 +592,9 @@ export function App() {
   useEffect(() => {
     toGameScreen.current = (screen) => {
       if (screen === 'worlds') {
+        // The mod's button in the game's menu asks for its window too: it stays.
+        if (view === 'worlds' && worldsInvite !== null && Date.now() - worldsInvite < INVITE_MS)
+          return;
         navigate('worlds');
         return;
       }
@@ -833,6 +843,32 @@ export function App() {
     };
     take();
     return onGameShot(take);
+  }, [linksOpen]);
+  // "Invite friends" in the game's own menus: Worlds, with the window that picks
+  // a friend open. The world opens only with the invite sent from it.
+  const openGameInvite = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    openGameInvite.current = () => {
+      leaveGuarded(() => {
+        hideFriends();
+        navigateNow('worlds');
+        // After navigate, which clears the request.
+        setWorldsInvite(Date.now());
+      });
+    };
+  });
+  useEffect(() => {
+    if (!linksOpen) return;
+    const take = () => {
+      ipc
+        .gameInviteTake()
+        .then((asked) => {
+          if (asked) openGameInvite.current();
+        })
+        .catch(() => undefined);
+    };
+    take();
+    return onGameInvite(take);
   }, [linksOpen]);
   /** Opens where the welcome led. */
   const afterWelcome = (next: WelcomeNext) => {
@@ -1771,7 +1807,8 @@ export function App() {
                         )}
                         {view === 'worlds' && (
                           <WorldsView
-                            key={`${String(worldsRoom?.at ?? 0)}:${String(worldsCreate?.at ?? 0)}`}
+                            key={[worldsRoom?.at, worldsCreate?.at, worldsInvite].join(':')}
+                            inviteAsked={worldsInvite !== null}
                             initialRoom={worldsRoom?.id ?? null}
                             initialCreate={
                               worldsCreate === null ? null : { source: worldsCreate.source }
@@ -1962,6 +1999,7 @@ export function App() {
                 {snapshot !== null && <PackUpdatePrompt instances={snapshot.instances} />}
                 {snapshot !== null && <SmoothAutoWindow instances={snapshot.instances} />}
                 <LaunchSafetyCheck />
+                <DriverWarning />
                 <LaunchCheck
                   instances={snapshot?.instances ?? []}
                   onOpenMods={(instanceId) => {

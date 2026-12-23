@@ -384,7 +384,9 @@ pub fn rgba_of(png: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
     let rgba = match reader.output_color_type().0 {
         png::ColorType::Rgba => buffer,
         png::ColorType::GrayscaleAlpha => buffer
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .flat_map(|p| [p[0], p[0], p[0], p[1]])
             .collect(),
         _ => return None,

@@ -44,7 +44,9 @@ use crate::storage::paths::DataRoot;
 use crate::sync::lock;
 
 pub use run::AdRun;
-pub use usage::{Area, Ending, FileSource, Note, Section, TOUCH, Usage, phone_title_range};
+pub use usage::{
+    Area, Ending, FileSource, Note, Section, TOUCH, Usage, crash_game_word, phone_title_range,
+};
 
 /// stats.lapi.sh on the way in use.
 fn base() -> String {

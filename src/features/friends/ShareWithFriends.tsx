@@ -10,19 +10,27 @@ import {
 import { usePhoneBack } from '../../app/useBackCloses';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
+import { Notice } from '../../components/Notice';
 import a11y from '../../components/a11y.module.css';
 import type { ChatRoom, FriendPerson, FriendsView } from '../../lib/contracts';
 import { emailNotConfirmed, ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
 import { ConfirmEmail } from '../accounts/ConfirmEmail';
+import { useLauncherWindow } from '../accounts/useLauncherWindow';
 import { usePlayerHeads } from '../skins/usePlayerHeads';
 import { openDirect } from './direct';
 import { PlayerHead, Presence } from './People';
+import { showFriends } from './showChat';
 import { useFriends } from './useFriends';
 import styles from './ShareWithFriends.module.css';
 
 /** Friends at most before the list gets a search. */
 const SEARCH_FROM = 6;
+/** How long after it opens the window follows a resize or a scroll of the page. */
+const SETTLES_MS = 1000;
+/** A window the game opened sends nothing this long after its list shows, or after the
+ * launcher comes to the front: a key or a click meant for the game lands there. */
+const HELD_MS = 1000;
 
 type Words = typeof strings.servers.share;
 
@@ -83,10 +91,13 @@ export function ShareWithFriends({
 }) {
   const t = share.words;
   const [open, setOpen] = useState(startOpen);
+  /** Until it is first closed, the window is the one the game opened. */
+  const [byGame, setByGame] = useState(startOpen);
   const button = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const close = useCallback((focusBack: boolean) => {
     setOpen(false);
+    setByGame(false);
     if (focusBack) button.current?.focus();
   }, []);
   usePhoneBack(
@@ -107,7 +118,8 @@ export function ShareWithFriends({
           aria-expanded={open}
           aria-controls={open ? panelId : undefined}
           onClick={() => {
-            setOpen((now) => !now);
+            if (open) close(false);
+            else setOpen(true);
           }}
         >
           <Icon name="share" size={18} />
@@ -125,28 +137,57 @@ export function ShareWithFriends({
           aria-expanded={open}
           aria-controls={open ? panelId : undefined}
           onClick={() => {
-            setOpen((now) => !now);
+            if (open) close(false);
+            else setOpen(true);
           }}
         >
           <Icon name="share" size={16} />
         </Button>
       )}
-      {open && <SharePanel id={panelId} share={share} anchor={button} onClose={close} />}
+      {open && (
+        <SharePanel id={panelId} share={share} anchor={button} byGame={byGame} onClose={close} />
+      )}
     </>
   );
 }
 
 type Sent = 'sending' | 'sent' | 'failed';
 
+/** Where the window goes: under its button, over it when there is no room below. */
+function placeBy(
+  button: HTMLElement | null,
+  box: HTMLElement | null,
+): { top: number; left: number } | null {
+  if (button === null || box === null) return null;
+  const rect = button.getBoundingClientRect();
+  const height = box.offsetHeight;
+  const width = box.offsetWidth;
+  const below = window.innerHeight - rect.bottom;
+  const top = below >= height + 8 || below >= rect.top ? rect.bottom + 6 : rect.top - height - 6;
+  const rtl = getComputedStyle(button).direction === 'rtl';
+  // From the window's left edge. A button in the window's start half opens it toward
+  // the end, its start on the button's start (a project's card); else its end meets the
+  // button's end (a server's line).
+  const inStartHalf = rtl ? rect.right > window.innerWidth / 2 : rect.left < window.innerWidth / 2;
+  const left = inStartHalf === rtl ? rect.right - width : rect.left;
+  return {
+    top: Math.max(8, Math.min(top, window.innerHeight - height - 8)),
+    left: Math.max(8, Math.min(left, window.innerWidth - width - 8)),
+  };
+}
+
 function SharePanel({
   id,
   share,
   anchor,
+  byGame,
   onClose,
 }: {
   id: string;
   share: Shared;
   anchor: React.RefObject<HTMLButtonElement | null>;
+  /** The game opened it, not a press here: see {@link HELD_MS}. */
+  byGame: boolean;
   onClose: (focusBack: boolean) => void;
 }) {
   const view = useFriends();
@@ -154,34 +195,19 @@ function SharePanel({
   const titleId = useId();
   const [place, setPlace] = useState<{ top: number; left: number } | null>(null);
 
-  // Under the button; over it when the window has no room below. Placed again when
-  // the friends come and the window grows.
+  // Placed again when the friends come and the window grows.
   const ready = view !== null;
+  const signedIn = view?.signedIn;
   useLayoutEffect(() => {
-    const button = anchor.current;
-    const box = panel.current;
-    if (button === null || box === null) return;
-    const rect = button.getBoundingClientRect();
-    const height = box.offsetHeight;
-    const width = box.offsetWidth;
-    const below = window.innerHeight - rect.bottom;
-    const top = below >= height + 8 || below >= rect.top ? rect.bottom + 6 : rect.top - height - 6;
-    const rtl = getComputedStyle(button).direction === 'rtl';
-    // From the window's left edge. A button in the window's start half opens it toward
-    // the end, its start on the button's start (a project's card); else its end meets the
-    // button's end (a server's line).
-    const inStartHalf = rtl
-      ? rect.right > window.innerWidth / 2
-      : rect.left < window.innerWidth / 2;
-    const left = inStartHalf === rtl ? rect.right - width : rect.left;
-    setPlace({
-      top: Math.max(8, Math.min(top, window.innerHeight - height - 8)),
-      left: Math.max(8, Math.min(left, window.innerWidth - width - 8)),
-    });
-  }, [anchor, ready]);
+    setPlace(placeBy(anchor.current, panel.current));
+  }, [anchor, ready, signedIn]);
 
   // A press elsewhere, a scroll of the page or a resize closes it; Escape too.
   useEffect(() => {
+    // A window opened as the launcher comes to the front, or a screen changes, moves with
+    // what still settles there instead of closing.
+    const born = performance.now();
+    const settling = () => performance.now() - born < SETTLES_MS;
     const outside = (event: PointerEvent) => {
       const at = event.target as Node | null;
       if (anchor.current?.contains(at) || panel.current?.contains(at)) return;
@@ -189,10 +215,12 @@ function SharePanel({
     };
     const scrolled = (event: Event) => {
       if (event.target instanceof Node && panel.current?.contains(event.target)) return;
-      onClose(false);
+      if (settling()) setPlace(placeBy(anchor.current, panel.current));
+      else onClose(false);
     };
     const resized = () => {
-      onClose(false);
+      if (settling()) setPlace(placeBy(anchor.current, panel.current));
+      else onClose(false);
     };
     document.addEventListener('pointerdown', outside);
     window.addEventListener('scroll', scrolled, true);
@@ -204,10 +232,28 @@ function SharePanel({
     };
   }, [anchor, onClose]);
 
-  // The focus goes into the window, to its first control.
+  // The focus goes into the window, to its first control; to the window itself when the
+  // game opened it, where a key held for the game presses nothing.
   useEffect(() => {
-    panel.current?.querySelector<HTMLElement>('input, button')?.focus();
-  }, [ready]);
+    if (byGame) panel.current?.focus();
+    else panel.current?.querySelector<HTMLElement>('input, button')?.focus();
+  }, [byGame, ready]);
+
+  const heldUntil = useRef(0);
+  useLayoutEffect(() => {
+    if (!byGame) return undefined;
+    const hold = () => {
+      heldUntil.current = performance.now() + HELD_MS;
+    };
+    hold();
+    window.addEventListener('focus', hold);
+    document.addEventListener('visibilitychange', hold);
+    return () => {
+      window.removeEventListener('focus', hold);
+      document.removeEventListener('visibilitychange', hold);
+      heldUntil.current = 0;
+    };
+  }, [byGame, ready]);
 
   return (
     <div
@@ -215,6 +261,7 @@ function SharePanel({
       id={id}
       className={styles.panel}
       role="dialog"
+      tabIndex={-1}
       aria-labelledby={titleId}
       data-placed={place === null ? undefined : 'true'}
       style={place === null ? undefined : { top: place.top, left: place.left }}
@@ -238,7 +285,14 @@ function SharePanel({
           </p>
         </div>
       </div>
-      <Friends view={view} share={share} />
+      <Friends
+        view={view}
+        share={share}
+        held={() => performance.now() < heldUntil.current}
+        onClose={() => {
+          onClose(false);
+        }}
+      />
       {share.url === null ? (
         <div className={styles.link}>
           <p className={styles.muted}>{share.words.noLauncherHint}</p>
@@ -251,7 +305,20 @@ function SharePanel({
 }
 
 /** Who can be invited: friends, those online first, then the groups. */
-function Friends({ view, share }: { view: FriendsView | null; share: Shared }) {
+function Friends({
+  view,
+  share,
+  held,
+  onClose,
+}: {
+  view: FriendsView | null;
+  share: Shared;
+  /** Whether a press sends nothing yet. */
+  held: () => boolean;
+  /** The way on leads to another screen. */
+  onClose: () => void;
+}) {
+  const signIn = useLauncherWindow();
   const t = common();
   const w = share.words;
   const [query, setQuery] = useState('');
@@ -263,7 +330,23 @@ function Friends({ view, share }: { view: FriendsView | null; share: Shared }) {
   );
   const heads = usePlayerHeads(friends.map((friend) => friend.nick));
   if (view === null) return <p className={styles.lead}>{t.loading}</p>;
-  if (!view.signedIn) return <p className={styles.lead}>{w.signedOut}</p>;
+  if (!view.signedIn) {
+    return (
+      <div className={styles.first}>
+        <p className={styles.lead}>{w.signedOut}</p>
+        <Button
+          variant="primary"
+          disabled={signIn.pending}
+          onClick={() => {
+            void signIn.run('login');
+          }}
+        >
+          {strings.accounts.launcherSignIn}
+        </Button>
+        {signIn.error !== null && <Notice tone="danger">{signIn.error}</Notice>}
+      </div>
+    );
+  }
   if (refusedEmail || view.problem === 'email_not_confirmed') {
     return (
       <ConfirmEmail
@@ -277,10 +360,24 @@ function Friends({ view, share }: { view: FriendsView | null; share: Shared }) {
   }
   const groups = view.rooms.filter((room) => room.kind === 'group');
   if (friends.length === 0 && groups.length === 0) {
-    return <p className={styles.lead}>{w.noFriends}</p>;
+    return (
+      <div className={styles.first}>
+        <p className={styles.lead}>{w.noFriends}</p>
+        <Button
+          variant="primary"
+          onClick={() => {
+            onClose();
+            showFriends();
+          }}
+        >
+          {strings.friends.addFriend}
+        </Button>
+      </div>
+    );
   }
 
   const send = (key: string, room: () => Promise<string>) => {
+    if (held()) return;
     const state = sent.get(key);
     if (state === 'sending' || state === 'sent') return;
     const mark = (next: Sent) => {
@@ -493,5 +590,5 @@ export function LinkPart({ url, words }: { url: string; words: ShareWords }) {
 /** The friends to send it to, inside another window (a shared file's last step). */
 export function FriendsPart({ share }: { share: Shared }) {
   const view = useFriends();
-  return <Friends view={view} share={share} />;
+  return <Friends view={view} share={share} held={() => false} onClose={() => undefined} />;
 }

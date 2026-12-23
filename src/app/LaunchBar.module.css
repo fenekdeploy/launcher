@@ -190,6 +190,10 @@ div.chosen {
   font-size: var(--font-size-sm);
 }
 
+.padAsk.noSandbox {
+  max-inline-size: 42rem;
+}
+
 .padAsk > span {
   flex: 1 1 14rem;
   min-inline-size: 0;

@@ -1087,7 +1087,7 @@ impl Worker {
                     }
                 }
                 Failure::Transient { error, .. } if tries >= self.config.max_attempts => {
-                    return WorkerResult::Failed(error);
+                    return WorkerResult::Failed(*error);
                 }
                 // An attempt that moved the file on does not count: the next
                 // one continues from where it stopped.
@@ -1106,7 +1106,7 @@ impl Worker {
                     {
                         (Some(to), Duration::ZERO)
                     } else if transient >= self.config.max_retries {
-                        return WorkerResult::Failed(error);
+                        return WorkerResult::Failed(*error);
                     } else {
                         let delay = match retry_after {
                             Some(wait) if wait > self.config.max_retry_after => {

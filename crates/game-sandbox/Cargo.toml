@@ -10,7 +10,7 @@ license = "AGPL-3.0-only"
 # Already in src-tauri's lock at this version (through tokio, rustix's tests and others):
 # only the Landlock system call numbers and prctl.
 [target.'cfg(target_os = "linux")'.dependencies]
-libc = "=0.2.190"
+libc = "=0.2.191"
 
 # Already in src-tauri's lock at this version (the installer and Tauri use it): the
 # accounts, folder permissions, the start as another account and the firewall.

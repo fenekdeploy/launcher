@@ -2705,10 +2705,10 @@ describe('WorldsView', () => {
     );
     const card = within(
       await screen.findByRole('region', {
-        name: /^The world is closed\. Only .?Guest_One.? can open it$/,
+        name: 'The world is closed',
       }),
     );
-    expect(card.getByText(/saved on .?Guest_One.?'s computer/)).toBeInTheDocument();
+    expect(card.getByText(/^Only .?Guest_One.? can open it$/)).toBeInTheDocument();
     await card.findByText(/^Usually open from 7:00\sPM to 10:00\sPM$/);
     const when = within(await screen.findByRole('region', { name: 'When people play' }));
     expect(when.getByText('Opened 3 times in the last 30 days')).toBeInTheDocument();
@@ -2832,7 +2832,7 @@ describe('WorldsView', () => {
     expect(called(calls, 'worlds_watch')[1]?.args).toEqual({ room: OTHER, on: false });
   });
 
-  it('tells a member of an open world to join, and an owner not a friend to add them', async () => {
+  it('tells a member of an open world who has it open, and an owner not a friend to add them', async () => {
     setup({
       worlds_room: () => ({ room: theirs, members: [] }),
     });
@@ -2842,10 +2842,8 @@ describe('WorldsView', () => {
         { name: 'Details' },
       ),
     );
-    const card = within(
-      await screen.findByRole('region', { name: 'The world is open: 1 of 8 playing' }),
-    );
-    expect(card.getByText(/Press Join/)).toBeInTheDocument();
+    const card = within(await screen.findByRole('region', { name: '1 of 8 playing' }));
+    expect(card.getByText(/has the world open/)).toBeInTheDocument();
     expect(card.queryByRole('button', { name: 'Ask to open' })).toBeNull();
   });
 

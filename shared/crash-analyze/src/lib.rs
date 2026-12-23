@@ -465,6 +465,32 @@ C  [nvoglv64.dll+0x123456]
     }
 
     #[test]
+    fn a_java_that_never_started_is_a_log() {
+        for log in [
+            "Error opening zip file or JAR manifest missing : C:\\Data\\agent.jar\n\
+             Error occurred during initialization of VM\n\
+             agent library failed Agent_OnLoad: instrument",
+            "Error occurred during initialization of VM\n\
+             Could not reserve enough space for 8388608KB object heap",
+            "Unrecognized option: -Xfoo\n\
+             Error: Could not create the Java Virtual Machine.\n\
+             Error: A fatal exception has occurred. Program will exit.",
+        ] {
+            assert!(looks_like_log(log), "{log}");
+            assert!(prepare(log, 1024 * 1024).is_ok(), "{log}");
+        }
+        // One such line doesn't carry a page of other text.
+        let essay = format!(
+            "Error occurred during initialization of VM\n{}",
+            "Buy cheap gold today\n".repeat(5)
+        );
+        assert!(!looks_like_log(&essay));
+        assert!(!looks_like_log(
+            "Error occurred during initialization of VM"
+        ));
+    }
+
+    #[test]
     fn glsl_es100_shader_is_opengl_unsupported() {
         let log = "\
 [12:00:00] [Render thread/ERROR]: Couldn't compile vertex program (vanilla, blit_screen) : 0:8: L0001: Storage qualifier not allowed in GLSL ES version 100
@@ -473,6 +499,24 @@ java.lang.RuntimeException: Could not preload blit shader
 ";
         let res = analyze_log(log);
         let d = res.diagnosis.expect("should diagnose GLSL ES 100 failure");
+        assert_eq!(d.kind, "opengl_unsupported");
+    }
+
+    #[test]
+    fn an_old_games_window_without_a_pixel_format_is_opengl_unsupported() {
+        // Minecraft 1.4.5 on LWJGL 2 (a player's report, 2026-12-21).
+        let log = "\
+LWJGL Version: 2.9.0
+org.lwjgl.LWJGLException: Failed to choose pixel format
+\tat org.lwjgl.opengl.WindowsPeerInfo.nChoosePixelFormat(Native Method)
+\tat org.lwjgl.opengl.Display.create(Display.java:739)
+\tat net.minecraft.client.Minecraft.run(SourceFile:515)
+---- Minecraft Crash Report ----
+Description: Failed to start game
+
+org.lwjgl.LWJGLException: Failed to choose pixel format
+";
+        let d = analyze_log(log).diagnosis.expect("a window without OpenGL");
         assert_eq!(d.kind, "opengl_unsupported");
     }
 

@@ -6,12 +6,19 @@ import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { showFolderFallback } from '../features/files/folderFallback';
 import { diskStopped } from '../features/space/spaceStore';
 import { gameCover } from './gameCover';
-import { askPackUpdate, askSafetyBeforeLaunch, askToStart, playerReady } from './launchCheck';
+import {
+  askDriverBeforeLaunch,
+  askPackUpdate,
+  askSafetyBeforeLaunch,
+  askToStart,
+  playerReady,
+} from './launchCheck';
 import { noteCommand } from './shownErrors';
 import { language, localizeError } from './strings';
 import { strings } from './strings';
 import {
   type AchievementsCheck,
+  type BrokenDriver,
   type AchievementsView,
   type PhonePickFolder,
   type PhoneScreen,
@@ -129,6 +136,7 @@ import {
   type FenekShot,
   type FenekWay,
   type FenekProblem,
+  type FenekReason,
   type FenekTurn,
   MC_ACT_PROBLEMS,
   type McActProblem,
@@ -420,6 +428,14 @@ function packDue(instanceId: string): Promise<ModsPackDue | null> {
   return invoke<ModsPackDue | null>('mods_pack_due', { instanceId });
 }
 
+/** The computer's graphics driver when the game is known to crash in it (Windows
+ * only); none when it cannot be told, so Play never stops on this. */
+function brokenDriver(instanceId: string): Promise<BrokenDriver | null> {
+  return invoke<BrokenDriver | null>('broken_driver_before_launch', { instanceId }).catch(
+    () => null,
+  );
+}
+
 /** On a phone, the installation's picture for the game screen while the game starts;
  * the game starts without it when it cannot be drawn or kept. */
 async function keepGameCover(instanceId: string): Promise<void> {
@@ -647,7 +663,9 @@ export const ipc = {
   smoothNeed: (instanceId: string): Promise<SmoothPreview> =>
     invoke<SmoothPreview>('smooth_need', { instanceId }),
   driverOffer: (): Promise<DriverOffer | null> => invoke<DriverOffer | null>('driver_offer'),
-  openDriverPage: (): Promise<void> => invoke('open_driver_page'),
+  /** `crash`: the vendor of the driver a game crashed in (`details.vendor`). */
+  openDriverPage: (crash?: string): Promise<void> =>
+    invoke('open_driver_page', crash === undefined ? {} : { crash }),
   gamepadOn: (payload: GamepadPayload, requestId?: string): Promise<InstanceSummary> =>
     invoke<InstanceSummary>('gamepad_on', { request: mutation(payload, requestId) }),
   gamepadOff: (payload: GamepadPayload, requestId?: string): Promise<InstanceSummary> =>
@@ -919,6 +937,7 @@ export const ipc = {
       () => null,
     );
     if (!(await askToStart(instanceId, Array.isArray(found) ? found : []))) return null;
+    if (!(await askDriverBeforeLaunch(await brokenDriver(instanceId)))) return null;
     await keepGameCover(instanceId);
     return invoke<RunSummary>('launch_game', {
       request: mutation(
@@ -950,6 +969,7 @@ export const ipc = {
       () => null,
     );
     if (!(await askToStart(instanceId, Array.isArray(found) ? found : []))) return null;
+    if (!(await askDriverBeforeLaunch(await brokenDriver(instanceId)))) return null;
     await keepGameCover(instanceId);
     return invoke<RunSummary>('launch_game', {
       request: mutation({ instanceId, world }, requestId),
@@ -1143,6 +1163,8 @@ export const ipc = {
       | 'act_done'
       | 'act_undo'
       | 'suggest'
+      | 'helped_yes'
+      | 'helped_no'
       | 'report',
     act?: string,
   ): Promise<void> => invoke('stats_fenek', { step, act: act ?? null }),
@@ -1352,9 +1374,13 @@ export const ipc = {
   /** Asks Fenek, with the conversation's latest turns. */
   fenekAsk: (text: string, lang: string, earlier: FenekTurn[]): Promise<FenekAnswer> =>
     invoke<FenekAnswer>('fenek_ask', { text, lang, earlier }),
-  /** Reports one of Fenek's answers, with the question before it. */
-  fenekReport: (question: string, answer: FenekAnswer): Promise<void> =>
-    invoke('fenek_report', { question, answer }),
+  /** Reports one of Fenek's answers, with the question before it and what was wrong. */
+  fenekReport: (
+    question: string,
+    answer: FenekAnswer,
+    reason: FenekReason,
+    lang: string,
+  ): Promise<void> => invoke('fenek_report', { question, answer, reason, lang }),
   /** Opens a help page of the site one of Fenek's answers named. */
   /** Sends one question Fenek could not answer to the help's list, on the player's press. */
   fenekSuggest: (question: string, lang: string): Promise<void> =>
@@ -2417,6 +2443,8 @@ export const ipc = {
   appMenu: (): Promise<AppMenuOffer | null> => invoke<AppMenuOffer | null>('app_menu'),
   /** The website link the launcher was opened with, once; null when none waits. */
   siteLinkTake: (): Promise<CoreSiteLink | null> => invoke<CoreSiteLink | null>('site_link_take'),
+  /** The game's menu asked for "Invite friends" just now; once. */
+  gameInviteTake: (): Promise<boolean> => invoke<boolean>('game_invite_take'),
   /** The screenshot the game's [To a friend] asked the friends window for, once. */
   gameShotTake: (): Promise<GameShot | null> => invoke<GameShot | null>('game_shot_take'),
   /** Linux AppImage: puts the launcher into the application menu. */
@@ -2538,6 +2566,7 @@ const AFTER_FIRST_SCREEN = new Set([
   'earn_view',
   'feed_server_ads',
   'friends_state',
+  'game_invite_take',
   'game_shot_take',
   'mc_friends_state',
   'notification_clicked',
@@ -2747,6 +2776,13 @@ export function onDataMoveProgress(handler: (progress: DataMoveProgress) => void
 /** The game's [To a friend] asked for the friends window: `ipc.gameShotTake` gives the shot. */
 export function onGameShot(handler: () => void): () => void {
   return listenTo<null>('gallery://to-friend', () => {
+    handler();
+  });
+}
+
+/** "Invite friends" was pressed in the game's menu: `ipc.gameInviteTake`. */
+export function onGameInvite(handler: () => void): () => void {
+  return listenTo<null>('worlds://invite', () => {
     handler();
   });
 }

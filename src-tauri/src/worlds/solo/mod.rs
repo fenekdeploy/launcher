@@ -56,6 +56,17 @@ pub fn phone_guests(tier: crate::smooth::Tier, physical_mib: Option<u64>) -> u32
     }
 }
 
+/// The game's own menus that get "Invite friends", for the mod: the pause menu and
+/// "Open to LAN". On a phone the game screen has its own button over the pause menu, and one
+/// that hosts for nobody (`guests`) gets none.
+pub fn menu_buttons(guests: u32) -> Option<&'static str> {
+    match (guests, crate::smooth::PHONE) {
+        (0, _) => None,
+        (_, true) => Some("lan"),
+        (_, false) => Some("pause,lan"),
+    }
+}
+
 /// Friends at once in a world this device hosts: a computer's are the mod's.
 pub fn guest_limit(state: &AppState) -> u32 {
     if crate::smooth::PHONE {

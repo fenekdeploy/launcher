@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { AchievementsCheck, DecorCatalog, DecorItem } from '../../lib/contracts';
+import { Dialog } from '../../components/Dialog';
 import { AchievementToast } from './AchievementToast';
 import { checkAchievements, resetAchievements } from './achievements';
 import { onePerSlot, rewardsOf } from './rewards';
@@ -147,6 +148,26 @@ describe('rewards of achievements', () => {
     await act(() => checkAchievements());
     const window = await screen.findByRole('dialog');
     expect(window).toHaveTextContent('+2 trophies');
+  });
+
+  it('waits while another window is open, where it could not be pressed', async () => {
+    answer(fresh(['hours_10']));
+    const both = (crash: boolean) => (
+      <>
+        <AchievementToast onOpen={() => undefined} onCosmetics={() => undefined} />
+        {crash && (
+          <Dialog title="The game closed" onClose={() => undefined}>
+            {null}
+          </Dialog>
+        )}
+      </>
+    );
+    const { rerender } = render(both(true));
+    await act(() => checkAchievements());
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    expect(screen.getByRole('dialog')).toHaveTextContent('The game closed');
+    rerender(both(false));
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Bunny ears');
   });
 
   it('keeps the plain toast when nothing earned brings a cosmetic', async () => {

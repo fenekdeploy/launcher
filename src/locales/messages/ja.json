@@ -92,7 +92,7 @@
         "faq1q": "登録者が少なくても参加できる？",
         "faq1a": "はい。報酬は登録者数ではなく再生回数で決まります。新しいチャンネルのショート動画でも、数千回再生されることがあります。",
         "faq2q": "本当にお金がもらえる？",
-        "faq2a": "はい。残高が{threshold}に達すると、USDTなどの暗号資産でウォレットに報酬が届きます。USDTは、1枚あたり約1米ドルの価値を保つように作られています。",
+        "faq2a": "はい。残高が{threshold}に達すると、USDTなどの暗号資産でウォレットに報酬が届きます。USDTは米ドルに連動し、1枚あたり約1米ドルの価値を保つように作られています。",
         "faq3q": "どこに投稿できる？",
         "faq3a": "YouTube、VK Video、VKの投稿、Twitch、Twitchのクリップ、Telegram、Rutubeに投稿できます。投稿先は今後も追加予定です。同じ動画をすべての投稿先に投稿してもかまいません。"
       },
@@ -2376,7 +2376,8 @@
       "runningCommand": "コマンドを実行中…",
       "offline": "インターネットに接続されていません。インストール済みのバージョンは起動できますが、Microsoftアカウントのオンライン認証ができないため、マルチプレイやRealmsが利用できない場合があります。インストールや修復は、接続が戻るまで順番待ちになります。",
       "graphicsRestarted": "別のグラフィックモードでゲームを再起動しました。",
-      "retry": "インストールを再試行"
+      "retry": "インストールを再試行",
+      "backToGame": "ゲームに戻る"
     },
     "createForm": {
       "title": "新規インスタンス",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "別のデバイスで開いています",
           "openNotice": "この中のワールドが別のデバイスで開かれています。ここでも開くと、両方のコピーが保存されます。"
         },
-        "syncOff": "「{name}」はこの端末だけに保存されます。クラウドのコピーはそのまま残ります。",
+        "syncOff": "ワールド「{name}」はこの端末だけに保存されます。クラウドのコピーはそのまま残ります。",
         "syncOn": "「{name}」の同期を再開しました。"
       },
       "graphicsByPack": "Modパックの作者による設定",
@@ -2749,8 +2750,9 @@
       "phoneRendererAuto": "自動",
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
-      "phoneRendererHint": "自動では、1.17以降にはMobileGlues、1.16および古いModパックにはGL4ESを選びます。ゲームやModの表示に問題がある場合だけ変更してください。",
-      "phoneRendererWarnMobileglues": "MobileGluesはOpenGL 2.1の固定機能に対応していないため、Minecraft 1.16以前では画面に何も表示されないことがあります。GL4ES（または「自動」）を使ってください。"
+      "phoneRendererHint": "「自動」では、Minecraft 1.17以降のModパックにはMobileGlues、1.16以前のModパックにはGL4ESを選びます。ゲームやModの表示に問題がある場合だけ変更してください。",
+      "phoneRendererWarnMobileglues": "MobileGluesはOpenGL 2.1の固定機能に対応していないため、Minecraft 1.16以前では画面に何も表示されないことがあります。GL4ESまたは「自動」を選んでください。",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "推奨: {mib, number, ::group-off} MiB（{reason}）",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "別のGPUで起動",
         "compat_mode": "互換モードで起動",
         "without_sandbox": "サンドボックスなしで起動",
-        "move_data": "安全なフォルダーにデータを移動"
+        "move_data": "安全なフォルダーにデータを移動",
+        "update_driver": "グラフィックスドライバーを更新"
       },
       "kinds": {
         "jvm_option": {
@@ -2894,7 +2897,7 @@
         "mod_failed_to_load": {
           "title": "Modを起動できませんでした",
           "cause": "Modローダーが{modId, select, none {Mod} other {Mod {modId}}}を起動している途中で、エラーが発生しました。",
-          "fix": "このModを更新するか削除してください。最近クラッシュするようになった場合は、最後に追加したModを削除してみてください。"
+          "fix": "このModを更新するか削除してください。最近クラッシュするようになった場合は、最後に追加したModを削除してください。"
         },
         "optifine_conflict": {
           "title": "OptiFineを使用できません",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "ゲームのメモリが不足しました",
           "cause": "{options, select, none {ゲームが割り当てられた {memory, number, ::group-off} MiBのメモリをすべて使い切りました。} other {ゲームがJVMオプション {options} で割り当てられた {memory, number, ::group-off} MiBのメモリをすべて使い切りました。}}",
-          "fix": "{options, select, none {インスタンスに割り当てるメモリを増やしてください。まずは {suggested, number, ::group-off} MiBを試してください。Modが多い場合やシェーダーを使う場合、描画距離が長い場合は、さらに必要です。} other {インスタンスのJVMオプションから {options} を削除し、インスタンスの設定でメモリを指定してください。まずは {suggested, number, ::group-off} MiBを試してください。JVMオプションはこの設定より優先されます。}}"
+          "fix": "{options, select, none {{suggested, select, none {このスマホには、ゲームに追加で割り当てられるメモリがありません。描画距離を短くするか、Modやシェーダーをいくつか外してから、もう一度起動してください。} other {インスタンスに割り当てるメモリを増やしてください。まずは {suggested, number, ::group-off} MiBを試してください。Modが多い場合やシェーダーを使う場合、描画距離が長い場合は、さらに必要です。}}} other {インスタンスのJVMオプションから {options} を削除し、インスタンスの設定でメモリを指定してください。まずは {suggested, number, ::group-off} MiBを試してください。JVMオプションはこの設定より優先されます。}}"
         },
         "pack_needs_memory": {
           "title": "Modパックにもっとメモリが必要です",
@@ -3018,7 +3021,7 @@
         },
         "phone_graphics": {
           "title": "スマホのグラフィックスでクラッシュ",
-          "cause": "スマホのグラフィックス処理{vendor, select, adreno {（Adreno）} mali {（Mali）} powervr {（PowerVR）} xclipse {（Xclipse）} mobileglues {（MobileGluesレイヤー）} gl4es {（gl4esレイヤー）} other {}}でゲームがクラッシュしました：{module}。",
+          "cause": "スマホのグラフィックスドライバー{vendor, select, adreno {（Adreno）} mali {（Mali）} powervr {（PowerVR）} xclipse {（Xclipse）} mobileglues {（MobileGluesレイヤー）} gl4es {（gl4esレイヤー）} other {}}でゲームがクラッシュしました：{module}。",
           "fix": "グラフィックス設定を下げ、シェーダーをオフにしてください。繰り返し起きる場合は、スマホのシステムを更新し、クラッシュレポートを送ってください。この機種での問題を調べる手がかりになります。"
         },
         "phone_crash": {
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "この問題はFenek {version}で修正済みです。ランチャーを更新して、ゲームをもう一度起動してください。",
       "updateLauncher": "ランチャーを更新",
-      "compatAuto": "グラフィックカードでゲームを起動できなかったため、ランチャーが自動で互換モードをオンにして、もう一度起動しています。互換モードはインスタンスの設定でオフにできます。"
+      "compatAuto": "グラフィックカードでゲームを起動できなかったため、ランチャーが自動で互換モードをオンにして、もう一度起動しています。互換モードはインスタンスの設定でオフにできます。",
+      "loaderModList": {
+        "title": "{loader}のMod一覧でエラー",
+        "cause": "{loader}のMod一覧でクラッシュが発生しました。Modではなく、Modローダー自体の不具合です。",
+        "fix": "次回はMod一覧で検索や並べ替えを使わないでください。Modやワールドに問題はありません。"
+      }
     },
     "reports": {
       "offer": "開発者にレポートを送信",
@@ -3386,7 +3394,19 @@
       "allMine": "自分のレビューすべて",
       "fresh": "新着",
       "retry": "再試行",
-      "needWords": "まずは短いメッセージを書いてください。"
+      "needWords": "まずは短いメッセージを書いてください。",
+      "complaint": {
+        "legend": "サーバー「{name}」にどんな問題がありますか？",
+        "reasons": {
+          "not_working": "参加できない・動作しない",
+          "scam": "詐欺：お金やパスワードを要求される",
+          "abuse": "迷惑行為・暴言・成人向けコンテンツ",
+          "wrong_info": "説明が事実と違う",
+          "other": "その他"
+        },
+        "details": "詳しい内容（任意）",
+        "detailsExample": "例：チャットでアカウントのパスワードを聞かれる"
+      }
     },
     "deleteInstance": {
       "delete": "インスタンスを削除",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "OSがユーザーごとに用意するフォルダーです。",
           "custom": "自分で選んだフォルダーです。",
-          "portable": "ポータブルモード：データをランチャーと同じ場所に保存するので、フォルダーごと別のパソコンに移せます。"
+          "portable": "ポータブルモード：データをランチャーと同じ場所に保存するので、フォルダーごと別のパソコンに移せます。",
+          "defaultForJava": "Javaがユーザーフォルダー名を読み取れないため、ProgramData内に用意した自分専用のフォルダーです。"
         },
         "choose": "別のフォルダーに移動…",
         "toDefault": "既定のフォルダーに戻す",
@@ -4030,7 +4051,7 @@
       "forYouTitle": "「あなた向け」タブ",
       "forYouHint": "「あなた向け」に表示するカードを選べます。各カードの⋯メニューから非表示にすることもできます。",
       "forYouResume": "ゲームの続き",
-      "forYouResumeHint": "最近遊んだ1～2個のインスタンスをすぐに起動できます。プレイ時間も表示します。",
+      "forYouResumeHint": "最近遊んだ1～2個のインスタンスをすぐに起動できます。",
       "forYouMods": "インスタンスに合うMod・Modパック",
       "forYouModsHint": "ゲームのバージョンとModローダーに対応したMod、シェーダー、Modパックを紹介します。",
       "forYouServers": "バージョンに合うサーバー",
@@ -4041,13 +4062,13 @@
       "forYouTipHint": "ランチャーの機能やショートカットキーのヒントを毎日紹介します。",
       "videoLanguagesTitle": "動画・配信の言語",
       "videoLanguagesHint": "表示言語に合わせるか、好きな言語を{max, number}個まで選べます。",
-      "videoLangInterface": "表示言語に合わせる（{language}）",
-      "videoLangCustom": "選択した言語（{count, number}）",
       "videoLangSearch": "{count, number}言語から検索",
-      "videoLangEmpty": "言語が選ばれていないため、表示言語（{language}）を使用します。",
       "videoLangLimit": "選べる言語は{max, number}個までです。別の言語を追加するには、選択した言語を1つ外してください。",
       "videoLangRemove": "{name}を外す",
-      "videoLangInterfaceNote": "表示言語（{language}）に合わせて、動画や配信を自動で選びます。"
+      "videoLangAsInterface": "{language}（表示言語と同じ）",
+      "videoLangChange": "変更",
+      "videoLangPicked": "{max, number}件中{count, number}件を選択",
+      "videoLangDone": "完了"
     },
     "privacy": {
       "stats": "匿名の統計情報",
@@ -4533,7 +4554,7 @@
         "otherOpen": "{name}の{date}のスクリーンショットを開く"
       },
       "start": {
-        "title": "プレイすると画像が集まります",
+        "title": "スクリーンショットはここに表示されます",
         "text": "すべてのインスタンスのスクリーンショットがここに自動で集まり、インスタンスや日付ごとに表示されます。",
         "steps": "使い方",
         "create": "インスタンスを作成",
@@ -4869,7 +4890,10 @@
         "turnOn": "一緒に有効になるもの：{names}",
         "held": "{title}：カタログでこのファイルに有害なコードがないか確認中のため、まだインストールできません。",
         "instead": "このプロジェクトのバージョン{number}は、このインスタンスに対応しています。",
-        "takeInstead": "バージョン{number}を使う"
+        "takeInstead": "バージョン{number}を使う",
+        "gameRunning": "ゲームが起動中です。ワールドを保存してゲームを終了してから、インストールを開始します。",
+        "closeAndInstall": "ゲームを終了してインストール",
+        "closing": "ゲームを終了中…"
       },
       "problems": {
         "intro": "Modファイルの情報によると、次の問題でゲームが起動しない可能性があります：",
@@ -4918,7 +4942,12 @@
         "fixPlay": "修正してプレイ",
         "playNewer": "{n}に更新してプレイ",
         "playOlder": "{n}に戻してプレイ",
-        "playOff": "無効にしてプレイ"
+        "playOff": "無効にしてプレイ",
+        "driverTitle": "このグラフィックスドライバーではゲームがクラッシュします",
+        "driverHelp": "このバージョンのドライバーでは、ほかのプレイヤーのゲームでクラッシュが多く発生しています。そのまま起動すると、このバージョンについては今後確認しません。",
+        "driverText": "{maker}のドライバー{version}では、ゲームが頻繁にクラッシュします。新しいドライバーに更新すると直る可能性があります。",
+        "driverTextFix": "{maker}のドライバー{version}では、ゲームが頻繁にクラッシュします。バージョン{fix}では、この問題が修正されています。",
+        "driverUpdate": "グラフィックスドライバーを更新"
       },
       "world": {
         "title": "マップ「{title}」を「{name}」に追加",
@@ -6088,7 +6117,7 @@
       "modsFrom": "インスタンス「{name}」より。",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "{nick}がこのワールドを公開すると、Ping値が下がります。ルーム内で最も高いPing値は、現在の{now, number} msから約{worst, number} msになります。",
-      "modsGuests": "友達が参加すると、そのゲームに必要なModが渡されます。新しく追加されるModは、先に確認できます。",
+      "modsGuests": "友達がルームに参加すると、まだ持っていないModを先に確認できます。その後、ランチャーが必要なModをインストールします。",
       "restartingNow": "再起動中",
       "stages": {
         "server": "ワールドのサーバーとJavaを準備中",
@@ -6315,7 +6344,8 @@
         "wake_failed": "ワールドを開けませんでした。オーナーのパソコンの電源が切れているか、処理中のようです。時間をおいてもう一度お試しください。",
         "solo_harmful_mods": "このインスタンスの一部のModは、有害と判断されたためブロックされています。",
         "handoff_active": "現在、このワールドを別のメンバーに引き継いでいます。引き継ぎが終わるまで待つか、キャンセルしてください。",
-        "hosting_active": "現在、ワールドが開かれています。ホストを引き継ぐ前に、ワールドを閉じてください。"
+        "hosting_active": "現在、ワールドが開かれています。ホストを引き継ぐ前に、ワールドを閉じてください。",
+        "no_files_yet": "このワールドにはまだファイルがありません。誰かが初めてプレイすると表示されます。"
       },
       "import": {
         "open": "ワールドをインポート",
@@ -6415,10 +6445,18 @@
         "inviteTitle": "友達を招待しよう",
         "inviteText": "「フレンド」のチャットや、いつも使っているメッセージアプリでコードを送りましょう。",
         "playTitle": "一緒に遊ぼう",
-        "playText": "あなたのランチャーを開いている間、ワールドに参加できます。遊び終わるたびに、ランチャーがバックアップを保存します。"
+        "playText": "あなたのランチャーを開いている間、ワールドに参加できます。遊び終わるたびに、ランチャーがバックアップを保存します。",
+        "phoneText": "コードで友達のワールドに参加したり、ゲーム内から自分のワールドに友達を招待したりできます。",
+        "phoneSteps": "自分のワールドに友達を招待するには",
+        "openTitle": "自分のワールドに入りましょう",
+        "openText": "ゲームを起動して、シングルプレイのワールドに入りましょう。",
+        "callTitle": "「友達を招待」をタップしましょう",
+        "callText": "ボタンはゲームのポーズメニューと、このタブにあります。",
+        "phonePlayText": "ゲームをプレイしている間は、ワールドが公開されたままになります。"
       },
       "tip": {
-        "mods": "ワールドでModを使いたい？ ワールドを作るときに、Mod入りのインスタンスを選びましょう。友達にもランチャーが同じModを自動でインストールします。"
+        "mods": "ワールドでModを使いたい？ ワールドを作るときに、Mod入りのインスタンスを選びましょう。友達にもランチャーが同じModを自動でインストールします。",
+        "phone": "ゲームを起動してシングルプレイのワールドに入り、ポーズメニューで「友達を招待」を押しましょう。ゲームをプレイしている間は、ワールドが公開されます。"
       },
       "friendsNow": {
         "title": "オンラインのフレンド",
@@ -6526,12 +6564,11 @@
         "quests": "{nick}が「{room}」で{count, plural, other {#個のクエスト}}をクリアしました"
       },
       "waiting": {
-        "closedTitle": "ワールドは閉じています。開けるのは{owner}だけです",
-        "closedText": "ワールドは{owner}のパソコンに保存されています。開いている間だけ参加できます。",
+        "closedText": "公開できるのは{owner}だけです",
         "sleepingTitle": "ワールドはお休み中。参加して起こそう",
         "sleepingText": "ワールドは{owner}のパソコンに保存されていて、パソコンの電源は入っています。約30秒でワールドが開きます。",
-        "openTitle": "ワールドは公開中：{max}人中{online}人がプレイ中",
-        "openText": "{owner}のパソコンでワールドが開いています。「参加」を押すと入れます。",
+        "openTitle": "{max}人中{online}人がプレイ中",
+        "openText": "{owner}がワールドを公開しています",
         "usual": "いつもは{from}～{to}に公開",
         "write": "メッセージ",
         "askOpen": "公開をお願い",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "ゲーム本体、Java、ワールドのMod。Modをインストールする前に、ランチャーでどんなModか確認できます。",
         "prepButton": "先にダウンロード",
         "prepDone": "すべてダウンロード済みです。ワールドが開いたら数秒で参加できます。",
-        "notify": "ワールドが開いたら通知"
+        "notify": "ワールドが開いたら通知",
+        "closedTitle": "ワールドは非公開"
       },
       "signedOut": {
         "ownTitle": "自分のワールドで友達と遊ぼう",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "フレンドとチャット",
         "friendsText": "今遊んでいるフレンドや、参加できるワールドがわかります。",
         "reviewsTitle": "レビューとカタログ",
-        "reviewsText": "Modを評価したり、自分のプロジェクトをカタログに追加したりできます。"
+        "reviewsText": "Modを評価したり、自分のプロジェクトをカタログに追加したりできます。",
+        "phoneOwnText": "コードで友達のワールドに参加できます。IPアドレスやポートの設定は不要。自分のワールドには、ゲーム内からそのまま友達を招待できます。"
       },
       "check": {
         "menu": "接続診断",
@@ -6700,7 +6739,9 @@
           "done": "引き継ぎが完了しました。",
           "failed": "引き継ぎに失敗しました。"
         }
-      }
+      },
+      "keptOnPhone": "このスマホに保存",
+      "phoneRoom": "ルームを公開するにはパソコンが必要です。スマホではゲームから直接友達を招待できます。シングルプレイのワールドに入って「友達を招待」をタップしてください。"
     },
     "advancements": {
       "title": "進捗",
@@ -8083,9 +8124,6 @@
         },
         "secret": "コードやパスワードのような内容が含まれています。フェネックには不要な情報なので、メッセージは送信されませんでした。",
         "menu": "フェネックのチャット操作",
-        "report": "直前の回答を報告",
-        "reportHint": "運営が回答と質問を確認します",
-        "reported": "ありがとうございます！運営がこの回答を確認します。",
         "clear": "会話を削除",
         "clearAsk": "フェネックとの会話を削除しますか？会話はこの端末にのみ保存されています。",
         "clearYes": "削除",
@@ -8234,6 +8272,20 @@
           "backupWorld": "ワールド「{name}」をバックアップ",
           "backupWorldDone": "ワールド「{name}」のバックアップを作成しました。",
           "worldMissing": "このインスタンスには「{name}」というワールドはありません。"
+        },
+        "helped": {
+          "ask": "役に立ちましたか？",
+          "yes": "はい",
+          "no": "いいえ",
+          "why": "何がよくなかったですか？",
+          "hint": "運営に共有されるのは、この質問と回答だけです。名前やほかの会話は含まれません。",
+          "reasons": {
+            "off_topic": "質問と違う",
+            "not_worked": "解決しなかった",
+            "unclear": "わかりにくい"
+          },
+          "again": "別の回答を試す",
+          "askAgain": "役に立たなかった。別の答えを教えて。"
         }
       },
       "safetyTipShort": "パスワードやメール・SMSで届くコードは、フレンドにも絶対に教えないでください。"
@@ -9091,7 +9143,11 @@
         "afterText": "ランチャーがドライバーを検出し、自動で互換モードをオフにします。",
         "openMaker": "{maker}のサイトを開く",
         "openWindows": "Windows Updateを開く",
-        "notNow": "今はしない"
+        "notNow": "今はしない",
+        "crashTitle": "グラフィックスドライバーを更新しますか？",
+        "crashLead": "グラフィックスドライバーのエラーでゲームがクラッシュしました。通常は、ドライバーを更新すると直ります。",
+        "crashAfterTitle": "更新したら、もう一度プレイ",
+        "crashAfterText": "またゲームがクラッシュする場合は、互換モードで起動してください。"
       },
       "auto": {
         "title": "ゲームをよりスムーズにしました",
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "JVMオプションは制御文字を含めず、1行で入力してください。",
     "Couldn’t check Java": "Javaを確認できませんでした",
     "Couldn’t start Java.": "Javaを起動できませんでした。",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Javaの起動が許可されていません。ウイルス対策ソフトやシステムのセキュリティ設定でブロックされている可能性があります。ランチャーのJavaの起動を許可してから、もう一度お試しください。",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Javaの起動がブロックされました。ウイルス対策ソフトやシステムのセキュリティ設定が原因の可能性があります。ランチャーが使うJavaの起動を許可してから、もう一度お試しください。",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyModにはサーバー機能がありません。Mod入りのワールドにはFabric、Quilt、Forge、NeoForgeのいずれかが必要です。",
     "LabyMod isn’t available for this game version while parental control is on.": "ペアレンタルコントロールがオンの間は、このゲームバージョンでLabyModを利用できません。",
     "LabyMod isn’t available on this system yet.": "LabyModはまだこのシステムに対応していません。",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "このサーバーのゲームバージョンはまだ不明です。",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "このJavaはAppleシリコン搭載Mac用のため、このMacでは起動できません。ゲームの設定で別のJavaを選ぶか、ランチャーに選択を任せてください。",
     "Handoff failed: the world’s settings are too big.": "ホストを引き継げませんでした。ワールドの設定データが大きすぎます。",
-    "Hosting was stopped while the world started.": "ワールドの起動中にホストが停止されました。"
+    "Hosting was stopped while the world started.": "ワールドの起動中にホストが停止されました。",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Javaがこのフォルダーのパスを読み取れないため、ここからゲームを起動できません。パスに半角英数字のみを使い、「!」を含まないフォルダーを選んでください。",
+    "This world hasn’t been played yet, so it has no files.": "このワールドはまだプレイされていないため、ファイルがありません。"
   }
 }

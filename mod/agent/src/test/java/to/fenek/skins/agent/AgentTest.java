@@ -9,7 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
@@ -19,8 +21,13 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FrameNode;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.JumpInsnNode;
+import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.VarInsnNode;
 
 class AgentTest {
     /** As the obfuscated game has it: PlayerInfo is "a", PlayerSkin is "b". */
@@ -104,7 +111,8 @@ class AgentTest {
         List<Agent.Pair> pairs = Agent.targets();
         List<String> names = new ArrayList<>();
         for (Agent.Pair pair : pairs) {
-            assertTrue(pair.hook.owner.equals(HOOKS) || pair.hook.owner.equals(Agent.CHAT_HOOKS), pair.hook.owner);
+            assertTrue(pair.hook.owner.equals(HOOKS) || pair.hook.owner.equals(Agent.CHAT_HOOKS)
+                    || pair.hook.owner.equals(Agent.MENU_HOOKS), pair.hook.owner);
             names.add(pair.hook.name);
             if (pair.hook.name.equals("skin")) {
                 assertEquals("net/minecraft/client/multiplayer/PlayerInfo", pair.in);
@@ -134,6 +142,51 @@ class AgentTest {
         // The screenshot line's words ("Screenshot to a friend"): the chat's line first thing, the clicked
         // word's event in a screen, both or neither.
         assertEquals(names.contains(Agent.SHOT), names.contains(Agent.CLICKED), names.toString());
+        // "Invite friends" in the game's menus: the end of both screens' init(), wherever there is a door.
+        Set<String> menus = new HashSet<>();
+        for (Agent.Pair pair : pairs) {
+            if (pair.hook.owner.equals(Agent.MENU_HOOKS)) {
+                assertEquals("init()V", pair.getter.name + pair.getter.desc);
+                menus.add(pair.hook.name + " " + pair.in);
+            }
+        }
+        assertEquals(any ? new HashSet<>(Arrays.asList("pause net/minecraft/client/gui/screens/PauseScreen",
+                "lan net/minecraft/client/gui/screens/ShareToLanScreen")) : new HashSet<>(), menus);
+    }
+
+    /** A hook at the end of a method with no result gets the object alone, before each return. */
+    @Test
+    void theEndOfAMethodWithNoResultCallsItsHook() {
+        ClassNode node = new ClassNode();
+        node.version = Opcodes.V1_8;
+        node.name = "t/Menu";
+        node.superName = "java/lang/Object";
+        MethodNode init = new MethodNode(Opcodes.ACC_PROTECTED, "init", "(I)V", null, null);
+        LabelNode other = new LabelNode();
+        init.instructions.add(new VarInsnNode(Opcodes.ILOAD, 1));
+        init.instructions.add(new JumpInsnNode(Opcodes.IFEQ, other));
+        init.instructions.add(new InsnNode(Opcodes.RETURN));
+        init.instructions.add(other);
+        init.instructions.add(new FrameNode(Opcodes.F_NEW, 2, new Object[] {"t/Menu", Opcodes.INTEGER}, 0, new Object[0]));
+        init.instructions.add(new InsnNode(Opcodes.RETURN));
+        init.maxLocals = 2;
+        init.maxStack = 1;
+        node.methods.add(init);
+        ClassWriter writer = new ClassWriter(0);
+        node.accept(writer);
+        Agent.Pair pair = Agent.pair(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "t/Menu", "init", "(I)V", false),
+                new MethodInsnNode(Opcodes.INVOKESTATIC, "t/Hooks", "end", "(Lt/Screen;)V", false));
+        ClassNode out = new ClassNode();
+        new ClassReader(Agent.hook(writer.toByteArray(), Arrays.asList(pair))).accept(out, 0);
+        int calls = 0;
+        for (AbstractInsnNode insn : out.methods.get(0).instructions.toArray()) {
+            if (insn.getOpcode() == Opcodes.INVOKESTATIC) {
+                assertEquals(Opcodes.ALOAD, insn.getPrevious().getOpcode());
+                assertEquals(Opcodes.RETURN, insn.getNext().getOpcode());
+                calls++;
+            }
+        }
+        assertEquals(2, calls);
     }
 
     /** A door with a check that takes an argument, and a login that calls the door's check without one. */

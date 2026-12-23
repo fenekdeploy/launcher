@@ -6,7 +6,8 @@
 // `picture.png` (a square PNG with a transparent background, 1024 px or more),
 // `monochrome.svg` (the same drawing in one color, for Android's themed icons) and,
 // when the picture comes with them, `picture.svg` (its vector, for the logos at any
-// size) and `windows.ico` (a hand-made ICO for every taskbar scale).
+// size), `windows.ico` (a hand-made ICO for every taskbar scale) and `menu-bar.svg` (a
+// filled one-color silhouette for macOS's menu bar, which colors it to suit the bar).
 //
 // A new icon: a new folder, then `node scripts/app-icon.mjs <folder>`. Back to an older
 // one: `node scripts/app-icon.mjs 04`. With no folder it writes `current` again. Commit
@@ -14,7 +15,8 @@
 // Nothing else is drawn by hand; everything that shows the mark reads these files:
 //
 // - src-tauri/icons: Windows (icon.ico, also the installer's own icon and logo),
-//   macOS (icon.icns, on Apple's grid) and Linux (the PNGs tauri.conf.json lists);
+//   macOS (icon.icns, on Apple's grid; menu-bar.png, the tray icon there) and Linux (the
+//   PNGs tauri.conf.json lists);
 // - src-tauri/gen/android/.../res: the adaptive icon (picture on the tile color, the
 //   one-color drawing for themed icons) and the icon for older launchers;
 // - shared/brand/mark.svg: the logo of the launcher, the site and the panel, sharp at
@@ -60,6 +62,8 @@ const MAC_TILE = '#123b2a';
  * it shows at anywhere; a larger use takes `mark.svg` or the 512 px icon instead. */
 const MARK = 144;
 const CANVAS = 1024;
+/** macOS draws a menu bar item 18 pt high: 36 px on a Retina screen. */
+const MENU_BAR = 36;
 
 /** Android's densities: the 108 dp adaptive layers and the 48 dp legacy icon. */
 const DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
@@ -190,6 +194,17 @@ function main() {
     const mac = join(work, 'mac.svg');
     writeFileSync(mac, layout(picture, (824 * 0.98) / CANVAS, 'mac'));
     copyFileSync(join(cut(mac, join(work, 'apple')), 'icon.icns'), join(icons, 'icon.icns'));
+    // The menu bar: one color, which macOS turns black or white to suit the bar. A
+    // version without its own silhouette keeps the one in place.
+    if (existsSync(join(source, 'menu-bar.svg'))) {
+      copyFileSync(
+        join(
+          cut(join(source, 'menu-bar.svg'), join(work, 'bar'), [MENU_BAR]),
+          `${MENU_BAR}x${MENU_BAR}.png`,
+        ),
+        join(icons, 'menu-bar.png'),
+      );
+    }
 
     // Android: adaptive layers of 108 dp, the drawing within the 66 dp safe circle.
     const layers = Object.values(DENSITIES).map((k) => 108 * k);

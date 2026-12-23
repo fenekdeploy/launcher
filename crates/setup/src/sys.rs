@@ -18,8 +18,9 @@ use windows::Win32::System::Threading::{
 };
 use windows::Win32::UI::Shell::{
     FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_LocalAppData,
-    FOLDERID_Profile, FOLDERID_ProgramFiles, FOLDERID_ProgramFilesX86, FOLDERID_RoamingAppData,
-    FOLDERID_System, FOLDERID_Windows, KF_FLAG_DEFAULT, SHGetKnownFolderPath,
+    FOLDERID_Profile, FOLDERID_ProgramData, FOLDERID_ProgramFiles, FOLDERID_ProgramFilesX86,
+    FOLDERID_RoamingAppData, FOLDERID_System, FOLDERID_Windows, KF_FLAG_DEFAULT,
+    SHGetKnownFolderPath,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     EnumWindows, GetWindowThreadProcessId, IsWindowVisible, MB_ICONINFORMATION, MB_OK, MessageBoxW,
@@ -42,6 +43,11 @@ fn known(id: &GUID) -> Option<String> {
 
 pub fn local_appdata() -> Option<String> {
     known(&FOLDERID_LocalAppData)
+}
+
+/// `C:\ProgramData`: the player's own data folder when Java can't take the default one.
+pub fn program_data() -> Option<String> {
+    known(&FOLDERID_ProgramData)
 }
 
 pub fn roaming_appdata() -> Option<String> {
@@ -144,6 +150,8 @@ fn reg_string(root: HKEY, key: &str, value: Option<&str>) -> Option<String> {
     }
 }
 
+/// The NSIS package's entry in Windows' list of apps, removed with it.
+const UNINSTALL_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Fenek Launcher";
 /// Writes the player's own `Run` value (HKCU, no administrator): what starts when
 /// they sign in to Windows. Whether Windows took it.
 pub fn set_run_value(name: &str, command: &str) -> bool {
@@ -231,13 +239,7 @@ pub fn installed_dir() -> Option<String> {
         r"Software\Fenek Launcher contributors\Fenek Launcher",
         None,
     );
-    let uninstall = || {
-        reg_string(
-            HKEY_CURRENT_USER,
-            r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Fenek Launcher",
-            Some("InstallLocation"),
-        )
-    };
+    let uninstall = || reg_string(HKEY_CURRENT_USER, UNINSTALL_KEY, Some("InstallLocation"));
     manu.or_else(uninstall)
         .map(|d| d.trim().trim_matches('"').to_owned())
         .filter(|d| !d.is_empty())
@@ -245,11 +247,7 @@ pub fn installed_dir() -> Option<String> {
 
 /// The installed launcher's version, as the NSIS package wrote it.
 pub fn installed_version() -> Option<String> {
-    reg_string(
-        HKEY_CURRENT_USER,
-        r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Fenek Launcher",
-        Some("DisplayVersion"),
-    )
+    reg_string(HKEY_CURRENT_USER, UNINSTALL_KEY, Some("DisplayVersion"))
 }
 
 struct Search {

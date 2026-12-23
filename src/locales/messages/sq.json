@@ -92,7 +92,7 @@
         "faq1q": "Kam pak abonentë. Mund të marr pjesë?",
         "faq1a": "Po. Ne paguajmë për shikimet, jo për abonentët. Edhe një Short nga një kanal i ri mund të marrë mijëra shikime.",
         "faq2q": "Janë vërtet para?",
-        "faq2a": "Po. Sapo bilanci yt të arrijë {threshold}, pagesat dërgohen në portofolin tënd në monedha si USDT. USDT synon të ruajë vlerën prej rreth një dollari amerikan për monedhë.",
+        "faq2a": "Po. Sapo bilanci juaj të arrijë {threshold}, pagesat dërgohen në portofolin tuaj në monedha si USDT. USDT-ja është e lidhur me dollarin amerikan dhe synohet që vlera e saj të mbetet rreth një dollar për monedhë.",
         "faq3q": "Ku mund të publikoj?",
         "faq3a": "Në YouTube, VK Video dhe postime në VK, Twitch dhe klipe në Twitch, Telegram dhe Rutube. Më vonë do të shtojmë platforma të tjera. Të njëjtën video mund ta publikosh në të gjitha."
       },
@@ -2376,7 +2376,8 @@
       "gameRunning": "Loja është në punë.",
       "runningCommand": "Po ekzekutohet komanda…",
       "offline": "Nuk ka lidhje interneti. Versionet e instaluara mund të nisen, por llogaritë Microsoft nuk mund të verifikohen në internet, ndaj loja me shumë lojtarë dhe Realms mund të mos funksionojnë. Instalimet dhe riparimet do të presin në radhë derisa të rikthehet lidhja.",
-      "graphicsRestarted": "Loja u rinis me një mënyrë tjetër grafike."
+      "graphicsRestarted": "Loja u rinis me një mënyrë tjetër grafike.",
+      "backToGame": "Kthehu në lojë"
     },
     "createForm": {
       "title": "Instalim i ri",
@@ -2700,7 +2701,7 @@
           "lock": "Kyç vështirësinë",
           "lockHint": "Nuk do të mund ta ndryshosh në lojë, por këtu mund ta shkyçësh kur të duash.",
           "cheats": "Lejo hilet",
-          "cheatsHint": "Të lejon të përdorësh /gamemode, /time, /tp dhe komanda të tjera. Përparimet vazhdojnë të funksionojnë.",
+          "cheatsHint": "Të lejon të përdorësh /gamemode, /time, /tp dhe komanda të tjera. Përparimet mund t'i arrish si më parë.",
           "hardcore": "Botë Hardcore: vështirësia është gjithmonë «E vështirë» dhe loja e kyç atë.",
           "inUse": "Kjo botë është e hapur në lojë. Mbylle për t'i ndryshuar rregullat.",
           "written": "U ruajt në botë. Loja do t'i zbatojë ndryshimet herën tjetër që të hapet bota.",
@@ -2733,7 +2734,7 @@
           "openElsewhere": "e hapur në një pajisje tjetër",
           "openNotice": "Një nga këto botë është e hapur në një pajisje tjetër. Nëse e hap edhe këtu, do të ruhen të dyja kopjet."
         },
-        "syncOff": "«{name}» mbetet vetëm në këtë pajisje. Kopja në re mbetet atje.",
+        "syncOff": "Bota «{name}» tani ruhet vetëm në këtë pajisje. Kopja e saj në re nuk fshihet.",
         "syncOn": "«{name}» po sinkronizohet sërish."
       },
       "graphicsByPack": "Caktuar nga autori i paketës së modeve",
@@ -2750,7 +2751,8 @@
       "phoneRendererMobileglues": "MobileGlues",
       "phoneRendererGl4es": "GL4ES",
       "phoneRendererHint": "Auto zgjedh MobileGlues për 1.17+ dhe GL4ES për paketat e modeve me versionin 1.16 ose më të vjetër. Ndryshojeni vetëm nëse loja ose një mod ka gabime në shfaqjen e grafikës.",
-      "phoneRendererWarnMobileglues": "MobileGlues nuk i mbështet funksionet fikse të OpenGL 2.1 — në Minecraft 1.16 dhe versionet më të vjetra ekrani mund të shfaqet bosh; përdor GL4ES (ose Auto)."
+      "phoneRendererWarnMobileglues": "MobileGlues nuk i mbështet funksionet fikse të OpenGL 2.1, ndaj në Minecraft 1.16 dhe versionet më të vjetra ekrani mund të mbetet bosh. Zgjidhni GL4ES ose Auto.",
+      "memoryUnit": "MiB"
     },
     "memory": {
       "recommended": "Rekomandohen {mib, number, ::group-off} MiB për {reason}.",
@@ -2818,7 +2820,8 @@
         "switch_graphics": "Nis me kartën tjetër grafike",
         "compat_mode": "Nis në modalitet përputhshmërie",
         "without_sandbox": "Nis pa izolim",
-        "move_data": "Zhvendos të dhënat në dosje të sigurt"
+        "move_data": "Zhvendos të dhënat në dosje të sigurt",
+        "update_driver": "Përditëso drejtuesin grafik"
       },
       "kinds": {
         "jvm_option": {
@@ -2889,12 +2892,12 @@
         "mixin_failed": {
           "title": "Një mod nuk ndryshoi dot kodin e lojës",
           "cause": "{modId, select, none {Një mod} other {Modi {modId}}} nuk mundi të zbatonte ndryshimet e tij në lojë (Mixin). Zakonisht kjo do të thotë se është krijuar për një version tjetër të Minecraft ose të një modi tjetër, ose se bie ndesh me një mod tjetër.",
-          "fix": "Përditësoje ose hiqe këtë mod. Në faqen e tij tregohet versioni për këtë Minecraft dhe këtë ngarkues."
+          "fix": "Përditësojeni ose hiqeni këtë mod. Në faqen e tij tregohet cili version përshtatet me Minecraft dhe ngarkuesin tuaj të modeve."
         },
         "mod_failed_to_load": {
           "title": "Një mod nuk u nis",
           "cause": "{modId, select, none {Një mod} other {Modi {modId}}} hasi një gabim ndërsa ngarkuesi po e niste.",
-          "fix": "Përditësoje ose hiqe. Nëse problemi u shfaq së fundmi, hiq modet që shtove të fundit."
+          "fix": "Përditësojeni ose hiqeni. Nëse problemi u shfaq së fundmi, hiqni modet që shtuat të fundit."
         },
         "optifine_conflict": {
           "title": "OptiFine nuk punon këtu",
@@ -2904,7 +2907,7 @@
         "out_of_memory": {
           "title": "Lojës i mbaroi memoria",
           "cause": "{options, select, none {Loja përdori të gjithë memorien prej {memory, number, ::group-off} MiB që iu caktua.} other {Loja përdori të gjithë memorien prej {memory, number, ::group-off} MiB që i caktoi parametri JVM {options}.}}",
-          "fix": "{options, select, none {Cakto më shumë memorie për instalimin: {suggested, number, ::group-off} MiB është një pikënisje e mirë. Shumë mode, shader-a ose një largësi e madhe shfaqjeje kërkojnë më shumë.} other {Hiqe {options} nga parametrat JVM të instalimit dhe cakto memorien te cilësimet e tij: {suggested, number, ::group-off} MiB është një pikënisje e mirë. Parametri JVM ka përparësi ndaj atij cilësimi.}}"
+          "fix": "{options, select, none {{suggested, select, none {Telefoni nuk ka më memorie të lirë për lojën. Ulni largësinë e shfaqjes ose hiqni disa mode apo shader-a, pastaj niseni sërish.} other {Caktoni më shumë memorie për instalimin: {suggested, number, ::group-off} MiB është një pikënisje e mirë. Shumë mode, shader-a ose një largësi e madhe shfaqjeje kërkojnë më shumë.}}} other {Hiqeni {options} nga parametrat JVM të instalimit dhe caktoni memorien te cilësimet e tij: {suggested, number, ::group-off} MiB është një pikënisje e mirë. Parametri JVM ka përparësi ndaj atij cilësimi.}}"
         },
         "pack_needs_memory": {
           "title": "Paketa e modeve kërkon më shumë memorie",
@@ -3018,8 +3021,8 @@
         },
         "phone_graphics": {
           "title": "Grafika e telefonit u rrëzua",
-          "cause": "Loja u rrëzua në grafikën e telefonit{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (shtresa MobileGlues)} gl4es { (shtresa gl4es)} other {}}: {module}.",
-          "fix": "Ul cilësimet e grafikës dhe çaktivizo shader-at. Nëse përsëritet, përditëso sistemin e telefonit dhe na dërgo raportin e rrëzimit që ta shqyrtojmë problemin në këtë telefon."
+          "cause": "Loja u mbyll papritur për shkak të një gabimi në drejtuesin grafik të telefonit{vendor, select, adreno { (Adreno)} mali { (Mali)} powervr { (PowerVR)} xclipse { (Xclipse)} mobileglues { (shtresa MobileGlues)} gl4es { (shtresa gl4es)} other {}}: {module}.",
+          "fix": "Ulni cilësinë e grafikës dhe çaktivizoni shader-at. Nëse problemi përsëritet, përditësoni sistemin e telefonit dhe na dërgoni raportin e gabimit që ta shqyrtojmë problemin në modelin tuaj të telefonit."
         },
         "phone_crash": {
           "title": "Loja u rrëzua jashtë Java në telefon",
@@ -3193,7 +3196,12 @@
       },
       "fixedIn": "Ky problem është zgjidhur në Fenek {version}. Përditësoni Launcher-in dhe niseni lojën përsëri.",
       "updateLauncher": "Përditëso Launcher-in",
-      "compatAuto": "Karta grafike nuk arriti ta hapte lojën, ndaj Launcher-i aktivizoi vetë modalitetin e përputhshmërisë dhe po e nis përsëri. Mund ta çaktivizosh këtë modalitet te cilësimet e instalimit."
+      "compatAuto": "Karta grafike nuk arriti ta hapte lojën, ndaj Launcher-i aktivizoi vetë modalitetin e përputhshmërisë dhe po e nis përsëri. Mund ta çaktivizosh këtë modalitet te cilësimet e instalimit.",
+      "loaderModList": {
+        "title": "Gabim në listën e modeve të {loader}",
+        "cause": "{loader} u mbyll papritur në listën e vet të modeve. Ky është gabim i vetë ngarkuesit të modeve, jo i modeve tuaja.",
+        "fix": "Herën tjetër, mos përdorni kërkimin ose renditjen në listën e modeve. Modet dhe botët tuaja janë në rregull."
+      }
     },
     "reports": {
       "offer": "Dërgo raport te zhvilluesit",
@@ -3386,7 +3394,19 @@
       "allMine": "Të gjitha përshtypjet e mia",
       "fresh": "E re",
       "retry": "Provo sërish",
-      "needWords": "Shkruani disa fjalë më parë."
+      "needWords": "Shkruani disa fjalë më parë.",
+      "complaint": {
+        "legend": "Çfarë problemi ka serveri {name}?",
+        "reasons": {
+          "not_working": "Nuk më lë të hyj ose nuk punon",
+          "scam": "Mashtrim: kërkojnë para ose fjalëkalim",
+          "abuse": "Sjellje e keqe, sharje ose përmbajtje 18+",
+          "wrong_info": "Përshkrimi nuk është i vërtetë",
+          "other": "Diçka tjetër"
+        },
+        "details": "Hollësi (opsionale)",
+        "detailsExample": "Për shembull: dikush në bisedë kërkon fjalëkalimin e llogarisë"
+      }
     },
     "deleteInstance": {
       "delete": "Fshi instalimin",
@@ -3837,7 +3857,8 @@
         "modes": {
           "default": "Dosja jote e përdoruesit, që ofron sistemi operativ.",
           "custom": "Një dosje që ke zgjedhur ti.",
-          "portable": "Modaliteti portativ: të dhënat ruhen pranë Launcher-it, që ta zhvendosësh të gjithë dosjen në një kompjuter tjetër."
+          "portable": "Modaliteti portativ: të dhënat ruhen pranë Launcher-it, që ta zhvendosësh të gjithë dosjen në një kompjuter tjetër.",
+          "defaultForJava": "Dosja juaj personale në ProgramData, sepse Java nuk mund ta lexojë emrin e dosjes suaj të përdoruesit."
         },
         "choose": "Zhvendos në një dosje tjetër…",
         "toDefault": "Kthe në dosjen e parazgjedhur",
@@ -3969,7 +3990,7 @@
       "friends": "Miqtë te Lajmet",
       "friendsHint": "Ftesa për në botë, botët e hapura të miqve dhe kërkesat për miqësi.",
       "worldBackups": "Më kujto kopjet rezervë të botëve",
-      "worldBackupsHint": "Një kartë kur një botë ku ke luajtur së fundmi ka dy javë pa kopje rezervë.",
+      "worldBackupsHint": "Do të shfaqet një kartë nëse ka dy javë që nuk është krijuar një kopje rezervë e një bote ku keni luajtur së fundmi.",
       "memories": "Pamje të ekranit nga e kaluara",
       "memoriesHint": "Një herë në javë, një pamje e ekranit e bërë një muaj ose një vit më parë.",
       "week": "Përmbledhja javore",
@@ -4030,7 +4051,7 @@
       "forYouTitle": "Skeda «Për ju»",
       "forYouHint": "Zgjidhni cilat karta personale të shfaqen te «Për ju». Çdo kartë mund ta fshihni edhe nga menyja ⋯.",
       "forYouResume": "Vazhdoni lojën",
-      "forYouResumeHint": "Nisje e shpejtë e 1–2 instalimeve ku keni luajtur së fundmi, me statistika të kohës së lojës.",
+      "forYouResumeHint": "Nisje e shpejtë e 1–2 instalimeve ku keni luajtur së fundmi.",
       "forYouMods": "Mode dhe paketa modesh për instalimet tuaja",
       "forYouModsHint": "Mode, shader dhe paketa modesh që përputhen me versionin tuaj të lojës dhe ngarkuesin tuaj të modeve.",
       "forYouServers": "Serverë për versionin tuaj",
@@ -4041,13 +4062,13 @@
       "forYouTipHint": "Një këshillë e shkurtër çdo ditë për funksionet dhe shkurtoret e tastierës të Launcher-it.",
       "videoLanguagesTitle": "Gjuhët e videove dhe transmetimeve",
       "videoLanguagesHint": "Zgjidhni një ose disa gjuhë (deri në {max, number}), ose përdorni gjuhën e ndërfaqes.",
-      "videoLangInterface": "Gjuha e ndërfaqes ({language})",
-      "videoLangCustom": "Gjuhët e zgjedhura ({count, number})",
       "videoLangSearch": "Kërkoni mes {count, number} gjuhëve",
-      "videoLangEmpty": "Nuk keni zgjedhur asnjë gjuhë — përdoret gjuha e ndërfaqes ({language}).",
       "videoLangLimit": "Keni zgjedhur numrin maksimal prej {max, number} gjuhësh. Hiqni njërën për të shtuar një tjetër.",
       "videoLangRemove": "Hiqni {name}",
-      "videoLangInterfaceNote": "Videot dhe transmetimet zgjidhen automatikisht sipas gjuhës së ndërfaqes ({language})."
+      "videoLangAsInterface": "{language}, si në ndërfaqe",
+      "videoLangChange": "Ndrysho",
+      "videoLangPicked": "{count, number} nga {max, number} të zgjedhura",
+      "videoLangDone": "U krye"
     },
     "privacy": {
       "stats": "Statistika anonime",
@@ -4533,7 +4554,7 @@
         "otherOpen": "Hap pamjen e ekranit të instalimit {name} të datës {date}"
       },
       "start": {
-        "title": "Pamjet e ekranit do të shfaqen pasi të luash",
+        "title": "Këtu do të shfaqen pamjet tuaja të ekranit",
         "text": "Pamjet e ekranit nga të gjitha instalimet mblidhen këtu automatikisht, të renditura sipas instalimit dhe ditës.",
         "steps": "Si funksionon",
         "create": "Krijo një instalim",
@@ -4869,7 +4890,10 @@
         "turnOn": "Bashkë me të do të aktivizohen: {names}",
         "held": "{title}: katalogu po e kontrollon këtë skedar për kod keqdashës, ndaj ende nuk mund të instalohet.",
         "instead": "Versioni {number} i këtij projekti funksionon me këtë instalim.",
-        "takeInstead": "Përdor versionin {number}"
+        "takeInstead": "Përdor versionin {number}",
+        "gameRunning": "Minecraft është i hapur. Loja do të ruajë botën dhe do të mbyllet, pastaj do të nisë instalimi.",
+        "closeAndInstall": "Mbyll lojën dhe instalo",
+        "closing": "Po mbyllet loja…"
       },
       "problems": {
         "intro": "Sipas skedarëve të modeve, loja mund të mos niset për këto arsye:",
@@ -4918,7 +4942,12 @@
         "fixPlay": "Rregullo dhe luaj",
         "playNewer": "Përditëso në {n} dhe luaj",
         "playOlder": "Kthehu te {n} dhe luaj",
-        "playOff": "Çaktivizoje dhe luaj"
+        "playOff": "Çaktivizoje dhe luaj",
+        "driverTitle": "Ky drejtues grafik e mbyll lojën papritur",
+        "driverHelp": "Kemi vënë re se me këtë version të drejtuesit, loja u mbyllet shpesh papritur lojtarëve të tjerë. Nëse e nisni gjithsesi, nuk do t’ju pyesim më për këtë version.",
+        "driverText": "Me drejtuesin {maker} {version}, loja mbyllet shpesh papritur. Një drejtues më i ri mund ta zgjidhë këtë problem.",
+        "driverTextFix": "Me drejtuesin {maker} {version}, loja mbyllet shpesh papritur. Versioni {fix} e zgjidh këtë problem.",
+        "driverUpdate": "Përditëso drejtuesin grafik"
       },
       "world": {
         "title": "Shto hartën {title} te {name}",
@@ -6088,7 +6117,7 @@
       "modsFrom": "Nga instalimi «{name}».",
       "memberPing": "{path} · {ms, number} ms",
       "betterHost": "Vonesat do të ishin më të ulëta nëse {nick} do ta hapte këtë botë: vonesa më e lartë në dhomë do të ishte rreth {worst, number} ms në vend të {now, number} ms.",
-      "modsGuests": "Kur hyjnë, miqtë marrin modet që i duhen lojës së tyre dhe fillimisht shohin cilat janë të reja.",
+      "modsGuests": "Kur hyjnë në dhomë, miqtë fillimisht shohin cilat mode nuk i kanë ende. Pastaj Launcher-i instalon ato që u duhen.",
       "restartingNow": "Po riniset",
       "stages": {
         "server": "Po përgatiten serveri i botës dhe Java",
@@ -6315,7 +6344,8 @@
         "wake_failed": "Bota nuk u hap. Kompjuteri i pronarit duket se është i fikur ose i zënë. Provo më vonë.",
         "solo_harmful_mods": "Disa mode në këtë instalim janë bllokuar si të dëmshme.",
         "handoff_active": "Kjo botë po i transferohet një anëtari tjetër. Prisni derisa të përfundojë transferimi ose anulojeni.",
-        "hosting_active": "Bota është e hapur për momentin. Mbylleni para se t’ia kaloni dikujt tjetër mbajtjen e saj hapur."
+        "hosting_active": "Bota është e hapur për momentin. Mbylleni para se t’ia kaloni dikujt tjetër mbajtjen e saj hapur.",
+        "no_files_yet": "Kjo botë ende nuk ka skedarë. Ata do të shfaqen pasi dikush të luajë në të për herë të parë."
       },
       "import": {
         "open": "Importo një botë",
@@ -6413,12 +6443,20 @@
         "createTitle": "Krijo një botë",
         "createText": "Krijo një botë të re ose kopjo një botë për një lojtar, me ose pa modet e një instalimi.",
         "inviteTitle": "Fto miqtë",
-        "inviteText": "Dërgo kodin në bisedën «Miqtë» ose në çdo aplikacion mesazhesh.",
+        "inviteText": "Dërgojeni kodin në bisedën «Miqtë» ose përmes cilitdo aplikacion mesazhesh.",
         "playTitle": "Luani së bashku",
-        "playText": "Bota qëndron e hapur për sa kohë Launcher yt është i hapur. Pas çdo loje, Launcher ruan një kopje rezervë."
+        "playText": "Bota qëndron e hapur për sa kohë Launcher yt është i hapur. Pas çdo loje, Launcher ruan një kopje rezervë.",
+        "phoneText": "Hyni në botën e një miku me kod ose ftoni miqtë në botën tuaj drejtpërdrejt nga loja.",
+        "phoneSteps": "Si t’i ftoni miqtë në botën tuaj",
+        "openTitle": "Hyni në botën tuaj",
+        "openText": "Nisni lojën dhe hapni një botë për një lojtar.",
+        "callTitle": "Shtypni «Ftoni miqtë»",
+        "callText": "Butonin e gjeni në menynë e pauzës së lojës dhe në këtë skedë.",
+        "phonePlayText": "Bota qëndron e hapur për sa kohë jeni në lojë."
       },
       "tip": {
-        "mods": "Do mode në botën tënde? Kur krijon botën, zgjidh një instalim me mode. Launcher-i do t’u instalojë automatikisht të njëjtat mode edhe miqve të tu."
+        "mods": "Do mode në botën tënde? Kur krijon botën, zgjidh një instalim me mode. Launcher-i do t’u instalojë automatikisht të njëjtat mode edhe miqve të tu.",
+        "phone": "Niseni lojën, hapni një botë me një lojtar dhe shtypni «Ftoni miqtë» në menynë e pauzës. Bota qëndron e hapur për sa kohë jeni në lojë."
       },
       "friendsNow": {
         "title": "Miqtë në linjë",
@@ -6526,12 +6564,11 @@
         "quests": "{nick} përfundoi {count, plural, one {# mision} other {# misione}} në “{room}”"
       },
       "waiting": {
-        "closedTitle": "Bota është mbyllur. Vetëm {owner} mund ta hapë",
-        "closedText": "Bota ruhet në kompjuterin e {owner}. Mund të hysh kur është e hapur.",
+        "closedText": "Vetëm {owner} mund ta hapë",
         "sleepingTitle": "Bota po fle. Hyr që ta zgjosh",
         "sleepingText": "Bota ruhet në kompjuterin e {owner} dhe kompjuteri është i ndezur. Bota do të hapet për rreth 30 sekonda.",
-        "openTitle": "Bota është hapur: po luajnë {online} nga {max}",
-        "openText": "Bota është hapur në kompjuterin e {owner}. Shtyp «Hyr» për t'u futur.",
+        "openTitle": "Po luajnë {online} nga {max}",
+        "openText": "{owner} e ka botën të hapur",
         "usual": "Zakonisht hapur nga {from} deri në {to}",
         "write": "Shkruaj",
         "askOpen": "Kërko hapjen",
@@ -6550,7 +6587,8 @@
         "prepNoteMods": "Loja, Java dhe modet e botës. Para se t'i instalojë, Launcher do të të tregojë cilat janë modet.",
         "prepButton": "Shkarko tani",
         "prepDone": "Gjithçka është shkarkuar. Do të hysh brenda pak sekondash kur të hapet bota.",
-        "notify": "Më njofto kur të hapet bota"
+        "notify": "Më njofto kur të hapet bota",
+        "closedTitle": "Bota është mbyllur"
       },
       "signedOut": {
         "ownTitle": "Bota jote me miqtë",
@@ -6568,7 +6606,8 @@
         "friendsTitle": "Miq dhe biseda",
         "friendsText": "Shih kush po luan tani dhe në cilat botë mund të hysh.",
         "reviewsTitle": "Vlerësime dhe katalogu",
-        "reviewsText": "Vlerëso modet dhe shto projektet e tua në katalog."
+        "reviewsText": "Vlerëso modet dhe shto projektet e tua në katalog.",
+        "phoneOwnText": "Hyni në botët e miqve me një kod, pa adresa IP apo porta. Ftojini në botën tuaj drejtpërdrejt nga loja."
       },
       "check": {
         "menu": "Kontrolli i lidhjes",
@@ -6700,7 +6739,9 @@
           "done": "Transferimi përfundoi.",
           "failed": "Transferimi dështoi."
         }
-      }
+      },
+      "keptOnPhone": "Në këtë telefon",
+      "phoneRoom": "Për të hapur një dhomë, ju duhet një kompjuter. Nga telefoni, ftojini miqtë drejtpërdrejt nga loja: hyni në një botë për një lojtar dhe prekni «Ftoni miqtë»."
     },
     "advancements": {
       "title": "Arritjet",
@@ -8083,9 +8124,6 @@
         },
         "secret": "Kjo duket si kod ose fjalëkalim. Fenek-ut nuk i duhen, ndaj mesazhi nuk u dërgua.",
         "menu": "Veprimet e bisedës me Fenek-un",
-        "report": "Raportoni përgjigjen e fundit",
-        "reportHint": "Ekipi do të kontrollojë përgjigjen dhe pyetjen tuaj",
-        "reported": "Faleminderit! Ekipi do ta kontrollojë këtë përgjigje.",
         "clear": "Pastroni bisedën",
         "clearAsk": "Ta pastroni bisedën me Fenek-un? Ajo ruhet vetëm në këtë pajisje.",
         "clearYes": "Pastroni",
@@ -8234,6 +8272,20 @@
           "backupWorld": "Krijoni kopje rezervë të botës {name}",
           "backupWorldDone": "U krijua kopja rezervë e botës {name}",
           "worldMissing": "Në këtë instalim nuk ka botë me emrin {name}"
+        },
+        "helped": {
+          "ask": "A ju ndihmoi?",
+          "yes": "Po",
+          "no": "Jo",
+          "why": "Çfarë nuk shkoi mirë?",
+          "hint": "Ekipi do të shohë vetëm këtë pyetje dhe përgjigjen e saj, pa emrin tuaj apo pjesën tjetër të bisedës.",
+          "reasons": {
+            "off_topic": "Jashtë teme",
+            "not_worked": "Nuk funksionoi",
+            "unclear": "E paqartë"
+          },
+          "again": "Përgjigju ndryshe",
+          "askAgain": "Kjo nuk më ndihmoi. Përgjigju ndryshe."
         }
       },
       "safetyTipShort": "Mos ia jepni askujt fjalëkalimin apo kodet nga email-et dhe SMS-të, as miqve."
@@ -9091,7 +9143,11 @@
         "afterText": "Launcher do ta dallojë drejtuesin dhe do ta çaktivizojë vetë modalitetin e përputhshmërisë.",
         "openMaker": "Hap faqen e {maker}",
         "openWindows": "Hap Windows Update",
-        "notNow": "Jo tani"
+        "notNow": "Jo tani",
+        "crashTitle": "Të përditësohet drejtuesi grafik?",
+        "crashLead": "Loja u mbyll nga një gabim në drejtuesin e kartës grafike. Një drejtues më i ri zakonisht e zgjidh këtë problem.",
+        "crashAfterTitle": "Pastaj luani sërish",
+        "crashAfterText": "Nëse loja mbyllet sërish, niseni në modalitetin e përputhshmërisë."
       },
       "auto": {
         "title": "E bëmë lojën më të rrjedhshme",
@@ -10498,7 +10554,7 @@
     "JVM options must fit on one line, with no control characters.": "Parametrat JVM duhet të jenë në një rresht, pa karaktere kontrolli.",
     "Couldn’t check Java": "Java nuk mund të kontrollohej",
     "Couldn’t start Java.": "Java nuk mund të nisej.",
-    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Nisja e Java nuk u lejua. Mund të jetë bllokuar nga antivirusi ose cilësimet e sigurisë së sistemit. Lejo Java të Launcher-it dhe provo sërish.",
+    "Java was blocked from starting. Your antivirus or system security settings might be stopping it. Allow the launcher’s Java, then try again.": "Nisja e Java-s nuk u lejua. Mund të jetë bllokuar nga antivirusi ose cilësimet e sigurisë së sistemit. Lejoni nisjen e Java-s që përdor Launcher-i dhe provoni sërish.",
     "LabyMod doesn’t have a server. For a world with mods, you need Fabric, Quilt, Forge or NeoForge.": "LabyMod nuk ka server: një botë me mode kërkon Fabric, Quilt, Forge ose NeoForge.",
     "LabyMod isn’t available for this game version while parental control is on.": "LabyMod nuk është i disponueshëm për këtë version të lojës kur kontrolli prindëror është aktiv.",
     "LabyMod isn’t available on this system yet.": "LabyMod nuk është ende i disponueshëm në këtë sistem.",
@@ -11411,6 +11467,8 @@
     "This server's game version isn't known yet.": "Versioni i lojës në këtë server ende nuk dihet.",
     "This Java is made for Apple silicon and can’t run on this Mac. Pick another Java in the game’s settings, or let the launcher choose one.": "Kjo Java është krijuar për Mac me Apple silicon dhe nuk mund të niset në këtë Mac. Zgjidhni një Java tjetër te cilësimet e lojës ose lëreni Launcher-in ta zgjedhë.",
     "Handoff failed: the world’s settings are too big.": "Kalimi i rolit të pritësit dështoi: cilësimet e botës zënë shumë hapësirë.",
-    "Hosting was stopped while the world started.": "Hostimi u ndal ndërsa bota po nisej."
+    "Hosting was stopped while the world started.": "Hostimi u ndal ndërsa bota po nisej.",
+    "Java can’t read this folder’s path, so games wouldn’t start from it. Choose a folder whose path has only Latin letters and digits, without “!”.": "Java nuk mund ta lexojë shtegun e kësaj dosjeje, ndaj lojërat nuk do të nisen prej saj. Zgjidhni një dosje, shtegu i së cilës përmban vetëm shkronja latine dhe shifra, pa «!».",
+    "This world hasn’t been played yet, so it has no files.": "Në këtë botë nuk është luajtur ende, ndaj nuk ka skedarë."
   }
 }

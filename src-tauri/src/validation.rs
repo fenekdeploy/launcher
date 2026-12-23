@@ -12,6 +12,9 @@ pub const MIN_HEAP_MIB: u32 = 1024;
 const ANDROID_LOW_RAM_MIN_HEAP_MIB: u32 = 768;
 const ANDROID_LOW_RAM_THRESHOLD_MIB: u64 = 3584;
 const ANDROID_MIN_RESERVE_MIB: u64 = 1024;
+/// Computers below 3 GiB: an old version of the game still runs in this much.
+const LOW_RAM_MIN_HEAP_MIB: u32 = 512;
+const LOW_RAM_THRESHOLD_MIB: u64 = 3 * 1024;
 pub const MAX_HEAP_CAP_MIB: u32 = 32 * 1024;
 pub const INITIAL_HEAP_MIB: u32 = 512;
 pub const MIN_WIDTH: u32 = 640;
@@ -38,9 +41,11 @@ pub struct MemoryPolicy {
 }
 
 impl MemoryPolicy {
-    /// Upper bound: `min(32768, physical − reserve)` MiB, using a smaller
-    /// system reserve on Android so 3 GB phones (~2740 MiB usable RAM after
-    /// kernel/GPU carveout) can still create and launch instances.
+    /// Upper bound: `min(32768, physical − reserve)` MiB. The system keeps a fifth
+    /// of a computer's memory and 2 GiB at least; below 4 GiB it keeps half and 1 GiB
+    /// at least, so a 2 GB computer can still play an old version. Android has a
+    /// smaller reserve of its own, so 3 GB phones (~2740 MiB usable RAM after
+    /// kernel/GPU carveout) can create and launch instances.
     pub fn from_physical_bytes(bytes: u64) -> LauncherResult<Self> {
         Self::from_physical_bytes_for(bytes, cfg!(target_os = "android"))
     }
@@ -56,7 +61,13 @@ impl MemoryPolicy {
             };
             (reserve, floor)
         } else {
-            ((physical_mib / 5).max(2048), MIN_HEAP_MIB)
+            let reserve = (physical_mib / 2).clamp(1024, 2048).max(physical_mib / 5);
+            let floor = if physical_mib < LOW_RAM_THRESHOLD_MIB {
+                LOW_RAM_MIN_HEAP_MIB
+            } else {
+                MIN_HEAP_MIB
+            };
+            (reserve, floor)
         };
         let available = physical_mib.saturating_sub(reserve);
         let max_heap_mib =
@@ -391,9 +402,30 @@ mod tests {
 
     #[test]
     fn small_machines_get_a_clear_error() {
-        let error = MemoryPolicy::from_physical_bytes_for(3 * GIB - 1, false).unwrap_err();
+        let error = MemoryPolicy::from_physical_bytes_for(1535 * MIB, false).unwrap_err();
         assert_eq!(error.code, ErrorCode::InsufficientMemory);
-        assert!(MemoryPolicy::from_physical_bytes_for(3 * GIB, false).is_ok());
+        assert!(MemoryPolicy::from_physical_bytes_for(1536 * MIB, false).is_ok());
+    }
+
+    #[test]
+    fn computers_below_three_gigabytes_can_play() {
+        // A 2 GB computer reports a little less.
+        let two = MemoryPolicy::from_physical_bytes_for(1793 * MIB, false).unwrap();
+        assert_eq!((two.min_heap_mib, two.max_heap_mib), (512, 769));
+        assert_eq!(two.recommended_heap_mib, 769);
+        assert_eq!(two.recommend(Workload::Vanilla).mib, 769);
+        assert!(two.validate_heap(512).is_ok());
+        assert!(two.validate_heap(1024).is_err());
+        // More memory never means less for the game.
+        let most = |mib: u64| {
+            MemoryPolicy::from_physical_bytes_for(mib * MIB, false)
+                .unwrap()
+                .max_heap_mib
+        };
+        for mib in 1537..12_000 {
+            assert!(most(mib) >= most(mib - 1), "{mib}");
+        }
+        assert_eq!((most(3072), most(4096), most(8192)), (1536, 2048, 6144));
     }
 
     #[test]
