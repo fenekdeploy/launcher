@@ -21,12 +21,15 @@ import java.nio.file.StandardCopyOption;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.zip.DataFormatException;
+import java.util.zip.Inflater;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
@@ -45,6 +48,11 @@ public final class Visitor implements Runnable {
     public static final String GUEST = "GT_Guest";
     /** A nick that never came through the door: the rights check's control. */
     public static final String OTHER = "GT_Other";
+    /** What the game sends in a login, beside a refusal (0), Mojang's question (1) and a welcome (2). */
+    private static final int COMPRESSION = 3;
+    static final int QUESTION = 4;
+    private static final int MAX_QUESTIONS = 32;
+    private static final int MAX_PACKET = 1024 * 1024;
     private static final long WAIT_MS = 90_000;
     private static final int READ_MS = 5_000;
     /** request.json's rename, refused while the mod reads it: tried this often, this far apart. */
@@ -444,6 +452,11 @@ public final class Visitor implements Runnable {
 
     /** The id of the first packet the game answers with; -1 when it closes without one. */
     static int first(Socket socket, byte[] bytes) {
+        return first(socket, bytes, -1);
+    }
+
+    /** The same; a packet of the id {@code whole} is read to its end, so the next can be. */
+    private static int first(Socket socket, byte[] bytes, int whole) {
         try {
             socket.getOutputStream().write(bytes);
             socket.getOutputStream().flush();
@@ -452,9 +465,71 @@ public final class Visitor implements Runnable {
             if (length <= 0) {
                 return -1;
             }
-            return exactly(in, Math.min(length, 5))[0] & 0xff;
+            int read = Math.min(length, 5);
+            int id = exactly(in, read)[0] & 0xff;
+            if (id == whole && length > read) {
+                exactly(in, Math.min(length - read, MAX_PACKET));
+            }
+            return id;
         } catch (IOException e) {
             return -1;
+        }
+    }
+
+    /**
+     * The id of the packet that settles a login: Mojang's question, a refusal or a welcome; -1
+     * when it closes without one. The Fabric API turns compression on, and asks its own
+     * questions, before the game looks at the guest at all: those are read past, and its
+     * questions answered as a game without mods does. A question before that is Forge's, and
+     * is what this returns.
+     */
+    static int settled(Socket socket, byte[] bytes) {
+        int first = first(socket, bytes, COMPRESSION);
+        if (first != COMPRESSION) {
+            return first;
+        }
+        try {
+            InputStream in = socket.getInputStream();
+            for (int i = 0; i < MAX_QUESTIONS; i++) {
+                int length = varint(in);
+                if (length <= 0 || length > MAX_PACKET) {
+                    return -1;
+                }
+                byte[] body = unpacked(exactly(in, length));
+                int[] at = {0};
+                int id = varint(body, at);
+                if (id != QUESTION) {
+                    return id;
+                }
+                ByteArrayOutputStream answer = new ByteArrayOutputStream();
+                // Not compressed, the answer to a question, its number, not understood.
+                varint(answer, 0);
+                varint(answer, 2);
+                varint(answer, varint(body, at));
+                answer.write(0);
+                socket.getOutputStream().write(packet(answer.toByteArray()));
+                socket.getOutputStream().flush();
+            }
+        } catch (IOException | DataFormatException e) {
+            // Closed, or not the game's language.
+        }
+        return -1;
+    }
+
+    /** A packet's body once compression is on: its size before it, 0 for one sent as it is. */
+    private static byte[] unpacked(byte[] packet) throws DataFormatException {
+        int[] at = {0};
+        int size = varint(packet, at);
+        if (size <= 0 || size > MAX_PACKET) {
+            return Arrays.copyOfRange(packet, at[0], packet.length);
+        }
+        Inflater inflater = new Inflater();
+        try {
+            inflater.setInput(packet, at[0], packet.length - at[0]);
+            byte[] body = new byte[size];
+            return Arrays.copyOf(body, inflater.inflate(body));
+        } finally {
+            inflater.end();
         }
     }
 

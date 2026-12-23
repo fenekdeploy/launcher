@@ -9,6 +9,14 @@ import java.net.URLClassLoader;
 public final class Loop {
     /** Starts {@link Frame} from a loader with only the JDK above it. */
     public static void main(String[] args) throws IOException, ReflectiveOperationException {
+        if (args.length > 1) {
+            // A mod that puts its own properties in place of the game's.
+            java.util.Properties own = new java.util.Properties();
+            for (String name : System.getProperties().stringPropertyNames()) {
+                own.setProperty(name, System.getProperty(name));
+            }
+            System.setProperties(own);
+        }
         URL here = Loop.class.getProtectionDomain().getCodeSource().getLocation();
         try (URLClassLoader alone = new URLClassLoader(new URL[] {here}, null)) {
             alone.loadClass("stand.Loop$Lookalike").getMethod("play").invoke(null);
@@ -17,7 +25,15 @@ public final class Loop {
                     .invoke(null, args.length > 0 ? 60L : 0L);
         }
         // Any code of the game can take this object: it must not hold the agent's powers.
-        Object hook = System.getProperties().get("launcher.catchUp");
+        Object hook = null;
+        try {
+            hook = ClassLoader.getSystemClassLoader().loadClass("to.fenek.compat.CatchUp")
+                    .getMethod("steps").invoke(null);
+        } catch (ClassNotFoundException e) {
+            // Without the agent.
+        }
+        // The game's properties stay texts, which Properties.store needs.
+        System.getProperties().store(new java.io.ByteArrayOutputStream(), "");
         if (hook != null) {
             for (Field field : hook.getClass().getDeclaredFields()) {
                 System.out.println("hook holds " + field.getType().getName());

@@ -47,10 +47,12 @@ public class Addon {
         String foreign = System.getProperty("test.foreign");
         if (foreign != null) {
             new java.net.URLClassLoader(new java.net.URL[] {new java.io.File(foreign).toURI().toURL()}, null)
-                    .loadClass("org.lwjgl.Foreign").getMethod("run").invoke(null);
+                    .loadClass("org.lwjgl.system.ffm.Foreign").getMethod("run").invoke(null);
         }
         old.Old.run();
         hidden.Maker.run();
         twin.Twin.run();
+        made.Maker.run();
+        made.Caller.run();
     }
 }

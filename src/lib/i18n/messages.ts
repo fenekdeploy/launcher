@@ -2899,6 +2899,7 @@ export type Messages = {
       readonly backups: string;
       readonly disable_mod: string;
       readonly raise_memory: string;
+      readonly save_memory: string;
       readonly install_java: string;
       readonly switch_graphics: string;
       readonly compat_mode: string;
@@ -3182,6 +3183,8 @@ export type Messages = {
     readonly modOn: string;
     readonly modBackOn: (values: { name: string | number }) => string;
     readonly memoryRaised: (values: { memory: string | number }) => string;
+    readonly memorySaveFix: (values: { mod: string | number }) => string;
+    readonly memorySaved: (values: { mod: string | number }) => string;
     readonly javaChosen: (values: { major: string | number }) => string;
     readonly switchGraphics: (values: { backend: string | number }) => string;
     readonly graphicsChosen: (values: { backend: string | number }) => string;
@@ -4462,13 +4465,105 @@ export type Messages = {
     };
     readonly windowTitle: string;
     readonly logLabel: string;
-    readonly keeps: (values: { count: number }) => string;
-    readonly gameStarting: string;
     readonly gameRunning: string;
-    readonly gameRunningFor: (values: { duration: string | number }) => string;
     readonly stopGame: string;
     readonly gameClosing: string;
     readonly viewOptions: string;
+    readonly viewLabel: string;
+    readonly views: {
+      readonly steps: string;
+      readonly lines: string;
+    };
+    readonly stepsEmpty: string;
+    readonly task: {
+      readonly installing: string;
+      readonly repairing: string;
+      readonly starting: string;
+      readonly installed: (values: { duration: string | number }) => string;
+      readonly repaired: (values: { duration: string | number }) => string;
+      readonly played: (values: { duration: string | number }) => string;
+      readonly installFailed: string;
+      readonly repairFailed: string;
+      readonly startFailed: string;
+      readonly crashed: string;
+      readonly installCancelled: string;
+      readonly repairCancelled: string;
+      readonly startStopped: string;
+      readonly seconds: (values: { count: number }) => string;
+      readonly minutes: (values: { count: number }) => string;
+      readonly hours: (values: { hours: number; minutes: number }) => string;
+      readonly brought: (values: { files: number; bytes: string | number }) => string;
+      readonly count: (values: { done: number; total: number }) => string;
+      readonly errors: (values: { count: number }) => string;
+      readonly again: string;
+      readonly notCame: string;
+      readonly allFiles: string;
+      readonly fewerFiles: string;
+      readonly howToFix: string;
+      readonly noLines: string;
+      readonly steps: {
+        readonly catalog: {
+          readonly now: string;
+          readonly done: string;
+        };
+        readonly backup: {
+          readonly now: string;
+          readonly done: string;
+        };
+        readonly mods: {
+          readonly later: string;
+          readonly now: string;
+          readonly done: string;
+        };
+        readonly game: {
+          readonly later: (values: { java: string }) => string;
+          readonly now: (values: { java: string }) => string;
+          readonly done: (values: { java: string }) => string;
+        };
+        readonly repair: {
+          readonly later: (values: { java: string }) => string;
+          readonly now: (values: { java: string }) => string;
+          readonly done: (values: { java: string }) => string;
+        };
+        readonly loader: {
+          readonly later: (values: { loader: string | number }) => string;
+          readonly now: (values: { loader: string | number }) => string;
+          readonly done: (values: { loader: string | number }) => string;
+        };
+      };
+      readonly modsLoaded: string;
+      readonly gameLoaded: string;
+    };
+    readonly lines: {
+      readonly total: (values: { count: number }) => string;
+      readonly more: (values: { count: number }) => string;
+      readonly times: (values: { count: number }) => string;
+      readonly fold: string;
+      readonly previousError: string;
+      readonly nextError: string;
+    };
+    readonly said: {
+      readonly starting: (values: {
+        name: string | number;
+        mods: number;
+        memory: string | number;
+      }) => string;
+      readonly arguments: string;
+      readonly crash: (values: { title: string | number }) => string;
+      readonly exited: (values: { duration: string | number }) => string;
+      readonly failed: (values: { duration: string | number }) => string;
+      readonly stopped: (values: { duration: string | number }) => string;
+      readonly cancelled: string;
+      readonly created: (values: { name: string | number }) => string;
+      readonly done: (values: {
+        kind: string;
+        name: string | number;
+        files: number;
+        bytes: string | number;
+      }) => string;
+      readonly notDone: (values: { kind: string; name: string | number }) => string;
+      readonly called: (values: { kind: string; name: string | number }) => string;
+    };
   };
   readonly diagnostics: {
     readonly recentTitle: string;

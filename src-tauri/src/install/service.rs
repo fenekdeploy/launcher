@@ -640,6 +640,9 @@ impl InstallService {
         if removed {
             state.console().info("Removed from the download queue");
             state.set_queue(queue);
+            for id in &gone {
+                state.steps().left_queue(*id, Utc::now());
+            }
             if let Ok(root) = state.require_data_root() {
                 for id in gone {
                     crate::mods::pending::clear(&root, id);
@@ -647,6 +650,43 @@ impl InstallService {
             }
         }
         removed
+    }
+
+    /// At the launcher's start: repairs by itself the installations a change of the
+    /// phone's Java stopped (1.2.5 and 1.2.6 did not know the Java of before them), so
+    /// the player finds "Play" and not "Repair". Only ones whose Java is on the phone:
+    /// one the player removed stays removed until they ask.
+    pub fn repair_replaced_javas(&self) {
+        let state = self.host.app_state();
+        let Some(root) = state.data_root() else {
+            return;
+        };
+        for id in state.instance_ids() {
+            let stopped = state.instance(id).is_some_and(|i| {
+                matches!(
+                    i.health,
+                    InstallationHealth::NeedsVerification | InstallationHealth::RepairRequired
+                )
+            });
+            if !stopped {
+                continue;
+            }
+            let Ok(LockState::Complete(lock)) = reconcile::read_lock(&root.install_lock(id)) else {
+                continue;
+            };
+            if !has_earlier_phone_java(&lock)
+                || crate::runtime::app::kept_bytes(&root, lock.arch, lock.runtime.major).is_none()
+            {
+                continue;
+            }
+            let request = Uuid::new_v4().to_string();
+            if let Err(error) = self.enqueue(&request, OperationKind::Repair, id) {
+                state.console().warn(format!(
+                    "A repair after a change of Java could not start: {}",
+                    error.message
+                ));
+            }
+        }
     }
 
     /// Starts the first queued request when nothing else runs. Called
@@ -680,11 +720,16 @@ impl InstallService {
                     state.set_queue(queue);
                     return;
                 }
-                Err(error) => state.console().warn(format!(
-                    "A queued {} could not start: {}",
-                    crate::console::name(&next.kind),
-                    error.message
-                )),
+                Err(error) => {
+                    state.console().warn(format!(
+                        "A queued {} could not start: {}",
+                        crate::console::name(&next.kind),
+                        error.message
+                    ));
+                    state
+                        .steps()
+                        .not_started(next.instance_id, &error, Utc::now());
+                }
             }
         }
     }
@@ -773,6 +818,11 @@ impl ProgressSink for Forward<'_> {
 
     fn corrupt(&self, path: &str) {
         lock_or(&self.corrupt).insert(path.to_owned());
+    }
+
+    fn files(&self) -> Option<Arc<crate::download::files::FileLog>> {
+        let operation = lock_or(self.progress).operation_id.clone();
+        self.host.app_state().steps().files(&operation)
     }
 
     /// On a metered connection, a download that reaches the warning size or
@@ -897,6 +947,32 @@ pub async fn installer_java(
 fn phone_stand_in(game: &GamePlan) -> bool {
     cfg!(target_os = "android")
         && !crate::launch::phone::needs_java8(&game.classpath, &game.main_class)
+}
+
+/// Whether a phone's installation is locked to another build of its Java than a new
+/// installation gets now.
+fn has_earlier_phone_java(lock: &InstallLock) -> bool {
+    lock.runtime.provider == crate::runtime::app::PROVIDER
+        && crate::runtime::app::package(&RuntimeRequirement {
+            major: lock.runtime.major,
+            os: lock.os,
+            arch: lock.arch,
+            component: None,
+        })
+        .is_ok_and(|now| now.key.archive_sha256 != lock.runtime.archive_sha256)
+}
+
+/// Whether a repair put in another build of a phone's Java than the locked one: the lists
+/// no longer name that one (`runtime_from_lock`), or without the internet the APK's own
+/// stood in. The new one is recorded, as after a switch; on a computer a repair always
+/// brings the locked package back.
+fn phone_java_replaced(
+    locked: &crate::storage::models::LockedRuntime,
+    installed: &RuntimePackage,
+) -> bool {
+    locked.provider == crate::runtime::app::PROVIDER
+        && crate::runtime::app::is_app(installed)
+        && installed.key.archive_sha256 != locked.archive_sha256
 }
 
 /// The runtime an installation needs: the version's own, or a newer major
@@ -1237,6 +1313,9 @@ impl Operation {
                 }
             }
         };
+        self.state()
+            .steps()
+            .java(&self.job.to_string(), plan.runtime.key.major);
         crate::runtime::rosetta::ensure_available(plan.runtime.key.os, plan.runtime.key.arch)?;
         if crate::runtime::rosetta::needed(plan.runtime.key.os, plan.runtime.key.arch) {
             self.state()
@@ -1346,6 +1425,9 @@ impl Operation {
             () = self.cancel.cancelled() => return Err(cancelled()),
         };
         let locked_runtime = lock::runtime_from_lock(lock)?;
+        self.state()
+            .steps()
+            .java(&self.job.to_string(), lock.runtime.major);
         let derived = lock::build_lock(
             &FinalInstallPlan {
                 instance_id: self.instance_id,
@@ -1419,9 +1501,9 @@ impl Operation {
         let installed = self
             .files_and_runtime(requests, &runtime, report, phone_stand_in(&game))
             .await?;
-        if switch.is_none()
-            && installed.receipt.tree_receipt_sha256 != lock.runtime.tree_receipt_sha256
-        {
+        let changed =
+            switch.is_some() || phone_java_replaced(&lock.runtime, &installed.receipt.package);
+        if !changed && installed.receipt.tree_receipt_sha256 != lock.runtime.tree_receipt_sha256 {
             return Err(LauncherError::new(
                 ErrorCode::RuntimeMismatch,
                 "The rebuilt Java doesn’t match the recorded one.",
@@ -1449,7 +1531,7 @@ impl Operation {
         self.phase(InstallState::Finalizing);
         let index_id = SafeName::parse(&lock.asset_index.id)?;
         lock::project_asset_index(&self.root, &index_id, &lock.asset_index.sha1)?;
-        if switch.is_some() {
+        if changed {
             self.check_cancel()?;
             // Commit point of the switch: the lock records the new runtime.
             let mut switched = lock.clone();

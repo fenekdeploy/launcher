@@ -2774,7 +2774,7 @@
       "fix": "Solusi",
       "known": "Solusi dari tim Launcher",
       "evidence": "Baris yang menunjukkannya",
-      "suspects": "Mod yang ditunjuk laporan kerusakan: {mods}",
+      "suspects": "Mod yang diduga menyebabkan game berhenti berdasarkan laporan crash: {mods}",
       "report": "Laporan kerusakan: {file}",
       "exitCode": "Kode keluar {code}",
       "signal": "Sinyal {signal}",
@@ -2794,12 +2794,12 @@
       "modOn": "Aktifkan lagi",
       "modBackOn": "{name} aktif lagi.",
       "memoryRaised": "Game kini mendapat memori sebesar {memory}. Jalankan lagi.",
-      "javaChosen": "Proses perbaikan sedang memasang Java {major}. Jalankan game setelah selesai.",
+      "javaChosen": "Launcher sedang memasang Java {major}. Jalankan game setelah selesai.",
       "switchGraphics": "Jalankan di {backend}",
       "graphicsChosen": "Instalasi kini dijalankan di {backend}. Kamu bisa kembali memilih \"Seperti di game\" di pengaturannya.",
       "compatFix": "Pasang driver terbaru dari situs produsen kartu grafismu. Jika tidak ada yang lebih baru, aktifkan mode kompatibilitas: game akan berjalan lebih lambat, tetapi bisa dibuka.",
       "compatOn": "Mode kompatibilitas aktif. Kamu bisa mematikannya di pengaturan Instalasi.",
-      "compatRetry": "Perenderan cepat gagal membuka game, jadi Launcher menjalankannya lagi dengan perenderan perangkat lunak. Cara ini lebih lambat, tetapi bisa digunakan di semua kartu grafis.",
+      "compatRetry": "Game gagal dijalankan dengan perenderan cepat, jadi Launcher menjalankannya lagi dengan perenderan perangkat lunak. Cara ini lebih lambat, tetapi bisa digunakan di semua kartu grafis.",
       "sandboxOff": "Sandbox dimatikan untuk Instalasi ini. Kamu bisa mengaktifkannya lagi di pengaturan Instalasi.",
       "details": "Detail",
       "actions": {
@@ -2820,7 +2820,8 @@
         "compat_mode": "Mulai dalam mode kompatibilitas",
         "without_sandbox": "Mulai tanpa sandbox",
         "move_data": "Pindahkan data ke folder aman",
-        "update_driver": "Perbarui driver grafis"
+        "update_driver": "Perbarui driver grafis",
+        "save_memory": "Kurangi penggunaan memori"
       },
       "kinds": {
         "jvm_option": {
@@ -3188,7 +3189,7 @@
         "cause": "{modId, select, none {Sebuah Mod} other {Mod {modId}}} mencoba memuat pustaka native ({module}) yang tidak cocok dengan sistem operasi atau prosesor kamu.",
         "fix": "Nonaktifkan atau hapus Mod ini, atau pilih versi lain yang cocok dengan sistem kamu."
       },
-      "untrustedTitle": "Antivirus menghalangi game mengakses Skin dan Server",
+      "untrustedTitle": "Antivirus menghalangi game memuat Skin dan terhubung ke Server",
       "macWindow": {
         "title": "Jendela game gagal dibuka",
         "cause": "macOS mengalami gangguan saat membuka jendela game versi lama. Ini sesekali terjadi di Mac dengan chip Apple, dan bukan karena Mod yang kamu pakai.",
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Masalah ini sudah diperbaiki di Fenek {version}. Perbarui Launcher dan jalankan game lagi.",
       "updateLauncher": "Perbarui Launcher",
-      "compatAuto": "Kartu grafismu tidak bisa membuka game, jadi Launcher otomatis mengaktifkan mode kompatibilitas dan menjalankan game lagi. Kamu bisa mematikan mode ini di pengaturan Instalasi.",
+      "compatAuto": "Game tidak bisa dijalankan karena masalah kartu grafis, jadi Launcher otomatis mengaktifkan mode kompatibilitas dan menjalankan game lagi. Kamu bisa mematikan mode ini di pengaturan Instalasi.",
       "loaderModList": {
         "title": "Bug di daftar Mod {loader}",
         "cause": "{loader} mengalami crash di daftar Mod miliknya. Ini bug pada Mod Loader, bukan Mod kamu.",
         "fix": "Lain kali, jangan gunakan pencarian atau pengurutan di daftar Mod. Mod dan Dunia kamu aman."
-      }
+      },
+      "memorySaveFix": "Tekan “Kurangi penggunaan memori” untuk memasang {mod}. Mod ini mengurangi penggunaan memori game tanpa mengubah Duniamu. Jika game masih menutup sendiri, kurangi jarak render atau hapus beberapa Mod.",
+      "memorySaved": "{mod} ditambahkan. Game kini akan memakai lebih sedikit memori. Jalankan lagi. Kamu bisa menghapus Mod ini di daftar Mod."
     },
     "reports": {
       "offer": "Kirim laporan ke pengembang",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Bagikan tautan log",
-      "consoleAction": "Tautan",
+      "consoleAction": "Bagikan",
       "title": "Bagikan tautan log game",
       "intro": "Siapa pun yang punya tautan ini bisa membaca log selama {days, plural, other {# hari}}. Kirim tautannya ke teman atau pembuat Mod saat mereka meminta log kamu.",
-      "privacy": "Pesan obrolan, nama pemain, IP dan alamat Server, nama Dunia, ID, serta folder pengguna kamu dihapus sebelum tautan dibuat. Nama dan versi Mod tetap ada.",
+      "privacy": "Sebelum tautan dibuat, kami menghapus pesan obrolan, nama pemain, alamat IP dan Server, nama Dunia, ID, serta jalur ke folder pengguna kamu. Nama dan versi Mod tetap ada.",
       "loading": "Menyiapkan log…",
       "file": "File",
       "size": "{lines, number} baris, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Buka Konsol",
       "openHint": "Lihat semua aktivitas Launcher dan keluaran game secara langsung di jendela terpisah (Ctrl+Shift+L).",
       "sources": {
-        "all": "Semua",
         "launcher": "Launcher",
-        "game": "Game"
+        "game": "Game",
+        "all": "Launcher dan game"
       },
       "levels": {
         "all": "Semua tingkat",
         "warn": "Peringatan dan kesalahan",
         "error": "Hanya kesalahan"
       },
-      "search": "Filter baris",
       "follow": "Ikuti",
       "wrap": "Bungkus baris",
       "onTop": "Selalu di atas",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Konsol Launcher",
       "logLabel": "Keluaran Launcher dan game",
-      "keeps": "Konsol menyimpan {count, plural, other {# baris}} terbaru",
-      "gameStarting": "Game mulai berjalan",
       "gameRunning": "Game berjalan",
-      "gameRunningFor": "Game berjalan selama {duration}",
       "stopGame": "Hentikan game",
       "gameClosing": "Game sedang menyimpan Dunia dan akan ditutup",
-      "viewOptions": "Yang ditampilkan"
+      "viewOptions": "Yang ditampilkan",
+      "search": "Cari dalam baris",
+      "viewLabel": "Yang ditampilkan Konsol",
+      "views": {
+        "steps": "Langkah",
+        "lines": "Semua baris"
+      },
+      "stepsEmpty": "Belum ada apa-apa. Instal atau jalankan game, lalu setiap langkah akan muncul di sini.",
+      "task": {
+        "installing": "Menginstal",
+        "repairing": "Memperbaiki",
+        "starting": "Menjalankan",
+        "installed": "Terinstal dalam {duration}",
+        "repaired": "Diperbaiki dalam {duration}",
+        "played": "Dimainkan selama {duration}",
+        "installFailed": "Gagal menginstal",
+        "repairFailed": "Gagal memperbaiki",
+        "startFailed": "Game gagal dijalankan",
+        "crashed": "Game berhenti mendadak",
+        "installCancelled": "Penginstalan dibatalkan",
+        "repairCancelled": "Perbaikan dibatalkan",
+        "startStopped": "Dihentikan sebelum terbuka",
+        "seconds": "{count, number} dtk",
+        "minutes": "{count, number} mnt",
+        "hours": "{hours, number} j {minutes, number} mnt",
+        "brought": "{files, plural, other {# file}}, {bytes}",
+        "count": "{done, number} dari {total, number}",
+        "errors": "{count, plural, other {# kesalahan}}",
+        "again": "Mencoba lagi",
+        "notCame": "Gagal diunduh",
+        "allFiles": "Semua file",
+        "fewerFiles": "Lebih sedikit",
+        "howToFix": "Cara memperbaiki",
+        "noLines": "Tidak ada keluaran pada langkah ini.",
+        "steps": {
+          "catalog": {
+            "now": "Katalog sedang menyiapkan file",
+            "done": "Katalog selesai menyiapkan file"
+          },
+          "backup": {
+            "now": "Membuat Cadangan",
+            "done": "Cadangan dibuat"
+          },
+          "mods": {
+            "later": "Unduh Mod",
+            "now": "Mengunduh Mod",
+            "done": "Mod diunduh"
+          },
+          "game": {
+            "later": "Unduh Minecraft dan Java{java, select, none {} other { {java}}}",
+            "now": "Mengunduh Minecraft dan Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft dan Java{java, select, none {} other { {java}}} diunduh"
+          },
+          "repair": {
+            "later": "Periksa Minecraft dan Java{java, select, none {} other { {java}}}",
+            "now": "Memeriksa Minecraft dan Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft dan Java{java, select, none {} other { {java}}} diperiksa"
+          },
+          "loader": {
+            "later": "Pasang {loader}",
+            "now": "Memasang {loader}",
+            "done": "{loader} terpasang"
+          }
+        },
+        "modsLoaded": "Mod dimuat",
+        "gameLoaded": "Game dimuat"
+      },
+      "lines": {
+        "total": "{count, plural, other {# baris}}",
+        "more": "{count, plural, other {# baris lagi}}",
+        "times": "× {count, number}",
+        "fold": "Ciutkan",
+        "previousError": "Kesalahan sebelumnya",
+        "nextError": "Kesalahan berikutnya"
+      },
+      "said": {
+        "starting": "Menjalankan “{name}”: {mods, plural, =0 {tanpa Mod} other {# Mod}}, memori hingga {memory}",
+        "arguments": "Argumen peluncuran",
+        "crash": "Yang terjadi: {title}",
+        "exited": "Game ditutup. Waktu bermain: {duration}.",
+        "failed": "Game berhenti karena kesalahan setelah berjalan selama {duration}.",
+        "stopped": "Game dihentikan setelah berjalan selama {duration}.",
+        "cancelled": "Peluncuran game dibatalkan.",
+        "created": "Instalasi “{name}” dibuat.",
+        "done": "{kind, select, repair {“{name}” diperbaiki} other {“{name}” diinstal}}: {files, plural, other {# file}}, {bytes} diunduh",
+        "notDone": "{kind, select, repair {Gagal memperbaiki “{name}”.} other {Gagal menginstal “{name}”.}}",
+        "called": "{kind, select, repair {Perbaikan “{name}” dibatalkan.} other {Penginstalan “{name}” dibatalkan.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Operasi Terbaru",

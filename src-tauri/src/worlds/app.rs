@@ -678,12 +678,12 @@ impl Worlds {
                     Some(RuntimeInstaller::new(
                         root.clone(),
                         transport.clone(),
-                        ExecutorConfig::default(),
+                        ExecutorConfig::patient(),
                     )),
                     Some(Executor::new(
                         transport,
                         root.clone(),
-                        ExecutorConfig::default(),
+                        ExecutorConfig::patient(),
                     )),
                 )
             }

@@ -2769,7 +2769,7 @@
     },
     "crash": {
       "title": "Pse u ndal loja",
-      "summary": "Loja u ndal: {title}. Shkakun dhe çfarë të bësh i gjen pranë instalimit.",
+      "summary": "Loja u ndal: {title}. Pranë instalimit tregohet pse ndodhi kjo dhe çfarë duhet bërë.",
       "cause": "Shkaku",
       "fix": "Çfarë të bësh",
       "known": "Zgjidhje nga ekipi i Launcher-it",
@@ -2779,7 +2779,7 @@
       "exitCode": "Kodi i daljes {code}",
       "signal": "Sinjali {signal}",
       "notes": "U gjetën edhe",
-      "untrustedTitle": "Antivirusi yt e pengon lojën të shfaqë pamjet dhe serverët",
+      "untrustedTitle": "Antivirusi e pengon lojën të ngarkojë pamjet dhe të lidhet me serverët",
       "untrustedFix": "Te antivirusi, shto Java te përjashtimet e kontrollit HTTPS (lidhje të sigurta), ose çaktivizo këtë kontroll.",
       "repairStarted": "Riparimi filloi.",
       "updateMod": "Përditëso {title}",
@@ -2795,12 +2795,12 @@
       "modOn": "Riaktivizoje",
       "modBackOn": "{name} u riaktivizua.",
       "memoryRaised": "Loja tani ka {memory} memorie. Nise përsëri.",
-      "javaChosen": "Gjatë riparimit po instalohet Java {major}. Nise lojën kur të përfundojë riparimi.",
+      "javaChosen": "Launcher-i po instalon Java {major}. Niseni lojën kur të përfundojë instalimi.",
       "switchGraphics": "Nis me {backend}",
       "graphicsChosen": "Instalimi tani niset me {backend}. Mund të kthehesh te \"Si në lojë\" në cilësimet e tij.",
       "compatFix": "Instalo drejtuesin më të ri nga faqja e prodhuesit të kartës grafike. Nëse nuk ka më të ri, aktivizo modalitetin e përputhshmërisë. Loja do të jetë më e ngadaltë, por do të hapet.",
       "compatOn": "Modaliteti i përputhshmërisë është aktiv. Mund ta çaktivizosh te cilësimet e instalimit.",
-      "compatRetry": "Renderimi i shpejtë nuk arriti ta hapte lojën, ndaj Launcher-i po e nis përsëri me renderim softuerik. Është më i ngadaltë, por funksionon me çdo kartë grafike.",
+      "compatRetry": "Loja nuk u hap me renderim të shpejtë, ndaj Launcher-i po e nis përsëri me renderim softuerik. Është më i ngadaltë, por funksionon me çdo kartë grafike.",
       "sandboxOff": "Mjedisi i izoluar është çaktivizuar për këtë instalim. Mund ta riaktivizosh te cilësimet e instalimit.",
       "details": "Hollësi",
       "actions": {
@@ -2821,7 +2821,8 @@
         "compat_mode": "Nis në modalitet përputhshmërie",
         "without_sandbox": "Nis pa izolim",
         "move_data": "Zhvendos të dhënat në dosje të sigurt",
-        "update_driver": "Përditëso drejtuesin grafik"
+        "update_driver": "Përditëso drejtuesin grafik",
+        "save_memory": "Përdor më pak memorie"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Ky problem është zgjidhur në Fenek {version}. Përditësoni Launcher-in dhe niseni lojën përsëri.",
       "updateLauncher": "Përditëso Launcher-in",
-      "compatAuto": "Karta grafike nuk arriti ta hapte lojën, ndaj Launcher-i aktivizoi vetë modalitetin e përputhshmërisë dhe po e nis përsëri. Mund ta çaktivizosh këtë modalitet te cilësimet e instalimit.",
+      "compatAuto": "Loja nuk u nis për shkak të problemeve me kartën grafike, ndaj Launcher-i aktivizoi vetë modalitetin e përputhshmërisë dhe po e nis përsëri. Këtë modalitet mund ta çaktivizoni te cilësimet e instalimit.",
       "loaderModList": {
         "title": "Gabim në listën e modeve të {loader}",
         "cause": "{loader} u mbyll papritur në listën e vet të modeve. Ky është gabim i vetë ngarkuesit të modeve, jo i modeve tuaja.",
         "fix": "Herën tjetër, mos përdorni kërkimin ose renditjen në listën e modeve. Modet dhe botët tuaja janë në rregull."
-      }
+      },
+      "memorySaveFix": "Shtypni “Përdor më pak memorie” për të instaluar modin {mod}. Ky mod ul përdorimin e memories nga loja pa ndryshuar botën tuaj. Nëse loja vazhdon të mbyllet, ulni largësinë e renderimit ose hiqni disa mode.",
+      "memorySaved": "U shtua modi {mod}. Loja tani do të përdorë më pak memorie. Niseni përsëri. Modin mund ta hiqni te lista e modeve."
     },
     "reports": {
       "offer": "Dërgo raport te zhvilluesit",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Ndaj lidhjen e regjistrit",
-      "consoleAction": "Lidhje",
+      "consoleAction": "Ndaj",
       "title": "Ndaj lidhjen e regjistrit të lojës",
       "intro": "Kushdo që ka lidhjen mund ta lexojë këtë regjistër për {days, plural, one {# ditë} other {# ditë}}. Dërgoja lidhjen një shoku ose autorit të një modi nëse të kërkojnë regjistrin.",
-      "privacy": "Para se të krijohet lidhja, hiqen mesazhet e bisedës, emrat e lojtarëve, IP-të dhe adresat e serverëve, emrat e botëve, identifikuesit dhe dosja jote personale. Emrat dhe versionet e modeve mbeten.",
+      "privacy": "Para se të krijohet lidhja, hiqen mesazhet e bisedës, emrat e lojtarëve, IP-të dhe adresat e serverëve, emrat e botëve, identifikuesit dhe rruga e dosjes suaj personale. Emrat dhe versionet e modeve mbeten.",
       "loading": "Po përgatitet regjistri…",
       "file": "Skedari",
       "size": "{lines, number} rreshta, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Hap konsolën",
       "openHint": "Shfaq drejtpërdrejt, në një dritare më vete, gjithçka që bën Launcher-i dhe çdo mesazh që nxjerr loja (Ctrl+Shift+L).",
       "sources": {
-        "all": "Të gjitha",
         "launcher": "Launcher",
-        "game": "Loja"
+        "game": "Loja",
+        "all": "Launcher-i dhe loja"
       },
       "levels": {
         "all": "Të gjitha nivelet",
         "warn": "Paralajmërime dhe gabime",
         "error": "Vetëm gabime"
       },
-      "search": "Filtro rreshtat",
       "follow": "Ndiq",
       "wrap": "Thyej rreshtat",
       "onTop": "Mbi dritaret",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Konsola e Launcher-it",
       "logLabel": "Mesazhet e Launcher-it dhe lojës",
-      "keeps": "Konsola ruan {count, plural, one {# rreshtin më të fundit} other {# rreshtat më të fundit}}",
-      "gameStarting": "Loja po niset",
       "gameRunning": "Loja është në punë",
-      "gameRunningFor": "Loja është në punë prej {duration}",
       "stopGame": "Ndalo lojën",
       "gameClosing": "Loja po ruan botën dhe po mbyllet",
-      "viewOptions": "Çfarë të shfaqet"
+      "viewOptions": "Çfarë të shfaqet",
+      "search": "Kërko në rreshta",
+      "viewLabel": "Çfarë shfaq konsola",
+      "views": {
+        "steps": "Hapat",
+        "lines": "Të gjithë rreshtat"
+      },
+      "stepsEmpty": "Ende asgjë. Filloni instalimin ose nisni lojën dhe çdo hap do të shfaqet këtu.",
+      "task": {
+        "installing": "Po instalohet",
+        "repairing": "Po riparohet",
+        "starting": "Po niset",
+        "installed": "U instalua për {duration}",
+        "repaired": "U riparua për {duration}",
+        "played": "Luajtët për {duration}",
+        "installFailed": "Nuk u instalua",
+        "repairFailed": "Nuk u riparua",
+        "startFailed": "Loja nuk u nis",
+        "crashed": "Loja u mbyll papritur",
+        "installCancelled": "Instalimi u anulua",
+        "repairCancelled": "Riparimi u anulua",
+        "startStopped": "Nisja u ndalua",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} h {minutes, number} min",
+        "brought": "{files, plural, one {# skedar} other {# skedarë}}, {bytes}",
+        "count": "{done, number} nga {total, number}",
+        "errors": "{count, plural, one {# gabim} other {# gabime}}",
+        "again": "Po provojmë sërish",
+        "notCame": "Nuk u shkarkua",
+        "allFiles": "Të gjithë skedarët",
+        "fewerFiles": "Shfaq më pak",
+        "howToFix": "Si të rregullohet",
+        "noLines": "Gjatë këtij hapi nuk u shfaq asnjë mesazh.",
+        "steps": {
+          "catalog": {
+            "now": "Katalogu po përgatit skedarët",
+            "done": "Katalogu i përgatiti skedarët"
+          },
+          "backup": {
+            "now": "Po krijojmë një kopje rezervë",
+            "done": "Krijuam një kopje rezervë"
+          },
+          "mods": {
+            "later": "Shkarkimi i modeve",
+            "now": "Po shkarkojmë modet",
+            "done": "I shkarkuam modet"
+          },
+          "game": {
+            "later": "Shkarkimi i Minecraft dhe Java{java, select, none {} other { {java}}}",
+            "now": "Po shkarkojmë Minecraft dhe Java{java, select, none {} other { {java}}}",
+            "done": "Shkarkuam Minecraft dhe Java{java, select, none {} other { {java}}}"
+          },
+          "repair": {
+            "later": "Kontrolli i Minecraft dhe Java{java, select, none {} other { {java}}}",
+            "now": "Po kontrollojmë Minecraft dhe Java{java, select, none {} other { {java}}}",
+            "done": "Kontrolluam Minecraft dhe Java{java, select, none {} other { {java}}}"
+          },
+          "loader": {
+            "later": "Instalimi i {loader}",
+            "now": "Po instalojmë {loader}",
+            "done": "Instaluam {loader}"
+          }
+        },
+        "modsLoaded": "Modet u ngarkuan",
+        "gameLoaded": "Loja u ngarkua"
+      },
+      "lines": {
+        "total": "{count, plural, one {# rresht} other {# rreshta}}",
+        "more": "{count, plural, one {# rresht tjetër} other {# rreshta të tjerë}}",
+        "times": "× {count, number}",
+        "fold": "Palos",
+        "previousError": "Gabimi i mëparshëm",
+        "nextError": "Gabimi tjetër"
+      },
+      "said": {
+        "starting": "Po nisim “{name}”: {mods, plural, =0 {pa mode} one {# mod} other {# mode}}, deri në {memory} memorie",
+        "arguments": "Parametrat e nisjes",
+        "crash": "Çfarë ndodhi: {title}",
+        "exited": "Loja u mbyll. Koha në lojë: {duration}.",
+        "failed": "Loja u mbyll me gabim pas {duration}.",
+        "stopped": "Loja u ndalua pas {duration}.",
+        "cancelled": "Nisja e lojës u anulua.",
+        "created": "U krijua instalimi “{name}”.",
+        "done": "{kind, select, repair {U riparua “{name}”} other {U instalua “{name}”}}: {files, plural, one {# skedar} other {# skedarë}}, u shkarkuan {bytes}",
+        "notDone": "{kind, select, repair {Nuk u riparua “{name}”.} other {Nuk u instalua “{name}”.}}",
+        "called": "{kind, select, repair {Riparimi i “{name}” u anulua.} other {Instalimi i “{name}” u anulua.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Veprimet e fundit",

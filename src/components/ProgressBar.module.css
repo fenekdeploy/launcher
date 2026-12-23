@@ -1,6 +1,7 @@
 /* Concept A's progress bar as a row of blocks: a native
    progress element 8 px high whose track and value are cut into blocks 11 px wide with
-   2 px between them by a mask of hard stops, so the blocks light one after another and
+   2 px between them by a mask of one block repeated (one gradient of many blocks blurs on
+   WebKitGTK: a wide bar's blocks ran together), so the blocks light one after another and
    the block being filled shows how far it is. The same in WebView2, WebKitGTK and
    WKWebView. The installer draws the same bar (crates/setup/src/ui/layout.rs). */
 .bar {
@@ -15,30 +16,18 @@
   border-radius: 0;
   background: var(--color-border);
   color: var(--color-accent);
-  -webkit-mask-image: repeating-linear-gradient(
-    to right,
-    #000 0 var(--block),
-    transparent var(--block) calc(var(--block) + var(--block-gap))
-  );
-  mask-image: repeating-linear-gradient(
-    to right,
-    #000 0 var(--block),
-    transparent var(--block) calc(var(--block) + var(--block-gap))
-  );
+  -webkit-mask: linear-gradient(to right, #000 var(--block), transparent var(--block)) 0 0 /
+    calc(var(--block) + var(--block-gap)) 100% repeat-x;
+  mask: linear-gradient(to right, #000 var(--block), transparent var(--block)) 0 0 /
+    calc(var(--block) + var(--block-gap)) 100% repeat-x;
 }
 
 /* Right to left the blocks start at the right edge, where the value starts. */
 :global([dir='rtl']) .bar {
-  -webkit-mask-image: repeating-linear-gradient(
-    to left,
-    #000 0 var(--block),
-    transparent var(--block) calc(var(--block) + var(--block-gap))
-  );
-  mask-image: repeating-linear-gradient(
-    to left,
-    #000 0 var(--block),
-    transparent var(--block) calc(var(--block) + var(--block-gap))
-  );
+  -webkit-mask: linear-gradient(to left, #000 var(--block), transparent var(--block)) 100% 0 /
+    calc(var(--block) + var(--block-gap)) 100% repeat-x;
+  mask: linear-gradient(to left, #000 var(--block), transparent var(--block)) 100% 0 /
+    calc(var(--block) + var(--block-gap)) 100% repeat-x;
 }
 
 .bar::-webkit-progress-bar {
@@ -92,8 +81,8 @@
   .bar,
   :global([dir='rtl']) .bar {
     forced-color-adjust: none;
-    -webkit-mask-image: none;
-    mask-image: none;
+    -webkit-mask: none;
+    mask: none;
     border: 1px solid CanvasText;
     background: Canvas;
   }

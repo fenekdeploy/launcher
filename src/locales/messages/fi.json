@@ -2779,7 +2779,7 @@
       "exitCode": "Lopetuskoodi {code}",
       "signal": "Signaali {signal}",
       "notes": "Muut havainnot",
-      "untrustedTitle": "Virustorjunta estää peliä näkemästä skinejä ja palvelimia",
+      "untrustedTitle": "Virustorjunta estää peliä lataamasta skinejä ja yhdistämästä palvelimille",
       "untrustedFix": "Lisää Java virustorjunnan HTTPS-tarkistuksen (suojattujen yhteyksien tarkistuksen) poikkeuksiin tai poista tarkistus käytöstä.",
       "repairStarted": "Korjaus aloitettu.",
       "updateMod": "Päivitä {title}",
@@ -2795,7 +2795,7 @@
       "modOn": "Ota taas käyttöön",
       "modBackOn": "{name} on taas käytössä.",
       "memoryRaised": "Pelille on nyt varattu {memory} muistia. Käynnistä se uudelleen.",
-      "javaChosen": "Korjaus asentaa Java {major} -versiota. Käynnistä peli, kun korjaus on valmis.",
+      "javaChosen": "Käynnistin asentaa Java {major} -versiota. Käynnistäkää peli, kun asennus on valmis.",
       "switchGraphics": "Käynnistä: {backend}",
       "graphicsChosen": "Asennus käyttää nyt grafiikkatilaa {backend}. Voit palauttaa asetuksen ”Kuten pelissä” asennuksen asetuksista.",
       "compatFix": "Asenna uusin ajuri näytönohjaimen valmistajan sivustolta. Jos uudempaa ei ole, ota yhteensopivuustila käyttöön: peli toimii hitaammin, mutta käynnistyy.",
@@ -2821,7 +2821,8 @@
         "compat_mode": "Käynnistä yhteensopivuustilassa",
         "without_sandbox": "Käynnistä ilman hiekkalaatikkoa",
         "move_data": "Siirrä tiedot turvalliseen kansioon",
-        "update_driver": "Päivitä näytönohjaimen ajuri"
+        "update_driver": "Päivitä näytönohjaimen ajuri",
+        "save_memory": "Vähennä muistinkäyttöä"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Tämä on korjattu Fenekin versiossa {version}. Päivitä käynnistin ja käynnistä peli uudelleen.",
       "updateLauncher": "Päivitä käynnistin",
-      "compatAuto": "Peli ei käynnistynyt näytönohjaimellasi, joten käynnistin otti yhteensopivuustilan käyttöön ja käynnistää pelin uudelleen. Voit poistaa tilan käytöstä asennuksen asetuksista.",
+      "compatAuto": "Peli ei käynnistynyt näytönohjaimellasi, joten käynnistin otti yhteensopivuustilan käyttöön ja yrittää uudelleen. Voit poistaa yhteensopivuustilan käytöstä asennuksen asetuksista.",
       "loaderModList": {
         "title": "{loader}: virhe modiluettelossa",
         "cause": "{loader} kaatui omassa modiluettelossaan. Vika on itse modilataajassa, ei modeissanne.",
         "fix": "Älkää käyttäkö seuraavalla kerralla modiluettelon hakua tai lajittelua. Modinne ja maailmanne ovat kunnossa."
-      }
+      },
+      "memorySaveFix": "Painakaa ”Vähennä muistinkäyttöä”, niin käynnistin asentaa modin {mod}. Modi vähentää pelin muistinkäyttöä muuttamatta maailmaanne. Jos peli sulkeutuu yhä, pienentäkää piirtoetäisyyttä tai poistakaa joitakin modeja.",
+      "memorySaved": "Modi {mod} on lisätty. Peli käyttää nyt vähemmän muistia. Käynnistäkää se uudelleen. Voitte poistaa modin modilistasta."
     },
     "reports": {
       "offer": "Lähetä raportti kehittäjille",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Jaa lokilinkki",
-      "consoleAction": "Linkki",
+      "consoleAction": "Jaa",
       "title": "Jaa linkki pelin lokiin",
       "intro": "Kuka tahansa linkin saanut voi lukea lokin {days, plural, one {# päivän} other {# päivän}} ajan. Lähetä linkki kaverille tai modin tekijälle, jos hän pyytää lokiasi.",
-      "privacy": "Ennen linkin luomista lokista poistetaan chat-viestit, pelaajien nimet, IP- ja palvelinosoitteet, maailmojen nimet, tunnisteet ja kotikansiosi polku. Modien nimet ja versiot säilyvät.",
+      "privacy": "Ennen linkin luomista lokista poistetaan chat-viestit, pelaajien nimet, IP- ja palvelinosoitteet, maailmojen nimet, tunnisteet ja kotikansionne polku. Modien nimet ja versiot säilyvät.",
       "loading": "Valmistellaan lokia…",
       "file": "Tiedosto",
       "size": "{lines, number} riviä, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Avaa konsoli",
       "openHint": "Näyttää käynnistimen toiminnan ja pelin tulostamat viestit reaaliajassa erillisessä ikkunassa (Ctrl+Shift+L).",
       "sources": {
-        "all": "Kaikki",
         "launcher": "Käynnistin",
-        "game": "Peli"
+        "game": "Peli",
+        "all": "Käynnistin ja peli"
       },
       "levels": {
         "all": "Kaikki tasot",
         "warn": "Varoitukset ja virheet",
         "error": "Vain virheet"
       },
-      "search": "Suodata rivejä",
       "follow": "Seuraa",
       "wrap": "Rivitä",
       "onTop": "Aina päällä",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Käynnistimen konsoli",
       "logLabel": "Käynnistimen ja pelin viestit",
-      "keeps": "Konsoli säilyttää {count, plural, one {uusimman # rivin} other {uusimmat # riviä}}",
-      "gameStarting": "Peli käynnistyy",
       "gameRunning": "Peli käynnissä",
-      "gameRunningFor": "Peli käynnissä: {duration}",
       "stopGame": "Sulje peli",
       "gameClosing": "Peli tallentaa maailmaa ja sulkeutuu",
-      "viewOptions": "Näytettävät tiedot"
+      "viewOptions": "Näytettävät tiedot",
+      "search": "Etsi riveistä",
+      "viewLabel": "Konsolin näyttämät tiedot",
+      "views": {
+        "steps": "Vaiheet",
+        "lines": "Kaikki rivit"
+      },
+      "stepsEmpty": "Ei vielä mitään. Aloittakaa asennus tai käynnistäkää peli, niin kaikki vaiheet näkyvät tässä.",
+      "task": {
+        "installing": "Asennetaan",
+        "repairing": "Korjataan",
+        "starting": "Käynnistetään",
+        "installed": "Asennettu ajassa {duration}",
+        "repaired": "Korjattu ajassa {duration}",
+        "played": "Pelattu {duration}",
+        "installFailed": "Asennus epäonnistui",
+        "repairFailed": "Korjaus epäonnistui",
+        "startFailed": "Peli ei käynnistynyt",
+        "crashed": "Peli kaatui",
+        "installCancelled": "Asennus peruttu",
+        "repairCancelled": "Korjaus peruttu",
+        "startStopped": "Käynnistys keskeytetty",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} h {minutes, number} min",
+        "brought": "{files, plural, one {# tiedosto} other {# tiedostoa}}, {bytes}",
+        "count": "{done, number} / {total, number}",
+        "errors": "{count, plural, one {# virhe} other {# virhettä}}",
+        "again": "Yritetään uudelleen",
+        "notCame": "Lataus epäonnistui",
+        "allFiles": "Kaikki tiedostot",
+        "fewerFiles": "Näytä vähemmän",
+        "howToFix": "Korjausohjeet",
+        "noLines": "Tässä vaiheessa ei tulostettu viestejä.",
+        "steps": {
+          "catalog": {
+            "now": "Luettelo valmistelee tiedostoja",
+            "done": "Luettelo valmisteli tiedostot"
+          },
+          "backup": {
+            "now": "Luodaan varmuuskopiota",
+            "done": "Varmuuskopio luotu"
+          },
+          "mods": {
+            "later": "Modien lataus",
+            "now": "Ladataan modeja",
+            "done": "Modit ladattu"
+          },
+          "game": {
+            "later": "Minecraftin ja {java, select, none {Javan} other {Java {java} -version}} lataus",
+            "now": "Ladataan Minecraft ja Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft ja Java{java, select, none {} other { {java}}} ladattu"
+          },
+          "repair": {
+            "later": "Minecraftin ja {java, select, none {Javan} other {Java {java} -version}} tarkistus",
+            "now": "Tarkistetaan Minecraft ja Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft ja Java{java, select, none {} other { {java}}} tarkistettu"
+          },
+          "loader": {
+            "later": "{loader}: asennus",
+            "now": "{loader}: asennetaan",
+            "done": "{loader}: asennettu"
+          }
+        },
+        "modsLoaded": "Modit ladattu muistiin",
+        "gameLoaded": "Peli ladattu muistiin"
+      },
+      "lines": {
+        "total": "{count, plural, one {# rivi} other {# riviä}}",
+        "more": "{count, plural, one {# rivi lisää} other {# riviä lisää}}",
+        "times": "× {count, number}",
+        "fold": "Tiivistä",
+        "previousError": "Edellinen virhe",
+        "nextError": "Seuraava virhe"
+      },
+      "said": {
+        "starting": "Käynnistetään ”{name}”: {mods, plural, =0 {ei modeja} one {# modi} other {# modia}}, muistia enintään {memory}",
+        "arguments": "Käynnistysparametrit",
+        "crash": "Mitä tapahtui: {title}",
+        "exited": "Peli suljettiin. Peliaika: {duration}.",
+        "failed": "Peli sulkeutui virheen vuoksi. Käyntiaika: {duration}.",
+        "stopped": "Peli suljettiin. Käyntiaika: {duration}.",
+        "cancelled": "Pelin käynnistys peruttiin.",
+        "created": "Asennus ”{name}” luotiin.",
+        "done": "{kind, select, repair {Asennus ”{name}” korjattu} other {”{name}” asennettu}}: {files, plural, one {# tiedosto} other {# tiedostoa}}, ladattu {bytes}",
+        "notDone": "{kind, select, repair {Asennuksen ”{name}” korjaus epäonnistui.} other {Asennuksen ”{name}” asentaminen epäonnistui.}}",
+        "called": "{kind, select, repair {Asennuksen ”{name}” korjaus peruttiin.} other {Asennuksen ”{name}” asentaminen peruttiin.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Viimeisimmät toiminnot",

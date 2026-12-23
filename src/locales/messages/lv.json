@@ -2606,7 +2606,7 @@
     },
     "crash": {
       "title": "Kāpēc spēle apstājās",
-      "summary": "Spēle apstājās: {title}. Iemeslu un norādes, ko darīt, atradīsi pie instalācijas.",
+      "summary": "Spēle apstājās: {title}. Pie instalācijas ir norādīts, kāpēc tas notika un ko darīt.",
       "cause": "Iemesls",
       "fix": "Ko darīt",
       "known": "Palaidēja komandas risinājums",
@@ -2616,7 +2616,7 @@
       "exitCode": "Izejas kods {code}",
       "signal": "Signāls {signal}",
       "notes": "Atrasts arī",
-      "untrustedTitle": "Pretvīrusu programma neļauj spēlei redzēt izskatus un serverus",
+      "untrustedTitle": "Pretvīrusu programma neļauj spēlei ielādēt izskatus un pievienoties serveriem",
       "untrustedFix": "Pretvīrusu programmā pievieno Java HTTPS (drošu savienojumu) pārbaudes izņēmumiem vai izslēdz šo pārbaudi.",
       "repairStarted": "Labošana sākta.",
       "updateMod": "Atjaunināt {title}",
@@ -2632,7 +2632,7 @@
       "modOn": "Ieslēgt atkal",
       "modBackOn": "{name} atkal ir ieslēgts.",
       "memoryRaised": "Spēlei tagad ir piešķirts {memory} atmiņas. Palaid to vēlreiz.",
-      "javaChosen": "Labošanas laikā tiek instalēta Java {major}. Palaid spēli, kad labošana būs pabeigta.",
+      "javaChosen": "Palaidējs instalē Java {major}. Kad instalēšana būs pabeigta, palaidiet spēli.",
       "switchGraphics": "Palaist ar {backend}",
       "graphicsChosen": "Instalācija tagad tiek palaista ar {backend}. Tās iestatījumos vari atgriezties pie “Kā spēlē”.",
       "compatFix": "Instalē jaunāko draiveri no videokartes ražotāja vietnes. Ja jaunāka nav, ieslēdz saderības režīmu: spēle darbosies lēnāk, bet to varēs atvērt.",
@@ -2658,7 +2658,8 @@
         "compat_mode": "Palaist saderības režīmā",
         "without_sandbox": "Palaist bez smilškastes",
         "move_data": "Pārvietot datus uz drošu mapi",
-        "update_driver": "Atjaunināt videokartes draiveri"
+        "update_driver": "Atjaunināt videokartes draiveri",
+        "save_memory": "Samazināt atmiņas patēriņu"
       },
       "kinds": {
         "jvm_option": {
@@ -3033,12 +3034,14 @@
       },
       "fixedIn": "Šī kļūda jau ir novērsta Fenek {version}. Atjauniniet palaidēju un palaidiet spēli vēlreiz.",
       "updateLauncher": "Atjaunināt palaidēju",
-      "compatAuto": "Videokarte nevarēja atvērt spēli, tāpēc palaidējs ieslēdza saderības režīmu un palaiž to vēlreiz. Šo režīmu vari izslēgt instalācijas iestatījumos.",
+      "compatAuto": "Videokartes problēmu dēļ spēle nepalaidās, tāpēc palaidējs ieslēdza saderības režīmu un palaiž to vēlreiz. Šo režīmu var izslēgt instalācijas iestatījumos.",
       "loaderModList": {
         "title": "Kļūda {loader} modu sarakstā",
         "cause": "{loader} avarēja modu sarakstā. Tā ir paša modu ielādētāja, nevis jūsu modu kļūda.",
         "fix": "Nākamreiz modu sarakstā neizmantojiet meklēšanu un kārtošanu. Ar jūsu modiem un pasaulēm viss ir kārtībā."
-      }
+      },
+      "memorySaveFix": "Nospiediet “Samazināt atmiņas patēriņu”, lai instalētu modu {mod}. Ar šo modu spēle izmanto mazāk atmiņas, bet pasaule nemainās. Ja spēle joprojām aizveras, samaziniet attēlošanas attālumu vai noņemiet daļu modu.",
+      "memorySaved": "Pievienots mods {mod}. Spēle tagad izmantos mazāk atmiņas. Palaidiet to vēlreiz. Modu var noņemt modu sarakstā."
     },
     "reports": {
       "offer": "Nosūtīt ziņojumu izstrādātājiem",
@@ -3079,10 +3082,10 @@
     },
     "logShare": {
       "action": "Kopīgot žurnāla saiti",
-      "consoleAction": "Saite",
+      "consoleAction": "Kopīgot",
       "title": "Saite uz spēles žurnālu",
       "intro": "Ikviens, kam ir saite, varēs lasīt šo žurnālu {days, plural, zero {# dienas} one {# dienu} other {# dienas}}. Nosūti saiti draugam vai moda autoram, ja tev lūdz žurnālu.",
-      "privacy": "Pirms saites izveides tiek noņemtas tērzēšanas rindas, spēlētāju vārdi, IP un serveru adreses, pasauļu nosaukumi, identifikatori un tavas mājas mapes ceļš. Modu nosaukumi un versijas paliek.",
+      "privacy": "Pirms saites izveides mēs noņemam tērzēšanas ziņas, spēlētāju vārdus, IP adreses, serveru adreses, pasauļu nosaukumus, identifikatorus un ceļu uz jūsu mājas mapi. Modu nosaukumi un versijas paliek.",
       "loading": "Sagatavo žurnālu…",
       "file": "Fails",
       "size": "Rindas: {lines, number}, {size}",
@@ -4069,16 +4072,15 @@
       "open": "Atvērt konsoli",
       "openHint": "Atsevišķā logā reāllaikā rāda visu, ko dara palaidējs un ko izvada spēle (Ctrl+Shift+L).",
       "sources": {
-        "all": "Viss",
         "launcher": "Palaidējs",
-        "game": "Spēle"
+        "game": "Spēle",
+        "all": "Palaidējs un spēle"
       },
       "levels": {
         "all": "Visi līmeņi",
         "warn": "Brīdinājumi un kļūdas",
         "error": "Tikai kļūdas"
       },
-      "search": "Filtrēt rindas",
       "follow": "Sekot",
       "wrap": "Aplauzt rindas",
       "onTop": "Virs citiem logiem",
@@ -4096,14 +4098,98 @@
       },
       "windowTitle": "Palaidēja konsole",
       "logLabel": "Palaidēja un spēles izvade",
-      "keeps": "Konsole glabā {count, plural, zero {# jaunāko rindu} one {# jaunāko rindu} other {# jaunākās rindas}}",
-      "gameStarting": "Spēle tiek palaista",
       "gameRunning": "Spēle darbojas",
-      "gameRunningFor": "Spēle darbojas: {duration}",
       "stopGame": "Apturēt spēli",
       "gameClosing": "Spēle saglabā pasauli un aizveras",
       "viewOptions": "Ko rādīt",
-      "count": "{shown, number} no {total, plural, zero {# rindām} one {# rindas} other {# rindām}}"
+      "count": "{shown, number} no {total, plural, zero {# rindām} one {# rindas} other {# rindām}}",
+      "search": "Meklēt rindās",
+      "viewLabel": "Ko rāda konsole",
+      "views": {
+        "steps": "Soļi",
+        "lines": "Visas rindas"
+      },
+      "stepsEmpty": "Pagaidām tukšs. Sāciet instalēšanu vai palaidiet spēli, un šeit parādīsies visi soļi.",
+      "task": {
+        "installing": "Instalēšana",
+        "repairing": "Atjaunošana",
+        "starting": "Palaišana",
+        "installed": "Instalēta {duration} laikā",
+        "repaired": "Atjaunota {duration} laikā",
+        "played": "Nospēlēts {duration}",
+        "installFailed": "Neizdevās instalēt",
+        "repairFailed": "Neizdevās atjaunot",
+        "startFailed": "Spēle netika palaista",
+        "crashed": "Spēle avarēja",
+        "installCancelled": "Instalēšana atcelta",
+        "repairCancelled": "Atjaunošana atcelta",
+        "startStopped": "Palaišana apturēta",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} h {minutes, number} min",
+        "brought": "{files, plural, zero {# failu} one {# fails} other {# faili}}, {bytes}",
+        "count": "{done, number} no {total, number}",
+        "errors": "{count, plural, zero {# kļūdu} one {# kļūda} other {# kļūdas}}",
+        "again": "Mēģinām vēlreiz",
+        "notCame": "Neizdevās lejupielādēt",
+        "allFiles": "Visi faili",
+        "fewerFiles": "Rādīt mazāk",
+        "howToFix": "Kā novērst",
+        "noLines": "Šajā solī nekas netika izvadīts.",
+        "steps": {
+          "catalog": {
+            "now": "Katalogs sagatavo failus",
+            "done": "Katalogs sagatavoja failus"
+          },
+          "backup": {
+            "now": "Veidojam rezerves kopiju",
+            "done": "Rezerves kopija izveidota"
+          },
+          "mods": {
+            "later": "Lejupielādēt modus",
+            "now": "Lejupielādējam modus",
+            "done": "Modi lejupielādēti"
+          },
+          "game": {
+            "later": "Lejupielādēt Minecraft un Java{java, select, none {} other { {java}}}",
+            "now": "Lejupielādējam Minecraft un Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft un Java{java, select, none {} other { {java}}} lejupielādēti"
+          },
+          "repair": {
+            "later": "Pārbaudīt Minecraft un Java{java, select, none {} other { {java}}}",
+            "now": "Pārbaudām Minecraft un Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft un Java{java, select, none {} other { {java}}} pārbaudīti"
+          },
+          "loader": {
+            "later": "Instalēt {loader}",
+            "now": "Instalējam {loader}",
+            "done": "{loader} instalēts"
+          }
+        },
+        "modsLoaded": "Modi ielādēti",
+        "gameLoaded": "Spēle ielādēta"
+      },
+      "lines": {
+        "total": "{count, plural, zero {# rindu} one {# rinda} other {# rindas}}",
+        "more": "Vēl {count, plural, zero {# rindu} one {# rinda} other {# rindas}}",
+        "times": "× {count, number}",
+        "fold": "Sakļaut",
+        "previousError": "Iepriekšējā kļūda",
+        "nextError": "Nākamā kļūda"
+      },
+      "said": {
+        "starting": "Palaižam “{name}”: {mods, plural, =0 {bez modiem} zero {# modu} one {# mods} other {# modi}}, līdz {memory} atmiņas",
+        "arguments": "Palaišanas parametri",
+        "crash": "Kas notika: {title}",
+        "exited": "Spēle aizvērta. Spēlē pavadītais laiks: {duration}.",
+        "failed": "Spēle beidza darboties ar kļūdu. Darbības laiks: {duration}.",
+        "stopped": "Spēle apturēta. Darbības laiks: {duration}.",
+        "cancelled": "Spēles palaišana atcelta.",
+        "created": "Izveidota instalācija “{name}”.",
+        "done": "{kind, select, repair {Instalācija “{name}” atjaunota} other {Instalācija “{name}” gatava}}: {files, plural, zero {# failu} one {# fails} other {# faili}}, lejupielādēti {bytes}",
+        "notDone": "{kind, select, repair {Neizdevās atjaunot “{name}”.} other {Neizdevās instalēt “{name}”.}}",
+        "called": "{kind, select, repair {“{name}” atjaunošana atcelta.} other {“{name}” instalēšana atcelta.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Pēdējās darbības",

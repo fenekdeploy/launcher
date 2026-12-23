@@ -243,7 +243,9 @@ describe('InstanceDetails', () => {
       />,
     );
     expect(
-      screen.getByText('Your antivirus is stopping the game from seeing skins and servers'),
+      screen.getByText(
+        'Your antivirus is blocking the game from loading skins and accessing servers',
+      ),
     ).toBeVisible();
     // Another installation's game says nothing here; a crash says it in its own panel.
     rerender(

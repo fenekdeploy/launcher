@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-console-open-crash"
+description = "Enables the console_open_crash command without any pre-configured scope."
+commands.allow = ["console_open_crash"]
+
+[[permission]]
+identifier = "deny-console-open-crash"
+description = "Denies the console_open_crash command without any pre-configured scope."
+commands.deny = ["console_open_crash"]

@@ -104,14 +104,25 @@ fn checked(entry: Listed) -> Option<(Listed, TargetArch)> {
     fine.then_some((entry, arch))
 }
 
-/// The listed Javas for `arch`, each major once (the first entry wins).
-pub fn parse(text: &str, arch: TargetArch) -> Vec<Listed> {
+/// Every listed Java for `arch`, the earlier releases of a major too.
+fn releases(text: &str, arch: TargetArch) -> Vec<Listed> {
     let Ok(list) = serde_json::from_str::<List>(text) else {
         return Vec::new();
     };
+    list.runtimes
+        .into_iter()
+        .filter_map(checked)
+        .filter(|(_, entry_arch)| *entry_arch == arch)
+        .map(|(entry, _)| entry)
+        .collect()
+}
+
+/// The Javas a phone of `arch` gets, each major once: the first entry of a major is its
+/// current release, the ones after it are what earlier installations are locked to.
+pub fn parse(text: &str, arch: TargetArch) -> Vec<Listed> {
     let mut out: Vec<Listed> = Vec::new();
-    for (entry, entry_arch) in list.runtimes.into_iter().filter_map(checked) {
-        if entry_arch == arch && !out.iter().any(|e| e.major == entry.major) {
+    for entry in releases(text, arch) {
+        if !out.iter().any(|e| e.major == entry.major) {
             out.push(entry);
         }
     }
@@ -191,18 +202,20 @@ pub fn downloaded(entry: &Listed, arch: TargetArch) -> LauncherResult<RuntimePac
     })
 }
 
-/// The package a lock names, as the list the app carries has it now; None when the list
-/// no longer has it (a repair then takes the Java the rule gives).
+/// The package a lock names, whichever release of its major that is; None when neither
+/// list has it (a repair then takes the Java the rule gives and records it).
 pub fn from_lock(url: &str, sha256: &Sha256, arch: TargetArch) -> Option<RuntimePackage> {
     let fixed = fixed();
     if url == fixed.archive_url && *sha256 == fixed.key.archive_sha256 {
         return Some(fixed);
     }
-    // The list in use first, then the built-in one, so a Java the launcher was built
-    // with stays known after the signed list moved on.
-    listed(arch)
+    // The signed list, then the built-in one, so a Java the launcher was built with
+    // stays known after the signed list moved on.
+    crate::signed_data::phone_runtimes::text()
+        .map(|text| releases(&text, arch))
+        .unwrap_or_default()
         .into_iter()
-        .chain(parse(LIST, arch))
+        .chain(releases(LIST, arch))
         .find(|e| e.url == url && e.sha256 == sha256.as_str())
         .and_then(|e| downloaded(&e, arch).ok())
 }
@@ -439,7 +452,60 @@ mod tests {
     fn the_built_in_list_reads() {
         let text: serde_json::Value = serde_json::from_str(LIST).unwrap();
         let count = text["runtimes"].as_array().unwrap().len();
-        assert_eq!(listed(TargetArch::Aarch64).len(), count);
+        assert_eq!(releases(LIST, TargetArch::Aarch64).len(), count);
+    }
+
+    /// Every release a published launcher gave an installation stays in the list: without
+    /// it that installation neither starts nor downloads its Java again.
+    #[test]
+    fn every_release_an_installation_can_be_locked_to_is_known() {
+        let published = [
+            (
+                "8u492-2",
+                8,
+                "d721624be7452a12fbce1fa4651c2611dfe31d1bc87505b1576e1fd70beeef50",
+            ),
+            (
+                "8u492-3",
+                8,
+                "98b444b44fe43d5d5cc009a344a069cb75728f38e02591eb446349434d1a2817",
+            ),
+            (
+                "17.0.21-1",
+                17,
+                "7eefb2c871250f3f5f8bddcfcd5ffc416dda815eef650e8bdcf95307ed9794a3",
+            ),
+            (
+                "17.0.21-2",
+                17,
+                "302a1c21861a517973c63d8841c81c395257d181cbb6cb203508f80448bf4b4f",
+            ),
+            (
+                "21.0.13-1",
+                21,
+                "caa6b5379431852387bad01d89b35529613c6b084814ea2c4b7b4d92b27351f2",
+            ),
+            (
+                "21.0.13-2",
+                21,
+                "04a9b682dc1094c231f797ed7a234bcccd32340fcd027bbd8843e8aefddaf069",
+            ),
+        ];
+        for (release, major, sha256) in published {
+            let url = format!(
+                "https://upd.lapi.sh/phone-java/{release}/jre-{major}-android-arm64.tar.gz"
+            );
+            let sum = Sha256::parse(sha256).unwrap();
+            let package = from_lock(&url, &sum, TargetArch::Aarch64).unwrap();
+            assert_eq!(package.key.major, major, "{release}");
+            assert_eq!(package.release_name, format!("app-{release}"));
+        }
+        // A new installation gets the newest of each major.
+        for (major, release) in [(8, "8u492-3"), (17, "17.0.21-2"), (21, "21.0.13-2")] {
+            let listed = parse(LIST, TargetArch::Aarch64);
+            let package = package_from(&need(major), &listed).unwrap();
+            assert_eq!(package.release_name, format!("app-{release}"));
+        }
     }
 
     #[test]

@@ -2769,7 +2769,7 @@
     },
     "crash": {
       "title": "Proč se hra zastavila",
-      "summary": "Hra se zastavila: {title}. Příčinu a postup řešení najdeš vedle instalace.",
+      "summary": "Hra se zastavila: {title}. Příčina a postup řešení jsou uvedené vedle instalace.",
       "cause": "Příčina",
       "fix": "Co dělat",
       "known": "Řešení od týmu launcheru",
@@ -2779,7 +2779,7 @@
       "exitCode": "Návratový kód {code}",
       "signal": "Signál {signal}",
       "notes": "Další zjištění",
-      "untrustedTitle": "Antivirus brání hře načítat vzhledy postav a servery",
+      "untrustedTitle": "Antivirus brání hře načítat vzhledy postav a připojovat se k serverům",
       "untrustedFix": "V antiviru přidej Javu do výjimek kontroly HTTPS (zabezpečených připojení), nebo tuto kontrolu vypni.",
       "repairStarted": "Oprava spuštěna.",
       "updateMod": "Aktualizovat {title}",
@@ -2795,12 +2795,12 @@
       "modOn": "Znovu zapnout",
       "modBackOn": "Mod {name} je znovu zapnutý.",
       "memoryRaised": "Hra má nyní přiděleno {memory} paměti. Spusť ji znovu.",
-      "javaChosen": "V rámci opravy se instaluje Java {major}. Až bude oprava hotová, spusť hru.",
+      "javaChosen": "Launcher instaluje Javu {major}. Až bude instalace hotová, spusťte hru.",
       "switchGraphics": "Spustit s {backend}",
       "graphicsChosen": "Instalace se nyní spouští s {backend}. V jejím nastavení se můžeš vrátit k možnosti „Jako ve hře“.",
       "compatFix": "Nainstaluj nejnovější ovladač z webu výrobce své grafické karty. Pokud novější není, zapni režim kompatibility: hra poběží pomaleji, ale spustí se.",
       "compatOn": "Režim kompatibility je zapnutý. Vypnout ho můžeš v nastavení instalace.",
-      "compatRetry": "S rychlým vykreslováním se hra nespustila, proto ji launcher spouští znovu se softwarovým vykreslováním. To je pomalejší, ale funguje na každé grafické kartě.",
+      "compatRetry": "S rychlým vykreslováním se hra nespustila, proto ji Launcher spouští znovu se softwarovým vykreslováním. To je pomalejší, ale funguje na každé grafické kartě.",
       "sandboxOff": "Sandbox je pro tuto instalaci vypnutý. Znovu ho můžeš zapnout v nastavení instalace.",
       "details": "Podrobnosti",
       "actions": {
@@ -2821,7 +2821,8 @@
         "compat_mode": "Spustit v režimu kompatibility",
         "without_sandbox": "Spustit bez sandboxu",
         "move_data": "Přesunout data do bezpečné složky",
-        "update_driver": "Aktualizovat ovladač grafiky"
+        "update_driver": "Aktualizovat ovladač grafiky",
+        "save_memory": "Snížit spotřebu paměti"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Ve verzi Fenek {version} už je tato chyba opravená. Aktualizujte launcher a spusťte hru znovu.",
       "updateLauncher": "Aktualizovat launcher",
-      "compatAuto": "S tvojí grafickou kartou se hra nespustila, proto launcher automaticky zapnul režim kompatibility a spouští ji znovu. Režim můžeš vypnout v nastavení instalace.",
+      "compatAuto": "Kvůli problémům s grafickou kartou se hra nespustila, proto Launcher automaticky zapnul režim kompatibility a spouští ji znovu. Režim můžete vypnout v nastavení instalace.",
       "loaderModList": {
         "title": "Chyba v seznamu modů v {loader}",
         "cause": "V {loader} došlo k pádu v seznamu modů. Jde o chybu samotného mod loaderu, ne vašich modů.",
         "fix": "Příště v seznamu modů nepoužívejte vyhledávání ani řazení. Vaše mody i světy jsou v pořádku."
-      }
+      },
+      "memorySaveFix": "Klikněte na „Snížit spotřebu paměti“: Launcher přidá mod {mod}. S ním hra spotřebuje méně paměti a váš svět se nezmění. Pokud se hra dál zavírá, snižte vykreslovací vzdálenost nebo odeberte některé mody.",
+      "memorySaved": "Mod {mod} byl přidán. Hra teď spotřebuje méně paměti. Spusťte ji znovu. Mod můžete odebrat v seznamu modů."
     },
     "reports": {
       "offer": "Odeslat hlášení vývojářům",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Sdílet odkaz na protokol",
-      "consoleAction": "Odkaz",
+      "consoleAction": "Sdílet",
       "title": "Sdílet odkaz na protokol hry",
       "intro": "Kdokoli s odkazem si může tento protokol přečíst po dobu {days, plural, one {# dne} few {# dnů} many {# dne} other {# dnů}}. Pošli odkaz kamarádovi nebo autorovi modu, pokud tě požádá o protokol.",
-      "privacy": "Před vytvořením odkazu se odstraní zprávy z chatu, jména hráčů, IP adresy a adresy serverů, názvy světů, identifikátory a cesta k tvé domovské složce. Názvy a verze modů zůstanou.",
+      "privacy": "Před vytvořením odkazu se odstraní zprávy z chatu, jména hráčů, IP adresy a adresy serverů, názvy světů, identifikátory a cesta k vaší domovské složce. Názvy a verze modů zůstanou.",
       "loading": "Příprava protokolu…",
       "file": "Soubor",
       "size": "Počet řádků: {lines, number}, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Otevřít konzoli",
       "openHint": "V samostatném okně průběžně zobrazuje vše, co Launcher dělá a co hra vypisuje (Ctrl+Shift+L).",
       "sources": {
-        "all": "Vše",
         "launcher": "Launcher",
-        "game": "Hra"
+        "game": "Hra",
+        "all": "Launcher a hra"
       },
       "levels": {
         "all": "Všechny úrovně",
         "warn": "Varování a chyby",
         "error": "Jen chyby"
       },
-      "search": "Filtrovat řádky",
       "follow": "Sledovat",
       "wrap": "Zalamovat řádky",
       "onTop": "Vždy navrchu",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Konzole Launcheru",
       "logLabel": "Výpis Launcheru a hry",
-      "keeps": "Konzole uchovává {count, plural, one {poslední # řádek} few {poslední # řádky} many {posledních # řádku} other {posledních # řádků}}",
-      "gameStarting": "Hra se spouští",
       "gameRunning": "Hra běží",
-      "gameRunningFor": "Hra běží už {duration}",
       "stopGame": "Zastavit hru",
       "gameClosing": "Hra ukládá svět a ukončuje se",
-      "viewOptions": "Co zobrazit"
+      "viewOptions": "Co zobrazit",
+      "search": "Hledat v řádcích",
+      "viewLabel": "Co konzole zobrazuje",
+      "views": {
+        "steps": "Kroky",
+        "lines": "Všechny řádky"
+      },
+      "stepsEmpty": "Zatím tu nic není. Spusťte instalaci nebo hru a uvidíte tu všechny kroky.",
+      "task": {
+        "installing": "Instalace",
+        "repairing": "Oprava",
+        "starting": "Spouštění",
+        "installed": "Nainstalováno za {duration}",
+        "repaired": "Opraveno za {duration}",
+        "played": "Odehráno {duration}",
+        "installFailed": "Instalace se nezdařila",
+        "repairFailed": "Oprava se nezdařila",
+        "startFailed": "Hra se nespustila",
+        "crashed": "Hra spadla",
+        "installCancelled": "Instalace zrušena",
+        "repairCancelled": "Oprava zrušena",
+        "startStopped": "Spouštění zastaveno",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} h {minutes, number} min",
+        "brought": "{files, plural, one {# soubor} few {# soubory} many {# souboru} other {# souborů}}, {bytes}",
+        "count": "{done, number} z {total, number}",
+        "errors": "{count, plural, one {# chyba} few {# chyby} many {# chyby} other {# chyb}}",
+        "again": "Další pokus",
+        "notCame": "Stažení se nezdařilo",
+        "allFiles": "Všechny soubory",
+        "fewerFiles": "Zobrazit méně",
+        "howToFix": "Jak to opravit",
+        "noLines": "Během tohoto kroku se nic nevypsalo.",
+        "steps": {
+          "catalog": {
+            "now": "Katalog připravuje soubory",
+            "done": "Katalog připravil soubory"
+          },
+          "backup": {
+            "now": "Vytváření zálohy",
+            "done": "Záloha vytvořena"
+          },
+          "mods": {
+            "later": "Stáhnout mody",
+            "now": "Stahování modů",
+            "done": "Mody staženy"
+          },
+          "game": {
+            "later": "Stáhnout Minecraft a Javu{java, select, none {} other { {java}}}",
+            "now": "Stahování Minecraftu a Javy{java, select, none {} other { {java}}}",
+            "done": "Minecraft a Java{java, select, none {} other { {java}}} staženy"
+          },
+          "repair": {
+            "later": "Zkontrolovat Minecraft a Javu{java, select, none {} other { {java}}}",
+            "now": "Kontrola Minecraftu a Javy{java, select, none {} other { {java}}}",
+            "done": "Minecraft a Java{java, select, none {} other { {java}}} zkontrolovány"
+          },
+          "loader": {
+            "later": "Nainstalovat {loader}",
+            "now": "Instalace {loader}",
+            "done": "Instalace {loader} dokončena"
+          }
+        },
+        "modsLoaded": "Mody načteny",
+        "gameLoaded": "Hra načtena"
+      },
+      "lines": {
+        "total": "{count, plural, one {# řádek} few {# řádky} many {# řádku} other {# řádků}}",
+        "more": "{count, plural, one {# další řádek} few {# další řádky} many {# dalšího řádku} other {# dalších řádků}}",
+        "times": "× {count, number}",
+        "fold": "Sbalit",
+        "previousError": "Předchozí chyba",
+        "nextError": "Další chyba"
+      },
+      "said": {
+        "starting": "Spouštění „{name}“: {mods, plural, =0 {bez modů} one {# mod} few {# mody} many {# modu} other {# modů}}, až {memory} paměti",
+        "arguments": "Parametry spuštění",
+        "crash": "Co se stalo: {title}",
+        "exited": "Hra je ukončena. Doba hraní: {duration}.",
+        "failed": "Hra skončila s chybou. Doba běhu: {duration}.",
+        "stopped": "Hra byla zastavena. Doba běhu: {duration}.",
+        "cancelled": "Spuštění hry bylo zrušeno.",
+        "created": "Byla vytvořena instalace „{name}“.",
+        "done": "{kind, select, repair {Instalace „{name}“ byla opravena} other {Instalace „{name}“ je připravena}}: {files, plural, one {# soubor} few {# soubory} many {# souboru} other {# souborů}}, staženo {bytes}",
+        "notDone": "{kind, select, repair {Instalaci „{name}“ se nepodařilo opravit.} other {Instalaci „{name}“ se nepodařilo nainstalovat.}}",
+        "called": "{kind, select, repair {Oprava instalace „{name}“ byla zrušena.} other {Instalace „{name}“ byla zrušena.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Poslední operace",

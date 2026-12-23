@@ -2769,7 +2769,7 @@
     },
     "crash": {
       "title": "Hvorfor spillet stoppet",
-      "summary": "Spillet stoppet: {title}. Du finner årsaken og hva du kan gjøre ved siden av installasjonen.",
+      "summary": "Spillet stoppet: {title}. Ved siden av installasjonen ser du hvorfor spillet stoppet, og hva du kan gjøre.",
       "cause": "Årsak",
       "fix": "Hva du kan gjøre",
       "known": "Løsning fra launcher-teamet",
@@ -2794,12 +2794,12 @@
       "modOn": "Slå på igjen",
       "modBackOn": "{name} er slått på igjen.",
       "memoryRaised": "Spillet har nå {memory} minne. Start det på nytt.",
-      "javaChosen": "Reparasjonen installerer Java {major}. Start spillet når den er ferdig.",
+      "javaChosen": "Launcheren installerer Java {major}. Start spillet når installasjonen er ferdig.",
       "switchGraphics": "Start med {backend}",
       "graphicsChosen": "Installasjonen starter nå med {backend}. Du kan bytte tilbake til «Som i spillet» i innstillingene for installasjonen.",
       "compatFix": "Installer den nyeste driveren fra nettsiden til skjermkortprodusenten. Hvis det ikke finnes en nyere driver, slår du på kompatibilitetsmodus. Spillet vil kjøre tregere, men det vil starte.",
       "compatOn": "Kompatibilitetsmodus er på. Du kan slå den av i innstillingene for installasjonen.",
-      "compatRetry": "Rask gjengivelse klarte ikke å starte spillet, så launcheren starter det på nytt med programvaregjengivelse. Det er tregere, men fungerer på alle skjermkort.",
+      "compatRetry": "Spillet kunne ikke starte med rask gjengivelse, så launcheren starter det på nytt med programvaregjengivelse. Det er tregere, men fungerer på alle skjermkort.",
       "sandboxOff": "Sandkassen er slått av for denne installasjonen. Du kan slå den på igjen i innstillingene for installasjonen.",
       "details": "Detaljer",
       "actions": {
@@ -2820,7 +2820,8 @@
         "compat_mode": "Start i kompatibilitetsmodus",
         "without_sandbox": "Start uten sandkasse",
         "move_data": "Flytt data til en trygg mappe",
-        "update_driver": "Oppdater skjermkortdriveren"
+        "update_driver": "Oppdater skjermkortdriveren",
+        "save_memory": "Bruk mindre minne"
       },
       "kinds": {
         "jvm_option": {
@@ -3188,7 +3189,7 @@
         "cause": "{modId, select, none {En mod} other {Moden {modId}}} prøvde å laste inn et systemavhengig bibliotek ({module}) som ikke passer til operativsystemet eller prosessoren din.",
         "fix": "Deaktiver eller fjern denne moden, eller velg en versjon som passer til systemet ditt."
       },
-      "untrustedTitle": "Antivirusprogrammet hindrer spillet i å vise skins og finne servere",
+      "untrustedTitle": "Antivirusprogrammet hindrer spillet i å laste inn skins og koble til servere",
       "macWindow": {
         "title": "Spillvinduet åpnet seg ikke",
         "cause": "Det oppsto en feil i macOS da vinduet til en eldre spillversjon skulle åpnes. Det skjer av og til på Macer med Apple-brikker og skyldes ikke moddene dine.",
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Dette er rettet i Fenek {version}. Oppdater launcheren og start spillet på nytt.",
       "updateLauncher": "Oppdater launcher",
-      "compatAuto": "Skjermkortet klarte ikke å starte spillet, så launcheren slo på kompatibilitetsmodus og starter spillet på nytt. Du kan slå av modusen i innstillingene for installasjonen.",
+      "compatAuto": "Spillet kunne ikke starte på grunn av problemer med skjermkortet, så launcheren slo på kompatibilitetsmodus og prøver igjen. Du kan slå av kompatibilitetsmodus i innstillingene for installasjonen.",
       "loaderModList": {
         "title": "Feil i modlisten til {loader}",
         "cause": "{loader} krasjet i sin egen modliste. Feilen ligger i modlasteren, ikke i moddene dine.",
         "fix": "Unngå å søke eller sortere i modlisten neste gang. Moddene og verdenene dine er i orden."
-      }
+      },
+      "memorySaveFix": "Trykk på «Bruk mindre minne» for å installere {mod}. Denne modden gjør at spillet bruker mindre minne uten å endre verdenen din. Hvis spillet fortsatt lukker seg, kan du redusere gjengivelsesavstanden eller fjerne noen mods.",
+      "memorySaved": "{mod} er lagt til. Spillet vil nå bruke mindre minne. Start det på nytt. Du kan fjerne modden i modlisten."
     },
     "reports": {
       "offer": "Send rapport til utviklerne",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Del logglenke",
-      "consoleAction": "Lenke",
+      "consoleAction": "Del",
       "title": "Del en lenke til spilloggen",
       "intro": "Alle som har lenken, kan lese denne loggen i {days, plural, one {# dag} other {# dager}}. Send lenken til en venn eller en modutvikler hvis de ber om loggen din.",
-      "privacy": "Chatmeldinger, spillernavn, IP- og serveradresser, verdensnavn, ID-er og hjemmemappen din fjernes før lenken opprettes. Navn og versjoner på mods beholdes.",
+      "privacy": "Chatmeldinger, spillernavn, IP- og serveradresser, verdensnavn, ID-er og stien til hjemmemappen din fjernes før lenken opprettes. Navn og versjoner på mods beholdes.",
       "loading": "Klargjør loggen…",
       "file": "Fil",
       "size": "{lines, number} linjer, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Åpne konsoll",
       "openHint": "Se alt launcheren gjør og alt spillet skriver ut, i sanntid i et eget vindu (Ctrl+Shift+L).",
       "sources": {
-        "all": "Alt",
         "launcher": "Launcher",
-        "game": "Spill"
+        "game": "Spill",
+        "all": "Launcher og spill"
       },
       "levels": {
         "all": "Alle nivåer",
         "warn": "Advarsler og feil",
         "error": "Bare feil"
       },
-      "search": "Filtrer linjer",
       "follow": "Følg",
       "wrap": "Bryt linjer",
       "onTop": "Alltid øverst",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Launcherkonsoll",
       "logLabel": "Utdata fra launcheren og spillet",
-      "keeps": "Konsollen beholder {count, plural, one {den nyeste linjen} other {de nyeste # linjene}}",
-      "gameStarting": "Spillet starter",
       "gameRunning": "Spillet kjører",
-      "gameRunningFor": "Spillet har kjørt i {duration}",
       "stopGame": "Stopp spillet",
       "gameClosing": "Spillet lagrer verdenen og avsluttes",
-      "viewOptions": "Hva skal vises"
+      "viewOptions": "Hva skal vises",
+      "search": "Søk i linjer",
+      "viewLabel": "Hva konsollen viser",
+      "views": {
+        "steps": "Trinn",
+        "lines": "Alle linjer"
+      },
+      "stepsEmpty": "Ingenting ennå. Start installasjonen eller spillet, så vises alle trinnene her.",
+      "task": {
+        "installing": "Installerer",
+        "repairing": "Reparerer",
+        "starting": "Starter",
+        "installed": "Installert på {duration}",
+        "repaired": "Reparert på {duration}",
+        "played": "Spilt i {duration}",
+        "installFailed": "Kunne ikke installere",
+        "repairFailed": "Kunne ikke reparere",
+        "startFailed": "Spillet startet ikke",
+        "crashed": "Spillet krasjet",
+        "installCancelled": "Installasjonen ble avbrutt",
+        "repairCancelled": "Reparasjonen ble avbrutt",
+        "startStopped": "Oppstarten ble stoppet",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} t {minutes, number} min",
+        "brought": "{files, plural, one {# fil} other {# filer}}, {bytes}",
+        "count": "{done, number} av {total, number}",
+        "errors": "{count, plural, one {# feil} other {# feil}}",
+        "again": "Prøver igjen",
+        "notCame": "Ble ikke lastet ned",
+        "allFiles": "Alle filer",
+        "fewerFiles": "Vis mindre",
+        "howToFix": "Slik løser du det",
+        "noLines": "Ingenting ble skrevet ut i dette trinnet.",
+        "steps": {
+          "catalog": {
+            "now": "Katalogen klargjør filene",
+            "done": "Katalogen har klargjort filene"
+          },
+          "backup": {
+            "now": "Lager en sikkerhetskopi",
+            "done": "Sikkerhetskopi opprettet"
+          },
+          "mods": {
+            "later": "Last ned moddene",
+            "now": "Laster ned moddene",
+            "done": "Moddene er lastet ned"
+          },
+          "game": {
+            "later": "Last ned Minecraft og Java{java, select, none {} other { {java}}}",
+            "now": "Laster ned Minecraft og Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft og Java{java, select, none {} other { {java}}} er lastet ned"
+          },
+          "repair": {
+            "later": "Sjekk Minecraft og Java{java, select, none {} other { {java}}}",
+            "now": "Sjekker Minecraft og Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft og Java{java, select, none {} other { {java}}} er sjekket"
+          },
+          "loader": {
+            "later": "Installer {loader}",
+            "now": "Installerer {loader}",
+            "done": "{loader} er installert"
+          }
+        },
+        "modsLoaded": "Moddene er lastet inn",
+        "gameLoaded": "Spillet er lastet inn"
+      },
+      "lines": {
+        "total": "{count, plural, one {# linje} other {# linjer}}",
+        "more": "{count, plural, one {# linje til} other {# linjer til}}",
+        "times": "× {count, number}",
+        "fold": "Slå sammen",
+        "previousError": "Forrige feil",
+        "nextError": "Neste feil"
+      },
+      "said": {
+        "starting": "Starter «{name}»: {mods, plural, =0 {ingen mods} one {# mod} other {# mods}}, opptil {memory} minne",
+        "arguments": "Oppstartsargumenter",
+        "crash": "Dette skjedde: {title}",
+        "exited": "Spillet er lukket. Spilletid: {duration}.",
+        "failed": "Spillet ble avsluttet med en feil etter {duration}.",
+        "stopped": "Spillet ble stoppet etter {duration}.",
+        "cancelled": "Oppstarten av spillet ble avbrutt.",
+        "created": "Installasjonen «{name}» er opprettet.",
+        "done": "{kind, select, repair {«{name}» er reparert} other {«{name}» er installert}}: {files, plural, one {# fil} other {# filer}}, {bytes} lastet ned",
+        "notDone": "{kind, select, repair {Kunne ikke reparere «{name}».} other {Kunne ikke installere «{name}».}}",
+        "called": "{kind, select, repair {Reparasjonen av «{name}» ble avbrutt.} other {Installasjonen av «{name}» ble avbrutt.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Siste operasjoner",

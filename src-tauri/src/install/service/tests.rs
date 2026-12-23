@@ -1293,6 +1293,69 @@ async fn pack_install_retry_replays_operation_without_error_or_removal() {
     assert!(f.state.instance(created.id).is_some());
 }
 
+/// The console's journal: with nothing in the queue the installation of a modpack
+/// starts as it is queued, and it goes on in the task the catalog's work began.
+#[tokio::test]
+async fn a_prepared_modpack_starts_in_the_task_its_preparing_began() {
+    use crate::steps::TaskState;
+    let f = Fixture::new().await;
+    let root = f.state.require_data_root().unwrap();
+    let make = |name: &str| {
+        let create = crate::state::dto::MutationRequest {
+            request_id: Uuid::new_v4().to_string(),
+            payload: crate::state::dto::CreateInstancePayload {
+                liteloader: false,
+                display_name: name.into(),
+                version_id: "1.21.4".into(),
+                loader: None,
+            },
+        };
+        f.state.create_instance_with(create, 10).unwrap()
+    };
+    let prepare = |id: &str| {
+        f.state
+            .upsert_preparing_pack(crate::state::dto::PreparingPackView {
+                id: id.into(),
+                version: "ver-1".into(),
+                title: "Pack".into(),
+                display_name: "Pack".into(),
+                kept: 1,
+                total: 2,
+                state: "preparing".into(),
+                error: None,
+            });
+    };
+    let setup = crate::mods::pending::PendingSetup::Pack {
+        version: "ver-1".into(),
+        share: None,
+        off: None,
+        update: false,
+        without_copy: false,
+        launch_after: false,
+        yours: None,
+    };
+    let tasks = || f.state.steps().read(None, None).unwrap().tasks;
+
+    prepare("one");
+    let made = make("One");
+    crate::commands::enqueue_prepared(&f.service, &f.state, &root, "one", made.id, &setup).unwrap();
+    f.state.remove_preparing_pack("one");
+    assert_eq!(tasks().len(), 1, "a second card for the same installation");
+    assert_eq!(tasks()[0].instance_id, Some(made.id));
+
+    // The same installation is refused a second place: the second pack's task ends.
+    f.state
+        .set_network(crate::state::dto::NetworkStatus::Offline);
+    prepare("two");
+    let refused =
+        crate::commands::enqueue_prepared(&f.service, &f.state, &root, "two", made.id, &setup);
+    f.state.remove_preparing_pack("two");
+    assert!(refused.is_err());
+    let second = tasks().into_iter().next().unwrap();
+    assert_eq!(second.state, TaskState::Failed);
+    assert!(second.error.is_some());
+}
+
 #[test]
 fn a_versions_kind_is_told_by_its_id() {
     for id in ["1.21.11", "26.4", "1.8.9", "1.0"] {
@@ -1370,4 +1433,100 @@ fn failed_java_check_names_a_listed_reason() {
         assert_eq!(word_seen, word, "{reason}");
         assert!(crate::stats::usage::JAVA_CHECKS.contains(&word_seen));
     }
+}
+
+/// Players' phones locked to the Java of before 2026-12-18 could neither start nor be
+/// repaired: another build of the phone's Java is recorded, never refused.
+#[test]
+fn a_repair_records_the_phones_new_java_and_a_computers_never_changes() {
+    let listed = |release: &str, sum: &str| crate::runtime::app::Listed {
+        major: 17,
+        arch: "aarch64".to_owned(),
+        release: release.to_owned(),
+        java_version: "17.0.21".to_owned(),
+        url: format!("https://upd.lapi.sh/phone-java/{release}/jre-17-android-arm64.tar.gz"),
+        sha256: sum.repeat(32),
+        size: 1,
+    };
+    let package = |release, sum| {
+        crate::runtime::app::downloaded(&listed(release, sum), TargetArch::Aarch64).unwrap()
+    };
+    let locked = |package: &RuntimePackage| crate::storage::models::LockedRuntime {
+        provider: package.provider.clone(),
+        release_name: package.release_name.clone(),
+        major: package.key.major,
+        image_type: package.key.image_type,
+        archive_url: package.archive_url.clone(),
+        archive_sha256: package.key.archive_sha256.clone(),
+        archive_size: package.archive_size,
+        tree_receipt_sha256: Sha256::parse(&"0e".repeat(32)).unwrap(),
+    };
+    let (old, new) = (package("17.0.21-0", "aa"), package("17.0.21-9", "bb"));
+    assert!(phone_java_replaced(&locked(&old), &new));
+    assert!(!phone_java_replaced(&locked(&old), &old));
+    // The APK's own Java stood in without the internet.
+    assert!(phone_java_replaced(
+        &locked(&old),
+        &crate::runtime::app::fixed()
+    ));
+    let mut computer = locked(&old);
+    computer.provider = "mojang".to_owned();
+    assert!(!phone_java_replaced(&computer, &new));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_start_repairs_what_a_changed_phone_java_stopped() {
+    use crate::runtime::app;
+    use crate::state::dto::NetworkStatus;
+    use crate::storage::paths::{TargetArch, TargetOs};
+    let f = Fixture::new().await;
+    let names = ["stopped", "works", "today", "computer"];
+    let ids = names.map(|name| f.create(name));
+    for id in ids {
+        assert_eq!(
+            f.run(OperationKind::Install, id).await.outcome,
+            Outcome::Succeeded
+        );
+    }
+    let [stopped, works, today, computer] = ids;
+    let releases = app::listed(TargetArch::Aarch64);
+    let newest = releases.iter().find(|e| e.major == 21).unwrap();
+    let relock = |id, sha256: &str| {
+        let path = f.root.install_lock(id);
+        let LockState::Complete(mut lock) = reconcile::read_lock(&path).unwrap() else {
+            panic!("no lock");
+        };
+        (lock.os, lock.arch) = (TargetOs::Linux, TargetArch::Aarch64);
+        lock.runtime.provider = app::PROVIDER.to_owned();
+        lock.runtime.major = 21;
+        lock.runtime.archive_url.clone_from(&newest.url);
+        lock.runtime.archive_sha256 = Sha256::parse(sha256).unwrap();
+        std::fs::write(&path, serde_json::to_vec(&lock).unwrap()).unwrap();
+    };
+    relock(stopped, &"aa".repeat(32));
+    relock(works, &"aa".repeat(32));
+    relock(today, &newest.sha256);
+    for id in [stopped, today, computer] {
+        f.state
+            .update_instance(id, |i| i.health = InstallationHealth::RepairRequired)
+            .unwrap();
+    }
+    // Offline, so what is asked for stays in the queue to be looked at.
+    f.state.set_network(NetworkStatus::Offline);
+
+    // The player removed this Java: nothing brings it back by itself.
+    f.service.repair_replaced_javas();
+    assert!(f.state.queue().is_empty());
+
+    let kept = app::major_dir(&f.root, TargetArch::Aarch64, 21).join("any");
+    std::fs::create_dir_all(&kept).unwrap();
+    std::fs::write(kept.join("release"), "java").unwrap();
+    f.service.repair_replaced_javas();
+    let queued: Vec<_> = f
+        .state
+        .queue()
+        .iter()
+        .map(|q| (q.instance_id, q.kind))
+        .collect();
+    assert_eq!(queued, [(stopped, OperationKind::Repair)]);
 }

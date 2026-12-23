@@ -2766,7 +2766,7 @@
       "exitCode": "Çıxış kodu {code}",
       "signal": "Siqnal {signal}",
       "notes": "Həmçinin tapıldı",
-      "untrustedTitle": "Antivirus oyunun görünüşləri və serverləri görməsinə mane olur",
+      "untrustedTitle": "Antivirus oyunun görünüşləri yükləməsinə və serverlərə qoşulmasına mane olur",
       "untrustedFix": "Antivirusda Java-nı HTTPS (təhlükəsiz bağlantı) yoxlamasının istisnalarına əlavə edin və ya bu yoxlamanı söndürün.",
       "repairStarted": "Bərpa başladı.",
       "updateMod": "{title} yenilə",
@@ -2782,7 +2782,7 @@
       "modOn": "Yenidən aktiv et",
       "modBackOn": "{name} yenidən aktivdir.",
       "memoryRaised": "İndi oyuna {memory} yaddaş ayrılıb. Oyunu yenidən başladın.",
-      "javaChosen": "Bərpa zamanı Java {major} quraşdırılır. Bərpa bitdikdə oyunu başladın.",
+      "javaChosen": "Launcher Java {major} quraşdırır. Quraşdırma bitdikdə oyunu başladın.",
       "switchGraphics": "{backend} ilə başlat",
       "graphicsChosen": "Oyun nüsxəsi indi {backend} ilə başlayır. Onun ayarlarında yenidən \"Oyundakı kimi\" seçə bilərsiniz.",
       "compatFix": "Videokart istehsalçısının saytından ən yeni drayveri quraşdırın. Daha yeni drayver yoxdursa, uyğunluq rejimini aktiv edin: oyun daha yavaş işləyəcək, amma açılacaq.",
@@ -2808,7 +2808,8 @@
         "compat_mode": "Uyğunluq rejimində başlat",
         "without_sandbox": "Təcrid mühiti olmadan başlat",
         "move_data": "Məlumatları təhlükəsiz qovluğa köçür",
-        "update_driver": "Videokart sürücüsünü yenilə"
+        "update_driver": "Videokart sürücüsünü yenilə",
+        "save_memory": "Yaddaş istifadəsini azalt"
       },
       "kinds": {
         "jvm_option": {
@@ -3183,12 +3184,14 @@
       },
       "fixedIn": "Bu problem Fenek {version} versiyasında artıq həll edilib. Launcher-i yeniləyin və oyunu yenidən başladın.",
       "updateLauncher": "Launcher-i yenilə",
-      "compatAuto": "Videokart oyunu aça bilmədi. Buna görə Launcher uyğunluq rejimini avtomatik aktiv etdi və oyunu yenidən başladır. Bu rejimi oyun nüsxəsinin ayarlarında söndürə bilərsiniz.",
+      "compatAuto": "Videokartla bağlı problemlərə görə oyun açılmadı. Buna görə Launcher uyğunluq rejimini avtomatik aktiv etdi və oyunu yenidən başladır. Bu rejimi oyun nüsxəsinin ayarlarında söndürə bilərsiniz.",
       "loaderModList": {
         "title": "{loader} mod siyahısında xəta",
         "cause": "{loader} mod siyahısında xəta baş verdi. Xəta modlarınızda deyil, mod yükləyicisinin özündədir.",
         "fix": "Növbəti dəfə mod siyahısında axtarış və sıralamadan istifadə etməyin. Modlarınız və dünyalarınız qaydasındadır."
-      }
+      },
+      "memorySaveFix": "{mod} modunu quraşdırmaq üçün “Yaddaş sərfiyyatını azalt” düyməsinə basın. Bu mod dünyanızı dəyişmədən oyunun yaddaş sərfiyyatını azaldır. Oyun yenə də bağlanırsa, render məsafəsini azaldın və ya modların bir qismini silin.",
+      "memorySaved": "{mod} modu əlavə edildi. Oyun indi daha az yaddaş sərf edəcək. Oyunu yenidən başladın. Modu modlar siyahısından silə bilərsiniz."
     },
     "reports": {
       "offer": "Tərtibatçılara hesabat göndər",
@@ -3229,10 +3232,10 @@
     },
     "logShare": {
       "action": "Jurnal keçidini paylaş",
-      "consoleAction": "Keçid",
+      "consoleAction": "Paylaş",
       "title": "Oyun jurnalına keçid",
       "intro": "Keçidi olan hər kəs bu jurnalı {days, plural, one {# gün} other {# gün}} ərzində oxuya bilər. Dostunuz və ya mod müəllifi jurnalınızı istəsə, ona keçidi göndərin.",
-      "privacy": "Keçid yaradılmazdan əvvəl çat sətirləri, oyunçu adları, IP və server ünvanları, dünya adları, identifikatorlar və şəxsi qovluğunuz silinir. Modların adları və versiyaları qalır.",
+      "privacy": "Keçid yaradılmazdan əvvəl çat mesajları, oyunçu adları, IP ünvanları, server ünvanları, dünya adları, identifikatorlar və şəxsi qovluğunuza gedən yol silinir. Modların adları və versiyaları qalır.",
       "loading": "Jurnal hazırlanır…",
       "file": "Fayl",
       "size": "{lines, number} sətir, {size}",
@@ -4219,16 +4222,15 @@
       "open": "Konsolu aç",
       "openHint": "Launcher-in etdiyi hər şeyi və oyunun çıxardığı bütün məlumatları ayrıca pəncərədə, real vaxtda izlə (Ctrl+Shift+L).",
       "sources": {
-        "all": "Hamısı",
         "launcher": "Launcher",
-        "game": "Oyun"
+        "game": "Oyun",
+        "all": "Launcher və oyun"
       },
       "levels": {
         "all": "Bütün səviyyələr",
         "warn": "Xəbərdarlıqlar və xətalar",
         "error": "Yalnız xətalar"
       },
-      "search": "Sətirləri süzgəclə",
       "follow": "İzlə",
       "wrap": "Sətirləri böl",
       "onTop": "Üstdə saxla",
@@ -4247,13 +4249,97 @@
       },
       "windowTitle": "Launcher konsolu",
       "logLabel": "Launcher və oyunun çıxışı",
-      "keeps": "Konsol son {count, plural, one {# sətri} other {# sətri}} saxlayır",
-      "gameStarting": "Oyun başlayır",
       "gameRunning": "Oyun işləyir",
-      "gameRunningFor": "Oyun işləyir: {duration}",
       "stopGame": "Oyunu dayandır",
       "gameClosing": "Oyun dünyanı yadda saxlayır və bağlanır",
-      "viewOptions": "Nə göstərilsin"
+      "viewOptions": "Nə göstərilsin",
+      "search": "Sətirlərdə axtar",
+      "viewLabel": "Konsolda göstərilənlər",
+      "views": {
+        "steps": "Addımlar",
+        "lines": "Bütün sətirlər"
+      },
+      "stepsEmpty": "Hələlik boşdur. Oyunu quraşdırmağa başlayın və ya oyunu başladın. Bütün addımlar burada görünəcək.",
+      "task": {
+        "installing": "Quraşdırılır",
+        "repairing": "Bərpa edilir",
+        "starting": "Başladılır",
+        "installed": "{duration} ərzində quraşdırıldı",
+        "repaired": "{duration} ərzində bərpa edildi",
+        "played": "{duration} oynanıldı",
+        "installFailed": "Quraşdırmaq alınmadı",
+        "repairFailed": "Bərpa etmək alınmadı",
+        "startFailed": "Oyun başlamadı",
+        "crashed": "Oyun çökdü",
+        "installCancelled": "Quraşdırma ləğv edildi",
+        "repairCancelled": "Bərpa ləğv edildi",
+        "startStopped": "Başlatma dayandırıldı",
+        "seconds": "{count, number} san",
+        "minutes": "{count, number} dəq",
+        "hours": "{hours, number} saat {minutes, number} dəq",
+        "brought": "{files, plural, one {# fayl} other {# fayl}}, {bytes}",
+        "count": "{done, number} / {total, number}",
+        "errors": "{count, plural, one {# xəta} other {# xəta}}",
+        "again": "Yenidən cəhd edilir",
+        "notCame": "Endirilmədi",
+        "allFiles": "Bütün fayllar",
+        "fewerFiles": "Daha az göstər",
+        "howToFix": "Necə düzəltməli",
+        "noLines": "Bu addımda heç bir məlumat çıxarılmadı.",
+        "steps": {
+          "catalog": {
+            "now": "Kataloq faylları hazırlayır",
+            "done": "Kataloq faylları hazırladı"
+          },
+          "backup": {
+            "now": "Ehtiyat nüsxə yaradılır",
+            "done": "Ehtiyat nüsxə yaradıldı"
+          },
+          "mods": {
+            "later": "Modları endirmək",
+            "now": "Modlar endirilir",
+            "done": "Modlar endirildi"
+          },
+          "game": {
+            "later": "Minecraft və Java{java, select, none {} other { {java}}} endirmək",
+            "now": "Minecraft və Java{java, select, none {} other { {java}}} endirilir",
+            "done": "Minecraft və Java{java, select, none {} other { {java}}} endirildi"
+          },
+          "repair": {
+            "later": "Minecraft və Java{java, select, none {} other { {java}}} yoxlamaq",
+            "now": "Minecraft və Java{java, select, none {} other { {java}}} yoxlanılır",
+            "done": "Minecraft və Java{java, select, none {} other { {java}}} yoxlanıldı"
+          },
+          "loader": {
+            "later": "{loader} quraşdırmaq",
+            "now": "{loader} quraşdırılır",
+            "done": "{loader} quraşdırıldı"
+          }
+        },
+        "modsLoaded": "Modlar yükləndi",
+        "gameLoaded": "Oyun yükləndi"
+      },
+      "lines": {
+        "total": "{count, plural, one {# sətir} other {# sətir}}",
+        "more": "{count, plural, one {Daha # sətir} other {Daha # sətir}}",
+        "times": "× {count, number}",
+        "fold": "Yığ",
+        "previousError": "Əvvəlki xəta",
+        "nextError": "Növbəti xəta"
+      },
+      "said": {
+        "starting": "«{name}» başladılır: {mods, plural, =0 {modsuz} one {# mod} other {# mod}}, ən çox {memory} yaddaş",
+        "arguments": "Başlatma parametrləri",
+        "crash": "Nə baş verdi: {title}",
+        "exited": "Oyun bağlandı. Oyun müddəti: {duration}.",
+        "failed": "Oyun xəta ilə dayandı. İşləmə müddəti: {duration}.",
+        "stopped": "Oyun dayandırıldı. İşləmə müddəti: {duration}.",
+        "cancelled": "Oyunun başladılması ləğv edildi.",
+        "created": "«{name}» oyun nüsxəsi yaradıldı.",
+        "done": "{kind, select, repair {«{name}» oyun nüsxəsi bərpa edildi} other {«{name}» oyun nüsxəsi quraşdırıldı}}: {files, plural, one {# fayl} other {# fayl}}, {bytes} endirildi",
+        "notDone": "{kind, select, repair {«{name}» oyun nüsxəsini bərpa etmək alınmadı.} other {«{name}» oyun nüsxəsini quraşdırmaq alınmadı.}}",
+        "called": "{kind, select, repair {«{name}» oyun nüsxəsinin bərpası ləğv edildi.} other {«{name}» oyun nüsxəsinin quraşdırılması ləğv edildi.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Son əməliyyatlar",

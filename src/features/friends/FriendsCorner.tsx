@@ -239,6 +239,11 @@ export function FriendsCorner({
             openReviewsRef.current?.();
             return;
           }
+          if (target.kind === 'crash' || target.kind === 'crashInstall') {
+            setOpen(false);
+            openCrashSheet(target.kind === 'crashInstall');
+            return;
+          }
           if (target.kind === 'minecraft') {
             setPlace({ tab: 'minecraft', room: null, grouping: false });
             setOpen(true);

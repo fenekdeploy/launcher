@@ -2802,12 +2802,12 @@
       "fixedIn": "This is fixed in Fenek {version}. Update the launcher and start the game again.",
       "updateLauncher": "Update launcher",
       "evidence": "Lines that show it",
-      "suspects": "Mods the crash report points at: {mods}",
+      "suspects": "Mods the crash report points to: {mods}",
       "report": "Crash report: {file}",
       "exitCode": "Exit code {code}",
       "signal": "Signal {signal}",
       "notes": "Also found",
-      "untrustedTitle": "Your antivirus is stopping the game from seeing skins and servers",
+      "untrustedTitle": "Your antivirus is blocking the game from loading skins and accessing servers",
       "untrustedFix": "In your antivirus, add Java to the exceptions for HTTPS (secure connection) scanning, or turn that scanning off.",
       "repairStarted": "Repair started.",
       "updateMod": "Update {title}",
@@ -2826,6 +2826,7 @@
         "backups": "Open backups",
         "disable_mod": "Turn off mod",
         "raise_memory": "Add more memory",
+        "save_memory": "Use less memory",
         "install_java": "Install the right Java",
         "switch_graphics": "Launch with the other graphics card",
         "compat_mode": "Launch in compatibility mode",
@@ -3080,13 +3081,15 @@
       "modOn": "Turn it back on",
       "modBackOn": "{name} is on again.",
       "memoryRaised": "The game now has {memory} of memory. Start it again.",
-      "javaChosen": "The repair is installing Java {major}. Start the game once it’s done.",
+      "memorySaveFix": "Press “Use less memory” to install {mod}. This mod reduces the game’s memory use without changing your world. If the game still closes, lower the render distance or remove some mods.",
+      "memorySaved": "{mod} was added. The game will now use less memory. Start it again. You can remove the mod in the mod list.",
+      "javaChosen": "The launcher is installing Java {major}. Start the game once it’s done.",
       "switchGraphics": "Start on {backend}",
       "graphicsChosen": "The installation now starts on {backend}. You can switch back to \"As in the game\" in its settings.",
       "compatFix": "Install the latest driver from your graphics card maker’s website. If there isn’t a newer one, turn on compatibility mode. The game will run slower, but it will open.",
       "compatOn": "Compatibility mode is on. You can turn it off in the installation's settings.",
-      "compatRetry": "Fast rendering couldn’t open the game, so the launcher is starting it again with software rendering. It’s slower, but it works on any graphics card.",
-      "compatAuto": "Your graphics card couldn’t open the game, so the launcher turned on compatibility mode and is starting it again. You can turn it off in the installation’s settings.",
+      "compatRetry": "The game couldn’t start with fast rendering, so the launcher is starting it again with software rendering. It’s slower, but it works on any graphics card.",
+      "compatAuto": "The game couldn’t start with your graphics card, so the launcher turned on compatibility mode and is trying again. You can turn off compatibility mode in the installation’s settings.",
       "sandboxOff": "The sandbox is off for this installation. You can turn it back on in the installation’s settings.",
       "helper": {
         "title": "Fenek",
@@ -3268,10 +3271,10 @@
     },
     "logShare": {
       "action": "Share log link",
-      "consoleAction": "Link",
+      "consoleAction": "Share",
       "title": "Share a link to the game log",
       "intro": "Anyone with the link can read this log for {days, plural, one {# day} other {# days}}. If a friend or a mod author asks for your log, send them the link.",
-      "privacy": "Before the link is created, we remove chat lines, player names, IP and server addresses, world names, IDs and your home folder. Mod names and versions are kept.",
+      "privacy": "Before the link is created, we remove chat lines, player names, IP and server addresses, world names, IDs and the path to your home folder. Mod names and versions are kept.",
       "loading": "Preparing the log…",
       "file": "File",
       "size": "{lines, number} lines, {size}",
@@ -4258,7 +4261,7 @@
       "open": "Open console",
       "openHint": "See everything the launcher does and everything the game prints, live, in a separate window (Ctrl+Shift+L).",
       "sources": {
-        "all": "All",
+        "all": "Launcher and game",
         "launcher": "Launcher",
         "game": "Game"
       },
@@ -4267,7 +4270,7 @@
         "warn": "Warnings and errors",
         "error": "Errors only"
       },
-      "search": "Filter lines",
+      "search": "Find in lines",
       "follow": "Follow",
       "wrap": "Wrap lines",
       "onTop": "Keep on top",
@@ -4286,13 +4289,96 @@
       },
       "windowTitle": "Launcher console",
       "logLabel": "Launcher and game output",
-      "keeps": "The console keeps the newest {count, plural, one {# line} other {# lines}}",
-      "gameStarting": "Game starting",
       "gameRunning": "Game running",
-      "gameRunningFor": "Game running for {duration}",
       "stopGame": "Stop game",
       "gameClosing": "The game is saving the world and closing",
-      "viewOptions": "What to show"
+      "viewOptions": "What to show",
+      "viewLabel": "What the console shows",
+      "views": {
+        "steps": "Steps",
+        "lines": "All lines"
+      },
+      "stepsEmpty": "Nothing yet. Install or start a game, and every step will show up here.",
+      "task": {
+        "installing": "Installing",
+        "repairing": "Repairing",
+        "starting": "Starting",
+        "installed": "Installed in {duration}",
+        "repaired": "Repaired in {duration}",
+        "played": "Played for {duration}",
+        "installFailed": "Couldn’t install",
+        "repairFailed": "Couldn’t repair",
+        "startFailed": "The game didn’t start",
+        "crashed": "The game crashed",
+        "installCancelled": "Installation cancelled",
+        "repairCancelled": "Repair cancelled",
+        "startStopped": "Stopped before it opened",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} h {minutes, number} min",
+        "brought": "{files, plural, one {# file} other {# files}}, {bytes}",
+        "count": "{done, number} of {total, number}",
+        "errors": "{count, plural, one {# error} other {# errors}}",
+        "again": "Trying again",
+        "notCame": "Didn’t download",
+        "allFiles": "All files",
+        "fewerFiles": "Show less",
+        "howToFix": "How to fix it",
+        "noLines": "Nothing was printed during this step.",
+        "steps": {
+          "catalog": {
+            "now": "The catalog is getting the files ready",
+            "done": "The catalog got the files ready"
+          },
+          "backup": {
+            "now": "Making a backup",
+            "done": "Made a backup"
+          },
+          "mods": {
+            "later": "Download the mods",
+            "now": "Downloading the mods",
+            "done": "Downloaded the mods"
+          },
+          "game": {
+            "later": "Download Minecraft and Java{java, select, none {} other { {java}}}",
+            "now": "Downloading Minecraft and Java{java, select, none {} other { {java}}}",
+            "done": "Downloaded Minecraft and Java{java, select, none {} other { {java}}}"
+          },
+          "repair": {
+            "later": "Check Minecraft and Java{java, select, none {} other { {java}}}",
+            "now": "Checking Minecraft and Java{java, select, none {} other { {java}}}",
+            "done": "Checked Minecraft and Java{java, select, none {} other { {java}}}"
+          },
+          "loader": {
+            "later": "Set up {loader}",
+            "now": "Setting up {loader}",
+            "done": "Set up {loader}"
+          }
+        },
+        "modsLoaded": "Loaded the mods",
+        "gameLoaded": "Loaded the game"
+      },
+      "lines": {
+        "total": "{count, plural, one {# line} other {# lines}}",
+        "more": "{count, plural, one {# more line} other {# more lines}}",
+        "times": "× {count, number}",
+        "fold": "Collapse",
+        "previousError": "Previous error",
+        "nextError": "Next error"
+      },
+      "said": {
+        "starting": "Starting “{name}”: {mods, plural, =0 {no mods} one {# mod} other {# mods}}, up to {memory} of memory",
+        "arguments": "Launch arguments",
+        "crash": "What happened: {title}",
+        "exited": "The game is closed. Time played: {duration}.",
+        "failed": "The game stopped with an error after running for {duration}.",
+        "stopped": "The game was stopped after {duration}.",
+        "cancelled": "The game launch was cancelled.",
+        "created": "Created the installation “{name}”.",
+        "done": "{kind, select, repair {Repaired “{name}”} other {Installed “{name}”}}: {files, plural, one {# file} other {# files}}, {bytes} downloaded",
+        "notDone": "{kind, select, repair {Couldn’t repair “{name}”.} other {Couldn’t install “{name}”.}}",
+        "called": "{kind, select, repair {Repair of “{name}” cancelled.} other {Installation of “{name}” cancelled.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Recent operations",

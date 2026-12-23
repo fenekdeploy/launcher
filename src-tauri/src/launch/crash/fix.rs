@@ -25,6 +25,9 @@ pub struct CrashFix {
     /// The memory [`CrashAction::RaiseMemory`] gives the game, in MiB.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub memory_mib: Option<u32>,
+    /// The ID of the mod [`CrashAction::SaveMemory`] puts in from the catalog.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory_mod: Option<String>,
     /// The launcher's Java that [`CrashAction::InstallJava`] puts in.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub java_major: Option<u16>,
@@ -72,6 +75,9 @@ pub struct Setup<'a> {
     /// The driver's maker page or Windows Update can open (Windows): elsewhere the
     /// driver comes with the system.
     pub driver_page: bool,
+    /// The mods that make the game's Java need less memory, by ID, any one of them being
+    /// enough (Smooth play's plan): on a phone, for a loader they are made for.
+    pub memory_mods: Vec<String>,
 }
 
 /// Mods that almost every other one needs: turning one off never fixes a
@@ -121,6 +127,10 @@ pub fn offer(d: &mut CrashDiagnosis, setup: &Setup<'_>) {
     if let Some(mib) = memory_fix(d, setup) {
         d.fix.memory_mib = Some(mib);
         fixes.push(CrashAction::RaiseMemory);
+    }
+    if let Some(id) = memory_mod(d, setup) {
+        d.fix.memory_mod = Some(id);
+        fixes.push(CrashAction::SaveMemory);
     }
     if let Some(backend) = graphics_fix(d, setup) {
         d.fix.graphics = Some(backend);
@@ -240,6 +250,31 @@ fn memory_fix(d: &CrashDiagnosis, setup: &Setup<'_>) -> Option<u32> {
     };
     let mib = wanted.min(limit);
     (mib >= setup.heap_mib.saturating_add(MIN_RAISE_MIB)).then_some(mib)
+}
+
+/// The mod that makes the game's Java need less memory, after a game whose heap ran
+/// out, while `mods/` has none of its kind.
+fn memory_mod(d: &CrashDiagnosis, setup: &Setup<'_>) -> Option<String> {
+    let area = d.details.get("area")?;
+    if d.kind != CrashKind::OutOfMemory || !super::HEAP_AREAS.contains(&area.as_str()) {
+        return None;
+    }
+    let id = setup.memory_mods.first()?;
+    (!has_mod(setup.mods?, &setup.memory_mods)).then(|| id.clone())
+}
+
+/// Whether a jar of `mods/` is one of these mods. A look cut short counts as yes: nothing
+/// is offered that may be there.
+fn has_mod(mods: &Path, ids: &[String]) -> bool {
+    let started = Instant::now();
+    jars_in(mods).iter().any(|jar| {
+        started.elapsed() > MAX_LOOK
+            || open_jar(mods, jar, MAX_JAR_BYTES).is_some_and(|file| {
+                mod_meta::read(std::io::BufReader::new(file))
+                    .iter()
+                    .any(|m| m.mods.iter().any(|p| ids.contains(&p.id)))
+            })
+    })
 }
 
 /// The kinds that name the one mod at fault, and the mod it is by ID or by
@@ -406,6 +441,7 @@ mod tests {
             graphics: false,
             compat: None,
             driver_page: false,
+            memory_mods: Vec::new(),
         }
     }
 
@@ -587,6 +623,61 @@ mod tests {
             offer(&mut d, &setup(None));
             assert_eq!(d.fix.memory_mib, None, "{junk}");
         }
+    }
+
+    #[test]
+    fn a_phone_out_of_heap_is_offered_the_mod_that_saves_memory_once() {
+        let oom = |kind, area: &str| {
+            diagnosis(kind, &[("area", area)], vec![CrashAction::MemorySettings])
+        };
+        let heap = || oom(CrashKind::OutOfMemory, "Java heap space");
+        let dir = tempfile::tempdir().unwrap();
+        jar(dir.path(), "big.jar", "big", &[]);
+        let phone = || Setup {
+            memory_mods: vec!["ferritecore".to_owned(), "other".to_owned()],
+            ..setup(Some(dir.path()))
+        };
+        let mut d = heap();
+        offer(&mut d, &phone());
+        assert_eq!(d.fix.memory_mod.as_deref(), Some("ferritecore"));
+        assert_eq!(
+            d.actions,
+            [CrashAction::SaveMemory, CrashAction::MemorySettings]
+        );
+        // More memory, where the phone has it, comes first.
+        let mut d = heap();
+        d.details.insert("suggested".to_owned(), "6144".to_owned());
+        offer(&mut d, &phone());
+        assert_eq!(
+            d.actions[..2],
+            [CrashAction::RaiseMemory, CrashAction::SaveMemory]
+        );
+        // Memory outside the heap, and a phone that itself ran out: the mod does not help.
+        for mut d in [
+            oom(CrashKind::OutOfMemory, "Metaspace"),
+            oom(CrashKind::PhoneMemory, "Java heap space"),
+        ] {
+            offer(&mut d, &phone());
+            assert_eq!(d.fix.memory_mod, None);
+        }
+        // A computer, a game without a loader.
+        let mut d = heap();
+        offer(&mut d, &setup(Some(dir.path())));
+        assert_eq!(d.fix.memory_mod, None);
+        let mut d = heap();
+        offer(
+            &mut d,
+            &Setup {
+                mods: None,
+                ..phone()
+            },
+        );
+        assert_eq!(d.fix.memory_mod, None);
+        // One of its kind is there.
+        jar(dir.path(), "there.jar", "other", &[]);
+        let mut d = heap();
+        offer(&mut d, &phone());
+        assert!(!d.actions.contains(&CrashAction::SaveMemory));
     }
 
     #[test]

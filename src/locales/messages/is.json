@@ -2769,7 +2769,7 @@
     },
     "crash": {
       "title": "Af hverju leikurinn stöðvaðist",
-      "summary": "Leikurinn stöðvaðist: {title}. Við uppsetninguna sérðu ástæðuna og hvað þú getur gert.",
+      "summary": "Leikurinn stöðvaðist: {title}. Við hliðina á uppsetningunni sérðu hvers vegna þetta gerðist og hvað þú getur gert.",
       "cause": "Ástæða",
       "fix": "Hvað er til ráða",
       "known": "Lausn frá teymi ræsiforritsins",
@@ -2779,7 +2779,7 @@
       "exitCode": "Lokakóði {code}",
       "signal": "Merki {signal}",
       "notes": "Fannst líka",
-      "untrustedTitle": "Vírusvörn kemur í veg fyrir að leikurinn sjái ásýndir og netþjóna",
+      "untrustedTitle": "Vírusvörnin hindrar leikinn í að sækja ásýndir og tengjast netþjónum",
       "untrustedFix": "Bættu Java við undanþágur frá skönnun HTTPS-tenginga (öruggra tenginga) í vírusvörninni eða slökktu á þeirri skönnun.",
       "repairStarted": "Viðgerð hafin.",
       "updateMod": "Uppfæra {title}",
@@ -2795,7 +2795,7 @@
       "modOn": "Kveikja aftur",
       "modBackOn": "Kveikt er aftur á {name}.",
       "memoryRaised": "Leikurinn hefur nú {memory} af minni. Ræstu hann aftur.",
-      "javaChosen": "Verið er að setja upp Java {major} sem hluta af viðgerðinni. Ræstu leikinn þegar henni er lokið.",
+      "javaChosen": "Ræsiforritið er að setja upp Java {major}. Ræstu leikinn þegar uppsetningunni er lokið.",
       "switchGraphics": "Ræsa með {backend}",
       "graphicsChosen": "Uppsetningin ræsist nú með {backend}. Þú getur valið aftur „Eins og í leiknum“ í stillingum hennar.",
       "compatFix": "Settu upp nýjasta rekilinn af vefsíðu framleiðanda skjákortsins. Ef enginn nýrri rekill er í boði skaltu kveikja á samhæfingarham. Leikurinn verður hægari en hann opnast.",
@@ -2821,7 +2821,8 @@
         "compat_mode": "Ræsa í samhæfingarham",
         "without_sandbox": "Ræsa án sandkassa",
         "move_data": "Færa gögn í örugga möppu",
-        "update_driver": "Uppfæra skjákortsrekil"
+        "update_driver": "Uppfæra skjákortsrekil",
+        "save_memory": "Nota minna minni"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Þetta hefur verið lagað í Fenek {version}. Uppfærðu ræsiforritið og ræstu leikinn aftur.",
       "updateLauncher": "Uppfæra ræsiforrit",
-      "compatAuto": "Skjákortið þitt gat ekki opnað leikinn. Ræsiforritið kveikti því á samhæfingarham og ræsir leikinn aftur. Þú getur slökkt á honum í stillingum uppsetningarinnar.",
+      "compatAuto": "Leikurinn ræstist ekki vegna vandamála með skjákortið þitt. Ræsiforritið kveikti því á samhæfingarham og reynir aftur. Þú getur slökkt á honum í stillingum uppsetningarinnar.",
       "loaderModList": {
         "title": "Villa í modlista {loader}",
         "fix": "Notið hvorki leit né röðun í modlistanum næst. Það er allt í lagi með modin og heimana.",
         "cause": "Villa kom upp í modlista {loader}. Villan er í modhleðaranum sjálfum, ekki í modunum sem eru uppsett."
-      }
+      },
+      "memorySaveFix": "Ýttu á „Nota minna minni“ til að setja upp modið {mod}. Það minnkar minnisnotkun leiksins án þess að breyta heiminum þínum. Ef leikurinn lokast enn skaltu minnka sjónlengdina eða fjarlægja einhver mod.",
+      "memorySaved": "Modinu {mod} hefur verið bætt við. Leikurinn mun nú nota minna minni. Ræstu hann aftur. Þú getur fjarlægt modið í modalistanum."
     },
     "reports": {
       "offer": "Senda skýrslu til þróunarteymis",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Deila annálstengli",
-      "consoleAction": "Tengill",
+      "consoleAction": "Deila",
       "title": "Deila tengli á leikjaannál",
       "intro": "Allir sem hafa tengilinn geta lesið þennan annál í {days, plural, one {# dag} other {# daga}}. Sendu vini eða höfundi mods tengilinn ef þau biðja þig um annálinn.",
-      "privacy": "Spjalllínur, nöfn spilara, IP-tölur og vistföng netþjóna, heiti heima, auðkenni og slóðin að heimamöppunni þinni eru fjarlægð áður en tengillinn er búinn til. Heiti og útgáfur moda verða áfram í annálnum.",
+      "privacy": "Spjallskilaboð, nöfn spilara, IP-tölur, vistföng netþjóna, heiti heima, auðkenni og slóðin að heimamöppunni þinni eru fjarlægð áður en tengillinn er búinn til. Heiti og útgáfur moda verða áfram í annálnum.",
       "loading": "Undirbý annál…",
       "file": "Skrá",
       "size": "Línur: {lines, number}, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Opna stjórnborð",
       "openHint": "Sjáðu allt sem ræsiforritið gerir og öll skilaboð frá leiknum í rauntíma í sérstökum glugga (Ctrl+Shift+L).",
       "sources": {
-        "all": "Allt",
         "launcher": "Ræsiforrit",
-        "game": "Leikur"
+        "game": "Leikur",
+        "all": "Ræsiforrit og leikur"
       },
       "levels": {
         "all": "Öll stig",
         "warn": "Viðvaranir og villur",
         "error": "Aðeins villur"
       },
-      "search": "Sía línur",
       "follow": "Fylgja",
       "wrap": "Línuskipting",
       "onTop": "Alltaf efst",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Stjórnborð ræsiforrits",
       "logLabel": "Skilaboð frá ræsiforriti og leik",
-      "keeps": "Stjórnborðið geymir {count, plural, one {nýjustu # línu} other {nýjustu # línur}}",
-      "gameStarting": "Leikur ræsist",
       "gameRunning": "Leikur í gangi",
-      "gameRunningFor": "Leikur í gangi í {duration}",
       "stopGame": "Stöðva leik",
       "gameClosing": "Leikurinn er að vista heiminn og loka sér",
-      "viewOptions": "Hvað á að sýna"
+      "viewOptions": "Hvað á að sýna",
+      "search": "Leita í línum",
+      "viewLabel": "Það sem stjórnborðið sýnir",
+      "views": {
+        "steps": "Skref",
+        "lines": "Allar línur"
+      },
+      "stepsEmpty": "Ekkert enn. Byrjaðu uppsetningu eða ræstu leik og þá birtast öll skrefin hér.",
+      "task": {
+        "installing": "Set upp",
+        "repairing": "Geri við",
+        "starting": "Ræsi",
+        "installed": "Uppsett á {duration}",
+        "repaired": "Viðgerð lokið á {duration}",
+        "played": "Spilað í {duration}",
+        "installFailed": "Tókst ekki að setja upp",
+        "repairFailed": "Tókst ekki að gera við",
+        "startFailed": "Leikurinn ræstist ekki",
+        "crashed": "Leikurinn hrundi",
+        "installCancelled": "Hætt við uppsetningu",
+        "repairCancelled": "Hætt við viðgerð",
+        "startStopped": "Ræsing stöðvuð",
+        "seconds": "{count, number} sek.",
+        "minutes": "{count, number} mín.",
+        "hours": "{hours, number} klst. {minutes, number} mín.",
+        "brought": "{files, plural, one {# skrá} other {# skrár}}, {bytes}",
+        "count": "{done, number} af {total, number}",
+        "errors": "{count, plural, one {# villa} other {# villur}}",
+        "again": "Reyni aftur",
+        "notCame": "Niðurhal mistókst",
+        "allFiles": "Allar skrár",
+        "fewerFiles": "Sýna minna",
+        "howToFix": "Hvernig má laga þetta?",
+        "noLines": "Engin skilaboð birtust í þessu skrefi.",
+        "steps": {
+          "catalog": {
+            "now": "Skráasafnið undirbýr skrárnar",
+            "done": "Skráasafnið hefur undirbúið skrárnar"
+          },
+          "backup": {
+            "now": "Bý til afrit",
+            "done": "Afrit tilbúið"
+          },
+          "mods": {
+            "later": "Sækja mod",
+            "now": "Sæki mod",
+            "done": "Mod sótt"
+          },
+          "game": {
+            "later": "Sækja Minecraft og Java{java, select, none {} other { {java}}}",
+            "now": "Sæki Minecraft og Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft og Java{java, select, none {} other { {java}}} sótt"
+          },
+          "repair": {
+            "later": "Athuga Minecraft og Java{java, select, none {} other { {java}}}",
+            "now": "Athuga Minecraft og Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft og Java{java, select, none {} other { {java}}} yfirfarin"
+          },
+          "loader": {
+            "later": "Setja upp {loader}",
+            "now": "Set upp {loader}",
+            "done": "Uppsetningu á {loader} lokið"
+          }
+        },
+        "modsLoaded": "Mod hlaðin",
+        "gameLoaded": "Leikurinn hlaðinn"
+      },
+      "lines": {
+        "total": "{count, plural, one {# lína} other {# línur}}",
+        "more": "{count, plural, one {# lína í viðbót} other {# línur í viðbót}}",
+        "times": "× {count, number}",
+        "fold": "Fella saman",
+        "previousError": "Fyrri villa",
+        "nextError": "Næsta villa"
+      },
+      "said": {
+        "starting": "Ræsi „{name}“: {mods, plural, =0 {engin mod} one {# mod} other {# mod}}, allt að {memory} af minni",
+        "arguments": "Ræsiviðföng",
+        "crash": "Það sem gerðist: {title}",
+        "exited": "Leiknum hefur verið lokað. Spilunartími: {duration}.",
+        "failed": "Leikurinn stöðvaðist vegna villu eftir {duration}.",
+        "stopped": "Leikurinn var stöðvaður eftir {duration}.",
+        "cancelled": "Hætt var við að ræsa leikinn.",
+        "created": "Uppsetningin „{name}“ var búin til.",
+        "done": "{kind, select, repair {Lokið við að gera við „{name}“} other {Lokið við að setja upp „{name}“}}: {files, plural, one {# skrá} other {# skrár}}, {bytes} sótt",
+        "notDone": "{kind, select, repair {Tókst ekki að gera við „{name}“.} other {Tókst ekki að setja upp „{name}“.}}",
+        "called": "{kind, select, repair {Hætt var við viðgerð á „{name}“.} other {Hætt var við uppsetningu á „{name}“.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Nýlegar aðgerðir",

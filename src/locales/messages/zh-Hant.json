@@ -2779,7 +2779,7 @@
       "exitCode": "結束代碼 {code}",
       "signal": "訊號 {signal}",
       "notes": "其他發現",
-      "untrustedTitle": "防毒軟體讓遊戲無法載入外觀和伺服器",
+      "untrustedTitle": "防毒軟體讓遊戲無法載入外觀及連線至伺服器",
       "untrustedFix": "請在防毒軟體中，將 Java 加入 HTTPS（安全連線）掃描的例外清單，或關閉這項掃描。",
       "repairStarted": "已開始修復。",
       "updateMod": "更新 {title}",
@@ -2795,12 +2795,12 @@
       "modOn": "重新啟用",
       "modBackOn": "已重新啟用 {name}。",
       "memoryRaised": "已為遊戲分配 {memory} 記憶體。請重新啟動遊戲。",
-      "javaChosen": "修復程序正在安裝 Java {major}。請等修復完成後再啟動遊戲。",
+      "javaChosen": "啟動器正在安裝 Java {major}。請等安裝完成後再啟動遊戲。",
       "switchGraphics": "使用 {backend} 啟動",
       "graphicsChosen": "此實例現在會使用 {backend} 啟動。你可以在實例設定中切換回「與遊戲相同」。",
       "compatFix": "請到顯示卡製造商的網站安裝最新的驅動程式。如果沒有更新版本，請開啟相容模式：遊戲會跑得比較慢，但能夠開啟。",
       "compatOn": "已開啟相容模式。你可以在實例設定中關閉。",
-      "compatRetry": "快速算繪無法開啟遊戲，啟動器正改用軟體算繪重新啟動。速度會比較慢，但任何顯示卡都能使用。",
+      "compatRetry": "使用快速算繪時，遊戲無法開啟，啟動器正改用軟體算繪重新啟動。速度會比較慢，但任何顯示卡都能使用。",
       "sandboxOff": "已關閉此實例的沙箱。你可以在實例設定中重新開啟。",
       "details": "詳細資訊",
       "actions": {
@@ -2821,7 +2821,8 @@
         "compat_mode": "以相容模式啟動",
         "without_sandbox": "不使用沙箱啟動",
         "move_data": "將資料移至安全的資料夾",
-        "update_driver": "更新顯示卡驅動程式"
+        "update_driver": "更新顯示卡驅動程式",
+        "save_memory": "減少記憶體用量"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Fenek {version} 已修正這個問題。請更新啟動器，再重新啟動遊戲。",
       "updateLauncher": "更新啟動器",
-      "compatAuto": "顯示卡無法開啟遊戲，因此啟動器已自動開啟相容模式，正在重新啟動遊戲。你可以在實例設定中關閉相容模式。",
+      "compatAuto": "由於顯示卡發生問題，遊戲無法啟動，因此啟動器已自動開啟相容模式，正在重新啟動遊戲。你可以在實例設定中關閉相容模式。",
       "loaderModList": {
         "title": "{loader} 模組清單發生錯誤",
         "cause": "{loader} 在顯示自己的模組清單時當機了。這是模組載入器本身的錯誤，不是您的模組有問題。",
         "fix": "下次請不要在模組清單中使用搜尋或排序功能。您的模組和世界都沒事。"
-      }
+      },
+      "memorySaveFix": "按下「減少記憶體用量」，啟動器就會安裝 {mod}。這個模組能減少遊戲的記憶體用量，不會改變您的世界。如果遊戲還是會關閉，請降低視距或移除部分模組。",
+      "memorySaved": "已加入 {mod}，遊戲現在會使用更少的記憶體。請重新啟動遊戲。您可以在模組清單中移除這個模組。"
     },
     "reports": {
       "offer": "傳送報告給開發團隊",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "分享日誌連結",
-      "consoleAction": "連結",
+      "consoleAction": "分享",
       "title": "分享遊戲日誌連結",
       "intro": "任何取得連結的人，都能在 {days, plural, other {# 天}}內閱讀這份日誌。朋友或模組作者向你索取日誌時，就可以傳送這個連結。",
-      "privacy": "建立連結前，會先移除聊天內容、玩家名稱、IP 和伺服器位址、世界名稱、識別碼，以及你的家目錄路徑。模組名稱和版本則會保留。",
+      "privacy": "建立連結前，會先移除聊天內容、玩家名稱、IP 和伺服器位址、世界名稱、識別碼，以及您的主資料夾路徑。模組名稱和版本則會保留。",
       "loading": "正在準備日誌…",
       "file": "檔案",
       "size": "{lines, number} 行，{size}",
@@ -4232,16 +4235,15 @@
       "open": "開啟主控台",
       "openHint": "在獨立視窗中，即時顯示啟動器的所有操作和遊戲的所有輸出內容 (Ctrl+Shift+L)。",
       "sources": {
-        "all": "全部",
         "launcher": "啟動器",
-        "game": "遊戲"
+        "game": "遊戲",
+        "all": "啟動器與遊戲"
       },
       "levels": {
         "all": "所有層級",
         "warn": "警告與錯誤",
         "error": "僅限錯誤"
       },
-      "search": "篩選記錄",
       "follow": "自動捲動",
       "wrap": "自動換行",
       "onTop": "保持最上層",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "啟動器主控台",
       "logLabel": "啟動器與遊戲輸出",
-      "keeps": "主控台只保留最新的 {count, plural, other {# 行}}記錄",
-      "gameStarting": "遊戲啟動中",
       "gameRunning": "遊戲執行中",
-      "gameRunningFor": "遊戲已執行 {duration}",
       "stopGame": "停止遊戲",
       "gameClosing": "遊戲正在儲存世界並關閉",
-      "viewOptions": "顯示內容"
+      "viewOptions": "顯示內容",
+      "search": "搜尋記錄",
+      "viewLabel": "主控台顯示內容",
+      "views": {
+        "steps": "步驟",
+        "lines": "所有記錄"
+      },
+      "stepsEmpty": "目前沒有內容。開始安裝或啟動遊戲後，所有步驟都會顯示在這裡。",
+      "task": {
+        "installing": "安裝中",
+        "repairing": "修復中",
+        "starting": "啟動中",
+        "installed": "安裝完成，耗時 {duration}",
+        "repaired": "修復完成，耗時 {duration}",
+        "played": "已遊玩 {duration}",
+        "installFailed": "安裝失敗",
+        "repairFailed": "修復失敗",
+        "startFailed": "遊戲未能啟動",
+        "crashed": "遊戲當機了",
+        "installCancelled": "已取消安裝",
+        "repairCancelled": "已取消修復",
+        "startStopped": "啟動已中止",
+        "seconds": "{count, number} 秒",
+        "minutes": "{count, number} 分鐘",
+        "hours": "{hours, number} 小時 {minutes, number} 分鐘",
+        "brought": "{files, plural, other {# 個檔案}}，{bytes}",
+        "count": "{done, number} / {total, number}",
+        "errors": "{count, plural, other {# 個錯誤}}",
+        "again": "正在重試",
+        "notCame": "下載失敗",
+        "allFiles": "所有檔案",
+        "fewerFiles": "收合",
+        "howToFix": "修正方式",
+        "noLines": "這個步驟沒有輸出任何內容。",
+        "steps": {
+          "catalog": {
+            "now": "目錄正在準備檔案",
+            "done": "目錄已備妥檔案"
+          },
+          "backup": {
+            "now": "正在建立備份",
+            "done": "已建立備份"
+          },
+          "mods": {
+            "later": "下載模組",
+            "now": "正在下載模組",
+            "done": "已下載模組"
+          },
+          "game": {
+            "later": "下載 Minecraft 與 Java{java, select, none {} other { {java}}}",
+            "now": "正在下載 Minecraft 與 Java{java, select, none {} other { {java}}}",
+            "done": "已下載 Minecraft 與 Java{java, select, none {} other { {java}}}"
+          },
+          "repair": {
+            "later": "檢查 Minecraft 與 Java{java, select, none {} other { {java}}}",
+            "now": "正在檢查 Minecraft 與 Java{java, select, none {} other { {java}}}",
+            "done": "已檢查 Minecraft 與 Java{java, select, none {} other { {java}}}"
+          },
+          "loader": {
+            "later": "安裝 {loader}",
+            "now": "正在安裝 {loader}",
+            "done": "已安裝 {loader}"
+          }
+        },
+        "modsLoaded": "已載入模組",
+        "gameLoaded": "已載入遊戲"
+      },
+      "lines": {
+        "total": "{count, plural, other {# 行}}",
+        "more": "還有 {count, plural, other {# 行}}",
+        "times": "× {count, number}",
+        "fold": "收合",
+        "previousError": "上一個錯誤",
+        "nextError": "下一個錯誤"
+      },
+      "said": {
+        "starting": "正在啟動「{name}」：{mods, plural, =0 {無模組} other {# 個模組}}，最多使用 {memory} 記憶體",
+        "arguments": "啟動參數",
+        "crash": "發生的問題：{title}",
+        "exited": "遊戲已關閉。遊玩時間：{duration}。",
+        "failed": "遊戲執行 {duration} 後因錯誤而結束。",
+        "stopped": "遊戲執行 {duration} 後已停止。",
+        "cancelled": "已取消啟動遊戲。",
+        "created": "已建立實例「{name}」。",
+        "done": "{kind, select, repair {已修復「{name}」} other {已安裝「{name}」}}：{files, plural, other {# 個檔案}}，已下載 {bytes}",
+        "notDone": "{kind, select, repair {無法修復「{name}」。} other {無法安裝「{name}」。}}",
+        "called": "{kind, select, repair {已取消修復「{name}」。} other {已取消安裝「{name}」。}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "最近的操作",

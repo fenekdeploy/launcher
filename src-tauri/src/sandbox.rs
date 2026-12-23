@@ -1337,13 +1337,17 @@ mod imp {
         // Each start passes its places' entries on below again (`win::grant`), so this
         // takes as long as the places are large: the console says how long.
         let began = std::time::Instant::now();
+        if let Some(code) = folders.own.iter().find_map(|p| win::own_fully(p).err()) {
+            why(format!("the player's own rights failed (code {code})"));
+            return Err(Shut::Failed);
+        }
         if let Some((entry, code)) = steps
             .iter()
             .find_map(|(path, entry)| Some((entry, win::grant(path, sid, *entry).err()?)))
         {
             let step = match entry {
                 win::Entry::Read => "a read grant failed",
-                win::Entry::Write => "a write grant failed",
+                win::Entry::Write | win::Entry::Full => "a write grant failed",
                 win::Entry::List => "a list grant failed",
                 win::Entry::DenyHere | win::Entry::DenyBelow => "the data folder's deny failed",
                 win::Entry::DenyWrite => "the program folder's deny failed",
@@ -1362,11 +1366,13 @@ mod imp {
             };
             listed.extend(files);
         }
-        let shared_ok = listed
-            .iter()
-            .all(|file| win::deny_shared_writes(file, sid).is_ok() || !file.exists());
-        if !shared_ok {
-            why("a shared file's deny failed");
+        let refused = listed.iter().find_map(|file| {
+            win::deny_shared_writes(file, sid)
+                .err()
+                .filter(|_| file.exists())
+        });
+        if let Some((step, code)) = refused {
+            why(format!("a shared file's {step} failed (code {code})"));
             return Err(Shut::Failed);
         }
         for place in &folders.own {
@@ -1376,8 +1382,8 @@ mod imp {
                     left.count, left.code
                 )),
                 Ok(_) => {}
-                Err(code) => {
-                    why(format!("a low label failed (code {code})"));
+                Err((what, code)) => {
+                    why(format!("{what} failed (code {code})"));
                     return Err(Shut::Failed);
                 }
             }
@@ -1726,7 +1732,10 @@ mod imp {
             return unavailable(command);
         };
         let temp = folders.run_dir.join("tmp");
-        let hold = std::fs::create_dir_all(&temp)
+        // The player's own folders are closed too: mods that look for them get one of this
+        // run's, gone with it.
+        let home = temp.join("home");
+        let hold = std::fs::create_dir_all(&home)
             .map_err(|_| Shut::Failed)
             .and_then(|()| closed_in(&exe, &sid, &secret, name, folders));
         let hold = match hold {
@@ -1758,6 +1767,7 @@ mod imp {
         wrapped.env("TEMP", &temp).env("TMP", &temp);
         wrapped.env(win::SECRET_VARIABLE, secret.expose());
         wrapped.env(win::HOLD_VARIABLE, &hold);
+        wrapped.env(win::HOME_VARIABLE, &home);
         let offline = offline && win::firewall_on();
         (wrapped, Applied::Closed { offline })
     }
@@ -1893,7 +1903,7 @@ mod imp {
         /// finding 48): at a loopback port it counts as the player's, though it runs as
         /// the game account.
         #[test]
-        #[ignore = "needs Windows with the sandbox accounts"]
+        #[ignore = "needs Windows, an administrator and LAUNCHER_GAME_STARTER naming game-start.exe"]
         #[allow(clippy::print_stdout)]
         fn a_game_in_the_sandbox_is_the_players_at_a_loopback_port() {
             use std::io::Read as _;
@@ -1939,11 +1949,149 @@ mod imp {
             assert_eq!(owner, crate::tunnel::peer::Owner::Ours);
         }
 
+        /// The folder that stands for the player's own is there, and the game may write
+        /// in it: Resourceful Lib keeps its files in `%LOCALAPPDATA%`.
+        #[test]
+        #[ignore = "needs Windows, an administrator and LAUNCHER_GAME_STARTER naming game-start.exe"]
+        fn a_game_in_the_sandbox_writes_in_its_local_app_data() {
+            let base = PathBuf::from(std::env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA"))
+                .join("launcher-home-check");
+            let _ = std::fs::remove_dir_all(&base);
+            std::fs::create_dir_all(&base).expect("the check's data folder");
+            let a = folders(&real(&base), "a", "1");
+            let mut game = Command::new(r"C:\Windows\System32\cmd.exe");
+            game.args([
+                "/d",
+                "/c",
+                "mkdir %LOCALAPPDATA%\\lib && echo x>%APPDATA%\\kept",
+            ])
+            .current_dir(&a.game_dir);
+            let (mut wrapped, applied) = apply(game, false, &a);
+            assert!(
+                matches!(applied, Applied::Closed { .. }),
+                "the game is closed in"
+            );
+            let status = wrapped
+                .stdin(Stdio::null())
+                .status()
+                .expect("the starter starts");
+            let home = a.run_dir.join("tmp").join("home");
+            let (made, kept) = (home.join("lib").is_dir(), home.join("kept").is_file());
+            let _ = std::fs::remove_dir_all(&base);
+            assert!(status.success() && made && kept, "{status} {made} {kept}");
+        }
+
+        /// On a drive that gives its users Modify and no more, and on one that gives a
+        /// file's maker everything besides, the game writes the worlds and settings that
+        /// were there before the sandbox, and nothing the player closed.
+        #[test]
+        #[ignore = "needs Windows, an administrator and LAUNCHER_GAME_STARTER naming game-start.exe"]
+        fn a_game_on_another_drive_writes_the_files_it_had() {
+            plays_on_a_drive(&["*S-1-5-11:(OI)(CI)M"]);
+            plays_on_a_drive(&["*S-1-5-11:(OI)(CI)M", "*S-1-3-0:(OI)(CI)(IO)F"]);
+        }
+
+        #[allow(clippy::print_stdout)]
+        fn plays_on_a_drive(gives: &[&str]) {
+            println!("drive check | it gives {gives:?}");
+            let icacls = |path: &Path, args: &[&str]| {
+                Command::new(r"C:\Windows\System32\icacls.exe")
+                    .arg(path)
+                    .args(args)
+                    .output()
+                    .map(|out| String::from_utf8_lossy(&out.stdout).into_owned())
+                    .expect("icacls runs")
+            };
+            let mut root = std::env::var_os("SystemDrive").unwrap_or_else(|| "C:".into());
+            root.push("\\");
+            let base = PathBuf::from(root).join("launcher-drive-check");
+            let _ = std::fs::remove_dir_all(&base);
+            std::fs::create_dir_all(&base).expect("the check's data folder");
+            let mut grants = vec!["/grant"];
+            grants.extend(gives);
+            icacls(&base, &grants);
+            let data = real(&base);
+            let a = folders(&data, "a", "1");
+            let world = a.game_dir.join("saves").join("world");
+            let store = data.join("shared").join("content").join("ab");
+            for folder in [&world, &store, &a.game_dir.join("mods")] {
+                std::fs::create_dir_all(folder).expect("a folder of the check");
+            }
+            let options = a.game_dir.join("options.txt");
+            let level = world.join("level.dat");
+            let closed = a.game_dir.join("closed.txt");
+            let stored = store.join("abcdef");
+            for file in [&options, &level, &closed, &stored] {
+                std::fs::write(file, "x").expect("a file of the check");
+            }
+            let linked = a.game_dir.join("mods").join("linked.jar");
+            std::fs::hard_link(&stored, &linked).expect("a link of the check");
+            icacls(&closed, &["/inheritance:r", "/grant", "*S-1-5-11:M", "/q"]);
+            let mut game = Command::new(r"C:\Windows\System32\cmd.exe");
+            game.args([
+                "/d",
+                "/c",
+                "echo y>>options.txt & echo y>>saves\\world\\level.dat & \
+                 echo y>>closed.txt & echo y>>mods\\linked.jar & echo y>new.txt",
+            ])
+            .current_dir(&a.game_dir);
+            let (mut wrapped, applied) = apply(game, false, &a);
+            let is_closed = matches!(applied, Applied::Closed { .. });
+            if is_closed {
+                let _ = wrapped
+                    .stdin(Stdio::null())
+                    .status()
+                    .expect("the starter starts");
+            }
+            let wrote = |path: &Path| std::fs::read(path).is_ok_and(|b| b.contains(&b'y'));
+            let new = a.game_dir.join("new.txt");
+            let files = [&options, &level, &new, &closed, &linked];
+            let written = files.map(|path| wrote(path));
+            for (path, wrote) in files.iter().zip(written) {
+                let name = path.file_name().unwrap_or_default().to_string_lossy();
+                println!("drive check | {name} | written by the game: {wrote}");
+            }
+            println!("drive check | closed in: {is_closed}");
+            // Later starts, with and without the network (two accounts): what one start's
+            // game made is its account's, and the next still writes it.
+            let later = [
+                ("online again", false, 'b'),
+                ("offline", true, 'c'),
+                ("offline again", true, 'd'),
+                ("online at last", false, 'e'),
+            ]
+            .map(|(when, offline, letter)| {
+                let mut game = Command::new(r"C:\Windows\System32\cmd.exe");
+                game.args([
+                    "/d",
+                    "/c",
+                    &format!("echo {letter}>>new.txt & echo {letter}>>options.txt"),
+                ])
+                .current_dir(&a.game_dir);
+                let (mut wrapped, applied) = apply(game, offline, &a);
+                let is_closed = matches!(applied, Applied::Closed { .. });
+                if is_closed {
+                    let _ = wrapped
+                        .stdin(Stdio::null())
+                        .status()
+                        .expect("the starter starts");
+                }
+                let wrote = [&new, &options]
+                    .map(|path| std::fs::read(path).is_ok_and(|b| b.contains(&(letter as u8))));
+                println!("drive check | {when} | closed in: {is_closed} | written: {wrote:?}");
+                is_closed && wrote == [true, true]
+            });
+            let _ = std::fs::remove_dir_all(&base);
+            assert!(is_closed, "the game is closed in");
+            assert_eq!(later, [true; 4], "every later start writes both files");
+            assert_eq!(written, [true, true, true, false, false]);
+        }
+
         /// A data folder outside the player's own folder takes what its drive gives:
         /// under `C:\`, Authenticated Users may change everything. The data folder's
         /// deny keeps the rest of it shut to the account all the same.
         #[test]
-        #[ignore = "needs Windows with the sandbox accounts: the Sandbox probe runs it"]
+        #[ignore = "needs Windows, an administrator and LAUNCHER_GAME_STARTER naming game-start.exe"]
         #[allow(clippy::print_stdout)]
         fn a_data_folder_open_to_every_user_stays_shut_but_for_the_games_places() {
             let mut root = std::env::var_os("SystemDrive").unwrap_or_else(|| "C:".into());
@@ -2019,7 +2167,7 @@ mod imp {
         }
 
         #[test]
-        #[ignore = "needs Windows with the sandbox accounts: the Sandbox probe runs it"]
+        #[ignore = "needs Windows, an administrator and LAUNCHER_GAME_STARTER naming game-start.exe"]
         #[allow(clippy::print_stdout)]
         fn an_ended_games_grants_go_back_and_a_running_ones_stay() {
             let base = PathBuf::from(std::env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA"))

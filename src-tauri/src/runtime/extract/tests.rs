@@ -331,3 +331,46 @@ fn package_root_must_be_a_single_directory() {
     result.unwrap();
     assert!(single_root(&dir.path().join("out")).is_err());
 }
+
+#[test]
+fn a_refused_file_is_named_and_only_a_plain_name_is() {
+    let denied = io::Error::from(io::ErrorKind::PermissionDenied);
+    let named = |parts: &[&str]| {
+        let parts: Vec<String> = parts.iter().map(|p| (*p).to_owned()).collect();
+        file_error(&denied, &parts)
+            .safe_details
+            .and_then(|d| d.get("file").map(ToString::to_string))
+    };
+    assert_eq!(
+        named(&["bin", "server", "jvm.dll"]).as_deref(),
+        Some("jvm.dll")
+    );
+    for junk in ["", "a b", "line\nbreak", "\u{e9}t\u{e9}", &"x".repeat(65)] {
+        assert_eq!(named(&["bin", junk]), None, "{junk:?}");
+    }
+    assert_eq!(named(&[]), None);
+}
+
+#[test]
+fn work_is_tried_again_only_while_the_file_is_held() {
+    // ERROR_SHARING_VIOLATION on Windows; elsewhere an error of its own, never waited for.
+    let mut tries = 0;
+    let done = patient(|| {
+        tries += 1;
+        if tries < 3 {
+            Err(io::Error::from_raw_os_error(32))
+        } else {
+            Ok(())
+        }
+    });
+    assert_eq!(done.is_ok(), cfg!(windows));
+    assert_eq!(tries, if cfg!(windows) { 3 } else { 1 });
+
+    let mut tries = 0;
+    let missing: io::Result<()> = patient(|| {
+        tries += 1;
+        Err(io::ErrorKind::NotFound.into())
+    });
+    assert!(missing.is_err());
+    assert_eq!(tries, 1);
+}

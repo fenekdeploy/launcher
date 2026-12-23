@@ -2769,7 +2769,7 @@
     },
     "crash": {
       "title": "Varför spelet stannade",
-      "summary": "Spelet stannade: {title}. Du ser orsaken och vad du kan göra bredvid installationen.",
+      "summary": "Spelet stannade: {title}. Bredvid installationen ser du varför det hände och vad du kan göra.",
       "cause": "Orsak",
       "fix": "Vad du kan göra",
       "known": "Lösning från launcherteamet",
@@ -2779,7 +2779,7 @@
       "exitCode": "Avslutningskod {code}",
       "signal": "Signal {signal}",
       "notes": "Andra fynd",
-      "untrustedTitle": "Ditt antivirus hindrar spelet från att se utseenden och servrar",
+      "untrustedTitle": "Ditt antivirus hindrar spelet från att ladda utseenden och ansluta till servrar",
       "untrustedFix": "Lägg till Java som undantag för HTTPS-skanning (säkra anslutningar) i ditt antivirus, eller stäng av den skanningen.",
       "repairStarted": "Reparationen har startat.",
       "updateMod": "Uppdatera {title}",
@@ -2795,12 +2795,12 @@
       "modOn": "Slå på igen",
       "modBackOn": "{name} är på igen.",
       "memoryRaised": "Spelet har nu {memory} minne. Starta det igen.",
-      "javaChosen": "Java {major} installeras som en del av reparationen. Starta spelet när den är klar.",
+      "javaChosen": "Launchern installerar Java {major}. Starta spelet när installationen är klar.",
       "switchGraphics": "Starta med {backend}",
       "graphicsChosen": "Installationen startar nu med {backend}. Du kan byta tillbaka till ”Som i spelet” i dess inställningar.",
       "compatFix": "Installera den senaste drivrutinen från grafikkortstillverkarens webbplats. Om det inte finns någon nyare kan du slå på kompatibilitetsläget: spelet går långsammare, men det startar.",
       "compatOn": "Kompatibilitetsläget är på. Du kan stänga av det i installationens inställningar.",
-      "compatRetry": "Snabb rendering kunde inte starta spelet, så launchern försöker igen med programvarurendering. Det är långsammare, men fungerar med alla grafikkort.",
+      "compatRetry": "Spelet kunde inte starta med snabb rendering, så launchern försöker igen med programvarurendering. Det är långsammare, men fungerar med alla grafikkort.",
       "sandboxOff": "Sandlådan är avstängd för den här installationen. Du kan slå på den igen i installationens inställningar.",
       "details": "Detaljer",
       "actions": {
@@ -2821,7 +2821,8 @@
         "compat_mode": "Starta i kompatibilitetsläge",
         "without_sandbox": "Starta utan sandlåda",
         "move_data": "Flytta data till en säker mapp",
-        "update_driver": "Uppdatera grafikdrivrutinen"
+        "update_driver": "Uppdatera grafikdrivrutinen",
+        "save_memory": "Använd mindre minne"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Det här är åtgärdat i Fenek {version}. Uppdatera launchern och starta spelet igen.",
       "updateLauncher": "Uppdatera launchern",
-      "compatAuto": "Ditt grafikkort kunde inte starta spelet, så launchern slog på kompatibilitetsläget och startar spelet igen. Du kan stänga av läget i installationens inställningar.",
+      "compatAuto": "Spelet kunde inte starta på grund av problem med grafikkortet, så launchern slog på kompatibilitetsläget och försöker igen. Du kan stänga av läget i installationens inställningar.",
       "loaderModList": {
         "title": "Fel i modlistan i {loader}",
         "cause": "{loader} kraschade i sin egen modlista. Felet ligger i modladdaren, inte i dina moddar.",
         "fix": "Undvik att söka eller sortera i modlistan nästa gång. Dina moddar och världar är oskadda."
-      }
+      },
+      "memorySaveFix": "Tryck på ”Använd mindre minne” för att installera {mod}. Modden minskar spelets minnesanvändning utan att ändra din värld. Om spelet ändå stängs, sänk renderingsavståndet eller ta bort några moddar.",
+      "memorySaved": "{mod} har lagts till. Spelet använder nu mindre minne. Starta det igen. Du kan ta bort modden i modlistan."
     },
     "reports": {
       "offer": "Skicka en rapport till utvecklarna",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Dela logglänk",
-      "consoleAction": "Länk",
+      "consoleAction": "Dela",
       "title": "Dela en länk till spelloggen",
       "intro": "Alla som har länken kan läsa loggen i {days, plural, one {# dag} other {# dagar}}. Skicka länken till en vän eller en modskapare när någon ber om din logg.",
-      "privacy": "Chattrader, spelarnamn, IP- och serveradresser, världsnamn, ID:n och din hemmapp tas bort innan länken skapas. Moddarnas namn och versioner finns kvar.",
+      "privacy": "Chattmeddelanden, spelarnamn, IP- och serveradresser, världsnamn, ID:n och sökvägen till din hemmapp tas bort innan länken skapas. Moddarnas namn och versioner finns kvar.",
       "loading": "Förbereder loggen…",
       "file": "Fil",
       "size": "{lines, number} rader, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Öppna konsol",
       "openHint": "Se allt som launchern gör och allt som spelet skriver ut, i realtid i ett eget fönster (Ctrl+Shift+L).",
       "sources": {
-        "all": "Alla",
         "launcher": "Launcher",
-        "game": "Spel"
+        "game": "Spel",
+        "all": "Launcher och spel"
       },
       "levels": {
         "all": "Alla nivåer",
         "warn": "Varningar och fel",
         "error": "Bara fel"
       },
-      "search": "Filtrera rader",
       "follow": "Följ",
       "wrap": "Radbrytning",
       "onTop": "Alltid överst",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Launcherkonsol",
       "logLabel": "Meddelanden från launchern och spelet",
-      "keeps": "Konsolen sparar {count, plural, one {den senaste raden} other {de senaste # raderna}}",
-      "gameStarting": "Spelet startar",
       "gameRunning": "Spelet körs",
-      "gameRunningFor": "Spelet har körts i {duration}",
       "stopGame": "Stoppa spelet",
       "gameClosing": "Spelet sparar världen och stängs",
-      "viewOptions": "Vad ska visas"
+      "viewOptions": "Vad ska visas",
+      "search": "Sök i rader",
+      "viewLabel": "Vad konsolen visar",
+      "views": {
+        "steps": "Steg",
+        "lines": "Alla rader"
+      },
+      "stepsEmpty": "Inget än. Börja installera eller starta ett spel så visas alla steg här.",
+      "task": {
+        "installing": "Installerar",
+        "repairing": "Reparerar",
+        "starting": "Startar",
+        "installed": "Installerat på {duration}",
+        "repaired": "Reparerat på {duration}",
+        "played": "Spelat i {duration}",
+        "installFailed": "Kunde inte installera",
+        "repairFailed": "Kunde inte reparera",
+        "startFailed": "Spelet startade inte",
+        "crashed": "Spelet kraschade",
+        "installCancelled": "Installationen avbröts",
+        "repairCancelled": "Reparationen avbröts",
+        "startStopped": "Starten avbröts",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} h {minutes, number} min",
+        "brought": "{files, plural, one {# fil} other {# filer}}, {bytes}",
+        "count": "{done, number} av {total, number}",
+        "errors": "{count, plural, one {# fel} other {# fel}}",
+        "again": "Försöker igen",
+        "notCame": "Kunde inte laddas ner",
+        "allFiles": "Alla filer",
+        "fewerFiles": "Visa mindre",
+        "howToFix": "Så löser du det",
+        "noLines": "Inget skrevs ut under det här steget.",
+        "steps": {
+          "catalog": {
+            "now": "Katalogen förbereder filerna",
+            "done": "Katalogen har förberett filerna"
+          },
+          "backup": {
+            "now": "Skapar en säkerhetskopia",
+            "done": "Säkerhetskopia skapad"
+          },
+          "mods": {
+            "later": "Ladda ner moddarna",
+            "now": "Laddar ner moddarna",
+            "done": "Moddarna har laddats ner"
+          },
+          "game": {
+            "later": "Ladda ner Minecraft och Java{java, select, none {} other { {java}}}",
+            "now": "Laddar ner Minecraft och Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft och Java{java, select, none {} other { {java}}} har laddats ner"
+          },
+          "repair": {
+            "later": "Kontrollera Minecraft och Java{java, select, none {} other { {java}}}",
+            "now": "Kontrollerar Minecraft och Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft och Java{java, select, none {} other { {java}}} har kontrollerats"
+          },
+          "loader": {
+            "later": "Installera {loader}",
+            "now": "Installerar {loader}",
+            "done": "{loader} har installerats"
+          }
+        },
+        "modsLoaded": "Moddarna har lästs in",
+        "gameLoaded": "Spelet har lästs in"
+      },
+      "lines": {
+        "total": "{count, plural, one {# rad} other {# rader}}",
+        "more": "{count, plural, one {# rad till} other {# rader till}}",
+        "times": "× {count, number}",
+        "fold": "Fäll ihop",
+        "previousError": "Föregående fel",
+        "nextError": "Nästa fel"
+      },
+      "said": {
+        "starting": "Startar ”{name}”: {mods, plural, =0 {inga moddar} one {# mod} other {# moddar}}, upp till {memory} minne",
+        "arguments": "Startargument",
+        "crash": "Vad som hände: {title}",
+        "exited": "Spelet har stängts. Speltid: {duration}.",
+        "failed": "Spelet avslutades med ett fel efter {duration}.",
+        "stopped": "Spelet stoppades efter {duration}.",
+        "cancelled": "Spelstarten avbröts.",
+        "created": "Installationen ”{name}” har skapats.",
+        "done": "{kind, select, repair {”{name}” har reparerats} other {”{name}” har installerats}}: {files, plural, one {# fil} other {# filer}}, {bytes} har laddats ner",
+        "notDone": "{kind, select, repair {Kunde inte reparera ”{name}”.} other {Kunde inte installera ”{name}”.}}",
+        "called": "{kind, select, repair {Reparationen av ”{name}” avbröts.} other {Installationen av ”{name}” avbröts.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Senaste åtgärder",

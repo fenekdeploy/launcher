@@ -235,9 +235,8 @@ pub fn on_phone(
 /// that is a real raise, else none (the words then say the phone has no more to give).
 /// A heap set by the installation's JVM options is moved back to that share too.
 fn phone_heap(d: &mut CrashDiagnosis, max_heap_mib: u32, recommended_heap_mib: Option<u32>) {
-    const HEAP: &[&str] = &["Java heap space", "GC overhead limit exceeded"];
     let options = d.details.contains_key("options");
-    let heap = options || HEAP.contains(&d.details.get("area").map_or("", String::as_str));
+    let heap = options || HEAP_AREAS.contains(&d.details.get("area").map_or("", String::as_str));
     let raise = recommended_heap_mib
         .filter(|r| heap && (options || *r >= max_heap_mib.saturating_add(MIN_PHONE_RAISE_MIB)));
     match raise {
@@ -251,6 +250,9 @@ fn phone_heap(d: &mut CrashDiagnosis, max_heap_mib: u32, recommended_heap_mib: O
         }
     }
 }
+
+/// What Java names when the heap itself ran out, not the memory beside it.
+const HEAP_AREAS: &[&str] = &["Java heap space", "GC overhead limit exceeded"];
 
 /// Less than this more memory on a phone is not worth asking for.
 const MIN_PHONE_RAISE_MIB: u32 = 512;

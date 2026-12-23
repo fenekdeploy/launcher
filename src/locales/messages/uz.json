@@ -2769,7 +2769,7 @@
     },
     "crash": {
       "title": "Öyin nega töxtadi",
-      "summary": "Öyin töxtadi: {title}. Sababi va nima qiliş kerakligini öyin nusxasi yonida körişingiz mumkin.",
+      "summary": "Öyin töxtadi: {title}. Öyin nusxasi yonida buning sababi va nima qiliş kerakligi körsatilgan.",
       "cause": "Sabab",
       "fix": "Nima qiliş kerak",
       "known": "Launcher jamoasidan yeçim",
@@ -2779,7 +2779,7 @@
       "exitCode": "Çiqiş kodi {code}",
       "signal": "Signal {signal}",
       "notes": "Yana topildi",
-      "untrustedTitle": "Antivirus öyinda qiyofalar va serverlar körinişiga tösqinlik qilyapti",
+      "untrustedTitle": "Antivirus öyinning qiyofalarni yuklaşiga va serverlarga ulanişiga tösqinlik qilyapti",
       "untrustedFix": "Antivirusda Java’ni HTTPS (himoyalangan ulaniş) tekşiruvi istisnolariga qöşing yoki bu tekşiruvni öçiring.",
       "repairStarted": "Tiklaş boşlandi.",
       "updateMod": "{title} — yangilaş",
@@ -2795,12 +2795,12 @@
       "modOn": "Qayta yoqiş",
       "modBackOn": "{name} qayta yoqildi.",
       "memoryRaised": "Endi öyinga {memory} xotira ajratildi. Uni qayta işga tuşiring.",
-      "javaChosen": "Tiklaş jarayonida Java {major} örnatilyapti. Jarayon tugagaç, öyinni işga tuşiring.",
+      "javaChosen": "Launcher Java {major} örnatyapti. Örnatiş tugagaç, öyinni işga tuşiring.",
       "switchGraphics": "{backend} bilan boşlaş",
       "graphicsChosen": "Endi öyin nusxasi {backend} bilan işga tuşadi. Uning sozlamalarida «Öyindagidek» holatiga qaytişingiz mumkin.",
       "compatFix": "Videokarta işlab çiqaruvçisining saytidan eng yangi drayverni örnating. Yangiroği bölmasa, moslik rejimini yoqing: öyin sekinroq işlaydi, lekin oçiladi.",
       "compatOn": "Moslik rejimi yoqildi. Uni öyin nusxasi sozlamalarida öçirişingiz mumkin.",
-      "compatRetry": "Tezkor tasvir çizişda öyin oçilmadi. Launcher uni dasturiy tasvir çiziş bilan qayta işga tuşiryapti: bu sekinroq, lekin har qanday videokartada işlaydi.",
+      "compatRetry": "Tezkor tasvir çizişda öyin oçilmadi. Launcher öyinni qayta işga tuşiryapti. Bu safar tasvir dasturiy usulda çiziladi: bu sekinroq, lekin har qanday videokartada işlaydi.",
       "sandboxOff": "Bu öyin nusxasi uçun ajratilgan muhit öçirildi. Uni öyin nusxasi sozlamalarida qayta yoqişingiz mumkin.",
       "details": "Tafsilotlar",
       "actions": {
@@ -2821,7 +2821,8 @@
         "compat_mode": "Moslik rejimida boshlash",
         "without_sandbox": "Qumdon rejimisiz boshlash",
         "move_data": "Ma’lumotlarni xavfsiz papkaga ko‘chirish",
-        "update_driver": "Videodrayverni yangilash"
+        "update_driver": "Videodrayverni yangilash",
+        "save_memory": "Xotira sarfini kamaytirish"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Bu xato Fenek {version} versiyasida tuzatilgan. Launcherni yangilang va o‘yinni qayta ishga tushiring.",
       "updateLauncher": "Launcherni yangilash",
-      "compatAuto": "Videokarta o‘yinni ocha olmadi, shuning uchun launcher moslik rejimini o‘zi yoqib, o‘yinni qayta ishga tushiryapti. Bu rejimni o‘yin nusxasi sozlamalarida o‘chirish mumkin.",
+      "compatAuto": "Videokartadagi muammo tufayli öyin işga tuşmadi. Şuning uçun Launcher moslik rejimini özi yoqib, öyinni qayta işga tuşiryapti. Bu rejimni öyin nusxasi sozlamalarida öçirişingiz mumkin.",
       "loaderModList": {
         "title": "{loader} modlari ro‘yxatida xato",
         "cause": "{loader} o‘z modlari ro‘yxatidagi xato tufayli ishlamay qoldi. Bu modlaringizdagi emas, yuklagichning o‘zidagi xato.",
         "fix": "Keyingi safar modlar ro‘yxatida qidiruv va saralashdan foydalanmang. Modlaringiz va olamlaringiz joyida."
-      }
+      },
+      "memorySaveFix": "«Xotira sarfini kamaytiriş» tugmasini bosing: Launcher {mod} modini qöşadi. Bu mod bilan öyin kamroq xotira işlatadi, olamingiz esa özgarmaydi. Öyin baribir yopilib qolsa, köriniş masofasini kamaytiring yoki ayrim modlarni olib taşlang.",
+      "memorySaved": "{mod} modi qöşildi. Endi öyin kamroq xotira işlatadi. Uni qayta işga tuşiring. Modni modlar röyxatidan olib taşlaşingiz mumkin."
     },
     "reports": {
       "offer": "Dasturchilarga hisobot yuboriş",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Jurnal havolasini ulashish",
-      "consoleAction": "Havola",
+      "consoleAction": "Ulashish",
       "title": "O‘yin jurnali havolasi",
       "intro": "Havolasi bor har kim bu jurnalni {days, plural, one {# kun} other {# kun}} davomida o‘qiy oladi. Do‘stingiz yoki mod muallifi jurnalni so‘rasa, unga havolani yuboring.",
-      "privacy": "Havola yaratilishidan oldin chat yozuvlari, o‘yinchilarning ismlari, IP va server manzillari, olam nomlari, identifikatorlar va shaxsiy papkangiz manzili olib tashlanadi. Mod nomlari va versiyalari qoladi.",
+      "privacy": "Havola yaratişdan oldin çatdagi xabarlar, öyinçilarning ismlari, IP-manzillar, server manzillari, olam nomlari, identifikatorlar va uy papkangizga olib boruvçi yölni olib taşlaymiz. Mod nomlari va versiyalari qoladi.",
       "loading": "Jurnal tayyorlanmoqda…",
       "file": "Fayl",
       "size": "{lines, number} qator, {size}",
@@ -4173,16 +4176,15 @@
       "open": "Konsolni oçiş",
       "openHint": "Launcher bajarayotgan barça işlar va öyin çiqarayotgan xabarlarni alohida oynada, jonli körsatadi (Ctrl+Shift+L).",
       "sources": {
-        "all": "Hammasi",
         "launcher": "Launcher",
-        "game": "Öyin"
+        "game": "Öyin",
+        "all": "Launcher va öyin"
       },
       "levels": {
         "all": "Barça darajalar",
         "warn": "Ogohlantiriş va xatolar",
         "error": "Faqat xatolar"
       },
-      "search": "Satrlarni saralaş",
       "follow": "Kuzatiş",
       "wrap": "Satrlarni böliş",
       "onTop": "Doim ustida",
@@ -4201,13 +4203,97 @@
       },
       "windowTitle": "Launcher konsoli",
       "logLabel": "Launcher va öyin xabarlari",
-      "keeps": "Konsol eng sönggi {count, plural, one {# ta satrni} other {# ta satrni}} saqlaydi",
-      "gameStarting": "Öyin işga tuşyapti",
       "gameRunning": "Öyin işlayapti",
-      "gameRunningFor": "Öyin işlayapti: {duration}",
       "stopGame": "Öyinni töxtatiş",
       "gameClosing": "Öyin olamni saqlab, yopilyapti",
-      "viewOptions": "Nimani körsatiş"
+      "viewOptions": "Nimani körsatiş",
+      "search": "Satrlardan qidiriş",
+      "viewLabel": "Konsol nimani körsatadi",
+      "views": {
+        "steps": "Bosqiçlar",
+        "lines": "Barça satrlar"
+      },
+      "stepsEmpty": "Hozirça böş. Örnatişni boşlang yoki öyinni işga tuşiring — barça bosqiçlar şu yerda körinadi.",
+      "task": {
+        "installing": "Örnatilyapti",
+        "repairing": "Tiklanyapti",
+        "starting": "İşga tuşyapti",
+        "installed": "{duration} da örnatildi",
+        "repaired": "{duration} da tiklandi",
+        "played": "{duration} öynaldi",
+        "installFailed": "Örnatib bölmadi",
+        "repairFailed": "Tiklab bölmadi",
+        "startFailed": "Öyin işga tuşmadi",
+        "crashed": "Öyin kutilmaganda yopildi",
+        "installCancelled": "Örnatiş bekor qilindi",
+        "repairCancelled": "Tiklaş bekor qilindi",
+        "startStopped": "İşga tuşiriş töxtatildi",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} daq",
+        "hours": "{hours, number} soat {minutes, number} daq",
+        "brought": "{files, plural, one {# ta fayl} other {# ta fayl}}, {bytes}",
+        "count": "{total, number} tadan {done, number} tasi",
+        "errors": "{count, plural, one {# ta xato} other {# ta xato}}",
+        "again": "Qayta urinilyapti",
+        "notCame": "Yuklab olinmadi",
+        "allFiles": "Barça fayllar",
+        "fewerFiles": "Yig‘iş",
+        "howToFix": "Qanday tuzatiş mumkin",
+        "noLines": "Bu bosqiçda heç qanday xabar çiqarilmadi.",
+        "steps": {
+          "catalog": {
+            "now": "Katalog fayllarni tayyorlayapti",
+            "done": "Katalog fayllarni tayyorladi"
+          },
+          "backup": {
+            "now": "Zaxira nusxasi yaratilyapti",
+            "done": "Zaxira nusxasi yaratildi"
+          },
+          "mods": {
+            "later": "Modlarni yuklab oliş",
+            "now": "Modlar yuklab olinyapti",
+            "done": "Modlar yuklab olindi"
+          },
+          "game": {
+            "later": "Minecraft va Java{java, select, none {} other { {java}}} yuklab oliş",
+            "now": "Minecraft va Java{java, select, none {} other { {java}}} yuklab olinyapti",
+            "done": "Minecraft va Java{java, select, none {} other { {java}}} yuklab olindi"
+          },
+          "repair": {
+            "later": "Minecraft va Java{java, select, none {} other { {java}}} ni tekşiriş",
+            "now": "Minecraft va Java{java, select, none {} other { {java}}} tekşirilyapti",
+            "done": "Minecraft va Java{java, select, none {} other { {java}}} tekşirildi"
+          },
+          "loader": {
+            "later": "{loader} örnatiş",
+            "now": "{loader} örnatilyapti",
+            "done": "{loader} örnatildi"
+          }
+        },
+        "modsLoaded": "Modlar yuklandi",
+        "gameLoaded": "Öyin yuklandi"
+      },
+      "lines": {
+        "total": "{count, plural, one {# ta satr} other {# ta satr}}",
+        "more": "{count, plural, one {Yana # ta satr} other {Yana # ta satr}}",
+        "times": "× {count, number}",
+        "fold": "Yig‘iş",
+        "previousError": "Oldingi xato",
+        "nextError": "Keyingi xato"
+      },
+      "said": {
+        "starting": "«{name}» işga tuşirilyapti: {mods, plural, =0 {modlarsiz} one {# ta mod} other {# ta mod}}, {memory} gaça xotira",
+        "arguments": "İşga tuşiriş parametrlari",
+        "crash": "Nima yuz berdi: {title}",
+        "exited": "Öyin yopildi. Öyin vaqti: {duration}.",
+        "failed": "Öyin xato bilan yopildi. İşlagan vaqti: {duration}.",
+        "stopped": "Öyin töxtatildi. İşlagan vaqti: {duration}.",
+        "cancelled": "Öyinni işga tuşiriş bekor qilindi.",
+        "created": "«{name}» öyin nusxasi yaratildi.",
+        "done": "{kind, select, repair {«{name}» tiklandi} other {«{name}» örnatildi}}: {files, plural, one {# ta fayl} other {# ta fayl}}, {bytes} yuklab olindi",
+        "notDone": "{kind, select, repair {«{name}»ni tiklab bölmadi.} other {«{name}»ni örnatib bölmadi.}}",
+        "called": "{kind, select, repair {«{name}»ni tiklaş bekor qilindi.} other {«{name}»ni örnatiş bekor qilindi.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Oxirgi amallar",

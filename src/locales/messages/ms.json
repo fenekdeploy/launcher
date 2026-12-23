@@ -2794,12 +2794,12 @@
       "modOn": "Hidupkan semula",
       "modBackOn": "{name} dihidupkan semula.",
       "memoryRaised": "Permainan kini diberi memori sebanyak {memory}. Mulakannya semula.",
-      "javaChosen": "Proses pembaikan sedang memasang Java {major}. Mulakan permainan selepas proses itu selesai.",
+      "javaChosen": "Pelancar sedang memasang Java {major}. Mulakan permainan selepas pemasangan selesai.",
       "switchGraphics": "Mula dengan {backend}",
       "graphicsChosen": "Pemasangan kini bermula dengan {backend}. Anda boleh menukarnya semula kepada \"Seperti dalam permainan\" dalam tetapannya.",
       "compatFix": "Pasang pemacu terkini dari laman web pengeluar kad grafik anda. Jika tiada yang lebih baharu, hidupkan mod keserasian. Permainan akan berjalan lebih perlahan, tetapi boleh dibuka.",
       "compatOn": "Mod keserasian dihidupkan. Anda boleh mematikannya dalam tetapan pemasangan.",
-      "compatRetry": "Pemaparan pantas gagal membuka permainan, jadi pelancar sedang memulakannya semula dengan pemaparan perisian. Ia lebih perlahan, tetapi berfungsi dengan mana-mana kad grafik.",
+      "compatRetry": "Permainan tidak dapat dimulakan dengan pemaparan pantas, jadi pelancar sedang memulakannya semula dengan pemaparan perisian. Ia lebih perlahan, tetapi berfungsi dengan mana-mana kad grafik.",
       "sandboxOff": "Kotak pasir dimatikan untuk pemasangan ini. Anda boleh menghidupkannya semula dalam tetapan pemasangan.",
       "details": "Butiran",
       "actions": {
@@ -2820,7 +2820,8 @@
         "compat_mode": "Mula dalam Mod Keserasian",
         "without_sandbox": "Mula tanpa Kotak Pasir",
         "move_data": "Pindah Data ke Folder Selamat",
-        "update_driver": "Kemas Kini Pemacu Grafik"
+        "update_driver": "Kemas Kini Pemacu Grafik",
+        "save_memory": "Kurangkan Penggunaan Memori"
       },
       "kinds": {
         "jvm_option": {
@@ -3188,7 +3189,7 @@
         "cause": "{modId, select, none {Satu mod} other {Mod {modId}}} cuba memuatkan pustaka natif ({module}) yang tidak serasi dengan sistem pengendalian atau pemproses anda.",
         "fix": "Nyahaktifkan atau buang mod ini, atau pilih versi yang sesuai untuk sistem anda."
       },
-      "untrustedTitle": "Antivirus menghalang permainan daripada memaparkan skin dan pelayan",
+      "untrustedTitle": "Antivirus menghalang permainan daripada memuatkan skin dan menyambung ke pelayan",
       "macWindow": {
         "title": "Tetingkap permainan tak terbuka",
         "cause": "macOS mengalami ralat semasa membuka tetingkap versi lama permainan. Ini kadangkala berlaku pada Mac dengan cip Apple, dan bukan disebabkan oleh mod anda.",
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Masalah ini telah dibaiki dalam Fenek {version}. Kemas kini pelancar dan mulakan permainan semula.",
       "updateLauncher": "Kemas kini pelancar",
-      "compatAuto": "Kad grafik anda gagal membuka permainan, jadi pelancar telah menghidupkan mod keserasian dan sedang memulakan permainan semula. Anda boleh mematikan mod ini dalam tetapan pemasangan.",
+      "compatAuto": "Permainan tidak dapat dimulakan kerana masalah kad grafik, jadi pelancar telah menghidupkan mod keserasian dan sedang mencuba semula. Anda boleh mematikan mod ini dalam tetapan pemasangan.",
       "loaderModList": {
         "title": "Ralat dalam senarai mod {loader}",
         "cause": "{loader} ranap dalam senarai Modnya sendiri. Ini ralat pemuat mod itu sendiri, bukan masalah mod anda.",
         "fix": "Lain kali, jangan gunakan carian atau pengisihan dalam senarai Mod. Mod dan dunia anda tidak terjejas."
-      }
+      },
+      "memorySaveFix": "Tekan “Kurangkan penggunaan memori” untuk memasang {mod}. Mod ini mengurangkan penggunaan memori permainan tanpa mengubah dunia anda. Jika permainan masih tertutup sendiri, kurangkan jarak pemaparan atau buang beberapa mod.",
+      "memorySaved": "{mod} telah ditambah. Permainan kini akan menggunakan kurang memori. Mulakannya semula. Anda boleh membuang mod ini dalam senarai mod."
     },
     "reports": {
       "offer": "Hantar laporan kepada pembangun",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Kongsi pautan log",
-      "consoleAction": "Pautan",
+      "consoleAction": "Kongsi",
       "title": "Kongsi pautan log permainan",
       "intro": "Sesiapa yang ada pautan ini boleh membaca log ini selama {days, plural, other {# hari}}. Hantar pautan kepada rakan atau pembuat mod jika mereka meminta log anda.",
-      "privacy": "Baris sembang, nama pemain, IP dan alamat pelayan, nama dunia, ID dan folder utama anda dibuang sebelum pautan dicipta. Nama dan versi mod dikekalkan.",
+      "privacy": "Sebelum pautan dicipta, kami membuang mesej sembang, nama pemain, alamat IP, alamat pelayan, nama dunia, ID dan laluan ke folder utama anda. Nama dan versi mod dikekalkan.",
       "loading": "Menyediakan log…",
       "file": "Fail",
       "size": "{lines, number} baris, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Buka konsol",
       "openHint": "Lihat semua aktiviti pelancar dan output permainan secara langsung dalam tetingkap berasingan (Ctrl+Shift+L).",
       "sources": {
-        "all": "Semua",
         "launcher": "Pelancar",
-        "game": "Permainan"
+        "game": "Permainan",
+        "all": "Pelancar dan permainan"
       },
       "levels": {
         "all": "Semua tahap",
         "warn": "Amaran dan ralat",
         "error": "Ralat sahaja"
       },
-      "search": "Tapis baris",
       "follow": "Ikuti",
       "wrap": "Balut baris",
       "onTop": "Sentiasa di atas",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Konsol pelancar",
       "logLabel": "Output pelancar dan permainan",
-      "keeps": "Konsol menyimpan {count, plural, other {# baris}} terkini",
-      "gameStarting": "Permainan sedang bermula",
       "gameRunning": "Permainan sedang berjalan",
-      "gameRunningFor": "Permainan berjalan selama {duration}",
       "stopGame": "Hentikan permainan",
       "gameClosing": "Permainan sedang menyimpan dunia dan ditutup",
-      "viewOptions": "Paparan"
+      "viewOptions": "Paparan",
+      "search": "Cari dalam baris",
+      "viewLabel": "Paparan konsol",
+      "views": {
+        "steps": "Langkah",
+        "lines": "Semua baris"
+      },
+      "stepsEmpty": "Belum ada apa-apa. Pasang atau mulakan permainan untuk melihat setiap langkah di sini.",
+      "task": {
+        "installing": "Sedang memasang",
+        "repairing": "Sedang membaiki",
+        "starting": "Sedang memulakan",
+        "installed": "Dipasang dalam {duration}",
+        "repaired": "Dibaiki dalam {duration}",
+        "played": "Dimainkan selama {duration}",
+        "installFailed": "Gagal dipasang",
+        "repairFailed": "Gagal dibaiki",
+        "startFailed": "Permainan gagal dimulakan",
+        "crashed": "Permainan terhenti tiba-tiba",
+        "installCancelled": "Pemasangan dibatalkan",
+        "repairCancelled": "Pembaikan dibatalkan",
+        "startStopped": "Pelancaran dihentikan",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} j {minutes, number} min",
+        "brought": "{files, plural, other {# fail}}, {bytes}",
+        "count": "{done, number} daripada {total, number}",
+        "errors": "{count, plural, other {# ralat}}",
+        "again": "Mencuba semula",
+        "notCame": "Gagal dimuat turun",
+        "allFiles": "Semua fail",
+        "fewerFiles": "Paparkan lebih sedikit fail",
+        "howToFix": "Cara membaikinya",
+        "noLines": "Tiada output pada langkah ini.",
+        "steps": {
+          "catalog": {
+            "now": "Katalog sedang menyediakan fail",
+            "done": "Katalog telah menyediakan fail"
+          },
+          "backup": {
+            "now": "Sedang membuat sandaran",
+            "done": "Sandaran telah dibuat"
+          },
+          "mods": {
+            "later": "Muat turun mod",
+            "now": "Sedang memuat turun mod",
+            "done": "Mod telah dimuat turun"
+          },
+          "game": {
+            "later": "Muat turun Minecraft dan Java{java, select, none {} other { {java}}}",
+            "now": "Sedang memuat turun Minecraft dan Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft dan Java{java, select, none {} other { {java}}} telah dimuat turun"
+          },
+          "repair": {
+            "later": "Semak Minecraft dan Java{java, select, none {} other { {java}}}",
+            "now": "Sedang menyemak Minecraft dan Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft dan Java{java, select, none {} other { {java}}} telah disemak"
+          },
+          "loader": {
+            "later": "Pasang {loader}",
+            "now": "Sedang memasang {loader}",
+            "done": "{loader} telah dipasang"
+          }
+        },
+        "modsLoaded": "Mod telah dimuatkan",
+        "gameLoaded": "Permainan telah dimuatkan"
+      },
+      "lines": {
+        "total": "{count, plural, other {# baris}}",
+        "more": "{count, plural, other {# baris lagi}}",
+        "times": "× {count, number}",
+        "fold": "Ciutkan",
+        "previousError": "Ralat sebelumnya",
+        "nextError": "Ralat seterusnya"
+      },
+      "said": {
+        "starting": "Memulakan “{name}”: {mods, plural, =0 {tanpa mod} other {# mod}}, menggunakan memori sehingga {memory}",
+        "arguments": "Argumen pelancaran",
+        "crash": "Apa yang berlaku: {title}",
+        "exited": "Permainan telah ditutup. Masa bermain: {duration}.",
+        "failed": "Permainan terhenti dengan ralat selepas berjalan selama {duration}.",
+        "stopped": "Permainan dihentikan selepas {duration}.",
+        "cancelled": "Pelancaran permainan dibatalkan.",
+        "created": "Pemasangan “{name}” telah dicipta.",
+        "done": "{kind, select, repair {“{name}” telah dibaiki} other {“{name}” telah dipasang}}: {files, plural, other {# fail}}, {bytes} dimuat turun",
+        "notDone": "{kind, select, repair {Gagal membaiki “{name}”.} other {Gagal memasang “{name}”.}}",
+        "called": "{kind, select, repair {Pembaikan “{name}” dibatalkan.} other {Pemasangan “{name}” dibatalkan.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Operasi terkini",

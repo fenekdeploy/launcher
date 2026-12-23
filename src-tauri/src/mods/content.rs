@@ -2210,7 +2210,7 @@ impl Installer {
         Executor::new(
             self.transport.clone(),
             root.clone(),
-            ExecutorConfig::default(),
+            ExecutorConfig::patient(),
         )
     }
 
@@ -2397,7 +2397,7 @@ impl Installer {
         let executor = Executor::new(
             self.transport.clone(),
             root.clone(),
-            ExecutorConfig::default(),
+            ExecutorConfig::patient(),
         );
         let sink = Sink {
             instance: instance.clone(),
@@ -2556,7 +2556,7 @@ impl Installer {
                 let executor = Executor::new(
                     self.transport.clone(),
                     root.clone(),
-                    ExecutorConfig::default(),
+                    ExecutorConfig::patient(),
                 );
                 let quiet = |_: Progress| {};
                 let sink = Sink {
@@ -2644,7 +2644,7 @@ impl Installer {
                 let executor = Executor::new(
                     self.transport.clone(),
                     root.clone(),
-                    ExecutorConfig::default(),
+                    ExecutorConfig::patient(),
                 );
                 let quiet = |_: Progress| {};
                 let sink = Sink {

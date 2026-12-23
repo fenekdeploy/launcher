@@ -117,6 +117,28 @@ describe('ModSafetyDialog', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('offers to start anyway beside the sandbox before a launch', async () => {
+    const onResolve = vi.fn();
+    const onClose = vi.fn();
+    render(
+      <ModSafetyDialog
+        mode="prelaunch"
+        prompt={promptOf({ level: 'structuralRisk' })}
+        onResolve={onResolve}
+        onClose={onClose}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: /offline sandbox/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Don’t start' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /start anyway/i }));
+    await waitFor(() => {
+      expect(onResolve).toHaveBeenCalledWith('allowAsIs');
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('intercepts launch via LaunchSafetyCheck and removes flagged file before starting', async () => {
     const calls: { cmd: string; args: unknown }[] = [];
     const sha1 = 'd'.repeat(40);

@@ -1,0 +1,279 @@
+/* "All lines": the filters, the log with its marks, and the footer. */
+.view {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.filters {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.search {
+  position: relative;
+  flex: 1 1 9rem;
+  min-inline-size: 9rem;
+}
+
+.searchIcon {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--space-3);
+  margin-block: auto;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.searchInput {
+  inline-size: 100%;
+  padding-inline-start: calc(var(--space-8) + var(--space-1));
+}
+
+.searchInput::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.select {
+  flex: none;
+  inline-size: auto;
+}
+
+.jump {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-danger-text);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.jump > :first-of-type {
+  margin-inline-start: var(--space-1);
+}
+
+.square {
+  flex: none;
+  justify-content: center;
+  inline-size: var(--control-height);
+  block-size: var(--control-height);
+  padding: 0;
+}
+
+.log {
+  display: flex;
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.lines {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: auto;
+  padding: var(--space-2) 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+}
+
+/* The log spans the window: its focus ring is drawn inside it. */
+.lines:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Fixed columns: a new line never lays the kept ones out again. */
+.line {
+  display: grid;
+  grid-template-columns: 8ch 5.5rem minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-items: baseline;
+  padding: 0.125rem var(--space-4);
+}
+
+.line:hover,
+.line[aria-current='true'] {
+  background: var(--color-hover);
+}
+
+.time {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tag {
+  justify-self: start;
+  max-inline-size: 100%;
+  overflow: hidden;
+  padding: 0 var(--space-2);
+  border-radius: calc(var(--radius-sm) / 2);
+  background: var(--color-neutral-bg);
+  color: var(--color-neutral-text);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line[data-source='launcher'] .tag {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.text {
+  min-inline-size: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* "Wrap lines" off: each line on one row, the log scrolls sideways. The rows
+   stretch to the longest one, so a row's hover ground spans the whole line. */
+.lines[data-wrap='off'] .line {
+  grid-template-columns: 8ch 5.5rem max-content;
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+
+.lines[data-wrap='off'] .text {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+/* What the game wrote to its error stream, a shade quieter; levels win over it. */
+.line[data-stderr='true'] .text {
+  color: var(--color-text-2);
+}
+
+.line[data-level='warn'] .text {
+  color: var(--color-warning-text);
+}
+
+.line[data-level='error'] .text {
+  color: var(--color-danger-text);
+}
+
+/* What a row keeps folded: how much of it, on a button after its words. */
+.fold {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  margin-left: var(--space-2); /* the log is always laid out from the left */
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius-sm) / 2);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 600 var(--font-size-xs) / 1.5 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fold:hover {
+  background: var(--color-hover);
+}
+
+.rest {
+  color: var(--color-text-2);
+}
+
+/* Where the warnings and errors are, beside the scrollbar. */
+.marks {
+  position: relative;
+  flex: none;
+  inline-size: 0.75rem;
+  background: var(--color-surface-sunken);
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.marks > span {
+  position: absolute;
+  inset-inline: 2px;
+  block-size: 3px;
+  background: var(--color-warning-text);
+}
+
+.marks > [data-level='error'] {
+  background: var(--color-danger-text);
+}
+
+.empty {
+  margin: var(--space-4);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+}
+
+.status {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  min-block-size: 2rem;
+  padding: var(--space-1) var(--space-4);
+  background: var(--color-surface);
+  border-block-start: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A phone: the line's words across the width, a rule between rows, the errors
+   under the thumb. */
+.phone .filters {
+  padding: var(--space-3) var(--space-4);
+}
+
+.phone .search {
+  min-inline-size: 0;
+}
+
+.options {
+  display: grid;
+  flex: 1 0 100%;
+  gap: var(--space-2);
+}
+
+.options > .select {
+  inline-size: 100%;
+}
+
+.phone .line {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.phone .lines[data-wrap='off'] .line {
+  grid-template-columns: max-content;
+}
+
+.phone .fold {
+  min-block-size: 1.5rem;
+}
+
+.phone .status {
+  min-block-size: 3rem;
+}
+
+@media (forced-colors: active) {
+  .tag {
+    border: 1px solid CanvasText;
+  }
+
+  .marks > span {
+    background: CanvasText;
+  }
+}

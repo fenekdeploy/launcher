@@ -2769,7 +2769,7 @@
     },
     "crash": {
       "title": "Oyun neden durdu?",
-      "summary": "Oyun durdu: {title}. Nedenini ve ne yapman gerektiğini kurulumun yanında görebilirsin.",
+      "summary": "Oyun durdu: {title}. Oyunun neden durduğu ve ne yapılması gerektiği kurulumun yanında belirtiliyor.",
       "cause": "Neden",
       "fix": "Ne yapmalı?",
       "known": "Başlatıcı ekibinden çözüm",
@@ -2779,7 +2779,7 @@
       "exitCode": "Çıkış kodu {code}",
       "signal": "Sinyal {signal}",
       "notes": "Diğer bulgular",
-      "untrustedTitle": "Antivirüs, oyunun görünümleri ve sunucuları görmesini engelliyor",
+      "untrustedTitle": "Antivirüs, oyunun görünümleri yüklemesini ve sunuculara bağlanmasını engelliyor",
       "untrustedFix": "Antivirüsünde Java'yı HTTPS (güvenli bağlantı) taramasının istisnalarına ekle veya bu taramayı kapat.",
       "repairStarted": "Onarım başlatıldı.",
       "updateMod": "{title} güncelle",
@@ -2795,7 +2795,7 @@
       "modOn": "Tekrar aç",
       "modBackOn": "{name} tekrar açıldı.",
       "memoryRaised": "Oyuna artık {memory} bellek ayrıldı. Oyunu yeniden başlat.",
-      "javaChosen": "Onarım sırasında Java {major} yükleniyor. Onarım bitince oyunu başlat.",
+      "javaChosen": "Başlatıcı Java {major} yüklüyor. Yükleme bitince oyunu başlatın.",
       "switchGraphics": "{backend} ile başlat",
       "graphicsChosen": "Kurulum artık {backend} ile başlatılacak. Kurulum ayarlarından tekrar \"Oyundaki gibi\" seçeneğine dönebilirsin.",
       "compatFix": "Ekran kartı üreticisinin sitesinden en güncel sürücüyü yükle. Daha yeni bir sürücü yoksa uyumluluk modunu aç. Oyun daha yavaş çalışır ama açılır.",
@@ -2821,7 +2821,8 @@
         "compat_mode": "Uyumluluk modunda başlat",
         "without_sandbox": "Korumalı alan olmadan başlat",
         "move_data": "Verileri güvenli bir klasöre taşı",
-        "update_driver": "Ekran kartı sürücüsünü güncelle"
+        "update_driver": "Ekran kartı sürücüsünü güncelle",
+        "save_memory": "Bellek kullanımını azalt"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Bu sorun Fenek {version} sürümünde düzeltildi. Başlatıcıyı güncelleyin ve oyunu yeniden başlatın.",
       "updateLauncher": "Başlatıcıyı güncelle",
-      "compatAuto": "Ekran kartın oyunu açamadığı için başlatıcı uyumluluk modunu açtı ve oyunu yeniden başlatıyor. Bu modu kurulum ayarlarından kapatabilirsin.",
+      "compatAuto": "Ekran kartıyla ilgili sorunlar yüzünden oyun açılamadı. Başlatıcı uyumluluk modunu açtı ve oyunu yeniden başlatıyor. Bu modu kurulum ayarlarından kapatabilirsiniz.",
       "loaderModList": {
         "title": "{loader} mod listesinde hata",
         "cause": "{loader}, kendi mod listesinde çöktü. Hata modlarınızda değil, mod yükleyicinin kendisinde.",
         "fix": "Bir dahaki sefere mod listesinde arama ve sıralamayı kullanmayın. Modlarınız ve dünyalarınız güvende."
-      }
+      },
+      "memorySaveFix": "{mod} modunu yüklemek için “Bellek kullanımını azalt” düğmesine basın. Bu mod, dünyanızı değiştirmeden oyunun daha az bellek kullanmasını sağlar. Oyun yine kapanırsa görüş mesafesini azaltın veya bazı modları kaldırın.",
+      "memorySaved": "{mod} modu eklendi. Oyun artık daha az bellek kullanacak. Oyunu yeniden başlatın. Modu mod listesinden kaldırabilirsiniz."
     },
     "reports": {
       "offer": "Geliştiricilere rapor gönder",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Günlük bağlantısını paylaş",
-      "consoleAction": "Bağlantı",
+      "consoleAction": "Paylaş",
       "title": "Oyun günlüğü bağlantısını paylaş",
       "intro": "Bağlantıya sahip herkes bu günlüğü {days, plural, one {# gün} other {# gün}} boyunca okuyabilir. Günlüğünü isteyen bir arkadaşına veya mod yapımcısına bu bağlantıyı gönder.",
-      "privacy": "Bağlantı oluşturulmadan önce sohbet satırları, oyuncu adları, IP ve sunucu adresleri, dünya adları, kimlikler ve kullanıcı klasörünün yolu kaldırılır. Mod adları ve sürümleri kalır.",
+      "privacy": "Bağlantı oluşturulmadan önce sohbet mesajları, oyuncu adları, IP adresleri, sunucu adresleri, dünya adları, kimlikler ve kullanıcı klasörünün yolu kaldırılır. Mod adları ve sürümleri kalır.",
       "loading": "Günlük hazırlanıyor…",
       "file": "Dosya",
       "size": "{lines, number} satır, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Konsolu aç",
       "openHint": "Başlatıcının yaptığı her şeyi ve oyunun tüm çıktılarını ayrı bir pencerede, anlık olarak gösterir (Ctrl+Shift+L).",
       "sources": {
-        "all": "Tümü",
         "launcher": "Başlatıcı",
-        "game": "Oyun"
+        "game": "Oyun",
+        "all": "Başlatıcı ve oyun"
       },
       "levels": {
         "all": "Tüm düzeyler",
         "warn": "Uyarılar ve hatalar",
         "error": "Yalnızca hatalar"
       },
-      "search": "Satırları filtrele",
       "follow": "Takip et",
       "wrap": "Satırları kaydır",
       "onTop": "Üstte tut",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Başlatıcı konsolu",
       "logLabel": "Başlatıcı ve oyun çıktıları",
-      "keeps": "Konsol en son {count, plural, one {# satırı} other {# satırı}} tutar",
-      "gameStarting": "Oyun başlatılıyor",
       "gameRunning": "Oyun çalışıyor",
-      "gameRunningFor": "Oyun {duration} süredir çalışıyor",
       "stopGame": "Oyunu durdur",
       "gameClosing": "Oyun dünyayı kaydedip kapanıyor",
-      "viewOptions": "Gösterilecekler"
+      "viewOptions": "Gösterilecekler",
+      "search": "Satırlarda ara",
+      "viewLabel": "Konsolda gösterilenler",
+      "views": {
+        "steps": "Adımlar",
+        "lines": "Tüm satırlar"
+      },
+      "stepsEmpty": "Henüz boş. Kurulumu başlatın veya oyunu açın; tüm adımlar burada görünecek.",
+      "task": {
+        "installing": "Kuruluyor",
+        "repairing": "Onarılıyor",
+        "starting": "Başlatılıyor",
+        "installed": "{duration} içinde kuruldu",
+        "repaired": "{duration} içinde onarıldı",
+        "played": "{duration} oynandı",
+        "installFailed": "Kurulamadı",
+        "repairFailed": "Onarılamadı",
+        "startFailed": "Oyun başlatılamadı",
+        "crashed": "Oyun çöktü",
+        "installCancelled": "Kurulum iptal edildi",
+        "repairCancelled": "Onarım iptal edildi",
+        "startStopped": "Başlatma durduruldu",
+        "seconds": "{count, number} sn",
+        "minutes": "{count, number} dk",
+        "hours": "{hours, number} sa {minutes, number} dk",
+        "brought": "{files, plural, one {# dosya} other {# dosya}}, {bytes}",
+        "count": "{total, number} dosyadan {done, number} tanesi",
+        "errors": "{count, plural, one {# hata} other {# hata}}",
+        "again": "Yeniden deneniyor",
+        "notCame": "İndirilemedi",
+        "allFiles": "Tüm dosyalar",
+        "fewerFiles": "Daha az göster",
+        "howToFix": "Nasıl düzeltilir?",
+        "noLines": "Bu adımda çıktı verilmedi.",
+        "steps": {
+          "catalog": {
+            "now": "Katalog dosyaları hazırlıyor",
+            "done": "Katalog dosyaları hazırladı"
+          },
+          "backup": {
+            "now": "Yedek oluşturuluyor",
+            "done": "Yedek oluşturuldu"
+          },
+          "mods": {
+            "later": "Modları indir",
+            "now": "Modlar indiriliyor",
+            "done": "Modlar indirildi"
+          },
+          "game": {
+            "later": "Minecraft ve Java{java, select, none {} other { {java}}} indir",
+            "now": "Minecraft ve Java{java, select, none {} other { {java}}} indiriliyor",
+            "done": "Minecraft ve Java{java, select, none {} other { {java}}} indirildi"
+          },
+          "repair": {
+            "later": "Minecraft ve Java{java, select, none {} other { {java}}} kontrolü",
+            "now": "Minecraft ve Java{java, select, none {} other { {java}}} kontrol ediliyor",
+            "done": "Minecraft ve Java{java, select, none {} other { {java}}} kontrol edildi"
+          },
+          "loader": {
+            "later": "{loader} kurulumu",
+            "now": "{loader} kuruluyor",
+            "done": "{loader} kuruldu"
+          }
+        },
+        "modsLoaded": "Modlar yüklendi",
+        "gameLoaded": "Oyun yüklendi"
+      },
+      "lines": {
+        "total": "{count, plural, one {# satır} other {# satır}}",
+        "more": "{count, plural, one {# satır daha} other {# satır daha}}",
+        "times": "× {count, number}",
+        "fold": "Daralt",
+        "previousError": "Önceki hata",
+        "nextError": "Sonraki hata"
+      },
+      "said": {
+        "starting": "“{name}” başlatılıyor: {mods, plural, =0 {mod yok} one {# mod} other {# mod}}, en fazla {memory} bellek",
+        "arguments": "Başlatma parametreleri",
+        "crash": "Ne oldu: {title}",
+        "exited": "Oyun kapandı. Oynama süresi: {duration}.",
+        "failed": "Oyun {duration} çalıştıktan sonra bir hata nedeniyle kapandı.",
+        "stopped": "Oyun {duration} sonra durduruldu.",
+        "cancelled": "Oyunu başlatma iptal edildi.",
+        "created": "“{name}” kurulumu oluşturuldu.",
+        "done": "{kind, select, repair {“{name}” onarıldı} other {“{name}” kuruldu}}: {files, plural, one {# dosya} other {# dosya}}, {bytes} indirildi",
+        "notDone": "{kind, select, repair {“{name}” onarılamadı.} other {“{name}” kurulamadı.}}",
+        "called": "{kind, select, repair {“{name}” onarımı iptal edildi.} other {“{name}” kurulumu iptal edildi.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Son işlemler",

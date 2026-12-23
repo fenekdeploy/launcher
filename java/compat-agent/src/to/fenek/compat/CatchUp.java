@@ -26,19 +26,20 @@ import java.util.function.IntBinaryOperator;
  * if_icmpge}, the same in 1.21.4 and 26.4.1. Only a class that names its counter
  * {@code clientTick} and holds that sequence once is changed: the call goes to a new
  * method of the same class, an instruction of the same length. The new method finds
- * {@link Steps} through a system property, as {@link WorldGate}'s does, so it is reached from
- * whatever class loader or module the game is in; any code of the game can read that object,
+ * {@link #steps} through the system class loader, as {@link Bridges} finds the guard, so it is
+ * reached from whatever class loader or module the game is in, and does the game's own
+ * {@code Math.min} when anything there fails; any code of the game can ask for that object,
  * so it holds numbers only. Anything else is left as it was.
  */
-final class CatchUp implements ClassFileTransformer {
+public final class CatchUp implements ClassFileTransformer {
     static final String OPTION = "ticks=";
     /** What the lab reads in the game's output. */
     static final String SAID = "[launcher-compat] client steps: ";
 
     static final String FAILED = "[launcher-compat] client steps not limited: ";
 
-    /** The system property the new method reads its hand-off from. */
-    static final String HOOK = "launcher.catchUp";
+    /** What the game's changed loop asks. */
+    private static volatile IntBinaryOperator steps;
 
     static final String ADDED = "launcher$steps";
     private static final int MAX_MS = 500;
@@ -74,8 +75,13 @@ final class CatchUp implements ClassFileTransformer {
             System.out.println(FAILED + "limit");
             return;
         }
-        System.getProperties().put(HOOK, new Steps(ms, says));
+        steps = new Steps(ms, says);
         inst.addTransformer(new CatchUp(inst));
+    }
+
+    /** Called by the new method of the game's class. */
+    public static IntBinaryOperator steps() {
+        return steps;
     }
 
     @Override
@@ -103,8 +109,8 @@ final class CatchUp implements ClassFileTransformer {
 
     /**
      * The class with its loop's call sent to a new method, or {@code null} when the loop is
-     * not there once. The new method is {@code ((IntBinaryOperator)
-     * System.getProperties().get(HOOK)).applyAsInt(most, due)}: no branch, so no stack map.
+     * not there once. The new method is {@code CatchUp.steps().applyAsInt(most, due)} by
+     * reflection, and {@code Math.min(most, due)} when that throws.
      */
     static byte[] limited(byte[] bytes) throws IOException {
         ClassFile c = new ClassFile(bytes);
@@ -133,18 +139,29 @@ final class CatchUp implements ClassFileTransformer {
         if (found == null) {
             return null;
         }
-        int hook = c.addMethodRef(c.addClass("java/lang/System"), "getProperties",
-                "()Ljava/util/Properties;", false);
-        int key = c.addString(HOOK);
-        int get = c.addMethodRef(c.addClass("java/util/Hashtable"), "get",
-                "(Ljava/lang/Object;)Ljava/lang/Object;", false);
+        int loader = c.addClass("java/lang/ClassLoader");
+        int system = c.addMethodRef(loader, "getSystemClassLoader", "()Ljava/lang/ClassLoader;", false);
+        int load = c.addMethodRef(loader, "loadClass", "(Ljava/lang/String;)Ljava/lang/Class;", false);
+        int find = c.addMethodRef(c.addClass("java/lang/Class"), "getMethod",
+                "(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;", false);
+        int invoke = c.addMethodRef(c.addClass("java/lang/reflect/Method"), "invoke",
+                "(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;", false);
+        int min = c.addMethodRef(c.addClass("java/lang/Math"), "min", DESCRIPTOR, false);
+        int throwable = c.addClass("java/lang/Throwable");
+        int map = c.addUtf8("StackMapTable");
         int operator = c.addClass("java/util/function/IntBinaryOperator");
         int apply = c.addMethodRef(operator, "applyAsInt", DESCRIPTOR, true);
         int added = c.addMethodRef(c.thisClass, ADDED, DESCRIPTOR, false);
         ByteArrayOutputStream code = new ByteArrayOutputStream();
-        op(code, INVOKESTATIC, hook);
-        op(code, 0x13, key); // ldc_w
-        op(code, 0xB6, get); // invokevirtual
+        op(code, INVOKESTATIC, system);
+        op(code, 0x13, c.addString(CatchUp.class.getName())); // ldc_w
+        op(code, 0xB6, load); // invokevirtual
+        op(code, 0x13, c.addString("steps"));
+        code.write(0x01); // aconst_null: no parameters
+        op(code, 0xB6, find);
+        code.write(0x01);
+        code.write(0x01);
+        op(code, 0xB6, invoke);
         op(code, 0xC0, operator); // checkcast
         code.write(ILOAD_0);
         code.write(ILOAD_0 + 1);
@@ -152,12 +169,18 @@ final class CatchUp implements ClassFileTransformer {
         code.write(3);
         code.write(0);
         code.write(0xAC); // ireturn
+        int handler = code.size();
+        code.write(0x57); // pop
+        code.write(ILOAD_0);
+        code.write(ILOAD_0 + 1);
+        op(code, INVOKESTATIC, min);
+        code.write(0xAC);
         ClassFile.Method steps = new ClassFile.Method();
         steps.access = ClassFile.ACC_PRIVATE | ClassFile.ACC_STATIC;
         steps.name = c.addUtf8(ADDED);
         steps.descriptor = c.addUtf8(DESCRIPTOR);
         steps.attributeNames.add(new int[] {c.addUtf8("Code")});
-        steps.attributes.add(ClassFile.codeAttribute(3, 2, code.toByteArray()));
+        steps.attributes.add(ClassFile.guardedCode(3, 2, code.toByteArray(), handler, throwable, map));
         c.methods.add(steps);
         found[at + 1] = (byte) (added >> 8);
         found[at + 2] = (byte) added;

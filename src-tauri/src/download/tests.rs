@@ -1746,3 +1746,101 @@ async fn faster_or_the_game_closing_brings_full_speed_back_at_once() {
     report.unwrap();
     assert!(g.server.peak.load(Ordering::SeqCst) > 2, "faster");
 }
+
+// A connection that drops for a while.
+
+fn patient_config() -> ExecutorConfig {
+    ExecutorConfig {
+        patience: Duration::from_secs(20),
+        ..fast_config()
+    }
+}
+
+#[tokio::test]
+async fn a_file_is_asked_for_until_the_connection_is_back() {
+    let f = Fixture::new().await;
+    let body = content(90, 3000);
+    let b = body.clone();
+    // Gone for longer than the retries in a row last.
+    f.server.route("/back", move |n| {
+        if n < 9 {
+            Reply::Status(503, vec![])
+        } else {
+            Reply::Body(b.clone())
+        }
+    });
+    let r = request(&f.server, "/back", &body);
+    let report = f.run(patient_config(), vec![r.clone()]).await.unwrap();
+    assert_eq!(report.attempts, 10);
+    assert_eq!(std::fs::read(f.file(&r)).unwrap(), body);
+}
+
+#[tokio::test]
+async fn patience_ends_and_a_missing_file_never_waits() {
+    let f = Fixture::new().await;
+    let body = content(91, 3000);
+    f.server.route("/down", |_| Reply::Status(503, vec![]));
+    let config = ExecutorConfig {
+        patience: Duration::from_millis(400),
+        ..fast_config()
+    };
+    let started = Instant::now();
+    let error = f
+        .run(config, vec![request(&f.server, "/down", &body)])
+        .await
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::ServiceUnavailable, "{error:?}");
+    assert!(started.elapsed() >= Duration::from_millis(400));
+    assert!(started.elapsed() < Duration::from_secs(10));
+    assert!(f.server.hits("/down") > 4);
+
+    f.server.route("/gone", |_| Reply::Status(404, vec![]));
+    f.run(patient_config(), vec![request(&f.server, "/gone", &body)])
+        .await
+        .unwrap_err();
+    assert_eq!(f.server.hits("/gone"), 1);
+
+    let config = ExecutorConfig {
+        max_attempts: 7,
+        ..patient_config()
+    };
+    f.server.route("/capped", |_| Reply::Status(503, vec![]));
+    f.run(config, vec![request(&f.server, "/capped", &body)])
+        .await
+        .unwrap_err();
+    assert_eq!(f.server.hits("/capped"), 7);
+}
+
+#[tokio::test]
+async fn a_waiting_file_is_cancelled_at_once_and_holds_no_other() {
+    let f = Fixture::new().await;
+    let body = content(92, 3000);
+    f.server.route("/down", |_| Reply::Status(503, vec![]));
+    let mut requests = vec![request(&f.server, "/down", &body)];
+    for i in 0..6u8 {
+        let path = format!("/fine{i}");
+        let other = content(100 + i, 2000);
+        f.server.serve(&path, &other);
+        requests.push(request(&f.server, &path, &other));
+    }
+    let files: Vec<_> = requests[1..].iter().map(|r| f.file(r)).collect();
+    let config = ExecutorConfig {
+        concurrency: 2,
+        backoff_base: Duration::from_millis(400),
+        ..patient_config()
+    };
+    let cancel = CancelToken::new();
+    let stop = cancel.clone();
+    let waiting = async {
+        while !files.iter().all(|file| file.exists()) {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        stop.cancel();
+        Instant::now()
+    };
+    let executor = f.executor(config);
+    let run = executor.run(Uuid::new_v4(), requests, &cancel, &NoProgress);
+    let (result, cancelled) = tokio::join!(run, waiting);
+    assert!(result.is_err());
+    assert!(cancelled.elapsed() < Duration::from_secs(2));
+}

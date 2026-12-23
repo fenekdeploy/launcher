@@ -2779,7 +2779,7 @@
       "exitCode": "Afsluitcode {code}",
       "signal": "Signaal {signal}",
       "notes": "Ook gevonden",
-      "untrustedTitle": "Je antivirus blokkeert Skins en Servers in het spel",
+      "untrustedTitle": "Je antivirus blokkeert het laden van Skins en het verbinden met Servers",
       "untrustedFix": "Voeg Java in je antivirus toe aan de uitzonderingen voor HTTPS-controle (beveiligde verbindingen), of zet die controle uit.",
       "repairStarted": "Herstel gestart.",
       "updateMod": "{title} bijwerken",
@@ -2795,7 +2795,7 @@
       "modOn": "Weer aanzetten",
       "modBackOn": "{name} staat weer aan.",
       "memoryRaised": "Het spel heeft nu {memory} geheugen. Start het opnieuw.",
-      "javaChosen": "Tijdens het herstel wordt Java {major} geïnstalleerd. Start het spel zodra het herstel klaar is.",
+      "javaChosen": "De Launcher installeert Java {major}. Start het spel zodra de installatie klaar is.",
       "switchGraphics": "Starten met {backend}",
       "graphicsChosen": "De Installatie start nu met {backend}. Je kunt in de instellingen weer kiezen voor \"Zoals in het spel\".",
       "compatFix": "Installeer het nieuwste stuurprogramma van de website van je videokaartfabrikant. Is er geen nieuwere versie? Zet dan de compatibiliteitsmodus aan: het spel is dan langzamer, maar start wel.",
@@ -2821,7 +2821,8 @@
         "compat_mode": "In compatibiliteitsmodus starten",
         "without_sandbox": "Zonder sandbox starten",
         "move_data": "Gegevens naar veilige map verplaatsen",
-        "update_driver": "Videostuurprogramma bijwerken"
+        "update_driver": "Videostuurprogramma bijwerken",
+        "save_memory": "Minder geheugen gebruiken"
       },
       "kinds": {
         "jvm_option": {
@@ -3201,7 +3202,9 @@
         "title": "Fout in de modlijst van {loader}",
         "cause": "{loader} is gecrasht in de eigen modlijst. De fout zit in de modloader, niet in je mods.",
         "fix": "Gebruik de volgende keer de zoek- en sorteerfuncties in de modlijst niet. Je mods en werelden zijn in orde."
-      }
+      },
+      "memorySaveFix": "Klik op ‘Minder geheugen gebruiken’ om {mod} te installeren. Met deze Mod gebruikt het spel minder geheugen, zonder je Wereld te veranderen. Sluit het spel nog steeds vanzelf af? Verlaag dan de renderafstand of verwijder een paar Mods.",
+      "memorySaved": "{mod} is toegevoegd. Het spel gebruikt nu minder geheugen. Start het opnieuw. Je kunt de Mod verwijderen in de modlijst."
     },
     "reports": {
       "offer": "Rapport naar ontwikkelaars sturen",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Logboeklink delen",
-      "consoleAction": "Link",
+      "consoleAction": "Delen",
       "title": "Link naar spellogboek delen",
       "intro": "Iedereen met de link kan dit logboek {days, plural, one {# dag} other {# dagen}} lezen. Stuur de link naar een vriend of de maker van een Mod als die om je logboek vraagt.",
-      "privacy": "Chatregels, spelersnamen, IP- en serveradressen, wereldnamen, ID's en je persoonlijke map worden verwijderd voordat de link wordt gemaakt. Namen en versies van Mods blijven staan.",
+      "privacy": "Chatregels, spelersnamen, IP- en serveradressen, wereldnamen, ID's en het pad naar je persoonlijke map worden verwijderd voordat de link wordt gemaakt. Namen en versies van Mods blijven staan.",
       "loading": "Logboek voorbereiden…",
       "file": "Bestand",
       "size": "{lines, number} regels, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Console openen",
       "openHint": "Bekijk live alles wat de Launcher doet en wat de game meldt, in een apart venster (Ctrl+Shift+L).",
       "sources": {
-        "all": "Alles",
         "launcher": "Launcher",
-        "game": "Game"
+        "game": "Game",
+        "all": "Launcher en game"
       },
       "levels": {
         "all": "Alle niveaus",
         "warn": "Waarschuwingen en fouten",
         "error": "Alleen fouten"
       },
-      "search": "Regels filteren",
       "follow": "Volgen",
       "wrap": "Regels afbreken",
       "onTop": "Altijd bovenaan",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Launcherconsole",
       "logLabel": "Meldingen van Launcher en game",
-      "keeps": "De console bewaart de {count, plural, one {nieuwste # regel} other {nieuwste # regels}}",
-      "gameStarting": "Game start op",
       "gameRunning": "Game draait",
-      "gameRunningFor": "Game draait al {duration}",
       "stopGame": "Game stoppen",
       "gameClosing": "De game slaat de wereld op en sluit af",
-      "viewOptions": "Wat tonen"
+      "viewOptions": "Wat tonen",
+      "search": "Zoeken in regels",
+      "viewLabel": "Wat de console toont",
+      "views": {
+        "steps": "Stappen",
+        "lines": "Alle regels"
+      },
+      "stepsEmpty": "Nog niets. Installeer of start een game om hier alle stappen te zien.",
+      "task": {
+        "installing": "Installeren",
+        "repairing": "Herstellen",
+        "starting": "Starten",
+        "installed": "Geïnstalleerd in {duration}",
+        "repaired": "Hersteld in {duration}",
+        "played": "{duration} gespeeld",
+        "installFailed": "Installeren mislukt",
+        "repairFailed": "Herstellen mislukt",
+        "startFailed": "De game is niet gestart",
+        "crashed": "De game is gecrasht",
+        "installCancelled": "Installatie geannuleerd",
+        "repairCancelled": "Herstel geannuleerd",
+        "startStopped": "Starten afgebroken",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} u {minutes, number} min",
+        "brought": "{files, plural, one {# bestand} other {# bestanden}}, {bytes}",
+        "count": "{done, number} van {total, number}",
+        "errors": "{count, plural, one {# fout} other {# fouten}}",
+        "again": "Opnieuw proberen",
+        "notCame": "Downloaden mislukt",
+        "allFiles": "Alle bestanden",
+        "fewerFiles": "Minder tonen",
+        "howToFix": "Zo los je het op",
+        "noLines": "Bij deze stap zijn geen meldingen verschenen.",
+        "steps": {
+          "catalog": {
+            "now": "De catalogus zet de bestanden klaar",
+            "done": "De catalogus heeft de bestanden klaargezet"
+          },
+          "backup": {
+            "now": "Back-up maken",
+            "done": "Back-up gemaakt"
+          },
+          "mods": {
+            "later": "Mods downloaden",
+            "now": "Mods worden gedownload",
+            "done": "Mods gedownload"
+          },
+          "game": {
+            "later": "Minecraft en Java{java, select, none {} other { {java}}} downloaden",
+            "now": "Minecraft en Java{java, select, none {} other { {java}}} worden gedownload",
+            "done": "Minecraft en Java{java, select, none {} other { {java}}} gedownload"
+          },
+          "repair": {
+            "later": "Minecraft en Java{java, select, none {} other { {java}}} controleren",
+            "now": "Minecraft en Java{java, select, none {} other { {java}}} worden gecontroleerd",
+            "done": "Minecraft en Java{java, select, none {} other { {java}}} gecontroleerd"
+          },
+          "loader": {
+            "later": "{loader} installeren",
+            "now": "{loader} wordt geïnstalleerd",
+            "done": "{loader} geïnstalleerd"
+          }
+        },
+        "modsLoaded": "Mods geladen",
+        "gameLoaded": "Game geladen"
+      },
+      "lines": {
+        "total": "{count, plural, one {# regel} other {# regels}}",
+        "more": "{count, plural, one {Nog # regel} other {Nog # regels}}",
+        "times": "× {count, number}",
+        "fold": "Inklappen",
+        "previousError": "Vorige fout",
+        "nextError": "Volgende fout"
+      },
+      "said": {
+        "starting": "‘{name}’ wordt gestart: {mods, plural, =0 {geen mods} one {# mod} other {# mods}}, maximaal {memory} geheugen",
+        "arguments": "Startargumenten",
+        "crash": "Wat er is gebeurd: {title}",
+        "exited": "De game is afgesloten. Speeltijd: {duration}.",
+        "failed": "De game is na {duration} gestopt door een fout.",
+        "stopped": "De game is na {duration} gestopt.",
+        "cancelled": "Het starten van de game is geannuleerd.",
+        "created": "Installatie ‘{name}’ aangemaakt.",
+        "done": "{kind, select, repair {‘{name}’ hersteld} other {‘{name}’ geïnstalleerd}}: {files, plural, one {# bestand} other {# bestanden}}, {bytes} gedownload",
+        "notDone": "{kind, select, repair {‘{name}’ kon niet worden hersteld.} other {‘{name}’ kon niet worden geïnstalleerd.}}",
+        "called": "{kind, select, repair {Herstel van ‘{name}’ geannuleerd.} other {Installatie van ‘{name}’ geannuleerd.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Recente acties",

@@ -111,6 +111,7 @@ pub mod stats;
 #[cfg(target_os = "android")]
 pub mod stay;
 pub mod steam;
+pub mod steps;
 pub mod still_blocks;
 pub mod storage;
 pub mod switches;
@@ -993,7 +994,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             Arc::new(TauriStateAccess(app.handle().clone())),
             Arc::clone(source) as Arc<dyn install::service::PlanSource>,
             download::transport::HttpTransport::public(&version).map_err(|e| e.message)?,
-            download::ExecutorConfig::default(),
+            download::ExecutorConfig::patient(),
         ))),
         None => None,
     };
@@ -1006,6 +1007,9 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     // Queued installs and repairs start as soon as nothing else runs.
     if let Some(queue) = installer.clone() {
         tauri::async_runtime::spawn(async move {
+            let left = Arc::clone(&queue);
+            let _ =
+                tauri::async_runtime::spawn_blocking(move || left.repair_replaced_javas()).await;
             loop {
                 tokio::time::sleep(std::time::Duration::from_millis(500)).await;
                 queue.start_queued();
@@ -2192,6 +2196,9 @@ fn every_command<R: tauri::Runtime>()
         commands::open_screenshot,
         commands::read_console,
         commands::console_stop_game,
+        commands::read_console_steps,
+        commands::console_cancel_task,
+        commands::console_open_crash,
         commands::request_quit,
         commands::begin_login,
         commands::begin_phone_login,

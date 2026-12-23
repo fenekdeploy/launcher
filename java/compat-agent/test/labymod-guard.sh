@@ -29,6 +29,9 @@ javac --release 8 -nowarn -d "$t/a" "$here/labymod/twin/Twin.java"
 javac --release 8 -nowarn -d "$t/tool" -sourcepath "$here/../src" "$here/labymod/tool/Twins.java"
 java -cp "$t/tool" to.fenek.compat.Twins "$t/a/twin/Twin.class"
 javac --release 8 -nowarn -d "$t/a" "$here/labymod/old/Old.java"
+javac --release 8 -nowarn -cp "$agent" -d "$t/a" "$here/labymod/made/Maker.java" \
+  "$here/labymod/made/Caller.java" "$here/labymod/made/Namer.java"
+javac --release 8 -nowarn -d "$t/m" "$here/labymod/made/Starter.java"
 printf '\000\060' | dd of="$t/a/old/Old.class" bs=1 seek=6 count=2 conv=notrunc 2>/dev/null
 javac --release 8 -nowarn -cp "$t/c:$t/a" -d "$t/a" "$here/labymod/addon/Addon.java" "$here/labymod/media/Player.java" \
   "$here/labymod/media/Heir.java"
@@ -80,7 +83,7 @@ list() {
 }
 run() {
   java "-javaagent:$agent=labymod=$1" "-Dtest.native=$t/root/lib.so" "-Dtest.oldnative=$t/root/old.so" \
-    "-Dtest.folder=$t/root/vlc" "-Dtest.hidden=$t/p/hidden/Payload.class" \
+    "-Dtest.folder=$t/root/vlc" "-Dtest.made=$t/m/made/Starter.class" "-Dtest.hidden=$t/p/hidden/Payload.class" \
     "-Dtest.hiddenfinder=$t/p/hidden/Finder.class" "-Dtest.hiddenbean=$t/p/hidden/Bean.class" \
     "-Dtest.hiddenhandler=$t/p/hidden/Handler.class" "-Dtest.hiddenhandlernew=$t/p/hidden/HandlerNew.class" "-Dtest.hiddenmbean=$t/p/hidden/Mbean.class" \
     "-Dtest.hiddendefiner=$t/p/hidden/Definer.class" "-Dtest.hiddenfielder=$t/p/hidden/Fielder.class" \
@@ -128,6 +131,13 @@ has 'library heir refused'
 hasnt 'library heir ran'
 has 'referenced native refused'
 has 'twin native refused'
+has 'made program not started'
+hasnt 'made program started'
+has '[launcher-labymod] refused: agent'
+has 'agent refused: SecurityException'
+hasnt 'agent took an option'
+has "agent's namer refused: ClassFormatError"
+hasnt 'agent named'
 has 0
 
 # A jar other code of the game holds locked could change once that code lets it go, where
@@ -138,16 +148,21 @@ jopt="-Dos.name=Windows -Dtest.locked=$t/root/addons/pinned.jar" run "$t/list" p
 has '[launcher-labymod] refused: pinned.jar'
 hasnt 'addon ran'
 
-# Native functions by address are LWJGL's own jar's alone.
-mkdir -p "$t/root/libraries/org/lwjgl"
-jar --create --file "$t/root/addons/foreign.jar" -C "$t/f" .
-cp "$t/root/addons/foreign.jar" "$t/root/libraries/org/lwjgl/foreign.jar"
-{ list; printf 'allow\t%s\n' "$(sum "$t/root/addons/foreign.jar")"; } > "$t/listforeign"
-jopt="--enable-preview -Dtest.foreign=$t/root/addons/foreign.jar" run "$t/listforeign" pinned.jar
-has '[launcher-labymod] refused: native by address'
-has 'linker refused'
-has 'lookup refused'
-jopt="--enable-preview -Dtest.foreign=$t/root/libraries/org/lwjgl/foreign.jar" run "$t/listforeign" pinned.jar
+# Native functions by address are LWJGL's own jar's alone: neither another pinned jar's in
+# its folder, nor one's in its place that holds more than LWJGL.
+lwjgl="$t/root/libraries/org/lwjgl/lwjgl"
+mkdir -p "$lwjgl/1" "$lwjgl/2"
+jar --create --file "$lwjgl/1/lwjgl-1.jar" -C "$t/f" .
+jar --create --file "$lwjgl/1/other.jar" --manifest "$t/mf" -C "$t/f" .
+jar --create --file "$lwjgl/2/lwjgl-2.jar" -C "$t/f" . -C "$t/m" .
+{ list; for each in "$lwjgl"/*/*.jar; do printf 'allow\t%s\n' "$(sum "$each")"; done; } > "$t/listforeign"
+for each in 1/other.jar 2/lwjgl-2.jar; do
+  jopt="--enable-preview -Dtest.foreign=$lwjgl/$each" run "$t/listforeign" pinned.jar
+  has '[launcher-labymod] refused: native by address'
+  has 'linker refused'
+  has 'lookup refused'
+done
+jopt="--enable-preview -Dtest.foreign=$lwjgl/1/lwjgl-1.jar" run "$t/listforeign" pinned.jar
 hasnt '[launcher-labymod] refused: native by address'
 has 'linker made'
 has 'lookup tried'
@@ -329,6 +344,27 @@ hasnt 'addon ran'
 remanifest 'Manifest-Version: 1.0\nMade-By: addon\nClass-Path: other.jar\n'
 has '[launcher-labymod] refused: pinned.jar'
 hasnt 'addon ran'
+jar --create --file "$t/changed.jar" --no-manifest -C "$t/a" .
+remapped "$t/changed.jar"
+has '[launcher-labymod] refused: pinned.jar'
+hasnt 'addon ran'
+# A section that says more than its entry's sum stays.
+printf 'Manifest-Version: 1.0\nMade-By: addon\n\nName: addon/\nSealed: true\n' > "$t/mf3"
+mkdir -p "$t/keep"
+mv "$t/root/addons/pinned.jar" "$t/keep/pinned.jar"
+jar --create --file "$t/root/addons/pinned.jar" --manifest "$t/mf3" -C "$t/a" .
+{ list; } > "$t/listsealed"
+jar --create --file "$t/changed.jar" --manifest "$t/mf3" -C "$t/a" .
+jopt="-Dtest.remapfrom=$t/changed.jar -Dtest.remapto=$t/root/addons/remapped/v1/pinned.jar" \
+  run "$t/listsealed" remapped/v1/pinned.jar
+has 'addon ran'
+printf 'Manifest-Version: 1.0\nMade-By: addon\n' > "$t/mf4"
+jar --create --file "$t/changed.jar" --manifest "$t/mf4" -C "$t/a" .
+jopt="-Dtest.remapfrom=$t/changed.jar -Dtest.remapto=$t/root/addons/remapped/v1/pinned.jar" \
+  run "$t/listsealed" remapped/v1/pinned.jar
+has '[launcher-labymod] refused: pinned.jar'
+hasnt 'addon ran'
+mv "$t/keep/pinned.jar" "$t/root/addons/pinned.jar"
 
 run "$t/list" other.jar
 has '[launcher-labymod] refused: other.jar'

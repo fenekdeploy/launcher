@@ -12,6 +12,8 @@ interface CrashSheetProps {
   instance: InstanceSummary;
   run: RunSummary & { diagnosis: CrashDiagnosis };
   busy: boolean;
+  /** Opens the mod the game needs at once (pressed in the console). */
+  install?: boolean;
   onEditSettings: () => void;
   onOpenBackups: () => void;
   onPlay: (instanceId: string) => void;
@@ -24,6 +26,7 @@ export function CrashSheet({
   instance,
   run,
   busy,
+  install = false,
   onEditSettings,
   onOpenBackups,
   onPlay,
@@ -55,6 +58,7 @@ export function CrashSheet({
             busy={busy}
             onPlay={onPlay}
             bare
+            install={install}
           />
         </div>
       </div>

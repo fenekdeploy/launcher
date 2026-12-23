@@ -2779,7 +2779,7 @@
       "exitCode": "退出代码 {code}",
       "signal": "信号 {signal}",
       "notes": "其他发现",
-      "untrustedTitle": "杀毒软件阻止了游戏加载皮肤和服务器",
+      "untrustedTitle": "杀毒软件阻止了游戏加载皮肤和连接服务器",
       "untrustedFix": "在杀毒软件中，将 Java 加入 HTTPS（安全连接）扫描的例外列表，或关闭这项扫描。",
       "repairStarted": "已开始修复。",
       "updateMod": "更新 {title}",
@@ -2795,12 +2795,12 @@
       "modOn": "重新启用",
       "modBackOn": "已重新启用 {name}。",
       "memoryRaised": "已为游戏分配 {memory} 内存。请重新启动游戏。",
-      "javaChosen": "修复程序正在安装 Java {major}。完成后再启动游戏。",
+      "javaChosen": "启动器正在安装 Java {major}。完成后再启动游戏。",
       "switchGraphics": "使用 {backend} 启动",
       "graphicsChosen": "此实例现在使用 {backend} 启动。你可以在实例设置中改回“与游戏一致”。",
       "compatFix": "请前往显卡制造商的网站安装最新驱动。如果没有更新的驱动，请开启兼容模式：游戏运行会变慢，但能正常打开。",
       "compatOn": "已开启兼容模式。你可以在实例设置中关闭。",
-      "compatRetry": "快速渲染未能打开游戏，启动器正在使用软件渲染重新启动。软件渲染较慢，但支持所有显卡。",
+      "compatRetry": "使用快速渲染未能启动游戏，启动器正在使用软件渲染重新启动。软件渲染较慢，但支持所有显卡。",
       "sandboxOff": "已关闭此实例的沙盒。你可以在实例设置中重新开启。",
       "details": "详细信息",
       "actions": {
@@ -2821,7 +2821,8 @@
         "compat_mode": "以兼容模式启动",
         "without_sandbox": "不使用沙盒启动",
         "move_data": "将数据移至安全文件夹",
-        "update_driver": "更新显卡驱动"
+        "update_driver": "更新显卡驱动",
+        "save_memory": "减少内存占用"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Fenek {version} 已修复此问题。请更新启动器，然后重新启动游戏。",
       "updateLauncher": "更新启动器",
-      "compatAuto": "显卡未能打开游戏，启动器已自动开启兼容模式，正在重新启动游戏。你可以在实例设置中关闭兼容模式。",
+      "compatAuto": "由于显卡问题，游戏未能启动。启动器已自动开启兼容模式，正在重新启动游戏。可以在实例设置中关闭兼容模式。",
       "loaderModList": {
         "title": "{loader} 模组列表出错",
         "cause": "{loader} 在显示模组列表时崩溃了。这是模组加载器本身的问题，不是您的模组有问题。",
         "fix": "下次请不要在模组列表中使用搜索和排序功能。您的模组和世界都没事。"
-      }
+      },
+      "memorySaveFix": "点击“减少内存占用”，启动器就会安装模组 {mod}。它能减少游戏的内存占用，不会改变您的世界。如果游戏仍然自动关闭，请降低渲染距离或移除部分模组。",
+      "memorySaved": "已添加模组 {mod}，游戏的内存占用会更少。请重新启动游戏。可以在模组列表中移除该模组。"
     },
     "reports": {
       "offer": "向开发者发送报告",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "分享日志链接",
-      "consoleAction": "链接",
+      "consoleAction": "分享",
       "title": "分享游戏日志链接",
       "intro": "任何拿到链接的人都能在 {days, plural, other {# 天}}内查看这份日志。朋友或模组作者向你要日志时，把链接发给他们就行。",
-      "privacy": "创建链接前，会移除聊天内容、玩家名、IP 和服务器地址、世界名称、ID 以及你的用户文件夹路径。模组名称和版本会保留。",
+      "privacy": "创建链接前，会移除聊天内容、玩家名、IP 和服务器地址、世界名称、ID 以及您的用户文件夹路径。模组名称和版本会保留。",
       "loading": "正在准备日志…",
       "file": "文件",
       "size": "{lines, number} 行，{size}",
@@ -4232,16 +4235,15 @@
       "open": "打开控制台",
       "openHint": "在独立窗口中实时显示启动器的所有操作和游戏的所有输出（Ctrl+Shift+L）。",
       "sources": {
-        "all": "全部",
         "launcher": "启动器",
-        "game": "游戏"
+        "game": "游戏",
+        "all": "启动器和游戏"
       },
       "levels": {
         "all": "所有级别",
         "warn": "警告和错误",
         "error": "仅错误"
       },
-      "search": "筛选日志行",
       "follow": "自动滚动",
       "wrap": "自动换行",
       "onTop": "窗口置顶",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "启动器控制台",
       "logLabel": "启动器和游戏输出",
-      "keeps": "控制台保留最新的 {count, plural, other {# 行}}日志",
-      "gameStarting": "游戏正在启动",
       "gameRunning": "游戏运行中",
-      "gameRunningFor": "游戏已运行 {duration}",
       "stopGame": "停止游戏",
       "gameClosing": "游戏正在保存世界并退出",
-      "viewOptions": "显示内容"
+      "viewOptions": "显示内容",
+      "search": "搜索日志行",
+      "viewLabel": "控制台显示内容",
+      "views": {
+        "steps": "步骤",
+        "lines": "所有日志行"
+      },
+      "stepsEmpty": "暂无内容。开始安装或启动游戏后，这里会显示每个步骤。",
+      "task": {
+        "installing": "正在安装",
+        "repairing": "正在修复",
+        "starting": "正在启动",
+        "installed": "安装完成，用时 {duration}",
+        "repaired": "修复完成，用时 {duration}",
+        "played": "已游玩 {duration}",
+        "installFailed": "安装失败",
+        "repairFailed": "修复失败",
+        "startFailed": "游戏未能启动",
+        "crashed": "游戏崩溃了",
+        "installCancelled": "已取消安装",
+        "repairCancelled": "已取消修复",
+        "startStopped": "启动已中止",
+        "seconds": "{count, number} 秒",
+        "minutes": "{count, number} 分钟",
+        "hours": "{hours, number} 小时 {minutes, number} 分钟",
+        "brought": "{files, plural, other {# 个文件}}，{bytes}",
+        "count": "{done, number} / {total, number}",
+        "errors": "{count, plural, other {# 个错误}}",
+        "again": "正在重试",
+        "notCame": "下载失败",
+        "allFiles": "所有文件",
+        "fewerFiles": "收起",
+        "howToFix": "如何解决",
+        "noLines": "此步骤没有输出任何内容。",
+        "steps": {
+          "catalog": {
+            "now": "目录正在准备文件",
+            "done": "目录已准备好文件"
+          },
+          "backup": {
+            "now": "正在创建备份",
+            "done": "已创建备份"
+          },
+          "mods": {
+            "later": "下载模组",
+            "now": "正在下载模组",
+            "done": "已下载模组"
+          },
+          "game": {
+            "later": "下载 Minecraft 和 Java{java, select, none {} other { {java}}}",
+            "now": "正在下载 Minecraft 和 Java{java, select, none {} other { {java}}}",
+            "done": "已下载 Minecraft 和 Java{java, select, none {} other { {java}}}"
+          },
+          "repair": {
+            "later": "检查 Minecraft 和 Java{java, select, none {} other { {java}}}",
+            "now": "正在检查 Minecraft 和 Java{java, select, none {} other { {java}}}",
+            "done": "已检查 Minecraft 和 Java{java, select, none {} other { {java}}}"
+          },
+          "loader": {
+            "later": "安装 {loader}",
+            "now": "正在安装 {loader}",
+            "done": "已安装 {loader}"
+          }
+        },
+        "modsLoaded": "已加载模组",
+        "gameLoaded": "已加载游戏"
+      },
+      "lines": {
+        "total": "{count, plural, other {# 行}}",
+        "more": "还有 {count, plural, other {# 行}}",
+        "times": "× {count, number}",
+        "fold": "收起",
+        "previousError": "上一个错误",
+        "nextError": "下一个错误"
+      },
+      "said": {
+        "starting": "正在启动“{name}”：{mods, plural, =0 {无模组} other {# 个模组}}，最多使用 {memory} 内存",
+        "arguments": "启动参数",
+        "crash": "问题详情：{title}",
+        "exited": "游戏已关闭。游玩时长：{duration}。",
+        "failed": "游戏因错误退出。运行时长：{duration}。",
+        "stopped": "游戏已停止。运行时长：{duration}。",
+        "cancelled": "已取消启动游戏。",
+        "created": "已创建实例“{name}”。",
+        "done": "{kind, select, repair {已修复实例“{name}”} other {已安装实例“{name}”}}：{files, plural, other {# 个文件}}，已下载 {bytes}",
+        "notDone": "{kind, select, repair {无法修复实例“{name}”。} other {无法安装实例“{name}”。}}",
+        "called": "{kind, select, repair {已取消修复实例“{name}”。} other {已取消安装实例“{name}”。}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "最近操作",

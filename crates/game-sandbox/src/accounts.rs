@@ -23,6 +23,8 @@ pub const LOW_GAME_VARIABLE: &str = "LAUNCHER_LOW_GAME";
 /// The hold file the starter keeps open while the game runs (`grants`): the next start
 /// leaves this one's grants alone until then.
 pub const HOLD_VARIABLE: &str = "LAUNCHER_GAME_HOLD";
+/// The folder of the game's own that stands for the player's (see `environment_block`).
+pub const HOME_VARIABLE: &str = "LAUNCHER_GAME_HOME";
 
 /// The start of the account with the network; six hex digits of the player follow.
 pub const GAME_PREFIX: &str = "LauncherGame";

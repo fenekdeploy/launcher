@@ -38,6 +38,7 @@ public final class Agent {
     private Agent() {}
 
     public static void premain(String options, java.lang.instrument.Instrumentation inst) {
+        onlyAtStart();
         if (options != null && options.startsWith(ClosedServers.OPTION)) {
             ClosedServers.install(options.substring(ClosedServers.OPTION.length()), inst);
             return;
@@ -66,6 +67,7 @@ public final class Agent {
     }
 
     public static void premain(String options) {
+        onlyAtStart();
         if (LowWrites.OPTION.equals(options)) {
             System.out.println(LowWrites.FAILED + "no instrumentation");
             return;
@@ -92,6 +94,22 @@ public final class Agent {
         }
         String failed = load(options);
         System.out.println(failed == null ? LOADED : FAILED + failed);
+    }
+
+    /**
+     * With LabyMod's guard on, the agent takes options only from the JVM as it starts: Java's
+     * own class is then the first on the thread. A call from the game's code is refused.
+     */
+    private static void onlyAtStart() {
+        if (!LabyModGuard.on()) {
+            return;
+        }
+        StackTraceElement[] calls = new Throwable().getStackTrace();
+        if (calls.length == 0
+                || !"sun.instrument.InstrumentationImpl".equals(calls[calls.length - 1].getClassName())) {
+            System.out.println(LabyModGuard.REFUSED + "agent");
+            throw new SecurityException("the launcher's agent starts with the game only");
+        }
     }
 
     /** {@code null} when every file loaded, else a fixed reason with a file name. */

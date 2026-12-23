@@ -2779,7 +2779,7 @@
       "exitCode": "Exit code {code}",
       "signal": "Signal {signal}",
       "notes": "Nakita rin",
-      "untrustedTitle": "Hinaharangan ng antivirus ang laro sa pag-access ng mga Skin at Server",
+      "untrustedTitle": "Hinaharangan ng antivirus ang pag-load ng mga Skin at pagkonekta sa mga Server ng laro",
       "untrustedFix": "Sa antivirus mo, idagdag ang Java sa mga hindi isasama sa pag-scan ng HTTPS (secure na koneksyon), o i-off ang pag-scan na iyon.",
       "repairStarted": "Sinimulan na ang pag-aayos.",
       "updateMod": "I-update ang {title}",
@@ -2795,12 +2795,12 @@
       "modOn": "I-on ulit",
       "modBackOn": "Naka-on na ulit ang {name}.",
       "memoryRaised": "May {memory} na memory ang laro ngayon. Buksan ito ulit.",
-      "javaChosen": "Ini-install ang Java {major} bilang bahagi ng pag-aayos. Buksan ang laro kapag tapos na ito.",
+      "javaChosen": "Ini-install ng Launcher ang Java {major}. Buksan ang laro kapag tapos na ito.",
       "switchGraphics": "Gamitin ang {backend}",
       "graphicsChosen": "Gumagamit na ng {backend} ang Instance sa pagbukas. Puwede mong ibalik sa \"Gaya sa laro\" sa mga setting nito.",
       "compatFix": "I-install ang pinakabagong driver mula sa website ng gumawa ng graphics card mo. Kung walang mas bago, i-on ang compatibility mode. Mas mabagal ang laro, pero magbubukas ito.",
       "compatOn": "Naka-on ang compatibility mode. Puwede mo itong i-off sa mga setting ng Instance.",
-      "compatRetry": "Hindi nabuksan ng fast rendering ang laro, kaya binubuksan itong muli ng Launcher gamit ang software rendering. Mas mabagal ito, pero gumagana sa kahit anong graphics card.",
+      "compatRetry": "Hindi nagbukas ang laro gamit ang fast rendering, kaya binubuksan itong muli ng Launcher gamit ang software rendering. Mas mabagal ito, pero gumagana sa kahit anong graphics card.",
       "sandboxOff": "Naka-off ang sandbox para sa Instance na ito. Puwede mo itong i-on ulit sa mga setting ng Instance.",
       "details": "Mga detalye",
       "actions": {
@@ -2821,7 +2821,8 @@
         "compat_mode": "Simulan sa compatibility mode",
         "without_sandbox": "Simulan nang walang sandbox",
         "move_data": "Ilipat ang data sa ligtas na folder",
-        "update_driver": "I-update ang graphics driver"
+        "update_driver": "I-update ang graphics driver",
+        "save_memory": "Bawasan ang gamit na memory"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Naayos na ito sa Fenek {version}. I-update ang Launcher at buksan ulit ang laro.",
       "updateLauncher": "I-update ang Launcher",
-      "compatAuto": "Hindi nabuksan ng graphics card mo ang laro, kaya awtomatikong in-on ng Launcher ang compatibility mode at binubuksan ulit ang laro. Puwede mo itong i-off sa mga setting ng Instance.",
+      "compatAuto": "Hindi nagbukas ang laro dahil sa problema sa graphics card, kaya awtomatikong in-on ng Launcher ang compatibility mode at binubuksan ulit ang laro. Puwede itong i-off sa mga setting ng Instance.",
       "loaderModList": {
         "title": "Error sa listahan ng Mod ng {loader}",
         "cause": "Nag-crash ang {loader} sa sarili nitong listahan ng Mod. Error ito ng Mod Loader, hindi ng mga Mod ninyo.",
         "fix": "Sa susunod, huwag gamitin ang paghahanap at pag-sort sa listahan ng Mod. Walang problema sa mga Mod at Mundo ninyo."
-      }
+      },
+      "memorySaveFix": "Pindutin ang “Bawasan ang paggamit ng memory” para i-install ang {mod}. Mas kaunting memory ang ginagamit ng laro kapag naka-install ang Mod na ito, at hindi nagbabago ang inyong Mundo. Kung nagsasara pa rin ang laro, babaan ang render distance o alisin ang ilang Mod.",
+      "memorySaved": "Naidagdag na ang {mod}. Mas kaunting memory na ang gagamitin ng laro. Buksan ito ulit. Puwede ninyong alisin ang Mod sa listahan ng mga Mod."
     },
     "reports": {
       "offer": "Magpadala ng ulat sa mga developer",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Ibahagi ang link sa log",
-      "consoleAction": "Link",
+      "consoleAction": "Ibahagi",
       "title": "Ibahagi ang link sa log ng laro",
       "intro": "Mababasa ng sinumang may link ang log na ito sa loob ng {days, plural, one {# araw} other {# araw}}. Ipadala ang link sa kaibigan o sa gumawa ng Mod kapag hiningi nila ang log mo.",
-      "privacy": "Bago gawin ang link, inaalis ang mga linya ng chat, pangalan ng mga manlalaro, IP at mga address ng Server, pangalan ng mga Mundo, mga ID at home folder mo. Mananatili ang mga pangalan at bersiyon ng mga Mod.",
+      "privacy": "Bago gawin ang link, inaalis ang mga linya ng chat, pangalan ng mga manlalaro, IP at mga address ng Server, pangalan ng mga Mundo, mga ID at path papunta sa inyong home folder. Mananatili ang mga pangalan at bersiyon ng mga Mod.",
       "loading": "Inihahanda ang log…",
       "file": "File",
       "size": "{lines, number} linya, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Buksan ang Console",
       "openHint": "Ipinapakita nang live sa hiwalay na window ang lahat ng ginagawa ng Launcher at lahat ng mensahe ng laro (Ctrl+Shift+L).",
       "sources": {
-        "all": "Lahat",
         "launcher": "Launcher",
-        "game": "Laro"
+        "game": "Laro",
+        "all": "Launcher at laro"
       },
       "levels": {
         "all": "Lahat ng antas",
         "warn": "Mga babala at error",
         "error": "Mga error lang"
       },
-      "search": "Salain ang mga linya",
       "follow": "Sundan",
       "wrap": "I-wrap ang mga linya",
       "onTop": "Laging nasa ibabaw",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Console ng Launcher",
       "logLabel": "Mga mensahe ng Launcher at laro",
-      "keeps": "Itinatago ng Console ang pinakabagong {count, plural, one {# linya} other {# linya}}",
-      "gameStarting": "Binubuksan ang laro",
       "gameRunning": "Bukas ang laro",
-      "gameRunningFor": "Bukas na ang laro nang {duration}",
       "stopGame": "Ihinto ang laro",
       "gameClosing": "Sine-save ng laro ang Mundo at nagsasara na ito",
-      "viewOptions": "Mga ipapakita"
+      "viewOptions": "Mga ipapakita",
+      "search": "Hanapin sa mga linya",
+      "viewLabel": "Ipinapakita ng Console",
+      "views": {
+        "steps": "Mga hakbang",
+        "lines": "Lahat ng linya"
+      },
+      "stepsEmpty": "Wala pa. Mag-install o magbukas ng laro para makita rito ang bawat hakbang.",
+      "task": {
+        "installing": "Nag-i-install",
+        "repairing": "Inaayos",
+        "starting": "Binubuksan",
+        "installed": "Na-install sa loob ng {duration}",
+        "repaired": "Naayos sa loob ng {duration}",
+        "played": "Naglaro nang {duration}",
+        "installFailed": "Hindi na-install",
+        "repairFailed": "Hindi naayos",
+        "startFailed": "Hindi bumukas ang laro",
+        "crashed": "Nag-crash ang laro",
+        "installCancelled": "Kinansela ang pag-install",
+        "repairCancelled": "Kinansela ang pag-aayos",
+        "startStopped": "Itinigil ang pagbukas",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} h {minutes, number} min",
+        "brought": "{files, plural, one {# file} other {# file}}, {bytes}",
+        "count": "{done, number} sa {total, number}",
+        "errors": "{count, plural, one {# error} other {# error}}",
+        "again": "Sinusubukan ulit",
+        "notCame": "Hindi na-download",
+        "allFiles": "Lahat ng file",
+        "fewerFiles": "I-collapse",
+        "howToFix": "Paano ayusin",
+        "noLines": "Walang mensaheng lumabas sa hakbang na ito.",
+        "steps": {
+          "catalog": {
+            "now": "Inihahanda ng katalogo ang mga file",
+            "done": "Naihanda ng katalogo ang mga file"
+          },
+          "backup": {
+            "now": "Gumagawa ng Backup",
+            "done": "Nagawa ang Backup"
+          },
+          "mods": {
+            "later": "I-download ang mga Mod",
+            "now": "Dina-download ang mga Mod",
+            "done": "Na-download ang mga Mod"
+          },
+          "game": {
+            "later": "I-download ang Minecraft at Java{java, select, none {} other { {java}}}",
+            "now": "Dina-download ang Minecraft at Java{java, select, none {} other { {java}}}",
+            "done": "Na-download ang Minecraft at Java{java, select, none {} other { {java}}}"
+          },
+          "repair": {
+            "later": "Suriin ang Minecraft at Java{java, select, none {} other { {java}}}",
+            "now": "Sinusuri ang Minecraft at Java{java, select, none {} other { {java}}}",
+            "done": "Nasuri ang Minecraft at Java{java, select, none {} other { {java}}}"
+          },
+          "loader": {
+            "later": "I-install ang {loader}",
+            "now": "Ini-install ang {loader}",
+            "done": "Na-install ang {loader}"
+          }
+        },
+        "modsLoaded": "Na-load ang mga Mod",
+        "gameLoaded": "Na-load ang laro"
+      },
+      "lines": {
+        "total": "{count, plural, one {# linya} other {# linya}}",
+        "more": "{count, plural, one {# pang linya} other {# pang linya}}",
+        "times": "× {count, number}",
+        "fold": "I-collapse",
+        "previousError": "Nakaraang error",
+        "nextError": "Susunod na error"
+      },
+      "said": {
+        "starting": "Binubuksan ang “{name}”: {mods, plural, =0 {walang Mod} one {# Mod} other {# Mod}}, hanggang {memory} na memory",
+        "arguments": "Mga launch argument",
+        "crash": "Ang nangyari: {title}",
+        "exited": "Sarado na ang laro. Oras ng paglalaro: {duration}.",
+        "failed": "Huminto ang laro dahil sa error matapos tumakbo nang {duration}.",
+        "stopped": "Itinigil ang laro matapos ang {duration}.",
+        "cancelled": "Kinansela ang pagbukas ng laro.",
+        "created": "Nagawa ang Instance na “{name}”.",
+        "done": "{kind, select, repair {Naayos ang “{name}”} other {Na-install ang “{name}”}}: {files, plural, one {# file} other {# file}}, {bytes} ang na-download",
+        "notDone": "{kind, select, repair {Hindi naayos ang “{name}”.} other {Hindi na-install ang “{name}”.}}",
+        "called": "{kind, select, repair {Kinansela ang pag-aayos ng “{name}”.} other {Kinansela ang pag-install ng “{name}”.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Mga huling gawain",

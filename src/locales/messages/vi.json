@@ -2774,12 +2774,12 @@
       "fix": "Cách xử lý",
       "known": "Giải pháp từ nhóm phát triển trình khởi chạy",
       "evidence": "Các dòng cho thấy lỗi",
-      "suspects": "Các mod được báo cáo sự cố chỉ ra: {mods}",
+      "suspects": "Theo báo cáo sự cố, các mod sau có thể là nguyên nhân: {mods}",
       "report": "Báo cáo sự cố: {file}",
       "exitCode": "Mã thoát {code}",
       "signal": "Tín hiệu {signal}",
       "notes": "Phát hiện thêm",
-      "untrustedTitle": "Phần mềm diệt virus ngăn trò chơi tải ngoại hình và máy chủ",
+      "untrustedTitle": "Phần mềm diệt virus ngăn trò chơi tải ngoại hình và kết nối với máy chủ",
       "untrustedFix": "Trong phần mềm diệt virus, hãy thêm Java vào danh sách ngoại lệ khi quét HTTPS (kết nối bảo mật), hoặc tắt tính năng quét này.",
       "repairStarted": "Đã bắt đầu sửa chữa.",
       "updateMod": "Cập nhật {title}",
@@ -2795,12 +2795,12 @@
       "modOn": "Bật lại",
       "modBackOn": "Đã bật lại {name}.",
       "memoryRaised": "Trò chơi hiện được cấp {memory} bộ nhớ. Hãy khởi động lại trò chơi.",
-      "javaChosen": "Quá trình sửa chữa đang cài Java {major}. Hãy khởi động trò chơi khi hoàn tất.",
+      "javaChosen": "Trình khởi chạy đang cài Java {major}. Hãy khởi động trò chơi khi cài xong.",
       "switchGraphics": "Chạy bằng {backend}",
       "graphicsChosen": "Bản cài đặt hiện chạy bằng {backend}. Bạn có thể chuyển lại sang \"Như trong trò chơi\" trong phần cài đặt của bản này.",
       "compatFix": "Hãy cài trình điều khiển mới nhất từ trang web của nhà sản xuất card đồ họa. Nếu không có bản mới hơn, hãy bật chế độ tương thích: trò chơi sẽ chạy chậm hơn nhưng vẫn mở được.",
       "compatOn": "Đã bật chế độ tương thích. Bạn có thể tắt trong phần cài đặt của bản cài đặt này.",
-      "compatRetry": "Kết xuất nhanh không mở được trò chơi, nên trình khởi chạy đang thử lại bằng kết xuất phần mềm. Cách này chậm hơn nhưng dùng được với mọi card đồ họa.",
+      "compatRetry": "Trò chơi không mở được khi dùng kết xuất nhanh, nên trình khởi chạy đang thử lại bằng kết xuất phần mềm. Cách này chậm hơn nhưng dùng được với mọi card đồ họa.",
       "sandboxOff": "Đã tắt môi trường cách ly cho bản cài đặt này. Bạn có thể bật lại trong phần cài đặt của bản này.",
       "details": "Chi tiết",
       "actions": {
@@ -2821,7 +2821,8 @@
         "compat_mode": "Chạy ở chế độ tương thích",
         "without_sandbox": "Chạy không dùng hộp cát",
         "move_data": "Chuyển dữ liệu sang thư mục an toàn",
-        "update_driver": "Cập nhật trình điều khiển đồ họa"
+        "update_driver": "Cập nhật trình điều khiển đồ họa",
+        "save_memory": "Dùng ít bộ nhớ hơn"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Lỗi này đã được sửa trong Fenek {version}. Hãy cập nhật trình khởi chạy rồi khởi động lại trò chơi.",
       "updateLauncher": "Cập nhật trình khởi chạy",
-      "compatAuto": "Card đồ họa không mở được trò chơi, nên trình khởi chạy đã tự bật chế độ tương thích và đang khởi động lại trò chơi. Bạn có thể tắt chế độ này trong phần cài đặt của bản cài đặt.",
+      "compatAuto": "Trò chơi không khởi động được do vấn đề với card đồ họa, nên trình khởi chạy đã tự bật chế độ tương thích và đang thử lại. Bạn có thể tắt chế độ này trong phần cài đặt của bản cài đặt.",
       "loaderModList": {
         "title": "Lỗi danh sách mod của {loader}",
         "cause": "{loader} gặp sự cố trong danh sách mod. Đây là lỗi của trình tải mod, không phải do các mod của bạn.",
         "fix": "Lần sau, bạn đừng tìm kiếm hay sắp xếp trong danh sách mod. Các mod và thế giới của bạn vẫn ổn."
-      }
+      },
+      "memorySaveFix": "Nhấn “Dùng ít bộ nhớ hơn” để cài mod {mod}. Mod này giúp trò chơi dùng ít bộ nhớ hơn mà không thay đổi thế giới của bạn. Nếu trò chơi vẫn tự đóng, hãy giảm khoảng cách kết xuất hoặc gỡ bớt mod.",
+      "memorySaved": "Đã thêm mod {mod}. Trò chơi sẽ dùng ít bộ nhớ hơn. Hãy khởi động lại trò chơi. Bạn có thể gỡ mod trong danh sách mod."
     },
     "reports": {
       "offer": "Gửi báo cáo cho nhà phát triển",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Chia sẻ liên kết nhật ký",
-      "consoleAction": "Liên kết",
+      "consoleAction": "Chia sẻ",
       "title": "Chia sẻ liên kết nhật ký trò chơi",
       "intro": "Bất kỳ ai có liên kết đều có thể đọc nhật ký này trong {days, plural, other {# ngày}}. Hãy gửi liên kết cho bạn bè hoặc tác giả mod khi họ cần xem nhật ký của bạn.",
-      "privacy": "Trước khi tạo liên kết, các dòng trò chuyện, tên người chơi, IP và địa chỉ máy chủ, tên thế giới, ID và đường dẫn thư mục cá nhân của bạn sẽ được xóa khỏi nhật ký. Tên và phiên bản mod vẫn được giữ lại.",
+      "privacy": "Trước khi tạo liên kết, các tin nhắn trò chuyện, tên người chơi, địa chỉ IP, địa chỉ máy chủ, tên thế giới, ID và đường dẫn đến thư mục cá nhân của bạn sẽ được xóa khỏi nhật ký. Tên và phiên bản mod vẫn được giữ lại.",
       "loading": "Đang chuẩn bị nhật ký…",
       "file": "Tệp",
       "size": "{lines, number} dòng, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Mở Console",
       "openHint": "Hiện trực tiếp mọi hoạt động của Trình khởi chạy và thông tin trò chơi xuất ra trong cửa sổ riêng (Ctrl+Shift+L).",
       "sources": {
-        "all": "Tất cả",
         "launcher": "Trình khởi chạy",
-        "game": "Trò chơi"
+        "game": "Trò chơi",
+        "all": "Trình khởi chạy và trò chơi"
       },
       "levels": {
         "all": "Mọi mức độ",
         "warn": "Cảnh báo và lỗi",
         "error": "Chỉ lỗi"
       },
-      "search": "Lọc dòng",
       "follow": "Theo dõi",
       "wrap": "Ngắt dòng",
       "onTop": "Luôn trên cùng",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Console Trình khởi chạy",
       "logLabel": "Thông tin từ Trình khởi chạy và trò chơi",
-      "keeps": "Console giữ lại {count, plural, other {# dòng}} mới nhất",
-      "gameStarting": "Đang khởi động trò chơi",
       "gameRunning": "Trò chơi đang chạy",
-      "gameRunningFor": "Trò chơi đã chạy được {duration}",
       "stopGame": "Dừng trò chơi",
       "gameClosing": "Trò chơi đang lưu thế giới và đóng lại",
-      "viewOptions": "Nội dung hiển thị"
+      "viewOptions": "Nội dung hiển thị",
+      "search": "Tìm trong các dòng",
+      "viewLabel": "Nội dung Console hiển thị",
+      "views": {
+        "steps": "Các bước",
+        "lines": "Mọi dòng"
+      },
+      "stepsEmpty": "Chưa có gì. Hãy cài đặt hoặc khởi động trò chơi, mọi bước sẽ xuất hiện ở đây.",
+      "task": {
+        "installing": "Đang cài đặt",
+        "repairing": "Đang sửa chữa",
+        "starting": "Đang khởi động",
+        "installed": "Đã cài đặt trong {duration}",
+        "repaired": "Đã sửa chữa trong {duration}",
+        "played": "Đã chơi {duration}",
+        "installFailed": "Không thể cài đặt",
+        "repairFailed": "Không thể sửa chữa",
+        "startFailed": "Trò chơi không khởi động được",
+        "crashed": "Trò chơi bị văng",
+        "installCancelled": "Đã hủy cài đặt",
+        "repairCancelled": "Đã hủy sửa chữa",
+        "startStopped": "Đã dừng khởi động",
+        "seconds": "{count, number} giây",
+        "minutes": "{count, number} phút",
+        "hours": "{hours, number} giờ {minutes, number} phút",
+        "brought": "{files, plural, other {# tệp}}, {bytes}",
+        "count": "{done, number} trên {total, number}",
+        "errors": "{count, plural, other {# lỗi}}",
+        "again": "Đang thử lại",
+        "notCame": "Không tải được",
+        "allFiles": "Mọi tệp",
+        "fewerFiles": "Thu gọn",
+        "howToFix": "Cách khắc phục",
+        "noLines": "Không có thông tin nào được xuất ra ở bước này.",
+        "steps": {
+          "catalog": {
+            "now": "Danh mục đang chuẩn bị các tệp",
+            "done": "Danh mục đã chuẩn bị xong các tệp"
+          },
+          "backup": {
+            "now": "Đang tạo bản sao lưu",
+            "done": "Đã tạo bản sao lưu"
+          },
+          "mods": {
+            "later": "Tải các mod",
+            "now": "Đang tải các mod",
+            "done": "Đã tải các mod"
+          },
+          "game": {
+            "later": "Tải Minecraft và Java{java, select, none {} other { {java}}}",
+            "now": "Đang tải Minecraft và Java{java, select, none {} other { {java}}}",
+            "done": "Đã tải Minecraft và Java{java, select, none {} other { {java}}}"
+          },
+          "repair": {
+            "later": "Kiểm tra Minecraft và Java{java, select, none {} other { {java}}}",
+            "now": "Đang kiểm tra Minecraft và Java{java, select, none {} other { {java}}}",
+            "done": "Đã kiểm tra Minecraft và Java{java, select, none {} other { {java}}}"
+          },
+          "loader": {
+            "later": "Cài đặt {loader}",
+            "now": "Đang cài đặt {loader}",
+            "done": "Đã cài đặt {loader}"
+          }
+        },
+        "modsLoaded": "Đã nạp các mod",
+        "gameLoaded": "Đã nạp trò chơi"
+      },
+      "lines": {
+        "total": "{count, plural, other {# dòng}}",
+        "more": "{count, plural, other {# dòng nữa}}",
+        "times": "× {count, number}",
+        "fold": "Thu gọn",
+        "previousError": "Lỗi trước",
+        "nextError": "Lỗi tiếp"
+      },
+      "said": {
+        "starting": "Đang khởi động “{name}”: {mods, plural, =0 {không có mod} other {# mod}}, dùng tối đa {memory} bộ nhớ",
+        "arguments": "Tham số khởi chạy",
+        "crash": "Sự cố: {title}",
+        "exited": "Trò chơi đã đóng. Thời gian chơi: {duration}.",
+        "failed": "Trò chơi đã dừng do lỗi sau khi chạy được {duration}.",
+        "stopped": "Đã dừng trò chơi sau {duration}.",
+        "cancelled": "Đã hủy khởi động trò chơi.",
+        "created": "Đã tạo bản cài đặt “{name}”.",
+        "done": "{kind, select, repair {Đã sửa chữa “{name}”} other {Đã cài đặt “{name}”}}: {files, plural, other {# tệp}}, đã tải {bytes}",
+        "notDone": "{kind, select, repair {Không thể sửa chữa “{name}”.} other {Không thể cài đặt “{name}”.}}",
+        "called": "{kind, select, repair {Đã hủy sửa chữa “{name}”.} other {Đã hủy cài đặt “{name}”.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Thao tác gần đây",

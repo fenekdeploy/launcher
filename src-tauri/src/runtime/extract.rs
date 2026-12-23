@@ -14,9 +14,11 @@ use std::collections::{HashMap, HashSet};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
+use std::time::Instant;
 
 use super::adoptium::ArchiveFormat;
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
+use crate::storage::atomic;
 
 #[derive(Debug, Clone, Copy)]
 pub struct Limits {
@@ -139,6 +141,42 @@ fn io_error(error: &io::Error) -> LauncherError {
     LauncherError::from_io(error, "Couldn’t unpack Java")
 }
 
+/// The same, with the name of the file it failed on (a file of Java's own, never a
+/// player's), so a log says which one was held.
+fn file_error(error: &io::Error, parts: &[String]) -> LauncherError {
+    let name = parts.last().map_or("", String::as_str);
+    let plain = !name.is_empty()
+        && name.len() <= 64
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"._-+$".contains(&b));
+    let error = io_error(error);
+    if plain {
+        error.with_detail("file", name.to_owned())
+    } else {
+        error
+    }
+}
+
+/// `work`, tried again for a few seconds while another program holds the file (antivirus
+/// software opens a file it has just seen written, [`atomic::busy_pause`]).
+fn patient<T>(mut work: impl FnMut() -> io::Result<T>) -> io::Result<T> {
+    let started = Instant::now();
+    let mut tries = 0;
+    loop {
+        match work() {
+            Err(error) => match atomic::busy_pause(&error, started, tries) {
+                Some(pause) => {
+                    std::thread::sleep(pause);
+                    tries += 1;
+                }
+                None => return Err(error),
+            },
+            done => return done,
+        }
+    }
+}
+
 impl<'a> Extractor<'a> {
     fn new(dest: &'a Path, limits: Limits) -> Self {
         Self {
@@ -168,7 +206,9 @@ impl<'a> Extractor<'a> {
             match self.seen.get(&key(&parts[..depth])) {
                 None => {
                     self.seen.insert(key(&parts[..depth]), Kind::Dir);
-                    fs::create_dir_all(self.path(&parts[..depth])).map_err(|e| io_error(&e))?;
+                    let dir = self.path(&parts[..depth]);
+                    patient(|| fs::create_dir_all(&dir))
+                        .map_err(|e| file_error(&e, &parts[..depth]))?;
                 }
                 Some(Kind::Dir) => {}
                 Some(_) => return Err(unsafe_archive("entry below a file or link")),
@@ -186,7 +226,7 @@ impl<'a> Extractor<'a> {
 
     fn dir(&mut self, parts: &[String]) -> LauncherResult<()> {
         let path = self.admit(parts, Kind::Dir)?;
-        fs::create_dir_all(path).map_err(|e| io_error(&e))
+        patient(|| fs::create_dir_all(&path)).map_err(|e| file_error(&e, parts))
     }
 
     fn file(
@@ -203,13 +243,10 @@ impl<'a> Extractor<'a> {
             return Err(unsafe_archive("expanded size too large"));
         }
         let path = self.admit(parts, Kind::File)?;
-        let mut out = OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&path)
-            .map_err(|e| io_error(&e))?;
-        let written =
-            io::copy(&mut reader.take(declared + 1), &mut out).map_err(|e| io_error(&e))?;
+        let mut out = patient(|| OpenOptions::new().write(true).create_new(true).open(&path))
+            .map_err(|e| file_error(&e, parts))?;
+        let written = io::copy(&mut reader.take(declared + 1), &mut out)
+            .map_err(|e| file_error(&e, parts))?;
         if written != declared {
             return Err(unsafe_archive("entry size does not match its header"));
         }
@@ -359,7 +396,8 @@ pub fn materialize<'a>(
                 size,
                 executable,
             } => {
-                let mut reader = File::open(source).map_err(|e| io_error(&e))?;
+                let mut reader =
+                    patient(|| File::open(&source)).map_err(|e| file_error(&e, &parts))?;
                 extractor.file(&parts, size, executable, &mut reader)?;
             }
             Listed::Link(target) => extractor.symlink(&parts, target)?,

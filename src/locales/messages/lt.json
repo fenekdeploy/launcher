@@ -2769,7 +2769,7 @@
     },
     "crash": {
       "title": "Kodėl žaidimas sustojo",
-      "summary": "Žaidimas sustojo: {title}. Priežastį ir ką daryti rasi šalia įdiegties.",
+      "summary": "Žaidimas sustojo: {title}. Šalia įdiegties nurodyta, kodėl taip nutiko ir ką daryti.",
       "cause": "Priežastis",
       "fix": "Ką daryti",
       "known": "Paleidiklio komandos sprendimas",
@@ -2794,7 +2794,7 @@
       "modOn": "Vėl įjungti",
       "modBackOn": "{name} vėl įjungtas.",
       "memoryRaised": "Dabar žaidimui skirta {memory} atminties. Paleisk jį iš naujo.",
-      "javaChosen": "Taisant diegiama Java {major}. Kai taisymas baigsis, paleisk žaidimą.",
+      "javaChosen": "Paleidiklis diegia Java {major}. Kai diegimas baigsis, paleisk žaidimą.",
       "switchGraphics": "Paleisti su {backend}",
       "graphicsChosen": "Dabar įdiegtis paleidžiama su {backend}. Jos nustatymuose gali grąžinti „Kaip žaidime“.",
       "compatFix": "Įdiek naujausią tvarkyklę iš vaizdo plokštės gamintojo svetainės. Jei naujesnės nėra, įjunk suderinamumo režimą: žaidimas veiks lėčiau, bet pasileis.",
@@ -2820,7 +2820,8 @@
         "compat_mode": "Paleisti suderinamumo režimu",
         "without_sandbox": "Paleisti be smėlio dėžės",
         "move_data": "Perkelti duomenis į saugų aplanką",
-        "update_driver": "Atnaujinti vaizdo tvarkyklę"
+        "update_driver": "Atnaujinti vaizdo tvarkyklę",
+        "save_memory": "Naudoti mažiau atminties"
       },
       "kinds": {
         "jvm_option": {
@@ -3168,7 +3169,7 @@
         "block": "{count, plural, one {Blokas {id}} few {# blokai {id}} many {# bloko {id}} other {# blokų {id}}}",
         "item": "{count, plural, one {Daiktas {id}} few {# daiktai {id}} many {# daikto {id}} other {# daiktų {id}}}"
       },
-      "untrustedTitle": "Antivirusinė programa trukdo žaidimui matyti išvaizdas ir serverius",
+      "untrustedTitle": "Antivirusinė programa trukdo žaidimui įkelti išvaizdas ir prisijungti prie serverių",
       "phoneModNative": {
         "title": "Modas nesuderinamas su Android",
         "cause": "{modId, select, none {Modas} other {Modas {modId}}} bandė įkelti Linux kompiuteriams skirtą biblioteką ({module}, reikia {library}), kurios Android neturi.",
@@ -3201,7 +3202,9 @@
         "title": "Klaida {loader} modų sąraše",
         "cause": "{loader} modų sąraše įvyko strigtis. Tai paties modų įkėliklio, o ne tavo modų klaida.",
         "fix": "Kitą kartą modų sąraše nenaudok paieškos ir rūšiavimo. Tavo modams ir pasauliams nieko nenutiko."
-      }
+      },
+      "memorySaveFix": "Paspausk „Naudoti mažiau atminties“, kad įdiegtum {mod}. Šis modas sumažina žaidimo atminties naudojimą nekeisdamas tavo pasaulio. Jei žaidimas vis tiek užsidaro, sumažink atvaizdavimo atstumą arba pašalink dalį modų.",
+      "memorySaved": "Pridėtas modas {mod}. Dabar žaidimas naudos mažiau atminties. Paleisk jį iš naujo. Modą gali pašalinti modų sąraše."
     },
     "reports": {
       "offer": "Siųsti ataskaitą kūrėjams",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Dalintis žurnalo nuoroda",
-      "consoleAction": "Nuoroda",
+      "consoleAction": "Dalintis",
       "title": "Žaidimo žurnalo nuoroda",
       "intro": "Visi, turintys nuorodą, galės skaityti šį žurnalą {days, plural, one {# dieną} few {# dienas} many {# dienos} other {# dienų}}. Nusiųsk ją draugui ar modo kūrėjui, jei tavęs paprašys žurnalo.",
-      "privacy": "Prieš sukuriant nuorodą pašalinamos pokalbių eilutės, žaidėjų vardai, IP ir serverių adresai, pasaulių pavadinimai, identifikatoriai ir tavo namų aplanko kelias. Modų pavadinimai ir versijos lieka.",
+      "privacy": "Prieš sukuriant nuorodą pašalinamos pokalbių žinutės, žaidėjų vardai, IP ir serverių adresai, pasaulių pavadinimai, identifikatoriai ir kelias į tavo namų aplanką. Modų pavadinimai ir versijos lieka.",
       "loading": "Ruošiamas žurnalas…",
       "file": "Failas",
       "size": "Eilučių: {lines, number}, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Atverti konsolę",
       "openHint": "Atskirame lange realiuoju laiku rodo viską, ką daro paleidiklis, ir visus žaidimo pranešimus (Ctrl+Shift+L).",
       "sources": {
-        "all": "Visi",
         "launcher": "Paleidiklis",
-        "game": "Žaidimas"
+        "game": "Žaidimas",
+        "all": "Paleidiklis ir žaidimas"
       },
       "levels": {
         "all": "Visi lygiai",
         "warn": "Įspėjimai ir klaidos",
         "error": "Tik klaidos"
       },
-      "search": "Filtruoti eilutes",
       "follow": "Sekti",
       "wrap": "Laužyti eilutes",
       "onTop": "Visada viršuje",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Paleidiklio konsolė",
       "logLabel": "Paleidiklio ir žaidimo pranešimai",
-      "keeps": "Konsolė saugo {count, plural, one {# naujausią eilutę} few {# naujausias eilutes} many {# naujausios eilutės} other {# naujausių eilučių}}",
-      "gameStarting": "Žaidimas paleidžiamas",
       "gameRunning": "Žaidimas veikia",
-      "gameRunningFor": "Žaidimas veikia: {duration}",
       "stopGame": "Stabdyti žaidimą",
       "gameClosing": "Žaidimas išsaugo pasaulį ir užsidaro",
-      "viewOptions": "Ką rodyti"
+      "viewOptions": "Ką rodyti",
+      "search": "Ieškoti eilutėse",
+      "viewLabel": "Ką rodo konsolė",
+      "views": {
+        "steps": "Žingsniai",
+        "lines": "Visos eilutės"
+      },
+      "stepsEmpty": "Kol kas tuščia. Pradėk diegti arba paleisk žaidimą – čia matysi visus žingsnius.",
+      "task": {
+        "installing": "Diegiama",
+        "repairing": "Taisoma",
+        "starting": "Paleidžiama",
+        "installed": "Įdiegta per {duration}",
+        "repaired": "Pataisyta per {duration}",
+        "played": "Žaista {duration}",
+        "installFailed": "Nepavyko įdiegti",
+        "repairFailed": "Nepavyko pataisyti",
+        "startFailed": "Žaidimas nepasileido",
+        "crashed": "Žaidimas netikėtai išsijungė",
+        "installCancelled": "Diegimas atšauktas",
+        "repairCancelled": "Taisymas atšauktas",
+        "startStopped": "Paleidimas sustabdytas",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} val. {minutes, number} min",
+        "brought": "{files, plural, one {# failas} few {# failai} many {# failo} other {# failų}}, {bytes}",
+        "count": "{done, number} iš {total, number}",
+        "errors": "{count, plural, one {# klaida} few {# klaidos} many {# klaidos} other {# klaidų}}",
+        "again": "Bandoma dar kartą",
+        "notCame": "Nepavyko atsisiųsti",
+        "allFiles": "Visi failai",
+        "fewerFiles": "Rodyti mažiau",
+        "howToFix": "Kaip pataisyti",
+        "noLines": "Per šį žingsnį pranešimų nebuvo.",
+        "steps": {
+          "catalog": {
+            "now": "Katalogas ruošia failus",
+            "done": "Katalogas paruošė failus"
+          },
+          "backup": {
+            "now": "Kuriama atsarginė kopija",
+            "done": "Sukurta atsarginė kopija"
+          },
+          "mods": {
+            "later": "Atsisiųsti modus",
+            "now": "Atsisiunčiami modai",
+            "done": "Modai atsisiųsti"
+          },
+          "game": {
+            "later": "Atsisiųsti Minecraft ir Java{java, select, none {} other { {java}}}",
+            "now": "Atsisiunčiami Minecraft ir Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft ir Java{java, select, none {} other { {java}}} atsisiųsti"
+          },
+          "repair": {
+            "later": "Patikrinti Minecraft ir Java{java, select, none {} other { {java}}}",
+            "now": "Tikrinami Minecraft ir Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft ir Java{java, select, none {} other { {java}}} patikrinti"
+          },
+          "loader": {
+            "later": "Įdiegti {loader}",
+            "now": "Diegiamas {loader}",
+            "done": "{loader} įdiegtas"
+          }
+        },
+        "modsLoaded": "Modai įkelti",
+        "gameLoaded": "Žaidimas įkeltas"
+      },
+      "lines": {
+        "total": "{count, plural, one {# eilutė} few {# eilutės} many {# eilutės} other {# eilučių}}",
+        "more": "Dar {count, plural, one {# eilutė} few {# eilutės} many {# eilutės} other {# eilučių}}",
+        "times": "× {count, number}",
+        "fold": "Suskleisti",
+        "previousError": "Ankstesnė klaida",
+        "nextError": "Kita klaida"
+      },
+      "said": {
+        "starting": "Paleidžiama „{name}“: {mods, plural, =0 {be modų} one {# modas} few {# modai} many {# modo} other {# modų}}, iki {memory} atminties",
+        "arguments": "Paleidimo parametrai",
+        "crash": "Kas nutiko: {title}",
+        "exited": "Žaidimas uždarytas. Žaista: {duration}.",
+        "failed": "Žaidimas baigė darbą dėl klaidos. Veikimo laikas: {duration}.",
+        "stopped": "Žaidimas sustabdytas. Veikimo laikas: {duration}.",
+        "cancelled": "Žaidimo paleidimas atšauktas.",
+        "created": "Sukurta įdiegtis „{name}“.",
+        "done": "{kind, select, repair {Įdiegtis „{name}“ pataisyta} other {Įdiegtis „{name}“ įdiegta}}: {files, plural, one {# failas} few {# failai} many {# failo} other {# failų}}, atsisiųsta {bytes}",
+        "notDone": "{kind, select, repair {Nepavyko pataisyti „{name}“.} other {Nepavyko įdiegti „{name}“.}}",
+        "called": "{kind, select, repair {„{name}“ taisymas atšauktas.} other {„{name}“ diegimas atšauktas.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Paskutinės operacijos",

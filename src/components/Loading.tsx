@@ -4,6 +4,10 @@ import styles from './Loading.module.css';
  * round from the top start corner, then the middle. */
 const STEP = [0, 1, 2, 7, 8, 3, 6, 5, 4];
 
+const CELLS = STEP.length;
+/** How bright a cell is by how long ago the light was there: as in the animation. */
+const LIT = [1, 0.6, 0.2];
+
 interface LoadingProps {
   /** What is on its way, said under the grid and to assistive technology. */
   label: string;
@@ -20,20 +24,35 @@ interface LoadingProps {
 export function LoadingGrid({
   inButton = true,
   className,
+  turn,
 }: {
   inButton?: boolean;
   className?: string | undefined;
+  /** Moves the light one cell for each number and never by itself: an animation draws the
+   * screen 60 times a second, too much where a phone shows it for minutes. */
+  turn?: number | undefined;
 }) {
   return (
     <span
-      className={[styles.grid, inButton && styles.small, className].filter(Boolean).join(' ')}
+      className={[
+        styles.grid,
+        inButton && styles.small,
+        turn !== undefined && styles.still,
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       aria-hidden="true"
     >
       {STEP.map((step, cell) => (
         <span
           key={cell}
           className={styles.cell}
-          style={{ animationDelay: `${String(step * 90)}ms` }}
+          style={
+            turn === undefined
+              ? { animationDelay: `${String(step * 90)}ms` }
+              : { ['--lit' as string]: LIT[(turn + CELLS - step) % CELLS] ?? 0 }
+          }
         />
       ))}
     </span>

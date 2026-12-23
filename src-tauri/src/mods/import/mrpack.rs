@@ -353,7 +353,7 @@ pub async fn download<C: Catalog>(
         let executor = Executor::new(
             installer.transport.clone(),
             root.clone(),
-            ExecutorConfig::default(),
+            ExecutorConfig::patient(),
         );
         let sink = Sink {
             instance: id.to_string(),

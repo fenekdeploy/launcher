@@ -2779,7 +2779,7 @@
       "exitCode": "Código de saída {code}",
       "signal": "Sinal {signal}",
       "notes": "Também encontrado",
-      "untrustedTitle": "O teu antivírus impede o jogo de ver Skins e Servidores",
+      "untrustedTitle": "O teu antivírus impede o jogo de carregar Skins e de se ligar a Servidores",
       "untrustedFix": "No teu antivírus, adiciona o Java às exceções da análise de HTTPS (ligações seguras) ou desativa essa análise.",
       "repairStarted": "Reparação iniciada.",
       "updateMod": "Atualizar {title}",
@@ -2795,12 +2795,12 @@
       "modOn": "Reativar",
       "modBackOn": "O Mod {name} está novamente ativado.",
       "memoryRaised": "O jogo tem agora {memory} de memória. Inicia-o novamente.",
-      "javaChosen": "A reparação está a instalar o Java {major}. Inicia o jogo quando terminar.",
+      "javaChosen": "O Launcher está a instalar o Java {major}. Inicia o jogo quando terminar.",
       "switchGraphics": "Iniciar com {backend}",
       "graphicsChosen": "A Instalação passa a iniciar com {backend}. Podes voltar a escolher «Como no jogo» nas definições da Instalação.",
       "compatFix": "Instala o controlador mais recente a partir do site do fabricante da tua placa gráfica. Se não houver um mais recente, ativa o modo de compatibilidade: o jogo ficará mais lento, mas abrirá.",
       "compatOn": "O modo de compatibilidade está ativado. Podes desativá-lo nas definições da Instalação.",
-      "compatRetry": "A renderização rápida não conseguiu abrir o jogo. O Launcher vai iniciá-lo novamente com renderização por software: é mais lenta, mas funciona com qualquer placa gráfica.",
+      "compatRetry": "O jogo não conseguiu iniciar com renderização rápida. O Launcher vai iniciá-lo novamente com renderização por software: é mais lenta, mas funciona com qualquer placa gráfica.",
       "sandboxOff": "O isolamento está desativado para esta Instalação. Podes reativá-lo nas definições da Instalação.",
       "details": "Detalhes",
       "actions": {
@@ -2821,7 +2821,8 @@
         "compat_mode": "Iniciar em modo de compatibilidade",
         "without_sandbox": "Iniciar sem isolamento",
         "move_data": "Mover dados para uma pasta segura",
-        "update_driver": "Atualizar o controlador gráfico"
+        "update_driver": "Atualizar o controlador gráfico",
+        "save_memory": "Usar menos memória"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Este problema já foi corrigido no Fenek {version}. Atualiza o Launcher e inicia o jogo novamente.",
       "updateLauncher": "Atualizar Launcher",
-      "compatAuto": "A tua placa gráfica não conseguiu abrir o jogo, por isso o Launcher ativou o modo de compatibilidade e vai iniciar o jogo novamente. Podes desativar este modo nas definições da Instalação.",
+      "compatAuto": "O jogo não conseguiu iniciar devido a um problema com a tua placa gráfica, por isso o Launcher ativou o modo de compatibilidade e vai iniciar o jogo novamente. Podes desativar este modo nas definições da Instalação.",
       "loaderModList": {
         "title": "Erro na lista de mods de {loader}",
         "cause": "Ocorreu uma falha em {loader} na sua própria lista de mods. É um erro do carregador, não dos teus mods.",
         "fix": "Da próxima vez, não uses a pesquisa nem a ordenação na lista de mods. Os teus mods e mundos estão bem."
-      }
+      },
+      "memorySaveFix": "Carrega em «Usar menos memória» para instalar o Mod {mod}. Este Mod reduz o uso de memória do jogo sem alterar o teu Mundo. Se o jogo continuar a fechar, reduz a distância de renderização ou remove alguns Mods.",
+      "memorySaved": "O Mod {mod} foi adicionado. O jogo vai usar menos memória. Inicia-o novamente. Podes remover o Mod na lista de Mods."
     },
     "reports": {
       "offer": "Enviar relatório aos programadores",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Partilhar ligação para o registo",
-      "consoleAction": "Ligação",
+      "consoleAction": "Partilhar",
       "title": "Partilhar ligação para o registo do jogo",
       "intro": "Qualquer pessoa com a ligação pode ler este registo durante {days, plural, one {# dia} many {# dias} other {# dias}}. Envia-a a um amigo ou ao autor de um mod quando te pedirem o registo.",
-      "privacy": "Antes de criar a ligação, são removidas as mensagens do chat, os nomes dos jogadores, os IP e endereços de servidores, os nomes dos mundos, os identificadores e a tua pasta pessoal. Os nomes e as versões dos mods ficam no registo.",
+      "privacy": "Antes de criar a ligação, são removidas as mensagens do chat, os nomes dos jogadores, os endereços IP e dos servidores, os nomes dos mundos, os identificadores e o caminho para a tua pasta pessoal. Os nomes e as versões dos mods ficam no registo.",
       "loading": "A preparar o registo…",
       "file": "Ficheiro",
       "size": "{lines, number} linhas, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Abrir consola",
       "openHint": "Mostra tudo o que o Launcher faz e todas as mensagens do jogo, em tempo real, numa janela separada (Ctrl+Shift+L).",
       "sources": {
-        "all": "Tudo",
         "launcher": "Launcher",
-        "game": "Jogo"
+        "game": "Jogo",
+        "all": "Launcher e jogo"
       },
       "levels": {
         "all": "Todos os níveis",
         "warn": "Avisos e erros",
         "error": "Só erros"
       },
-      "search": "Filtrar linhas",
       "follow": "Seguir",
       "wrap": "Ajustar linhas",
       "onTop": "Sempre visível",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Consola do Launcher",
       "logLabel": "Mensagens do Launcher e do jogo",
-      "keeps": "A consola guarda {count, plural, one {a última # linha} many {as últimas # linhas} other {as últimas # linhas}}",
-      "gameStarting": "A iniciar o jogo",
       "gameRunning": "Jogo em execução",
-      "gameRunningFor": "Jogo em execução há {duration}",
       "stopGame": "Parar jogo",
       "gameClosing": "O jogo está a guardar o mundo e a fechar",
-      "viewOptions": "O que mostrar"
+      "viewOptions": "O que mostrar",
+      "search": "Procurar nas linhas",
+      "viewLabel": "O que a consola mostra",
+      "views": {
+        "steps": "Passos",
+        "lines": "Todas as linhas"
+      },
+      "stepsEmpty": "Ainda não há nada. Instala ou inicia um jogo para veres aqui todos os passos.",
+      "task": {
+        "installing": "A instalar",
+        "repairing": "A reparar",
+        "starting": "A iniciar",
+        "installed": "Instalada em {duration}",
+        "repaired": "Reparada em {duration}",
+        "played": "Jogaste durante {duration}",
+        "installFailed": "Não foi possível instalar",
+        "repairFailed": "Não foi possível reparar",
+        "startFailed": "O jogo não iniciou",
+        "crashed": "O jogo foi abaixo",
+        "installCancelled": "Instalação cancelada",
+        "repairCancelled": "Reparação cancelada",
+        "startStopped": "Arranque interrompido",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} h {minutes, number} min",
+        "brought": "{files, plural, one {# ficheiro} many {# ficheiros} other {# ficheiros}}, {bytes}",
+        "count": "{done, number} de {total, number}",
+        "errors": "{count, plural, one {# erro} many {# erros} other {# erros}}",
+        "again": "A tentar novamente",
+        "notCame": "Não foi transferido",
+        "allFiles": "Todos os ficheiros",
+        "fewerFiles": "Mostrar menos",
+        "howToFix": "Como resolver",
+        "noLines": "Não houve mensagens neste passo.",
+        "steps": {
+          "catalog": {
+            "now": "O catálogo está a preparar os ficheiros",
+            "done": "O catálogo preparou os ficheiros"
+          },
+          "backup": {
+            "now": "A criar uma cópia",
+            "done": "Cópia criada"
+          },
+          "mods": {
+            "later": "Transferir os mods",
+            "now": "A transferir os mods",
+            "done": "Mods transferidos"
+          },
+          "game": {
+            "later": "Transferir Minecraft e Java{java, select, none {} other { {java}}}",
+            "now": "A transferir Minecraft e Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft e Java{java, select, none {} other { {java}}} transferidos"
+          },
+          "repair": {
+            "later": "Verificar Minecraft e Java{java, select, none {} other { {java}}}",
+            "now": "A verificar Minecraft e Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft e Java{java, select, none {} other { {java}}} verificados"
+          },
+          "loader": {
+            "later": "Instalar {loader}",
+            "now": "A instalar {loader}",
+            "done": "{loader} instalado"
+          }
+        },
+        "modsLoaded": "Mods carregados",
+        "gameLoaded": "Jogo carregado"
+      },
+      "lines": {
+        "total": "{count, plural, one {# linha} many {# linhas} other {# linhas}}",
+        "more": "{count, plural, one {Mais # linha} many {Mais # linhas} other {Mais # linhas}}",
+        "times": "× {count, number}",
+        "fold": "Recolher",
+        "previousError": "Erro anterior",
+        "nextError": "Erro seguinte"
+      },
+      "said": {
+        "starting": "A iniciar «{name}»: {mods, plural, =0 {sem mods} one {# mod} many {# mods} other {# mods}}, até {memory} de memória",
+        "arguments": "Argumentos de arranque",
+        "crash": "O que aconteceu: {title}",
+        "exited": "O jogo fechou. Tempo de jogo: {duration}.",
+        "failed": "O jogo terminou com um erro após {duration}.",
+        "stopped": "O jogo foi parado após {duration}.",
+        "cancelled": "O arranque do jogo foi cancelado.",
+        "created": "Instalação «{name}» criada.",
+        "done": "{kind, select, repair {Instalação «{name}» reparada} other {Instalação «{name}» concluída}}: {files, plural, one {# ficheiro} many {# ficheiros} other {# ficheiros}}, {bytes} transferidos",
+        "notDone": "{kind, select, repair {Não foi possível reparar «{name}».} other {Não foi possível instalar «{name}».}}",
+        "called": "{kind, select, repair {Reparação de «{name}» cancelada.} other {Instalação de «{name}» cancelada.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Operações recentes",

@@ -2769,7 +2769,7 @@
     },
     "crash": {
       "title": "Miks mäng peatus",
-      "summary": "Mäng peatus: {title}. Põhjuse ja juhised leiad paigalduse kõrvalt.",
+      "summary": "Mäng peatus: {title}. Põhjus ja juhised on paigalduse kõrval.",
       "cause": "Põhjus",
       "fix": "Mida teha",
       "known": "Käivitaja tiimi lahendus",
@@ -2779,7 +2779,7 @@
       "exitCode": "Väljumiskood {code}",
       "signal": "Signaal {signal}",
       "notes": "Veel leitud",
-      "untrustedTitle": "Viirusetõrje takistab mängul välimuste ja serverite nägemist",
+      "untrustedTitle": "Viirusetõrje takistab mängul välimuste laadimist ja serveritega ühenduse loomist",
       "untrustedFix": "Lisa Java viirusetõrjes HTTPS-i (turvaliste ühenduste) kontrolli erandite hulka või lülita see kontroll välja.",
       "repairStarted": "Parandamine algas.",
       "updateMod": "Uuenda {title}",
@@ -2795,7 +2795,7 @@
       "modOn": "Lülita uuesti sisse",
       "modBackOn": "{name} on taas sisse lülitatud.",
       "memoryRaised": "Mängul on nüüd {memory} mälu. Käivita see uuesti.",
-      "javaChosen": "Parandamise käigus paigaldatakse Java {major}. Käivita mäng, kui parandamine on lõppenud.",
+      "javaChosen": "Käivitaja paigaldab Java {major}. Käivitage mäng, kui paigaldamine on lõppenud.",
       "switchGraphics": "Käivita: {backend}",
       "graphicsChosen": "Paigaldus kasutab nüüd käivitamisel renderdajat {backend}. Selle seadetes saad taastada valiku „Nagu mängus“.",
       "compatFix": "Paigalda uusim draiver oma videokaardi tootja veebilehelt. Kui uuemat pole, lülita sisse ühilduvusrežiim: mäng töötab aeglasemalt, aga avaneb.",
@@ -2821,7 +2821,8 @@
         "compat_mode": "Käivita ühilduvusrežiimis",
         "without_sandbox": "Käivita liivakastita",
         "move_data": "Teisalda andmed turvalisse kausta",
-        "update_driver": "Uuenda graafikadraiverit"
+        "update_driver": "Uuenda graafikadraiverit",
+        "save_memory": "Vähenda mälukasutust"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "See on Feneki versioonis {version} juba parandatud. Uuendage käivitajat ja käivitage mäng uuesti.",
       "updateLauncher": "Uuenda käivitajat",
-      "compatAuto": "Videokaart ei suutnud mängu avada, seega lülitas käivitaja sisse ühilduvusrežiimi ja käivitab mängu uuesti. Saad selle režiimi paigalduse seadetes välja lülitada.",
+      "compatAuto": "Videokaardi probleemide tõttu mäng ei käivitunud, seega lülitas käivitaja sisse ühilduvusrežiimi ja käivitab mängu uuesti. Saate selle režiimi paigalduse seadetes välja lülitada.",
       "loaderModList": {
         "title": "{loader}: viga modide loendis",
         "cause": "{loader} jooksis oma modide loendis kokku. Viga on modilaaduris, mitte teie modides.",
         "fix": "Ärge järgmine kord modide loendis otsingut ega sortimist kasutage. Teie modide ja maailmadega on kõik korras."
-      }
+      },
+      "memorySaveFix": "Vajutage „Vähenda mälukasutust“, et paigaldada mod {mod}. See mod vähendab mängu mälukasutust ega muuda teie maailma. Kui mäng ikka sulgub, vähendage renderduskaugust või eemaldage osa modidest.",
+      "memorySaved": "Mod {mod} on lisatud. Mäng kasutab nüüd vähem mälu. Käivitage mäng uuesti. Modi saate eemaldada modide loendist."
     },
     "reports": {
       "offer": "Saada aruanne arendajatele",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Jaga logi linki",
-      "consoleAction": "Link",
+      "consoleAction": "Jaga",
       "title": "Jaga mängulogi linki",
       "intro": "Kõik, kellel on link, saavad seda logi lugeda {days, plural, one {# päeva} other {# päeva}} jooksul. Saada link sõbrale või modi loojale, kui sinult logi küsitakse.",
-      "privacy": "Enne lingi loomist eemaldatakse vestlusread, mängijate nimed, IP- ja serveriaadressid, maailmade nimed, ID-d ning sinu kodukausta asukoht. Modide nimed ja versioonid jäävad alles.",
+      "privacy": "Enne lingi loomist eemaldatakse vestlusread, mängijate nimed, IP- ja serveriaadressid, maailmade nimed, ID-d ning teie kodukausta tee. Modide nimed ja versioonid jäävad alles.",
       "loading": "Logi ettevalmistamine…",
       "file": "Fail",
       "size": "{lines, number} rida, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Ava konsool",
       "openHint": "Näitab eraldi aknas reaalajas kõike, mida käivitaja teeb ja mäng väljastab (Ctrl+Shift+L).",
       "sources": {
-        "all": "Kõik",
         "launcher": "Käivitaja",
-        "game": "Mäng"
+        "game": "Mäng",
+        "all": "Käivitaja ja mäng"
       },
       "levels": {
         "all": "Kõik tasemed",
         "warn": "Hoiatused ja vead",
         "error": "Ainult vead"
       },
-      "search": "Filtreeri ridu",
       "follow": "Jälgi",
       "wrap": "Murra ridu",
       "onTop": "Alati peal",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Käivitaja konsool",
       "logLabel": "Käivitaja ja mängu väljund",
-      "keeps": "Konsool säilitab {count, plural, one {# uusima rea} other {# uusimat rida}}",
-      "gameStarting": "Mäng käivitub",
       "gameRunning": "Mäng töötab",
-      "gameRunningFor": "Mäng on töötanud {duration}",
       "stopGame": "Peata mäng",
       "gameClosing": "Mäng salvestab maailma ja sulgub",
-      "viewOptions": "Mida näidata"
+      "viewOptions": "Mida näidata",
+      "search": "Otsi ridadest",
+      "viewLabel": "Mida konsool näitab",
+      "views": {
+        "steps": "Sammud",
+        "lines": "Kõik read"
+      },
+      "stepsEmpty": "Siin pole veel midagi. Alustage paigaldamist või käivitage mäng, et näha siin kõiki samme.",
+      "task": {
+        "installing": "Paigaldamine",
+        "repairing": "Taastamine",
+        "starting": "Käivitamine",
+        "installed": "Paigaldatud ajaga {duration}",
+        "repaired": "Taastatud ajaga {duration}",
+        "played": "Mängitud {duration}",
+        "installFailed": "Paigaldamine ebaõnnestus",
+        "repairFailed": "Taastamine ebaõnnestus",
+        "startFailed": "Mäng ei käivitunud",
+        "crashed": "Mäng jooksis kokku",
+        "installCancelled": "Paigaldamine tühistatud",
+        "repairCancelled": "Taastamine tühistatud",
+        "startStopped": "Käivitamine peatatud",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} h {minutes, number} min",
+        "brought": "{files, plural, one {# fail} other {# faili}}, {bytes}",
+        "count": "{done, number} / {total, number}",
+        "errors": "{count, plural, one {# viga} other {# viga}}",
+        "again": "Proovime uuesti",
+        "notCame": "Allalaadimine ebaõnnestus",
+        "allFiles": "Kõik failid",
+        "fewerFiles": "Näita vähem",
+        "howToFix": "Kuidas parandada",
+        "noLines": "Selle sammu ajal ei väljastatud midagi.",
+        "steps": {
+          "catalog": {
+            "now": "Kataloog valmistab faile ette",
+            "done": "Kataloog valmistas failid ette"
+          },
+          "backup": {
+            "now": "Varukoopia loomine",
+            "done": "Varukoopia loodud"
+          },
+          "mods": {
+            "later": "Modide allalaadimine",
+            "now": "Modide allalaadimine",
+            "done": "Modid alla laaditud"
+          },
+          "game": {
+            "later": "Minecrafti ja Java{java, select, none {} other { {java}}} allalaadimine",
+            "now": "Minecrafti ja Java{java, select, none {} other { {java}}} allalaadimine",
+            "done": "Minecraft ja Java{java, select, none {} other { {java}}} alla laaditud"
+          },
+          "repair": {
+            "later": "Minecrafti ja Java{java, select, none {} other { {java}}} kontrollimine",
+            "now": "Minecrafti ja Java{java, select, none {} other { {java}}} kontrollimine",
+            "done": "Minecraft ja Java{java, select, none {} other { {java}}} kontrollitud"
+          },
+          "loader": {
+            "later": "{loader}: seadistamine",
+            "now": "{loader}: seadistamine",
+            "done": "{loader}: seadistatud"
+          }
+        },
+        "modsLoaded": "Modid laaditud",
+        "gameLoaded": "Mäng laaditud"
+      },
+      "lines": {
+        "total": "{count, plural, one {# rida} other {# rida}}",
+        "more": "{count, plural, one {Veel # rida} other {Veel # rida}}",
+        "times": "× {count, number}",
+        "fold": "Ahenda",
+        "previousError": "Eelmine viga",
+        "nextError": "Järgmine viga"
+      },
+      "said": {
+        "starting": "Käivitame „{name}”: {mods, plural, =0 {ilma modideta} one {# mod} other {# modi}}, kuni {memory} mälu",
+        "arguments": "Käivitusparameetrid",
+        "crash": "Mis juhtus: {title}",
+        "exited": "Mäng on suletud. Mänguaeg: {duration}.",
+        "failed": "Mäng sulgus veaga. Töötamise aeg: {duration}.",
+        "stopped": "Mäng peatati. Töötamise aeg: {duration}.",
+        "cancelled": "Mängu käivitamine tühistati.",
+        "created": "Paigaldus „{name}” loodud.",
+        "done": "{kind, select, repair {„{name}” taastatud} other {„{name}” paigaldatud}}: {files, plural, one {# fail} other {# faili}}, alla laaditud {bytes}",
+        "notDone": "{kind, select, repair {„{name}” taastamine ebaõnnestus.} other {„{name}” paigaldamine ebaõnnestus.}}",
+        "called": "{kind, select, repair {„{name}” taastamine tühistatud.} other {„{name}” paigaldamine tühistatud.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Viimased toimingud",

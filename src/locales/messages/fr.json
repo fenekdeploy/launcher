@@ -2779,7 +2779,7 @@
       "exitCode": "Code de sortie {code}",
       "signal": "Signal {signal}",
       "notes": "Autres constats",
-      "untrustedTitle": "Ton antivirus empêche le jeu d’accéder aux skins et aux serveurs",
+      "untrustedTitle": "Votre antivirus empêche le jeu de charger les skins et de se connecter aux serveurs",
       "untrustedFix": "Dans ton antivirus, ajoute Java aux exceptions de l’analyse HTTPS (connexions sécurisées), ou désactive cette analyse.",
       "repairStarted": "Réparation lancée.",
       "updateMod": "Mettre à jour {title}",
@@ -2795,12 +2795,12 @@
       "modOn": "Le réactiver",
       "modBackOn": "{name} est réactivé.",
       "memoryRaised": "Le jeu dispose maintenant de {memory} de mémoire. Relance-le.",
-      "javaChosen": "La réparation installe Java {major}. Lance le jeu quand elle sera terminée.",
+      "javaChosen": "Le launcher installe Java {major}. Lancez le jeu quand l’installation sera terminée.",
       "switchGraphics": "Lancer avec {backend}",
       "graphicsChosen": "L’installation se lance maintenant avec {backend}. Tu peux revenir à « Comme dans le jeu » dans ses paramètres.",
       "compatFix": "Installe le dernier pilote depuis le site du fabricant de ta carte graphique. S’il n’y en a pas de plus récent, active le mode de compatibilité : le jeu sera plus lent, mais il s’ouvrira.",
       "compatOn": "Le mode de compatibilité est activé. Tu peux le désactiver dans les paramètres de l’installation.",
-      "compatRetry": "Le rendu rapide n’a pas pu ouvrir le jeu. Le launcher le relance avec le rendu logiciel : c’est plus lent, mais cela fonctionne avec toutes les cartes graphiques.",
+      "compatRetry": "Le jeu n’a pas pu démarrer avec le rendu rapide. Le launcher le relance avec le rendu logiciel : c’est plus lent, mais cela fonctionne avec toutes les cartes graphiques.",
       "sandboxOff": "Le bac à sable est désactivé pour cette installation. Tu peux le réactiver dans les paramètres de l’installation.",
       "details": "Détails",
       "actions": {
@@ -2821,7 +2821,8 @@
         "compat_mode": "Lancer en mode de compatibilité",
         "without_sandbox": "Lancer sans bac à sable",
         "move_data": "Déplacer les données vers un dossier sûr",
-        "update_driver": "Mettre à jour le pilote graphique"
+        "update_driver": "Mettre à jour le pilote graphique",
+        "save_memory": "Utiliser moins de mémoire"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Ce problème est corrigé dans Fenek {version}. Mettez à jour le launcher et relancez le jeu.",
       "updateLauncher": "Mettre à jour le launcher",
-      "compatAuto": "Ta carte graphique n’a pas pu ouvrir le jeu. Le launcher a donc activé le mode de compatibilité et relance le jeu. Tu peux désactiver ce mode dans les paramètres de l’installation.",
+      "compatAuto": "Le jeu n’a pas pu démarrer à cause de votre carte graphique. Le launcher a donc activé le mode de compatibilité et relance le jeu. Vous pouvez désactiver ce mode dans les paramètres de l’installation.",
       "loaderModList": {
         "title": "Bug dans la liste des mods de {loader}",
         "cause": "{loader} a planté dans sa propre liste de mods. Le bug vient du chargeur de mods, pas de vos mods.",
         "fix": "La prochaine fois, n’utilisez ni la recherche ni le tri dans la liste des mods. Vos mods et vos mondes sont intacts."
-      }
+      },
+      "memorySaveFix": "Cliquez sur « Utiliser moins de mémoire » pour installer {mod}. Ce mod réduit la mémoire utilisée par le jeu sans modifier votre monde. Si le jeu se ferme encore, réduisez la distance d’affichage ou retirez quelques mods.",
+      "memorySaved": "Le mod {mod} a été ajouté. Le jeu utilisera désormais moins de mémoire. Relancez-le. Vous pouvez retirer le mod dans la liste des mods."
     },
     "reports": {
       "offer": "Envoyer un rapport aux développeurs",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Partager le lien du journal",
-      "consoleAction": "Lien",
+      "consoleAction": "Partager",
       "title": "Partager un lien vers le journal du jeu",
       "intro": "Toute personne ayant le lien pourra lire ce journal pendant {days, plural, one {# jour} many {# jours} other {# jours}}. Envoie le lien à un ami ou à l’auteur d’un mod si on te demande ton journal.",
-      "privacy": "Les messages du chat, les noms des joueurs, les adresses IP et des serveurs, les noms des mondes, les identifiants et ton dossier personnel sont retirés avant la création du lien. Les noms et les versions des mods sont conservés.",
+      "privacy": "Avant de créer le lien, nous retirons les messages du chat, les noms des joueurs, les adresses IP et des serveurs, les noms des mondes, les identifiants et le chemin d’accès au dossier personnel. Les noms et les versions des mods sont conservés.",
       "loading": "Préparation du journal…",
       "file": "Fichier",
       "size": "{lines, number} lignes, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Ouvrir la console",
       "openHint": "Affiche en direct tout ce que fait le launcher et tous les messages du jeu, dans une fenêtre séparée (Ctrl+Shift+L).",
       "sources": {
-        "all": "Tout",
         "launcher": "Launcher",
-        "game": "Jeu"
+        "game": "Jeu",
+        "all": "Launcher et jeu"
       },
       "levels": {
         "all": "Tous les niveaux",
         "warn": "Avertissements et erreurs",
         "error": "Erreurs uniquement"
       },
-      "search": "Filtrer les lignes",
       "follow": "Suivre",
       "wrap": "Retour à la ligne",
       "onTop": "Toujours au-dessus",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Console du launcher",
       "logLabel": "Messages du launcher et du jeu",
-      "keeps": "La console garde {count, plural, many {les # dernières lignes} one {la dernière ligne} other {les # dernières lignes}}",
-      "gameStarting": "Démarrage du jeu",
       "gameRunning": "Jeu en cours",
-      "gameRunningFor": "Jeu en cours depuis {duration}",
       "stopGame": "Arrêter le jeu",
       "gameClosing": "Le jeu sauvegarde le monde et se ferme",
-      "viewOptions": "Éléments à afficher"
+      "viewOptions": "Éléments à afficher",
+      "search": "Chercher dans les lignes",
+      "viewLabel": "Contenu de la console",
+      "views": {
+        "steps": "Étapes",
+        "lines": "Toutes les lignes"
+      },
+      "stepsEmpty": "Rien pour le moment. Lancez une installation ou le jeu pour voir toutes les étapes ici.",
+      "task": {
+        "installing": "Installation en cours",
+        "repairing": "Réparation en cours",
+        "starting": "Lancement en cours",
+        "installed": "Installée en {duration}",
+        "repaired": "Réparée en {duration}",
+        "played": "Temps de jeu : {duration}",
+        "installFailed": "Échec de l’installation",
+        "repairFailed": "Échec de la réparation",
+        "startFailed": "Le jeu n’a pas démarré",
+        "crashed": "Le jeu a planté",
+        "installCancelled": "Installation annulée",
+        "repairCancelled": "Réparation annulée",
+        "startStopped": "Lancement interrompu",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} h {minutes, number} min",
+        "brought": "{files, plural, one {# fichier} many {# fichiers} other {# fichiers}}, {bytes}",
+        "count": "{done, number} sur {total, number}",
+        "errors": "{count, plural, one {# erreur} many {# erreurs} other {# erreurs}}",
+        "again": "Nouvelle tentative",
+        "notCame": "Échec du téléchargement",
+        "allFiles": "Tous les fichiers",
+        "fewerFiles": "Voir moins",
+        "howToFix": "Comment résoudre le problème",
+        "noLines": "Aucun message à cette étape.",
+        "steps": {
+          "catalog": {
+            "now": "Le catalogue prépare les fichiers",
+            "done": "Le catalogue a préparé les fichiers"
+          },
+          "backup": {
+            "now": "Création d’une sauvegarde",
+            "done": "Sauvegarde créée"
+          },
+          "mods": {
+            "later": "Télécharger les mods",
+            "now": "Téléchargement des mods",
+            "done": "Mods téléchargés"
+          },
+          "game": {
+            "later": "Télécharger Minecraft et Java{java, select, none {} other { {java}}}",
+            "now": "Téléchargement de Minecraft et Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft et Java{java, select, none {} other { {java}}} téléchargés"
+          },
+          "repair": {
+            "later": "Vérifier Minecraft et Java{java, select, none {} other { {java}}}",
+            "now": "Vérification de Minecraft et Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft et Java{java, select, none {} other { {java}}} vérifiés"
+          },
+          "loader": {
+            "later": "Installer {loader}",
+            "now": "Installation de {loader}",
+            "done": "Installation de {loader} terminée"
+          }
+        },
+        "modsLoaded": "Mods chargés",
+        "gameLoaded": "Jeu chargé"
+      },
+      "lines": {
+        "total": "{count, plural, one {# ligne} many {# lignes} other {# lignes}}",
+        "more": "{count, plural, one {# ligne de plus} many {# lignes de plus} other {# lignes de plus}}",
+        "times": "× {count, number}",
+        "fold": "Réduire",
+        "previousError": "Erreur précédente",
+        "nextError": "Erreur suivante"
+      },
+      "said": {
+        "starting": "Lancement de « {name} » : {mods, plural, =0 {sans mods} one {# mod} many {# mods} other {# mods}}, jusqu’à {memory} de mémoire",
+        "arguments": "Arguments de lancement",
+        "crash": "Ce qui s’est passé : {title}",
+        "exited": "Le jeu est fermé. Temps de jeu : {duration}.",
+        "failed": "Le jeu s’est arrêté avec une erreur après {duration}.",
+        "stopped": "Le jeu a été arrêté après {duration}.",
+        "cancelled": "Le lancement du jeu a été annulé.",
+        "created": "L’installation « {name} » a été créée.",
+        "done": "{kind, select, repair {« {name} » réparée} other {« {name} » installée}} : {files, plural, one {# fichier} many {# fichiers} other {# fichiers}}, {bytes} téléchargés",
+        "notDone": "{kind, select, repair {Impossible de réparer « {name} ».} other {Impossible d’installer « {name} ».}}",
+        "called": "{kind, select, repair {Réparation de « {name} » annulée.} other {Installation de « {name} » annulée.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Opérations récentes",

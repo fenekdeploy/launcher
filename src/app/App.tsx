@@ -502,7 +502,7 @@ export function App() {
   const crash = snapshot === null ? null : crashToShow(snapshot);
   const crashRunId = crash?.runId ?? null;
   const [revealCrash, setRevealCrash] = useState<{ runId: string; at: number } | null>(null);
-  const [crashSheet, setCrashSheet] = useState<string | null>(null);
+  const [crashSheet, setCrashSheet] = useState<{ runId: string; install: boolean } | null>(null);
   const landOnCrash = useRef<(() => void) | null>(null);
   useEffect(() => {
     landOnCrash.current =
@@ -513,7 +513,7 @@ export function App() {
             void chooseInstallation(crash.instanceId);
             if (view !== 'home') navigate('home');
             setRevealCrash({ runId: crash.runId, at: Date.now() });
-            setCrashSheet(crash.runId);
+            setCrashSheet({ runId: crash.runId, install: false });
           };
   });
   useEffect(() => {
@@ -523,8 +523,8 @@ export function App() {
   const lastRunId = snapshot?.lastRun?.runId ?? null;
   useEffect(
     () =>
-      onOpenCrashSheet(() => {
-        if (lastRunId !== null) setCrashSheet(lastRunId);
+      onOpenCrashSheet((install) => {
+        if (lastRunId !== null) setCrashSheet({ runId: lastRunId, install });
       }),
     [lastRunId],
   );
@@ -1961,7 +1961,8 @@ export function App() {
                 )}
                 {(() => {
                   const run = snapshot?.lastRun ?? null;
-                  if (snapshot === null || run === null || run.runId !== crashSheet) return null;
+                  if (snapshot === null || run === null || run.runId !== crashSheet?.runId)
+                    return null;
                   const { diagnosis } = run;
                   const instance = snapshot.instances.find((i) => i.id === run.instanceId);
                   if (diagnosis === null || instance === undefined) return null;
@@ -1970,6 +1971,8 @@ export function App() {
                   };
                   return (
                     <CrashSheet
+                      key={crashSheet.install ? 'install' : 'crash'}
+                      install={crashSheet.install}
                       instance={instance}
                       run={{ ...run, diagnosis }}
                       busy={snapshot.activeOperation !== null}

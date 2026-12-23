@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { Icon } from '../components/Icon';
 import styles from './App.module.css';
 import { usePhoneBack } from './useBackCloses';
 
@@ -21,6 +22,8 @@ export type MenuItem =
       /** It removes or ends something: drawn in the danger color. */
       danger?: boolean;
       current?: boolean;
+      /** A switch rather than an action: whether it is on. */
+      checked?: boolean;
       /** Unread count badge drawn at the inline end of the item (e.g. review replies). */
       badge?: number;
       onSelect: () => void;
@@ -374,12 +377,14 @@ export function MoreMenu({
                   itemRefs.current[at] = node;
                 }}
                 type="button"
-                role="menuitem"
+                role={entry.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
+                aria-checked={entry.checked}
                 tabIndex={-1}
                 className={[
                   styles.menuItem,
                   entry.danger === true && styles.menuDanger,
-                  entry.badge !== undefined && entry.badge > 0 && styles.menuItemWithBadge,
+                  ((entry.badge !== undefined && entry.badge > 0) || entry.checked !== undefined) &&
+                    styles.menuItemWithBadge,
                 ]
                   .filter(Boolean)
                   .join(' ')}
@@ -399,6 +404,7 @@ export function MoreMenu({
                     <span className={styles.menuHint}>{entry.hint}</span>
                   </span>
                 )}
+                {entry.checked === true && <Icon name="check" size={16} />}
                 {entry.badge !== undefined && entry.badge > 0 && (
                   <span className={styles.menuBadge} aria-hidden="true">
                     {entry.badge > 99 ? '99+' : entry.badge}

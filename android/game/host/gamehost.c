@@ -952,11 +952,59 @@ static jobject call_object(JNIEnv *env, jobject on, const char *class_name, cons
   return method ? (*env)->CallObjectMethod(env, on, method) : NULL;
 }
 
-// A Java string's text on standard output, then a newline.
-static void print_string(JNIEnv *env, const char *before, jobject text) {
+// A Java string's text, then a newline.
+static void print_string(JNIEnv *env, FILE *to, const char *before, jobject text) {
   const char *chars = text ? (*env)->GetStringUTFChars(env, (jstring)text, NULL) : NULL;
-  printf("%s%s\n", before, chars ? chars : "?");
+  fprintf(to, "%s%s\n", before, chars ? chars : "?");
   if (chars) (*env)->ReleaseStringUTFChars(env, (jstring)text, chars);
+}
+
+// How the game's main thread ended by an error, on standard error, past the game's own
+// System.err: a loader puts its logger there, and an error thrown while the VM describes
+// the first one is lost (reports of Forge 1.12.2 that end at `Exception in thread "main" `).
+// The text, the frames, then the suppressed errors and the cause, as Java prints them; `left`
+// errors at most in all, since errors may name each other.
+static void print_thrown(JNIEnv *env, jthrowable thrown, const char *before, int depth, int *left) {
+  if (thrown == NULL || depth > 8 || *left <= 0 || (*env)->PushLocalFrame(env, 32) != JNI_OK) {
+    (*env)->ExceptionClear(env);
+    return;
+  }
+  *left -= 1;
+  jobject text = call_object(env, thrown, "java/lang/Throwable", "toString", "()Ljava/lang/String;");
+  if ((*env)->ExceptionCheck(env)) {
+    // Its own words failed: its class's name.
+    (*env)->ExceptionClear(env);
+    text = call_object(env, (*env)->GetObjectClass(env, thrown), "java/lang/Class", "getName",
+                       "()Ljava/lang/String;");
+    (*env)->ExceptionClear(env);
+  }
+  print_string(env, stderr, before, text);
+  jobjectArray frames = (jobjectArray)call_object(env, thrown, "java/lang/Throwable", "getStackTrace",
+                                                  "()[Ljava/lang/StackTraceElement;");
+  (*env)->ExceptionClear(env);
+  jsize count = frames ? (*env)->GetArrayLength(env, frames) : 0;
+  for (jsize i = 0; i < count && i < 64; i++) {
+    jobject frame = (*env)->GetObjectArrayElement(env, frames, i);
+    jobject line = frame ? call_object(env, frame, "java/lang/Object", "toString", "()Ljava/lang/String;") : NULL;
+    (*env)->ExceptionClear(env);
+    print_string(env, stderr, "\tat ", line);
+    if (line) (*env)->DeleteLocalRef(env, line);
+    if (frame) (*env)->DeleteLocalRef(env, frame);
+  }
+  jobjectArray others = (jobjectArray)call_object(env, thrown, "java/lang/Throwable", "getSuppressed",
+                                                  "()[Ljava/lang/Throwable;");
+  (*env)->ExceptionClear(env);
+  jsize more = others ? (*env)->GetArrayLength(env, others) : 0;
+  for (jsize i = 0; i < more && i < 8; i++) {
+    jthrowable other = (jthrowable)(*env)->GetObjectArrayElement(env, others, i);
+    print_thrown(env, other, "\tSuppressed: ", depth + 1, left);
+    if (other) (*env)->DeleteLocalRef(env, other);
+  }
+  jthrowable cause = (jthrowable)call_object(env, thrown, "java/lang/Throwable", "getCause",
+                                             "()Ljava/lang/Throwable;");
+  (*env)->ExceptionClear(env);
+  print_thrown(env, cause, "Caused by: ", depth + 1, left);
+  (*env)->PopLocalFrame(env, NULL);
 }
 
 static void print_stacks(JNIEnv *env, int every) {
@@ -997,7 +1045,7 @@ static void print_stacks(JNIEnv *env, int every) {
     for (jsize f = 0; f < depth && f < (every ? 24 : 40); f++) {
       jobject frame = (*env)->GetObjectArrayElement(env, frames, f);
       jobject text = frame ? call_object(env, frame, "java/lang/Object", "toString", "()Ljava/lang/String;") : NULL;
-      print_string(env, "\tat ", text);
+      print_string(env, stdout, "\tat ", text);
       if (text) (*env)->DeleteLocalRef(env, text);
       if (frame) (*env)->DeleteLocalRef(env, frame);
     }
@@ -1156,7 +1204,13 @@ static int run(struct launch *launch) {
   } else {
     LOG_ERROR("the main class does not start");
   }
-  if ((*env)->ExceptionCheck(env)) (*env)->ExceptionDescribe(env);
+  jthrowable thrown = (*env)->ExceptionOccurred(env);
+  if (thrown != NULL) {
+    (*env)->ExceptionClear(env);
+    int left = 32;
+    print_thrown(env, thrown, "Exception in thread \"main\" ", 0, &left);
+    (*env)->DeleteLocalRef(env, thrown);
+  }
   // Waits for the game's other threads, as the `java` launcher does: the main thread
   // first leaves the VM, so its Thread ends and a thread waiting on it (a pipe's writer
   // checks that its reader is alive: Forge's installer steps) sees it gone.

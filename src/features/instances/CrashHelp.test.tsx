@@ -1,7 +1,14 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CrashDiagnosis, CrashKind, RunSummary } from '../../lib/contracts';
+import type {
+  AppSnapshot,
+  ContentJobView,
+  CrashDiagnosis,
+  CrashKind,
+  ModsFix,
+  RunSummary,
+} from '../../lib/contracts';
 import { appStore } from '../../lib/store';
 import { loadLanguage, setLanguage } from '../../lib/strings';
 import { instanceFixture, snapshotFixture } from '../../test/fixtures';
@@ -171,7 +178,7 @@ describe('CrashHelp', () => {
     expect(screen.queryByText(/4096 MiB is a good start/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Help: What to do' }));
     expect(screen.getByRole('tooltip')).toHaveTextContent('4096 MiB is a good start');
-    expect(region).toHaveTextContent('Mods the crash report points at: Alex’s Mobs (alexsmobs)');
+    expect(region).toHaveTextContent('Mods the crash report points to: Alex’s Mobs (alexsmobs)');
     expect(region).toHaveTextContent(
       'sodium-fabric-0.5.13.jar is a Fabric mod, so this installation’s loader can’t run it.',
     );
@@ -219,7 +226,7 @@ describe('CrashHelp', () => {
       />,
     );
     expect(region).toHaveTextContent(
-      'Also found: Your antivirus is stopping the game from seeing skins and servers',
+      'Also found: Your antivirus is blocking the game from loading skins and accessing servers',
     );
     expect(region).toHaveTextContent('add Java to the exceptions for HTTPS');
   });
@@ -477,7 +484,7 @@ describe('CrashHelp', () => {
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Install Java 21' }));
-    expect(await screen.findByText(/The repair is installing Java 21/)).toBeVisible();
+    expect(await screen.findByText(/The launcher is installing Java 21/)).toBeVisible();
     expect(payloads('use_launcher_java')).toEqual([{ instanceId: 'i-1', major: 21 }]);
     expect(calls.map((c) => c.cmd)).toContain('repair_instance');
   });
@@ -939,9 +946,122 @@ describe('CrashHelp', () => {
         busy={false}
       />,
     );
-    expect(screen.getByText(/Fast rendering couldn’t open the game,/)).toBeVisible();
+    expect(screen.getByText(/The game couldn’t start with fast rendering,/)).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Launch in compatibility mode' })).toBeNull();
     expect(screen.queryByText(/Install the latest driver from your graphics/)).toBeNull();
+  });
+
+  it('puts in the mod that saves memory, only where the catalog has it', async () => {
+    const oom: CrashDiagnosis = {
+      ...diagnosis,
+      details: { area: 'Java heap space', memory: '1024' },
+      notes: [],
+      actions: ['save_memory', 'memory_settings'],
+      fix: { memoryMod: 'ferritecore' },
+    };
+    const found: ModsFix = {
+      modId: 'ferritecore',
+      projectId: 'p1',
+      title: 'FerriteCore',
+      icon: null,
+      versionId: 'v1',
+      number: '7.1.3',
+      installed: null,
+      replaces: null,
+    };
+    const instance = instanceFixture({ id: 'i-1' });
+    const queued: unknown[] = [];
+    let answer: ModsFix | null = null;
+    let snapshot: AppSnapshot = snapshotFixture({ instances: [instance] });
+    mockIPC((cmd, args) => {
+      if (cmd === 'get_app_snapshot') return snapshot;
+      if (cmd === 'mods_fix') return answer;
+      if (cmd === 'mods_enqueue_content') {
+        queued.push((args as { request: { payload: unknown } }).request.payload);
+        return `job-${String(queued.length)}`;
+      }
+      return null;
+    });
+    const show = () =>
+      render(
+        <CrashHelp
+          instance={instance}
+          run={{ ...run, diagnosis: oom }}
+          onEditSettings={() => undefined}
+          onOpenBackups={() => undefined}
+          busy={false}
+        />,
+      );
+    const jobIs = async (job: Partial<ContentJobView>) => {
+      snapshot = {
+        ...snapshot,
+        revision: snapshot.revision + 1,
+        contentJobs: [
+          {
+            id: `job-${String(queued.length)}`,
+            instanceId: 'i-1',
+            kind: 'mods',
+            title: 'FerriteCore',
+            state: 'running',
+            phase: null,
+            bytes: 0,
+            totalBytes: 0,
+            done: 0,
+            total: 0,
+            failed: 0,
+            world: null,
+            error: null,
+            ...job,
+          },
+        ],
+      };
+      await act(async () => {
+        appStore.refresh();
+        await Promise.resolve();
+      });
+    };
+    const name = 'Use less memory';
+    // No version for this game, or the mod is there already: no button.
+    for (const none of [null, { ...found, installed: 'mods/ferritecore.jar' }]) {
+      answer = none;
+      const { unmount } = show();
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(screen.queryByRole('button', { name })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Memory settings' })).toBeVisible();
+      unmount();
+    }
+    answer = found;
+    show();
+    const button = await screen.findByRole('button', { name });
+    whatToDo();
+    expect(screen.getByText(/to install FerriteCore/)).toBeVisible();
+    // A failed job says why and leaves the button.
+    fireEvent.click(button);
+    await waitFor(() => {
+      expect(queued).toHaveLength(1);
+    });
+    expect(queued[0]).toEqual({
+      instanceId: 'i-1',
+      title: 'FerriteCore',
+      work: { kind: 'mods', version: 'v1' },
+    });
+    await jobIs({
+      state: 'failed',
+      error: { code: 'NETWORK_ERROR', message: 'x', retryable: true, diagnosticId: 'd' },
+    });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name })).toBeEnabled();
+    });
+    expect(screen.queryByText(/FerriteCore was added/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name }));
+    await waitFor(() => {
+      expect(queued).toHaveLength(2);
+    });
+    await jobIs({ state: 'done' });
+    expect(await screen.findByText(/FerriteCore was added/)).toBeVisible();
+    expect(screen.queryByRole('button', { name })).toBeNull();
   });
 
   it('offers the driver of a crash inside it first, then the mode', async () => {
@@ -1007,7 +1127,7 @@ describe('CrashHelp', () => {
       />,
     );
     expect(screen.getByText(/the launcher turned on compatibility mode/)).toBeVisible();
-    expect(screen.queryByText(/Fast rendering couldn’t open the game,/)).toBeNull();
+    expect(screen.queryByText(/The game couldn’t start with fast rendering,/)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Launch in compatibility mode' })).toBeNull();
   });
 

@@ -1952,6 +1952,65 @@ pub fn read_console(state: State<'_, AppState>, after: u64) -> ConsolePage {
     state.read_console(after)
 }
 
+/// What the launcher did, step by step, for the console's "Steps" view: `None`
+/// when nothing changed since `after`; `whole` asks for all files of one step.
+#[tauri::command(async)]
+pub fn read_console_steps(
+    state: State<'_, AppState>,
+    after: Option<u64>,
+    whole: Option<crate::steps::WholeStep>,
+) -> Option<crate::steps::StepsPage> {
+    state.steps().read(after, whole)
+}
+
+/// Cancel on an installation in the console's "Steps" view. The window names
+/// only a task it was shown; the core knows what that is.
+#[tauri::command]
+pub fn console_cancel_task<R: Runtime>(app: AppHandle<R>, task: u64) -> LauncherResult<()> {
+    use crate::steps::Cancels;
+    let state = app.state::<AppState>();
+    match state.steps().cancels(task) {
+        Some(Cancels::Preparing(pack)) => {
+            cancel_preparing(&app, &pack);
+        }
+        Some(Cancels::Queued(instance)) => {
+            let installer = app.state::<Installer>();
+            for queued in state.queue() {
+                if queued.instance_id == instance {
+                    installer.get()?.dequeue(&queued.queue_id);
+                }
+            }
+        }
+        Some(Cancels::Operation(operation)) => {
+            app.state::<Installer>().get()?.cancel(&operation)?;
+        }
+        // Over already.
+        None => {}
+    }
+    Ok(())
+}
+
+/// The fix of the last crash, pressed in the console: the main window comes to
+/// the front with the window after the crash, and with `install` on the mod the game
+/// needs. The console itself changes nothing.
+#[tauri::command]
+pub fn console_open_crash<R: Runtime>(app: AppHandle<R>, install: bool) {
+    let crashed = app
+        .state::<AppState>()
+        .last_run()
+        .is_some_and(|run| run.diagnosis.is_some());
+    if crashed {
+        crate::clicked::open(
+            &app,
+            if install {
+                crate::clicked::Target::CrashInstall
+            } else {
+                crate::clicked::Target::Crash
+            },
+        );
+    }
+}
+
 #[tauri::command]
 pub fn show_main_window<R: Runtime>(app: AppHandle<R>) {
     app.state::<LifecycleController>().show_main_window(&app);
@@ -8738,6 +8797,28 @@ pub(crate) fn enqueue_with_setup(
     started
 }
 
+/// Queues the installation made for a modpack the catalog has prepared. Its task in the
+/// console waits for the turn first: with nothing else going on the installation starts
+/// right here and goes on in that task.
+pub(crate) fn enqueue_prepared(
+    installer: &crate::install::service::InstallService,
+    state: &AppState,
+    root: &crate::storage::paths::DataRoot,
+    pack: &str,
+    made: crate::storage::paths::InstanceId,
+    setup: &crate::mods::pending::PendingSetup,
+) -> LauncherResult<()> {
+    if let Some(instance) = state.instance(made) {
+        state.steps().prepared(pack, &instance, chrono::Utc::now());
+    }
+    let request_id = uuid::Uuid::new_v4().to_string();
+    enqueue_with_setup(installer, root, &request_id, made, setup)
+        .map(|_| ())
+        .inspect_err(|error| {
+            state.steps().not_started(made, error, chrono::Utc::now());
+        })
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ModsQueuePreparingPackPayload {
@@ -8862,14 +8943,7 @@ pub async fn mods_queue_preparing_pack<R: Runtime>(
                         };
                         let installer_state = app_bg.state::<Installer>();
                         let installer = installer_state.get()?;
-                        enqueue_with_setup(
-                            installer,
-                            &root,
-                            &uuid::Uuid::new_v4().to_string(),
-                            made.id,
-                            &setup,
-                        )?;
-                        Ok::<_, LauncherError>(())
+                        enqueue_prepared(installer, &state, &root, &prep_id, made.id, &setup)
                     }
                     .await;
                     match created {
@@ -8967,8 +9041,11 @@ pub fn mods_cancel_preparing_pack<R: Runtime>(
     request: MutationRequest<ModsCancelPreparingPackPayload>,
 ) -> LauncherResult<bool> {
     crate::state::ledger::validate_request_id(&request.request_id)?;
-    let id = &request.payload.id;
-    let token = mods(&app)
+    Ok(cancel_preparing(&app, &request.payload.id))
+}
+
+fn cancel_preparing<R: Runtime>(app: &AppHandle<R>, id: &str) -> bool {
+    let token = mods(app)
         .preparing
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
@@ -8976,7 +9053,7 @@ pub fn mods_cancel_preparing_pack<R: Runtime>(
     if let Some(cancel) = token {
         cancel.cancel();
     }
-    Ok(app.state::<AppState>().remove_preparing_pack(id))
+    app.state::<AppState>().remove_preparing_pack(id)
 }
 
 /// Executes any pending setup (`instances/<id>/pending-setup.json`) inside

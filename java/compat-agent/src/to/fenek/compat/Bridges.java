@@ -83,6 +83,9 @@ final class Bridges {
     static byte[] apply(byte[] bytes, boolean starts, boolean foreign) throws IOException {
         ClassFile c = new ClassFile(bytes);
         String parent = c.superName();
+        if (!c.className(c.thisClass).startsWith(OWN) && c.refersInto(OWN)) {
+            throw new IOException("a class that names the launcher's agent");
+        }
         for (String type : NOT_EXTENDED) {
             if (type.equals(parent)) {
                 throw new IOException("a class that extends a guarded one");
@@ -388,7 +391,7 @@ final class Bridges {
     /**
      * Classes every use of which reaches members past the checks: a handler that calls the
      * method a text names, XML that calls any method or constructor, a field by name, the
-     * access checks turned off, memory written directly, and this guard itself.
+     * access checks turned off, and memory written directly.
      */
     private static final String[] BY_NAME = {
         "java/beans/EventHandler",
@@ -402,8 +405,10 @@ final class Bridges {
         "sun/misc/Unsafe",
         "jdk/internal/misc/Unsafe",
         "sun/reflect/ReflectionFactory",
-        "to/fenek/compat/LabyModGuard",
     };
+
+    /** The launcher's own agent, which no other class names: the bridges find it by reflection. */
+    private static final String OWN = "to/fenek/compat/";
 
     /**
      * Ways to make a class from bytes, by the method's name whatever its owner: the JDK's
@@ -419,7 +424,7 @@ final class Bridges {
 
     /** Whether the class reaches a member by name at run time, or makes a class from bytes. */
     static boolean reflective(ClassFile c) {
-        if (c.refersToMethodNamed(DEFINES)) {
+        if (c.refersToMethodNamed(DEFINES) || c.refersInto(OWN)) {
             return true;
         }
         for (String owner : BY_NAME) {

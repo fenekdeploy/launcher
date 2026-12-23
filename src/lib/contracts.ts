@@ -3021,6 +3021,8 @@ export type CrashAction =
   | 'disable_mod'
   /** Give the game `fix.memoryMib`. */
   | 'raise_memory'
+  /** Put in the mod `fix.memoryMod`, with which the game's Java needs less memory. */
+  | 'save_memory'
   /** The launcher's Java `fix.javaMajor`, put in by a repair. */
   | 'install_java'
   /** Start the game again on the other graphics backend `fix.graphics`. */
@@ -3038,6 +3040,8 @@ export type CrashAction =
 export interface CrashFix {
   disable?: string;
   memoryMib?: number;
+  /** The ID of the mod `save_memory` puts in. */
+  memoryMod?: string;
   javaMajor?: number;
   graphics?: GraphicsBackend;
   /** The driver `compat_mode` starts the game on. */
@@ -3827,7 +3831,25 @@ export interface ConsoleEntry {
   level: 'info' | 'warn' | 'error';
   stderr?: boolean;
   text: string;
+  said?: ConsoleSaid;
 }
+
+/** What a launcher's entry says, in parts, for the player's language. */
+export type ConsoleSaid =
+  | { what: 'starting'; name: string; mods: number; heapMib: number }
+  | { what: 'arguments' }
+  | { what: 'crash'; kind: CrashKind; details: Record<string, string> }
+  | { what: 'ended'; state: RunState; ms: number | null }
+  | { what: 'created'; name: string }
+  | { what: 'phase'; kind: OperationKind; phase: InstallState }
+  | {
+      what: 'finished';
+      kind: OperationKind;
+      outcome: Outcome;
+      name: string;
+      files: number;
+      bytes: number;
+    };
 
 /** The game the launcher runs now, for the console's status line. */
 export interface ConsoleRun {
@@ -3847,6 +3869,66 @@ export interface ConsolePage {
   missed: number;
   /** Absent while no game runs. */
   run?: ConsoleRun;
+}
+
+/** The steps of an installation or a repair, in the order they go. */
+export type ConsoleStepId = 'catalog' | 'backup' | 'mods' | 'game' | 'loader';
+
+export interface ConsoleFile {
+  id: number;
+  name: string;
+  size: number;
+  state: 'now' | 'again' | 'done' | 'failed';
+}
+
+export interface ConsoleStep {
+  id: ConsoleStepId;
+  state: 'later' | 'now' | 'done' | 'failed';
+  startedAt: string | null;
+  endedAt: string | null;
+  counts: {
+    files: number;
+    totalFiles: number;
+    bytes: number;
+    totalBytes: number;
+    bytesPerSecond?: number;
+  };
+  /** The newest files, those not in yet first; all kept ones when asked for. */
+  files?: ConsoleFile[];
+  /** Files the core's list holds. */
+  listed: number;
+}
+
+/** An installation, a repair or a start of the game in the console's "Steps". */
+export interface ConsoleTask {
+  id: number;
+  kind: 'install' | 'repair' | 'start';
+  instanceId: string | null;
+  name: string;
+  versionId: string | null;
+  loader: LoaderChoice | null;
+  state: 'running' | 'done' | 'failed' | 'cancelled';
+  startedAt: string;
+  endedAt: string | null;
+  java: number | null;
+  /** Empty for a start: its steps come from `run`. */
+  steps: ConsoleStep[];
+  error: LauncherError | null;
+  /** Why the catalog could not prepare the modpack: its word or a sentence. */
+  reason: string | null;
+  files: number;
+  bytes: number;
+  run: RunSummary | null;
+  /** When the game's window opened. */
+  openedAt: string | null;
+  /** Errors the game printed. */
+  errors: number;
+}
+
+export interface ConsoleStepsPage {
+  revision: number;
+  /** Newest first. */
+  tasks: ConsoleTask[];
 }
 
 /** What a backup holds. */
@@ -7838,7 +7920,11 @@ export type NotificationTarget =
   | { kind: 'world'; id: string }
   | { kind: 'feed' }
   | { kind: 'minecraft' }
-  | { kind: 'reviews' };
+  | { kind: 'reviews' }
+  /** The window after the last crash, asked for in the console. */
+  | { kind: 'crash' }
+  /** The same, on the mod the game needs. */
+  | { kind: 'crashInstall' };
 
 /** How an advancement is drawn in the game. */
 export type AdvancementFrame = 'task' | 'goal' | 'challenge';

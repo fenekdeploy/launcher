@@ -20,6 +20,7 @@
 //! ([`quiet`]).
 
 pub mod cancel;
+pub mod files;
 pub mod partial;
 pub mod quiet;
 pub mod receipt;
@@ -49,6 +50,7 @@ use crate::net::SourcePolicy;
 use crate::storage::models::{ArtifactRole, HashAlgorithm};
 use crate::storage::paths::{DataRoot, Sha1, Sha256, is_within};
 pub use cancel::CancelToken;
+use files::FileState;
 use transport::{Failure, HttpTransport};
 
 /// Expected content digest.
@@ -208,6 +210,11 @@ pub trait ProgressSink: Send + Sync {
     /// An existing file had the wrong content and will be replaced.
     fn corrupt(&self, _path: &str) {}
 
+    /// Where the files of this run are noted for the console's steps.
+    fn files(&self) -> Option<Arc<files::FileLog>> {
+        None
+    }
+
     /// Whether `bytes` in `files` may be downloaded now; `false` cancels the
     /// run. Asked once the missing files are known.
     fn approve(&self, _bytes: u64, _files: u64) -> Approval<'_> {
@@ -314,8 +321,33 @@ pub struct ExecutorConfig {
     pub resume_min: u64,
     /// Attempts of one file at most, however much each one brought.
     pub max_attempts: u32,
+    /// How long a file no source answers for goes on being asked for, with
+    /// longer and longer pauses, before the whole job fails; zero gives up after
+    /// `max_retries`. See [`ExecutorConfig::patient`].
+    pub patience: Duration,
     /// Slows down while the game runs; `None` always goes at full speed.
     pub quiet: Option<&'static quiet::Quiet>,
+}
+
+/// The longest pause between two rounds of a file that waits ([`ExecutorConfig::patience`]).
+const MAX_PAUSE: Duration = Duration::from_secs(20);
+
+impl ExecutorConfig {
+    /// For what the player waits for in Downloads: a connection that drops for a
+    /// minute does not end an installation, the file is asked for again until it
+    /// comes. What runs on the way to a game start keeps the default, so a start
+    /// without internet is not held up.
+    pub fn patient() -> Self {
+        Self {
+            // Unit tests of other parts check what a failed download does.
+            patience: if cfg!(test) {
+                Duration::ZERO
+            } else {
+                Duration::from_secs(5 * 60)
+            },
+            ..Self::default()
+        }
+    }
 }
 
 impl Default for ExecutorConfig {
@@ -330,7 +362,8 @@ impl Default for ExecutorConfig {
             disk_reserve: 256 * 1024 * 1024,
             space_probe: available_space,
             resume_min: 1024 * 1024,
-            max_attempts: 30,
+            max_attempts: 60,
+            patience: Duration::ZERO,
             // Unit tests share one process with app states that play games.
             quiet: if cfg!(test) {
                 None
@@ -354,6 +387,8 @@ struct Counters {
     paced: std::sync::atomic::AtomicBool,
     /// File names in flight, for the download manager.
     active: std::sync::Mutex<Vec<String>>,
+    /// The list the console shows.
+    files: std::sync::OnceLock<Arc<files::FileLog>>,
 }
 
 impl Counters {
@@ -625,6 +660,9 @@ impl Executor {
             })
             .collect();
         sink.progress(&progress(DownloadPhase::Downloading, total_bytes, None));
+        if let Some(log) = sink.files() {
+            let _ = counters.files.set(log);
+        }
         let mut workers = JoinSet::new();
         let mut queue = missing.into_iter();
         let mut failure: Option<LauncherError> = None;
@@ -851,7 +889,16 @@ impl Worker {
     async fn download(&self, request: DownloadRequest, destination: PathBuf) -> WorkerResult {
         let name = request.display_name();
         self.counters.active().push(name.clone());
-        let result = self.download_file(request, destination).await;
+        let log = self.counters.files.get();
+        let note = log.map_or(0, |log| log.begin(&name, request.size));
+        let result = self.download_file(request, destination, note).await;
+        if let Some(log) = log {
+            match &result {
+                WorkerResult::Done => log.set(note, FileState::Done),
+                WorkerResult::Failed(_) => log.set(note, FileState::Failed),
+                WorkerResult::Cancelled => log.forget(note),
+            }
+        }
         let mut active = self.counters.active();
         if let Some(index) = active.iter().position(|n| *n == name) {
             active.remove(index);
@@ -859,7 +906,12 @@ impl Worker {
         result
     }
 
-    async fn download_file(&self, request: DownloadRequest, destination: PathBuf) -> WorkerResult {
+    async fn download_file(
+        &self,
+        request: DownloadRequest,
+        destination: PathBuf,
+        note: u64,
+    ) -> WorkerResult {
         let mut credit = Credit {
             counters: &self.counters,
             best: 0,
@@ -926,6 +978,10 @@ impl Worker {
         // The origin handed the file over only for being very slow: it still
         // brings it if the mirror cannot.
         let mut origin_slow = false;
+        // Since when no source answers for the file, and the rounds of all the
+        // sources made since (`ExecutorConfig::patience`).
+        let mut unanswered: Option<std::time::Instant> = None;
+        let mut rounds = 0u32;
         loop {
             if self.stop.is_cancelled() {
                 return WorkerResult::Cancelled;
@@ -1051,13 +1107,35 @@ impl Worker {
                 continue;
             }
             let slow = matches!(failure, Failure::Slow(_));
+            if matches!(failure, Failure::Transient { .. }) {
+                if piece.brought >= self.config.resume_min {
+                    unanswered = None;
+                    rounds = 0;
+                } else {
+                    unanswered.get_or_insert_with(std::time::Instant::now);
+                }
+            }
+            // The next round of all the sources, or the end of the patience.
+            let wait = |rounds: u32| {
+                (tries < self.config.max_attempts
+                    && unanswered.is_some_and(|since| since.elapsed() < self.config.patience))
+                .then(|| backoff(self.config.backoff_base * 2, rounds).min(MAX_PAUSE))
+            };
+            let mut again = false;
             // `Some(to)`: go to the other source at once; `None`: wait and retry.
             let (switch, delay) = match failure {
                 Failure::Cancelled => return WorkerResult::Cancelled,
                 Failure::Fatal(error) => return WorkerResult::Failed(error),
                 Failure::Missing(error) | Failure::Slow(error) => match other {
                     Some(to) => (Some(to), Duration::ZERO),
-                    None => return WorkerResult::Failed(error),
+                    // Not there, while a source that may have it did not answer.
+                    None => match wait(rounds) {
+                        Some(pause) => {
+                            again = true;
+                            (None, pause)
+                        }
+                        None => return WorkerResult::Failed(error),
+                    },
                 },
                 // Continued bytes that do not check out are ours to blame,
                 // not the source's: once more from zero, from the same one.
@@ -1106,7 +1184,11 @@ impl Worker {
                     {
                         (Some(to), Duration::ZERO)
                     } else if transient >= self.config.max_retries {
-                        return WorkerResult::Failed(*error);
+                        let Some(pause) = wait(rounds) else {
+                            return WorkerResult::Failed(*error);
+                        };
+                        again = true;
+                        (None, pause)
                     } else {
                         let delay = match retry_after {
                             Some(wait) if wait > self.config.max_retry_after => {
@@ -1129,9 +1211,26 @@ impl Worker {
                     origin_slow = slow;
                 }
                 route = to;
-                transient = 0;
+                // In a later round each source is asked once.
+                transient = if rounds > 0 {
+                    self.config.max_retries
+                } else {
+                    0
+                };
+            }
+            if again {
+                rounds += 1;
+                (origin_tried, mirror_tried, public_tried) = (false, false, false);
+                route = order
+                    .into_iter()
+                    .find(|source| allowed(*source))
+                    .unwrap_or(Route::Origin);
+                transient = self.config.max_retries;
             }
             self.counters.retries.fetch_add(1, Ordering::Relaxed);
+            if let Some(log) = self.counters.files.get() {
+                log.set(note, FileState::Again);
+            }
             tokio::select! {
                 () = tokio::time::sleep(delay) => {}
                 () = self.stop.cancelled() => return WorkerResult::Cancelled,

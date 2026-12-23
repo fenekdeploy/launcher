@@ -239,6 +239,9 @@ pub enum CrashAction {
     DisableMod,
     /// Give the game `fix.memoryMib`.
     RaiseMemory,
+    /// "Use less memory": put in the mod `fix.memoryMod`, with which the game's Java
+    /// needs less memory, on a phone.
+    SaveMemory,
     /// The launcher's Java `fix.javaMajor`, put in by a repair.
     InstallJava,
     /// Start the game again on the other graphics backend `fix.graphics`.

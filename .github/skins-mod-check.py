@@ -13,9 +13,11 @@ mod/ code:
   version in the loader's metadata would change (.github/gradle/carry_over.py), so the
   file players get carries the older version and is otherwise this build, entry by entry.
 
-The frame counter (fenekskins-frames) and the LabyMod jar are in no list: the launcher
-pins their file, SHA-256 and size in src-tauri/src/skins_mod.rs (`FRAMES`, and the
-`Target::LabyMod` rows of `JARS`), and they are checked the same way.
+The frame counter (fenekskins-frames) is in no list: the launcher pins its file, SHA-256
+and size in src-tauri/src/skins_mod.rs (`FRAMES`), and it is checked the same way. So is
+the LabyMod jar it pins (the `Target::LabyMod` rows of `JARS`). When the list has a newer
+jar of that build, players get the list's, which is compared; the older pinned one is a
+fallback made from an older tag's code, so only its download is checked against the pin.
 
 Anything else, a jar missing on either side, or a download that does not match the list
 fails. Prints jar names, fixed words and counts only.
@@ -106,9 +108,15 @@ def download(file, release, size, folder):
     return path
 
 
+def older(release, version):
+    """Whether mod version `release` came before `version`."""
+    return [int(part) for part in release.split(".")] < [int(part) for part in version.split(".")]
+
+
 def check(built_folder, list_path, download_folder, pinned=(), fetch=download):
-    """`(same, same_but_version, problems)`, each problem a line to print."""
+    """`(same, same_but_version, fallbacks, problems)`, each problem a line to print."""
     version, jars = read_list(list_path)
+    in_list = {jar[0] for jar in jars}
     jars += list(pinned)
     built = {}
     for path in sorted(built_folder.glob("*.jar")):
@@ -118,10 +126,11 @@ def check(built_folder, list_path, download_folder, pinned=(), fetch=download):
         built[parsed[0]] = path
     if len(built) > MAX_JARS:
         raise ValueError("too many jars built")
-    same = same_but_version = 0
+    same = same_but_version = fallbacks = 0
     problems = []
     listed = set()
     for build, file, sha, size in jars:
+        fallback = build in listed and build in in_list
         listed.add(build)
         release = carry_over.build_and_version(file)[1]
         ours = built.get(build)
@@ -131,6 +140,8 @@ def check(built_folder, list_path, download_folder, pinned=(), fetch=download):
         served = fetch(file, release, size, download_folder)
         if hashlib.sha256(served.read_bytes()).hexdigest() != sha:
             problems.append(f"{file}: the download does not match the list")
+        elif fallback and older(release, version):
+            fallbacks += 1
         elif served.read_bytes() == ours.read_bytes():
             same += 1
         elif release != version and carry_over.same_but_version(ours, version, served, release):
@@ -139,7 +150,7 @@ def check(built_folder, list_path, download_folder, pinned=(), fetch=download):
             problems.append(f"{file}: differs from the jar built here")
     for build in sorted(set(built) - listed):
         problems.append(f"{built[build].name}: built here, not in the list")
-    return same, same_but_version, problems
+    return same, same_but_version, fallbacks, problems
 
 
 def main(argv):
@@ -149,10 +160,15 @@ def main(argv):
     folder = pathlib.Path(argv[4])
     folder.mkdir(parents=True, exist_ok=True)
     pinned_jars = pinned(pathlib.Path(argv[3]))
-    same, same_but_version, problems = check(pathlib.Path(argv[1]), pathlib.Path(argv[2]), folder, pinned_jars)
+    same, same_but_version, fallbacks, problems = check(
+        pathlib.Path(argv[1]), pathlib.Path(argv[2]), folder, pinned_jars
+    )
     for line in problems:
         print(line)
-    print(f"the same bytes: {same}, the same but an older version: {same_but_version}, problems: {len(problems)}")
+    print(
+        f"the same bytes: {same}, the same but an older version: {same_but_version}, "
+        f"older built-in jars checked by their sum only: {fallbacks}, problems: {len(problems)}"
+    )
     return 1 if problems else 0
 
 

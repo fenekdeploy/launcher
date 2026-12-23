@@ -335,7 +335,7 @@ impl Installer {
         let executor = Executor::new(
             self.transport.clone(),
             root.clone(),
-            ExecutorConfig::default(),
+            ExecutorConfig::patient(),
         );
         let sink = Sink {
             instance: id.to_string(),

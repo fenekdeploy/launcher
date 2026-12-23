@@ -83,7 +83,40 @@ class SkinsModCheck(unittest.TestCase):
         self.write_list("1.0.28", ["fenekskins-forge-1.12.2-1.0.28.jar"])
         data = (self.served / "fenekskins-frames-1.0.10.jar").read_bytes()
         pinned = [("fenekskins-frames", "fenekskins-frames-1.0.10.jar", hashlib.sha256(data).hexdigest(), len(data))]
-        self.assertEqual(check.check(self.built, self.list, self.down, pinned, fetch=self.fetch), (1, 1, []))
+        self.assertEqual(check.check(self.built, self.list, self.down, pinned, fetch=self.fetch), (1, 1, 0, []))
+
+    def test_an_older_pinned_jar_the_list_replaces_is_only_a_fallback(self):
+        new, old = "fenekskins-labymod-1.21.4-1.0.11.jar", "fenekskins-labymod-1.21.4-1.0.10.jar"
+        jar(self.built / new, "1.0.11", b"new")
+        shutil.copyfile(self.built / new, self.served / new)
+        jar(self.served / old, "1.0.10", b"old")
+        self.write_list("1.0.11", [new])
+        data = (self.served / old).read_bytes()
+        pin = ("fenekskins-labymod-1.21.4", old, hashlib.sha256(data).hexdigest(), len(data))
+        self.assertEqual(check.check(self.built, self.list, self.down, [pin], fetch=self.fetch), (1, 0, 1, []))
+        # Its download must still be the pinned file.
+        bad = (*pin[:2], "0" * 64, pin[3])
+        *_, problems = check.check(self.built, self.list, self.down, [bad], fetch=self.fetch)
+        self.assertEqual(problems, [f"{old}: the download does not match the list"])
+        # A pin of this very version is no fallback: other bytes fail.
+        jar(self.served / new, "1.0.11", b"other")
+        data = (self.served / new).read_bytes()
+        same = (pin[0], new, hashlib.sha256(data).hexdigest(), len(data))
+        *_, problems = check.check(self.built, self.list, self.down, [same], fetch=self.fetch)
+        self.assertIn(f"{new}: differs from the jar built here", problems)
+
+    def test_a_pinned_jar_newer_than_the_tag_is_no_fallback(self):
+        new, newer = "fenekskins-labymod-1.21.4-1.0.9.jar", "fenekskins-labymod-1.21.4-1.0.10.jar"
+        jar(self.built / new, "1.0.9", b"new")
+        shutil.copyfile(self.built / new, self.served / new)
+        jar(self.served / newer, "1.0.10", b"newer")
+        self.write_list("1.0.9", [new])
+        data = (self.served / newer).read_bytes()
+        pin = ("fenekskins-labymod-1.21.4", newer, hashlib.sha256(data).hexdigest(), len(data))
+        self.assertEqual(
+            check.check(self.built, self.list, self.down, [pin], fetch=self.fetch),
+            (1, 0, 0, [f"{newer}: differs from the jar built here"]),
+        )
 
     def test_the_same_and_carried_jars_pass(self):
         jar(self.built / "fenekskins-forge-1.12.2-1.0.28.jar", "1.0.28")
@@ -96,7 +129,7 @@ class SkinsModCheck(unittest.TestCase):
         self.write_list(
             "1.0.28", ["fenekskins-fabric-26.3-1.0.28.jar", "fenekskins-forge-1.12.2-1.0.20.jar"]
         )
-        self.assertEqual(self.run_check(), (1, 1, []))
+        self.assertEqual(self.run_check(), (1, 1, 0, []))
 
     def test_a_jar_with_other_code_fails(self):
         jar(self.built / "fenekskins-forge-1.12.2-1.0.28.jar", "1.0.28")
@@ -104,14 +137,14 @@ class SkinsModCheck(unittest.TestCase):
         self.write_list("1.0.28", ["fenekskins-forge-1.12.2-1.0.28.jar"])
         self.assertEqual(
             self.run_check(),
-            (0, 0, ["fenekskins-forge-1.12.2-1.0.28.jar: differs from the jar built here"]),
+            (0, 0, 0, ["fenekskins-forge-1.12.2-1.0.28.jar: differs from the jar built here"]),
         )
 
     def test_an_older_jar_with_other_code_fails(self):
         jar(self.built / "fenekskins-forge-1.12.2-1.0.28.jar", "1.0.28")
         jar(self.served / "fenekskins-forge-1.12.2-1.0.20.jar", "1.0.20", code=b"other")
         self.write_list("1.0.28", ["fenekskins-forge-1.12.2-1.0.20.jar"])
-        self.assertEqual(self.run_check()[2], ["fenekskins-forge-1.12.2-1.0.20.jar: differs from the jar built here"])
+        self.assertEqual(self.run_check()[3], ["fenekskins-forge-1.12.2-1.0.20.jar: differs from the jar built here"])
 
     def test_a_download_that_is_not_the_lists_fails(self):
         jar(self.built / "fenekskins-forge-1.12.2-1.0.28.jar", "1.0.28")
@@ -121,7 +154,7 @@ class SkinsModCheck(unittest.TestCase):
         )
         self.write_list("1.0.28", ["fenekskins-forge-1.12.2-1.0.28.jar"], sha="0" * 64)
         self.assertEqual(
-            self.run_check()[2], ["fenekskins-forge-1.12.2-1.0.28.jar: the download does not match the list"]
+            self.run_check()[3], ["fenekskins-forge-1.12.2-1.0.28.jar: the download does not match the list"]
         )
 
     def test_jars_missing_on_either_side_fail(self):
@@ -129,7 +162,7 @@ class SkinsModCheck(unittest.TestCase):
         jar(self.served / "fenekskins-forge-1.12.2-1.0.28.jar", "1.0.28")
         self.write_list("1.0.28", ["fenekskins-forge-1.12.2-1.0.28.jar"])
         self.assertEqual(
-            self.run_check()[2],
+            self.run_check()[3],
             [
                 "fenekskins-forge-1.12.2-1.0.28.jar: not built here",
                 "fenekskins-agent-1.8.9-1.0.28.jar: built here, not in the list",

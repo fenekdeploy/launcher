@@ -39,6 +39,10 @@ pub enum Target {
     Minecraft,
     /// The "My reviews" tab, after a developer replied to a review.
     Reviews,
+    /// The window after the last crash, asked for in the console.
+    Crash,
+    /// The same, on the mod the game needs.
+    CrashInstall,
 }
 
 impl Target {
@@ -47,9 +51,13 @@ impl Target {
         let id = match self {
             Self::Project(id) => return Self::project(id).is_some(),
             Self::Chat(id) | Self::World(id) => id,
-            Self::Requests | Self::Chats | Self::Feed | Self::Minecraft | Self::Reviews => {
-                return true;
-            }
+            Self::Requests
+            | Self::Chats
+            | Self::Feed
+            | Self::Minecraft
+            | Self::Reviews
+            | Self::Crash
+            | Self::CrashInstall => return true,
         };
         (1..=64).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
     }
@@ -87,6 +95,15 @@ impl Clicked {
     }
 }
 
+/// Brings the main window to the front on `target`.
+pub fn open<R: Runtime>(app: &AppHandle<R>, target: Target) {
+    if let Some(clicked) = app.try_state::<Clicked>() {
+        clicked.put(target);
+    }
+    app.state::<LifecycleController>().show_main_window(app);
+    let _ = app.emit_to(MAIN_WINDOW, EVENT, ());
+}
+
 /// Listens for clicks on the launcher's notifications from now on.
 pub fn listen<R: Runtime>(app: &AppHandle<R>) {
     use tauri_plugin_notification::NotificationExt as _;
@@ -105,13 +122,12 @@ pub fn listen<R: Runtime>(app: &AppHandle<R>) {
             crate::site_link::arrive(&handle, Target::project(id));
             return;
         }
-        if let Some(target) = target {
-            handle.state::<Clicked>().put(target);
+        match target {
+            Some(target) => open(&handle, target),
+            None => handle
+                .state::<LifecycleController>()
+                .show_main_window(&handle),
         }
-        handle
-            .state::<LifecycleController>()
-            .show_main_window(&handle);
-        let _ = handle.emit_to(MAIN_WINDOW, EVENT, ());
     });
 }
 
@@ -131,10 +147,16 @@ mod tests {
             Target::Feed,
             Target::Minecraft,
             Target::Reviews,
+            Target::Crash,
+            Target::CrashInstall,
         ] {
             assert_eq!(Target::from_extra(&target.extra()), Some(target));
         }
         assert_eq!(Target::Reviews.extra(), json!({ "kind": "reviews" }));
+        assert_eq!(
+            Target::CrashInstall.extra(),
+            json!({ "kind": "crashInstall" })
+        );
         assert_eq!(Target::Requests.extra(), json!({ "kind": "requests" }));
         assert_eq!(
             Target::Chat("a-1".into()).extra(),

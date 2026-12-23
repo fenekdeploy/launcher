@@ -250,6 +250,18 @@ final class ClassFile {
         return false;
     }
 
+    /** Whether the class refers to a class, or an array of one, whose name starts with this. */
+    boolean refersInto(String prefix) {
+        for (int i = 1; i < pool.size(); i++) {
+            String name = className(i);
+            if (name != null && (name.startsWith(prefix)
+                    || (name.startsWith("[") && name.contains("[L" + prefix)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Whether the class refers to a method, of any owner, whose name starts with one of these. */
     boolean refersToMethodNamed(String... prefixes) {
         for (int i = 1; i < pool.size(); i++) {
@@ -482,14 +494,40 @@ final class ClassFile {
     }
 
     static byte[] codeAttribute(int maxStack, int maxLocals, byte[] code) throws IOException {
+        return guardedCode(maxStack, maxLocals, code, 0, 0, 0);
+    }
+
+    /**
+     * A method body whose code before {@code handler} (0 for none) goes there when anything is
+     * thrown, with the method's arguments and the {@code throwable} (its class's index) on the
+     * stack; {@code map} is the index of the name {@code StackMapTable}.
+     */
+    static byte[] guardedCode(int maxStack, int maxLocals, byte[] code, int handler, int throwable,
+            int map) throws IOException {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         DataOutputStream out = new DataOutputStream(buffer);
         out.writeShort(maxStack);
         out.writeShort(maxLocals);
         out.writeInt(code.length);
         out.write(code);
-        out.writeShort(0);
-        out.writeShort(0);
+        out.writeShort(handler == 0 ? 0 : 1);
+        if (handler != 0) {
+            out.writeShort(0);
+            out.writeShort(handler);
+            out.writeShort(handler);
+            out.writeShort(throwable);
+        }
+        out.writeShort(handler == 0 ? 0 : 1);
+        if (handler != 0) {
+            out.writeShort(map);
+            out.writeInt(8);
+            out.writeShort(1);
+            // same_locals_1_stack_item_frame_extended, an object of that class.
+            out.writeByte(247);
+            out.writeShort(handler);
+            out.writeByte(7);
+            out.writeShort(throwable);
+        }
         out.flush();
         return buffer.toByteArray();
     }

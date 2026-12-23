@@ -283,16 +283,22 @@ pub async fn refresh_lists(state: &AppState, measured: bool, reconnected: bool) 
             }
         }
         // The lists the launcher was built with that change without an update.
+        let mut new = Vec::new();
         for (kind, taken) in crate::signed_data::refresh(&root, &client, key).await {
             match taken {
-                crate::signed_data::Taken::New => state
-                    .console()
-                    .info(format!("Signed data from the update server in use: {kind}")),
+                crate::signed_data::Taken::New => new.push(kind.to_string()),
                 crate::signed_data::Taken::Refused => state.console().warn(format!(
                     "Signed data from the update server was refused: {kind}"
                 )),
                 crate::signed_data::Taken::Same => {}
             }
+        }
+        // One entry for all of them: a first start takes some twenty.
+        if !new.is_empty() {
+            state.console().info(format!(
+                "Signed data from the update server in use: {}",
+                new.join(", ")
+            ));
         }
     }
 }

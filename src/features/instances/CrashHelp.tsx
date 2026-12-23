@@ -31,6 +31,7 @@ import { CrashChanges } from './CrashChanges';
 import { crashPlace } from './crashPlace';
 import { CrashHelper } from './CrashHelper';
 import { CrashSearchOffer } from './CrashSearch';
+import { enqueueContent, whenContentOver } from '../downloads/contentJobs';
 import { DriverDialog } from './DriverButton';
 import { LogShareDialog } from '../logShare/LogShareDialog';
 import { ExplanationFeedback } from '../reports/ExplanationFeedback';
@@ -66,6 +67,8 @@ interface CrashHelpProps {
   onPlay?: ((instanceId: string) => void) | undefined;
   /** Without its own frame and title: the window after a crash is the card. */
   bare?: boolean;
+  /** Opens the mod the game needs once the catalog finds it. */
+  install?: boolean;
 }
 
 /** The maker whose page "Update the graphics driver" opens; others get Windows Update. */
@@ -82,6 +85,7 @@ export function CrashHelp({
   busy,
   onPlay,
   bare = false,
+  install = false,
 }: CrashHelpProps) {
   const diagnosis = run.diagnosis;
   // A crash the launcher could not explain teaches the analyser most: its report
@@ -113,7 +117,9 @@ export function CrashHelp({
     ipc
       .modsFix(instance.id, needed)
       .then((answer) => {
-        if (live) setFound({ key, fix: answer });
+        if (!live) return;
+        setFound({ key, fix: answer });
+        if (install && answer !== null && answer.pinned !== true) setAdding(answer);
       })
       .catch(() => {
         // Offline or the catalog does not answer: the other actions stay.
@@ -121,7 +127,32 @@ export function CrashHelp({
     return () => {
       live = false;
     };
-  }, [instance.id, needed, key]);
+  }, [instance.id, needed, key, install]);
+  // The mod with which the game needs less memory: the button is there once the
+  // catalog has a version of it that runs here, and the installation has none.
+  const saverId = diagnosis.actions.includes('save_memory')
+    ? (diagnosis.fix?.memoryMod ?? null)
+    : null;
+  const [saverFound, setSaverFound] = useState<{ run: string; fix: ModsFix | null } | null>(null);
+  const saver =
+    saverFound !== null && saverFound.run === run.runId && saverFound.fix?.installed === null
+      ? saverFound.fix
+      : null;
+  useEffect(() => {
+    if (saverId === null) return;
+    let live = true;
+    ipc
+      .modsFix(instance.id, saverId)
+      .then((fix) => {
+        if (live) setSaverFound({ run: run.runId, fix });
+      })
+      .catch(() => {
+        // Offline or the catalog does not answer: the other actions stay.
+      });
+    return () => {
+      live = false;
+    };
+  }, [instance.id, saverId, run.runId]);
   // The owner's known solution of this crash: its words stand for the
   // general "what to do", its button comes first.
   const signature = diagnosis.signature ?? '';
@@ -196,6 +227,8 @@ export function CrashHelp({
         return disabled !== null && done !== action;
       case 'raise_memory':
         return oneClick.memoryMib !== undefined && done !== action;
+      case 'save_memory':
+        return saver !== null && done !== action;
       case 'install_java':
         return oneClick.javaMajor !== undefined && done !== action;
       case 'switch_graphics':
@@ -236,6 +269,20 @@ export function CrashHelp({
         resolution: instance.resolution,
         memoryAuto: false,
       });
+    // Through the queue in "Downloads", as any mod: the worlds are copied first.
+    if (action === 'save_memory' && saver !== null)
+      return enqueueContent(instance.id, saver.title, {
+        kind: 'mods',
+        version: saver.versionId,
+        ...(saver.replaces === null ? {} : { replaces: saver.replaces }),
+      })
+        .then((job) => whenContentOver(job))
+        .then((job) => {
+          if (job?.state === 'done') return true;
+          if (job?.error) throw job.error as unknown;
+          // The player stopped it in "Downloads".
+          return false;
+        });
     if (action === 'install_java' && oneClick.javaMajor !== undefined)
       return ipc
         .useLauncherJava({ instanceId: instance.id, major: oneClick.javaMajor })
@@ -285,8 +332,8 @@ export function CrashHelp({
     setWorking(action);
     setFixError(null);
     work
-      .then(() => {
-        setFixed({ run: run.runId, action });
+      .then((went) => {
+        if (went !== false) setFixed({ run: run.runId, action });
       })
       .catch((e: unknown) => {
         setFixError(describeIpcError(e));
@@ -354,6 +401,7 @@ export function CrashHelp({
     ((action === 'repair' || action === 'install_java') && (busy || repair.pending || repairing)) ||
     ((action === 'disable_mod' ||
       action === 'raise_memory' ||
+      action === 'save_memory' ||
       action === 'switch_graphics' ||
       action === 'compat_mode' ||
       action === 'without_sandbox' ||
@@ -475,7 +523,14 @@ export function CrashHelp({
       answer?.cause ?? '',
     );
   };
-  const fixText = solution === null ? (compatOffered ? t.compatFix : text.fix) : solution.text;
+  // Where more memory can be given, the general words say that first.
+  const generalFix =
+    saver !== null && oneClick.memoryMib === undefined
+      ? t.memorySaveFix({ mod: saver.title })
+      : compatOffered
+        ? t.compatFix
+        : text.fix;
+  const fixText = solution === null ? generalFix : solution.text;
   const place = crashPlace(diagnosis);
   const facts = [
     run.exitCode !== null && t.exitCode({ code: run.exitCode }),
@@ -666,6 +721,11 @@ export function CrashHelp({
           {t.memoryRaised({ memory: formatBytes(oneClick.memoryMib * 1024 * 1024) })}
         </Notice>
       )}
+      {done === 'save_memory' && saver !== null && (
+        <Notice tone="info">
+          <span dir="auto">{t.memorySaved({ mod: saver.title })}</span>
+        </Notice>
+      )}
       {done === 'install_java' && oneClick.javaMajor !== undefined && (
         <Notice tone="info">{t.javaChosen({ major: oneClick.javaMajor })}</Notice>
       )}
@@ -697,6 +757,8 @@ export function CrashHelp({
             replaces: adding.replaces,
             world: null,
           }}
+          // Opened by itself, it must not take a key still held from the window before.
+          initialFocus={install ? 'dialog' : undefined}
           onClose={() => {
             setAdding(null);
           }}

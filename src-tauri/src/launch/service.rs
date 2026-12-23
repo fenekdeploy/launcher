@@ -2839,7 +2839,11 @@ impl LaunchService {
         .iter()
         .map(|a| redactor.redact(a))
         .collect();
-        console.info(format!("Arguments ({}):", args.len()));
+        console.say(
+            crate::console::Level::Info,
+            format!("Arguments ({}):", args.len()),
+            crate::console::Said::Arguments,
+        );
         // An option and its value on one line: `--username Player`.
         let mut rest = args.iter().peekable();
         while let Some(arg) = rest.next() {
@@ -3876,7 +3880,14 @@ fn explain(
     }
     // Kept with the run's output for the export and a report.
     if let Some(diagnosis) = &diagnosis {
-        state.console().error(diagnosis.console_line());
+        state.console().say(
+            crate::console::Level::Error,
+            diagnosis.console_line(),
+            crate::console::Said::Crash {
+                kind: diagnosis.kind,
+                details: diagnosis.details.clone(),
+            },
+        );
         let record = serde_json::json!({
             "analyzerVersion": crash::ANALYZER_VERSION,
             "diagnosis": diagnosis,
@@ -3894,6 +3905,25 @@ fn explain(
         }
     }
     diagnosis
+}
+
+/// The mods that make the game's Java need less memory, from Smooth play's plan, so
+/// the server can change or drop them: on a phone, with a loader they were measured on.
+fn memory_mods(instance: &crate::storage::models::InstanceFile) -> Vec<String> {
+    use crate::loader::LoaderKind;
+    let fits = instance.loader.as_ref().is_some_and(|l| {
+        matches!(
+            l.kind,
+            LoaderKind::Fabric | LoaderKind::Quilt | LoaderKind::Forge | LoaderKind::NeoForge
+        )
+    });
+    if !crate::smooth::PHONE || !fits {
+        return Vec::new();
+    }
+    match crate::smooth_plan::current().part("ferritecore") {
+        Some(crate::smooth_plan::Part::Mods { has, .. }) => has.clone(),
+        _ => Vec::new(),
+    }
 }
 
 /// The one-click fixes of a crash, from the installation as it is now.
@@ -3955,6 +3985,7 @@ fn offer_fixes(
             // RTX Remix draws through NVIDIA's runtime, never Mesa's.
             compat: (crate::compat::OFFERED && instance.rtx.is_none()).then_some(instance.compat),
             driver_page: cfg!(windows),
+            memory_mods: memory_mods(&instance),
         },
     );
     // A file in use or refused while the data is in a cloud, on a network drive or in a

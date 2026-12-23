@@ -297,7 +297,7 @@ export function ModSafetyDialog(props: ModSafetyDialogProps) {
                 {t.playInOfflineSandbox}
               </Button>
             )}
-            {!blocked && !canOfflineSandbox && (
+            {!blocked && (
               <Button
                 variant="danger"
                 size="small"
@@ -309,16 +309,19 @@ export function ModSafetyDialog(props: ModSafetyDialogProps) {
                 {t.playAnyway}
               </Button>
             )}
-            <Button
-              variant="ghost"
-              size="small"
-              disabled={busy}
-              onClick={() => {
-                void runPrelaunch('cancel');
-              }}
-            >
-              {t.dontStart}
-            </Button>
+            {/* With the sandbox beside them there are three already: the cross says no. */}
+            {(blocked || !canOfflineSandbox) && (
+              <Button
+                variant="ghost"
+                size="small"
+                disabled={busy}
+                onClick={() => {
+                  void runPrelaunch('cancel');
+                }}
+              >
+                {t.dontStart}
+              </Button>
+            )}
           </>
         )}
       </div>

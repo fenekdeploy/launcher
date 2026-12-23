@@ -95,6 +95,10 @@ final class Remapped {
                     return false;
                 }
             }
+            String manifest = java.util.jar.JarFile.MANIFEST_NAME;
+            if (from.getEntry(manifest) != null && to.getEntry(manifest) == null) {
+                return false;
+            }
             // Last, when the classes have told how the game's names changed.
             names.learning = false;
             for (byte[][] pair : wideners) {
@@ -118,7 +122,7 @@ final class Remapped {
 
     /**
      * Whether a manifest says what the addon's does. The remapper drops the sections with the
-     * signatures of its entries; one that is left must be the addon's own.
+     * signatures of its entries, and only those; one that is left must be the addon's own.
      */
     private static boolean sameManifest(byte[] theirs, byte[] mine) throws IOException {
         java.util.jar.Manifest from = new java.util.jar.Manifest(new ByteArrayInputStream(theirs));
@@ -128,7 +132,22 @@ final class Remapped {
                 return false;
             }
         }
+        for (Map.Entry<String, java.util.jar.Attributes> e : from.getEntries().entrySet()) {
+            if (!to.getEntries().containsKey(e.getKey()) && !onlyDigests(e.getValue())) {
+                return false;
+            }
+        }
         return from.getMainAttributes().equals(to.getMainAttributes());
+    }
+
+    /** Whether a manifest's section only signs its entry: {@code SHA-256-Digest} and such. */
+    private static boolean onlyDigests(java.util.jar.Attributes section) {
+        for (Object name : section.keySet()) {
+            if (!name.toString().toLowerCase(java.util.Locale.ROOT).endsWith("-digest")) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -548,6 +567,8 @@ final class Remapped {
         if (!game(to) || own.contains(to)) {
             return false;
         }
+        // A widener also names classes of the game that no class of the addon uses, so one not
+        // learned there is let through: a widener opens the game's members and changes no code.
         String was = learning ? classes.putIfAbsent(from, to) : classes.get(from);
         String back = learning ? classesBack.putIfAbsent(to, from) : classesBack.get(to);
         return (was == null || was.equals(to)) && (back == null || back.equals(from));

@@ -2769,7 +2769,7 @@
     },
     "crash": {
       "title": "Prečo sa hra zastavila",
-      "summary": "Hra sa zastavila: {title}. Príčinu a postup riešenia nájdeš pri inštalácii.",
+      "summary": "Hra sa zastavila: {title}. Pri inštalácii je uvedená príčina aj postup riešenia.",
       "cause": "Príčina",
       "fix": "Čo robiť",
       "known": "Riešenie od tímu launchera",
@@ -2779,7 +2779,7 @@
       "exitCode": "Kód ukončenia {code}",
       "signal": "Signál {signal}",
       "notes": "Ďalšie zistenia",
-      "untrustedTitle": "Antivírus bráni hre zobraziť skiny a servery",
+      "untrustedTitle": "Antivírus bráni hre načítať skiny a pripojiť sa k serverom",
       "untrustedFix": "V antivíruse pridaj Javu medzi výnimky z kontroly HTTPS (zabezpečených pripojení) alebo túto kontrolu vypni.",
       "repairStarted": "Oprava sa spustila.",
       "updateMod": "Aktualizovať {title}",
@@ -2795,7 +2795,7 @@
       "modOn": "Znovu zapnúť",
       "modBackOn": "Mod {name} je znovu zapnutý.",
       "memoryRaised": "Hra má teraz pridelených {memory} pamäte. Spusti ju znova.",
-      "javaChosen": "V rámci opravy sa inštaluje Java {major}. Po dokončení spusti hru.",
+      "javaChosen": "Launcher inštaluje Javu {major}. Po dokončení inštalácie spustite hru.",
       "switchGraphics": "Spustiť cez {backend}",
       "graphicsChosen": "Inštalácia sa teraz spúšťa cez {backend}. V jej nastaveniach sa môžeš vrátiť k možnosti „Ako v hre“.",
       "compatFix": "Nainštaluj najnovší ovládač z webu výrobcu grafickej karty. Ak novší nie je dostupný, zapni režim kompatibility. Hra pôjde pomalšie, ale spustí sa.",
@@ -2821,7 +2821,8 @@
         "compat_mode": "Spustiť v režime kompatibility",
         "without_sandbox": "Spustiť bez sandboxu",
         "move_data": "Presunúť dáta do bezpečného priečinka",
-        "update_driver": "Aktualizovať ovládač grafiky"
+        "update_driver": "Aktualizovať ovládač grafiky",
+        "save_memory": "Znížiť spotrebu pamäte"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Vo Feneku {version} je už táto chyba opravená. Aktualizujte launcher a spustite hru znova.",
       "updateLauncher": "Aktualizovať launcher",
-      "compatAuto": "Grafická karta nedokázala spustiť hru, preto Launcher automaticky zapol režim kompatibility a spúšťa ju znova. Vypnúť ho môžeš v nastaveniach inštalácie.",
+      "compatAuto": "Pre problémy s grafickou kartou sa hra nespustila, preto Launcher automaticky zapol režim kompatibility a spúšťa ju znova. Tento režim môžete vypnúť v nastaveniach inštalácie.",
       "loaderModList": {
         "title": "Chyba v zozname modov {loader}",
         "cause": "V zozname modov v {loader} došlo k pádu. Je to chyba samotného mod loadera, nie vašich modov.",
         "fix": "Nabudúce v zozname modov nepoužívajte vyhľadávanie ani zoradenie. Vaše mody a svety sú v poriadku."
-      }
+      },
+      "memorySaveFix": "Kliknite na „Znížiť spotrebu pamäte“ a Launcher pridá mod {mod}. S ním hra spotrebuje menej pamäte a váš svet sa nezmení. Ak sa hra aj tak zatvára, znížte vzdialenosť vykresľovania alebo odstráňte niektoré mody.",
+      "memorySaved": "Mod {mod} bol pridaný. Hra teraz spotrebuje menej pamäte. Spustite ju znova. Mod môžete odstrániť v zozname modov."
     },
     "reports": {
       "offer": "Odoslať hlásenie vývojárom",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Zdieľať odkaz na denník",
-      "consoleAction": "Odkaz",
+      "consoleAction": "Zdieľať",
       "title": "Zdieľať odkaz na denník hry",
       "intro": "Každý, kto má odkaz, si môže tento denník prečítať počas {days, plural, one {# dňa} few {# dní} many {# dňa} other {# dní}}. Pošli odkaz kamarátovi alebo autorovi modu, ak ťa požiada o denník.",
-      "privacy": "Pred vytvorením odkazu sa odstránia riadky chatu, mená hráčov, IP adresy a adresy serverov, názvy svetov, identifikátory a cesta k tvojmu domovskému priečinku. Názvy a verzie modov zostanú.",
+      "privacy": "Pred vytvorením odkazu sa odstránia riadky chatu, mená hráčov, IP adresy a adresy serverov, názvy svetov, identifikátory a cesta k vášmu domovskému priečinku. Názvy a verzie modov zostanú.",
       "loading": "Pripravuje sa denník…",
       "file": "Súbor",
       "size": "Počet riadkov: {lines, number}, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Otvoriť konzolu",
       "openHint": "V samostatnom okne naživo uvidíš všetko, čo Launcher robí a čo hra vypisuje (Ctrl+Shift+L).",
       "sources": {
-        "all": "Všetko",
         "launcher": "Launcher",
-        "game": "Hra"
+        "game": "Hra",
+        "all": "Launcher a hra"
       },
       "levels": {
         "all": "Všetky úrovne",
         "warn": "Varovania a chyby",
         "error": "Iba chyby"
       },
-      "search": "Filtrovať riadky",
       "follow": "Sledovať",
       "wrap": "Zalamovať riadky",
       "onTop": "Vždy navrchu",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Konzola Launchera",
       "logLabel": "Výstup Launchera a hry",
-      "keeps": "Konzola uchováva {count, plural, one {najnovší # riadok} few {najnovšie # riadky} many {najnovších # riadka} other {najnovších # riadkov}}",
-      "gameStarting": "Hra sa spúšťa",
       "gameRunning": "Hra beží",
-      "gameRunningFor": "Hra beží už {duration}",
       "stopGame": "Zastaviť hru",
       "gameClosing": "Hra ukladá svet a zatvára sa",
-      "viewOptions": "Čo zobraziť"
+      "viewOptions": "Čo zobraziť",
+      "search": "Hľadať v riadkoch",
+      "viewLabel": "Čo zobrazuje konzola",
+      "views": {
+        "steps": "Kroky",
+        "lines": "Všetky riadky"
+      },
+      "stepsEmpty": "Zatiaľ nič. Spustite inštaláciu alebo hru a tu sa zobrazia všetky kroky.",
+      "task": {
+        "installing": "Inštalovanie",
+        "repairing": "Opravovanie",
+        "starting": "Spúšťanie",
+        "installed": "Nainštalované za {duration}",
+        "repaired": "Opravené za {duration}",
+        "played": "Čas hrania: {duration}",
+        "installFailed": "Inštalácia zlyhala",
+        "repairFailed": "Oprava zlyhala",
+        "startFailed": "Hra sa nespustila",
+        "crashed": "Hra spadla",
+        "installCancelled": "Inštalácia zrušená",
+        "repairCancelled": "Oprava zrušená",
+        "startStopped": "Spúšťanie zastavené",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} h {minutes, number} min",
+        "brought": "{files, plural, one {# súbor} few {# súbory} many {# súboru} other {# súborov}}, {bytes}",
+        "count": "{done, number} z {total, number}",
+        "errors": "{count, plural, one {# chyba} few {# chyby} many {# chyby} other {# chýb}}",
+        "again": "Skúšame znova",
+        "notCame": "Nepodarilo sa stiahnuť",
+        "allFiles": "Všetky súbory",
+        "fewerFiles": "Zobraziť menej",
+        "howToFix": "Ako to opraviť",
+        "noLines": "V tomto kroku sa nič nevypísalo.",
+        "steps": {
+          "catalog": {
+            "now": "Katalóg pripravuje súbory",
+            "done": "Katalóg pripravil súbory"
+          },
+          "backup": {
+            "now": "Vytvárame zálohu",
+            "done": "Záloha vytvorená"
+          },
+          "mods": {
+            "later": "Stiahnuť mody",
+            "now": "Sťahujeme mody",
+            "done": "Mody stiahnuté"
+          },
+          "game": {
+            "later": "Stiahnuť Minecraft a Javu{java, select, none {} other { {java}}}",
+            "now": "Sťahujeme Minecraft a Javu{java, select, none {} other { {java}}}",
+            "done": "Minecraft a Java{java, select, none {} other { {java}}} stiahnuté"
+          },
+          "repair": {
+            "later": "Skontrolovať Minecraft a Javu{java, select, none {} other { {java}}}",
+            "now": "Kontrolujeme Minecraft a Javu{java, select, none {} other { {java}}}",
+            "done": "Minecraft a Java{java, select, none {} other { {java}}} skontrolované"
+          },
+          "loader": {
+            "later": "Nainštalovať {loader}",
+            "now": "Inštalujeme {loader}",
+            "done": "{loader} nainštalovaný"
+          }
+        },
+        "modsLoaded": "Mody načítané",
+        "gameLoaded": "Hra načítaná"
+      },
+      "lines": {
+        "total": "{count, plural, one {# riadok} few {# riadky} many {# riadka} other {# riadkov}}",
+        "more": "{count, plural, one {Ešte # riadok} few {Ešte # riadky} many {Ešte # riadka} other {Ešte # riadkov}}",
+        "times": "× {count, number}",
+        "fold": "Zbaliť",
+        "previousError": "Predošlá chyba",
+        "nextError": "Ďalšia chyba"
+      },
+      "said": {
+        "starting": "Spúšťame „{name}“: {mods, plural, =0 {bez modov} one {# mod} few {# mody} many {# modu} other {# modov}}, najviac {memory} pamäte",
+        "arguments": "Parametre spustenia",
+        "crash": "Čo sa stalo: {title}",
+        "exited": "Hra je zatvorená. Čas hrania: {duration}.",
+        "failed": "Hra sa ukončila s chybou. Čas behu: {duration}.",
+        "stopped": "Hra bola zastavená po {duration}.",
+        "cancelled": "Spustenie hry bolo zrušené.",
+        "created": "Inštalácia „{name}“ bola vytvorená.",
+        "done": "{kind, select, repair {Inštalácia „{name}“ bola opravená} other {Inštalácia „{name}“ je pripravená}}: {files, plural, one {# súbor} few {# súbory} many {# súboru} other {# súborov}}, stiahnutých {bytes}",
+        "notDone": "{kind, select, repair {Nepodarilo sa opraviť „{name}“.} other {Nepodarilo sa nainštalovať „{name}“.}}",
+        "called": "{kind, select, repair {Oprava „{name}“ bola zrušená.} other {Inštalácia „{name}“ bola zrušená.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Posledné operácie",

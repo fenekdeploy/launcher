@@ -2611,12 +2611,12 @@
       "fix": "Izay hatao",
       "known": "Vahaolana avy amin'ny ekipan'ny Launcher",
       "evidence": "Andalana mampiseho izany",
-      "suspects": "Mod tondroin'ny tatitra momba ny fianjerana: {mods}",
+      "suspects": "Mod tondroin'ny tatitra momba ny fahatapahan'ny lalao tampoka: {mods}",
       "report": "Tatitra momba ny fianjerana: {file}",
       "exitCode": "Kaody fivoahana {code}",
       "signal": "Famantarana {signal}",
       "notes": "Hita koa",
-      "untrustedTitle": "Sakanan'ny antivirus tsy hahita Skin sy Serveur ny lalao",
+      "untrustedTitle": "Sakanan'ny antivirus tsy hampiditra Skin sy hifandray amin'ny Serveur ny lalao",
       "untrustedFix": "Ao amin'ny antivirus, ampidiro ao amin'ny lisitry ny tsy zahana amin'ny HTTPS (fifandraisana azo antoka) ny Java, na vonoy io fizahana io.",
       "repairStarted": "Nanomboka ny fanamboarana.",
       "updateMod": "Havaozy {title}",
@@ -2632,7 +2632,7 @@
       "modOn": "Velomy indray",
       "modBackOn": "Velona indray ny {name}.",
       "memoryRaised": "Manana fitadidiana {memory} izao ny lalao. Alefaso indray ilay lalao.",
-      "javaChosen": "Mametraka Java {major} ny fanamboarana. Alefaso ny lalao rehefa vita izany.",
+      "javaChosen": "Mametraka Java {major} ny Launcher. Alefaso ny lalao rehefa vita izany.",
       "switchGraphics": "Alefaso amin'ny {backend}",
       "graphicsChosen": "Mandeha amin'ny {backend} izao ny Dika lalao. Azonao averina ho \"Toy ny ao anaty lalao\" izany ao amin'ny fikirakirany.",
       "compatFix": "Apetraho ny driver farany avy amin'ny tranonkalan'ny mpanamboatra ny karatra grafikao. Raha tsy misy vaovao kokoa, velomy ny fomba fampifanarahana. Hiadana kokoa ny lalao, fa hisokatra.",
@@ -2658,7 +2658,8 @@
         "compat_mode": "Alefaso amin'ny fomba fampifanarahana",
         "without_sandbox": "Alefaso tsy misy sandbox",
         "move_data": "Afindrao any anaty lahatahiry azo antoka ny angona",
-        "update_driver": "Havaozy ny mpamily karatra sary"
+        "update_driver": "Havaozy ny mpamily karatra sary",
+        "save_memory": "Ahena ny fitadidiana ampiasaina"
       },
       "kinds": {
         "jvm_option": {
@@ -3033,12 +3034,14 @@
       },
       "fixedIn": "Efa voavaha ao amin'ny Fenek {version} izany. Havaozy ny Launcher dia alefaso indray ny lalao.",
       "updateLauncher": "Havaozy ny Launcher",
-      "compatAuto": "Tsy nahavita nanokatra ny lalao ny karatra grafikao, ka novelomin'ny Launcher ny fomba fampifanarahana ary alefany indray ny lalao. Azonao vonoina ao amin'ny fikirakiran'ny Dika lalao izany.",
+      "compatAuto": "Tsy nisokatra ny lalao noho ny olana tamin'ny karatra grafikao, ka novelomin'ny Launcher ny fomba fampifanarahana ary alefany indray ny lalao. Azonao vonoina ao amin'ny fikirakiran'ny Dika lalao ny fomba fampifanarahana.",
       "loaderModList": {
         "title": "Lesoka amin’ny lisitry ny Mod ao amin’ny {loader}",
         "cause": "Nijanona tampoka ny {loader} tao amin’ny lisitry ny Mod. Ny Mod loader mihitsy no misy lesoka, fa tsy ny Mod-nao.",
         "fix": "Amin’ny manaraka, aza mampiasa ny fikarohana na ny fandaharana ao amin’ny lisitry ny Mod. Tsy misy olana ny Mod sy ny Tontolonao."
-      }
+      },
+      "memorySaveFix": "Tsindrio ny “Ahena ny fitadidiana ampiasaina” dia hapetraky ny Launcher ny Mod {mod}. Mampihena ny fitadidiana ampiasain'ny lalao io Mod io nefa tsy manova ny Tontolonao. Raha mbola mihidy ho azy ny lalao, ahena ny halaviran'ny sary aseho na esory ny Mod sasany.",
+      "memorySaved": "Nampidirina ny Mod {mod}. Hihena izao ny fitadidiana ampiasain'ny lalao. Alefaso indray ny lalao. Azonao esorina ao amin'ny lisitry ny Mod io Mod io."
     },
     "reports": {
       "offer": "Handefa tatitra amin'ny mpamorona",
@@ -3079,10 +3082,10 @@
     },
     "logShare": {
       "action": "Hizara rohin'ny diary",
-      "consoleAction": "Rohy",
+      "consoleAction": "Hizara",
       "title": "Hizara rohin'ny diarin'ny lalao",
       "intro": "Afaka mamaky ity diary ity mandritra ny {days, plural, one {# andro} other {# andro}} izay rehetra manana ilay rohy. Alefaso amin'ny namana na ny mpamorona Mod ilay rohy rehefa mangataka ny diary aminao izy.",
-      "privacy": "Esorina alohan'ny hamoronana ny rohy ny hafatra ao amin'ny resaka, ny anaran'ny mpilalao, ny adiresy IP sy ny adiresin'ny Serveur, ny anaran'ny Tontolo, ny ID ary ny lahatahiry manokanao. Tazonina kosa ny anarana sy ny dikan'ny Mod.",
+      "privacy": "Esorina alohan'ny hamoronana ny rohy ny hafatra ao amin'ny resaka, ny anaran'ny mpilalao, ny adiresy IP sy ny adiresin'ny Serveur, ny anaran'ny Tontolo, ny ID ary ny lalana mankany amin'ny lahatahiry manokanao. Tazonina kosa ny anarana sy ny dikan'ny Mod.",
       "loading": "Manomana ny diary…",
       "file": "Rakitra",
       "size": "Andalana {lines, number}, {size}",
@@ -4047,16 +4050,15 @@
       "open": "Sokafy ny konsoly",
       "openHint": "Mampiseho avy hatrany izay rehetra ataon'ny Launcher sy izay rehetra avoakan'ny lalao, ao anaty fikandrana misaraka (Ctrl+Shift+L).",
       "sources": {
-        "all": "Rehetra",
         "launcher": "Launcher",
-        "game": "Lalao"
+        "game": "Lalao",
+        "all": "Launcher sy lalao"
       },
       "levels": {
         "all": "Haavo rehetra",
         "warn": "Fampitandremana sy hadisoana",
         "error": "Hadisoana ihany"
       },
-      "search": "Sivano ny andalana",
       "follow": "Araho",
       "wrap": "Aforeto ny andalana",
       "onTop": "Ataovy eo ambony",
@@ -4075,13 +4077,97 @@
       },
       "windowTitle": "Konsolin'ny Launcher",
       "logLabel": "Izay avoakan'ny Launcher sy ny lalao",
-      "keeps": "Ny konsoly dia mitahiry ny {count, plural, one {andalana # farany} other {andalana # farany}}",
-      "gameStarting": "Manomboka ny lalao",
       "gameRunning": "Mandeha ny lalao",
-      "gameRunningFor": "Efa nandeha nandritra ny {duration} ny lalao",
       "stopGame": "Atsaharo ny lalao",
       "gameClosing": "Mitahiry ny tontolo ny lalao ary mikatona",
-      "viewOptions": "Izay haseho"
+      "viewOptions": "Izay haseho",
+      "search": "Tadiavo anaty andalana",
+      "viewLabel": "Izay asehon'ny konsoly",
+      "views": {
+        "steps": "Dingana",
+        "lines": "Andalana rehetra"
+      },
+      "stepsEmpty": "Mbola tsy misy. Manomboha mametraka na mandefa lalao, dia hiseho eto ny dingana rehetra.",
+      "task": {
+        "installing": "Mametraka",
+        "repairing": "Manamboatra",
+        "starting": "Manomboka",
+        "installed": "Voapetraka tao anatin'ny {duration}",
+        "repaired": "Voaamboatra tao anatin'ny {duration}",
+        "played": "Nilalao nandritra ny {duration}",
+        "installFailed": "Tsy voapetraka",
+        "repairFailed": "Tsy voaamboatra",
+        "startFailed": "Tsy nanomboka ny lalao",
+        "crashed": "Nikatona tampoka ny lalao",
+        "installCancelled": "Nofoanana ny fametrahana",
+        "repairCancelled": "Nofoanana ny fanamboarana",
+        "startStopped": "Natsahatra ny fanombohana",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} h {minutes, number} min",
+        "brought": "{files, plural, one {rakitra #} other {rakitra #}}, {bytes}",
+        "count": "{done, number} amin'ny {total, number}",
+        "errors": "{count, plural, one {hadisoana #} other {hadisoana #}}",
+        "again": "Manandrana indray",
+        "notCame": "Tsy voasintona",
+        "allFiles": "Rakitra rehetra",
+        "fewerFiles": "Asehoy vitsy kokoa",
+        "howToFix": "Fomba fanamboarana",
+        "noLines": "Tsy nisy navoaka tamin'ity dingana ity.",
+        "steps": {
+          "catalog": {
+            "now": "Manomana ny rakitra ny katalaogy",
+            "done": "Efa nomanin'ny katalaogy ny rakitra"
+          },
+          "backup": {
+            "now": "Mamorona tahiry fiarovana",
+            "done": "Voaforona ny tahiry fiarovana"
+          },
+          "mods": {
+            "later": "Hisintona ny mod",
+            "now": "Misintona ny mod",
+            "done": "Voasintona ny mod"
+          },
+          "game": {
+            "later": "Hisintona Minecraft sy Java{java, select, none {} other { {java}}}",
+            "now": "Misintona Minecraft sy Java{java, select, none {} other { {java}}}",
+            "done": "Voasintona Minecraft sy Java{java, select, none {} other { {java}}}"
+          },
+          "repair": {
+            "later": "Hanamarina Minecraft sy Java{java, select, none {} other { {java}}}",
+            "now": "Manamarina Minecraft sy Java{java, select, none {} other { {java}}}",
+            "done": "Voamarina Minecraft sy Java{java, select, none {} other { {java}}}"
+          },
+          "loader": {
+            "later": "Hametraka {loader}",
+            "now": "Mametraka {loader}",
+            "done": "Voapetraka {loader}"
+          }
+        },
+        "modsLoaded": "Tafiditra ny Mod",
+        "gameLoaded": "Tafiditra ny lalao"
+      },
+      "lines": {
+        "total": "{count, plural, one {andalana #} other {andalana #}}",
+        "more": "{count, plural, one {andalana # fanampiny} other {andalana # fanampiny}}",
+        "times": "× {count, number}",
+        "fold": "Aforeto",
+        "previousError": "Hadisoana teo aloha",
+        "nextError": "Hadisoana manaraka"
+      },
+      "said": {
+        "starting": "Manomboka ny “{name}”: {mods, plural, =0 {tsy misy mod} one {mod #} other {mod #}}, fitadidiana hatramin'ny {memory}",
+        "arguments": "Masontsivana fandefasana ny lalao",
+        "crash": "Ny nitranga: {title}",
+        "exited": "Nikatona ny lalao. Fotoana nilalaovana: {duration}.",
+        "failed": "Nijanona noho ny hadisoana ny lalao rehefa nandeha nandritra ny {duration}.",
+        "stopped": "Natsahatra ny lalao rehefa afaka {duration}.",
+        "cancelled": "Nofoanana ny fanombohana ny lalao.",
+        "created": "Voaforona ny dika lalao “{name}”.",
+        "done": "{kind, select, repair {Voaamboatra ny “{name}”} other {Voapetraka ny “{name}”}}: {files, plural, one {rakitra #} other {rakitra #}}, {bytes} no voasintona",
+        "notDone": "{kind, select, repair {Tsy voaamboatra ny “{name}”.} other {Tsy voapetraka ny “{name}”.}}",
+        "called": "{kind, select, repair {Nofoanana ny fanamboarana ny “{name}”.} other {Nofoanana ny fametrahana ny “{name}”.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Asa farany",

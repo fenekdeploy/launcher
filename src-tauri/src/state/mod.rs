@@ -22,7 +22,7 @@ use uuid::Uuid;
 
 use crate::auth::client_id;
 use crate::catalog::compatibility;
-use crate::console::{self, Console};
+use crate::console::{self, Console, Said};
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::storage::document::SCHEMA_VERSION;
 use crate::storage::models::{
@@ -93,6 +93,8 @@ pub struct AppState {
     activity: ActivityRegistry,
     sink: Box<dyn EventSink>,
     console: Console,
+    /// What the launcher did, step by step, for the console window.
+    steps: crate::steps::Steps,
     /// The current game for the console window, kept in step with `current_run`
     /// Taken only on its own or inside `inner`, never the other way round.
     game: Mutex<Option<GameMark>>,
@@ -237,6 +239,7 @@ impl AppState {
             activity: ActivityRegistry::new(),
             sink,
             console: Console::default(),
+            steps: crate::steps::Steps::default(),
             game: Mutex::new(None),
         };
         state.log_startup();
@@ -246,6 +249,11 @@ impl AppState {
     /// The console journal.
     pub fn console(&self) -> &Console {
         &self.console
+    }
+
+    /// The console's steps.
+    pub fn steps(&self) -> &crate::steps::Steps {
+        &self.steps
     }
 
     /// The console journal after `after`, with the game that runs now. Never
@@ -561,16 +569,35 @@ impl AppState {
 
     /// Records the start of a supervised run.
     pub fn begin_run(&self, run: RunSummary) {
-        self.console.info(format!(
+        let text = format!(
             "Run {} of {}: {}",
             short(&run.run_id),
             self.instance_label(run.instance_id),
             console::name(&run.state)
-        ));
+        );
+        match run.instance_id.and_then(|id| self.instance(id)) {
+            Some(instance) if run.kind == RunKind::Game && run.probe.is_none() => {
+                self.console.say(
+                    console::Level::Info,
+                    text,
+                    Said::Starting {
+                        mods: self.enabled_mod_count(instance.id),
+                        heap_mib: self.heap_for_launch(&instance),
+                        name: instance.display_name,
+                    },
+                );
+            }
+            _ => self.console.info(text),
+        }
         self.publish(
             |data| {
                 self.mark_game(|_| GameMark::begin(&run, Instant::now(), Utc::now()));
                 quiet_downloads(Some(&run));
+                self.steps.run(
+                    &run,
+                    run.instance_id.and_then(|id| data.instances.get(&id)),
+                    self.console.game_errors(),
+                );
                 data.current_run = Some(run);
                 true
             },
@@ -588,6 +615,7 @@ impl AppState {
                     update(run);
                     self.mark_game(|before| GameMark::update(before, run, Instant::now()));
                     quiet_downloads(Some(run));
+                    self.steps.run(run, None, console.game_errors());
                     if run.state != before {
                         console.info(format!(
                             "Run {}: {}",
@@ -612,6 +640,7 @@ impl AppState {
                     self.mark_game(|_| None);
                     quiet_downloads(None);
                     log_run_end(&self.console, &run);
+                    self.steps.run_ended(&run, self.console.game_errors());
                     data.last_run = Some(run);
                     true
                 }
@@ -651,6 +680,7 @@ impl AppState {
 
     /// Inserts or updates a background preparing-pack entry and announces it.
     pub fn upsert_preparing_pack(&self, view: dto::PreparingPackView) {
+        self.steps.preparing(&view, Utc::now());
         self.publish(
             |data| {
                 if let Some(slot) = data.preparing_packs.iter_mut().find(|p| p.id == view.id) {
@@ -669,6 +699,7 @@ impl AppState {
 
     /// Removes a background preparing-pack entry by ID and announces it.
     pub fn remove_preparing_pack(&self, id: &str) -> bool {
+        self.steps.not_prepared(id, Utc::now());
         let mut removed = false;
         self.publish(
             |data| {
@@ -1324,8 +1355,24 @@ impl AppState {
                 }
                 text.push(')');
             }
-            self.console.info(text);
+            if matches!(update.kind, OperationKind::Install | OperationKind::Repair) {
+                self.console.say(
+                    console::Level::Info,
+                    text,
+                    Said::Phase {
+                        kind: update.kind,
+                        phase: update.phase,
+                    },
+                );
+            } else {
+                self.console.info(text);
+            }
         }
+        self.steps.progress(
+            &update,
+            update.instance_id.and_then(|id| data.instances.get(&id)),
+            Utc::now(),
+        );
         let progress = OperationProgress {
             session_epoch: self.epoch.clone(),
             operation_id: update.operation_id,
@@ -1360,6 +1407,26 @@ impl AppState {
             mib(result.network_bytes),
             result.reused_files
         );
+        let installed = matches!(result.kind, OperationKind::Install | OperationKind::Repair);
+        let instance = result
+            .instance_id
+            .filter(|_| installed)
+            .and_then(|id| self.instance(id));
+        let say = |level, text: String| match &instance {
+            Some(instance) => self.console.say(
+                level,
+                text,
+                Said::Finished {
+                    kind: result.kind,
+                    outcome: result.outcome,
+                    name: instance.display_name.clone(),
+                    files: result.downloaded_files + result.reused_files,
+                    bytes: result.network_bytes,
+                },
+            ),
+            None if level == console::Level::Error => self.console.error(text),
+            None => self.console.info(text),
+        };
         match &result.error {
             Some(error) if result.outcome == Outcome::Failed => {
                 // A network failure's cause in fixed words (`net::transport_cause`).
@@ -1369,16 +1436,20 @@ impl AppState {
                         format!(", other: {chain}")
                     }
                     (Some(c), _) => format!(", {c}"),
-                    _ => String::new(),
+                    // Which file it failed on, where the error names one.
+                    _ => detail("file").map_or_else(String::new, |f| format!(", file {f}")),
                 };
-                self.console.error(format!(
-                    "{text} — {} ({}{cause}, diagnostic {})",
-                    error.message,
-                    console::name(&error.code),
-                    error.diagnostic_id
-                ))
+                say(
+                    console::Level::Error,
+                    format!(
+                        "{text} — {} ({}{cause}, diagnostic {})",
+                        error.message,
+                        console::name(&error.code),
+                        error.diagnostic_id
+                    ),
+                );
             }
-            _ => self.console.info(text),
+            _ => say(console::Level::Info, text),
         }
         self.publish(
             |data| {
@@ -1396,6 +1467,10 @@ impl AppState {
                 {
                     data.operation_progress = None;
                 }
+                self.steps.finished(
+                    &result,
+                    result.instance_id.and_then(|id| data.instances.get(&id)),
+                );
                 data.recent_operations.push_front(result.clone());
                 data.recent_operations.truncate(RECENT_OPERATIONS);
                 true
@@ -1430,15 +1505,21 @@ impl AppState {
     ) -> LauncherResult<InstanceSummary> {
         let result = self.create_instance_inner(request, mods);
         match &result {
-            Ok(i) => self.console.info(format!(
-                "Created installation \"{}\" (Minecraft {}{})",
-                i.display_name,
-                i.version_id,
-                i.loader
-                    .as_ref()
-                    .map(|l| format!(", {} {}", l.kind.name(), l.version))
-                    .unwrap_or_default()
-            )),
+            Ok(i) => self.console.say(
+                console::Level::Info,
+                format!(
+                    "Created installation \"{}\" (Minecraft {}{})",
+                    i.display_name,
+                    i.version_id,
+                    i.loader
+                        .as_ref()
+                        .map(|l| format!(", {} {}", l.kind.name(), l.version))
+                        .unwrap_or_default()
+                ),
+                Said::Created {
+                    name: i.display_name.clone(),
+                },
+            ),
             Err(e) => self
                 .console
                 .warn(format!("Creating an installation failed: {}", e.message)),
@@ -3480,9 +3561,20 @@ fn log_run_end(console: &Console, run: &RunSummary) {
     if run.logging_degraded {
         text.push_str("; the output log could not be written");
     }
-    match &run.error {
-        Some(error) => console.error(format!("{text} — {}", error.message)),
-        None => console.info(text),
+    let (level, text) = match &run.error {
+        Some(error) => (console::Level::Error, format!("{text} — {}", error.message)),
+        None => (console::Level::Info, text),
+    };
+    if run.kind == RunKind::Game && run.probe.is_none() {
+        let ended = Said::Ended {
+            state: run.state,
+            ms: run.duration_ms,
+        };
+        console.say(level, text, ended);
+    } else if level == console::Level::Error {
+        console.error(text);
+    } else {
+        console.info(text);
     }
 }
 
@@ -3721,4 +3813,4 @@ pub fn game_start(run: Option<&RunSummary>) -> Option<i64> {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

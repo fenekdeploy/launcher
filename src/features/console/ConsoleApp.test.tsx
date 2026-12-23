@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ConsoleEntry, ConsolePage, ConsoleRun, StopAnswer } from '../../lib/contracts';
 import { THEME_STORAGE_KEY } from '../../lib/theme';
-import { ConsoleApp, ON_TOP_STORAGE_KEY, POLL_MS, WRAP_STORAGE_KEY } from './ConsoleApp';
+import { ConsoleApp, ON_TOP_STORAGE_KEY, VIEW_STORAGE_KEY, WRAP_STORAGE_KEY } from './ConsoleApp';
 
 const at = '2026-10-17T12:00:00.000Z';
 const entries: ConsoleEntry[] = [
@@ -24,7 +24,21 @@ function firstPage(after: number, missed: number): ConsolePage {
   return after === 0 ? { entries, lastSeq: 6, missed } : { entries: [], lastSeq: 6, missed: 0 };
 }
 
+/** Picks from the ⋯ menu. */
+function choose(name: string, role: 'menuitem' | 'menuitemcheckbox' = 'menuitem') {
+  fireEvent.click(screen.getByRole('button', { name: 'More' }));
+  fireEvent.click(screen.getByRole(role, { name }));
+}
+
+/** Picks whose lines show. */
+function showFrom(value: 'all' | 'launcher' | 'game') {
+  fireEvent.change(screen.getByRole('combobox', { name: 'Show lines from' }), {
+    target: { value },
+  });
+}
+
 afterEach(() => {
+  window.localStorage.removeItem(VIEW_STORAGE_KEY);
   vi.useRealTimers();
   window.localStorage.removeItem(THEME_STORAGE_KEY);
   window.localStorage.removeItem(WRAP_STORAGE_KEY);
@@ -32,7 +46,11 @@ afterEach(() => {
   delete document.documentElement.dataset.theme;
 });
 
-describe('ConsoleApp', () => {
+describe('ConsoleApp, all lines', () => {
+  beforeEach(() => {
+    window.localStorage.setItem(VIEW_STORAGE_KEY, 'lines');
+  });
+
   it('polls the journal from where it stopped and filters lines', async () => {
     const reads: number[] = [];
     let delivered = false;
@@ -55,26 +73,24 @@ describe('ConsoleApp', () => {
       expect(reads.slice(0, 2)).toEqual([0, 6]);
     });
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Game' }));
+    showFrom('game');
     expect(screen.queryByText('Launcher 0.1.0 started')).not.toBeInTheDocument();
     expect(screen.getByText('2 of 3 lines')).toBeVisible();
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Show levels' }), {
-      target: { value: 'error' },
-    });
+    choose('Errors only', 'menuitemcheckbox');
     expect(screen.queryByText('[main/WARN]: Low memory')).not.toBeInTheDocument();
     expect(screen.getByText('[Render thread/ERROR]: crash')).toBeVisible();
 
-    fireEvent.click(screen.getByRole('radio', { name: 'All' }));
-    fireEvent.change(screen.getByRole('combobox', { name: 'Show levels' }), {
-      target: { value: 'all' },
-    });
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Filter lines' }), {
+    showFrom('all');
+    // A second press shows every level again.
+    choose('Errors only', 'menuitemcheckbox');
+    expect(screen.getByText('3 lines')).toBeVisible();
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Find in lines' }), {
       target: { value: 'memory' },
     });
     expect(screen.getByText('1 of 3 lines')).toBeVisible();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    choose('Clear');
     expect(screen.getByText(/^Nothing yet/)).toBeVisible();
   });
 
@@ -86,21 +102,67 @@ describe('ConsoleApp', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     render(<ConsoleApp />);
     const log = await screen.findByRole('log', { name: 'Launcher and game output' });
-    const first = (await within(log).findByText('Launcher 0.1.0 started')).parentElement;
+    const first = (await within(log).findByText('Launcher 0.1.0 started')).closest('[data-seq]');
     expect(first).not.toBeNull();
     expect(within(first as HTMLElement).getByText('Launcher')).toBeVisible();
-    expect(screen.getByText('The console keeps the newest 10,000 lines')).toBeVisible();
     // The dropped count grows with each read: it is shown, not read out every time.
     const dropped = screen.getByText(/older lines were dropped/);
     expect(dropped.closest('[role]')).toBeNull();
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Game' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
-    expect(await screen.findByRole('button', { name: 'Copied' })).toBeVisible();
-    const time = within(log).getAllByText(/^\d\d:\d\d:\d\d\.\d{3}$/)[0]?.textContent ?? '';
+    showFrom('game');
+    choose('Copy');
+    expect(await screen.findByText('Copied')).toBeVisible();
+    // By the second on the screen, with the milliseconds in the copy.
+    const time = `${within(log).getAllByText(/^\d\d:\d\d:\d\d$/)[0]?.textContent ?? ''}.000`;
     expect(writeText).toHaveBeenCalledWith(
       `${time} GAME [main/WARN]: Low memory\n${time} GAME [Render thread/ERROR]: crash`,
     );
+  });
+
+  it('opens a fold by a press or for a match inside, and goes from error to error', async () => {
+    const game = (seq: number, text: string, level: ConsoleEntry['level'] = 'info') =>
+      ({ seq, at, source: 'game', level, text }) satisfies ConsoleEntry;
+    const page: ConsoleEntry[] = [
+      game(1, '[main/ERROR]: first', 'error'),
+      game(2, '\tat a.B.c(B.java:1)\n\tat a.B.d(B.java:2)\n\tat a.B.e(B.java:3)'),
+      game(3, '\tat deep.Inside.run(X.java:1)'),
+      game(4, 'tick', 'warn'),
+      game(5, 'tick', 'warn'),
+      game(6, '[main/ERROR]: second', 'error'),
+    ];
+    mockIPC((cmd, args) => {
+      if (cmd !== 'read_console') return null;
+      const first = (args as { after: number }).after === 0;
+      return { entries: first ? page : [], lastSeq: 6, missed: 0 } satisfies ConsolePage;
+    });
+    render(<ConsoleApp />);
+    const stack = await screen.findByRole('button', { name: '4 more lines' });
+    expect(screen.getByRole('button', { name: '× 2' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText(/deep\.Inside/)).toBeNull();
+    fireEvent.click(stack);
+    expect(screen.getByText(/deep\.Inside/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse' }));
+    expect(screen.queryByText(/deep\.Inside/)).toBeNull();
+
+    // The newest first by "previous", then round again.
+    const here = () => document.querySelector('[aria-current="true"]')?.textContent ?? '';
+    expect(screen.getByText('2 errors')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Previous error' }));
+    expect(here()).toContain('second');
+    fireEvent.click(screen.getByRole('button', { name: 'Previous error' }));
+    expect(here()).toContain('first');
+    fireEvent.click(screen.getByRole('button', { name: 'Previous error' }));
+    expect(here()).toContain('second');
+    fireEvent.click(screen.getByRole('button', { name: 'Next error' }));
+    expect(here()).toContain('first');
+
+    showFrom('all');
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Find in lines' }), {
+      target: { value: 'x.java:1' },
+    });
+    expect(screen.getByText('3 of 6 lines')).toBeVisible();
+    // It was closed by a press above, which stands.
+    expect(screen.queryByText(/deep\.Inside/)).toBeNull();
   });
 
   it('bounds the filter text', async () => {
@@ -108,7 +170,7 @@ describe('ConsoleApp', () => {
       cmd === 'read_console' ? firstPage((args as { after: number }).after, 0) : null,
     );
     render(<ConsoleApp />);
-    const search = await screen.findByRole('searchbox', { name: 'Filter lines' });
+    const search = await screen.findByRole('searchbox', { name: 'Find in lines' });
     expect(search).toHaveAttribute('maxlength', '200');
     fireEvent.change(search, { target: { value: 'x'.repeat(500) } });
     expect(search).toHaveValue('x'.repeat(200));
@@ -137,71 +199,6 @@ describe('ConsoleApp', () => {
     expect(document.documentElement.dataset.theme).toBeUndefined();
   });
 
-  it('says on the status line that a game runs and for how long', async () => {
-    // Each step is the next read: the test moves the clock instead of waiting for it.
-    vi.useFakeTimers();
-    let run: ConsoleRun | undefined = { state: 'preflight' };
-    let answers = true;
-    mockIPC((cmd, args) => {
-      if (cmd !== 'read_console') return null;
-      if (!answers) throw new Error('gone');
-      const page = firstPage((args as { after: number }).after, 0);
-      return run === undefined ? page : { ...page, run };
-    });
-    const writeText = vi.fn(() => Promise.resolve());
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    /** Lets `ms` go by, with the answers that come meanwhile shown. */
-    const pass = async (ms: number) => {
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(ms);
-      });
-    };
-    render(<ConsoleApp />);
-    await pass(0);
-    const starting = screen.getByText('Game starting');
-    // Shown, not read out: it changes while the game runs.
-    expect(starting.closest('[role],[aria-live]')).toBeNull();
-    const shows = async (state: ConsoleRun['state'], runningMs: number, text: string) => {
-      run = { state, runningMs };
-      await pass(POLL_MS);
-      expect(screen.getByText(text)).toBeVisible();
-    };
-    // Whole minutes: 42 minutes 59 seconds is still 42 minutes.
-    await shows('running', 42 * 60_000 + 59_000, 'Game running for 42 minutes');
-    await shows('running', 65 * 60_000, 'Game running for 1 hour 5 minutes');
-    await shows('running', 30_000, 'Game running for less than a minute');
-    await shows('stopping', 30_000, 'The game is saving the world and closing');
-    // A time that is not known or cannot be true is left out.
-    await shows('running', 2 * 60_000, 'Game running for 2 minutes');
-    run = { state: 'running' };
-    await pass(POLL_MS);
-    expect(screen.getByText('Game running')).toBeVisible();
-    for (const junk of [-5, Number.NaN, Number.POSITIVE_INFINITY, 1e300]) {
-      await shows('running', 2 * 60_000, 'Game running for 2 minutes');
-      await shows('running', junk, 'Game running');
-    }
-
-    // It is not a journal line: Copy leaves it out and Clear keeps it.
-    fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
-    await pass(0);
-    expect(screen.getByRole('button', { name: 'Copied' })).toBeVisible();
-    const copied = String((writeText.mock.calls as unknown as string[][])[0]?.[0]);
-    expect(copied.split('\n')).toHaveLength(entries.length);
-    expect(copied).not.toMatch(/Game (running|starting)/);
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
-    expect(screen.getByText('Game running')).toBeVisible();
-
-    run = undefined;
-    await pass(POLL_MS);
-    expect(screen.queryByText(/^Game (running|starting)/)).toBeNull();
-    await shows('running', 60_000, 'Game running for 1 minute');
-    // Without an answer the window cannot know that the game still runs.
-    answers = false;
-    await pass(POLL_MS);
-    expect(screen.getByRole('alert')).toHaveTextContent('isn’t responding');
-    expect(screen.queryByText(/^Game (running|starting)/)).toBeNull();
-  });
-
   it('draws only the lines near the view out of 10,000 and copies them all', async () => {
     const many: ConsoleEntry[] = Array.from({ length: 10_000 }, (_, i) => ({
       seq: i + 1,
@@ -219,40 +216,18 @@ describe('ConsoleApp', () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
     render(<ConsoleApp />);
-    await screen.findByText('10,000 of 10,000 lines');
+    await screen.findByText('10,000 lines');
     const log = screen.getByRole('log', { name: 'Launcher and game output' });
     const rows = log.querySelectorAll('[data-seq]').length;
     expect(rows).toBeGreaterThan(0);
     expect(rows).toBeLessThan(200);
-    fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    choose('Copy');
     await waitFor(() => {
       expect(writeText).toHaveBeenCalled();
     });
     expect(
       String((writeText.mock.calls as unknown as string[][])[0]?.[0]).split('\n'),
     ).toHaveLength(10_000);
-  });
-
-  it('keeps the newest line in view when the status line changes', async () => {
-    // Changed by the test while the window polls.
-    const core: { run?: ConsoleRun } = {};
-    mockIPC((cmd, args) => {
-      if (cmd !== 'read_console') return null;
-      const page = firstPage((args as { after: number }).after, 0);
-      return core.run === undefined ? page : { ...page, run: core.run };
-    });
-    render(<ConsoleApp />);
-    const log = await screen.findByRole('log', { name: 'Launcher and game output' });
-    await within(log).findByText('Launcher 0.1.0 started');
-    // A taller status line makes the log shorter without a new line in it.
-    const pinned = vi.fn();
-    Object.defineProperty(log, 'scrollHeight', { configurable: true, get: () => 900 });
-    Object.defineProperty(log, 'scrollTop', { configurable: true, get: () => 0, set: pinned });
-    core.run = { state: 'running', runningMs: 60_000 };
-    await screen.findByText('Game running for 1 minute');
-    await waitFor(() => {
-      expect(pinned).toHaveBeenCalledWith(900);
-    });
   });
 
   it('wraps lines and keeps itself on top as chosen, and remembers both', async () => {
@@ -268,12 +243,10 @@ describe('ConsoleApp', () => {
     });
     const { unmount } = render(<ConsoleApp />);
     const log = await screen.findByRole('log', { name: 'Launcher and game output' });
-    const wrap = screen.getByRole('checkbox', { name: 'Wrap lines' });
     const top = screen.getByRole('checkbox', { name: 'Keep on top' });
-    expect(wrap).toBeChecked();
     expect(top).not.toBeChecked();
     expect(log).not.toHaveAttribute('data-wrap');
-    fireEvent.click(wrap);
+    choose('Wrap lines', 'menuitemcheckbox');
     expect(log).toHaveAttribute('data-wrap', 'off');
     fireEvent.click(top);
     await waitFor(() => {
@@ -282,7 +255,7 @@ describe('ConsoleApp', () => {
     unmount();
     // The next console window opens as it was left.
     render(<ConsoleApp />);
-    expect(screen.getByRole('checkbox', { name: 'Wrap lines' })).not.toBeChecked();
+    expect(await screen.findByRole('log')).toHaveAttribute('data-wrap', 'off');
     expect(screen.getByRole('checkbox', { name: 'Keep on top' })).toBeChecked();
     // Junk in the storage is the default.
     window.localStorage.setItem(WRAP_STORAGE_KEY, 'junk');
@@ -374,8 +347,37 @@ describe('ConsoleApp', () => {
     });
     // A crash search's run is not the player's game.
     core.run = { state: 'running', runningMs: 5_000, probe: true };
-    await screen.findByText('Game running for less than a minute');
-    expect(screen.queryByRole('button', { name: 'Stop game' })).toBeNull();
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Stop game' })).toBeNull();
+    });
+  });
+
+  it('shows a line once when the view is left and opened again during a read', async () => {
+    const answers: (() => void)[] = [];
+    mockIPC((cmd, args) => {
+      if (cmd !== 'read_console') return null;
+      const page = firstPage((args as { after: number }).after, 0);
+      return new Promise<ConsolePage>((resolve) => {
+        answers.push(() => {
+          resolve(page);
+        });
+      });
+    });
+    render(<ConsoleApp />);
+    await waitFor(() => {
+      expect(answers).toHaveLength(1);
+    });
+    fireEvent.click(screen.getByRole('radio', { name: 'Steps' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'All lines' }));
+    await waitFor(() => {
+      expect(answers).toHaveLength(2);
+    });
+    for (const answer of answers) answer();
+    await screen.findByText('Launcher 0.1.0 started');
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.getAllByText('Launcher 0.1.0 started')).toHaveLength(1);
   });
 
   it('says when the core does not answer', async () => {
@@ -396,13 +398,13 @@ describe('ConsoleApp', () => {
     expect(await screen.findByText('Launcher 0.1.0 started')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(back).toHaveBeenCalledOnce();
-    // No window to keep on top; the level and the switches open from the sliders.
+    // No window to keep on top; the source and the level open from the sliders.
     expect(screen.queryByRole('checkbox', { name: 'Keep on top' })).toBeNull();
     expect(screen.queryByRole('combobox', { name: 'Show levels' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'What to show' }));
-    expect(screen.getByRole('checkbox', { name: 'Wrap lines' })).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'More' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Clear' }));
+    expect(screen.getByRole('combobox', { name: 'Show levels' })).toBeVisible();
+    expect(screen.getByRole('combobox', { name: 'Show lines from' })).toBeVisible();
+    choose('Clear');
     expect(screen.queryByText('Launcher 0.1.0 started')).not.toBeInTheDocument();
   });
 });

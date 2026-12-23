@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-console-cancel-task"
+description = "Enables the console_cancel_task command without any pre-configured scope."
+commands.allow = ["console_cancel_task"]
+
+[[permission]]
+identifier = "deny-console-cancel-task"
+description = "Denies the console_cancel_task command without any pre-configured scope."
+commands.deny = ["console_cancel_task"]

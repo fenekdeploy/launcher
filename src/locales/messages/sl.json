@@ -2769,7 +2769,7 @@
     },
     "crash": {
       "title": "Zakaj se je igra ustavila",
-      "summary": "Igra se je ustavila: {title}. Vzrok in rešitev najdeš ob namestitvi.",
+      "summary": "Igra se je ustavila: {title}. Ob namestitvi sta prikazana vzrok in rešitev.",
       "cause": "Vzrok",
       "fix": "Kaj storiti",
       "known": "Rešitev ekipe zaganjalnika",
@@ -2779,7 +2779,7 @@
       "exitCode": "Izhodna koda {code}",
       "signal": "Signal {signal}",
       "notes": "Najdeno tudi",
-      "untrustedTitle": "Protivirusni program igri preprečuje dostop do izgledov in strežnikov",
+      "untrustedTitle": "Protivirusni program igri preprečuje nalaganje izgledov in povezovanje s strežniki",
       "untrustedFix": "V protivirusnem programu dodaj Javo med izjeme pri pregledovanju HTTPS (varnih povezav) ali izklopi to pregledovanje.",
       "repairStarted": "Popravilo se je začelo.",
       "updateMod": "Posodobi {title}",
@@ -2795,7 +2795,7 @@
       "modOn": "Znova vklopi",
       "modBackOn": "Mod {name} je znova vklopljen.",
       "memoryRaised": "Igra ima zdaj na voljo {memory} pomnilnika. Znova jo zaženi.",
-      "javaChosen": "Med popravilom se namešča Java {major}. Ko bo popravilo končano, zaženi igro.",
+      "javaChosen": "Zaganjalnik namešča Javo {major}. Ko bo namestitev končana, zaženite igro.",
       "switchGraphics": "Zaženi z {backend}",
       "graphicsChosen": "Namestitev se zdaj zaganja z {backend}. V njenih nastavitvah lahko preklopiš nazaj na »Kot v igri«.",
       "compatFix": "Namesti najnovejši gonilnik s spletnega mesta proizvajalca grafične kartice. Če novejšega ni, vklopi združljivostni način. Igra bo delovala počasneje, vendar se bo zagnala.",
@@ -2821,7 +2821,8 @@
         "compat_mode": "Zaženi v združljivostnem načinu",
         "without_sandbox": "Zaženi brez peskovnika",
         "move_data": "Premakni podatke v varno mapo",
-        "update_driver": "Posodobi grafični gonilnik"
+        "update_driver": "Posodobi grafični gonilnik",
+        "save_memory": "Zmanjšaj porabo pomnilnika"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Ta težava je odpravljena v različici Fenek {version}. Posodobite zaganjalnik in znova zaženite igro.",
       "updateLauncher": "Posodobi zaganjalnik",
-      "compatAuto": "Grafična kartica ni mogla zagnati igre, zato je zaganjalnik sam vklopil združljivostni način in igro znova zaganja. Ta način lahko izklopiš v nastavitvah namestitve.",
+      "compatAuto": "Igra se zaradi težav z grafično kartico ni zagnala, zato je zaganjalnik sam vklopil združljivostni način in igro znova zaganja. Ta način lahko izklopite v nastavitvah namestitve.",
       "loaderModList": {
         "title": "Napaka na seznamu modov {loader}",
         "cause": "Nalagalnik {loader} se je sesul pri prikazu seznama modov. Napaka je v nalagalniku, ne v vaših modih.",
         "fix": "Naslednjič na seznamu modov ne uporabljajte iskanja in razvrščanja. Z vašimi modi in svetovi je vse v redu."
-      }
+      },
+      "memorySaveFix": "Pritisnite »Zmanjšaj porabo pomnilnika«, da namestite mod {mod}. Ta zmanjša porabo pomnilnika, ne da bi spremenil vaš svet. Če se igra še vedno zapira, zmanjšajte razdaljo izrisovanja ali odstranite nekaj modov.",
+      "memorySaved": "Mod {mod} je dodan. Igra bo zdaj porabila manj pomnilnika. Znova jo zaženite. Mod lahko odstranite na seznamu modov."
     },
     "reports": {
       "offer": "Pošlji poročilo razvijalcem",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Deli povezavo do dnevnika",
-      "consoleAction": "Povezava",
+      "consoleAction": "Deli",
       "title": "Deli povezavo do dnevnika igre",
       "intro": "Vsakdo s povezavo lahko ta dnevnik bere {days, plural, one {# dan} two {# dneva} few {# dni} other {# dni}}. Pošlji jo prijatelju ali avtorju moda, če te prosi za dnevnik.",
-      "privacy": "Pred ustvarjanjem povezave se odstranijo sporočila klepeta, imena igralcev, naslovi IP in naslovi strežnikov, imena svetov, identifikatorji in tvoja domača mapa. Imena in različice modov ostanejo.",
+      "privacy": "Pred ustvarjanjem povezave se odstranijo sporočila klepeta, imena igralcev, naslovi IP in naslovi strežnikov, imena svetov, identifikatorji in pot do vaše domače mape. Imena in različice modov ostanejo.",
       "loading": "Pripravljanje dnevnika …",
       "file": "Datoteka",
       "size": "Vrstice: {lines, number}, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Odpri konzolo",
       "openHint": "V ločenem oknu sproti prikazuje vse, kar počne zaganjalnik in kar izpisuje igra (Ctrl+Shift+L).",
       "sources": {
-        "all": "Vse",
         "launcher": "Zaganjalnik",
-        "game": "Igra"
+        "game": "Igra",
+        "all": "Zaganjalnik in igra"
       },
       "levels": {
         "all": "Vse ravni",
         "warn": "Opozorila in napake",
         "error": "Samo napake"
       },
-      "search": "Filtriraj vrstice",
       "follow": "Sledi",
       "wrap": "Prelomi vrstice",
       "onTop": "Vedno na vrhu",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Konzola zaganjalnika",
       "logLabel": "Izpis zaganjalnika in igre",
-      "keeps": "Konzola hrani {count, plural, one {najnovejšo # vrstico} two {najnovejši # vrstici} few {najnovejše # vrstice} other {najnovejših # vrstic}}",
-      "gameStarting": "Igra se zaganja",
       "gameRunning": "Igra teče",
-      "gameRunningFor": "Igra teče že {duration}",
       "stopGame": "Ustavi igro",
       "gameClosing": "Igra shranjuje svet in se zapira",
-      "viewOptions": "Kaj prikazati"
+      "viewOptions": "Kaj prikazati",
+      "search": "Poišči v vrsticah",
+      "viewLabel": "Kaj prikazuje konzola",
+      "views": {
+        "steps": "Koraki",
+        "lines": "Vse vrstice"
+      },
+      "stepsEmpty": "Za zdaj še nič. Začnite namestitev ali zaženite igro in tukaj se bodo prikazali vsi koraki.",
+      "task": {
+        "installing": "Nameščanje",
+        "repairing": "Popravljanje",
+        "starting": "Zaganjanje",
+        "installed": "Nameščeno v {duration}",
+        "repaired": "Popravljeno v {duration}",
+        "played": "Čas igranja: {duration}",
+        "installFailed": "Namestitev ni uspela",
+        "repairFailed": "Popravilo ni uspelo",
+        "startFailed": "Igra se ni zagnala",
+        "crashed": "Igra se je sesula",
+        "installCancelled": "Namestitev preklicana",
+        "repairCancelled": "Popravilo preklicano",
+        "startStopped": "Zagon ustavljen",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} h {minutes, number} min",
+        "brought": "{files, plural, one {# datoteka} two {# datoteki} few {# datoteke} other {# datotek}}, {bytes}",
+        "count": "{done, number} od {total, number}",
+        "errors": "{count, plural, one {# napaka} two {# napaki} few {# napake} other {# napak}}",
+        "again": "Ponovni poskus",
+        "notCame": "Prenos ni uspel",
+        "allFiles": "Vse datoteke",
+        "fewerFiles": "Prikaži manj",
+        "howToFix": "Kako odpraviti težavo",
+        "noLines": "Med tem korakom ni bilo izpisa.",
+        "steps": {
+          "catalog": {
+            "now": "Katalog pripravlja datoteke",
+            "done": "Katalog je pripravil datoteke"
+          },
+          "backup": {
+            "now": "Ustvarjanje varnostne kopije",
+            "done": "Varnostna kopija ustvarjena"
+          },
+          "mods": {
+            "later": "Prenos modov",
+            "now": "Prenašanje modov",
+            "done": "Modi preneseni"
+          },
+          "game": {
+            "later": "Prenos igre Minecraft in Jave{java, select, none {} other { {java}}}",
+            "now": "Prenašanje igre Minecraft in Jave{java, select, none {} other { {java}}}",
+            "done": "Minecraft in Java{java, select, none {} other { {java}}} prenesena"
+          },
+          "repair": {
+            "later": "Preverjanje igre Minecraft in Jave{java, select, none {} other { {java}}}",
+            "now": "Preverjanje igre Minecraft in Jave{java, select, none {} other { {java}}}",
+            "done": "Minecraft in Java{java, select, none {} other { {java}}} preverjena"
+          },
+          "loader": {
+            "later": "Namestitev: {loader}",
+            "now": "Nameščanje: {loader}",
+            "done": "Nameščeno: {loader}"
+          }
+        },
+        "modsLoaded": "Modi naloženi",
+        "gameLoaded": "Igra naložena"
+      },
+      "lines": {
+        "total": "{count, plural, one {# vrstica} two {# vrstici} few {# vrstice} other {# vrstic}}",
+        "more": "Še {count, plural, one {# vrstica} two {# vrstici} few {# vrstice} other {# vrstic}}",
+        "times": "× {count, number}",
+        "fold": "Strni",
+        "previousError": "Prejšnja napaka",
+        "nextError": "Naslednja napaka"
+      },
+      "said": {
+        "starting": "Zaganjanje »{name}«: {mods, plural, =0 {brez modov} one {# mod} two {# moda} few {# modi} other {# modov}}, do {memory} pomnilnika",
+        "arguments": "Zagonski argumenti",
+        "crash": "Kaj se je zgodilo: {title}",
+        "exited": "Igra je zaprta. Čas igranja: {duration}.",
+        "failed": "Igra se je po {duration} delovanja končala z napako.",
+        "stopped": "Igra je bila ustavljena po {duration}.",
+        "cancelled": "Zagon igre je bil preklican.",
+        "created": "Namestitev »{name}« je ustvarjena.",
+        "done": "{kind, select, repair {Namestitev »{name}« je popravljena} other {Namestitev »{name}« je pripravljena}}: {files, plural, one {# datoteka} two {# datoteki} few {# datoteke} other {# datotek}}, preneseno {bytes}",
+        "notDone": "{kind, select, repair {Namestitve »{name}« ni bilo mogoče popraviti.} other {Namestitev »{name}« ni uspela.}}",
+        "called": "{kind, select, repair {Popravilo namestitve »{name}« je preklicano.} other {Namestitev »{name}« je preklicana.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Zadnja opravila",

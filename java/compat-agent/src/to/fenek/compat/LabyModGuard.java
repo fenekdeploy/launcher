@@ -97,6 +97,7 @@ public final class LabyModGuard implements ClassFileTransformer {
     private final Map<String, List<Stub>> stubs;
     private final Set<String> allowed;
     private final Set<String> natives;
+    private final Set<String> lwjgl;
     private final Map<String, Boolean> checked = new ConcurrentHashMap<>();
     private final Set<String> told = ConcurrentHashMap.newKeySet();
 
@@ -107,7 +108,8 @@ public final class LabyModGuard implements ClassFileTransformer {
             Set<String> laby,
             Map<String, List<Stub>> stubs,
             Set<String> allowed,
-            Set<String> natives) {
+            Set<String> natives,
+            Set<String> lwjgl) {
         this.root = root;
         this.core = core;
         this.code = Collections.unmodifiableSet(new HashSet<>(code));
@@ -119,6 +121,7 @@ public final class LabyModGuard implements ClassFileTransformer {
         this.stubs = Collections.unmodifiableMap(methods);
         this.allowed = Collections.unmodifiableSet(new HashSet<>(allowed));
         this.natives = Collections.unmodifiableSet(new HashSet<>(natives));
+        this.lwjgl = Collections.unmodifiableSet(new HashSet<>(lwjgl));
     }
 
     static void install(String path, Instrumentation inst) {
@@ -135,6 +138,11 @@ public final class LabyModGuard implements ClassFileTransformer {
         active = guard;
         inst.addTransformer(guard);
         System.out.println(ON);
+    }
+
+    /** Whether this run is LabyMod's, with the guard on. */
+    static boolean on() {
+        return active != null;
     }
 
     /** Halts the game before it runs: the launcher shows why from the fixed words. */
@@ -231,10 +239,61 @@ public final class LabyModGuard implements ClassFileTransformer {
         if (missing != null) {
             stop("patch point " + Agent.safe(missing));
         }
-        LabyModGuard guard = new LabyModGuard(root, core, code, laby, stubs, allowed, natives);
+        LabyModGuard guard = new LabyModGuard(root, core, code, laby, stubs, allowed, natives,
+                lwjglSums(root, code, allowed));
         guard.checkAssets();
         guard.clearRemapped();
         return guard;
+    }
+
+    /** LWJGL's main jar, {@code org/lwjgl/lwjgl/<version>/lwjgl-<version>.jar}. */
+    private static final java.util.regex.Pattern LWJGL =
+            java.util.regex.Pattern.compile("(?:.*/)?org/lwjgl/lwjgl/([^/]+)/lwjgl-\\1\\.jar");
+
+    /**
+     * The sums of LWJGL's main jars as the launcher placed them for this run: the class
+     * path's, and the pinned ones in LabyMod's library folder. They are read before any code
+     * of LabyMod runs, and each holds LWJGL's classes alone.
+     */
+    private static Set<String> lwjglSums(String root, Set<String> code, Set<String> allowed)
+            throws IOException {
+        Set<String> sums = new HashSet<>();
+        for (String jar : code) {
+            if (!jar.startsWith(root) && LWJGL.matcher(jar.replace(File.separatorChar, '/')).matches()
+                    && onlyLwjgl(new File(jar))) {
+                sums.add(sha256(new File(jar)));
+            }
+        }
+        File[] versions = new File(root, "libraries/org/lwjgl/lwjgl").listFiles();
+        if (versions != null) {
+            for (File version : versions) {
+                File jar = new File(version, "lwjgl-" + version.getName() + ".jar");
+                if (jar.isFile()) {
+                    String sum = sha256(jar);
+                    if (allowed.contains(sum) && onlyLwjgl(jar)) {
+                        sums.add(sum);
+                    }
+                }
+            }
+        }
+        return sums;
+    }
+
+    /** Whether every class of a jar is LWJGL's, for whatever Java version. */
+    private static boolean onlyLwjgl(File file) throws IOException {
+        try (JarFile jar = new JarFile(file)) {
+            for (java.util.Enumeration<java.util.jar.JarEntry> e = jar.entries(); e.hasMoreElements(); ) {
+                String name = e.nextElement().getName();
+                if (!name.endsWith(".class")) {
+                    continue;
+                }
+                String type = name.replaceFirst("^META-INF/versions/[0-9]+/", "");
+                if (!type.startsWith("org/lwjgl/") && !type.equals("module-info.class")) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private static void need(boolean ok) throws IOException {
@@ -859,7 +918,9 @@ public final class LabyModGuard implements ClassFileTransformer {
         }
         String from = origin(domain);
         boolean ours = from != null && from.startsWith(root);
-        boolean fromLaby = ours || (from != null && laby.contains(from)) || labyLoader(loader);
+        // A class made at run time with no source could be anyone's: it counts as LabyMod's.
+        boolean fromLaby = ours || laby.contains(from) || labyLoader(loader)
+                || (from == null && !jdk(loader, domain));
         try {
             if (ours && !allowedJar(new File(from))) {
                 return refuse(Agent.safe(new File(from).getName()));
@@ -894,15 +955,37 @@ public final class LabyModGuard implements ClassFileTransformer {
         }
     }
 
+    /** Whether a class is of the JDK's modules, from one of the JDK's own loaders. */
+    private static boolean jdk(ClassLoader loader, ProtectionDomain domain) {
+        CodeSource source = domain == null ? null : domain.getCodeSource();
+        URL location = source == null ? null : source.getLocation();
+        Class<?> type = loader.getClass();
+        return location != null
+                && "jrt".equals(location.getProtocol())
+                && type.getClassLoader() == null
+                && type.getName().startsWith("jdk.internal.loader.");
+    }
+
+    /** Jars asked about in {@link #lwjgl}, by their state. */
+    private final Map<String, Boolean> direct = new ConcurrentHashMap<>();
+
     /**
-     * Whether this is LWJGL's own class, from its jar on the class path or in LabyMod's
-     * library folder: from Java 25 on it calls the system's functions by address.
+     * Whether this is one of LWJGL's classes that call the system's functions by address
+     * (from Java 25 on), from a jar with the sum of LWJGL's own ({@link #lwjglSums}).
      */
     private boolean lwjgl(String name, String from) {
-        return name.startsWith("org/lwjgl/")
-                && from != null
-                && !from.equals(core)
-                && (code.contains(from) || from.startsWith(root + "libraries" + File.separator));
+        if (from == null || !name.startsWith("org/lwjgl/system/ffm/")) {
+            return false;
+        }
+        File jar = new File(from);
+        String key = stamp(jar, from);
+        return key != null && direct.computeIfAbsent(key, k -> {
+            try {
+                return lwjgl.contains(sha256(jar));
+            } catch (IOException e) {
+                return false;
+            }
+        });
     }
 
     private byte[] refuse(String what) {

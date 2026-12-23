@@ -2779,7 +2779,7 @@
       "exitCode": "終了コード {code}",
       "signal": "シグナル {signal}",
       "notes": "その他の検出事項",
-      "untrustedTitle": "ウイルス対策ソフトがゲームのスキン表示やサーバーへの接続を妨げています",
+      "untrustedTitle": "ウイルス対策ソフトがゲームのスキンの読み込みやサーバーへの接続を妨げています",
       "untrustedFix": "ウイルス対策ソフトで、JavaをHTTPS（暗号化通信）スキャンの例外に追加するか、このスキャンをオフにしてください。",
       "repairStarted": "修復を開始しました。",
       "updateMod": "{title}を更新",
@@ -2795,7 +2795,7 @@
       "modOn": "オンに戻す",
       "modBackOn": "{name}をオンに戻しました。",
       "memoryRaised": "ゲームに割り当てるメモリを{memory}にしました。もう一度起動してください。",
-      "javaChosen": "修復処理でJava {major}をインストールしています。完了したらゲームを起動してください。",
+      "javaChosen": "ランチャーがJava {major}をインストールしています。完了したらゲームを起動してください。",
       "switchGraphics": "{backend}で起動",
       "graphicsChosen": "このインスタンスは{backend}で起動するようになりました。インスタンスの設定で「ゲームの設定に従う」に戻せます。",
       "compatFix": "グラフィックカードのメーカーのサイトから最新のドライバーをインストールしてください。新しいドライバーがない場合は、互換モードをオンにしてください。ゲームの動作は遅くなりますが、起動できるようになります。",
@@ -2821,7 +2821,8 @@
         "compat_mode": "互換モードで起動",
         "without_sandbox": "サンドボックスなしで起動",
         "move_data": "安全なフォルダーにデータを移動",
-        "update_driver": "グラフィックスドライバーを更新"
+        "update_driver": "グラフィックスドライバーを更新",
+        "save_memory": "メモリ使用量を減らす"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "この問題はFenek {version}で修正済みです。ランチャーを更新して、ゲームをもう一度起動してください。",
       "updateLauncher": "ランチャーを更新",
-      "compatAuto": "グラフィックカードでゲームを起動できなかったため、ランチャーが自動で互換モードをオンにして、もう一度起動しています。互換モードはインスタンスの設定でオフにできます。",
+      "compatAuto": "グラフィックカードの問題でゲームを起動できなかったため、ランチャーが自動で互換モードをオンにして、もう一度起動しています。互換モードはインスタンスの設定でオフにできます。",
       "loaderModList": {
         "title": "{loader}のMod一覧でエラー",
         "cause": "{loader}のMod一覧でクラッシュが発生しました。Modではなく、Modローダー自体の不具合です。",
         "fix": "次回はMod一覧で検索や並べ替えを使わないでください。Modやワールドに問題はありません。"
-      }
+      },
+      "memorySaveFix": "「メモリ使用量を減らす」を押すと、{mod}がインストールされます。このModはワールドを変えずに、ゲームのメモリ使用量を減らします。それでもゲームが終了する場合は、描画距離を下げるか、Modをいくつか削除してください。",
+      "memorySaved": "{mod}を追加しました。ゲームのメモリ使用量が減ります。もう一度起動してください。このModはMod一覧で削除できます。"
     },
     "reports": {
       "offer": "開発者にレポートを送信",
@@ -3242,7 +3245,7 @@
     },
     "logShare": {
       "action": "ログのリンクを共有",
-      "consoleAction": "リンク",
+      "consoleAction": "共有",
       "title": "ゲームログのリンクを共有",
       "intro": "リンクを知っている人は誰でも、{days, plural, other {#日間}}このログを読めます。ログを見せてほしいと言われたら、友達やModの作者にリンクを送ってください。",
       "privacy": "リンクを作成する前に、チャットの内容、プレイヤー名、IPアドレス、サーバーアドレス、ワールド名、ID、ホームフォルダーのパスが削除されます。Modの名前とバージョンは残ります。",
@@ -4232,16 +4235,15 @@
       "open": "コンソールを開く",
       "openHint": "ランチャーの動作やゲームの出力を、別のウィンドウにリアルタイムで表示します（Ctrl+Shift+L）。",
       "sources": {
-        "all": "すべて",
         "launcher": "ランチャー",
-        "game": "ゲーム"
+        "game": "ゲーム",
+        "all": "ランチャーとゲーム"
       },
       "levels": {
         "all": "すべてのレベル",
         "warn": "警告とエラー",
         "error": "エラーのみ"
       },
-      "search": "行を絞り込む",
       "follow": "自動スクロール",
       "wrap": "折り返す",
       "onTop": "最前面に表示",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "ランチャーのコンソール",
       "logLabel": "ランチャーとゲームの出力",
-      "keeps": "コンソールには最新の{count, plural, other {# 行}}が保存されます",
-      "gameStarting": "ゲームを起動中",
       "gameRunning": "ゲーム実行中",
-      "gameRunningFor": "ゲーム実行時間：{duration}",
       "stopGame": "ゲームを停止",
       "gameClosing": "ワールドを保存してゲームを終了しています",
-      "viewOptions": "表示内容"
+      "viewOptions": "表示内容",
+      "search": "行を検索",
+      "viewLabel": "コンソールの表示内容",
+      "views": {
+        "steps": "ステップ",
+        "lines": "すべての行"
+      },
+      "stepsEmpty": "まだ何もありません。ゲームをインストールするか起動すると、ここに各ステップが表示されます。",
+      "task": {
+        "installing": "インストール中",
+        "repairing": "修復中",
+        "starting": "起動中",
+        "installed": "{duration}でインストール完了",
+        "repaired": "{duration}で修復完了",
+        "played": "{duration}プレイ",
+        "installFailed": "インストールできませんでした",
+        "repairFailed": "修復できませんでした",
+        "startFailed": "ゲームが起動しませんでした",
+        "crashed": "ゲームがクラッシュしました",
+        "installCancelled": "インストールをキャンセルしました",
+        "repairCancelled": "修復をキャンセルしました",
+        "startStopped": "起動を停止しました",
+        "seconds": "{count, number} 秒",
+        "minutes": "{count, number} 分",
+        "hours": "{hours, number} 時間 {minutes, number} 分",
+        "brought": "{files, plural, other {# ファイル}}、{bytes}",
+        "count": "{total, number} 中 {done, number}",
+        "errors": "{count, plural, other {エラー # 件}}",
+        "again": "再試行中",
+        "notCame": "ダウンロードできませんでした",
+        "allFiles": "すべてのファイル",
+        "fewerFiles": "折りたたむ",
+        "howToFix": "解決方法",
+        "noLines": "このステップでは何も出力されませんでした。",
+        "steps": {
+          "catalog": {
+            "now": "カタログがファイルを準備中",
+            "done": "カタログのファイル準備が完了"
+          },
+          "backup": {
+            "now": "バックアップを作成中",
+            "done": "バックアップの作成が完了"
+          },
+          "mods": {
+            "later": "Modをダウンロード",
+            "now": "Modをダウンロード中",
+            "done": "Modのダウンロードが完了"
+          },
+          "game": {
+            "later": "MinecraftとJava{java, select, none {} other { {java}}}をダウンロード",
+            "now": "MinecraftとJava{java, select, none {} other { {java}}}をダウンロード中",
+            "done": "MinecraftとJava{java, select, none {} other { {java}}}のダウンロードが完了"
+          },
+          "repair": {
+            "later": "MinecraftとJava{java, select, none {} other { {java}}}を確認",
+            "now": "MinecraftとJava{java, select, none {} other { {java}}}を確認中",
+            "done": "MinecraftとJava{java, select, none {} other { {java}}}の確認が完了"
+          },
+          "loader": {
+            "later": "{loader}をセットアップ",
+            "now": "{loader}をセットアップ中",
+            "done": "{loader}のセットアップが完了"
+          }
+        },
+        "modsLoaded": "Modの読み込みが完了",
+        "gameLoaded": "ゲームの読み込みが完了"
+      },
+      "lines": {
+        "total": "{count, plural, other {# 行}}",
+        "more": "{count, plural, other {さらに # 行}}",
+        "times": "× {count, number}",
+        "fold": "折りたたむ",
+        "previousError": "前のエラー",
+        "nextError": "次のエラー"
+      },
+      "said": {
+        "starting": "「{name}」を起動します：{mods, plural, =0 {Modなし} other {Mod # 個}}、メモリ上限 {memory}",
+        "arguments": "起動引数",
+        "crash": "発生した問題：{title}",
+        "exited": "ゲームを終了しました。プレイ時間：{duration}。",
+        "failed": "ゲームがエラーで終了しました。実行時間：{duration}。",
+        "stopped": "ゲームを停止しました。実行時間：{duration}。",
+        "cancelled": "ゲームの起動をキャンセルしました。",
+        "created": "インスタンス「{name}」を作成しました。",
+        "done": "{kind, select, repair {「{name}」を修復しました} other {「{name}」をインストールしました}}：{files, plural, other {# ファイル}}、{bytes}をダウンロード",
+        "notDone": "{kind, select, repair {「{name}」を修復できませんでした。} other {「{name}」をインストールできませんでした。}}",
+        "called": "{kind, select, repair {「{name}」の修復をキャンセルしました。} other {「{name}」のインストールをキャンセルしました。}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "最近の処理",

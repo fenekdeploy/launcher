@@ -1578,7 +1578,7 @@ fn a_room_gets_one_installation_of_its_own() {
     );
 }
 
-fn game_run(run_id: &str, started_at: chrono::DateTime<Utc>) -> RunSummary {
+pub(crate) fn game_run(run_id: &str, started_at: chrono::DateTime<Utc>) -> RunSummary {
     RunSummary {
         run_id: run_id.into(),
         kind: RunKind::Game,

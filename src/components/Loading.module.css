@@ -45,19 +45,34 @@
   block-size: var(--loading-cell);
   border-radius: 2px;
   background: var(--color-border);
+}
+
+/* The light lies over the cell and only its opacity moves, which paints nothing anew. */
+.cell::after {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
   animation: light 810ms linear infinite;
+  animation-delay: inherit;
+  content: '';
+}
+
+.still .cell::after {
+  animation: none;
+  opacity: var(--lit);
 }
 
 /* Each cell lights for a ninth of the turn and fades over the next two. */
 @keyframes light {
   0%,
   11% {
-    background: var(--color-accent);
+    opacity: 1;
   }
 
   33%,
   100% {
-    background: var(--color-border);
+    opacity: 0;
   }
 }
 
@@ -66,12 +81,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cell {
+  .cell::after {
     animation-duration: 2400ms;
   }
 }
 
 /* The same when animations are off in "More → Themes". */
-:global(:root[data-motion='off']) .cell {
+:global(:root[data-motion='off']) .cell::after {
   animation-duration: 2400ms;
 }

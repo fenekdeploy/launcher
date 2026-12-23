@@ -2769,7 +2769,7 @@
     },
     "crash": {
       "title": "De ce s-a oprit jocul",
-      "summary": "Jocul s-a oprit: {title}. Vezi cauza și ce poți face lângă instalare.",
+      "summary": "Jocul s-a oprit: {title}. Lângă instalare vezi de ce s-a oprit jocul și ce poți face.",
       "cause": "Cauză",
       "fix": "Ce poți face",
       "known": "Soluție de la echipa Launcherului",
@@ -2779,7 +2779,7 @@
       "exitCode": "Cod de ieșire {code}",
       "signal": "Semnal {signal}",
       "notes": "Alte constatări",
-      "untrustedTitle": "Antivirusul împiedică jocul să vadă skinuri și servere",
+      "untrustedTitle": "Antivirusul împiedică jocul să încarce skinuri și să se conecteze la servere",
       "untrustedFix": "În antivirus, adaugă Java la excepțiile de la scanarea HTTPS (conexiuni securizate) sau dezactivează această scanare.",
       "repairStarted": "Repararea a început.",
       "updateMod": "Actualizează {title}",
@@ -2795,12 +2795,12 @@
       "modOn": "Reactivează",
       "modBackOn": "{name} este din nou activat.",
       "memoryRaised": "Jocul are acum {memory} de memorie. Pornește-l din nou.",
-      "javaChosen": "Se instalează Java {major} pentru repararea jocului. Pornește jocul după terminarea instalării.",
+      "javaChosen": "Launcherul instalează Java {major}. Pornește jocul după terminarea instalării.",
       "switchGraphics": "Pornește cu {backend}",
       "graphicsChosen": "Instalarea pornește acum cu {backend}. Poți reveni la „Ca în joc” în setările ei.",
       "compatFix": "Instalează cel mai nou driver de pe site-ul producătorului plăcii video. Dacă nu există unul mai nou, activează modul de compatibilitate: jocul va rula mai lent, dar va porni.",
       "compatOn": "Modul de compatibilitate este activat. Îl poți dezactiva din setările instalării.",
-      "compatRetry": "Randarea rapidă nu a putut porni jocul. Launcherul îl pornește din nou cu randare software: este mai lentă, dar funcționează pe orice placă video.",
+      "compatRetry": "Jocul nu a pornit cu randare rapidă. Launcherul îl pornește din nou cu randare software: este mai lentă, dar funcționează pe orice placă video.",
       "sandboxOff": "Mediul izolat este dezactivat pentru această instalare. Îl poți reactiva din setările instalării.",
       "details": "Detalii",
       "actions": {
@@ -2821,7 +2821,8 @@
         "compat_mode": "Pornește în modul de compatibilitate",
         "without_sandbox": "Pornește fără sandbox",
         "move_data": "Mută datele într-un folder sigur",
-        "update_driver": "Actualizează driverul video"
+        "update_driver": "Actualizează driverul video",
+        "save_memory": "Redu consumul de memorie"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Problema este rezolvată în Fenek {version}. Actualizează Launcherul și pornește din nou jocul.",
       "updateLauncher": "Actualizează Launcherul",
-      "compatAuto": "Placa video nu a putut porni jocul, așa că Launcherul a activat modul de compatibilitate și pornește din nou jocul. Poți dezactiva acest mod din setările instalării.",
+      "compatAuto": "Jocul nu a pornit din cauza unor probleme cu placa video, așa că Launcherul a activat modul de compatibilitate și încearcă din nou. Poți dezactiva acest mod din setările instalării.",
       "loaderModList": {
         "title": "Eroare în lista de moduri din {loader}",
         "cause": "{loader} s-a închis din cauza unei erori în propria listă de moduri. E o eroare a mod loaderului, nu a modurilor tale.",
         "fix": "Data viitoare, nu folosi căutarea sau sortarea în lista de moduri. Modurile și lumile tale sunt în regulă."
-      }
+      },
+      "memorySaveFix": "Apasă pe „Redu consumul de memorie” pentru a instala {mod}. Acest mod reduce consumul de memorie al jocului fără să-ți schimbe lumea. Dacă jocul tot se închide, redu distanța de randare sau elimină câteva moduri.",
+      "memorySaved": "Modul {mod} a fost adăugat. Jocul va folosi acum mai puțină memorie. Pornește-l din nou. Poți elimina modul din lista de moduri."
     },
     "reports": {
       "offer": "Trimite un raport dezvoltatorilor",
@@ -3242,7 +3245,7 @@
     },
     "logShare": {
       "action": "Distribuie linkul către jurnal",
-      "consoleAction": "Link",
+      "consoleAction": "Distribuie",
       "title": "Distribuie linkul către jurnalul jocului",
       "intro": "Oricine are linkul poate citi acest jurnal timp de {days, plural, one {# zi} few {# zile} other {# de zile}}. Trimite linkul unui prieten sau autorului unui mod dacă îți cere jurnalul.",
       "privacy": "Înainte de crearea linkului, sunt eliminate mesajele din chat, numele jucătorilor, adresele IP și adresele serverelor, numele lumilor, identificatorii și calea către folderul tău de utilizator. Numele și versiunile modurilor rămân.",
@@ -4232,16 +4235,15 @@
       "open": "Deschide consola",
       "openHint": "Vezi tot ce face Launcherul și toate mesajele jocului, în timp real, într-o fereastră separată (Ctrl+Shift+L).",
       "sources": {
-        "all": "Tot",
         "launcher": "Launcher",
-        "game": "Joc"
+        "game": "Joc",
+        "all": "Launcher și joc"
       },
       "levels": {
         "all": "Toate nivelurile",
         "warn": "Avertismente și erori",
         "error": "Doar erori"
       },
-      "search": "Filtrează liniile",
       "follow": "Urmărește",
       "wrap": "Încadrează liniile",
       "onTop": "Mereu deasupra",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Consola Launcherului",
       "logLabel": "Mesajele Launcherului și ale jocului",
-      "keeps": "Consola păstrează {count, plural, one {cea mai recentă linie (#)} few {cele mai recente # linii} other {cele mai recente # de linii}}",
-      "gameStarting": "Jocul pornește",
       "gameRunning": "Jocul rulează",
-      "gameRunningFor": "Jocul rulează de {duration}",
       "stopGame": "Oprește jocul",
       "gameClosing": "Jocul salvează lumea și se închide",
-      "viewOptions": "Ce se afișează"
+      "viewOptions": "Ce se afișează",
+      "search": "Caută în linii",
+      "viewLabel": "Ce arată consola",
+      "views": {
+        "steps": "Pași",
+        "lines": "Toate liniile"
+      },
+      "stepsEmpty": "Încă nu e nimic aici. Începe instalarea sau pornește un joc și fiecare pas va apărea aici.",
+      "task": {
+        "installing": "Se instalează",
+        "repairing": "Se repară",
+        "starting": "Se pornește",
+        "installed": "Instalat în {duration}",
+        "repaired": "Reparat în {duration}",
+        "played": "Ai jucat {duration}",
+        "installFailed": "Instalare eșuată",
+        "repairFailed": "Reparare eșuată",
+        "startFailed": "Jocul nu a pornit",
+        "crashed": "Jocul s-a închis neașteptat",
+        "installCancelled": "Instalare anulată",
+        "repairCancelled": "Reparare anulată",
+        "startStopped": "Pornire oprită",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} h {minutes, number} min",
+        "brought": "{files, plural, one {# fișier} few {# fișiere} other {# de fișiere}}, {bytes}",
+        "count": "{done, number} din {total, number}",
+        "errors": "{count, plural, one {# eroare} few {# erori} other {# de erori}}",
+        "again": "Se încearcă din nou",
+        "notCame": "Descărcare eșuată",
+        "allFiles": "Toate fișierele",
+        "fewerFiles": "Arată mai puține",
+        "howToFix": "Cum rezolvi",
+        "noLines": "Nu s-a afișat niciun mesaj la acest pas.",
+        "steps": {
+          "catalog": {
+            "now": "Catalogul pregătește fișierele",
+            "done": "Catalogul a pregătit fișierele"
+          },
+          "backup": {
+            "now": "Se creează un backup",
+            "done": "Backup creat"
+          },
+          "mods": {
+            "later": "Descărcarea modurilor",
+            "now": "Se descarcă modurile",
+            "done": "Moduri descărcate"
+          },
+          "game": {
+            "later": "Descărcare Minecraft și Java{java, select, none {} other { {java}}}",
+            "now": "Se descarcă Minecraft și Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft și Java{java, select, none {} other { {java}}} descărcate"
+          },
+          "repair": {
+            "later": "Verificare Minecraft și Java{java, select, none {} other { {java}}}",
+            "now": "Se verifică Minecraft și Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft și Java{java, select, none {} other { {java}}} verificate"
+          },
+          "loader": {
+            "later": "Instalare {loader}",
+            "now": "Se instalează {loader}",
+            "done": "{loader} instalat"
+          }
+        },
+        "modsLoaded": "Moduri încărcate",
+        "gameLoaded": "Joc încărcat"
+      },
+      "lines": {
+        "total": "{count, plural, one {# linie} few {# linii} other {# de linii}}",
+        "more": "{count, plural, one {Încă # linie} few {Încă # linii} other {Încă # de linii}}",
+        "times": "× {count, number}",
+        "fold": "Restrânge",
+        "previousError": "Eroarea anterioară",
+        "nextError": "Eroarea următoare"
+      },
+      "said": {
+        "starting": "Se pornește „{name}”: {mods, plural, =0 {fără moduri} one {# mod} few {# moduri} other {# de moduri}}, până la {memory} de memorie",
+        "arguments": "Argumente de pornire",
+        "crash": "Ce s-a întâmplat: {title}",
+        "exited": "Jocul s-a închis. Timp de joc: {duration}.",
+        "failed": "Jocul s-a oprit cu o eroare după {duration} de funcționare.",
+        "stopped": "Jocul a fost oprit după {duration}.",
+        "cancelled": "Pornirea jocului a fost anulată.",
+        "created": "Instalarea „{name}” a fost creată.",
+        "done": "{kind, select, repair {Instalarea „{name}” a fost reparată} other {Instalarea „{name}” este gata}}: {files, plural, one {# fișier} few {# fișiere} other {# de fișiere}}, {bytes} descărcați",
+        "notDone": "{kind, select, repair {Nu s-a putut repara „{name}”.} other {Nu s-a putut instala „{name}”.}}",
+        "called": "{kind, select, repair {Repararea „{name}” a fost anulată.} other {Instalarea „{name}” a fost anulată.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Operații recente",

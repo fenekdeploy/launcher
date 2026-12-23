@@ -2769,7 +2769,7 @@
     },
     "crash": {
       "title": "Miért állt le a játék?",
-      "summary": "A játék leállt: {title}. Az okot és a teendőket a telepítés mellett találod.",
+      "summary": "A játék leállt: {title}. Az ok és a teendők a telepítés mellett láthatók.",
       "cause": "Ok",
       "fix": "Teendők",
       "known": "Megoldás a Launcher csapatától",
@@ -2779,7 +2779,7 @@
       "exitCode": "Kilépési kód: {code}",
       "signal": "Jelzés: {signal}",
       "notes": "További találatok",
-      "untrustedTitle": "A vírusirtód miatt a játék nem éri el a kinézeteket és a szervereket",
+      "untrustedTitle": "A vírusirtó miatt a játék nem éri el a kinézeteket és a szervereket",
       "untrustedFix": "A vírusirtóban add hozzá a Javát a HTTPS-kapcsolatok (biztonságos kapcsolatok) ellenőrzésének kivételeihez, vagy kapcsold ki ezt az ellenőrzést.",
       "repairStarted": "A javítás elindult.",
       "updateMod": "{title} frissítése",
@@ -2795,7 +2795,7 @@
       "modOn": "Visszakapcsolás",
       "modBackOn": "{name} újra bekapcsolva.",
       "memoryRaised": "A játéknak most {memory} memória áll rendelkezésére. Indítsd újra.",
-      "javaChosen": "A javítás részeként épp a Java {major} telepítése zajlik. Ha kész, indítsd el a játékot.",
+      "javaChosen": "A Launcher épp a Java {major} telepítését végzi. Ha a telepítés befejeződött, indítsa el a játékot.",
       "switchGraphics": "Indítás: {backend}",
       "graphicsChosen": "A telepítés most ezzel indul: {backend}. A beállításaiban visszaválthatsz a „Mint a játékban” lehetőségre.",
       "compatFix": "Telepítsd a legújabb illesztőprogramot a videókártyád gyártójának weboldaláról. Ha nincs újabb, kapcsold be a kompatibilitási módot: a játék lassabb lesz, de elindul.",
@@ -2821,7 +2821,8 @@
         "compat_mode": "Indítás kompatibilitási módban",
         "without_sandbox": "Indítás védőkörnyezet nélkül",
         "move_data": "Adatok áthelyezése biztonságos mappába",
-        "update_driver": "Videóillesztő frissítése"
+        "update_driver": "Videóillesztő frissítése",
+        "save_memory": "Memóriahasználat csökkentése"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Ezt a Fenek {version} már javítja. Frissítsd a Launchert, és indítsd újra a játékot.",
       "updateLauncher": "Launcher frissítése",
-      "compatAuto": "A videókártyáddal nem indult el a játék, ezért a Launcher bekapcsolta a kompatibilitási módot, és újraindítja a játékot. Ezt a módot a telepítés beállításaiban kapcsolhatod ki.",
+      "compatAuto": "A videókártyával kapcsolatos probléma miatt nem indult el a játék, ezért a Launcher bekapcsolta a kompatibilitási módot, és újraindítja a játékot. Ezt a módot a telepítés beállításaiban kapcsolhatod ki.",
       "loaderModList": {
         "title": "{loader}: hiba a modlistában",
         "cause": "A(z) {loader} saját modlistájának kezelése közben összeomlott. Ez a modbetöltő hibája, nem a telepített modoké.",
         "fix": "Legközelebb ne használja a keresést és a rendezést a modlistában. A modok és a világok rendben vannak."
-      }
+      },
+      "memorySaveFix": "Kattintson a „Memóriahasználat csökkentése” gombra a(z) {mod} mod telepítéséhez. Ezzel a játék kevesebb memóriát használ, a világ pedig nem változik. Ha a játék továbbra is bezárul, csökkentse a látótávolságot, vagy távolítson el néhány modot.",
+      "memorySaved": "A(z) {mod} mod hozzáadva. A játék mostantól kevesebb memóriát használ. Indítsa újra. A modot a modok listájában távolíthatja el."
     },
     "reports": {
       "offer": "Jelentés küldése a fejlesztőknek",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Naplólink megosztása",
-      "consoleAction": "Link",
+      "consoleAction": "Megosztás",
       "title": "Játéknapló linkjének megosztása",
       "intro": "A link birtokában bárki elolvashatja ezt a naplót {days, plural, one {# napig} other {# napig}}. Küldd el a linket egy barátodnak vagy egy mod készítőjének, ha a naplódat kérik.",
-      "privacy": "A link létrehozása előtt eltávolítjuk a csevegés sorait, a játékosneveket, az IP-címeket és a szervercímeket, a világok nevét, az azonosítókat és a felhasználói mappád elérési útját. A modok neve és verziója megmarad.",
+      "privacy": "A link létrehozása előtt eltávolítjuk a csevegés sorait, a játékosneveket, az IP-címeket és a szervercímeket, a világok nevét, az azonosítókat és az Ön felhasználói mappájának elérési útját. A modok neve és verziója megmarad.",
       "loading": "Napló előkészítése…",
       "file": "Fájl",
       "size": "{lines, number} sor, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Konzol megnyitása",
       "openHint": "Külön ablakban, élőben mutatja a Launcher műveleteit és a játék összes üzenetét (Ctrl+Shift+L).",
       "sources": {
-        "all": "Mind",
         "launcher": "Launcher",
-        "game": "Játék"
+        "game": "Játék",
+        "all": "Launcher és játék"
       },
       "levels": {
         "all": "Minden szint",
         "warn": "Figyelmeztetések és hibák",
         "error": "Csak hibák"
       },
-      "search": "Sorok szűrése",
       "follow": "Követés",
       "wrap": "Sortörés",
       "onTop": "Mindig felül",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Launcher konzol",
       "logLabel": "A Launcher és a játék üzenetei",
-      "keeps": "A konzol a legutóbbi {count, plural, one {# sort} other {# sort}} őrzi meg",
-      "gameStarting": "A játék indul",
       "gameRunning": "A játék fut",
-      "gameRunningFor": "A játék fut: {duration}",
       "stopGame": "Játék leállítása",
       "gameClosing": "A játék menti a világot és bezárul",
-      "viewOptions": "Mit mutasson"
+      "viewOptions": "Mit mutasson",
+      "search": "Keresés a sorokban",
+      "viewLabel": "Mit mutat a konzol",
+      "views": {
+        "steps": "Lépések",
+        "lines": "Minden sor"
+      },
+      "stepsEmpty": "Még nincs itt semmi. Kezdjen el egy telepítést, vagy indítsa el a játékot, és itt megjelenik minden lépés.",
+      "task": {
+        "installing": "Telepítés",
+        "repairing": "Javítás",
+        "starting": "Indítás",
+        "installed": "Telepítve {duration} alatt",
+        "repaired": "Javítva {duration} alatt",
+        "played": "Játékidő: {duration}",
+        "installFailed": "Sikertelen telepítés",
+        "repairFailed": "Sikertelen javítás",
+        "startFailed": "A játék nem indult el",
+        "crashed": "A játék összeomlott",
+        "installCancelled": "Telepítés megszakítva",
+        "repairCancelled": "Javítás megszakítva",
+        "startStopped": "Indítás leállítva",
+        "seconds": "{count, number} mp",
+        "minutes": "{count, number} perc",
+        "hours": "{hours, number} óra {minutes, number} perc",
+        "brought": "{files, plural, one {# fájl} other {# fájl}}, {bytes}",
+        "count": "{done, number} / {total, number}",
+        "errors": "{count, plural, one {# hiba} other {# hiba}}",
+        "again": "Újrapróbálkozás",
+        "notCame": "Nem töltődött le",
+        "allFiles": "Minden fájl",
+        "fewerFiles": "Kevesebb",
+        "howToFix": "Javítási útmutató",
+        "noLines": "Ennél a lépésnél nem jelent meg üzenet.",
+        "steps": {
+          "catalog": {
+            "now": "A katalógus előkészíti a fájlokat",
+            "done": "A katalógus előkészítette a fájlokat"
+          },
+          "backup": {
+            "now": "Biztonsági mentés készítése",
+            "done": "Biztonsági mentés elkészült"
+          },
+          "mods": {
+            "later": "Modok letöltése",
+            "now": "Modok letöltése folyamatban",
+            "done": "Modok letöltve"
+          },
+          "game": {
+            "later": "Minecraft és Java{java, select, none {} other { {java}}} letöltése",
+            "now": "Minecraft és Java{java, select, none {} other { {java}}} letöltése folyamatban",
+            "done": "Minecraft és Java{java, select, none {} other { {java}}} letöltve"
+          },
+          "repair": {
+            "later": "Minecraft és Java{java, select, none {} other { {java}}} ellenőrzése",
+            "now": "Minecraft és Java{java, select, none {} other { {java}}} ellenőrzése folyamatban",
+            "done": "Minecraft és Java{java, select, none {} other { {java}}} ellenőrizve"
+          },
+          "loader": {
+            "later": "{loader} telepítése",
+            "now": "{loader} telepítése folyamatban",
+            "done": "{loader} telepítve"
+          }
+        },
+        "modsLoaded": "Modok betöltve",
+        "gameLoaded": "Játék betöltve"
+      },
+      "lines": {
+        "total": "{count, plural, one {# sor} other {# sor}}",
+        "more": "{count, plural, one {További # sor} other {További # sor}}",
+        "times": "× {count, number}",
+        "fold": "Összecsukás",
+        "previousError": "Előző hiba",
+        "nextError": "Következő hiba"
+      },
+      "said": {
+        "starting": "„{name}” indítása: {mods, plural, =0 {modok nélkül} one {# mod} other {# mod}}, legfeljebb {memory} memória",
+        "arguments": "Indítási paraméterek",
+        "crash": "Ez történt: {title}",
+        "exited": "A játék bezárult. Játékidő: {duration}.",
+        "failed": "A játék hibával leállt. Futási idő: {duration}.",
+        "stopped": "A játékot leállították. Futási idő: {duration}.",
+        "cancelled": "A játék indítása megszakítva.",
+        "created": "A(z) „{name}” telepítés létrehozva.",
+        "done": "{kind, select, repair {„{name}” javítva} other {„{name}” telepítve}}: {files, plural, one {# fájl} other {# fájl}}, letöltve: {bytes}",
+        "notDone": "{kind, select, repair {Nem sikerült javítani: „{name}”.} other {Nem sikerült telepíteni: „{name}”.}}",
+        "called": "{kind, select, repair {„{name}” javítása megszakítva.} other {„{name}” telepítése megszakítva.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Legutóbbi műveletek",

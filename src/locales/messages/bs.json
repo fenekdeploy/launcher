@@ -2779,7 +2779,7 @@
       "exitCode": "Izlazni kod {code}",
       "signal": "Signal {signal}",
       "notes": "Pronađeno i",
-      "untrustedTitle": "Antivirus sprečava igru da prikaže izglede i servere",
+      "untrustedTitle": "Antivirus sprečava igru da učitava izglede i povezuje se sa serverima",
       "untrustedFix": "U antivirusu dodaj Javu u izuzetke za provjeru HTTPS-a (sigurnih veza) ili isključi tu provjeru.",
       "repairStarted": "Popravak je pokrenut.",
       "updateMod": "Ažuriraj {title}",
@@ -2795,12 +2795,12 @@
       "modOn": "Ponovo uključi",
       "modBackOn": "{name} je ponovo uključen.",
       "memoryRaised": "Igri je sada dodijeljeno {memory} memorije. Pokreni je ponovo.",
-      "javaChosen": "U sklopu popravka instalira se Java {major}. Pokreni igru kada se instalacija završi.",
+      "javaChosen": "Pokretač instalira Javu {major}. Pokreni igru kada se instalacija završi.",
       "switchGraphics": "Pokreni uz {backend}",
       "graphicsChosen": "Instalacija se sada pokreće uz {backend}. U njenim postavkama možeš vratiti opciju „Kao u igri“.",
       "compatFix": "Instaliraj najnoviji upravljački program sa stranice proizvođača grafičke kartice. Ako nema novijeg, uključi način kompatibilnosti: igra će raditi sporije, ali će se pokrenuti.",
       "compatOn": "Način kompatibilnosti je uključen. Možeš ga isključiti u postavkama instalacije.",
-      "compatRetry": "Brzo iscrtavanje nije uspjelo pokrenuti igru, pa je pokretač ponovo pokreće uz softversko iscrtavanje. Sporije je, ali radi na svakoj grafičkoj kartici.",
+      "compatRetry": "Igra se nije mogla pokrenuti uz brzo iscrtavanje, pa je pokretač ponovo pokreće uz softversko iscrtavanje. Sporije je, ali radi na svakoj grafičkoj kartici.",
       "sandboxOff": "Izolirano okruženje je isključeno za ovu instalaciju. Možeš ga ponovo uključiti u postavkama instalacije.",
       "details": "Detalji",
       "actions": {
@@ -2821,7 +2821,8 @@
         "compat_mode": "Pokreni u režimu kompatibilnosti",
         "without_sandbox": "Pokreni bez izolacije",
         "move_data": "Premjesti podatke u sigurnu mapu",
-        "update_driver": "Ažuriraj upravljački program grafičke kartice"
+        "update_driver": "Ažuriraj upravljački program grafičke kartice",
+        "save_memory": "Smanji potrošnju memorije"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Ovo je već popravljeno u verziji Fenek {version}. Ažuriraj pokretač i ponovo pokreni igru.",
       "updateLauncher": "Ažuriraj pokretač",
-      "compatAuto": "Grafička kartica nije uspjela pokrenuti igru, pa je pokretač uključio način kompatibilnosti i ponovo pokreće igru. Taj način možeš isključiti u postavkama instalacije.",
+      "compatAuto": "Igra se nije pokrenula zbog problema s grafičkom karticom, pa je pokretač uključio način kompatibilnosti i ponovo pokreće igru. Taj način možeš isključiti u postavkama instalacije.",
       "loaderModList": {
         "title": "Greška u listi modova: {loader}",
         "cause": "Došlo je do greške u prikazu liste modova u učitavaču {loader}, zbog čega se učitavač srušio. Greška je u samom učitavaču, a ne u tvojim modovima.",
         "fix": "Sljedeći put nemoj koristiti pretragu ni sortiranje u listi modova. Tvoji modovi i svjetovi su u redu."
-      }
+      },
+      "memorySaveFix": "Pritisni „Smanji potrošnju memorije“ da instaliraš mod {mod}. Uz ovaj mod igra troši manje memorije, a tvoj svijet ostaje isti. Ako se igra i dalje zatvara, smanji udaljenost iscrtavanja ili ukloni neke modove.",
+      "memorySaved": "Dodan je mod {mod}. Igra će sada trošiti manje memorije. Pokreni je ponovo. Mod možeš ukloniti na spisku modova."
     },
     "reports": {
       "offer": "Pošalji izvještaj programerima",
@@ -3242,7 +3245,7 @@
     },
     "logShare": {
       "action": "Podijeli link do dnevnika",
-      "consoleAction": "Link",
+      "consoleAction": "Podijeli",
       "title": "Podijeli link do dnevnika igre",
       "intro": "Svako ko ima link može čitati ovaj dnevnik {days, plural, one {# dan} few {# dana} other {# dana}}. Pošalji link prijatelju ili autoru moda ako zatraže tvoj dnevnik.",
       "privacy": "Prije kreiranja linka uklanjaju se poruke iz chata, imena igrača, IP adrese i adrese servera, nazivi svjetova, identifikatori i putanja do tvoje lične mape. Nazivi i verzije modova ostaju.",
@@ -4232,16 +4235,15 @@
       "open": "Otvori konzolu",
       "openHint": "U zasebnom prozoru uživo prikazuje sve što pokretač radi i sve što igra ispisuje (Ctrl+Shift+L).",
       "sources": {
-        "all": "Sve",
         "launcher": "Pokretač",
-        "game": "Igra"
+        "game": "Igra",
+        "all": "Pokretač i igra"
       },
       "levels": {
         "all": "Svi nivoi",
         "warn": "Upozorenja i greške",
         "error": "Samo greške"
       },
-      "search": "Filtriraj redove",
       "follow": "Prati",
       "wrap": "Prelomi redove",
       "onTop": "Uvijek na vrhu",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Konzola pokretača",
       "logLabel": "Ispis pokretača i igre",
-      "keeps": "Konzola čuva {count, plural, one {# najnoviji red} few {# najnovija reda} other {# najnovijih redova}}",
-      "gameStarting": "Igra se pokreće",
       "gameRunning": "Igra je pokrenuta",
-      "gameRunningFor": "Igra je pokrenuta već {duration}",
       "stopGame": "Zaustavi igru",
       "gameClosing": "Igra sprema svijet i zatvara se",
-      "viewOptions": "Šta prikazati"
+      "viewOptions": "Šta prikazati",
+      "search": "Traži u redovima",
+      "viewLabel": "Šta konzola prikazuje",
+      "views": {
+        "steps": "Koraci",
+        "lines": "Svi redovi"
+      },
+      "stepsEmpty": "Još nema ničega. Pokreni instalaciju ili igru i ovdje će se prikazati svi koraci.",
+      "task": {
+        "installing": "Instaliranje",
+        "repairing": "Popravljanje",
+        "starting": "Pokretanje",
+        "installed": "Instalirano za {duration}",
+        "repaired": "Popravljeno za {duration}",
+        "played": "Vrijeme igranja: {duration}",
+        "installFailed": "Instaliranje nije uspjelo",
+        "repairFailed": "Popravljanje nije uspjelo",
+        "startFailed": "Igra se nije pokrenula",
+        "crashed": "Igra se srušila",
+        "installCancelled": "Instaliranje otkazano",
+        "repairCancelled": "Popravljanje otkazano",
+        "startStopped": "Pokretanje zaustavljeno",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} h {minutes, number} min",
+        "brought": "{files, plural, one {# datoteka} few {# datoteke} other {# datoteka}}, {bytes}",
+        "count": "{done, number} od {total, number}",
+        "errors": "{count, plural, one {# greška} few {# greške} other {# grešaka}}",
+        "again": "Ponovni pokušaj",
+        "notCame": "Preuzimanje nije uspjelo",
+        "allFiles": "Sve datoteke",
+        "fewerFiles": "Prikaži manje",
+        "howToFix": "Kako popraviti",
+        "noLines": "U ovom koraku ništa nije ispisano.",
+        "steps": {
+          "catalog": {
+            "now": "Katalog priprema datoteke",
+            "done": "Katalog je pripremio datoteke"
+          },
+          "backup": {
+            "now": "Izrada rezervne kopije",
+            "done": "Rezervna kopija je napravljena"
+          },
+          "mods": {
+            "later": "Preuzimanje modova",
+            "now": "Preuzimanje modova u toku",
+            "done": "Modovi su preuzeti"
+          },
+          "game": {
+            "later": "Preuzimanje: Minecraft i Java{java, select, none {} other { {java}}}",
+            "now": "Preuzimanje u toku: Minecraft i Java{java, select, none {} other { {java}}}",
+            "done": "Preuzeti: Minecraft i Java{java, select, none {} other { {java}}}"
+          },
+          "repair": {
+            "later": "Provjera: Minecraft i Java{java, select, none {} other { {java}}}",
+            "now": "Provjera u toku: Minecraft i Java{java, select, none {} other { {java}}}",
+            "done": "Provjereni: Minecraft i Java{java, select, none {} other { {java}}}"
+          },
+          "loader": {
+            "later": "Instaliranje: {loader}",
+            "now": "Instaliranje u toku: {loader}",
+            "done": "Instalirano: {loader}"
+          }
+        },
+        "modsLoaded": "Modovi su učitani",
+        "gameLoaded": "Igra je učitana"
+      },
+      "lines": {
+        "total": "{count, plural, one {# red} few {# reda} other {# redova}}",
+        "more": "{count, plural, one {Još # red} few {Još # reda} other {Još # redova}}",
+        "times": "× {count, number}",
+        "fold": "Sažmi",
+        "previousError": "Prethodna greška",
+        "nextError": "Sljedeća greška"
+      },
+      "said": {
+        "starting": "Pokretanje „{name}“: {mods, plural, =0 {bez modova} one {# mod} few {# moda} other {# modova}}, do {memory} memorije",
+        "arguments": "Argumenti pokretanja",
+        "crash": "Šta se dogodilo: {title}",
+        "exited": "Igra je zatvorena. Vrijeme igranja: {duration}.",
+        "failed": "Igra je završila s greškom nakon {duration} rada.",
+        "stopped": "Igra je zaustavljena nakon {duration}.",
+        "cancelled": "Pokretanje igre je otkazano.",
+        "created": "Kreirana je instalacija „{name}“.",
+        "done": "{kind, select, repair {Instalacija „{name}“ je popravljena} other {Instalacija „{name}“ je spremna}}: {files, plural, one {# datoteka} few {# datoteke} other {# datoteka}}, preuzeto {bytes}",
+        "notDone": "{kind, select, repair {Popravljanje instalacije „{name}“ nije uspjelo.} other {Instaliranje „{name}“ nije uspjelo.}}",
+        "called": "{kind, select, repair {Popravljanje instalacije „{name}“ je otkazano.} other {Instaliranje „{name}“ je otkazano.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Nedavne operacije",

@@ -19,6 +19,8 @@ import app.tauri.plugin.Plugin
 import java.security.KeyStore
 import java.security.UnrecoverableKeyException
 import java.security.MessageDigest
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -158,91 +160,99 @@ class AccountPlugin(private val activity: Activity) : Plugin(activity) {
 
   @Command
   fun probe(invoke: Invoke) {
-    try {
-      key()
-      invoke.resolve()
-    } catch (e: Exception) {
-      invoke.reject(e.javaClass.simpleName)
+    vault.execute {
+      try {
+        key()
+        invoke.resolve()
+      } catch (e: Exception) {
+        invoke.reject(e.javaClass.simpleName)
+      }
     }
   }
 
   @Command
   fun put(invoke: Invoke) {
-    try {
-      val args = invoke.parseArgs(PutArgs::class.java)
-      checkKey(args.key)
-      val plain = args.value.toByteArray(Charsets.UTF_8)
-      require(plain.size <= MAX_VALUE) { "too long" }
-      val cipher = Cipher.getInstance(TRANSFORMATION)
-      cipher.init(Cipher.ENCRYPT_MODE, checkNotNull(key()))
-      cipher.updateAAD(args.key.toByteArray(Charsets.UTF_8))
-      val sealed = cipher.iv + cipher.doFinal(plain)
-      // commit, not apply: the core goes on only once the secret is on the disk.
-      check(prefs.edit().putString(name(args.key), Base64.encodeToString(sealed, Base64.NO_WRAP)).commit()) {
-        "not written"
+    vault.execute {
+      try {
+        val args = invoke.parseArgs(PutArgs::class.java)
+        checkKey(args.key)
+        val plain = args.value.toByteArray(Charsets.UTF_8)
+        require(plain.size <= MAX_VALUE) { "too long" }
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.ENCRYPT_MODE, checkNotNull(key()))
+        cipher.updateAAD(args.key.toByteArray(Charsets.UTF_8))
+        val sealed = cipher.iv + cipher.doFinal(plain)
+        // commit, not apply: the core goes on only once the secret is on the disk.
+        check(prefs.edit().putString(name(args.key), Base64.encodeToString(sealed, Base64.NO_WRAP)).commit()) {
+          "not written"
+        }
+        invoke.resolve()
+      } catch (e: Exception) {
+        invoke.reject(e.javaClass.simpleName)
       }
-      invoke.resolve()
-    } catch (e: Exception) {
-      invoke.reject(e.javaClass.simpleName)
     }
   }
 
   @Command
   fun get(invoke: Invoke) {
-    try {
-      val args = invoke.parseArgs(KeyArgs::class.java)
-      checkKey(args.key)
-      val kept = prefs.getString(name(args.key), null)
-      if (kept == null) {
-        invoke.resolve(JSObject())
-        return
-      }
-      // Only an entry that can never open goes: sealed under a key the Keystore no longer
-      // has (the app's data came back without it), or changed on the disk. Any other
-      // failure is the Keystore's for a moment (after a restart, on a locked phone) and
-      // is refused, so the sign-in is still there the next time.
-      val sealed =
-        try {
-          Base64.decode(kept, Base64.NO_WRAP).also { require(it.size > IV_BYTES) { "too short" } }
-        } catch (e: IllegalArgumentException) {
-          null
+    vault.execute {
+      try {
+        val args = invoke.parseArgs(KeyArgs::class.java)
+        checkKey(args.key)
+        val kept = prefs.getString(name(args.key), null)
+        if (kept == null) {
+          invoke.resolve(JSObject())
+          return@execute
         }
-      val key = if (sealed == null) null else key(create = false)
-      val plain =
-        if (sealed == null || key == null) {
-          null
-        } else {
-          val cipher = Cipher.getInstance(TRANSFORMATION)
+        // Only an entry that can never open goes: sealed under a key the Keystore no longer
+        // has (the app's data came back without it), or changed on the disk. Any other
+        // failure is the Keystore's for a moment (after a restart, on a locked phone) and
+        // is refused, so the sign-in is still there the next time.
+        val sealed =
           try {
-            cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, sealed, 0, IV_BYTES))
-            cipher.updateAAD(args.key.toByteArray(Charsets.UTF_8))
-            cipher.doFinal(sealed, IV_BYTES, sealed.size - IV_BYTES)
-          } catch (e: KeyPermanentlyInvalidatedException) {
-            null
-          } catch (e: AEADBadTagException) {
+            Base64.decode(kept, Base64.NO_WRAP).also { require(it.size > IV_BYTES) { "too short" } }
+          } catch (e: IllegalArgumentException) {
             null
           }
+        val key = if (sealed == null) null else key(create = false)
+        val plain =
+          if (sealed == null || key == null) {
+            null
+          } else {
+            val cipher = Cipher.getInstance(TRANSFORMATION)
+            try {
+              cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, sealed, 0, IV_BYTES))
+              cipher.updateAAD(args.key.toByteArray(Charsets.UTF_8))
+              cipher.doFinal(sealed, IV_BYTES, sealed.size - IV_BYTES)
+            } catch (e: KeyPermanentlyInvalidatedException) {
+              null
+            } catch (e: AEADBadTagException) {
+              null
+            }
+          }
+        if (plain == null) {
+          prefs.edit().remove(name(args.key)).commit()
+          invoke.resolve(JSObject())
+          return@execute
         }
-      if (plain == null) {
-        prefs.edit().remove(name(args.key)).commit()
-        invoke.resolve(JSObject())
-        return
+        invoke.resolve(JSObject().put("value", String(plain, Charsets.UTF_8)))
+      } catch (e: Exception) {
+        invoke.reject(e.javaClass.simpleName)
       }
-      invoke.resolve(JSObject().put("value", String(plain, Charsets.UTF_8)))
-    } catch (e: Exception) {
-      invoke.reject(e.javaClass.simpleName)
     }
   }
 
   @Command
   fun delete(invoke: Invoke) {
-    try {
-      val args = invoke.parseArgs(KeyArgs::class.java)
-      checkKey(args.key)
-      check(prefs.edit().remove(name(args.key)).commit()) { "not removed" }
-      invoke.resolve()
-    } catch (e: Exception) {
-      invoke.reject(e.javaClass.simpleName)
+    vault.execute {
+      try {
+        val args = invoke.parseArgs(KeyArgs::class.java)
+        checkKey(args.key)
+        check(prefs.edit().remove(name(args.key)).commit()) { "not removed" }
+        invoke.resolve()
+      } catch (e: Exception) {
+        invoke.reject(e.javaClass.simpleName)
+      }
     }
   }
 
@@ -281,6 +291,12 @@ class AccountPlugin(private val activity: Activity) : Plugin(activity) {
   }
 
   private companion object {
+    // The Keystore answers for seconds at times, and commands come on the main thread: its
+    // work goes on a thread of its own, one command after another, also when the screen
+    // was made anew.
+    val vault: ExecutorService =
+        Executors.newSingleThreadExecutor { task -> Thread(task, "vault").apply { isDaemon = true } }
+
     const val HANDOFF_GRACE_MS = 1500L
     const val KEYSTORE = "AndroidKeyStore"
     const val ALIAS = "launcher-secrets"

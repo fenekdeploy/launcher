@@ -2769,7 +2769,7 @@
     },
     "crash": {
       "title": "Warum das Spiel beendet wurde",
-      "summary": "Das Spiel wurde beendet: {title}. Die Ursache und mögliche Lösungen findest du neben der Installation.",
+      "summary": "Das Spiel wurde beendet: {title}. Die Ursache und was du tun kannst, findest du neben der Installation.",
       "cause": "Ursache",
       "fix": "Was tun?",
       "known": "Lösung vom Launcher-Team",
@@ -2779,7 +2779,7 @@
       "exitCode": "Exit-Code {code}",
       "signal": "Signal {signal}",
       "notes": "Außerdem gefunden",
-      "untrustedTitle": "Dein Antivirenprogramm blockiert Skins und Server im Spiel",
+      "untrustedTitle": "Dein Antivirenprogramm verhindert, dass das Spiel Skins lädt und sich mit Servern verbindet",
       "untrustedFix": "Füge Java in deinem Antivirenprogramm zu den Ausnahmen der HTTPS-Prüfung (sichere Verbindungen) hinzu oder schalte diese Prüfung aus.",
       "repairStarted": "Reparatur gestartet.",
       "updateMod": "{title} aktualisieren",
@@ -2795,7 +2795,7 @@
       "modOn": "Wieder aktivieren",
       "modBackOn": "{name} ist wieder aktiviert.",
       "memoryRaised": "Dem Spiel sind jetzt {memory} Arbeitsspeicher zugewiesen. Starte es erneut.",
-      "javaChosen": "Bei der Reparatur wird Java {major} installiert. Starte das Spiel, sobald die Reparatur abgeschlossen ist.",
+      "javaChosen": "Der Launcher installiert Java {major}. Starte das Spiel, sobald die Installation abgeschlossen ist.",
       "switchGraphics": "Mit {backend} starten",
       "graphicsChosen": "Die Installation startet jetzt mit {backend}. In ihren Einstellungen kannst du wieder „Wie im Spiel“ auswählen.",
       "compatFix": "Installiere den neuesten Treiber von der Website deines Grafikkartenherstellers. Wenn es keinen neueren gibt, aktiviere den Kompatibilitätsmodus: Das Spiel läuft dann langsamer, lässt sich aber starten.",
@@ -2821,7 +2821,8 @@
         "without_sandbox": "Ohne Sandbox starten",
         "move_data": "Daten in sicheren Ordner verschieben",
         "backups": "Sicherungen öffnen",
-        "update_driver": "Grafiktreiber aktualisieren"
+        "update_driver": "Grafiktreiber aktualisieren",
+        "save_memory": "Weniger Speicher nutzen"
       },
       "kinds": {
         "jvm_option": {
@@ -3201,7 +3202,9 @@
         "title": "Fehler in der Mod-Liste von {loader}",
         "cause": "{loader} ist in der eigenen Mod-Liste abgestürzt. Der Fehler liegt am Mod-Loader, nicht an deinen Mods.",
         "fix": "Verzichte beim nächsten Mal auf die Suche und Sortierung in der Mod-Liste. Deine Mods und Welten sind in Ordnung."
-      }
+      },
+      "memorySaveFix": "Klicke auf „Weniger Speicher nutzen“, um {mod} zu installieren. Mit dieser Mod braucht das Spiel weniger Arbeitsspeicher, ohne deine Welt zu verändern. Wenn sich das Spiel trotzdem schließt, verringere die Sichtweite oder entferne einige Mods.",
+      "memorySaved": "{mod} wurde hinzugefügt. Das Spiel braucht jetzt weniger Arbeitsspeicher. Starte es erneut. Du kannst die Mod in der Mod-Liste entfernen."
     },
     "reports": {
       "offer": "Bericht an Entwickler senden",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Log-Link teilen",
-      "consoleAction": "Link",
+      "consoleAction": "Teilen",
       "title": "Link zum Spiel-Log teilen",
       "intro": "Alle, die den Link haben, können dieses Log {days, plural, one {# Tag} other {# Tage}} lang lesen. Schicke ihn einem Freund oder Mod-Autor, wenn du nach deinem Log gefragt wirst.",
-      "privacy": "Vor dem Erstellen des Links werden Chatzeilen, Spielernamen, IP- und Serveradressen, Weltnamen, IDs und dein Benutzerordner aus dem Log entfernt. Namen und Versionen der Mods bleiben erhalten.",
+      "privacy": "Vor dem Erstellen des Links werden Chatzeilen, Spielernamen, IP- und Serveradressen, Weltnamen, IDs und der Pfad zu deinem Benutzerordner aus dem Log entfernt. Namen und Versionen der Mods bleiben erhalten.",
       "loading": "Log wird vorbereitet…",
       "file": "Datei",
       "size": "{lines, number} Zeilen, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Konsole öffnen",
       "openHint": "Zeigt live in einem eigenen Fenster, was der Launcher macht und was das Spiel ausgibt (Strg+Umschalt+L).",
       "sources": {
-        "all": "Alles",
         "launcher": "Launcher",
-        "game": "Spiel"
+        "game": "Spiel",
+        "all": "Launcher und Spiel"
       },
       "levels": {
         "all": "Alle Stufen",
         "warn": "Warnungen und Fehler",
         "error": "Nur Fehler"
       },
-      "search": "Zeilen filtern",
       "follow": "Automatisch scrollen",
       "wrap": "Zeilen umbrechen",
       "onTop": "Immer im Vordergrund",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Launcher-Konsole",
       "logLabel": "Ausgabe von Launcher und Spiel",
-      "keeps": "Die Konsole behält {count, plural, one {die neueste # Zeile} other {die neuesten # Zeilen}}",
-      "gameStarting": "Spiel startet",
       "gameRunning": "Spiel läuft",
-      "gameRunningFor": "Spiel läuft seit {duration}",
       "stopGame": "Spiel stoppen",
       "gameClosing": "Das Spiel speichert die Welt und wird beendet",
-      "viewOptions": "Anzeigeoptionen"
+      "viewOptions": "Anzeigeoptionen",
+      "search": "In Zeilen suchen",
+      "viewLabel": "Was die Konsole anzeigt",
+      "views": {
+        "steps": "Schritte",
+        "lines": "Alle Zeilen"
+      },
+      "stepsEmpty": "Noch nichts da. Installiere oder starte ein Spiel, dann werden hier alle Schritte angezeigt.",
+      "task": {
+        "installing": "Wird installiert",
+        "repairing": "Wird repariert",
+        "starting": "Wird gestartet",
+        "installed": "In {duration} installiert",
+        "repaired": "In {duration} repariert",
+        "played": "{duration} gespielt",
+        "installFailed": "Installation fehlgeschlagen",
+        "repairFailed": "Reparatur fehlgeschlagen",
+        "startFailed": "Spiel nicht gestartet",
+        "crashed": "Spiel abgestürzt",
+        "installCancelled": "Installation abgebrochen",
+        "repairCancelled": "Reparatur abgebrochen",
+        "startStopped": "Start abgebrochen",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} h {minutes, number} min",
+        "brought": "{files, plural, one {# Datei} other {# Dateien}}, {bytes}",
+        "count": "{done, number} von {total, number}",
+        "errors": "{count, plural, one {# Fehler} other {# Fehler}}",
+        "again": "Neuer Versuch",
+        "notCame": "Download fehlgeschlagen",
+        "allFiles": "Alle Dateien",
+        "fewerFiles": "Weniger anzeigen",
+        "howToFix": "So behebst du das",
+        "noLines": "Bei diesem Schritt gab es keine Ausgabe.",
+        "steps": {
+          "catalog": {
+            "now": "Der Katalog bereitet die Dateien vor",
+            "done": "Der Katalog hat die Dateien vorbereitet"
+          },
+          "backup": {
+            "now": "Sicherung wird erstellt",
+            "done": "Sicherung erstellt"
+          },
+          "mods": {
+            "later": "Mods herunterladen",
+            "now": "Mods werden heruntergeladen",
+            "done": "Mods heruntergeladen"
+          },
+          "game": {
+            "later": "Minecraft und Java{java, select, none {} other { {java}}} herunterladen",
+            "now": "Minecraft und Java{java, select, none {} other { {java}}} werden heruntergeladen",
+            "done": "Minecraft und Java{java, select, none {} other { {java}}} heruntergeladen"
+          },
+          "repair": {
+            "later": "Minecraft und Java{java, select, none {} other { {java}}} prüfen",
+            "now": "Minecraft und Java{java, select, none {} other { {java}}} werden geprüft",
+            "done": "Minecraft und Java{java, select, none {} other { {java}}} geprüft"
+          },
+          "loader": {
+            "later": "{loader} einrichten",
+            "now": "{loader} wird eingerichtet",
+            "done": "{loader} eingerichtet"
+          }
+        },
+        "modsLoaded": "Mods geladen",
+        "gameLoaded": "Spiel geladen"
+      },
+      "lines": {
+        "total": "{count, plural, one {# Zeile} other {# Zeilen}}",
+        "more": "{count, plural, one {# weitere Zeile} other {# weitere Zeilen}}",
+        "times": "× {count, number}",
+        "fold": "Einklappen",
+        "previousError": "Vorheriger Fehler",
+        "nextError": "Nächster Fehler"
+      },
+      "said": {
+        "starting": "„{name}“ wird gestartet: {mods, plural, =0 {keine Mods} one {# Mod} other {# Mods}}, bis zu {memory} Arbeitsspeicher",
+        "arguments": "Startargumente",
+        "crash": "Was passiert ist: {title}",
+        "exited": "Das Spiel ist geschlossen. Spielzeit: {duration}.",
+        "failed": "Das Spiel wurde nach {duration} mit einem Fehler beendet.",
+        "stopped": "Das Spiel wurde nach {duration} gestoppt.",
+        "cancelled": "Der Spielstart wurde abgebrochen.",
+        "created": "Die Installation „{name}“ wurde erstellt.",
+        "done": "{kind, select, repair {„{name}“ repariert} other {„{name}“ installiert}}: {files, plural, one {# Datei} other {# Dateien}}, {bytes} heruntergeladen",
+        "notDone": "{kind, select, repair {„{name}“ konnte nicht repariert werden.} other {„{name}“ konnte nicht installiert werden.}}",
+        "called": "{kind, select, repair {Reparatur von „{name}“ abgebrochen.} other {Installation von „{name}“ abgebrochen.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Letzte Vorgänge",

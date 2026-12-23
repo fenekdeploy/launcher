@@ -1,4 +1,4 @@
-package org.lwjgl;
+package org.lwjgl.system.ffm;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.Linker;

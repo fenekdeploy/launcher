@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-read-console-steps"
+description = "Enables the read_console_steps command without any pre-configured scope."
+commands.allow = ["read_console_steps"]
+
+[[permission]]
+identifier = "deny-read-console-steps"
+description = "Denies the read_console_steps command without any pre-configured scope."
+commands.deny = ["read_console_steps"]

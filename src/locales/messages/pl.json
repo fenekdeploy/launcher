@@ -2474,7 +2474,7 @@
       "exitCode": "Kod wyjścia {code}",
       "signal": "Sygnał {signal}",
       "notes": "Znaleziono też",
-      "untrustedTitle": "Antywirus blokuje dostęp gry do skórek i serwerów",
+      "untrustedTitle": "Antywirus blokuje pobieranie skórek i łączenie z serwerami",
       "untrustedFix": "W antywirusie dodaj Javę do wyjątków skanowania HTTPS (bezpiecznych połączeń) lub wyłącz to skanowanie.",
       "repairStarted": "Rozpoczęto naprawę.",
       "updateMod": "Zaktualizuj {title}",
@@ -2490,12 +2490,12 @@
       "modOn": "Włącz ponownie",
       "modBackOn": "Mod {name} jest znów włączony.",
       "memoryRaised": "Gra ma teraz {memory} pamięci. Uruchom ją ponownie.",
-      "javaChosen": "Trwa instalacja Java {major} w ramach naprawy. Uruchom grę po zakończeniu naprawy.",
+      "javaChosen": "Launcher instaluje środowisko Java {major}. Po zakończeniu instalacji proszę uruchomić grę.",
       "switchGraphics": "Uruchom na {backend}",
       "graphicsChosen": "Instalacja uruchamia się teraz na {backend}. W jej ustawieniach możesz wrócić do opcji „Tak jak w grze”.",
       "compatFix": "Zainstaluj najnowszy sterownik ze strony producenta karty graficznej. Jeśli nie ma nowszego, włącz tryb zgodności: gra będzie działać wolniej, ale się uruchomi.",
       "compatOn": "Tryb zgodności jest włączony. Możesz go wyłączyć w ustawieniach instalacji.",
-      "compatRetry": "Nie udało się uruchomić gry z szybkim renderowaniem. Launcher uruchamia ją ponownie z renderowaniem programowym. Jest wolniejsze, ale działa na każdej karcie graficznej.",
+      "compatRetry": "Nie udało się uruchomić gry ze szybkim renderowaniem. Launcher uruchamia ją ponownie z renderowaniem programowym. Jest wolniejsze, ale działa na każdej karcie graficznej.",
       "sandboxOff": "Piaskownica jest wyłączona dla tej instalacji. Możesz ją ponownie włączyć w ustawieniach instalacji.",
       "details": "Szczegóły",
       "actions": {
@@ -2516,7 +2516,8 @@
         "compat_mode": "Uruchom w trybie zgodności",
         "without_sandbox": "Uruchom bez piaskownicy",
         "move_data": "Przenieś dane do bezpiecznego folderu",
-        "update_driver": "Zaktualizuj sterownik graficzny"
+        "update_driver": "Zaktualizuj sterownik graficzny",
+        "save_memory": "Zmniejsz zużycie pamięci"
       },
       "kinds": {
         "jvm_option": {
@@ -2891,12 +2892,14 @@
       },
       "fixedIn": "Ten błąd został naprawiony w Fenek {version}. Zaktualizuj Launcher i uruchom grę ponownie.",
       "updateLauncher": "Zaktualizuj Launcher",
-      "compatAuto": "Karta graficzna nie poradziła sobie z uruchomieniem gry, więc Launcher włączył tryb zgodności i uruchamia ją ponownie. Możesz wyłączyć ten tryb w ustawieniach instalacji.",
+      "compatAuto": "Karta graficzna nie poradziła sobie z uruchomieniem gry, więc Launcher włączył tryb zgodności i uruchamia ją ponownie. Ten tryb można wyłączyć w ustawieniach instalacji.",
       "loaderModList": {
         "title": "Błąd na liście modów {loader}",
         "fix": "Następnym razem proszę nie korzystać z wyszukiwania ani sortowania na liście modów. Z modami i światami wszystko jest w porządku.",
         "cause": "W {loader} wystąpił błąd na liście modów. To błąd samego loadera, a nie zainstalowanych modów."
-      }
+      },
+      "memorySaveFix": "Proszę kliknąć „Zmniejsz zużycie pamięci”, aby zainstalować mod {mod}. Dzięki niemu gra zużywa mniej pamięci, a świat pozostaje bez zmian. Jeśli gra nadal się zamyka, proszę zmniejszyć zasięg renderowania lub usunąć część modów.",
+      "memorySaved": "Dodano mod {mod}. Gra będzie teraz zużywać mniej pamięci. Proszę uruchomić ją ponownie. Mod można usunąć z listy modów."
     },
     "reports": {
       "offer": "Wyślij raport twórcom",
@@ -2937,9 +2940,9 @@
     },
     "logShare": {
       "action": "Udostępnij link do dziennika",
-      "consoleAction": "Link",
+      "consoleAction": "Udostępnij",
       "title": "Udostępnij link do dziennika gry",
-      "privacy": "Przed utworzeniem linku usuwamy wpisy z czatu, nazwy graczy, adresy IP i serwerów, nazwy światów, identyfikatory oraz ścieżkę do twojego folderu domowego. Nazwy i wersje modów zostają.",
+      "privacy": "Przed utworzeniem linku usuwamy wpisy z czatu, nazwy graczy, adresy IP i serwerów, nazwy światów, identyfikatory oraz ścieżkę do folderu domowego użytkownika. Nazwy i wersje modów zostają.",
       "loading": "Przygotowywanie dziennika…",
       "file": "Plik",
       "size": "Liczba wierszy: {lines, number}, {size}",
@@ -9516,16 +9519,15 @@
       "open": "Otwórz konsolę",
       "openHint": "Pokazuje na żywo w osobnym oknie wszystko, co robi Launcher i co wypisuje gra (Ctrl+Shift+L).",
       "sources": {
-        "all": "Wszystko",
         "launcher": "Launcher",
-        "game": "Gra"
+        "game": "Gra",
+        "all": "Launcher i gra"
       },
       "levels": {
         "all": "Wszystkie poziomy",
         "warn": "Ostrzeżenia i błędy",
         "error": "Tylko błędy"
       },
-      "search": "Filtruj wiersze",
       "follow": "Śledź",
       "wrap": "Zawijaj wiersze",
       "onTop": "Zawsze na wierzchu",
@@ -9544,13 +9546,97 @@
       },
       "windowTitle": "Konsola Launchera",
       "logLabel": "Komunikaty Launchera i gry",
-      "keeps": "Konsola przechowuje {count, plural, one {# najnowszy wiersz} few {# najnowsze wiersze} many {# najnowszych wierszy} other {# najnowszego wiersza}}",
-      "gameStarting": "Uruchamianie gry",
       "gameRunning": "Gra działa",
-      "gameRunningFor": "Gra działa od {duration}",
       "stopGame": "Zatrzymaj grę",
       "gameClosing": "Gra zapisuje świat i zamyka się",
-      "viewOptions": "Co pokazywać"
+      "viewOptions": "Co pokazywać",
+      "search": "Znajdź w wierszach",
+      "viewLabel": "Co pokazuje konsola",
+      "views": {
+        "steps": "Kroki",
+        "lines": "Wszystkie wiersze"
+      },
+      "stepsEmpty": "Na razie pusto. Proszę rozpocząć instalację lub uruchomić grę, a pojawią się tu wszystkie kroki.",
+      "task": {
+        "installing": "Instalowanie",
+        "repairing": "Naprawianie",
+        "starting": "Uruchamianie",
+        "installed": "Zainstalowano w {duration}",
+        "repaired": "Naprawiono w {duration}",
+        "played": "Czas gry: {duration}",
+        "installFailed": "Nie udało się zainstalować",
+        "repairFailed": "Nie udało się naprawić",
+        "startFailed": "Gra się nie uruchomiła",
+        "crashed": "Gra uległa awarii",
+        "installCancelled": "Anulowano instalację",
+        "repairCancelled": "Anulowano naprawę",
+        "startStopped": "Zatrzymano uruchamianie",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} godz. {minutes, number} min",
+        "brought": "{files, plural, one {# plik} few {# pliki} many {# plików} other {# pliku}}, {bytes}",
+        "count": "{done, number} z {total, number}",
+        "errors": "{count, plural, one {# błąd} few {# błędy} many {# błędów} other {# błędu}}",
+        "again": "Ponawianie próby",
+        "notCame": "Nie pobrano",
+        "allFiles": "Wszystkie pliki",
+        "fewerFiles": "Zwiń",
+        "howToFix": "Jak to naprawić",
+        "noLines": "W tym kroku nie pojawiły się żadne komunikaty.",
+        "steps": {
+          "catalog": {
+            "now": "Katalog przygotowuje pliki",
+            "done": "Katalog przygotował pliki"
+          },
+          "backup": {
+            "now": "Tworzenie kopii zapasowej",
+            "done": "Utworzono kopię zapasową"
+          },
+          "mods": {
+            "later": "Pobierz mody",
+            "now": "Pobieranie modów",
+            "done": "Pobrano mody"
+          },
+          "game": {
+            "later": "Pobrać grę Minecraft i środowisko Java{java, select, none {} other { {java}}}",
+            "now": "Pobieranie gry Minecraft i środowiska Java{java, select, none {} other { {java}}}",
+            "done": "Pobrano grę Minecraft i środowisko Java{java, select, none {} other { {java}}}"
+          },
+          "repair": {
+            "later": "Sprawdzić grę Minecraft i środowisko Java{java, select, none {} other { {java}}}",
+            "now": "Sprawdzanie gry Minecraft i środowiska Java{java, select, none {} other { {java}}}",
+            "done": "Sprawdzono grę Minecraft i środowisko Java{java, select, none {} other { {java}}}"
+          },
+          "loader": {
+            "later": "Zainstaluj {loader}",
+            "now": "Instalowanie {loader}",
+            "done": "Zainstalowano {loader}"
+          }
+        },
+        "modsLoaded": "Wczytano mody",
+        "gameLoaded": "Wczytano grę"
+      },
+      "lines": {
+        "total": "{count, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}}",
+        "more": "Jeszcze {count, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}}",
+        "times": "× {count, number}",
+        "fold": "Zwiń",
+        "previousError": "Poprzedni błąd",
+        "nextError": "Następny błąd"
+      },
+      "said": {
+        "starting": "Uruchamianie „{name}”: {mods, plural, =0 {bez modów} one {# mod} few {# mody} many {# modów} other {# moda}}, do {memory} pamięci",
+        "arguments": "Parametry uruchamiania",
+        "crash": "Co się stało: {title}",
+        "exited": "Gra została zamknięta. Czas gry: {duration}.",
+        "failed": "Gra zakończyła działanie z błędem. Czas działania: {duration}.",
+        "stopped": "Gra została zatrzymana. Czas działania: {duration}.",
+        "cancelled": "Anulowano uruchamianie gry.",
+        "created": "Utworzono instalację „{name}”.",
+        "done": "{kind, select, repair {Naprawiono „{name}”} other {Zainstalowano „{name}”}}: {files, plural, one {# plik} few {# pliki} many {# plików} other {# pliku}}, pobrano {bytes}",
+        "notDone": "{kind, select, repair {Nie udało się naprawić „{name}”.} other {Nie udało się zainstalować „{name}”.}}",
+        "called": "{kind, select, repair {Anulowano naprawę „{name}”.} other {Anulowano instalację „{name}”.}}"
+      }
     },
     "metered": {
       "toggle": "Połączenie taryfowe",

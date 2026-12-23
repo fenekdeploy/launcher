@@ -23,6 +23,8 @@ has 'hook holds long'
 hasnt 'hook holds java.lang.instrument.Instrumentation'
 run "-javaagent:$agent=ticks=100" slow
 has 'steps 5'
+run "-javaagent:$agent=ticks=100" 'slow replaced'
+has 'steps 5'
 run "-javaagent:$agent=ticks=0,say" slow
 has 'steps 18'
 run "-javaagent:$agent=ticks=501" slow

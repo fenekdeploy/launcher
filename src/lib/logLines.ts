@@ -6,7 +6,8 @@ const EVENT_START = '<log4j:Event ';
 const EVENT_END = '</log4j:Event>';
 const MAX_EVENT_CHARS = 64 * 1024;
 
-const THROWN =
+/** A thrown error's own line, or one that goes on with its stack. */
+export const THROWN =
   /^(?:Exception in thread |(?:[a-z_][A-Za-z0-9_$]*\.)+[A-Z][A-Za-z0-9_$]*(?:Error|Exception|Throwable)(?::|$)|Caused by: |Suppressed: |\.\.\. \d+ (?:more|common frames omitted)$)/;
 
 const FATAL =

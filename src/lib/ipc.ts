@@ -61,6 +61,8 @@ import {
   type CancelAck,
   type CatalogView,
   type ConsolePage,
+  type ConsoleStepId,
+  type ConsoleStepsPage,
   type StopAnswer,
   type StopHow,
   type CrashKind,
@@ -777,6 +779,18 @@ export const ipc = {
   /** Console entries after `after` and the game that runs now; only the console window may call this. */
   readConsole: (after: number): Promise<ConsolePage> =>
     invoke<ConsolePage>('read_console', { after }),
+  /** The console's steps, null when nothing changed since `after`; `whole` asks for
+   * all files of one step. */
+  readConsoleSteps: (
+    after: number | null,
+    whole: { task: number; step: ConsoleStepId } | null,
+  ): Promise<ConsoleStepsPage | null> =>
+    invoke<ConsoleStepsPage | null>('read_console_steps', { after, whole }),
+  /** Cancel on an installation in the console's steps. */
+  consoleCancelTask: (task: number): Promise<void> => invoke('console_cancel_task', { task }),
+  /** The window after the last crash in the main window; `install` opens it on the mod the
+   * game needs. */
+  consoleOpenCrash: (install: boolean): Promise<void> => invoke('console_open_crash', { install }),
   /** "Stop game" in the console window: the core finds the player's game. */
   consoleStopGame: (how: StopHow): Promise<StopAnswer> =>
     invoke<StopAnswer>('console_stop_game', { how }),

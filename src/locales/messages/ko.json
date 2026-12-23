@@ -2774,12 +2774,12 @@
       "fix": "해결 방법",
       "known": "런처 팀의 해결 방법",
       "evidence": "근거가 된 줄",
-      "suspects": "충돌 보고서가 가리키는 모드: {mods}",
+      "suspects": "충돌 보고서에서 원인으로 지목된 모드: {mods}",
       "report": "충돌 보고서: {file}",
       "exitCode": "종료 코드 {code}",
       "signal": "신호 {signal}",
       "notes": "추가로 발견된 내용",
-      "untrustedTitle": "백신이 게임의 스킨과 서버 접근을 막고 있어요",
+      "untrustedTitle": "백신 때문에 게임에서 스킨을 불러오거나 서버에 접속할 수 없어요",
       "untrustedFix": "백신에서 Java를 HTTPS(보안 연결) 검사 예외에 추가하거나, 해당 검사를 꺼 주세요.",
       "repairStarted": "복구를 시작했어요.",
       "updateMod": "{title} 업데이트",
@@ -2795,7 +2795,7 @@
       "modOn": "다시 켜기",
       "modBackOn": "{name} 모드를 다시 켰어요.",
       "memoryRaised": "게임에 메모리 {memory}를 할당했어요. 게임을 다시 실행해 주세요.",
-      "javaChosen": "복구 과정에서 Java {major} 버전을 설치하고 있어요. 완료되면 게임을 실행해 주세요.",
+      "javaChosen": "런처가 Java {major} 버전을 설치하고 있어요. 완료되면 게임을 실행해 주세요.",
       "switchGraphics": "{backend}로 실행",
       "graphicsChosen": "이제 이 설치본은 {backend}로 실행돼요. 설치본 설정에서 \"게임 설정 따르기\"로 되돌릴 수 있어요.",
       "compatFix": "그래픽 카드 제조사 사이트에서 최신 드라이버를 설치해 주세요. 새 드라이버가 없다면 호환 모드를 켜 주세요. 게임이 느려지지만 실행할 수는 있어요.",
@@ -2821,7 +2821,8 @@
         "compat_mode": "호환 모드로 실행",
         "without_sandbox": "샌드박스 없이 실행",
         "move_data": "안전한 폴더로 데이터 이동",
-        "update_driver": "그래픽 드라이버 업데이트"
+        "update_driver": "그래픽 드라이버 업데이트",
+        "save_memory": "메모리 사용 줄이기"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "이 문제는 페넥 {version} 버전에서 해결됐어요. 런처를 업데이트하고 게임을 다시 실행해 주세요.",
       "updateLauncher": "런처 업데이트",
-      "compatAuto": "그래픽 카드가 게임을 실행하지 못해 런처가 자동으로 호환 모드를 켜고 다시 실행하고 있어요. 설치본 설정에서 호환 모드를 끌 수 있어요.",
+      "compatAuto": "그래픽 카드 문제로 게임을 실행하지 못해 런처가 자동으로 호환 모드를 켜고 다시 실행하고 있어요. 설치본 설정에서 호환 모드를 끌 수 있어요.",
       "loaderModList": {
         "title": "{loader} 모드 목록 오류",
         "cause": "{loader}의 모드 목록에서 충돌이 발생했어요. 모드가 아니라 모드 로더 자체의 오류예요.",
         "fix": "다음에는 모드 목록에서 검색이나 정렬 기능을 사용하지 마세요. 모드와 세계에는 문제가 없어요."
-      }
+      },
+      "memorySaveFix": "“메모리 사용 줄이기”를 누르면 {mod} 모드가 설치돼요. 세계는 그대로 유지하면서 게임의 메모리 사용량을 줄여 줘요. 그래도 게임이 꺼진다면 렌더 거리를 줄이거나 모드를 일부 삭제해 주세요.",
+      "memorySaved": "{mod} 모드를 추가했어요. 이제 게임이 메모리를 더 적게 사용해요. 게임을 다시 실행해 주세요. 모드 목록에서 이 모드를 삭제할 수 있어요."
     },
     "reports": {
       "offer": "개발자에게 보고서 보내기",
@@ -3242,7 +3245,7 @@
     },
     "logShare": {
       "action": "로그 링크 공유",
-      "consoleAction": "링크",
+      "consoleAction": "공유",
       "title": "게임 로그 링크 공유",
       "intro": "링크가 있는 사람은 누구나 {days, plural, other {#일}} 동안 이 로그를 볼 수 있어요. 친구나 모드 제작자가 로그를 요청하면 이 링크를 보내 주세요.",
       "privacy": "링크를 만들기 전에 채팅 내용, 플레이어 이름, IP와 서버 주소, 세계 이름, ID, 내 홈 폴더 경로가 삭제돼요. 모드 이름과 버전은 그대로 남아요.",
@@ -4232,16 +4235,15 @@
       "open": "콘솔 열기",
       "openHint": "런처의 모든 작업과 게임이 출력하는 내용을 별도 창에서 실시간으로 보여줘요 (Ctrl+Shift+L).",
       "sources": {
-        "all": "전체",
         "launcher": "런처",
-        "game": "게임"
+        "game": "게임",
+        "all": "런처 및 게임"
       },
       "levels": {
         "all": "모든 수준",
         "warn": "경고 및 오류",
         "error": "오류만"
       },
-      "search": "줄 필터링",
       "follow": "자동 스크롤",
       "wrap": "자동 줄 바꿈",
       "onTop": "항상 위에",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "런처 콘솔",
       "logLabel": "런처 및 게임 출력",
-      "keeps": "콘솔에는 최근 {count, plural, other {#줄}}이 보관돼요",
-      "gameStarting": "게임 시작 중",
       "gameRunning": "게임 실행 중",
-      "gameRunningFor": "게임 실행 시간: {duration}",
       "stopGame": "게임 종료",
       "gameClosing": "게임이 세계를 저장하고 종료하는 중이에요",
-      "viewOptions": "표시 항목"
+      "viewOptions": "표시 항목",
+      "search": "내용 검색",
+      "viewLabel": "콘솔 표시 내용",
+      "views": {
+        "steps": "단계",
+        "lines": "모든 줄"
+      },
+      "stepsEmpty": "아직 내용이 없어요. 게임을 설치하거나 실행하면 여기에 모든 단계가 표시돼요.",
+      "task": {
+        "installing": "설치 중",
+        "repairing": "복구 중",
+        "starting": "실행 중",
+        "installed": "설치 완료 · {duration} 소요",
+        "repaired": "복구 완료 · {duration} 소요",
+        "played": "{duration} 동안 플레이",
+        "installFailed": "설치 실패",
+        "repairFailed": "복구 실패",
+        "startFailed": "게임 실행 실패",
+        "crashed": "게임이 비정상 종료됐어요",
+        "installCancelled": "설치 취소됨",
+        "repairCancelled": "복구 취소됨",
+        "startStopped": "실행 중단됨",
+        "seconds": "{count, number}초",
+        "minutes": "{count, number}분",
+        "hours": "{hours, number}시간 {minutes, number}분",
+        "brought": "{files, plural, other {파일 #개}}, {bytes}",
+        "count": "{total, number}개 중 {done, number}개",
+        "errors": "{count, plural, other {오류 #개}}",
+        "again": "다시 시도 중",
+        "notCame": "다운로드 실패",
+        "allFiles": "모든 파일",
+        "fewerFiles": "접기",
+        "howToFix": "해결 방법",
+        "noLines": "이 단계에서는 출력된 내용이 없어요.",
+        "steps": {
+          "catalog": {
+            "now": "카탈로그에서 파일 준비 중",
+            "done": "카탈로그에서 파일 준비 완료"
+          },
+          "backup": {
+            "now": "백업 중",
+            "done": "백업 완료"
+          },
+          "mods": {
+            "later": "모드 다운로드",
+            "now": "모드 다운로드 중",
+            "done": "모드 다운로드 완료"
+          },
+          "game": {
+            "later": "Minecraft 및 Java{java, select, none {} other { {java}}} 다운로드",
+            "now": "Minecraft 및 Java{java, select, none {} other { {java}}} 다운로드 중",
+            "done": "Minecraft 및 Java{java, select, none {} other { {java}}} 다운로드 완료"
+          },
+          "repair": {
+            "later": "Minecraft 및 Java{java, select, none {} other { {java}}} 확인",
+            "now": "Minecraft 및 Java{java, select, none {} other { {java}}} 확인 중",
+            "done": "Minecraft 및 Java{java, select, none {} other { {java}}} 확인 완료"
+          },
+          "loader": {
+            "later": "{loader} 설치",
+            "now": "{loader} 설치 중",
+            "done": "{loader} 설치 완료"
+          }
+        },
+        "modsLoaded": "모드 불러오기 완료",
+        "gameLoaded": "게임 불러오기 완료"
+      },
+      "lines": {
+        "total": "{count, plural, other {#줄}}",
+        "more": "{count, plural, other {#줄 더 보기}}",
+        "times": "× {count, number}",
+        "fold": "접기",
+        "previousError": "이전 오류",
+        "nextError": "다음 오류"
+      },
+      "said": {
+        "starting": "“{name}” 실행 중: {mods, plural, =0 {모드 없음} other {모드 #개}}, 메모리 최대 {memory} 사용",
+        "arguments": "실행 인수",
+        "crash": "문제 내용: {title}",
+        "exited": "게임이 종료됐어요. 플레이 시간: {duration}.",
+        "failed": "게임이 오류로 종료됐어요. 실행 시간: {duration}.",
+        "stopped": "게임 실행을 중단했어요. 실행 시간: {duration}.",
+        "cancelled": "게임 실행이 취소됐어요.",
+        "created": "설치본 “{name}”을 만들었어요.",
+        "done": "{kind, select, repair {“{name}” 복구 완료} other {“{name}” 설치 완료}}: {files, plural, other {파일 #개}}, {bytes} 다운로드",
+        "notDone": "{kind, select, repair {“{name}” 복구에 실패했어요.} other {“{name}” 설치에 실패했어요.}}",
+        "called": "{kind, select, repair {“{name}” 복구가 취소됐어요.} other {“{name}” 설치가 취소됐어요.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "최근 작업",

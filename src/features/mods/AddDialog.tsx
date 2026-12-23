@@ -67,11 +67,14 @@ export function AddDialog({
   onClose,
   onDone,
   onQueued,
+  initialFocus,
 }: {
   target: AddTarget;
   onClose: () => void;
   onDone?: () => void;
   onQueued?: (over: Promise<boolean>) => void;
+  /** `dialog`: no control takes the focus, for a window that opens by itself. */
+  initialFocus?: 'dialog' | undefined;
 }) {
   const t = strings.mods.add;
   const { instance } = target;
@@ -240,6 +243,7 @@ export function AddDialog({
     <Dialog
       title={t.title({ title: target.title, name: instance.displayName })}
       onClose={close}
+      initialFocus={initialFocus}
       wide
     >
       {stage.step === 'world' && (

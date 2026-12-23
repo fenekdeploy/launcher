@@ -2779,7 +2779,7 @@
       "exitCode": "Afslutningskode {code}",
       "signal": "Signal {signal}",
       "notes": "Også fundet",
-      "untrustedTitle": "Dit antivirusprogram blokerer spillets adgang til skins og servere",
+      "untrustedTitle": "Dit antivirusprogram forhindrer spillet i at hente skins og oprette forbindelse til servere",
       "untrustedFix": "Tilføj Java som en undtagelse for HTTPS-scanning (sikre forbindelser) i dit antivirusprogram, eller slå denne scanning fra.",
       "repairStarted": "Reparationen er startet.",
       "updateMod": "Opdater {title}",
@@ -2795,12 +2795,12 @@
       "modOn": "Slå til igen",
       "modBackOn": "{name} er slået til igen.",
       "memoryRaised": "Spillet har nu {memory} hukommelse. Start det igen.",
-      "javaChosen": "Reparationen installerer Java {major}. Start spillet, når den er færdig.",
+      "javaChosen": "Launcheren installerer Java {major}. Start spillet, når installationen er færdig.",
       "switchGraphics": "Start med {backend}",
       "graphicsChosen": "Installationen starter nu med {backend}. Du kan skifte tilbage til \"Som i spillet\" i installationens indstillinger.",
       "compatFix": "Installer den nyeste driver fra grafikkortproducentens hjemmeside. Hvis der ikke er en nyere driver, kan du slå kompatibilitetstilstand til. Spillet kører langsommere, men det kan åbnes.",
       "compatOn": "Kompatibilitetstilstand er slået til. Du kan slå den fra i installationens indstillinger.",
-      "compatRetry": "Hurtig rendering kunne ikke åbne spillet, så launcheren starter det igen med softwarerendering. Det er langsommere, men virker på alle grafikkort.",
+      "compatRetry": "Spillet kunne ikke starte med hurtig rendering, så launcheren starter det igen med softwarerendering. Det er langsommere, men virker på alle grafikkort.",
       "sandboxOff": "Sandkassen er slået fra for denne installation. Du kan slå den til igen i installationens indstillinger.",
       "details": "Detaljer",
       "actions": {
@@ -2821,7 +2821,8 @@
         "compat_mode": "Start i kompatibilitetstilstand",
         "without_sandbox": "Start uden sandkasse",
         "move_data": "Flyt data til en sikker mappe",
-        "update_driver": "Opdater grafikdriveren"
+        "update_driver": "Opdater grafikdriveren",
+        "save_memory": "Brug mindre hukommelse"
       },
       "kinds": {
         "jvm_option": {
@@ -3196,12 +3197,14 @@
       },
       "fixedIn": "Det er rettet i Fenek {version}. Opdater launcheren, og start spillet igen.",
       "updateLauncher": "Opdater launcher",
-      "compatAuto": "Dit grafikkort kunne ikke åbne spillet, så launcheren har slået kompatibilitetstilstand til og starter spillet igen. Du kan slå den fra i installationens indstillinger.",
+      "compatAuto": "Spillet kunne ikke starte på grund af problemer med grafikkortet, så launcheren har slået kompatibilitetstilstand til og prøver igen. Du kan slå den fra i installationens indstillinger.",
       "loaderModList": {
         "title": "Fejl i modlisten i {loader}",
         "cause": "{loader} gik ned i sin egen modliste. Fejlen ligger i modloaderen, ikke i dine mods.",
         "fix": "Undgå at søge og sortere i modlisten næste gang. Dine mods og verdener har det fint."
-      }
+      },
+      "memorySaveFix": "Tryk på “Brug mindre hukommelse” for at installere {mod}. Med dette mod bruger spillet mindre hukommelse, uden at din verden ændres. Hvis spillet stadig lukker, kan du sænke renderingsafstanden eller fjerne nogle mods.",
+      "memorySaved": "{mod} er tilføjet. Spillet bruger nu mindre hukommelse. Start det igen. Du kan fjerne moddet på listen over mods."
     },
     "reports": {
       "offer": "Send rapport til udviklerne",
@@ -3242,10 +3245,10 @@
     },
     "logShare": {
       "action": "Del link til log",
-      "consoleAction": "Link",
+      "consoleAction": "Del",
       "title": "Del et link til spilloggen",
       "intro": "Alle med linket kan læse loggen i {days, plural, one {# dag} other {# dage}}. Send det til en ven eller en modudvikler, hvis de beder om din log.",
-      "privacy": "Chatbeskeder, spillernavne, IP- og serveradresser, verdensnavne, ID'er og din brugermappe fjernes, før linket oprettes. Navne og versioner på mods bliver stående.",
+      "privacy": "Chatbeskeder, spillernavne, IP- og serveradresser, verdensnavne, ID'er og stien til din brugermappe fjernes, før linket oprettes. Navne og versioner på mods bliver stående.",
       "loading": "Forbereder loggen…",
       "file": "Fil",
       "size": "{lines, number} linjer, {size}",
@@ -4232,16 +4235,15 @@
       "open": "Åbn konsol",
       "openHint": "Se alt, hvad launcheren gør, og alt, hvad spillet skriver, i realtid i et separat vindue (Ctrl+Shift+L).",
       "sources": {
-        "all": "Alt",
         "launcher": "Launcher",
-        "game": "Spil"
+        "game": "Spil",
+        "all": "Launcher og spil"
       },
       "levels": {
         "all": "Alle niveauer",
         "warn": "Advarsler og fejl",
         "error": "Kun fejl"
       },
-      "search": "Filtrer linjer",
       "follow": "Følg",
       "wrap": "Ombryd linjer",
       "onTop": "Altid øverst",
@@ -4260,13 +4262,97 @@
       },
       "windowTitle": "Launcherens konsol",
       "logLabel": "Output fra launcher og spil",
-      "keeps": "Konsollen gemmer {count, plural, one {den seneste # linje} other {de seneste # linjer}}",
-      "gameStarting": "Spillet starter",
       "gameRunning": "Spillet kører",
-      "gameRunningFor": "Spillet har kørt i {duration}",
       "stopGame": "Stop spil",
       "gameClosing": "Spillet gemmer verdenen og lukker",
-      "viewOptions": "Hvad skal vises"
+      "viewOptions": "Hvad skal vises",
+      "search": "Søg i linjer",
+      "viewLabel": "Hvad konsollen viser",
+      "views": {
+        "steps": "Trin",
+        "lines": "Alle linjer"
+      },
+      "stepsEmpty": "Intet endnu. Start en installation eller et spil, så vises alle trin her.",
+      "task": {
+        "installing": "Installerer",
+        "repairing": "Reparerer",
+        "starting": "Starter",
+        "installed": "Installeret på {duration}",
+        "repaired": "Repareret på {duration}",
+        "played": "Spillet i {duration}",
+        "installFailed": "Kunne ikke installere",
+        "repairFailed": "Kunne ikke reparere",
+        "startFailed": "Spillet startede ikke",
+        "crashed": "Spillet gik ned",
+        "installCancelled": "Installation annulleret",
+        "repairCancelled": "Reparation annulleret",
+        "startStopped": "Opstart stoppet",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "hours": "{hours, number} t {minutes, number} min",
+        "brought": "{files, plural, one {# fil} other {# filer}}, {bytes}",
+        "count": "{done, number} af {total, number}",
+        "errors": "{count, plural, one {# fejl} other {# fejl}}",
+        "again": "Prøver igen",
+        "notCame": "Blev ikke downloadet",
+        "allFiles": "Alle filer",
+        "fewerFiles": "Vis mindre",
+        "howToFix": "Sådan løser du det",
+        "noLines": "Der blev ikke skrevet noget under dette trin.",
+        "steps": {
+          "catalog": {
+            "now": "Kataloget gør filerne klar",
+            "done": "Kataloget har gjort filerne klar"
+          },
+          "backup": {
+            "now": "Opretter en sikkerhedskopi",
+            "done": "Sikkerhedskopi oprettet"
+          },
+          "mods": {
+            "later": "Download mods",
+            "now": "Downloader mods",
+            "done": "Mods downloadet"
+          },
+          "game": {
+            "later": "Download Minecraft og Java{java, select, none {} other { {java}}}",
+            "now": "Downloader Minecraft og Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft og Java{java, select, none {} other { {java}}} downloadet"
+          },
+          "repair": {
+            "later": "Kontrollér Minecraft og Java{java, select, none {} other { {java}}}",
+            "now": "Kontrollerer Minecraft og Java{java, select, none {} other { {java}}}",
+            "done": "Minecraft og Java{java, select, none {} other { {java}}} kontrolleret"
+          },
+          "loader": {
+            "later": "Installer {loader}",
+            "now": "Installerer {loader}",
+            "done": "{loader} installeret"
+          }
+        },
+        "modsLoaded": "Mods indlæst",
+        "gameLoaded": "Spillet indlæst"
+      },
+      "lines": {
+        "total": "{count, plural, one {# linje} other {# linjer}}",
+        "more": "{count, plural, one {# linje mere} other {# linjer mere}}",
+        "times": "× {count, number}",
+        "fold": "Fold sammen",
+        "previousError": "Forrige fejl",
+        "nextError": "Næste fejl"
+      },
+      "said": {
+        "starting": "Starter »{name}«: {mods, plural, =0 {ingen mods} one {# mod} other {# mods}}, op til {memory} hukommelse",
+        "arguments": "Startparametre",
+        "crash": "Hvad skete der: {title}",
+        "exited": "Spillet er lukket. Spilletid: {duration}.",
+        "failed": "Spillet stoppede med en fejl efter {duration}.",
+        "stopped": "Spillet blev stoppet efter {duration}.",
+        "cancelled": "Spilstarten blev annulleret.",
+        "created": "Installationen »{name}« er oprettet.",
+        "done": "{kind, select, repair {»{name}« repareret} other {»{name}« installeret}}: {files, plural, one {# fil} other {# filer}}, {bytes} downloadet",
+        "notDone": "{kind, select, repair {Kunne ikke reparere »{name}«.} other {Kunne ikke installere »{name}«.}}",
+        "called": "{kind, select, repair {Reparation af »{name}« annulleret.} other {Installation af »{name}« annulleret.}}"
+      }
     },
     "diagnostics": {
       "recentTitle": "Seneste handlinger",

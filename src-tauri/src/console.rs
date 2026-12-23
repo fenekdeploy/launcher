@@ -10,11 +10,15 @@
 //! Launcher entries are also appended to `logs/launcher.log` once the data folder
 //! is known (journal.rs); game output has its own run logs.
 
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 use std::sync::{Mutex, PoisonError};
 
 use chrono::{DateTime, Utc};
 use serde::Serialize;
+
+use crate::launch::crash::CrashKind;
+use crate::state::dto::{InstallState, RunState};
+use crate::storage::models::{OperationKind, Outcome};
 
 /// Entries kept in memory.
 pub const CAPACITY: usize = 10_000;
@@ -50,6 +54,52 @@ pub struct Entry {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub stderr: bool,
     pub text: String,
+    /// The same in parts, for the lines a player asks about.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub said: Option<Said>,
+}
+
+/// What a launcher's entry says, in parts: the console window puts it in the player's
+/// language, while the text itself, `launcher.log` and a shared log keep the text as it is.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(
+    tag = "what",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+pub enum Said {
+    /// A game starts, with this many mods and at most this memory.
+    Starting {
+        name: String,
+        mods: u32,
+        heap_mib: u32,
+    },
+    /// The entries after it, indented, are the game's arguments.
+    Arguments,
+    /// Why the game broke off: the cause as the crash window names it.
+    Crash {
+        kind: CrashKind,
+        details: BTreeMap<String, String>,
+    },
+    Ended {
+        state: RunState,
+        ms: Option<u64>,
+    },
+    Created {
+        name: String,
+    },
+    /// An installation or a repair moves on.
+    Phase {
+        kind: OperationKind,
+        phase: InstallState,
+    },
+    Finished {
+        kind: OperationKind,
+        outcome: Outcome,
+        name: String,
+        files: u64,
+        bytes: u64,
+    },
 }
 
 /// Entries after a sequence number.
@@ -67,6 +117,8 @@ pub struct Page {
 struct Ring {
     entries: VecDeque<Entry>,
     last_seq: u64,
+    /// Errors the game printed, each with its stack counted once.
+    game_errors: u64,
 }
 
 #[derive(Default)]
@@ -138,8 +190,20 @@ pub fn game_level(text: &str) -> Level {
 }
 
 impl Console {
-    fn push(&self, source: Source, level: Level, stderr: bool, text: &str) {
+    fn push(&self, source: Source, level: Level, stderr: bool, text: &str, said: Option<Said>) {
         let mut ring = self.ring.lock().unwrap_or_else(PoisonError::into_inner);
+        if source == Source::Game && level == Level::Error {
+            let goes_on = ring
+                .entries
+                .iter()
+                .rev()
+                .find(|e| e.source == Source::Game)
+                .is_some_and(|e| e.level == Level::Error)
+                && THROWN.is_match(text.trim_start());
+            if !goes_on && !is_frame(text) {
+                ring.game_errors += 1;
+            }
+        }
         ring.last_seq += 1;
         let entry = Entry {
             seq: ring.last_seq,
@@ -148,6 +212,7 @@ impl Console {
             level,
             stderr,
             text: bounded(text, MAX_LINE_BYTES),
+            said,
         };
         if source == Source::Launcher
             && let Some(file) = self
@@ -169,21 +234,35 @@ impl Console {
         ring.entries.push_back(entry);
     }
 
+    /// Errors the game printed since the launcher started; the lines of a thrown error's
+    /// stack belong to the error above them.
+    pub fn game_errors(&self) -> u64 {
+        self.ring
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .game_errors
+    }
+
     /// From now on launcher entries are written to `file` too.
     pub fn attach_file(&self, file: crate::journal::LogFile) {
         *self.file.lock().unwrap_or_else(PoisonError::into_inner) = Some(file);
     }
 
     pub fn info(&self, text: impl AsRef<str>) {
-        self.push(Source::Launcher, Level::Info, false, text.as_ref());
+        self.push(Source::Launcher, Level::Info, false, text.as_ref(), None);
     }
 
     pub fn warn(&self, text: impl AsRef<str>) {
-        self.push(Source::Launcher, Level::Warn, false, text.as_ref());
+        self.push(Source::Launcher, Level::Warn, false, text.as_ref(), None);
     }
 
     pub fn error(&self, text: impl AsRef<str>) {
-        self.push(Source::Launcher, Level::Error, false, text.as_ref());
+        self.push(Source::Launcher, Level::Error, false, text.as_ref(), None);
+    }
+
+    /// A launcher's entry the console window can say in the player's language.
+    pub fn say(&self, level: Level, text: impl AsRef<str>, said: Said) {
+        self.push(Source::Launcher, level, false, text.as_ref(), Some(said));
     }
 }
 
@@ -208,12 +287,12 @@ pub fn global_warn(text: impl AsRef<str>) {
 impl Console {
     /// One redacted line of game output.
     pub fn game(&self, stderr: bool, text: &str) {
-        self.push(Source::Game, game_level(text), stderr, text);
+        self.push(Source::Game, game_level(text), stderr, text, None);
     }
 
     /// A game entry whose level is already known (a folded log4j event).
     pub fn game_event(&self, level: Level, text: &str) {
-        self.push(Source::Game, level, false, text);
+        self.push(Source::Game, level, false, text, None);
     }
 
     /// Up to [`PAGE`] entries after `after`.
@@ -385,6 +464,48 @@ mod tests {
     }
 
     #[test]
+    fn a_launchers_line_keeps_its_english_text_beside_its_parts() {
+        let console = Console::default();
+        console.info("plain");
+        console.say(
+            Level::Info,
+            "Run 1a2b of \"Lab\": preflight",
+            Said::Starting {
+                name: "Lab".into(),
+                mods: 3,
+                heap_mib: 4096,
+            },
+        );
+        console.say(
+            Level::Error,
+            "install abc: failed",
+            Said::Finished {
+                kind: OperationKind::Install,
+                outcome: Outcome::Failed,
+                name: "Lab".into(),
+                files: 2,
+                bytes: 5,
+            },
+        );
+        let page = serde_json::to_value(console.read(0)).unwrap();
+        assert!(page["entries"][0].get("said").is_none());
+        assert_eq!(page["entries"][1]["text"], "Run 1a2b of \"Lab\": preflight");
+        // The window's names for them (src/lib/contracts.ts, ConsoleSaid).
+        assert_eq!(
+            page["entries"][1]["said"],
+            serde_json::json!({"what": "starting", "name": "Lab", "mods": 3, "heapMib": 4096})
+        );
+        assert_eq!(page["entries"][2]["level"], "error");
+        assert_eq!(
+            page["entries"][2]["said"],
+            serde_json::json!({
+                "what": "finished", "kind": "install", "outcome": "failed",
+                "name": "Lab", "files": 2, "bytes": 5
+            })
+        );
+    }
+
+    #[test]
     fn the_oldest_entries_are_dropped_and_reported() {
         let console = Console::default();
         for i in 0..CAPACITY + 5 {
@@ -522,5 +643,24 @@ mod tests {
             "[Render thread/INFO] net.minecraft.client.renderer.texture.TextureAtlas: Created: 1024x512x0 a]]>b\n\
              [main/ERROR] net.minecraft.Main: Abrupt exit\n"
         );
+    }
+
+    #[test]
+    fn a_thrown_error_counts_once_with_its_stack() {
+        let console = Console::default();
+        for line in [
+            "[main/INFO]: Loading",
+            "[main/ERROR]: Loading errors encountered",
+            "java.lang.RuntimeException: broken",
+            "\tat net.example.Mod.load(Mod.java:5)",
+            "Caused by: java.lang.NullPointerException",
+            "\tat net.example.Mod.init(Mod.java:9)",
+            "[main/WARN]: Something small",
+            "java.lang.IllegalStateException: again",
+        ] {
+            console.game(false, line);
+        }
+        console.error("The launcher's own errors are not the game's");
+        assert_eq!(console.game_errors(), 2);
     }
 }
