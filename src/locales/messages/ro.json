@@ -2773,7 +2773,7 @@
       "cause": "Cauză",
       "fix": "Ce poți face",
       "known": "Soluție de la echipa Launcherului",
-      "evidence": "Rândurile care arată cauza",
+      "evidence": "Rânduri din jurnal cu eroarea",
       "suspects": "Moduri indicate de raportul de eroare: {mods}",
       "report": "Raport de eroare: {file}",
       "exitCode": "Cod de ieșire {code}",
@@ -2785,16 +2785,16 @@
       "updateMod": "Actualizează {title}",
       "unpinAndUpdate": "Defixează și actualizează {title}",
       "installMod": "Instalează {title}",
-      "tellMore": "Spune-ne mai multe",
+      "tellMore": "Scrie-ne",
       "moreOnSite": "Mai multe pe site",
       "afterUpdate": "Jocul s-a oprit după schimbarea modurilor.",
       "disableMod": "Dezactivează {name}",
       "raiseMemory": "Alocă jocului {memory}",
       "installJava": "Instalează Java {major}",
-      "modOff": "{name} este dezactivat. Pornește din nou jocul. Poți reactiva modul aici sau în lista de moduri.",
+      "modOff": "{name} este dezactivat. Poți reactiva modul aici sau în lista de moduri.",
       "modOn": "Reactivează",
       "modBackOn": "{name} este din nou activat.",
-      "memoryRaised": "Jocul are acum {memory} de memorie. Pornește-l din nou.",
+      "memoryRaised": "Jocul are acum {memory} de memorie.",
       "javaChosen": "Launcherul instalează Java {major}. Pornește jocul după terminarea instalării.",
       "switchGraphics": "Pornește cu {backend}",
       "graphicsChosen": "Instalarea pornește acum cu {backend}. Poți reveni la „Ca în joc” în setările ei.",
@@ -3053,11 +3053,11 @@
       },
       "search": {
         "title": "Găsește vinovatul",
-        "offer": "Launcherul dezactivează jumătate dintre moduri și pornește jocul până la meniul principal, de mai multe ori, până rămân doar unul sau două moduri. Nu se deschide nicio lume, iar toate modurile revin la starea inițială.",
+        "offer": "Launcherul dezactivează jumătate dintre moduri, pornește jocul și așteaptă să apară meniul principal. Repetă acești pași până rămân doar unul sau două moduri. Nu se deschide nicio lume, iar toate modurile revin apoi la starea inițială.",
         "start": "Găsește vinovatul",
         "estimate": "circa {runs, plural, one {# pornire} few {# porniri} other {# de porniri}}, ~{minutes} min",
         "worldTitle": "Găsește vinovatul în această lume",
-        "worldOffer": "Launcherul dezactivează jumătate dintre moduri și rulează câteva minute o copie a lumii {world}, de mai multe ori, până rămân doar unul sau două moduri. Lumea ta nu este deschisă, iar toate modurile revin la starea inițială.",
+        "worldOffer": "Launcherul dezactivează jumătate dintre moduri și rulează câteva minute o copie a lumii {world}. Repetă acești pași până rămân doar unul sau două moduri. Lumea ta nu este deschisă, iar toate modurile revin apoi la starea inițială.",
         "worldStart": "Caută în această lume",
         "askingWorld": "Jocul a rulat câteva minute în această lume fără să se închidă neașteptat?",
         "heading": "Căutarea vinovatului",
@@ -3096,9 +3096,10 @@
         "close": "Închide",
         "unfinished": "Căutarea vinovatului nu s-a încheiat, iar unele moduri sunt încă dezactivate.",
         "resume": "Continuă",
-        "putBack": "Restabilește starea inițială",
+        "putBack": "Restabilește modurile",
         "damaged": "Înregistrarea căutării este deteriorată, iar Launcherul nu poate restabili singur modurile. Fișierele modurilor dezactivate au .disabled la sfârșitul numelui. Le poți reactiva din fila Moduri.",
-        "forget": "Uită căutarea"
+        "forget": "Șterge căutarea",
+        "begin": "Începe căutarea"
       },
       "changes": {
         "title": "Ce s-a schimbat de la ultimul joc fără probleme",
@@ -3204,22 +3205,23 @@
         "fix": "Data viitoare, nu folosi căutarea sau sortarea în lista de moduri. Modurile și lumile tale sunt în regulă."
       },
       "memorySaveFix": "Apasă pe „Redu consumul de memorie” pentru a instala {mod}. Acest mod reduce consumul de memorie al jocului fără să-ți schimbe lumea. Dacă jocul tot se închide, redu distanța de randare sau elimină câteva moduri.",
-      "memorySaved": "Modul {mod} a fost adăugat. Jocul va folosi acum mai puțină memorie. Pornește-l din nou. Poți elimina modul din lista de moduri."
+      "memorySaved": "Modul {mod} a fost adăugat. Jocul va folosi acum mai puțină memorie. Pornește-l din nou. Poți elimina modul din lista de moduri.",
+      "moreShort": "Află mai multe",
+      "playAgain": "Joacă din nou"
     },
     "reports": {
       "offer": "Trimite un raport dezvoltatorilor",
       "title": "Raport pentru dezvoltatori",
-      "intro": "Rapoartele ne ajută să remediem închiderile neașteptate și să le explicăm mai clar. Mai jos poți verifica tot ce va fi trimis, înainte de trimitere.",
+      "intro": "Rapoartele ne ajută să remediem închiderile neașteptate și să le explicăm mai clar. Mai jos poți verifica întregul raport înainte să-l trimiți.",
       "privacy": "Din raport eliminăm conversațiile din chat, numele jucătorilor, IP-urile și adresele serverelor, numele lumilor, identificatorii și calea către folderul tău personal. Numele și versiunile modurilor rămân.",
       "loading": "Se pregătește raportul…",
-      "removed": "Elemente eliminate: rânduri de chat — {chatLines, number}, nume — {names, number}, adrese — {addresses, number}, nume de lumi — {worlds, number}, identificatori — {ids, number}.",
+      "removed": "Elemente eliminate: {chatLines, plural, one {# rând de chat} few {# rânduri de chat} other {# de rânduri de chat}}, {names, plural, one {# nume} few {# nume} other {# de nume}}, {addresses, plural, one {# adresă} few {# adrese} other {# de adrese}}, {worlds, plural, one {# nume de lume} few {# nume de lumi} other {# de nume de lumi}}, {ids, plural, one {# identificator} few {# identificatori} other {# de identificatori}}.",
       "files": "Fișiere de trimis",
       "show": "Vezi ce va fi trimis",
       "note": "Ce făceai? (opțional)",
       "noteHint": "De exemplu: jocul s-a închis când am deschis o lume după ce am adăugat moduri.",
       "send": "Trimite",
       "sending": "Se trimite…",
-      "cancel": "Anulează",
       "sent": "Mulțumim! Raportul a fost trimis.",
       "queued": "Serviciul nu este disponibil momentan. Raportul a fost salvat și va fi trimis automat mai târziu.",
       "helped": "Ți-a fost de ajutor explicația?",
@@ -3228,7 +3230,7 @@
       "thanks": "Mulțumim pentru răspuns.",
       "failureTitle": "A apărut o eroare în Launcher",
       "failureKinds": {
-        "panic": "O eroare internă a oprit o parte din Launcher.",
+        "panic": "O parte din funcțiile Launcherului nu mai funcționează din cauza unei erori interne.",
         "frontend": "A apărut o eroare în fereastra Launcherului.",
         "unclean_exit": "Launcherul nu s-a închis corect data trecută.",
         "hang": "Launcherul nu a mai răspuns pentru o vreme."
@@ -3241,7 +3243,8 @@
       "brokenTitle": "Acest ecran nu mai funcționează",
       "brokenBody": "A apărut o eroare în fereastra Launcherului, dar restul funcționează în continuare. Încearcă din nou, reîncarcă fereastra sau trimite un raport.",
       "tryAgain": "Reîncearcă",
-      "reload": "Reîncarcă fereastra"
+      "reload": "Reîncarcă fereastra",
+      "offerShort": "Trimite un raport"
     },
     "logShare": {
       "action": "Distribuie linkul către jurnal",
@@ -3257,7 +3260,6 @@
       "tail": "Fișierul depășește {size}, așa că linkul va afișa doar ultima parte, unde se află de obicei eroarea.",
       "make": "Creează link",
       "making": "Se creează linkul…",
-      "cancel": "Anulează",
       "made": "Linkul a fost copiat. Lipește-l acolo unde ți s-a cerut jurnalul.",
       "madeNotCopied": "Linkul este gata. Copiază-l și lipește-l acolo unde ți s-a cerut jurnalul.",
       "copy": "Copiază",
@@ -5013,7 +5015,10 @@
         "updateTo": "Actualizează la {number}",
         "rollBack": "Revino la {number}",
         "turnOff": "Dezactivează",
-        "replace": "Înlocuiește cu versiunea pentru {loader}"
+        "replace": "Înlocuiește cu versiunea pentru {loader}",
+        "needed": "Este necesar pentru {title}, dar nu este instalat.",
+        "neededVersion": "{title} necesită versiunea{versions}, dar ai {found}.",
+        "looking": "Se caută în catalog…"
       },
       "launchCheck": {
         "title": "Jocul s-ar putea să nu pornească",
@@ -5033,7 +5038,8 @@
         "driverHelp": "La alți jucători care folosesc această versiune a driverului, jocul se închide adesea pe neașteptate. Dacă pornești jocul oricum, nu te vom mai întreba despre această versiune.",
         "driverText": "Cu driverul {maker} {version}, jocul se închide adesea pe neașteptate. Un driver mai nou ar putea rezolva problema.",
         "driverTextFix": "Cu driverul {maker} {version}, jocul se închide adesea pe neașteptate. Versiunea {fix} rezolvă problema.",
-        "driverUpdate": "Actualizează driverul grafic"
+        "driverUpdate": "Actualizează driverul grafic",
+        "help": "Launcherul a citit fișierele modurilor și a găsit ce le lipsește. Uneori, jocul pornește și așa."
       },
       "world": {
         "title": "Adaugă harta {title} în {name}",
@@ -5495,7 +5501,7 @@
           "popular-week": "Proiectele cu cea mai mare creștere a descărcărilor săptămâna aceasta",
           "new": "Adăugate în catalog în {days, plural, one {ultima # zi} few {ultimele # zile} other {ultimele # de zile}}",
           "players-packs": "Modpackuri publicate de jucători în catalog",
-          "by-players": "Create de jucătorii care folosesc Launcherul"
+          "by-players": "Create de jucătorii care folosesc Fenek Launcher"
         },
         "add": "Adaugă",
         "open": "Deschide",
@@ -5503,7 +5509,7 @@
         "resume": "Te-ai oprit aici {when}",
         "nothingHint": "Încearcă alte cuvinte sau mai puține filtre.",
         "showAll": "Arată-le și pe cele incompatibile",
-        "askCatalog": "Cere adăugarea în catalog",
+        "askCatalog": "Propune pentru catalog",
         "categoryNames": {
           "mod": {
             "optimization": "Performanță",
@@ -5588,7 +5594,9 @@
           }
         },
         "ownVersion": "această instalare",
-        "versionList": "Versiuni de joc"
+        "versionList": "Versiuni de joc",
+        "leftOut": "Niciun rezultat nu se potrivește cu toate cuvintele căutate. Iată ce am găsit fără: {words}.",
+        "anyWords": "Niciun rezultat nu se potrivește cu toate cuvintele căutate. Iată cele mai apropiate rezultate."
       },
       "share": {
         "button": "Distribuie",
@@ -6217,7 +6225,7 @@
         "title": "Lumea „{room}” este deschisă",
         "players": "{count, plural, =0 {Încă nu joacă nimeni} one {# jucător: {names}} few {# jucători: {names}} other {# de jucători: {names}}}",
         "health": "{tps} TPS (un tick durează {ms} ms)",
-        "behind": "{count, plural, one {Serverul a rămas în urmă o dată în 10 minute} few {Serverul a rămas în urmă de # ori în 10 minute} other {Serverul a rămas în urmă de # de ori în 10 minute}}",
+        "behind": "{count, plural, one {Serverul a rămas în urmă o dată în ultimele 10 minute} few {Serverul a rămas în urmă de # ori în ultimele 10 minute} other {Serverul a rămas în urmă de # de ori în ultimele 10 minute}}",
         "phases": {
           "starting": "Pornește",
           "ready": "Deschisă",
@@ -6247,7 +6255,7 @@
         "restartMod": "Se pare că modul „{mod}” a cauzat problema.",
         "restartCount": "Reporniri în ultima oră: {count} din {limit}.",
         "rescue": {
-          "title": "{count, plural, one {Serverul s-a oprit din cauza unei erori o dată într-o oră, așa că lumea a fost închisă. Lumea este salvată.} few {Serverul s-a oprit din cauza unor erori de # ori într-o oră, așa că lumea a fost închisă. Lumea este salvată.} other {Serverul s-a oprit din cauza unor erori de # de ori într-o oră, așa că lumea a fost închisă. Lumea este salvată.}}",
+          "title": "{count, plural, one {Serverul s-a oprit o dată într-o oră din cauza unei erori, așa că lumea a fost închisă.} few {Serverul s-a oprit din cauza unor erori de # ori într-o oră, așa că lumea a fost închisă.} other {Serverul s-a oprit din cauza unor erori de # de ori într-o oră, așa că lumea a fost închisă.}}",
           "mod": "Se pare că modul „{mod}” este de vină.",
           "modShared": "Și prietenii tăi au nevoie de acest mod, așa că îl poți dezactiva doar pentru toată lumea, din modurile lumii.",
           "restore": "Restaurează backupul din {time}",
@@ -6259,7 +6267,9 @@
           "restoreConfirm": "Restaurezi lumea din backupul din {time}? Tot ce s-a construit după aceea se va pierde. Și lumea în starea actuală va fi salvată într-un backup.",
           "restored": "Lumea a fost restaurată din backup. Apasă „Joacă” pentru a o deschide din nou.",
           "disabled": "Modul „{mod}” este dezactivat pe server. Apasă „Joacă” pentru a deschide lumea din nou.",
-          "sent": "Raportul a fost trimis. Mulțumim!"
+          "sent": "Raportul a fost trimis. Mulțumim!",
+          "saved": "Lumea ta este salvată.",
+          "lastMinutes": "Este posibil ca ultimele minute să nu fi fost salvate."
         },
         "memory": "Memorie: {used} din {max}"
       },
@@ -6713,7 +6723,7 @@
         "spare": "De rezervă",
         "silent": "Nu răspunde",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Pinguri de la acest calculator, măsurate {when}.",
+        "measured": "Ping măsurat {when}.",
         "notMeasured": "Pingurile nu au fost încă măsurate.",
         "measuring": "Se măsoară pingurile…",
         "map": "Harta releelor noastre",
@@ -7787,11 +7797,11 @@
       "title": "Prieteni",
       "close": "Închide",
       "allChats": "Toate chaturile",
-      "signedOut": "Ai nevoie de un cont de Launcher pentru prieteni, chaturi și invitații în lumi. Astfel, le ai pe orice calculator. Contul este gratuit.",
+      "signedOut": "Ai nevoie de un cont gratuit de Launcher ca să adaugi prieteni, să discuți pe chat și să trimiți invitații în lumi. Intră în cont pe orice calculator ca să îți vezi prietenii, chaturile și invitațiile.",
       "offline": "Fără conexiune. Reîncercăm…",
       "noFriends": "Încă nu ai prieteni. Adaugă pe cineva după nick.",
       "noRequests": "Nicio cerere.",
-      "incoming": "Vor să fiți prieteni",
+      "incoming": "Cereri de prietenie",
       "outgoing": "Trimise",
       "addLabel": "Adaugă un prieten după nick",
       "addHint": "Nickul exact, așa cum apare în Launcher.",
@@ -7828,8 +7838,8 @@
       "reported": "Raport trimis. Mulțumim.",
       "reportReason": "Ce este în neregulă?",
       "linkWarning": "Acest mesaj conține un link. Acesta duce în afara Launcherului: nu introduce niciodată acolo parola contului și instalează moduri doar din catalog.",
-      "spreadWarning": "Acest link a fost trimis multor prieteni în câteva minute. Așa se întâmplă cu conturile compromise, deci nu îl deschide.",
-      "spreadBanner": "Contul lui {nick} ar putea fi compromis: de pe el a fost trimis același link multor prieteni. Nu îl deschide și nu trimite niciun cod. Întreabă-ți prietenul pe altă cale.",
+      "spreadWarning": "Acest link a fost trimis multor prieteni în câteva minute. Așa se întâmplă adesea când un cont este spart, deci nu îl deschide.",
+      "spreadBanner": "Contul lui {nick} ar putea fi spart: de pe el a fost trimis același link multor prieteni. Nu îl deschide și nu trimite niciun cod. Întreabă-ți prietenul pe altă cale dacă el a trimis linkul.",
       "secretWarning": "Acest mesaj îți cere o parolă sau un cod. Nu le da nimănui, nici măcar unui prieten: așa se fură conturile. Dacă mesajul nu pare scris de prietenul tău, contul său ar putea fi compromis.",
       "secretGive": "Se pare că trimiți o parolă sau un cod de conectare. Escrocii cer astfel de date, uneori dându-se drept prieteni.",
       "secretGiveSend": "Trimite oricum",
@@ -8224,7 +8234,6 @@
         "suggested": "Mulțumim! Echipa va vedea ce să adauge în paginile de ajutor.",
         "suggestedMark": "Trimis echipei",
         "show": "Arată-mi: {place}",
-        "openProject": "Deschide {title}",
         "act": {
           "doIt": "Aplică",
           "undo": "Anulează",
@@ -8241,7 +8250,6 @@
           "installNoFit": "{title} nu are o versiune compatibilă cu această instalare",
           "place": "Instalarea {name} · Minecraft {version}",
           "into": "În {name} · Minecraft {version}",
-          "openProject": "Deschide pagina",
           "installDone": "{title}: instalat",
           "already": "Deja e așa aici",
           "memory": "Memorie pentru joc: {amount}",
@@ -8374,7 +8382,9 @@
           "askAgain": "Nu m-a ajutat. Încearcă alt răspuns."
         }
       },
-      "safetyTipShort": "Nu spune nimănui parola sau codurile din e-mailuri și SMS-uri, nici măcar prietenilor."
+      "safetyTipShort": "Nu spune nimănui parola sau codurile din e-mailuri și SMS-uri, nici măcar prietenilor.",
+      "askTitle": "Intră în cont ca să-l întrebi pe Fenek",
+      "askSignedOut": "Ți-am salvat întrebarea. O vei găsi aici după ce intri în cont. Contul este gratuit."
     },
     "voice": {
       "call": "Sună",
@@ -11010,8 +11020,6 @@
     "The request to the game is too long.": "Cererea către joc este prea lungă.",
     "The review is too big. Remove a picture or a long file.": "Feedbackul este prea mare. Elimină o imagine sau un fișier mare.",
     "The room ID isn’t valid.": "Identificatorul camerei nu este valid.",
-    "The room uses a different Minecraft version than its installation.": "Camera folosește o altă versiune Minecraft decât instalarea ei.",
-    "The room uses a different mod loader than its installation.": "Camera folosește un alt mod loader decât instalarea ei.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "Modurile camerei s-au schimbat sau nu sunt încă pregătite. Încearcă din nou peste puțin timp.",
     "The game session disappeared.": "Rularea a dispărut.",
     "The run folder path isn’t valid.": "Calea către folderul de rulare nu este validă.",

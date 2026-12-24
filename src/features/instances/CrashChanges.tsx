@@ -251,6 +251,7 @@ export function CrashChanges({ instance, diagnosis, busy, onOpenBackups }: Crash
                   {fix !== null && !done.includes(index) && (
                     <Button
                       size="small"
+                      className={index === 0 && fix.kind === 'back' ? undefined : styles.quiet}
                       variant={index === 0 && fix.kind === 'back' ? 'secondary' : 'ghost'}
                       disabled={busy || working !== null}
                       aria-busy={working === index || undefined}

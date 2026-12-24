@@ -578,14 +578,27 @@ public final class LabyModGuard implements ClassFileTransformer {
     /** The jars this run allowed, kept open with a shared lock until the game ends, by path. */
     private final Map<String, java.io.RandomAccessFile> held = new ConcurrentHashMap<>();
 
+    /** What a jar is asked once it is held. */
+    private interface Check {
+        boolean passes() throws IOException;
+    }
+
     /**
      * Whether a jar under LabyMod's folder may define classes: a pinned one by its SHA-256,
-     * a remapped one by its addon jar. It is opened and locked first and stays so: Windows
-     * then lets no one write, delete or rename it, and keeps no change time that could
-     * tell the cache it changed. Elsewhere the lock is advisory, and the change time in
-     * {@link #stamp} sends a changed jar back here.
+     * a remapped one by its addon jar.
      */
     private boolean admit(File f, String canonical, File source) {
+        return holds(f, canonical,
+                () -> source == null ? allowed.contains(sha256(f)) : Remapped.same(f, source));
+    }
+
+    /**
+     * Whether a jar passes a check. It is opened and locked first and, when it passes, stays
+     * so: Windows then lets no one write, delete or rename it, and keeps no change time that
+     * could tell the cache it changed. Elsewhere the lock is advisory, and the change time
+     * in {@link #stamp} has a changed jar asked again.
+     */
+    private boolean holds(File f, String canonical, Check check) {
         java.io.RandomAccessFile file = null;
         try {
             if (!f.isFile()) {
@@ -609,7 +622,7 @@ public final class LabyModGuard implements ClassFileTransformer {
             if (lock == null && file != null && WINDOWS) {
                 return false;
             }
-            boolean ok = source == null ? allowed.contains(sha256(f)) : Remapped.same(f, source);
+            boolean ok = check.passes();
             if (ok && file != null) {
                 held.put(canonical, file);
                 file = null;
@@ -979,13 +992,8 @@ public final class LabyModGuard implements ClassFileTransformer {
         }
         File jar = new File(from);
         String key = stamp(jar, from);
-        return key != null && direct.computeIfAbsent(key, k -> {
-            try {
-                return lwjgl.contains(sha256(jar));
-            } catch (IOException e) {
-                return false;
-            }
-        });
+        return key != null
+                && direct.computeIfAbsent(key, k -> holds(jar, from, () -> lwjgl.contains(sha256(jar))));
     }
 
     private byte[] refuse(String what) {

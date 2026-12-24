@@ -268,15 +268,13 @@ public final class Shots {
         Thread thread = new Thread(new Runnable() {
             @Override
             public void run() {
-                Boolean ok = answer(folder, mine, waitMs, pollMs);
+                Answer answer = answer(folder, mine, waitMs, pollMs);
                 Text text = Text.of(ask.lang);
-                if (ok == null) {
-                    if (!passed(folder, mine)) {
-                        chat.say(text.silent);
-                    }
-                } else if (!ok) {
+                if (answer == Answer.SILENT) {
+                    chat.say(text.silent);
+                } else if (answer == Answer.FAILED) {
                     chat.say(text.failed);
-                } else if ("copy".equals(ask.act)) {
+                } else if (answer == Answer.OK && "copy".equals(ask.act)) {
                     chat.say(text.copied);
                 }
             }
@@ -290,24 +288,37 @@ public final class Shots {
         return seqOf(read(folder.resolve(SHOT))) > mine;
     }
 
+    /** How the launcher answered a click. */
+    enum Answer {
+        OK,
+        FAILED,
+        /** No answer in time. */
+        SILENT,
+        /** A newer click took its place: its own thread tells. */
+        PASSED
+    }
+
     /**
-     * The launcher's answer to this seq: ok or not; null when it did not come in time, or a
-     * newer click took its place.
+     * The launcher's answer to this seq. Whether a newer click took its place is read once
+     * per round and kept, so a failed later read never turns a passed click into silence.
      */
-    static Boolean answer(Path folder, long mine, long waitMs, long pollMs) {
+    static Answer answer(Path folder, long mine, long waitMs, long pollMs) {
         long end = System.currentTimeMillis() + waitMs;
         while (true) {
             Boolean ok = done(read(folder.resolve(DONE)), mine);
             if (ok != null) {
-                return ok;
+                return ok ? Answer.OK : Answer.FAILED;
             }
-            if (System.currentTimeMillis() >= end || passed(folder, mine)) {
-                return null;
+            if (passed(folder, mine)) {
+                return Answer.PASSED;
+            }
+            if (System.currentTimeMillis() >= end) {
+                return Answer.SILENT;
             }
             try {
                 Thread.sleep(pollMs);
             } catch (InterruptedException e) {
-                return null;
+                return Answer.PASSED;
             }
         }
     }

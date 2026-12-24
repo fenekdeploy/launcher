@@ -2,19 +2,6 @@
   margin: 0;
 }
 
-.card {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-sunken);
-}
-
-.card > p {
-  margin: 0;
-}
-
 .link {
   font-family: var(--font-mono);
   font-size: var(--font-size-lg);
@@ -22,12 +9,6 @@
   color: var(--color-text);
   user-select: all;
   overflow-wrap: anywhere;
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
 }
 
 .muted,
@@ -38,6 +19,22 @@
 
 .size {
   font-family: var(--font-sans);
+}
+
+/* A long file name leaves no room beside it on a phone: its size goes under it. */
+:root[data-android] .size {
+  flex: 1 1 100%;
+  padding-inline-start: 1.75rem;
+}
+
+/* When the page goes by itself, and the button that takes it away now. */
+.gone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
 }
 
 .list {
@@ -71,4 +68,9 @@
 .what > span:first-child {
   font-family: var(--font-mono);
   font-weight: 600;
+}
+
+/* The button's words line up with the text it wraps under. */
+:root[data-android] .gone > button {
+  margin-inline-start: calc(-1 * var(--space-3));
 }

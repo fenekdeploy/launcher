@@ -83,16 +83,20 @@ function Broken({ failureId, onRetry }: { failureId: string | null; onRetry: () 
           >
             {t.reload}
           </Button>
-          {failureId !== null && (
+        </div>
+        {failureId !== null && (
+          <div className={styles.links}>
             <Button
+              variant="ghost"
+              size="small"
               onClick={() => {
                 setReporting(true);
               }}
             >
               {t.offer}
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
       {reporting && failureId !== null && (
         <ReportDialog

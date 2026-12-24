@@ -136,7 +136,7 @@ describe('friends corner', () => {
   it('sends a signed-out player to Accounts', async () => {
     const { onOpenAccounts } = setup(signedOut);
     const panel = await openPanel();
-    expect(within(panel).getByText(/need a launcher account/)).toBeVisible();
+    expect(within(panel).getByText(/need a free launcher account/)).toBeVisible();
     expect(within(panel).getByRole('button', { name: 'Create an account' })).toBeVisible();
     fireEvent.click(within(panel).getByRole('button', { name: 'Sign in' }));
     expect(onOpenAccounts).toHaveBeenCalled();
@@ -739,7 +739,7 @@ describe('friends corner', () => {
   it('follows state the core sends', async () => {
     setup(signedOut);
     const panel = await openPanel();
-    expect(within(panel).getByText(/need a launcher account/)).toBeVisible();
+    expect(within(panel).getByText(/need a free launcher account/)).toBeVisible();
     await act(async () => {
       await emit('friends://state', signedIn({ connected: false }));
     });
@@ -754,7 +754,7 @@ describe('friends corner', () => {
     );
     const panel = await openPanel();
     expect(within(panel).getByText(/Friends and chats will open once/)).toBeVisible();
-    expect(within(panel).queryByText(/need a launcher account/)).toBeNull();
+    expect(within(panel).queryByText(/need a free launcher account/)).toBeNull();
     fireEvent.click(within(panel).getByRole('button', { name: 'Check again' }));
     expect(await within(panel).findByText(/Not confirmed yet/)).toBeVisible();
     fireEvent.click(within(panel).getByRole('button', { name: 'Resend email' }));
@@ -1879,7 +1879,7 @@ describe('friends corner', () => {
         mc_friends_state: () => ({ ...mc, shown: 'noAccount', account: null, accounts: [] }),
       });
       const panel = await openPanel();
-      expect(await within(panel).findByText(/need a launcher account/)).toBeVisible();
+      expect(await within(panel).findByText(/need a free launcher account/)).toBeVisible();
     });
 
     it('opens the Minecraft tab from its notification', async () => {

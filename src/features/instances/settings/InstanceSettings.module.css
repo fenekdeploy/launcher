@@ -332,13 +332,13 @@
   white-space: nowrap;
 }
 
-/* The ends stay inside the scale. */
-.tick:first-child {
+/* The ends stay inside the scale; a number alone on it stands at its own place. */
+.tick:first-child:not(:only-child) {
   inset-inline-start: 0;
   transform: none;
 }
 
-.tick:last-child {
+.tick:last-child:not(:only-child) {
   inset-inline-start: auto;
   inset-inline-end: 0;
   transform: none;

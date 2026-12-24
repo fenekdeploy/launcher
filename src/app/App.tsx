@@ -147,7 +147,7 @@ import {
 import { localizeError } from '../lib/strings';
 import { guardPlayers } from '../lib/launchCheck';
 import { InstanceIconsProvider } from '../features/instances/icons/InstanceIcons';
-import { PAGE_SCROLL_ID } from '../lib/pageScroll';
+import { PAGE_SCROLL_ID, scrollPageTo } from '../lib/pageScroll';
 import { prefetchServerAds } from '../features/feed/useServerAds';
 import { StartChecklist, type StartTask } from '../features/welcome/StartChecklist';
 import { Welcome, type WelcomeNext } from '../features/welcome/Welcome';
@@ -1117,6 +1117,11 @@ export function App() {
       }),
     [],
   );
+  // Its form starts from the top, wherever the screen it was opened from stood.
+  const reviewAt = review?.at ?? null;
+  useEffect(() => {
+    if (reviewAt !== null) scrollPageTo(0);
+  }, [reviewAt]);
   useTheme(snapshot?.settings.theme, snapshot?.settings.appearance);
   // Snow in winter: looked at when the settings change, enough for a season.
   const snowOn = snapshot?.settings.appearance.snow === true;
@@ -1978,7 +1983,12 @@ export function App() {
                       busy={snapshot.activeOperation !== null}
                       onEditSettings={() => {
                         close();
-                        setSettingsRequest(Date.now());
+                        // From any screen, and from the phone's console over it.
+                        void chooseInstallation(instance.id).then((ok) => {
+                          if (!ok) return;
+                          navigate('home');
+                          setSettingsRequest(Date.now());
+                        });
                       }}
                       onOpenBackups={() => {
                         close();
@@ -1987,6 +1997,11 @@ export function App() {
                       onPlay={(instanceId) => {
                         close();
                         playInstallation(instanceId);
+                      }}
+                      onSearch={() => {
+                        close();
+                        void chooseInstallation(instance.id);
+                        if (view !== 'home') navigate('home');
                       }}
                       onClose={close}
                     />

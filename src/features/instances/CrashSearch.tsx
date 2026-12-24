@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
-import { HelpTip } from '../../components/HelpTip';
-import { Icon } from '../../components/Icon';
+import { Confirm } from '../../components/Confirm';
 import { Notice } from '../../components/Notice';
 import { Panel } from '../../components/Panel';
 import { ProgressBar } from '../../components/ProgressBar';
@@ -23,6 +22,8 @@ interface OfferProps {
   world?: string | undefined;
   /** What the player calls that world. */
   worldName?: string | undefined;
+  /** The search began: its progress is on the installation's page. */
+  onStarted?: (() => void) | undefined;
 }
 
 interface Offered {
@@ -33,8 +34,16 @@ interface Offered {
 }
 
 /** "Find the culprit" in the crash window: only when the core says a search can help. */
-export function CrashSearchOffer({ instanceId, runId, busy, world, worldName }: OfferProps) {
+export function CrashSearchOffer({
+  instanceId,
+  runId,
+  busy,
+  world,
+  worldName,
+  onStarted,
+}: OfferProps) {
   const [offer, setOffer] = useState<Offered | null>(null);
+  const [asking, setAsking] = useState(false);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -70,6 +79,9 @@ export function CrashSearchOffer({ instanceId, runId, busy, world, worldName }: 
     setError(null);
     ipc
       .bisectStart(instanceId, runId, searchWorld)
+      .then(() => {
+        onStarted?.();
+      })
       .catch((e: unknown) => {
         setError(describeIpcError(e));
       })
@@ -77,31 +89,44 @@ export function CrashSearchOffer({ instanceId, runId, busy, world, worldName }: 
         setStarting(false);
       });
   };
+  // The game opens and closes by itself several times: the player hears of it first.
+  const estimate = t.estimate({ runs: shown.runs, minutes: shown.minutes });
   return (
-    <section aria-busy={starting || undefined}>
-      <div className={styles.actions}>
-        <Button
-          size="small"
-          variant="ghost"
-          className={styles.flush}
-          onClick={start}
-          disabled={busy || starting}
-          aria-busy={starting || undefined}
+    <>
+      <Button
+        size="small"
+        variant="ghost"
+        aria-expanded={asking}
+        disabled={busy || starting}
+        onClick={() => {
+          setAsking(!asking);
+        }}
+      >
+        {searchWorld === undefined ? t.start : t.worldStart}
+      </Button>
+      {asking && (
+        <Confirm
+          label={searchWorld === undefined ? t.heading : t.worldTitle}
+          action={strings.crash.search.begin}
+          actionVariant="primary"
+          cancel={strings.reviews.cancel}
+          pending={starting}
+          held={busy}
+          onYes={start}
+          onNo={() => {
+            setAsking(false);
+          }}
         >
-          <Icon name="search" size={16} /> {searchWorld === undefined ? t.start : t.worldStart}
-        </Button>
-        <HelpTip label={searchWorld === undefined ? t.heading : t.worldTitle}>
-          {searchWorld === undefined
-            ? t.offer
-            : t.worldOffer({ world: isolate(worldName ?? searchWorld) })}
-        </HelpTip>
-        {/* How long it takes is a number: it stays in sight. */}
-        <span className={styles.muted}>
-          {t.estimate({ runs: shown.runs, minutes: shown.minutes })}
-        </span>
-      </div>
+          <p>
+            {searchWorld === undefined
+              ? t.offer
+              : t.worldOffer({ world: isolate(worldName ?? searchWorld) })}
+          </p>
+          <p className={styles.muted}>{estimate}</p>
+        </Confirm>
+      )}
       {error !== null && <Notice tone="danger">{error}</Notice>}
-    </section>
+    </>
   );
 }
 

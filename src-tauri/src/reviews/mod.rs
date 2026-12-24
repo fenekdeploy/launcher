@@ -49,9 +49,13 @@ const FAILURE_DAYS: i64 = 3;
 /// Unsent reviews older than this are dropped.
 const OUTBOX_DAYS: i64 = 30;
 /// Open reviews (`sent` or `read`) are checked for answers at most this often,
-/// unless the player explicitly refreshes. When no review is open, zero background
-/// requests are sent.
+/// unless the player explicitly refreshes. When no review is open or answered lately,
+/// zero background requests are sent.
 const CHECK_OPEN_MINUTES: i64 = 30;
+/// An answered review can get a second answer ("the version with the fix is out"): it is
+/// asked about this rarely, for this many days after its last answer.
+const CHECK_ANSWERED_MINUTES: i64 = 6 * 60;
+const FOLLOW_ANSWERED_DAYS: i64 = 30;
 /// The hardest challenge the launcher solves (the service's limit too).
 const MAX_BITS: u8 = 28;
 /// Reviews remembered in `sent.json`.
@@ -180,10 +184,28 @@ struct SentFile {
 }
 
 impl SentFile {
-    fn has_open(&self) -> bool {
-        self.reviews
+    /// Whether a review waits for an answer, or for another one, and the last check is
+    /// old enough to ask the service again.
+    fn check_due(&self) -> bool {
+        let now = Utc::now();
+        let every = if self
+            .reviews
             .iter()
             .any(|r| matches!(r.status.as_str(), "sent" | "read"))
+        {
+            CHECK_OPEN_MINUTES
+        } else if self.reviews.iter().any(|r| {
+            r.status == "answered"
+                && r.replied.is_some_and(|at| {
+                    now.signed_duration_since(at) < chrono::Duration::days(FOLLOW_ANSWERED_DAYS)
+                })
+        }) {
+            CHECK_ANSWERED_MINUTES
+        } else {
+            return false;
+        };
+        self.checked
+            .is_none_or(|at| now.signed_duration_since(at) > chrono::Duration::minutes(every))
     }
 }
 
@@ -763,6 +785,7 @@ impl Reviews {
             .link_account
             .then(|| accounts.signed_in(state))
             .flatten();
+        let failure = draft.diagnostic_id.clone();
         let body = self.body(state, draft, home)?;
         let root = state.require_data_root()?;
         let dir = outbox(&root);
@@ -782,6 +805,11 @@ impl Reviews {
         )
         .map_err(|e| LauncherError::from_io(&e, "Saving the review"))?;
         state.console().info("A review was saved for sending");
+        // Written from the launcher's offer to report its failure: that offer is answered.
+        // Any other diagnostic ID names no failure record.
+        if let Some(failure) = failure {
+            let _ = crate::journal::mark_reported(&root.logs_dir(), &failure);
+        }
         if self.deliver(state, accounts, &root, &id).await {
             Ok(Delivery::Sent)
         } else {
@@ -998,8 +1026,8 @@ impl Reviews {
     }
 
     /// The player's reviews. Asks the service for answers when `refresh`, or
-    /// when a review is open (`sent` / `read`) and the last check is 30 minutes old.
-    /// Sends zero network requests when `refresh == false` and no review is open.
+    /// when a review is open or answered lately and its next check is due.
+    /// Sends zero network requests when `refresh == false` and there is no such review.
     pub async fn mine(
         &self,
         state: &AppState,
@@ -1008,12 +1036,9 @@ impl Reviews {
     ) -> LauncherResult<Mine> {
         let root = state.require_data_root()?;
         let mut file = read_sent(&root);
-        let open = file.has_open();
-        let due = file.checked.is_none_or(|at| {
-            Utc::now().signed_duration_since(at) > chrono::Duration::minutes(CHECK_OPEN_MINUTES)
-        });
+        let due = file.check_due();
         let signed_in = accounts.signed_in(state).is_some();
-        if ((refresh && (!file.reviews.is_empty() || signed_in)) || (open && due))
+        if ((refresh && (!file.reviews.is_empty() || signed_in)) || due)
             && state.network() != crate::state::dto::NetworkStatus::Offline
         {
             let _busy = self.busy.lock().await;
@@ -1046,9 +1071,9 @@ impl Reviews {
         })
     }
 
-    /// Background check for replies to open reviews (`sent` or `read`).
-    /// Returns `None` immediately with zero network requests when no review is open,
-    /// when offline, or when checked within [`CHECK_OPEN_MINUTES`].
+    /// Background check for replies to open reviews (`sent` or `read`) and for a second
+    /// reply to one answered lately. Returns `None` immediately with zero network requests
+    /// when there is none, when offline, or when the next check is not due.
     pub async fn poll_answers(
         &self,
         state: &AppState,
@@ -1058,21 +1083,12 @@ impl Reviews {
         if state.network() == crate::state::dto::NetworkStatus::Offline {
             return None;
         }
-        let initial = read_sent(&root);
-        if !initial.has_open() {
-            return None;
-        }
-        let is_due = |checked: Option<DateTime<Utc>>| {
-            checked.is_none_or(|at| {
-                Utc::now().signed_duration_since(at) > chrono::Duration::minutes(CHECK_OPEN_MINUTES)
-            })
-        };
-        if !is_due(initial.checked) {
+        if !read_sent(&root).check_due() {
             return None;
         }
         let _busy = self.busy.lock().await;
         let mut file = read_sent(&root);
-        if !file.has_open() || !is_due(file.checked) {
+        if !file.check_due() {
             return None;
         }
         let before_unseen = file

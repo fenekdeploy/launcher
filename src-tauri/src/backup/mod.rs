@@ -665,12 +665,15 @@ pub fn undo_change(
         }
         undone.files = rollback::put_back(&root, instance_id, &plan)? as u64;
         if let Some(game) = &plan.game
-            && (game.version_id != instance.version_id || game.loader != instance.loader)
+            && (game.version_id != instance.version_id
+                || game.loader != instance.loader
+                || (game.liteloader.is_some() && game.liteloader != instance.liteloader))
         {
             // As after a pack moved it: it needs an install again.
             state.update_instance(instance_id, |i| {
                 i.version_id.clone_from(&game.version_id);
                 i.loader.clone_from(&game.loader);
+                i.liteloader.clone_from(&game.liteloader);
                 i.manifest_sha1 = None;
                 i.health = crate::storage::models::InstallationHealth::NotInstalled;
             })?;

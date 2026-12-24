@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AppSnapshot, FenekAct, FenekAnswer, FriendsView } from '../../lib/contracts';
+import type { AppSnapshot, FenekAct, FenekAnswer, FriendsView, ModsHit } from '../../lib/contracts';
 import { instanceFixture, snapshotFixture } from '../../test/fixtures';
 import { runGuide } from '../../app/guide';
 import { FriendsCorner } from './FriendsCorner';
@@ -191,28 +191,91 @@ describe('Fenek in Friends', () => {
     expect(sets()).toEqual([{ theme: 'dark' }, { theme }]);
   });
 
-  it('offers an install only into an installation the project fits', async () => {
-    const { calls, onOpenProject } = setup({
+  /** The catalog's row of a project. */
+  const hit = (over: Partial<ModsHit>): ModsHit => ({
+    id: 'p1',
+    kind: 'mod',
+    slug: 'sodium',
+    title: 'Sodium',
+    summary: 'Makes the game faster.',
+    icon: null,
+    downloads: 5,
+    status: 'ready',
+    updated: 1_760_000_000,
+    author: 'IMS',
+    sources: ['modrinth'],
+    loaders: ['fabric'],
+    categoryIds: [],
+    cover: null,
+    ...over,
+  });
+  /** A search that answers with the row whose slug it asks for. */
+  const search =
+    (...hits: ModsHit[]) =>
+    (args: unknown) => {
+      const { text } = (args as { query: { text: string } }).query;
+      const found = hits.filter((h) => h.slug === text);
+      return { total: found.length, hits: found };
+    };
+  const HORROR = {
+    kind: 'mod' as const,
+    slug: 'fenek-horror',
+    title: 'Fenek Horror: The Mirage Stalker — Survival Horror',
+  };
+  const PICTURE = `https://files-mods.lapi.sh/i/${'a'.repeat(64)}.jpg`;
+  const VERSIONS = [
+    {
+      id: 'v1',
+      projectId: 'p1',
+      number: '0.6.0',
+      name: 'Sodium 0.6.0',
+      changelog: [],
+      channel: 'release',
+      published: 1_760_000_000,
+      downloads: 100,
+      saved: 'none',
+      games: ['1.21.1'],
+      loaders: ['fabric'],
+      files: [
+        {
+          name: 'sodium.jar',
+          size: 1024,
+          sha256: null,
+          primary: true,
+          url: null,
+          held: false,
+          checked: false,
+        },
+      ],
+      dependencies: [],
+      goneAt: null,
+      source: null,
+      phone: [],
+      pcOnly: [],
+    },
+  ];
+
+  it('says when a project fits none of the installations and keeps its page', async () => {
+    const { onOpenProject } = setup({
       fenek_ask: () =>
         words({
           action: '',
           project: { kind: 'mod', slug: 'sodium', title: 'Sodium' },
           act: { kind: 'install', value: '' },
         }),
+      mods_search: search(hit({})),
       mods_versions: () => [],
     });
     const panel = await openFenek();
     ask(panel, 'Install sodium');
-    // No version fits any installation: the card says so and offers the page instead.
-    expect(await within(panel).findByText('Install Sodium')).toBeVisible();
+    fireEvent.click(await within(panel).findByRole('button', { name: 'Install Sodium' }));
     expect(
       await within(panel).findByText("Sodium doesn't fit any of your installations"),
     ).toBeVisible();
+    // The card is the offer: there is no second one to "Do it".
     expect(within(panel).queryByRole('button', { name: 'Do it' })).toBeNull();
-    expect(within(panel).queryByRole('button', { name: 'Open Sodium' })).toBeNull();
-    fireEvent.click(within(panel).getByRole('button', { name: 'Open its page' }));
+    fireEvent.click(within(panel).getByRole('button', { name: 'Details' }));
     expect(onOpenProject).toHaveBeenCalledWith({ kind: 'mod', slug: 'sodium' });
-    expect(calls.filter((c) => c.cmd === 'mods_versions')).toHaveLength(1);
   });
 
   it('asks to choose an installation and lists only those the project fits', async () => {
@@ -222,60 +285,66 @@ describe('Fenek in Friends', () => {
       loader: { kind: 'fabric', version: '0.16.14' },
     });
     const plain = instanceFixture({ id: 'plain', displayName: 'Plain' });
-    const { calls } = setup(
+    setup(
       {
         fenek_ask: () =>
-          words({
-            action: '',
-            project: { kind: 'mod', slug: 'sodium', title: 'Sodium' },
-            act: { kind: 'install', value: '' },
-          }),
-        mods_versions: () => [
-          {
-            id: 'v1',
-            projectId: 'p1',
-            number: '0.6.0',
-            name: 'Sodium 0.6.0',
-            changelog: [],
-            channel: 'release',
-            published: 1_760_000_000,
-            downloads: 100,
-            saved: 'none',
-            games: ['1.21.1'],
-            loaders: ['fabric'],
-            files: [
-              {
-                name: 'sodium.jar',
-                size: 1024,
-                sha256: null,
-                primary: true,
-                url: null,
-                held: false,
-                checked: false,
-              },
-            ],
-            dependencies: [],
-            goneAt: null,
-            source: null,
-            phone: [],
-            pcOnly: [],
-          },
-        ],
+          words({ action: '', project: { kind: 'mod', slug: 'sodium', title: 'Sodium' } }),
+        mods_search: search(hit({})),
+        mods_versions: () => VERSIONS,
       },
-      { ...snapshotFixture(), instances: [survival, plain] },
+      { ...snapshotFixture(), instances: [plain, survival] },
     );
     const panel = await openFenek();
-    ask(panel, 'Install sodium');
+    ask(panel, 'What is sodium?');
+    fireEvent.click(await within(panel).findByRole('button', { name: 'Install Sodium' }));
     fireEvent.click(await within(panel).findByRole('button', { name: 'Choose an installation' }));
-    expect(within(panel).getByRole('menuitem', { name: /Survival/ })).toBeVisible();
     expect(within(panel).queryByRole('menuitem', { name: /Plain/ })).toBeNull();
     fireEvent.click(within(panel).getByRole('menuitem', { name: /Survival/ }));
-    expect(within(panel).getByText(/Into Survival/)).toBeVisible();
-    fireEvent.click(within(panel).getByRole('button', { name: 'Do it' }));
-    await waitFor(() => {
-      expect(calls.filter((c) => c.cmd === 'mods_versions')).toHaveLength(2);
-    });
     expect(await screen.findByRole('dialog')).toBeVisible();
+  });
+
+  it('shows a project as a card with its picture, short name and what it is', async () => {
+    const { onOpenProject } = setup({
+      fenek_ask: () => words({ project: HORROR }),
+      mods_search: search(
+        hit({ ...HORROR, cover: PICTURE, sources: ['studio'], pitch: 'Something hunts you.' }),
+      ),
+    });
+    const panel = await openFenek();
+    ask(panel, 'Send the card of fenek horror');
+    const card = await within(panel).findByRole('article', { name: 'Fenek Horror' });
+    expect(await within(card).findByText('Something hunts you.')).toBeVisible();
+    expect(card.querySelector('img')).toHaveAttribute('src', PICTURE);
+    expect(card).toHaveTextContent('Mod · Fenek Studio');
+    expect(within(card).getByRole('button', { name: 'Install Fenek Horror' })).toBeVisible();
+    // The project's card stands in for a plain "Open Mods".
+    expect(screen.queryByRole('button', { name: 'Open Mods' })).toBeNull();
+    fireEvent.click(within(card).getByRole('button', { name: 'Details' }));
+    expect(onOpenProject).toHaveBeenCalledWith({ kind: 'mod', slug: 'fenek-horror' });
+  });
+
+  it('lists what Fenek recommends, three at most, kept with the conversation', async () => {
+    const LAND = { kind: 'world' as const, slug: 'fenek-land', title: 'Fenek Land — Islands' };
+    const odd = { kind: 'mod' as const, slug: '../x', title: 'Odd' };
+    const { onOpenProject } = setup({
+      fenek_ask: () => words({ action: '', link: '', cards: [HORROR, odd, LAND, HORROR] }),
+      mods_search: search(hit({ ...LAND, summary: 'A kingdom in the sea.' })),
+    });
+    const panel = await openFenek();
+    ask(panel, 'Give me something from the studio');
+    expect(await within(panel).findByText('A kingdom in the sea.')).toBeVisible();
+    // The catalog did not find the first one: its name and Install stay.
+    expect(within(panel).getByRole('button', { name: 'Install Fenek Horror' })).toBeVisible();
+    expect(within(panel).queryByText('Odd')).toBeNull();
+    // A map's page tells how to add it.
+    fireEvent.click(within(panel).getByRole('button', { name: 'Install Fenek Land' }));
+    await waitFor(() => {
+      expect(onOpenProject).toHaveBeenCalledWith({ kind: 'world', slug: 'fenek-land' });
+    });
+    const kept = JSON.parse(window.localStorage.getItem(KEY) ?? '{}') as {
+      lines: { cards: unknown[] }[];
+    };
+    expect(kept.lines.at(-1)?.cards).toEqual([HORROR, LAND]);
   });
 
   it('drops an action that is not ours', async () => {
@@ -286,18 +355,6 @@ describe('Fenek in Friends', () => {
     ask(panel, 'Delete my world');
     expect(await within(panel).findByText(/Open Mods, find the mod/)).toBeVisible();
     expect(within(panel).queryByRole('button', { name: 'Do it' })).toBeNull();
-  });
-
-  it('opens the catalog page of the project the player asked about', async () => {
-    const { onOpenProject } = setup({
-      fenek_ask: () => words({ project: { kind: 'modpack', slug: 'rlcraft', title: 'RLCraft' } }),
-    });
-    const panel = await openFenek();
-    ask(panel, 'How do I get RLCraft?');
-    fireEvent.click(await within(panel).findByRole('button', { name: 'Open RLCraft' }));
-    expect(onOpenProject).toHaveBeenCalledWith({ kind: 'modpack', slug: 'rlcraft' });
-    // The project's page stands in for a plain "Open Mods".
-    expect(screen.queryByRole('button', { name: 'Open Mods' })).toBeNull();
   });
 
   it('shows no screen button when this launcher does not show that screen', async () => {

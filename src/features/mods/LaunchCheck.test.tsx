@@ -137,8 +137,8 @@ describe('the check before a launch', () => {
     expect(strip(dialog.textContent)).toContain(
       'Extra needs cloth-config, but it isn’t in the installation.',
     );
-    // Not now: nothing starts.
-    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+    // The cross: nothing starts.
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     await act(async () => {
       expect(await started).toBeNull();
     });

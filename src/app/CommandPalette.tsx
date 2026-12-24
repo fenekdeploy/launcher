@@ -59,6 +59,7 @@ import {
 import { otherLayout } from './keyboardLayout';
 import { recentQueries, rememberQuery } from './recentQueries';
 import { knownReleases } from '../features/mods/gameVersions';
+import { HEAP_STEP, scaleEnd } from '../features/instances/settings/heapScale';
 
 /** The catalog is asked this long after the last key, not on every key. */
 const CATALOG_DELAY_MS = 250;
@@ -74,9 +75,6 @@ const RECENT_INSTALLATIONS = 4;
 
 /** What App carries out; a past query the palette searches again itself. */
 type ChosenTarget = Exclude<PaletteTarget, { kind: 'query' }>;
-
-/** The memory scale's step, as in the installation's settings. */
-const HEAP_STEP = 256;
 
 /** How long the memory scale rests before what it shows is saved, in ms. */
 const HEAP_SAVE_MS = 400;
@@ -255,7 +253,8 @@ function QuickControl({
   }
   if (policy === null) return null;
   const min = policy.minHeapMib;
-  const max = Math.max(policy.maxHeapMib, min + HEAP_STEP);
+  const max = Math.max(policy.maxHeapMib, min);
+  const end = scaleEnd(min, max);
   const shown = Math.min(Math.max(heap, min), max);
   const back = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== 'Enter' && event.key !== 'Escape' && event.key !== 'Tab') return;
@@ -271,9 +270,9 @@ function QuickControl({
         type="range"
         className={styles.range}
         min={min}
-        max={max}
+        max={end}
         step={HEAP_STEP}
-        value={shown}
+        value={shown === max ? end : shown}
         tabIndex={-1}
         aria-labelledby={labelledBy}
         aria-valuetext={heapLabel(shown)}
@@ -287,7 +286,7 @@ function QuickControl({
         onKeyDown={back}
         onChange={(event) => {
           const mib = Number(event.target.value);
-          if (Number.isFinite(mib)) onHeap(mib);
+          if (Number.isFinite(mib)) onHeap(Math.min(mib, max));
         }}
       />
       <span id={id} className={[styles.action, styles.value].join(' ')}>

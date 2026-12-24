@@ -2773,7 +2773,7 @@
       "cause": "Oorzaak",
       "fix": "Wat kun je doen?",
       "known": "Oplossing van het Launcher-team",
-      "evidence": "Regels die dit laten zien",
+      "evidence": "Logregels met de fout",
       "suspects": "Mods die het crashrapport aanwijst: {mods}",
       "report": "Crashrapport: {file}",
       "exitCode": "Afsluitcode {code}",
@@ -2785,16 +2785,16 @@
       "updateMod": "{title} bijwerken",
       "unpinAndUpdate": "{title} losmaken en bijwerken",
       "installMod": "{title} installeren",
-      "tellMore": "Vertel ons meer",
+      "tellMore": "Schrijf ons",
       "moreOnSite": "Meer op de site",
       "afterUpdate": "Het spel is gestopt nadat de Mods zijn gewijzigd.",
       "disableMod": "{name} uitzetten",
       "raiseMemory": "Geef het spel {memory}",
       "installJava": "Java {major} installeren",
-      "modOff": "{name} staat uit. Start het spel opnieuw. Je kunt de Mod hier of in de modlijst weer aanzetten.",
+      "modOff": "{name} staat uit. Je kunt de Mod hier of in de modlijst weer aanzetten.",
       "modOn": "Weer aanzetten",
       "modBackOn": "{name} staat weer aan.",
-      "memoryRaised": "Het spel heeft nu {memory} geheugen. Start het opnieuw.",
+      "memoryRaised": "Het spel heeft nu {memory} geheugen.",
       "javaChosen": "De Launcher installeert Java {major}. Start het spel zodra de installatie klaar is.",
       "switchGraphics": "Starten met {backend}",
       "graphicsChosen": "De Installatie start nu met {backend}. Je kunt in de instellingen weer kiezen voor \"Zoals in het spel\".",
@@ -3053,11 +3053,11 @@
       },
       "search": {
         "title": "Zoek de boosdoener",
-        "offer": "De Launcher schakelt de helft van je mods uit en start het spel tot aan het hoofdmenu. Dit wordt herhaald tot er nog maar één of twee mods over zijn. Er worden geen werelden geopend en alle mods worden teruggezet zoals ze waren.",
+        "offer": "De Launcher schakelt de helft van je mods uit, start het spel en wacht op het hoofdmenu. Dit wordt herhaald tot er nog maar één of twee mods over zijn. Er worden geen werelden geopend en alle mods worden teruggezet zoals ze waren.",
         "start": "Zoek de boosdoener",
         "estimate": "ongeveer {runs, plural, one {# start} other {# starts}}, ~{minutes} min",
         "worldTitle": "Zoek de boosdoener in deze wereld",
-        "worldOffer": "De Launcher schakelt de helft van je mods uit en speelt telkens een paar minuten in een kopie van {world}. Dit wordt herhaald tot er nog maar één of twee mods over zijn. Je eigen wereld wordt niet geopend en alle mods worden teruggezet zoals ze waren.",
+        "worldOffer": "De Launcher schakelt de helft van je mods uit en laat een kopie van {world} telkens een paar minuten draaien. Dit wordt herhaald tot er nog maar één of twee mods over zijn. Je eigen wereld wordt niet geopend en alle mods worden teruggezet zoals ze waren.",
         "worldStart": "Zoek in deze wereld",
         "askingWorld": "Draaide de wereld een paar minuten zonder crash?",
         "heading": "Boosdoener zoeken",
@@ -3096,9 +3096,10 @@
         "close": "Sluiten",
         "unfinished": "Het zoeken naar de boosdoener is nog niet klaar. Sommige mods staan nog uit.",
         "resume": "Doorgaan",
-        "putBack": "Zet terug zoals het was",
+        "putBack": "Mods terugzetten",
         "damaged": "De zoekgegevens zijn beschadigd, waardoor de Launcher de mods niet zelf kan terugzetten. Bij uitgeschakelde mods eindigt de bestandsnaam op .disabled. Je kunt ze weer inschakelen op het tabblad Mods.",
-        "forget": "Zoekactie vergeten"
+        "forget": "Zoekactie vergeten",
+        "begin": "Start het zoeken"
       },
       "changes": {
         "title": "Wat veranderde sinds het spel voor het laatst werkte",
@@ -3204,22 +3205,23 @@
         "fix": "Gebruik de volgende keer de zoek- en sorteerfuncties in de modlijst niet. Je mods en werelden zijn in orde."
       },
       "memorySaveFix": "Klik op ‘Minder geheugen gebruiken’ om {mod} te installeren. Met deze Mod gebruikt het spel minder geheugen, zonder je Wereld te veranderen. Sluit het spel nog steeds vanzelf af? Verlaag dan de renderafstand of verwijder een paar Mods.",
-      "memorySaved": "{mod} is toegevoegd. Het spel gebruikt nu minder geheugen. Start het opnieuw. Je kunt de Mod verwijderen in de modlijst."
+      "memorySaved": "{mod} is toegevoegd. Het spel gebruikt nu minder geheugen. Start het opnieuw. Je kunt de Mod verwijderen in de modlijst.",
+      "moreShort": "Meer informatie",
+      "playAgain": "Opnieuw spelen"
     },
     "reports": {
       "offer": "Rapport naar ontwikkelaars sturen",
       "title": "Rapport voor ontwikkelaars",
-      "intro": "Rapporten helpen ons crashes op te lossen en beter uit te leggen. Hieronder kun je alles bekijken voordat het wordt verstuurd.",
+      "intro": "Rapporten helpen ons crashes op te lossen en beter uit te leggen. Hieronder kun je het hele rapport bekijken voordat je het verstuurt.",
       "privacy": "Chat, spelersnamen, IP- en serveradressen, wereldnamen, ID's en het pad naar je persoonlijke map worden verwijderd. Namen en versies van Mods blijven staan.",
       "loading": "Rapport voorbereiden…",
-      "removed": "Verwijderd: {chatLines, number} chatregels, {names, number} namen, {addresses, number} adressen, {worlds, number} wereldnamen, {ids, number} ID's.",
+      "removed": "Verwijderd: {chatLines, plural, one {# chatregel} other {# chatregels}}, {names, plural, one {# naam} other {# namen}}, {addresses, plural, one {# adres} other {# adressen}}, {worlds, plural, one {# wereldnaam} other {# wereldnamen}}, {ids, plural, one {# ID} other {# ID's}}.",
       "files": "Te versturen bestanden",
       "show": "Bekijken wat wordt verstuurd",
       "note": "Wat deed je? (optioneel)",
       "noteHint": "Bijvoorbeeld: het spel crashte toen ik een Wereld opende nadat ik Mods had toegevoegd.",
       "send": "Versturen",
       "sending": "Versturen…",
-      "cancel": "Annuleren",
       "sent": "Bedankt! Je rapport is verstuurd.",
       "queued": "De dienst is nu niet beschikbaar. Je rapport is opgeslagen en wordt later automatisch verstuurd.",
       "helped": "Heeft deze uitleg geholpen?",
@@ -3241,7 +3243,8 @@
       "brokenTitle": "Dit scherm werkt niet meer",
       "brokenBody": "Er is een fout opgetreden in het venster van de Launcher, maar de rest van de Launcher werkt nog. Probeer het opnieuw, herlaad het venster of stuur een rapport.",
       "tryAgain": "Opnieuw proberen",
-      "reload": "Venster herladen"
+      "reload": "Venster herladen",
+      "offerShort": "Rapport versturen"
     },
     "logShare": {
       "action": "Logboeklink delen",
@@ -3257,7 +3260,6 @@
       "tail": "Het bestand is groter dan {size}. Daarom toont de link alleen het laatste deel, waar de fout meestal staat.",
       "make": "Link maken",
       "making": "Link maken…",
-      "cancel": "Annuleren",
       "made": "De link is gekopieerd. Plak hem waar je om je logboek werd gevraagd.",
       "madeNotCopied": "De link is klaar. Kopieer hem en plak hem waar je om je logboek werd gevraagd.",
       "copy": "Kopiëren",
@@ -5013,7 +5015,10 @@
         "updateTo": "Bijwerken naar {number}",
         "rollBack": "Terug naar {number}",
         "turnOff": "Uitschakelen",
-        "replace": "Vervangen door de versie voor {loader}"
+        "replace": "Vervangen door de versie voor {loader}",
+        "needed": "{title} heeft deze Mod nodig, maar die is niet geïnstalleerd.",
+        "neededVersion": "{title} heeft versie{versions} nodig, maar je hebt {found}.",
+        "looking": "Zoeken in de catalogus…"
       },
       "launchCheck": {
         "title": "Het spel start mogelijk niet",
@@ -5033,7 +5038,8 @@
         "driverHelp": "Bij andere spelers crasht het spel vaak met deze versie van het stuurprogramma. Als je toch speelt, vragen we je niet meer naar deze versie.",
         "driverText": "Het spel crasht vaak met stuurprogramma {version} van {maker}. Een nieuwer stuurprogramma kan dit oplossen.",
         "driverTextFix": "Het spel crasht vaak met stuurprogramma {version} van {maker}. In versie {fix} is dit opgelost.",
-        "driverUpdate": "Grafisch stuurprogramma bijwerken"
+        "driverUpdate": "Grafisch stuurprogramma bijwerken",
+        "help": "De Launcher heeft de bestanden van de Mods gelezen en gevonden wat er ontbreekt. Soms start het spel toch."
       },
       "world": {
         "title": "Kaart {title} toevoegen aan {name}",
@@ -5466,7 +5472,7 @@
         "foundForLoader": "{count, plural, one {# project} other {# projecten}} voor {loader}",
         "loadingMore": "Meer laden… {shown} van {total}",
         "capped": "De eerste {count} worden getoond. Verfijn je zoekopdracht om de rest te zien.",
-        "loadFailed": "De volgende projecten konden niet worden geladen.",
+        "loadFailed": "De overige projecten konden niet worden geladen.",
         "tryAgain": "Opnieuw proberen",
         "badGame": "Een spelversie mag alleen letters, cijfers en punten bevatten, zoals 1.21.1.",
         "categories": "Categorieën",
@@ -5495,7 +5501,7 @@
           "popular-week": "Projecten waarvan het aantal downloads deze week het sterkst groeide",
           "new": "Toegevoegd aan de catalogus in de afgelopen {days, plural, one {# dag} other {# dagen}}",
           "players-packs": "Modpacks die spelers in de catalogus hebben gepubliceerd",
-          "by-players": "Gemaakt door spelers die de Launcher gebruiken"
+          "by-players": "Gemaakt door spelers die Fenek Launcher gebruiken"
         },
         "add": "Toevoegen",
         "open": "Openen",
@@ -5503,7 +5509,7 @@
         "resume": "Hier ben je {when} gestopt",
         "nothingHint": "Probeer andere woorden of minder filters.",
         "showAll": "Ook niet-passende tonen",
-        "askCatalog": "Aanvragen voor de catalogus",
+        "askCatalog": "Voorstellen voor de catalogus",
         "categoryNames": {
           "mod": {
             "optimization": "Prestaties",
@@ -5568,7 +5574,7 @@
             "technology": "Techniek & sci-fi",
             "magic": "Magie",
             "quests": "Quests",
-            "challenging": "Hardcore & expert",
+            "challenging": "Hardcore & uitdagend",
             "combat": "Gevechten & PvP",
             "kitchen-sink": "Van alles wat",
             "lightweight": "Lichtgewicht",
@@ -5588,7 +5594,9 @@
           }
         },
         "ownVersion": "deze Installatie",
-        "versionList": "Spelversies"
+        "versionList": "Spelversies",
+        "leftOut": "Niets gevonden dat bij al je zoekwoorden past. Dit vonden we zonder: {words}.",
+        "anyWords": "Niets gevonden dat bij al je zoekwoorden past. Dit komt het dichtst in de buurt."
       },
       "share": {
         "button": "Delen",
@@ -6247,7 +6255,7 @@
         "restartMod": "De mod ‘{mod}’ heeft dit mogelijk veroorzaakt.",
         "restartCount": "Herstarts dit uur: {count} van {limit}.",
         "rescue": {
-          "title": "{count, plural, one {De server crashte # keer in een uur. Daarom is de wereld gesloten. Je wereld is opgeslagen.} other {De server crashte # keer in een uur. Daarom is de wereld gesloten. Je wereld is opgeslagen.}}",
+          "title": "{count, plural, one {De server crashte # keer in een uur. Daarom is de wereld gesloten.} other {De server crashte # keer in een uur. Daarom is de wereld gesloten.}}",
           "mod": "De mod ‘{mod}’ is mogelijk de oorzaak.",
           "modShared": "Je vrienden hebben deze mod ook nodig. Je kunt hem dus alleen voor iedereen tegelijk uitschakelen, bij de mods van de wereld.",
           "restore": "Back-up van {time} terugzetten",
@@ -6259,7 +6267,9 @@
           "restoreConfirm": "De wereld terugzetten naar de back-up van {time}? Alles wat daarna is gebouwd, gaat verloren. Van de huidige wereld wordt ook een back-up opgeslagen.",
           "restored": "De back-up van de wereld is teruggezet. Klik op Spelen om de wereld opnieuw te openen.",
           "disabled": "De mod ‘{mod}’ is uitgeschakeld op de server. Klik op Spelen om de wereld opnieuw te openen.",
-          "sent": "Het rapport is verstuurd. Bedankt!"
+          "sent": "Het rapport is verstuurd. Bedankt!",
+          "saved": "Je wereld is opgeslagen.",
+          "lastMinutes": "De laatste paar minuten zijn mogelijk niet opgeslagen."
         },
         "memory": "Geheugen: {used} van {max}"
       },
@@ -6713,7 +6723,7 @@
         "spare": "Reserve",
         "silent": "Geen reactie",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Ping vanaf deze computer, gemeten {when}.",
+        "measured": "Ping gemeten {when}.",
         "notMeasured": "De ping is nog niet gemeten.",
         "measuring": "Ping meten…",
         "map": "Kaart van onze relays",
@@ -6732,7 +6742,7 @@
         "hostEmpty": "Er zijn nu geen gasten in de Wereld. Hun routes verschijnen zodra iemand de Wereld binnengaat. Hieronder zie je de ping van deze computer naar onze relays.",
         "guests": "Gasten in de Wereld",
         "searchingGuest": "Verbinding zoeken",
-        "hostWhy": "Waarom via een relay",
+        "hostWhy": "Waarom sommigen via een relay gaan",
         "hostWhyRouter": "Je router geeft de Wereld voor elk adres een nieuwe poort. Daardoor kunnen de computers van gasten niet direct verbinding maken. Vaak helpt het om UPnP in je routerinstellingen aan te zetten of een ander netwerk te gebruiken.",
         "hostWhyGuest": "Aan jouw kant werkt het netwerk goed. Waarschijnlijk blokkeert de router of het netwerk van de gast de directe verbinding.",
         "again": "Opnieuw testen",
@@ -7787,11 +7797,11 @@
       "title": "Vrienden",
       "close": "Sluiten",
       "allChats": "Alle chats",
-      "signedOut": "Voor vrienden, chats en uitnodigingen voor werelden heb je een Launcher-account nodig. Zo heb je ze op elke computer bij je. Het account is gratis.",
+      "signedOut": "Om vrienden toe te voegen, te chatten en uitnodigingen voor werelden te sturen, heb je een gratis Launcher-account nodig. Log op een computer in om je vrienden, chats en uitnodigingen te zien.",
       "offline": "Geen verbinding. Opnieuw proberen…",
       "noFriends": "Nog geen vrienden. Voeg iemand toe via de spelersnaam.",
       "noRequests": "Geen verzoeken.",
-      "incoming": "Willen vrienden worden",
+      "incoming": "Vriendschapsverzoeken",
       "outgoing": "Verzonden",
       "addLabel": "Vriend toevoegen via spelersnaam",
       "addHint": "De exacte spelersnaam, zoals die in de Launcher staat.",
@@ -7828,8 +7838,8 @@
       "reported": "Melding verstuurd. Bedankt.",
       "reportReason": "Wat is er mis mee?",
       "linkWarning": "Dit bericht bevat een link naar buiten de Launcher. Vul daar nooit je accountwachtwoord in en installeer mods alleen uit de catalogus.",
-      "spreadWarning": "Deze link is binnen een paar minuten naar veel vrienden gestuurd. Dat gebeurt bij gehackte accounts, dus open de link niet.",
-      "spreadBanner": "Het account van {nick} is mogelijk gehackt: dezelfde link is naar veel vrienden gestuurd. Open de link niet en stuur geen codes. Neem op een andere manier contact op met je vriend.",
+      "spreadWarning": "Deze link is binnen een paar minuten naar veel vrienden gestuurd. Dat gebeurt vaak bij gehackte accounts, dus open de link niet.",
+      "spreadBanner": "Het account van {nick} is mogelijk gehackt: dezelfde link is naar veel vrienden gestuurd. Open de link niet en stuur geen codes. Vraag je vriend buiten deze chat of die de link heeft gestuurd.",
       "secretWarning": "Dit bericht vraagt om een wachtwoord of code. Geef die nooit aan iemand, ook niet aan vrienden: zo worden accounts gestolen. Klinkt dit niet als je vriend? Dan is het account mogelijk gehackt.",
       "secretGive": "Het lijkt erop dat je een wachtwoord of inlogcode stuurt. Oplichters vragen hierom en doen zich zelfs voor als vrienden.",
       "secretGiveSend": "Toch sturen",
@@ -8224,7 +8234,6 @@
         "suggested": "Bedankt! Het team bekijkt wat er aan de hulppagina's kan worden toegevoegd.",
         "suggestedMark": "Naar het team verstuurd",
         "show": "Toon: {place}",
-        "openProject": "{title} openen",
         "act": {
           "doIt": "Doen",
           "undo": "Ongedaan maken",
@@ -8241,7 +8250,6 @@
           "installNoFit": "Er is geen versie van {title} voor deze installatie",
           "place": "Installatie {name} · Minecraft {version}",
           "into": "In {name} · Minecraft {version}",
-          "openProject": "Pagina openen",
           "installDone": "{title} is geïnstalleerd",
           "already": "Dat is hier al zo",
           "memory": "Geheugen voor het spel: {amount}",
@@ -8374,7 +8382,9 @@
           "askAgain": "Dat heeft niet geholpen. Geef een ander antwoord."
         }
       },
-      "safetyTipShort": "Geef nooit je wachtwoord of codes uit e-mails en sms'jes aan iemand, ook niet aan vrienden."
+      "safetyTipShort": "Geef nooit je wachtwoord of codes uit e-mails en sms'jes aan iemand, ook niet aan vrienden.",
+      "askTitle": "Log in om Fenek iets te vragen",
+      "askSignedOut": "We hebben je vraag opgeslagen. Zodra je inlogt, zie je die hier terug. Een account is gratis."
     },
     "voice": {
       "call": "Bellen",
@@ -11011,8 +11021,6 @@
     "The request to the game is too long.": "De aanvraag voor het spel is te lang.",
     "The review is too big. Remove a picture or a long file.": "De beoordeling is te groot. Laat een afbeelding of een groot bestand weg.",
     "The room ID isn’t valid.": "De kamer-ID is ongeldig.",
-    "The room uses a different Minecraft version than its installation.": "De kamer gebruikt een andere Minecraft-versie dan de bijbehorende installatie.",
-    "The room uses a different mod loader than its installation.": "De kamer gebruikt een andere modloader dan de bijbehorende installatie.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "De mods van de kamer zijn gewijzigd of nog niet klaar. Probeer het zo nog eens.",
     "The game session disappeared.": "De spelsessie is verdwenen.",
     "The run folder path isn’t valid.": "Het pad naar de opstartmap is ongeldig.",

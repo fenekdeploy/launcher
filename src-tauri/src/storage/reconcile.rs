@@ -8,7 +8,7 @@
 use std::path::Path;
 
 use super::document::{self, Loaded};
-use super::models::{InstallLock, InstallationHealth, InstalledJava, InstanceFile};
+use super::models::{InstallLock, InstallationHealth, InstalledJava, InstanceFile, LockedLoader};
 
 /// What was found at `install.lock.json`.
 #[derive(Debug)]
@@ -66,12 +66,24 @@ pub fn reconcile(summary: &InstanceFile, lock: &LockState) -> Reconciled {
                 InstallationHealth::NeedsVerification | InstallationHealth::RepairRequired => {
                     summary.health
                 }
+                // The loader was changed and its install has not run yet: the lock is
+                // of the loader before.
+                InstallationHealth::NotInstalled
+                    if lock.loader.as_ref().map(LockedLoader::choice) != summary.loader =>
+                {
+                    InstallationHealth::NotInstalled
+                }
                 // A crash after the lock commit but before the summary update.
                 InstallationHealth::NotInstalled
                 | InstallationHealth::Ready
                 | InstallationHealth::Unsupported => InstallationHealth::Ready,
             };
         }
+        // The Minecraft version was changed and its install has not run yet: the lock is
+        // of the version before.
+        LockState::Complete(lock)
+            if lock.instance_id == summary.id
+                && summary.health == InstallationHealth::NotInstalled => {}
         LockState::Complete(_) | LockState::Invalid => {
             // Something was installed, but its record cannot be trusted.
             instance.health = InstallationHealth::RepairRequired;
@@ -222,6 +234,33 @@ pub(crate) mod tests {
         assert!(result.changed);
         assert_eq!(result.instance.health, InstallationHealth::Ready);
         assert_eq!(result.instance.manifest_sha1.unwrap().as_str(), SHA1);
+    }
+
+    #[test]
+    fn a_changed_loader_still_waits_for_its_install_after_a_restart() {
+        let mut changed = summary(InstallationHealth::NotInstalled);
+        let lock = lock_for(&changed);
+        changed.loader = Some(crate::loader::LoaderChoice {
+            kind: crate::loader::LoaderKind::Fabric,
+            version: "0.17.2".into(),
+        });
+        let result = reconcile(&changed, &LockState::Complete(Box::new(lock)));
+        assert_eq!(result.instance.health, InstallationHealth::NotInstalled);
+    }
+
+    #[test]
+    fn a_changed_minecraft_still_waits_for_its_install_after_a_restart() {
+        let mut changed = summary(InstallationHealth::NotInstalled);
+        let lock = LockState::Complete(Box::new(lock_for(&changed)));
+        changed.version_id = "1.21.4".into();
+        assert!(!reconcile(&changed, &lock).changed);
+        // Any other state of it, or another installation's lock, is still not trusted.
+        changed.health = InstallationHealth::Ready;
+        let result = reconcile(&changed, &lock);
+        assert_eq!(result.instance.health, InstallationHealth::RepairRequired);
+        let other = summary(InstallationHealth::NotInstalled);
+        let result = reconcile(&other, &lock);
+        assert_eq!(result.instance.health, InstallationHealth::RepairRequired);
     }
 
     #[test]

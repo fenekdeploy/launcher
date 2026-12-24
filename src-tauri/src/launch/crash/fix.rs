@@ -109,6 +109,9 @@ const MIN_RAISE_MIB: u32 = 512;
 /// Adds the one-click fixes this crash allows, first among its actions; a
 /// mod from the catalog (`UpdateMod`) stays first.
 pub fn offer(d: &mut CrashDiagnosis, setup: &Setup<'_>) {
+    if let Some(id) = setup.mods.and_then(|mods| mod_with_library(d, mods)) {
+        d.details.insert("modId".to_owned(), id);
+    }
     let mut fixes = Vec::new();
     // A game that crashed inside the driver: a newer driver first, the mode after it.
     if d.kind == CrashKind::GraphicsDriver && setup.driver_page {
@@ -275,6 +278,40 @@ fn has_mod(mods: &Path, ids: &[String]) -> bool {
                     .any(|m| m.mods.iter().any(|p| ids.contains(&p.id)))
             })
     })
+}
+
+/// The one mod of `mods/` that brought the library the game stopped on: the loader names
+/// only the library ("required by kotlin.stdlib.jdk7"). None when several carry it.
+fn mod_with_library(d: &CrashDiagnosis, mods: &Path) -> Option<String> {
+    if d.kind != CrashKind::ModFailedToLoad || d.details.contains_key("modId") {
+        return None;
+    }
+    let library = d.details.get("requiredBy").filter(|l| !l.is_empty())?;
+    let started = Instant::now();
+    let mut found = None;
+    for jar in jars_in(mods) {
+        if started.elapsed() > MAX_LOOK {
+            return None;
+        }
+        let carries = open_jar(mods, &jar, MAX_JAR_BYTES)
+            .is_some_and(|file| mod_meta::carries_module(std::io::BufReader::new(file), library));
+        if !carries {
+            continue;
+        }
+        let manifests = mod_meta::read(std::io::BufReader::new(open_jar(
+            mods,
+            &jar,
+            MAX_JAR_BYTES,
+        )?));
+        let own = manifests
+            .iter()
+            .flat_map(|m| &m.mods)
+            .find(|p| !p.nested && !p.alias)?;
+        if found.replace(own.id.clone()).is_some() {
+            return None;
+        }
+    }
+    found
 }
 
 /// The kinds that name the one mod at fault, and the mod it is by ID or by
@@ -495,6 +532,67 @@ mod tests {
         assert_eq!(d.fix.disable, None);
         let mut d = diagnosis(CrashKind::ModFailedToLoad, &[("modId", "other")], vec![]);
         offer(&mut d, &setup(None));
+        assert_eq!(d.fix.disable, None);
+    }
+
+    /// A Forge jar giving `id` with these libraries inside.
+    fn forge_jar(dir: &Path, name: &str, id: &str, libraries: &[&str]) {
+        let options = zip::write::SimpleFileOptions::default();
+        let mut zip = zip::ZipWriter::new(std::fs::File::create(dir.join(name)).unwrap());
+        zip.start_file("META-INF/mods.toml", options).unwrap();
+        zip.write_all(
+            format!("modLoader=\"javafml\"\n[[mods]]\nmodId=\"{id}\"\nversion=\"1\"\n").as_bytes(),
+        )
+        .unwrap();
+        let jars: Vec<_> = libraries
+            .iter()
+            .map(|l| serde_json::json!({ "path": format!("META-INF/jarjar/{l}") }))
+            .collect();
+        zip.start_file("META-INF/jarjar/metadata.json", options)
+            .unwrap();
+        zip.write_all(serde_json::json!({ "jars": jars }).to_string().as_bytes())
+            .unwrap();
+        zip.finish().unwrap();
+    }
+
+    #[test]
+    fn the_mod_that_brought_a_library_is_named_and_turned_off() {
+        let dir = tempfile::tempdir().unwrap();
+        let details = [
+            ("module", "kotlin.stdlib"),
+            ("requiredBy", "kotlin.stdlib.jdk7"),
+        ];
+        forge_jar(
+            dir.path(),
+            "lib-mod.jar",
+            "libmod",
+            &["kotlin-stdlib-jdk7-2.0.0.jar"],
+        );
+        forge_jar(
+            dir.path(),
+            "other.jar",
+            "other",
+            &["kotlin-stdlib-jdk8-2.0.0.jar"],
+        );
+        let mut d = diagnosis(
+            CrashKind::ModFailedToLoad,
+            &details,
+            vec![CrashAction::OpenMods],
+        );
+        offer(&mut d, &setup(Some(dir.path())));
+        assert_eq!(d.details.get("modId").map(String::as_str), Some("libmod"));
+        assert_eq!(d.fix.disable.as_deref(), Some("lib-mod.jar"));
+
+        // Two mods carry it: nobody is accused.
+        forge_jar(
+            dir.path(),
+            "third.jar",
+            "third",
+            &["kotlin-stdlib-jdk7-1.9.0.jar"],
+        );
+        let mut d = diagnosis(CrashKind::ModFailedToLoad, &details, vec![]);
+        offer(&mut d, &setup(Some(dir.path())));
+        assert!(!d.details.contains_key("modId"));
         assert_eq!(d.fix.disable, None);
     }
 

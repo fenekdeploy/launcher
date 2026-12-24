@@ -175,7 +175,8 @@
       "appimage": {
         "bundleMediaFramework": false,
         "files": {
-          "/usr/share/metainfo/to.fenek.launcher.metainfo.xml": "linux/to.fenek.launcher.metainfo.xml"
+          "/usr/share/metainfo/to.fenek.launcher.metainfo.xml": "linux/to.fenek.launcher.metainfo.xml",
+          "/usr/share/mime/mime.cache": "/usr/share/mime/mime.cache"
         }
       }
     }

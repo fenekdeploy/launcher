@@ -286,6 +286,14 @@ fn in_folder(path: &str, folder: &str) -> bool {
         .is_some_and(|name| !name.contains('/'))
 }
 
+/// The catalog's modpack an installation was made from, for the anonymous counts and a
+/// crash report; none for a pack that came by a share code or a file.
+pub fn catalog_pack(root: &DataRoot, id: InstanceId) -> Option<super::pack::PackLock> {
+    load_lock(root, id)
+        .pack
+        .filter(|pack| pack.share.is_none() && super::our_id(&pack.version_id))
+}
+
 fn lock_path(root: &DataRoot, id: InstanceId) -> PathBuf {
     root.instance_dir(id).join(LOCK_FILE)
 }
@@ -432,12 +440,23 @@ pub fn pin_many(
     Ok(wanted.len())
 }
 
+/// Takes the pins off the mods in `lock` when the installation's modpack moves
+/// to another Minecraft version or loader: a mod pinned for the old game would stay,
+/// hold out the pack's own copy and stop the new game from starting. Resource packs
+/// and shaders keep their pins. The number of pins taken off. The lock is saved with the
+/// pack that went in, so an update that fails or is cancelled loses no pin.
+pub fn unpin_mods(lock: &mut ContentLock) -> usize {
+    let before = lock.pinned.len();
+    lock.pinned.retain(|p| !in_folder(&p.path, "mods"));
+    before - lock.pinned.len()
+}
+
 /// Saves the lock after a publish (the installation remembers its pack).
 pub fn save_published(root: &DataRoot, id: InstanceId, lock: &ContentLock) -> LauncherResult<()> {
     save_lock(root, id, lock)
 }
 
-pub(super) fn save_lock(root: &DataRoot, id: InstanceId, lock: &ContentLock) -> LauncherResult<()> {
+pub(crate) fn save_lock(root: &DataRoot, id: InstanceId, lock: &ContentLock) -> LauncherResult<()> {
     crate::storage::document::save(&lock_path(root, id), lock, None)
         .map_err(|e| LauncherError::from_io(&e, "Saving the list of installed content"))
 }

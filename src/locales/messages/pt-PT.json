@@ -2773,7 +2773,7 @@
       "cause": "Causa",
       "fix": "O que fazer",
       "known": "Solução da equipa do Launcher",
-      "evidence": "Linhas que o mostram",
+      "evidence": "Linhas do registo com o erro",
       "suspects": "Mods indicados no relatório de falha: {mods}",
       "report": "Relatório de falha: {file}",
       "exitCode": "Código de saída {code}",
@@ -2785,16 +2785,16 @@
       "updateMod": "Atualizar {title}",
       "unpinAndUpdate": "Desafixar e atualizar {title}",
       "installMod": "Instalar {title}",
-      "tellMore": "Conta-nos mais",
+      "tellMore": "Escreve-nos",
       "moreOnSite": "Mais no site",
       "afterUpdate": "O jogo parou depois de os Mods terem sido alterados.",
       "disableMod": "Desativar {name}",
       "raiseMemory": "Atribuir {memory} ao jogo",
       "installJava": "Instalar Java {major}",
-      "modOff": "O Mod {name} está desativado. Inicia o jogo novamente. Podes reativar o Mod aqui ou na lista de Mods.",
+      "modOff": "O Mod {name} está desativado. Podes reativar o Mod aqui ou na lista de Mods.",
       "modOn": "Reativar",
       "modBackOn": "O Mod {name} está novamente ativado.",
-      "memoryRaised": "O jogo tem agora {memory} de memória. Inicia-o novamente.",
+      "memoryRaised": "O jogo tem agora {memory} de memória.",
       "javaChosen": "O Launcher está a instalar o Java {major}. Inicia o jogo quando terminar.",
       "switchGraphics": "Iniciar com {backend}",
       "graphicsChosen": "A Instalação passa a iniciar com {backend}. Podes voltar a escolher «Como no jogo» nas definições da Instalação.",
@@ -3053,7 +3053,7 @@
       },
       "search": {
         "title": "Encontrar o culpado",
-        "offer": "O Launcher desativa metade dos mods e inicia o jogo até ao menu principal, várias vezes, até restarem apenas um ou dois mods. Nenhum mundo é aberto e todos os mods voltam a ficar como estavam.",
+        "offer": "O Launcher desativa metade dos teus mods, inicia o jogo e espera que apareça o menu principal. Repete estes passos até restarem apenas um ou dois mods. Nenhum mundo é aberto e todos os mods voltam a ficar como estavam.",
         "start": "Encontrar o culpado",
         "estimate": "cerca de {runs, plural, one {# arranque} many {# arranques} other {# arranques}}, ~{minutes} min",
         "worldTitle": "Encontrar o culpado neste mundo",
@@ -3096,9 +3096,10 @@
         "close": "Fechar",
         "unfinished": "A procura do culpado não terminou e alguns mods ainda estão desativados.",
         "resume": "Continuar",
-        "putBack": "Repor como estava",
+        "putBack": "Repor mods",
         "damaged": "O registo da procura está danificado e o Launcher não consegue repor os mods automaticamente. Os ficheiros dos mods desativados têm .disabled no fim do nome. Podes voltar a ativá-los no separador Mods.",
-        "forget": "Esquecer a procura"
+        "forget": "Apagar o registo da procura",
+        "begin": "Iniciar a procura"
       },
       "changes": {
         "title": "O que mudou desde a última sessão sem problemas",
@@ -3204,7 +3205,9 @@
         "fix": "Da próxima vez, não uses a pesquisa nem a ordenação na lista de mods. Os teus mods e mundos estão bem."
       },
       "memorySaveFix": "Carrega em «Usar menos memória» para instalar o Mod {mod}. Este Mod reduz o uso de memória do jogo sem alterar o teu Mundo. Se o jogo continuar a fechar, reduz a distância de renderização ou remove alguns Mods.",
-      "memorySaved": "O Mod {mod} foi adicionado. O jogo vai usar menos memória. Inicia-o novamente. Podes remover o Mod na lista de Mods."
+      "memorySaved": "O Mod {mod} foi adicionado. O jogo vai usar menos memória. Inicia-o novamente. Podes remover o Mod na lista de Mods.",
+      "moreShort": "Saber mais",
+      "playAgain": "Jogar novamente"
     },
     "reports": {
       "offer": "Enviar relatório aos programadores",
@@ -3212,14 +3215,13 @@
       "intro": "Os relatórios ajudam-nos a corrigir falhas e a explicá-las melhor. Antes de enviares, podes ver abaixo tudo o que será enviado.",
       "privacy": "São removidos do relatório o chat, os nomes dos jogadores, os endereços IP e dos servidores, os nomes dos mundos, os identificadores e o caminho da tua pasta pessoal. Os nomes e as versões dos mods são mantidos.",
       "loading": "A preparar o relatório…",
-      "removed": "Removidos: linhas de chat — {chatLines, number}, nomes — {names, number}, endereços — {addresses, number}, nomes de mundos — {worlds, number}, identificadores — {ids, number}.",
+      "removed": "Removidos: {chatLines, plural, one {# linha de chat} many {# linhas de chat} other {# linhas de chat}}, {names, plural, one {# nome} many {# nomes} other {# nomes}}, {addresses, plural, one {# endereço} many {# endereços} other {# endereços}}, {worlds, plural, one {# nome de mundo} many {# nomes de mundos} other {# nomes de mundos}}, {ids, plural, one {# identificador} many {# identificadores} other {# identificadores}}.",
       "files": "Ficheiros a enviar",
       "show": "Ver o que será enviado",
       "note": "O que estavas a fazer? (opcional)",
       "noteHint": "Por exemplo: o jogo fechou-se ao abrir um mundo depois de instalar mods.",
       "send": "Enviar",
       "sending": "A enviar…",
-      "cancel": "Cancelar",
       "sent": "Obrigado! O relatório foi enviado.",
       "queued": "O serviço está indisponível de momento. O relatório foi guardado e será enviado automaticamente mais tarde.",
       "helped": "Esta explicação ajudou?",
@@ -3241,7 +3243,8 @@
       "brokenTitle": "Este ecrã deixou de funcionar",
       "brokenBody": "Ocorreu um erro na janela do Launcher, mas o resto continua a funcionar. Tenta novamente, recarrega a janela ou envia um relatório.",
       "tryAgain": "Tentar novamente",
-      "reload": "Recarregar janela"
+      "reload": "Recarregar janela",
+      "offerShort": "Enviar relatório"
     },
     "logShare": {
       "action": "Partilhar ligação para o registo",
@@ -3257,7 +3260,6 @@
       "tail": "O ficheiro tem mais de {size}, por isso a ligação só vai mostrar a parte final, onde costuma estar o erro.",
       "make": "Criar ligação",
       "making": "A criar a ligação…",
-      "cancel": "Cancelar",
       "made": "A ligação foi copiada. Cola-a onde te pediram o registo.",
       "madeNotCopied": "A ligação está pronta. Copia-a e cola-a onde te pediram o registo.",
       "copy": "Copiar",
@@ -5013,7 +5015,10 @@
         "updateTo": "Atualizar para {number}",
         "rollBack": "Voltar à {number}",
         "turnOff": "Desativar",
-        "replace": "Substituir pela versão para {loader}"
+        "replace": "Substituir pela versão para {loader}",
+        "needed": "Este mod é necessário para {title}, mas não está instalado.",
+        "neededVersion": "{title} precisa da versão{versions}, mas tens a {found}.",
+        "looking": "A procurar no catálogo…"
       },
       "launchCheck": {
         "title": "O jogo pode não iniciar",
@@ -5033,7 +5038,8 @@
         "driverHelp": "O jogo de outros jogadores vai abaixo com frequência com esta versão do controlador. Se iniciares mesmo assim, não voltamos a perguntar sobre esta versão.",
         "driverText": "O jogo vai abaixo com frequência com o controlador {maker} {version}. Um controlador mais recente pode resolver o problema.",
         "driverTextFix": "O jogo vai abaixo com frequência com o controlador {maker} {version}. A versão {fix} resolve o problema.",
-        "driverUpdate": "Atualizar o controlador gráfico"
+        "driverUpdate": "Atualizar o controlador gráfico",
+        "help": "O Launcher leu os ficheiros dos mods e detetou o que falta. Às vezes, o jogo inicia mesmo assim."
       },
       "world": {
         "title": "Adicionar o mapa {title} a {name}",
@@ -5495,7 +5501,7 @@
           "popular-week": "Projetos com o maior aumento de transferências esta semana",
           "new": "Adicionados ao catálogo {days, plural, one {no último # dia} many {nos últimos # dias} other {nos últimos # dias}}",
           "players-packs": "Modpacks que os jogadores publicaram no catálogo",
-          "by-players": "Criados por jogadores do Launcher"
+          "by-players": "Criados por jogadores que usam o Fenek Launcher"
         },
         "add": "Adicionar",
         "open": "Abrir",
@@ -5503,7 +5509,7 @@
         "resume": "Ficaste aqui {when}",
         "nothingHint": "Experimenta outras palavras ou menos filtros.",
         "showAll": "Mostrar também incompatíveis",
-        "askCatalog": "Pedir adição ao catálogo",
+        "askCatalog": "Sugerir para o catálogo",
         "categoryNames": {
           "mod": {
             "optimization": "Desempenho",
@@ -5568,7 +5574,7 @@
             "technology": "Tecnologia e ficção científica",
             "magic": "Magia",
             "quests": "Missões",
-            "challenging": "Hardcore e peritos",
+            "challenging": "Hardcore e para especialistas",
             "combat": "Combate e PvP",
             "kitchen-sink": "Um pouco de tudo",
             "lightweight": "Leves",
@@ -5588,7 +5594,9 @@
           }
         },
         "ownVersion": "esta instalação",
-        "versionList": "Versões do jogo"
+        "versionList": "Versões do jogo",
+        "leftOut": "Não encontrámos nada com todas as palavras que escreveste. Eis o que encontrámos sem: {words}.",
+        "anyWords": "Não encontrámos nada com todas as palavras que escreveste. Estes são os resultados mais próximos."
       },
       "share": {
         "button": "Partilhar",
@@ -6247,9 +6255,9 @@
         "restartMod": "O mod «{mod}» pode ter causado o problema.",
         "restartCount": "Reinícios nesta hora: {count} de {limit}.",
         "rescue": {
-          "title": "{count, plural, one {O servidor falhou # vez numa hora, por isso o mundo foi fechado. O mundo está guardado.} many {O servidor falhou # vezes numa hora, por isso o mundo foi fechado. O mundo está guardado.} other {O servidor falhou # vezes numa hora, por isso o mundo foi fechado. O mundo está guardado.}}",
+          "title": "{count, plural, one {O servidor falhou # vez numa hora, por isso o mundo foi fechado.} many {O servidor falhou # vezes numa hora, por isso o mundo foi fechado.} other {O servidor falhou # vezes numa hora, por isso o mundo foi fechado.}}",
           "mod": "O mod «{mod}» pode ser o responsável.",
-          "modShared": "Os teus amigos também precisam deste mod, por isso só pode ser desativado para todos, nos mods do mundo.",
+          "modShared": "Os teus amigos também precisam deste mod, por isso tens de abrir os mods do mundo e desativá-lo para todos.",
           "restore": "Restaurar a cópia de {time}",
           "restoreHint": "Esta cópia foi feita antes da primeira falha do servidor. Tudo o que foi construído depois será perdido.",
           "disable": "Desativar «{mod}»",
@@ -6259,7 +6267,9 @@
           "restoreConfirm": "Restaurar o mundo a partir da cópia de {time}? Tudo o que foi construído depois será perdido. O estado atual do mundo também será guardado numa cópia.",
           "restored": "O mundo foi restaurado a partir da cópia. Carrega em Jogar para o abrires de novo.",
           "disabled": "O mod «{mod}» está desativado no servidor. Carrega em Jogar para abrires o mundo de novo.",
-          "sent": "O relatório foi enviado. Obrigado!"
+          "sent": "O relatório foi enviado. Obrigado!",
+          "saved": "O teu mundo está guardado.",
+          "lastMinutes": "Os últimos minutos podem não ter sido guardados."
         },
         "memory": "Memória: {used} de {max}"
       },
@@ -6713,7 +6723,7 @@
         "spare": "De reserva",
         "silent": "Sem resposta",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Pings deste computador, medidos {when}.",
+        "measured": "Ping medido {when}.",
         "notMeasured": "Os pings ainda não foram medidos.",
         "measuring": "A medir os pings…",
         "map": "Mapa dos nossos retransmissores",
@@ -6728,11 +6738,11 @@
         "whyUnknown": "Não foi encontrada uma ligação direta entre os computadores. O teste da rede ainda não terminou.",
         "reserve": "Os nossos retransmissores estão prontos: se a ligação direta cair, o jogo passa automaticamente a usar o mais próximo.",
         "hostLead": "O mundo está guardado no teu computador. Aqui podes ver como cada convidado se liga a ele e qual é o seu ping.",
-        "hostClosed": "O mundo está fechado. Os percursos dos convidados só são apresentados enquanto estiver aberto. Abaixo estão os pings deste computador até aos nossos retransmissores.",
-        "hostEmpty": "De momento, não há convidados no mundo. Os seus percursos aparecem quando alguém entrar. Abaixo estão os pings deste computador até aos nossos retransmissores.",
+        "hostClosed": "O mundo está fechado. Só podes ver como os convidados se ligam ao mundo enquanto este estiver aberto. Abaixo estão os pings deste computador até aos nossos retransmissores.",
+        "hostEmpty": "De momento, não há convidados no mundo. Quando alguém entrar, vais poder ver como se ligou ao mundo. Abaixo estão os pings deste computador até aos nossos retransmissores.",
         "guests": "Convidados no mundo",
         "searchingGuest": "A procurar um caminho",
-        "hostWhy": "Porquê usar um retransmissor",
+        "hostWhy": "Porque é que alguns convidados se ligam através de um retransmissor?",
         "hostWhyRouter": "O teu router atribui ao mundo uma porta diferente para cada endereço, por isso os computadores dos convidados não conseguem ligar-se diretamente. Ativar o UPnP nas definições do router ou usar outra rede costuma ajudar.",
         "hostWhyGuest": "Do teu lado, a rede está a funcionar bem. Provavelmente, o router ou a rede do convidado está a bloquear a ligação direta.",
         "again": "Testar de novo",
@@ -7787,11 +7797,11 @@
       "title": "Amigos",
       "close": "Fechar",
       "allChats": "Todas as conversas",
-      "signedOut": "Os amigos, as conversas e os convites para mundos precisam de uma conta do Launcher. Assim, acompanham-te em qualquer computador. A conta é gratuita.",
+      "signedOut": "Precisas de uma conta gratuita do Launcher para adicionar amigos, conversar e enviar convites para mundos. Entra na tua conta em qualquer computador para veres os teus amigos, conversas e convites.",
       "offline": "Sem ligação. A tentar novamente…",
       "noFriends": "Ainda não tens amigos. Adiciona alguém pelo nick.",
       "noRequests": "Sem pedidos.",
-      "incoming": "Querem ser teus amigos",
+      "incoming": "Pedidos de amizade",
       "outgoing": "Enviados",
       "addLabel": "Adicionar amigo pelo nick",
       "addHint": "O nick exato, tal como aparece no Launcher.",
@@ -7829,7 +7839,7 @@
       "reportReason": "Qual é o problema?",
       "linkWarning": "Esta mensagem tem uma ligação para fora do Launcher. Nunca introduzas aí a palavra-passe da tua conta e instala mods apenas a partir do catálogo.",
       "spreadWarning": "Esta ligação foi enviada a muitos amigos em poucos minutos. As contas pirateadas fazem isto, por isso não a abras.",
-      "spreadBanner": "A conta de {nick} pode ter sido pirateada: foi usada para enviar a mesma ligação a muitos amigos. Não a abras nem envies códigos. Fala com o teu amigo por outro meio.",
+      "spreadBanner": "A conta de {nick} pode ter sido pirateada: foi usada para enviar a mesma ligação a muitos amigos. Não a abras nem envies códigos. Fala com o teu amigo por outro meio e pergunta-lhe se foi ele que a enviou.",
       "secretWarning": "Esta mensagem pede uma palavra-passe ou um código. Nunca os partilhes com ninguém, nem com amigos: é assim que se roubam contas. Se isto não parece típico do teu amigo, a conta dele pode ter sido pirateada.",
       "secretGive": "Parece que estás a enviar uma palavra-passe ou um código de início de sessão. Os burlões pedem estes dados, até fazendo-se passar por amigos.",
       "secretGiveSend": "Enviar na mesma",
@@ -7847,7 +7857,7 @@
       "showOnline": "Mostrar aos amigos que estou online",
       "muted": "Não podes enviar mensagens até {until}: um moderador silenciou-te.",
       "mutedForGood": "Não podes enviar mensagens: um moderador silenciou-te.",
-      "banned": "Um moderador desativou os amigos e as conversas para ti até {until}.",
+      "banned": "Um moderador bloqueou o teu acesso aos amigos e às conversas até {until}.",
       "bannedForGood": "Um moderador bloqueou o teu acesso aos amigos e às conversas.",
       "spam": "Spam",
       "declineAll": "Recusar todos",
@@ -7918,7 +7928,7 @@
       "nobodyOnline": "Nenhum dos teus amigos tem o Launcher aberto neste momento.",
       "moreOnline": "{count, plural, one {Mais # online} many {Mais # online} other {Mais # online}}",
       "wantsToBeFriends": "Quer ser teu amigo",
-      "allRequests": "{count, plural, one {Abrir pedido} many {Os # pedidos} other {Os # pedidos}}",
+      "allRequests": "{count, plural, one {Abrir pedido} many {Todos os # pedidos} other {Todos os # pedidos}}",
       "onlineCount": "Online · {count, number}",
       "noChatYet": "Ainda sem conversa",
       "yourNick": "O teu nick",
@@ -8224,7 +8234,6 @@
         "suggested": "Obrigado! A equipa vai ver o que acrescentar às páginas de ajuda.",
         "suggestedMark": "Enviado à equipa",
         "show": "Mostrar: {place}",
-        "openProject": "Abrir {title}",
         "act": {
           "doIt": "Fazer",
           "undo": "Anular",
@@ -8241,7 +8250,6 @@
           "installNoFit": "Não há nenhuma versão de {title} para esta instalação",
           "place": "Instalação {name} · Minecraft {version}",
           "into": "Em {name} · Minecraft {version}",
-          "openProject": "Abrir página",
           "installDone": "{title}: instalado",
           "already": "Já está assim aqui",
           "memory": "Memória para o jogo: {amount}",
@@ -8374,7 +8382,9 @@
           "askAgain": "Isso não ajudou. Tenta responder de outra forma."
         }
       },
-      "safetyTipShort": "Nunca partilhes a tua palavra-passe nem os códigos que recebes por e-mail ou SMS com ninguém, nem mesmo com amigos."
+      "safetyTipShort": "Nunca partilhes a tua palavra-passe nem os códigos que recebes por e-mail ou SMS com ninguém, nem mesmo com amigos.",
+      "askTitle": "Entra para perguntar ao Fenek",
+      "askSignedOut": "Guardámos a tua pergunta. Estará aqui quando entrares na tua conta. A conta é gratuita."
     },
     "voice": {
       "call": "Ligar",
@@ -11011,8 +11021,6 @@
     "The request to the game is too long.": "O pedido para o jogo é demasiado longo.",
     "The review is too big. Remove a picture or a long file.": "A avaliação é demasiado grande. Remove uma imagem ou um ficheiro grande.",
     "The room ID isn’t valid.": "O identificador da Sala é inválido.",
-    "The room uses a different Minecraft version than its installation.": "A Sala usa uma versão do Minecraft diferente da sua Instalação.",
-    "The room uses a different mod loader than its installation.": "A Sala usa um Carregador de mods diferente do da sua Instalação.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "Os Mods da Sala mudaram ou ainda não estão prontos. Tenta de novo daqui a pouco.",
     "The game session disappeared.": "A execução desapareceu.",
     "The run folder path isn’t valid.": "O caminho da pasta de execução é inválido.",

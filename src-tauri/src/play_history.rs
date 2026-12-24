@@ -277,6 +277,9 @@ pub fn playtime(
     total_seconds: u64,
     bounds: impl Fn(NaiveDate) -> (i64, i64),
 ) -> PlaytimeView {
+    // A run that never came to play is no time in game, as in the total. Parental limits
+    // count it (`played_between`).
+    let played: Vec<Entry> = entries.iter().filter(|e| !e.unplayed).cloned().collect();
     let days: Vec<PlayedDay> = (0..7u64)
         .rev()
         .map(|back| {
@@ -285,7 +288,7 @@ pub fn playtime(
             let open = running.map_or(0, |start| overlap(start, now, from, to));
             PlayedDay {
                 day: day.format("%Y-%m-%d").to_string(),
-                minutes: (played_between(entries, Some(instance), from, to) + open) / 60,
+                minutes: (played_between(&played, Some(instance), from, to) + open) / 60,
             }
         })
         .collect();
@@ -518,6 +521,31 @@ mod tests {
         assert_eq!(view.days.len(), 7);
         assert_eq!(view.days[0].day, "2026-11-10");
         assert_eq!(view.days[5].minutes, 30);
+    }
+
+    #[test]
+    fn a_run_that_never_came_to_play_is_no_time_in_game() {
+        let id = InstanceId::generate();
+        let mut crashed = game(id, at("2026-11-16", 9), 5);
+        crashed.unplayed = true;
+        let entries = [game(id, at("2026-11-16", 8), 20), crashed];
+        let view = playtime(
+            &entries,
+            id,
+            date("2026-11-16"),
+            at("2026-11-16", 12),
+            None,
+            20 * 60,
+            utc_bounds,
+        );
+        assert_eq!((view.today_minutes, view.week_minutes), (20, 20));
+        assert_eq!(view.total_minutes, 20);
+        // A parental limit counts the time the game was open.
+        let today = utc_bounds(date("2026-11-16"));
+        assert_eq!(
+            played_between(&entries, Some(id), today.0, today.1),
+            25 * 60
+        );
     }
 
     #[test]

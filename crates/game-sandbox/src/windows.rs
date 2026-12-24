@@ -46,7 +46,6 @@ use windows::Win32::Security::{
     ACE_REVISION, AddAce, GetSecurityDescriptorControl, InitializeSecurityDescriptor,
     SE_DACL_AUTO_INHERITED, SE_DACL_PROTECTED, SECURITY_DESCRIPTOR, SECURITY_DESCRIPTOR_CONTROL,
     SetFileSecurityW, SetSecurityDescriptorControl, SetSecurityDescriptorDacl,
-    UNPROTECTED_DACL_SECURITY_INFORMATION,
 };
 use windows::Win32::Security::{
     ACL_REVISION, AddMandatoryAce, INHERITED_ACE, InitializeAcl, LABEL_SECURITY_INFORMATION,
@@ -230,6 +229,9 @@ pub enum Entry {
     Write,
     /// Everything, the permissions and the owner too: the player's own ([`own_fully`]).
     Full,
+    /// Reading the entries and no more: what a file's owner has as its owner
+    /// ([`OWNER_RIGHTS`]).
+    OwnerReads,
     /// The folder itself may be listed and passed through, nothing in it: Java's
     /// `toRealPath` looks each folder of a path up in the one above it.
     List,
@@ -247,6 +249,7 @@ impl Entry {
         match self {
             Self::Read => READ_EXEC,
             Self::Write => MODIFY,
+            Self::OwnerReads => READ_CONTROL_RIGHT,
             Self::List => LIST_ONLY,
             Self::DenyBelow | Self::Full => FILE_ALL,
             Self::DenyHere => FILE_ALL & !LIST_ONLY,
@@ -312,14 +315,23 @@ pub fn grant(path: &Path, sid: &str, entry: Entry) -> Result<(), u32> {
         if got != ERROR_SUCCESS {
             return Err(got.0);
         }
+        // What another account closed to the player keeps neither a read nor a refusal from
+        // the rest, at the first start and later ones; what the game cannot write stops the
+        // start.
+        let lenient = entry != Entry::Write;
         let result = if has_entry(dacl, sid.0, entry, folder) {
             if folder && matches!(entry, Entry::Read | Entry::Write) {
-                pass_on(path, Walk::Access(&sid_bytes(sid.0))).map(|_| ())
+                let sids = [sid_bytes(sid.0)];
+                pass_on(path, Walk::Access(&sids), WALK_MAX, lenient).map(|_| ())
             } else {
                 Ok(())
             }
+        } else if folder && matches!(entry, Entry::List | Entry::DenyHere) {
+            // The folder alone: nothing below it is visited again (the player's own
+            // folder may be large, and other programs' entries stay as they are).
+            add_here(&wide_path, descriptor, dacl, sid.0, entry)
         } else {
-            add_entry(&wide_path, descriptor, dacl, sid.0, entry, folder)
+            give(path, &[(&sid, entry)], lenient)
         };
         LocalFree(Some(HLOCAL(descriptor.0)));
         result
@@ -327,33 +339,109 @@ pub fn grant(path: &Path, sid: &str, entry: Entry) -> Result<(), u32> {
 }
 
 /// Gives the player everything on `folder`, a place of the game's, and on what is made in
-/// it later, where its drive gives them less.
+/// it later.
 ///
 /// On a drive that gives its users Modify and no more (another disk's root, `C:\`), the
 /// player owns their files but may not label them, and has no say at all over a file the
 /// game made, which the game's account owns: the next start could not give it to the
-/// account without the network. In the player's own profile they have it all already.
+/// account without the network.
+///
+/// The player alone has a say over the entries there: the game writes its files and does
+/// not change who else may.
 pub fn own_fully(folder: &Path) -> Result<(), u32> {
     let player = current_user_sid().ok_or(1u32)?;
-    let sid = OwnedSid::parse(&player).ok_or(1u32)?;
-    // SAFETY: a valid SID, freed when `sid` drops.
-    let bytes = unsafe { sid_bytes(sid.0) };
-    // What it passes on counts, not what the player may do here: a drive that gives a
-    // file's maker everything (CREATOR OWNER) gives the player nothing on the game's files.
-    let passes_on = read_list(&HSTRING::from(folder.as_os_str()), Walk::Access(&bytes))?
-        .is_some_and(|list| {
-            list.entries.iter().any(|ace| {
-                ace.kind == ACCESS_ALLOWED_ACE_TYPE
-                    && ace.flags & (OI | CI | NP | IO) == OI | CI
-                    && ace.mask == FILE_ALL
-            })
-        });
-    if passes_on {
-        Ok(())
-    } else {
-        grant(folder, &player, Entry::Full)
-    }
+    let player = OwnedSid::parse(&player).ok_or(1u32)?;
+    let owners = OwnedSid::parse(OWNER_RIGHTS).ok_or(1u32)?;
+    // Their own entry on the folder itself, whatever it inherits: a folder moved elsewhere
+    // loses what it inherited and keeps the owners' entry, which would shut the player out.
+    // Both at once, on each file too: with the owners' entry the player's say comes from
+    // their own alone. What another account closed to the player stays as it is.
+    give(
+        folder,
+        &[(&player, Entry::Full), (&owners, Entry::OwnerReads)],
+        true,
+    )
 }
+
+/// Gives `path`, no link, those of `entries` it does not have, and everything in a folder
+/// what it then passes on. What is below comes first and the folder last: a start stopped
+/// midway finds the entry missing and does it all again. `lenient`: a file that the player may not
+/// change is passed over.
+fn give(path: &Path, entries: &[(&OwnedSid, Entry)], lenient: bool) -> Result<(), u32> {
+    let place = open_itself(path, READ_CONTROL_RIGHT | WRITE_DAC_RIGHT)?;
+    let folder = is_folder(&place)?;
+    let stored = Stored::of(&place)?;
+    let list = list_of(&stored.list())?;
+    // SAFETY: `list` is a valid list, and so are the SIDs, through the calls.
+    let missing: Vec<EXPLICIT_ACCESS_W> = entries
+        .iter()
+        .filter(|(sid, entry)| !unsafe { has_entry(list.as_ptr().cast(), sid.0, *entry, folder) })
+        .map(|(sid, entry)| explicit(sid.0, *entry, folder))
+        .collect();
+    if missing.is_empty() {
+        return Ok(());
+    }
+    // A folder without marks of what it inherited gets them, so that what is made in it
+    // later has them too.
+    let above = if !folder || stored.marked() || stored.protected() {
+        None
+    } else {
+        std::path::absolute(path)
+            .ok()
+            .and_then(|path| open_place(path.parent()?, READ_CONTROL_RIGHT).ok())
+            .and_then(|above| Stored::of(&above).ok())
+    };
+    let list = match above {
+        Some(above) => list_of(&slices(&stored.renewed(&above.aces, true, &[])?))?,
+        None => list,
+    };
+    let mut merged: *mut ACL = std::ptr::null_mut();
+    // SAFETY: `list` and the SIDs live through the calls; the new list Windows allocates is
+    // copied and freed.
+    let given = unsafe {
+        let made = SetEntriesInAclW(Some(&missing), Some(list.as_ptr().cast()), &mut merged);
+        if made != ERROR_SUCCESS {
+            return Err(made.0);
+        }
+        let given = aces_of(merged);
+        LocalFree(Some(HLOCAL(merged.cast())));
+        given?
+    };
+    // SAFETY: valid SIDs that live through the call.
+    let sids: Vec<Vec<u8>> = entries
+        .iter()
+        .map(|(sid, _)| unsafe { sid_bytes(sid.0) })
+        .collect();
+    let walk = Walk::Access(&sids);
+    set_through(&place, path, walk, given, stored.protected(), lenient)
+}
+
+/// Writes `list` as the open `place`'s access entries, after everything below it at
+/// `path` took what that list passes on.
+fn set_through(
+    place: &std::fs::File,
+    path: &Path,
+    walk: Walk,
+    list: Vec<Vec<u8>>,
+    protected: bool,
+    lenient: bool,
+) -> Result<(), u32> {
+    let top = Passing::of(walk, list);
+    if !is_folder(place)? {
+        return write_access(place, &top.all, protected);
+    }
+    let mut walker = Walker::new(walk, place, path, usize::MAX)?;
+    walker.lenient = lenient;
+    walker.run(path, &top)?;
+    write_access(place, &top.all, protected)?;
+    // What was made in the folder itself after it was listed has its old entries.
+    walker.late = true;
+    walker.run(path, &top)
+}
+
+/// Whoever owns a file (OWNER RIGHTS). Its entry stands in place of the say over the
+/// entries that Windows gives every owner.
+const OWNER_RIGHTS: &str = "S-1-3-4";
 
 /// # Safety
 /// `dacl` is null or a valid ACL; `sid` a valid SID.
@@ -395,10 +483,11 @@ unsafe fn has_entry(dacl: *const ACL, sid: PSID, entry: Entry, folder: bool) -> 
     false
 }
 
-/// Most objects one walk looks at below a place, and how deep it goes. Past them it
-/// stops and says so: what it did not reach only stays as it was.
+/// Most objects a start's walk looks at below a place that has its entry already, and how
+/// deep any walk goes. Past them it stops and says so: what it did not reach only stays as
+/// it was.
 const WALK_MAX: usize = 200_000;
-const WALK_DEPTH: usize = 32;
+const WALK_DEPTH: usize = 128;
 
 /// ACE flags: inherit to files, to folders, not further, only below, inherited.
 const OI: u32 = 0x01;
@@ -418,6 +507,28 @@ struct Ace {
 }
 
 impl Ace {
+    /// The access or label entry `ace` holds; `None` for another kind.
+    fn read(ace: &[u8]) -> Option<Self> {
+        let kind = u32::from(*ace.first()?);
+        if ![
+            ACCESS_ALLOWED_ACE_TYPE,
+            ACCESS_DENIED_ACE_TYPE,
+            LABEL_ACE_TYPE,
+        ]
+        .contains(&kind)
+        {
+            return None;
+        }
+        // A SID: its revision, the count of its parts, six bytes, four for each part.
+        let length = 8 + 4 * usize::from(*ace.get(9)?);
+        Some(Self {
+            kind,
+            flags: u32::from(ace[1]) & SHAPE,
+            mask: u32::from_le_bytes(ace.get(4..8)?.try_into().ok()?),
+            sid: ace.get(8..8 + length)?.to_vec(),
+        })
+    }
+
     /// The entry as Windows keeps it: type, flags, size, mask, SID.
     fn bytes(&self) -> Vec<u8> {
         let size = (8 + self.sid.len()) as u16;
@@ -432,8 +543,8 @@ impl Ace {
 /// Which list a walk passes on: the account's access entries, or the integrity label.
 #[derive(Clone, Copy)]
 enum Walk<'a> {
-    /// The DACL entries naming this SID (its bytes).
-    Access(&'a [u8]),
+    /// The DACL entries naming one of these SIDs (their bytes).
+    Access(&'a [Vec<u8>]),
     Label,
 }
 
@@ -454,9 +565,9 @@ impl Walk<'_> {
 
     fn counts(self, ace: &Ace) -> bool {
         match self {
-            Self::Access(sid) => {
+            Self::Access(sids) => {
                 (ace.kind == ACCESS_ALLOWED_ACE_TYPE || ace.kind == ACCESS_DENIED_ACE_TYPE)
-                    && ace.sid == sid
+                    && sids.contains(&ace.sid)
             }
             Self::Label => ace.kind == LABEL_ACE_TYPE,
         }
@@ -535,19 +646,29 @@ fn read_list(path: &HSTRING, walk: Walk) -> Result<Option<Listed>, u32> {
             sacl,
             &mut descriptor,
         );
-        if got == ERROR_FILE_NOT_FOUND || got == ERROR_PATH_NOT_FOUND {
+        if gone(got.0) {
             return Ok(None);
         }
         if got != ERROR_SUCCESS {
             return Err(got.0);
         }
+        let mut control = 0u16;
+        let mut revision = 0u32;
+        let asked = GetSecurityDescriptorControl(descriptor, &mut control, &mut revision);
+        let told = SECURITY_DESCRIPTOR_CONTROL(control) & walk.protected() == walk.protected();
+        let stored = if told {
+            stored_protected(path, walk)
+        } else {
+            Ok(false)
+        };
+        // Gone since the first look.
+        if stored.is_err_and(gone) {
+            LocalFree(Some(HLOCAL(descriptor.0)));
+            return Ok(None);
+        }
         let result = (|| {
-            let mut control = 0u16;
-            let mut revision = 0u32;
-            GetSecurityDescriptorControl(descriptor, &mut control, &mut revision)
-                .map_err(|_| 10u32)?;
-            let told = SECURITY_DESCRIPTOR_CONTROL(control) & walk.protected() == walk.protected();
-            let protected = told && stored_protected(path, walk)?;
+            asked.map_err(|_| 10u32)?;
+            let protected = stored?;
             let mut read = Listed {
                 protected,
                 entries: Vec::new(),
@@ -595,6 +716,247 @@ fn read_list(path: &HSTRING, walk: Walk) -> Result<Option<Listed>, u32> {
         })();
         LocalFree(Some(HLOCAL(descriptor.0)));
         result.map(Some)
+    }
+}
+
+/// Whether Windows' number says that a file is not there (any more).
+fn gone(code: u32) -> bool {
+    code == ERROR_FILE_NOT_FOUND.0 || code == ERROR_PATH_NOT_FOUND.0
+}
+
+/// Windows' number for `error`.
+fn number(error: windows::core::Error) -> u32 {
+    (error.code().0 as u32) & 0xFFFF
+}
+
+/// Every entry of `list`, as bytes, in order.
+///
+/// # Safety
+/// `list` is null or a valid ACL.
+unsafe fn aces_of(list: *const ACL) -> Result<Vec<Vec<u8>>, u32> {
+    let mut found = Vec::new();
+    if list.is_null() {
+        return Ok(found);
+    }
+    // SAFETY: as the function says; each ACE GetAce gives lies inside the list.
+    unsafe {
+        for index in 0..u32::from((*list).AceCount) {
+            let mut ace: *mut core::ffi::c_void = std::ptr::null_mut();
+            GetAce(list, index, &mut ace).map_err(number)?;
+            let size = usize::from((*(ace as *const ACE_HEADER)).AceSize);
+            found.push(std::slice::from_raw_parts(ace as *const u8, size).to_vec());
+        }
+    }
+    Ok(found)
+}
+
+fn slices(aces: &[Vec<u8>]) -> Vec<&[u8]> {
+    aces.iter().map(Vec::as_slice).collect()
+}
+
+/// The owner and the access entries of an open file or folder, as the disk has them.
+struct Stored {
+    descriptor: Vec<u64>,
+    control: u16,
+    aces: Vec<Vec<u8>>,
+}
+
+impl Stored {
+    /// Of `file`, opened with `READ_CONTROL`.
+    fn of(file: &std::fs::File) -> Result<Self, u32> {
+        use std::os::windows::io::AsRawHandle;
+        use windows::Win32::Foundation::ERROR_INSUFFICIENT_BUFFER;
+        use windows::Win32::Security::{
+            GROUP_SECURITY_INFORMATION, GetKernelObjectSecurity, GetSecurityDescriptorDacl,
+            OWNER_SECURITY_INFORMATION,
+        };
+        let info =
+            OWNER_SECURITY_INFORMATION | GROUP_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION;
+        let mut descriptor = vec![0u64; 128];
+        loop {
+            let size = (descriptor.len() * 8) as u32;
+            let stored = PSECURITY_DESCRIPTOR(descriptor.as_mut_ptr().cast());
+            let mut needed = 0u32;
+            // SAFETY: `descriptor` is `size` bytes long and lives through the calls, and the
+            // list lies inside it; the handle stays open (the file is borrowed).
+            unsafe {
+                let handle = HANDLE(file.as_raw_handle());
+                match GetKernelObjectSecurity(handle, info.0, Some(stored), size, &mut needed) {
+                    Ok(()) => {
+                        let (mut control, mut revision) = (0u16, 0u32);
+                        GetSecurityDescriptorControl(stored, &mut control, &mut revision)
+                            .map_err(number)?;
+                        let mut list: *mut ACL = std::ptr::null_mut();
+                        let (mut present, mut default) = Default::default();
+                        GetSecurityDescriptorDacl(stored, &mut present, &mut list, &mut default)
+                            .map_err(number)?;
+                        let aces = aces_of(list)?;
+                        return Ok(Self {
+                            descriptor,
+                            control,
+                            aces,
+                        });
+                    }
+                    Err(e) if number(e.clone()) != ERROR_INSUFFICIENT_BUFFER.0 => {
+                        return Err(number(e));
+                    }
+                    Err(e) if needed <= size => return Err(number(e)),
+                    Err(_) => {}
+                }
+            }
+            descriptor = vec![0u64; (needed as usize).div_ceil(8)];
+        }
+    }
+
+    fn list(&self) -> Vec<&[u8]> {
+        slices(&self.aces)
+    }
+
+    fn protected(&self) -> bool {
+        self.control & SE_DACL_PROTECTED.0 != 0
+    }
+
+    /// Whether the entries say which of them were inherited ([`stored_protected`]).
+    fn marked(&self) -> bool {
+        self.control & SE_DACL_AUTO_INHERITED.0 != 0
+    }
+
+    /// The entries this file has once it takes anew what a folder with the entries `above`
+    /// passes on. Allowed entries of `accounts` that came without marks are left out: they
+    /// can only be from another place.
+    fn renewed(
+        &self,
+        above: &[Vec<u8>],
+        dir: bool,
+        accounts: &[Vec<u8>],
+    ) -> Result<Vec<Vec<u8>>, u32> {
+        let own: Vec<Vec<u8>> = self
+            .aces
+            .iter()
+            .filter(|ace| u32::from(ace[1]) & INHERITED == 0)
+            .cloned()
+            .collect();
+        if self.marked() {
+            return self.inheriting(above, &own, dir);
+        }
+        let passed = self.inheriting(above, &[], dir)?;
+        if not_in(&own, &passed).is_empty() {
+            return Ok(passed);
+        }
+        // What it inherited in its old folder is among its own entries. What this folder
+        // passes on as well goes, an allowed entry alone: what refuses something stays.
+        let allowed: Vec<Vec<u8>> = passed
+            .into_iter()
+            .filter(|ace| u32::from(ace[0]) == ACCESS_ALLOWED_ACE_TYPE)
+            .collect();
+        let mut own = not_in(&own, &allowed);
+        own.retain(|ace| {
+            Ace::read(ace).is_none_or(|ace| {
+                ace.kind != ACCESS_ALLOWED_ACE_TYPE || !accounts.contains(&ace.sid)
+            })
+        });
+        self.inheriting(above, &own, dir)
+    }
+
+    /// `own` and what a folder with the entries `above` passes on to this file, as Windows
+    /// computes it (a maker's entry becomes the owner's, general rights a file's).
+    fn inheriting(
+        &self,
+        above: &[Vec<u8>],
+        own: &[Vec<u8>],
+        dir: bool,
+    ) -> Result<Vec<Vec<u8>>, u32> {
+        use windows::Win32::Security::{
+            CreatePrivateObjectSecurityEx, DestroyPrivateObjectSecurity, GENERIC_MAPPING,
+            GetSecurityDescriptorDacl, GetSecurityDescriptorGroup, GetSecurityDescriptorOwner,
+            SEF_AVOID_OWNER_CHECK, SEF_AVOID_OWNER_RESTRICTION, SEF_AVOID_PRIVILEGE_CHECK,
+            SEF_DACL_AUTO_INHERIT, SetSecurityDescriptorGroup, SetSecurityDescriptorOwner,
+        };
+        use windows::Win32::Storage::FileSystem::{
+            FILE_GENERIC_EXECUTE, FILE_GENERIC_READ, FILE_GENERIC_WRITE,
+        };
+        let above = list_of(&slices(above))?;
+        let own = list_of(&slices(own))?;
+        // The file is there already, and whether its entries may change is for the write to
+        // say: the owners' entry of the folder ([`OWNER_RIGHTS`]) would refuse it here.
+        let flags = SEF_DACL_AUTO_INHERIT
+            | SEF_AVOID_OWNER_CHECK
+            | SEF_AVOID_PRIVILEGE_CHECK
+            | SEF_AVOID_OWNER_RESTRICTION;
+        let mapping = GENERIC_MAPPING {
+            GenericRead: FILE_GENERIC_READ.0,
+            GenericWrite: FILE_GENERIC_WRITE.0,
+            GenericExecute: FILE_GENERIC_EXECUTE.0,
+            GenericAll: FILE_ALL,
+        };
+        let stored = PSECURITY_DESCRIPTOR(self.descriptor.as_ptr().cast_mut().cast());
+        let mut folder = SECURITY_DESCRIPTOR::default();
+        let folder = PSECURITY_DESCRIPTOR(std::ptr::from_mut(&mut folder).cast());
+        let mut file = SECURITY_DESCRIPTOR::default();
+        let file = PSECURITY_DESCRIPTOR(std::ptr::from_mut(&mut file).cast());
+        // SAFETY: the lists, both descriptors and the stored one, which holds the owner and
+        // the group, live through the calls; what Windows makes is copied and freed.
+        unsafe {
+            let (mut owner, mut group) = (PSID::default(), PSID::default());
+            let mut default = Default::default();
+            GetSecurityDescriptorOwner(stored, &mut owner, &mut default).map_err(number)?;
+            GetSecurityDescriptorGroup(stored, &mut group, &mut default).map_err(number)?;
+            for (descriptor, list) in [(folder, &above), (file, &own)] {
+                InitializeSecurityDescriptor(descriptor, 1).map_err(number)?;
+                SetSecurityDescriptorOwner(descriptor, Some(owner), false).map_err(number)?;
+                SetSecurityDescriptorGroup(descriptor, Some(group), false).map_err(number)?;
+                SetSecurityDescriptorDacl(descriptor, true, Some(list.as_ptr().cast()), false)
+                    .map_err(number)?;
+            }
+            let mut made = PSECURITY_DESCRIPTOR::default();
+            CreatePrivateObjectSecurityEx(
+                Some(folder),
+                Some(file),
+                &mut made,
+                None,
+                dir,
+                flags,
+                None,
+                &mapping,
+            )
+            .map_err(number)?;
+            let mut list: *mut ACL = std::ptr::null_mut();
+            let mut present = Default::default();
+            let aces = GetSecurityDescriptorDacl(made, &mut present, &mut list, &mut default)
+                .map_err(number)
+                .and_then(|()| aces_of(list));
+            let _ = DestroyPrivateObjectSecurity(&made);
+            aces
+        }
+    }
+}
+
+/// Writes `aces` as the whole access list of the open `file`, that one alone: nothing below
+/// a folder is visited.
+fn write_access(file: &std::fs::File, aces: &[Vec<u8>], protected: bool) -> Result<(), u32> {
+    use std::os::windows::io::AsRawHandle;
+    use windows::Win32::Security::{SE_DACL_AUTO_INHERIT_REQ, SetKernelObjectSecurity};
+    let list = list_of(&slices(aces))?;
+    let marks = SE_DACL_AUTO_INHERIT_REQ | SE_DACL_AUTO_INHERITED;
+    let marks = if protected {
+        marks | SE_DACL_PROTECTED
+    } else {
+        marks
+    };
+    let mut fresh = SECURITY_DESCRIPTOR::default();
+    let descriptor = PSECURITY_DESCRIPTOR(std::ptr::from_mut(&mut fresh).cast());
+    // SAFETY: `list` and `fresh` live through the calls; the handle stays open.
+    unsafe {
+        InitializeSecurityDescriptor(descriptor, 1).map_err(number)?;
+        SetSecurityDescriptorDacl(descriptor, true, Some(list.as_ptr().cast()), false)
+            .map_err(number)?;
+        SetSecurityDescriptorControl(descriptor, marks, marks).map_err(number)?;
+        SetKernelObjectSecurity(
+            HANDLE(file.as_raw_handle()),
+            DACL_SECURITY_INFORMATION,
+            descriptor,
+        )
+        .map_err(number)
     }
 }
 
@@ -663,28 +1025,13 @@ fn list_of(entries: &[&[u8]]) -> Result<Vec<u64>, u32> {
     Ok(buffer)
 }
 
-/// Writes `own` as `path`'s own access entries and lets Windows add what its folder
-/// passes on.
-fn set_own(path: &HSTRING, own: &[Vec<u8>]) -> Result<(), u32> {
-    let own: Vec<&[u8]> = own.iter().map(Vec::as_slice).collect();
-    let buffer = list_of(&own)?;
-    // SAFETY: `buffer` holds the new list through the call.
-    let set = unsafe {
-        SetNamedSecurityInfoW(
-            path,
-            SE_FILE_OBJECT,
-            DACL_SECURITY_INFORMATION | UNPROTECTED_DACL_SECURITY_INFORMATION,
-            None,
-            None,
-            Some(buffer.as_ptr().cast()),
-            None,
-        )
-    };
-    if set == ERROR_SUCCESS {
-        Ok(())
-    } else {
-        Err(set.0)
-    }
+/// Those of `entries` that came from the folder above.
+fn inherited(entries: &[Ace]) -> Vec<Ace> {
+    entries
+        .iter()
+        .filter(|ace| ace.flags & INHERITED != 0)
+        .cloned()
+        .collect()
 }
 
 /// The entries of `own` without those `passed` holds as inherited ones.
@@ -704,54 +1051,119 @@ fn not_in(own: &[Vec<u8>], passed: &[Vec<u8>]) -> Vec<Vec<u8>> {
 /// folder keeps what it inherited there: a write grant, the data folder's deny) takes
 /// them anew and keeps its own. A folder that takes nothing from above is left as it is
 /// with all it holds, links and junctions are not followed, and for the label a file
-/// with more than one name keeps its own. (SetNamedSecurityInfoW with an unchanged list
-/// does not visit what is below, and TreeSetNamedSecurityInfoW sets protected folders
-/// too: probes 2026-11-18.) An object whose access entries cannot be set ends the walk
-/// with an error; one that does not take the label is counted.
-fn pass_on(root: &Path, walk: Walk) -> Result<Unlabelled, u32> {
-    let wide = HSTRING::from(root.as_os_str());
-    let Some(top) = read_list(&wide, walk)? else {
-        return Ok(Unlabelled::default());
+/// with more than one name keeps its own. Each object is written through an open handle,
+/// only while it lies in `root`. An object whose access entries cannot be set ends the walk
+/// with an error, unless it is `lenient`; one that does not take the label is counted.
+fn pass_on(root: &Path, walk: Walk, most: usize, lenient: bool) -> Result<Unlabelled, u32> {
+    let place = match open_itself(root, READ_CONTROL_RIGHT) {
+        Err(code) if gone(code) => return Ok(Unlabelled::default()),
+        place => place?,
     };
-    let mut walker = Walker {
-        walk,
-        left: WALK_MAX,
-        capped: false,
-        unlabelled: Unlabelled::default(),
-        root: open_itself(root, READ_CONTROL_RIGHT)
-            .ok()
-            .and_then(|file| final_path(&file)),
-        refused: None,
+    let top = match walk {
+        Walk::Access(_) => Passing::of(walk, Stored::of(&place)?.aces),
+        Walk::Label => match read_list(&HSTRING::from(root.as_os_str()), walk)? {
+            Some(top) => top.into(),
+            None => return Ok(Unlabelled::default()),
+        },
     };
-    let result = walker.below(root, &top.entries, 0);
-    if walker.capped {
-        eprintln!(
-            "sandbox: walk capped after {} objects",
-            WALK_MAX - walker.left
-        );
+    let mut walker = Walker::new(walk, &place, root, most)?;
+    walker.lenient = lenient;
+    walker.run(root, &top)?;
+    Ok(walker.unlabelled)
+}
+
+/// What a folder passes on.
+struct Passing {
+    /// Its entries that the walk compares.
+    entries: Vec<Ace>,
+    /// All its access entries; none in a walk for the label.
+    all: Vec<Vec<u8>>,
+}
+
+impl Passing {
+    fn of(walk: Walk, all: Vec<Vec<u8>>) -> Self {
+        Self {
+            entries: counted(walk, &all),
+            all,
+        }
     }
-    result.map(|()| walker.unlabelled)
+}
+
+impl From<Listed> for Passing {
+    fn from(read: Listed) -> Self {
+        Self {
+            entries: read.entries,
+            all: Vec::new(),
+        }
+    }
+}
+
+/// Those of `aces` that `walk` compares.
+fn counted(walk: Walk, aces: &[Vec<u8>]) -> Vec<Ace> {
+    aces.iter()
+        .filter_map(|ace| Ace::read(ace))
+        .filter(|ace| walk.counts(ace))
+        .collect()
 }
 
 struct Walker<'a> {
     walk: Walk<'a>,
     left: usize,
     capped: bool,
+    /// An access entry that Windows refuses to set is counted too.
+    lenient: bool,
     unlabelled: Unlabelled,
-    /// The place itself, as Windows names it.
-    root: Option<std::path::PathBuf>,
+    /// Only what still lacks the entries is gone into: a second look at the top.
+    late: bool,
+    /// Whether the last object was written.
+    wrote: bool,
+    /// The place itself, as the walk names it and as Windows does.
+    base: std::path::PathBuf,
+    root: std::path::PathBuf,
     /// Windows' number for the first ordinary file or folder of the player's that takes
     /// no label at all.
     refused: Option<u32>,
 }
 
-impl Walker<'_> {
+impl<'a> Walker<'a> {
+    fn new(walk: Walk<'a>, place: &std::fs::File, base: &Path, most: usize) -> Result<Self, u32> {
+        Ok(Self {
+            walk,
+            left: most,
+            capped: false,
+            lenient: false,
+            unlabelled: Unlabelled::default(),
+            late: false,
+            wrote: false,
+            base: base.to_path_buf(),
+            root: volume_path(place).ok_or(OUTSIDE)?,
+            refused: None,
+        })
+    }
+
+    fn run(&mut self, root: &Path, top: &Passing) -> Result<(), u32> {
+        let most = self.left;
+        let result = self.below(root, top, 0);
+        if self.capped {
+            eprintln!("sandbox: walk capped after {} objects", most - self.left);
+        }
+        result
+    }
+
+    /// Whether the open `file` lies in the place exactly where `path` names it: no folder on
+    /// the way leads elsewhere by now, another folder of the place included.
+    fn holds(&self, file: &std::fs::File, path: &Path) -> bool {
+        path.strip_prefix(&self.base)
+            .is_ok_and(|inside| volume_path(file) == Some(self.root.join(inside)))
+    }
+
     /// Counts what did not take the label and goes on; an access entry's error stands.
     fn forgive<T>(&mut self, result: Result<T, u32>) -> Result<Option<T>, u32> {
+        let passes = |code| self.lenient && (code == ERROR_ACCESS_DENIED.0 || code == LISTING);
         match (result, self.walk) {
             (Ok(value), _) => Ok(Some(value)),
-            (Err(code), Walk::Access(_)) => Err(code),
-            (Err(code), Walk::Label) => {
+            (Err(code), Walk::Access(_)) if !passes(code) => Err(code),
+            (Err(code), _) => {
                 if self.unlabelled.count == 0 {
                     self.unlabelled.code = code;
                 }
@@ -761,17 +1173,22 @@ impl Walker<'_> {
         }
     }
 
-    fn below(&mut self, folder: &Path, parent: &[Ace], depth: usize) -> Result<(), u32> {
+    fn below(&mut self, folder: &Path, parent: &Passing, depth: usize) -> Result<(), u32> {
         if depth >= WALK_DEPTH {
             self.capped = true;
             return Ok(());
         }
-        let Some(items) = self.forgive(std::fs::read_dir(folder).map_err(|_| 8u32))? else {
+        let items = match std::fs::read_dir(folder) {
+            // Gone since it was listed.
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+            items => items,
+        };
+        let Some(items) = self.forgive(items.map_err(|_| LISTING))? else {
             return Ok(());
         };
         for item in items {
             // A listing that breaks off gives no next item to go on with.
-            let Some(item) = self.forgive(item.map_err(|_| 8u32))? else {
+            let Some(item) = self.forgive(item.map_err(|_| LISTING))? else {
                 return Ok(());
             };
             let Some(rest) = self.left.checked_sub(1) else {
@@ -779,7 +1196,7 @@ impl Walker<'_> {
                 return Ok(());
             };
             self.left = rest;
-            let Some(kind) = self.forgive(item.file_type().map_err(|_| 8u32))? else {
+            let Some(kind) = self.forgive(item.file_type().map_err(|_| LISTING))? else {
                 continue;
             };
             // A link or junction: what it points to is not the place's.
@@ -788,30 +1205,84 @@ impl Walker<'_> {
             }
             let path = item.path();
             let dir = kind.is_dir();
+            self.wrote = false;
             let taken = self.inherit_anew(&path, parent, dir);
+            let known = self.late && depth == 0 && !self.wrote;
             // The game could not write it and nothing would say so: worlds and settings
             // would be lost. No start.
             if let Some(code) = self.refused {
                 return Err(code);
             }
-            if let Some(Some(entries)) = self.forgive(taken)?
+            if let Some(Some(passing)) = self.forgive(taken)?
                 && dir
+                && !known
             {
-                self.below(&path, &entries, depth + 1)?;
+                self.below(&path, &passing, depth + 1)?;
             }
         }
         Ok(())
     }
 
-    /// Gives `path` what its folder passes on unless it has exactly that; its entries
+    /// Gives `path` what its folder passes on unless it has exactly that; what it passes on
     /// after, or `None` when it takes nothing from above (or is gone, or is a shared
     /// file the label leaves alone).
     fn inherit_anew(
         &mut self,
         path: &Path,
+        parent: &Passing,
+        dir: bool,
+    ) -> Result<Option<Passing>, u32> {
+        let accounts = match self.walk {
+            Walk::Access(accounts) => accounts,
+            Walk::Label => return self.label_below(path, &parent.entries, dir),
+        };
+        let taken = (|| {
+            let read = match open_itself(path, READ_CONTROL_RIGHT) {
+                // Closed to the player, its owner too (an open file takes more than reading
+                // its entries). Cut off from its folder, it is left as it is.
+                Err(code) if code == ERROR_ACCESS_DENIED.0 => {
+                    let list = read_list(&HSTRING::from(path.as_os_str()), self.walk)?;
+                    return if list.is_none_or(|list| list.protected) {
+                        Ok(None)
+                    } else {
+                        Err(code)
+                    };
+                }
+                file => Stored::of(&file?)?,
+            };
+            if read.protected() {
+                return Ok(None);
+            }
+            if inherited(&counted(self.walk, &read.aces)) == passed_on(&parent.entries, dir) {
+                return Ok(Some(read.aces));
+            }
+            // Read again: from here on it is this very file, whatever takes its name.
+            let file = open_itself(path, READ_CONTROL_RIGHT | WRITE_DAC_RIGHT)?;
+            if !self.holds(&file, path) {
+                return Err(OUTSIDE);
+            }
+            let read = Stored::of(&file)?;
+            if read.protected() {
+                return Ok(None);
+            }
+            let aces = read.renewed(&parent.all, dir, accounts)?;
+            write_access(&file, &aces, false)?;
+            self.wrote = true;
+            Ok(Some(aces))
+        })();
+        match taken {
+            Err(code) if gone(code) => Ok(None),
+            taken => Ok(taken?.map(|aces| Passing::of(self.walk, aces))),
+        }
+    }
+
+    /// [`Walker::inherit_anew`] for the label.
+    fn label_below(
+        &mut self,
+        path: &Path,
         parent: &[Ace],
         dir: bool,
-    ) -> Result<Option<Vec<Ace>>, u32> {
+    ) -> Result<Option<Passing>, u32> {
         let wide = HSTRING::from(path.as_os_str());
         let Some(read) = read_list(&wide, self.walk)? else {
             return Ok(None);
@@ -819,48 +1290,16 @@ impl Walker<'_> {
         if read.protected {
             return Ok(None);
         }
-        let inherited: Vec<Ace> = read
-            .entries
-            .iter()
-            .filter(|ace| ace.flags & INHERITED != 0)
-            .cloned()
-            .collect();
-        if inherited == passed_on(parent, dir) {
-            return Ok(Some(read.entries));
+        if inherited(&read.entries) == passed_on(parent, dir) {
+            return Ok(Some(read.into()));
         }
-        if matches!(self.walk, Walk::Label) && !dir && link_count(path) != Some(1) {
+        if !dir && link_count(path) != Some(1) {
             return Ok(None);
         }
-        if matches!(self.walk, Walk::Label) {
-            if !self.label_anew(path, &read, parent, dir)? {
-                return Ok(None);
-            }
-            return Ok(read_list(&wide, self.walk)?.map(|read| read.entries));
+        if !self.label_anew(path, &read, parent, dir)? {
+            return Ok(None);
         }
-        set_own(&wide, &read.own)?;
-        let after = read_list(&wide, self.walk)?;
-        if let Some(after) = &after
-            && read.unmarked
-        {
-            // What it inherited in its old folder is now among its own entries; what this
-            // folder passes on as well is there twice. An allowed entry alone goes: what
-            // refuses something stays as it is.
-            let allowed: Vec<Vec<u8>> = after
-                .passed
-                .iter()
-                .filter(|ace| u32::from(ace[0]) == ACCESS_ALLOWED_ACE_TYPE)
-                .cloned()
-                .collect();
-            let mut own = not_in(&after.own, &allowed);
-            // An allowed entry of the game's account can only be left from another place.
-            if let Walk::Access(sid) = self.walk {
-                own.retain(|ace| u32::from(ace[0]) != ACCESS_ALLOWED_ACE_TYPE || ace[8..] != *sid);
-            }
-            if own.len() < after.own.len() {
-                set_own(&wide, &own)?;
-            }
-        }
-        Ok(after.map(|read| read.entries))
+        Ok(read_list(&wide, self.walk)?.map(Passing::from))
     }
 
     /// Gives `path` the label its folder passes on, after its own; `false` when it is gone.
@@ -881,15 +1320,19 @@ impl Walker<'_> {
         };
         let label: Vec<&[u8]> = own.iter().chain(&passed).map(Vec::as_slice).collect();
         let label = list_of(&label)?;
-        // SAFETY: `label` holds the list through the call.
-        match unsafe { label_open(path, self.root.as_deref(), label.as_ptr().cast()) } {
+        let set = open_itself(path, WRITE_OWNER_RIGHT | READ_CONTROL_RIGHT).and_then(|file| {
+            if !self.holds(&file, path) {
+                return Err(OUTSIDE);
+            }
+            // SAFETY: `label` holds the list through the call.
+            unsafe { label_open(&file, label.as_ptr().cast()) }
+        });
+        match set {
             Err(code) if code == ERROR_ACCESS_DENIED.0 && self.ordinary(path, read, dir) => {
                 self.refused = Some(code);
                 Err(code)
             }
-            Err(code) if code == ERROR_FILE_NOT_FOUND.0 || code == ERROR_PATH_NOT_FOUND.0 => {
-                Ok(false)
-            }
+            Err(code) if gone(code) => Ok(false),
             set => set.map(|()| true),
         }
     }
@@ -906,17 +1349,9 @@ impl Walker<'_> {
     }
 }
 
-/// # Safety
-/// `dacl` is null or a valid ACL; `sid` a valid SID.
-unsafe fn add_entry(
-    path: &HSTRING,
-    descriptor: PSECURITY_DESCRIPTOR,
-    dacl: *const ACL,
-    sid: PSID,
-    entry: Entry,
-    folder: bool,
-) -> Result<(), u32> {
-    let explicit = EXPLICIT_ACCESS_W {
+/// `entry` for the account `sid`, as `SetEntriesInAclW` takes it.
+fn explicit(sid: PSID, entry: Entry, folder: bool) -> EXPLICIT_ACCESS_W {
+    EXPLICIT_ACCESS_W {
         grfAccessPermissions: entry.mask(),
         grfAccessMode: if entry.deny() {
             DENY_ACCESS
@@ -930,38 +1365,35 @@ unsafe fn add_entry(
             ptstrName: PWSTR(sid.0.cast()),
             ..Default::default()
         },
-    };
+    }
+}
+
+/// Adds `entry`, one that nothing below inherits, to the folder `path` alone.
+///
+/// # Safety
+/// `descriptor` is a valid descriptor, `dacl` null or a valid ACL, `sid` a valid SID.
+unsafe fn add_here(
+    path: &HSTRING,
+    descriptor: PSECURITY_DESCRIPTOR,
+    dacl: *const ACL,
+    sid: PSID,
+    entry: Entry,
+) -> Result<(), u32> {
     let mut new_dacl: *mut ACL = std::ptr::null_mut();
     // SAFETY: as the function says; the new list is freed below. SetEntriesInAclW puts a
-    // denied entry before the allowed ones, and SetNamedSecurityInfoW passes inherited
-    // entries on to what the folder already holds.
+    // denied entry before the allowed ones.
     unsafe {
-        let made = SetEntriesInAclW(Some(&[explicit]), Some(dacl), &mut new_dacl);
+        let made = SetEntriesInAclW(
+            Some(&[explicit(sid, entry, true)]),
+            Some(dacl),
+            &mut new_dacl,
+        );
         if made != ERROR_SUCCESS {
             return Err(made.0);
         }
-        if entry == Entry::List {
-            // The folder alone: nothing below it is visited again (the player's own
-            // folder may be large, and other programs' entries stay as they are).
-            let set = set_here(path, descriptor, new_dacl);
-            LocalFree(Some(HLOCAL(new_dacl.cast())));
-            return set;
-        }
-        let set = SetNamedSecurityInfoW(
-            path,
-            SE_FILE_OBJECT,
-            DACL_SECURITY_INFORMATION,
-            None,
-            None,
-            Some(new_dacl),
-            None,
-        );
+        let set = set_here(path, descriptor, new_dacl);
         LocalFree(Some(HLOCAL(new_dacl.cast())));
-        if set == ERROR_SUCCESS {
-            Ok(())
-        } else {
-            Err(set.0)
-        }
+        set
     }
 }
 
@@ -1112,70 +1544,28 @@ fn remove_own(path: &Path, sid: &str, entry: Entry, folder: bool) -> Result<(), 
 /// entries, others' entries and inherited ones stay. `Ok` when it has none.
 pub fn revoke(path: &Path, sid: &str) -> Result<(), u32> {
     let sid = OwnedSid::parse(sid).ok_or(1u32)?;
-    let wide_path = HSTRING::from(path.as_os_str());
-    let mut dacl: *mut ACL = std::ptr::null_mut();
-    let mut descriptor = PSECURITY_DESCRIPTOR::default();
-    // SAFETY: Windows allocates the descriptor that `dacl` points into, freed below; the
-    // new list lives in `buffer` through the calls; each ACE lies inside the ACL.
-    unsafe {
-        let got = GetNamedSecurityInfoW(
-            &wide_path,
-            SE_FILE_OBJECT,
-            DACL_SECURITY_INFORMATION,
-            None,
-            None,
-            Some(&mut dacl),
-            None,
-            &mut descriptor,
-        );
-        if got != ERROR_SUCCESS {
-            return Err(got.0);
-        }
-        let result = (|| {
-            if dacl.is_null() {
-                return Ok(());
-            }
-            let size = u32::from((*dacl).AclSize);
-            let mut buffer = vec![0u64; (size as usize).div_ceil(8)];
-            let new: *mut ACL = buffer.as_mut_ptr().cast();
-            let revision = ACE_REVISION(u32::from((*dacl).AclRevision));
-            InitializeAcl(new, size, revision).map_err(|_| 2u32)?;
-            let mut taken = false;
-            for index in 0..u32::from((*dacl).AceCount) {
-                let mut ace: *mut core::ffi::c_void = std::ptr::null_mut();
-                if GetAce(dacl, index, &mut ace).is_err() || ace.is_null() {
-                    return Err(3);
-                }
-                if is_own_allowed(ace, sid.0) {
-                    taken = true;
-                    continue;
-                }
-                let header = &*(ace as *const ACE_HEADER);
-                AddAce(new, revision, u32::MAX, ace, u32::from(header.AceSize))
-                    .map_err(|_| 4u32)?;
-            }
-            if !taken {
-                return Ok(());
-            }
-            // Through SetNamedSecurityInfoW, which passes the change on below.
-            let set = SetNamedSecurityInfoW(
-                &wide_path,
-                SE_FILE_OBJECT,
-                DACL_SECURITY_INFORMATION,
-                None,
-                None,
-                Some(new),
-                None,
-            );
-            if set == ERROR_SUCCESS {
-                Ok(())
-            } else {
-                Err(set.0)
-            }
-        })();
-        LocalFree(Some(HLOCAL(descriptor.0)));
-        result
+    // SAFETY: a valid SID that lives through the call.
+    let sids = [unsafe { sid_bytes(sid.0) }];
+    let stored = Stored::of(&open_itself(path, READ_CONTROL_RIGHT)?)?;
+    let kept: Vec<Vec<u8>> = stored
+        .aces
+        .iter()
+        .filter(|ace| {
+            Ace::read(ace).is_none_or(|ace| {
+                ace.kind != ACCESS_ALLOWED_ACE_TYPE
+                    || ace.flags & INHERITED != 0
+                    || !sids.contains(&ace.sid)
+            })
+        })
+        .cloned()
+        .collect();
+    if kept.len() == stored.aces.len() {
+        return Ok(());
     }
+    let place = open_itself(path, READ_CONTROL_RIGHT | WRITE_DAC_RIGHT)?;
+    let walk = Walk::Access(&sids);
+    // What another account closed to the player stays as it is.
+    set_through(&place, path, walk, kept, stored.protected(), true)
 }
 
 /// Groups that hold every account of the computer: Everyone, Authenticated Users,
@@ -1411,25 +1801,6 @@ fn keep_private_at(held: &Held) -> Result<(), u32> {
     }
 }
 
-/// Whether `ace` is an explicit allowed entry of `sid`, whatever its rights.
-///
-/// # Safety
-/// `ace` points to a valid ACE, `sid` is a valid SID.
-unsafe fn is_own_allowed(ace: *const core::ffi::c_void, sid: PSID) -> bool {
-    // SAFETY: as the function says; allowed entries carry their SID after the mask.
-    unsafe {
-        let header = &*(ace as *const ACE_HEADER);
-        if u32::from(header.AceType) != ACCESS_ALLOWED_ACE_TYPE
-            || u32::from(header.AceFlags) & INHERITED_ACE.0 != 0
-        {
-            return false;
-        }
-        let allowed = &*(ace as *const ACCESS_ALLOWED_ACE);
-        let ace_sid = PSID(std::ptr::addr_of!(allowed.SidStart).cast_mut().cast());
-        EqualSid(ace_sid, sid).is_ok()
-    }
-}
-
 /// Whether `ace` is `sid`'s explicit `entry`, with its very rights and inheritance.
 ///
 /// # Safety
@@ -1472,7 +1843,7 @@ const MEDIUM_LEVEL: &str = "S-1-16-8192";
 /// stays shut to every low process of the player's, not only the game.
 pub fn label_medium(path: &Path) -> Result<(), u32> {
     let medium = OwnedSid::parse(MEDIUM_LEVEL).ok_or(1u32)?;
-    let wide = HSTRING::from(path.as_os_str());
+    let file = open_itself(path, WRITE_OWNER_RIGHT | READ_CONTROL_RIGHT)?;
     // SAFETY: our own list is a buffer that outlives the calls.
     unsafe {
         let mut buffer = vec![0u64; 16];
@@ -1486,43 +1857,36 @@ pub fn label_medium(path: &Path) -> Result<(), u32> {
             medium.0,
         )
         .map_err(|_| 3u32)?;
-        set_label(&wide, list)
-    }
-}
-
-/// Sets `label` on `path`.
-///
-/// # Safety
-/// `label` is a valid ACL that outlives the call.
-unsafe fn set_label(path: &HSTRING, label: *const ACL) -> Result<(), u32> {
-    // SAFETY: as the function says.
-    let set = unsafe {
-        SetNamedSecurityInfoW(
-            path,
-            SE_FILE_OBJECT,
-            LABEL_SECURITY_INFORMATION,
-            None,
-            None,
-            None,
-            Some(label),
-        )
-    };
-    if set == ERROR_SUCCESS {
-        Ok(())
-    } else {
-        Err(set.0)
+        label_open(&file, list)
     }
 }
 
 const READ_CONTROL_RIGHT: u32 = 0x0002_0000;
+const WRITE_DAC_RIGHT: u32 = 0x0004_0000;
 const WRITE_OWNER_RIGHT: u32 = 0x0008_0000;
 
-/// Opens the file or folder `path` itself with `rights`: never what a link points to.
+/// Our own numbers for a walk's errors: a folder could not be listed; a file is not in the
+/// place, or nothing says where it is.
+const LISTING: u32 = 8;
+const OUTSIDE: u32 = 13;
+
+/// Opens the folder `path`, a place the launcher names, with `rights`.
+fn open_place(path: &Path, rights: u32) -> Result<std::fs::File, u32> {
+    use std::os::windows::fs::OpenOptionsExt;
+    use windows::Win32::Storage::FileSystem::{FILE_FLAG_BACKUP_SEMANTICS, FILE_READ_ATTRIBUTES};
+    std::fs::OpenOptions::new()
+        .access_mode(rights | FILE_READ_ATTRIBUTES.0)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0)
+        .open(path)
+        .map_err(|e| e.raw_os_error().map_or(1, |code| code as u32))
+}
+
+/// Opens the file or folder `path` itself with `rights`: never what a link points to. A
+/// cloud file (OneDrive) and a compressed one are no links ([`is_link`]).
 fn open_itself(path: &Path, rights: u32) -> Result<std::fs::File, u32> {
-    use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
+    use std::os::windows::fs::OpenOptionsExt;
     use windows::Win32::Storage::FileSystem::{
-        FILE_ATTRIBUTE_REPARSE_POINT, FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT,
-        FILE_READ_ATTRIBUTES,
+        FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT, FILE_READ_ATTRIBUTES,
     };
     let code = |e: std::io::Error| e.raw_os_error().map_or(1, |code| code as u32);
     let file = std::fs::OpenOptions::new()
@@ -1530,30 +1894,32 @@ fn open_itself(path: &Path, rights: u32) -> Result<std::fs::File, u32> {
         .custom_flags((FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT).0)
         .open(path)
         .map_err(code)?;
-    let attributes = file.metadata().map_err(code)?.file_attributes();
-    if attributes & FILE_ATTRIBUTE_REPARSE_POINT.0 == 0 {
-        Ok(file)
-    } else {
+    if is_link(&file).map_err(code)? {
         Err(12)
+    } else {
+        Ok(file)
     }
 }
 
-/// Writes `label` as `path`'s whole label, that one alone: nothing below a folder is
-/// visited. Only for what lies in `root`, wherever a folder on the way leads by now.
+/// Whether the open `file` is a folder.
+fn is_folder(file: &std::fs::File) -> Result<bool, u32> {
+    let about = file.metadata();
+    about
+        .map(|about| about.is_dir())
+        .map_err(|e| e.raw_os_error().map_or(1, |code| code as u32))
+}
+
+/// Writes `label` as the whole label of `file`, open with `WRITE_OWNER`, that one alone:
+/// nothing below a folder is visited.
 ///
 /// # Safety
 /// `label` is a valid ACL that outlives the call.
-unsafe fn label_open(path: &Path, root: Option<&Path>, label: *const ACL) -> Result<(), u32> {
+unsafe fn label_open(file: &std::fs::File, label: *const ACL) -> Result<(), u32> {
     use std::os::windows::io::AsRawHandle;
     use windows::Win32::Security::{
         SE_SACL_AUTO_INHERIT_REQ, SE_SACL_AUTO_INHERITED, SetKernelObjectSecurity,
         SetSecurityDescriptorSacl,
     };
-    let file = open_itself(path, WRITE_OWNER_RIGHT | READ_CONTROL_RIGHT)?;
-    let inside = final_path(&file).is_some_and(|path| root.is_some_and(|r| path.starts_with(r)));
-    if !inside {
-        return Err(13);
-    }
     let marks = SE_SACL_AUTO_INHERIT_REQ | SE_SACL_AUTO_INHERITED;
     let mut fresh = SECURITY_DESCRIPTOR::default();
     let descriptor = PSECURITY_DESCRIPTOR(std::ptr::from_mut(&mut fresh).cast());
@@ -1580,11 +1946,15 @@ unsafe fn label_open(path: &Path, root: Option<&Path>, label: *const ACL) -> Res
 /// player from changing it) is counted and left as it is: the game cannot change it, which
 /// gives it less, never more. An error names what did not take it, with Windows' number.
 pub fn label_low(folder: &Path) -> Result<Unlabelled, (&'static str, u32)> {
-    label_place_low(folder).map_err(|code| ("a low label", code))?;
-    pass_on(folder, Walk::Label).map_err(|code| ("a low label in the game's folders", code))
+    let had = label_place_low(folder).map_err(|code| ("a low label", code))?;
+    // All of it the first time.
+    let most = if had { WALK_MAX } else { usize::MAX };
+    pass_on(folder, Walk::Label, most, false)
+        .map_err(|code| ("a low label in the game's folders", code))
 }
 
-fn label_place_low(folder: &Path) -> Result<(), u32> {
+/// Gives the place itself the low label; whether it had it.
+fn label_place_low(folder: &Path) -> Result<bool, u32> {
     let low = OwnedSid::parse(LOW_LEVEL).ok_or(1u32)?;
     let path = HSTRING::from(folder.as_os_str());
     // SAFETY: our own list is a buffer that outlives the calls.
@@ -1600,8 +1970,6 @@ fn label_place_low(folder: &Path) -> Result<(), u32> {
             low.0,
         )
         .map_err(|_| 3u32)?;
-        // Set on the place only when its own label is not this one already: Windows
-        // then passes it down itself. The walk mends what it did not reach.
         let low_bytes = sid_bytes(low.0);
         let has = read_list(&path, Walk::Label)?.is_some_and(|read| {
             read.entries.iter().any(|ace| {
@@ -1611,10 +1979,13 @@ fn label_place_low(folder: &Path) -> Result<(), u32> {
             })
         });
         if !has {
-            set_label(&path, list)?;
+            label_open(
+                &open_itself(folder, WRITE_OWNER_RIGHT | READ_CONTROL_RIGHT)?,
+                list,
+            )?;
         }
+        Ok(has)
     }
-    Ok(())
 }
 
 /// What [`label_low`] left without the low label.
@@ -2659,18 +3030,29 @@ unsafe fn allow(object: HANDLE, sid: &str, mask: u32) -> Result<(), u32> {
 /// junctions on the way followed: so the launcher can tell whether a file it opened by
 /// name is the one it checked, whatever a game swapped in on the way since.
 pub fn final_path(file: &std::fs::File) -> Option<std::path::PathBuf> {
+    path_as(file, windows::Win32::Storage::FileSystem::VOLUME_NAME_DOS)
+}
+
+/// Where the open `file` is, on the device that holds it: also on a disk that Windows'
+/// list of drives does not know (some encrypted and memory disks).
+fn volume_path(file: &std::fs::File) -> Option<std::path::PathBuf> {
+    path_as(file, windows::Win32::Storage::FileSystem::VOLUME_NAME_NT)
+}
+
+fn path_as(
+    file: &std::fs::File,
+    volume: windows::Win32::Storage::FileSystem::GETFINALPATHNAMEBYHANDLE_FLAGS,
+) -> Option<std::path::PathBuf> {
     use std::os::windows::ffi::OsStringExt;
     use std::os::windows::io::AsRawHandle;
-    use windows::Win32::Storage::FileSystem::{FILE_NAME_NORMALIZED, GetFinalPathNameByHandleW};
+    use windows::Win32::Storage::FileSystem::GetFinalPathNameByHandleW;
     const MAX: usize = 32_768;
     let handle = HANDLE(file.as_raw_handle());
     let mut buffer = vec![0u16; 1024];
     loop {
         // SAFETY: the handle stays open for the call (`file` is borrowed) and the
         // buffer is as long as the slice the call is given.
-        let written =
-            unsafe { GetFinalPathNameByHandleW(handle, &mut buffer, FILE_NAME_NORMALIZED) }
-                as usize;
+        let written = unsafe { GetFinalPathNameByHandleW(handle, &mut buffer, volume) } as usize;
         if written == 0 || written > MAX {
             return None;
         }
@@ -2746,6 +3128,36 @@ pub fn is_link(file: &std::fs::File) -> std::io::Result<bool> {
     // `IsReparseTagNameSurrogate`: bit 29 of the tag.
     Ok(info.FileAttributes & FILE_ATTRIBUTE_REPARSE_POINT.0 != 0
         && info.ReparseTag & 0x2000_0000 != 0)
+}
+
+/// The folder at `path` itself, made when missing and held open: nothing takes its place
+/// while the caller keeps it. A link there, or a file, is not the launcher's: it goes, and
+/// what it leads to stays.
+pub fn plain_folder(path: &Path) -> std::io::Result<std::fs::File> {
+    use std::io::{Error, ErrorKind};
+    use std::os::windows::fs::OpenOptionsExt;
+    use windows::Win32::Storage::FileSystem::{
+        FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT, FILE_READ_ATTRIBUTES,
+        FILE_SHARE_READ, FILE_SHARE_WRITE, FILE_TRAVERSE,
+    };
+    for _ in 0..2 {
+        match std::fs::create_dir(path) {
+            Err(e) if e.kind() != ErrorKind::AlreadyExists => return Err(e),
+            _ => {}
+        }
+        // With a right that counts for sharing: Windows then keeps the name in place.
+        let folder = std::fs::OpenOptions::new()
+            .access_mode(FILE_READ_ATTRIBUTES.0 | FILE_TRAVERSE.0)
+            .share_mode((FILE_SHARE_READ | FILE_SHARE_WRITE).0)
+            .custom_flags((FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT).0)
+            .open(path)?;
+        if folder.metadata()?.is_dir() && !is_link(&folder)? {
+            return Ok(folder);
+        }
+        drop(folder);
+        std::fs::remove_dir(path).or_else(|_| std::fs::remove_file(path))?;
+    }
+    Err(Error::from(ErrorKind::NotADirectory))
 }
 
 /// Marks the open `file` (opened with `DELETE`) to go when its last handle closes.
@@ -3062,9 +3474,13 @@ mod tests {
             .arg(path)
             .args(args)
             .arg("/q")
-            .status()
+            .output()
             .expect("icacls runs");
-        assert!(done.success(), "icacls sets the check's entries");
+        let said = String::from_utf8_lossy(&done.stderr);
+        assert!(
+            done.status.success(),
+            "icacls sets the check's entries: {args:?}: {said}"
+        );
     }
 
     /// A data folder on another disk, where the drive gives its users Modify: the player
@@ -3143,6 +3559,333 @@ mod tests {
         own_fully(&place).expect("again");
         let now = own_entries(&place, &player);
         assert_eq!(now.iter().filter(|entry| **entry == own).count(), 1);
+        let file = place.join("options.txt");
+        std::fs::write(&file, "x").expect("the check folder");
+        assert_eq!(
+            own_entries(&file, OWNER_RIGHTS),
+            vec![(ACCESS_ALLOWED_ACE_TYPE, INHERITED, READ_CONTROL_RIGHT)]
+        );
+        // The player's own file stays theirs to change.
+        grant(&file, NOBODY, Entry::Read).expect("the player may");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The player's say over a place does not hang on the folder above: once it passes
+    /// nothing on (the place was moved elsewhere), the next start still sets its entries.
+    #[test]
+    fn a_place_stays_the_players_when_the_folder_above_gives_less() {
+        let dir = std::env::temp_dir().join(format!("above-check-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("the check folder");
+        let player = current_user_sid().expect("the player's SID");
+        let everything = format!("*{player}:(OI)(CI)F");
+        icacls(&dir, &["/inheritance:r", "/grant", &everything]);
+        let place = dir.join("game");
+        std::fs::create_dir_all(&place).expect("the check folder");
+        assert_eq!(
+            own_entries(&place, &player),
+            vec![(ACCESS_ALLOWED_ACE_TYPE, INHERITED | OI | CI, FILE_ALL)],
+            "only inherited at first"
+        );
+        own_fully(&place).expect("the player may");
+        icacls(&dir, &["/grant", "*S-1-5-11:(OI)(CI)M"]);
+        // (`/grant:r` keeps an entry that is passed on otherwise.)
+        icacls(&dir, &["/remove:g", &format!("*{player}")]);
+        assert_eq!(
+            own_entries(&place, &player),
+            vec![(ACCESS_ALLOWED_ACE_TYPE, OI | CI, FILE_ALL)],
+            "their own entry stays"
+        );
+        own_fully(&place).expect("the next start");
+        grant(&place, NOBODY, Entry::Write).expect("the next start");
+        label_low(&place).expect("the next start");
+        assert!(entries_of(&place, NOBODY, Entry::Write).0);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn stored(path: &Path) -> Stored {
+        Stored::of(&open_place(path, READ_CONTROL_RIGHT).expect("it is there")).expect("its list")
+    }
+
+    /// Runs `check` as a player has it: a shell that an administrator started may have the
+    /// rights to back up and restore on, which open any file whatever its entries say.
+    fn without_privileges(check: impl FnOnce()) {
+        use windows::Win32::Security::{
+            AdjustTokenPrivileges, ImpersonateSelf, LUID_AND_ATTRIBUTES, LookupPrivilegeValueW,
+            RevertToSelf, SE_BACKUP_NAME, SE_RESTORE_NAME, SE_TAKE_OWNERSHIP_NAME,
+            SecurityImpersonation, TOKEN_ADJUST_PRIVILEGES, TOKEN_PRIVILEGES,
+            TOKEN_PRIVILEGES_ATTRIBUTES, TOKEN_QUERY,
+        };
+        use windows::Win32::System::Threading::{GetCurrentThread, OpenThreadToken};
+        let mut token = HANDLE::default();
+        // SAFETY: this thread's own token, a copy of the process's, closed when dropped.
+        unsafe {
+            ImpersonateSelf(SecurityImpersonation).expect("this thread's own token");
+            let rights = TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY;
+            OpenThreadToken(GetCurrentThread(), rights, true, &mut token).expect("the token");
+            let token = Owned(token);
+            // Those alone: passing through folders is a privilege too, and players have it.
+            for name in [SE_BACKUP_NAME, SE_RESTORE_NAME, SE_TAKE_OWNERSHIP_NAME] {
+                let mut off = TOKEN_PRIVILEGES {
+                    PrivilegeCount: 1,
+                    Privileges: [LUID_AND_ATTRIBUTES {
+                        Attributes: TOKEN_PRIVILEGES_ATTRIBUTES(0),
+                        ..Default::default()
+                    }],
+                };
+                LookupPrivilegeValueW(None, name, &mut off.Privileges[0].Luid).expect("its number");
+                AdjustTokenPrivileges(token.0, false, Some(&off), 0, None, None)
+                    .expect("it is off");
+            }
+        }
+        check();
+        // SAFETY: nothing of ours is used after.
+        unsafe { RevertToSelf() }.expect("the process's token again");
+    }
+
+    fn junction(link: &Path, to: &Path) {
+        let made = std::process::Command::new(r"C:\Windows\System32\cmd.exe")
+            .args(["/d", "/c", "mklink", "/J"])
+            .arg(link)
+            .arg(to)
+            .stdout(std::process::Stdio::null())
+            .status()
+            .expect("cmd runs");
+        assert!(made.success(), "the junction is made");
+    }
+
+    /// What a walk writes is what Windows gives a file made in the folder.
+    #[test]
+    fn a_walk_passes_on_what_windows_does() {
+        let dir = std::env::temp_dir().join(format!("same-check-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("the check folder");
+        icacls(
+            &dir,
+            &[
+                "/inheritance:r",
+                "/grant",
+                "*S-1-5-11:(OI)(CI)M",
+                "*S-1-3-0:(OI)(CI)(IO)F",
+                "*S-1-5-32-545:(CI)(IO)(GR,GE)",
+                "*S-1-5-32-544:(OI)(CI)F",
+            ],
+        );
+        let place = dir.join("game");
+        std::fs::create_dir_all(&place).expect("the check folder");
+        own_fully(&place).expect("the player may");
+        grant(&place, NOBODY, Entry::Write).expect("the player may");
+        let folder = place.join("mods");
+        std::fs::create_dir_all(&folder).expect("the check folder");
+        let file = folder.join("mod.jar");
+        std::fs::write(&file, "x").expect("the check folder");
+        for (path, above, dir) in [(&folder, &place, true), (&file, &folder, false)] {
+            let made = stored(path);
+            assert!(made.marked(), "{}", path.display());
+            assert_eq!(
+                made.renewed(&stored(above).aces, dir, &[]),
+                Ok(made.aces.clone()),
+                "{}",
+                path.display()
+            );
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A folder on the way that leads elsewhere by the time its files are written, and a
+    /// file that is gone by then.
+    #[test]
+    fn a_walk_writes_nothing_outside_its_place() {
+        let dir = std::env::temp_dir().join(format!("place-check-{}", std::process::id()));
+        let place = dir.join("game");
+        let elsewhere = dir.join("elsewhere");
+        for folder in [&place, &elsewhere, &elsewhere.join("inner")] {
+            std::fs::create_dir_all(folder).expect("the check folder");
+        }
+        let file = elsewhere.join("letter.txt");
+        std::fs::write(&file, "x").expect("the check folder");
+        junction(&place.join("mods"), &elsewhere);
+        let inner = place.join("inner");
+        std::fs::create_dir_all(&inner).expect("the check folder");
+        let options = inner.join("options.txt");
+        std::fs::write(&options, "x").expect("the check folder");
+        junction(&place.join("config"), &inner);
+        let before = [
+            stored(&file).aces,
+            stored(&elsewhere).aces,
+            stored(&elsewhere.join("inner")).aces,
+        ];
+        own_fully(&place).expect("the player may");
+        grant(&place, NOBODY, Entry::Write).expect("the player may");
+        label_low(&place).expect("the player may");
+        grant(&place, "S-1-5-21-1-2-3-1002", Entry::Write).expect("the player may");
+        revoke(&place, "S-1-5-21-1-2-3-1002").expect("the player may");
+        // A place that is a link by now.
+        let link = place.join("mods");
+        assert_eq!(grant(&link, NOBODY, Entry::Write), Err(12));
+        assert_eq!(own_fully(&link), Err(12));
+        assert_eq!(label_low(&link), Err(("a low label", 12)));
+        for entry in [Entry::Read, Entry::DenyBelow, Entry::DenyWrite] {
+            assert_eq!(grant(&link, NOBODY, entry), Err(12), "{entry:?}");
+        }
+        assert_eq!(revoke(&link, NOBODY), Err(12));
+        // As if the link had come after the listing.
+        let sid = OwnedSid::parse(NOBODY).expect("a SID");
+        // SAFETY: a valid SID, freed when `sid` drops.
+        let sids = [unsafe { sid_bytes(sid.0) }];
+        let open = open_place(&place, READ_CONTROL_RIGHT).expect("the place");
+        for walk in [Walk::Access(&sids), Walk::Label] {
+            let top = match walk {
+                Walk::Access(_) => Passing::of(walk, stored(&place).aces),
+                Walk::Label => read_list(&HSTRING::from(place.as_os_str()), walk)
+                    .expect("its label")
+                    .expect("it is there")
+                    .into(),
+            };
+            let mut walker = Walker::new(walk, &open, &place, WALK_MAX).expect("the place");
+            for (name, dir) in [(r"mods\letter.txt", false), (r"mods\inner", true)] {
+                let taken = walker.inherit_anew(&place.join(name), &top, dir);
+                assert_eq!(taken.err(), Some(OUTSIDE), "{name}");
+            }
+            // Another folder of the place is not where the listing said either.
+            let nothing = Passing::of(walk, Vec::new());
+            let options = place.join(r"config\options.txt");
+            let taken = walker.inherit_anew(&options, &nothing, false);
+            assert_eq!(taken.err(), Some(OUTSIDE), "another folder of the place");
+            let taken = walker.inherit_anew(&place.join("gone.txt"), &top, false);
+            assert!(matches!(taken, Ok(None)), "a file that is gone");
+        }
+        let after = [
+            stored(&file).aces,
+            stored(&elsewhere).aces,
+            stored(&elsewhere.join("inner")).aces,
+        ];
+        assert!(before == after, "nothing changed elsewhere");
+        assert!(!is_low(&file) && !is_low(&elsewhere));
+        let _ = std::fs::remove_dir(place.join("mods"));
+        let _ = std::fs::remove_dir(place.join("config"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The data folder's refusal reaches what is in it, and the second look at a folder's
+    /// top gives a file made there meanwhile, and a folder with all it holds, the entries.
+    #[test]
+    fn a_walk_gives_what_was_made_meanwhile_its_entries() {
+        let dir = std::env::temp_dir().join(format!("late-check-{}", std::process::id()));
+        let place = dir.join("game");
+        let deep = place.join("saves").join("world");
+        std::fs::create_dir_all(&deep).expect("the check folder");
+        let files = [place.join("a.txt"), deep.join("level.dat")];
+        for file in &files {
+            std::fs::write(file, "x").expect("the check folder");
+        }
+        let sid = OwnedSid::parse(NOBODY).expect("a SID");
+        // SAFETY: a valid SID, freed when `sid` drops.
+        let sids = [unsafe { sid_bytes(sid.0) }];
+        let walk = Walk::Access(&sids);
+        let theirs = |file: &Path| {
+            let entries = counted(walk, &stored(file).aces);
+            entries.iter().map(|ace| ace.kind).collect::<Vec<_>>()
+        };
+        grant(&place, NOBODY, Entry::DenyBelow).expect("the player may");
+        for file in &files {
+            assert_eq!(theirs(file), [ACCESS_DENIED_ACE_TYPE], "{}", file.display());
+        }
+        // The folder alone has the entry, as after a write that these came before.
+        let open = open_itself(&place, READ_CONTROL_RIGHT | WRITE_DAC_RIGHT).expect("the place");
+        let had = Stored::of(&open).expect("its list");
+        remove_own(&place, NOBODY, Entry::DenyBelow, true).expect("the player may");
+        let bare = Passing::of(walk, stored(&place).aces);
+        let mut walker = Walker::new(walk, &open, &place, WALK_MAX).expect("the place");
+        walker.run(&place, &bare).expect("the player may");
+        assert!(files.iter().all(|file| theirs(file).is_empty()));
+        write_access(&open, &had.aces, had.protected()).expect("the player may");
+        walker.late = true;
+        let top = Passing::of(walk, stored(&place).aces);
+        walker.run(&place, &top).expect("the player may");
+        for file in &files {
+            assert_eq!(theirs(file), [ACCESS_DENIED_ACE_TYPE], "{}", file.display());
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A file of an administrator's on a drive that gives its users Modify: the player may
+    /// not change its entries, and the rest of the place is still theirs.
+    #[test]
+    fn a_file_of_another_owner_does_not_keep_the_place_from_the_player() {
+        if !elevated() {
+            println!("owner check | not run: it takes an administrator's rights");
+            return;
+        }
+        let dir = std::env::temp_dir().join(format!("other-check-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("the check folder");
+        let place = dir.join("game");
+        std::fs::create_dir_all(&place).expect("the check folder");
+        let theirs = place.join("a.txt");
+        let ours = place.join("b.txt");
+        std::fs::write(&theirs, "x").expect("the check folder");
+        std::fs::write(&ours, "x").expect("the check folder");
+        // The owner first: Modify, which the folder gives after, does not let one set it.
+        icacls(&theirs, &["/setowner", "*S-1-5-18"]);
+        icacls(&dir, &["/inheritance:r", "/grant", "*S-1-5-11:(OI)(CI)M"]);
+        let player = current_user_sid().expect("the player's SID");
+        for path in [&theirs, &ours] {
+            assert!(own_entries(path, &player).is_empty(), "Modify alone");
+        }
+        let before = stored(&theirs).aces;
+        without_privileges(|| {
+            let seen = before.iter().filter_map(|ace| Ace::read(ace));
+            let seen: Vec<_> = seen.map(|ace| (ace.kind, ace.flags, ace.mask)).collect();
+            assert_eq!(
+                open_itself(&theirs, WRITE_DAC_RIGHT).err(),
+                Some(ERROR_ACCESS_DENIED.0),
+                "the player has no say over it: {seen:?}"
+            );
+            own_fully(&place).expect("the player may");
+            // Two starts in a row: the second finds the folder's entry there.
+            for start in ["the first start", "the next start"] {
+                grant(&place, NOBODY, Entry::Read).expect(start);
+            }
+            assert!(entries_of(&ours, NOBODY, Entry::Read).1, "ours opens");
+            assert_eq!(
+                grant(&place, NOBODY, Entry::Write),
+                Err(ERROR_ACCESS_DENIED.0),
+                "a file the game cannot write stops the start"
+            );
+        });
+        assert!(stored(&theirs).aces == before, "left as it was");
+        for (path, flags) in [(&place, OI | CI), (&ours, INHERITED)] {
+            assert_eq!(
+                own_entries(path, &player),
+                vec![(ACCESS_ALLOWED_ACE_TYPE, flags, FILE_ALL)]
+            );
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_folder_of_ours_is_never_made_through_a_link() {
+        let dir = std::env::temp_dir().join(format!("plain-check-{}", std::process::id()));
+        let elsewhere = dir.join("elsewhere");
+        std::fs::create_dir_all(&elsewhere).expect("the check folder");
+        let temp = dir.join("tmp");
+        junction(&temp, &elsewhere);
+        let held = plain_folder(&temp).expect("a folder in the link's place");
+        let home = plain_folder(&temp.join("home")).expect("the folder in it");
+        assert!(temp.join("home").is_dir());
+        assert!(
+            std::fs::read_dir(&elsewhere)
+                .expect("it stays")
+                .next()
+                .is_none(),
+            "nothing made elsewhere"
+        );
+        assert!(
+            std::fs::rename(&temp, dir.join("moved")).is_err(),
+            "nothing takes its place while it is held"
+        );
+        drop((held, home));
+        std::fs::write(temp.join("home").join("kept.txt"), "x").expect("the check folder");
+        drop(plain_folder(&temp).expect("again"));
+        assert!(temp.join("home").join("kept.txt").is_file(), "it stays");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -3191,7 +3934,7 @@ mod tests {
             let sid = OwnedSid::parse(NOBODY).expect("a SID");
             // SAFETY: a valid SID, freed when `sid` drops.
             let sid = unsafe { sid_bytes(sid.0) };
-            read_list(&HSTRING::from(path.as_os_str()), Walk::Access(&sid))
+            read_list(&HSTRING::from(path.as_os_str()), Walk::Access(&[sid]))
                 .expect("the check folder")
                 .expect("it is there")
         };
@@ -3206,9 +3949,9 @@ mod tests {
         assert!(list(&mods.join("mod.jar")).unmarked, "as Windows tells it");
         grant(&place, NOBODY, Entry::Write).expect("the next start");
         label_low(&place).expect("the next start");
-        // The place's entries: the drive's two, the game's, and the player's own.
+        // The place's entries: the drive's two, the game's, the player's own and the owners'.
         let passes_on = list(&mods).passed.len();
-        assert_eq!(passes_on, 4);
+        assert_eq!(passes_on, 5);
         for name in ["mod.jar", "pack", r"pack\config.txt"] {
             let path = mods.join(name);
             let list = list(&path);

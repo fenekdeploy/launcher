@@ -159,7 +159,7 @@ fn the_closed_servers_go_through_the_agent() {
 }
 
 #[test]
-fn a_new_worlds_spawn_chunks_go_through_the_agent() {
+fn what_a_phones_game_gets_goes_through_the_agent() {
     let temp = tempfile::tempdir().unwrap();
     let root = DataRoot::new(temp.path().to_path_buf()).unwrap();
     let jar = agent_jar(&root).unwrap();
@@ -181,6 +181,12 @@ fn a_new_worlds_spawn_chunks_go_through_the_agent() {
     let source = include_str!("../../../java/compat-agent/src/to/fenek/compat/SpawnChunks.java");
     assert!(source.contains("OPTION = \"spawn=\";"));
     assert!(source.contains("RULE = \"spawnChunkRadius\";"));
+    assert_eq!(
+        flywheel_option(&root).unwrap(),
+        format!("-javaagent:{}=flywheel", jar.display())
+    );
+    let source = include_str!("../../../java/compat-agent/src/to/fenek/compat/FlywheelLevel.java");
+    assert!(source.contains("OPTION = \"flywheel\";"));
 }
 
 #[test]

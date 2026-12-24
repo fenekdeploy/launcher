@@ -82,6 +82,9 @@ struct KeptWorld {
 pub struct KeptGame {
     pub version_id: String,
     pub loader: Option<LoaderChoice>,
+    /// LiteLoader's version next to Forge; none also in a copy kept before it was saved.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub liteloader: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -439,6 +442,7 @@ pub fn save_game(root: &DataRoot, instance: &InstanceFile, worlds: bool) -> Laun
         saved.game = Some(KeptGame {
             version_id: instance.version_id.clone(),
             loader: instance.loader.clone(),
+            liteloader: instance.liteloader.clone(),
         });
         write(root, instance.id, &saved)?;
     }
@@ -472,6 +476,7 @@ pub fn save_whole(
         game: Some(KeptGame {
             version_id: instance.version_id.clone(),
             loader: instance.loader.clone(),
+            liteloader: instance.liteloader.clone(),
         }),
         mood: crate::mods::mood::load_memory(root, id),
         ..Saved::default()
@@ -987,6 +992,7 @@ mod tests {
         saved.game = Some(KeptGame {
             version_id: "../1.21".into(),
             loader: None,
+            liteloader: None,
         });
         super::write(&root, id, &saved).unwrap();
         assert!(plan(&root, id).is_err());

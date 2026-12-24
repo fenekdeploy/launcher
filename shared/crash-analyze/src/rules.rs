@@ -190,14 +190,25 @@ fn jvm_setup(cx: &Context) -> Option<CoreDiagnosis> {
             r"Could not reserve enough space for (\d+)KB object heap|Invalid (?:maximum|initial) heap size|Initial heap size set to a larger value than the maximum heap size|The specified size exceeds the maximum representable size",
         )
     });
-    static MAIN: LazyLock<Regex> =
-        LazyLock::new(|| re(r"Error: Could not find or load main class (\S+)"));
-    // A module the loader's module layer needs is not among the game's jars: a jar the
-    // launcher gave is unreadable for that Java (the phone's LWJGL with a module
-    // description for Java 25 under Forge 1.20.1's Java 17, fixed in 1.2.1).
-    static MODULE: LazyLock<Regex> = LazyLock::new(|| {
-        re(r"java\.lang\.module\.FindException: Module ([A-Za-z][\w.]{0,80}) not found")
+    // The launcher's own helper jar is written and compared before every start: a Java that
+    // cannot find its class (seen once, on a phone's Java 17) is most likely damaged.
+    static MAIN: LazyLock<Regex> = LazyLock::new(|| {
+        re(
+            r"Error: Could not find or load main class (\S+)|java\.lang\.ClassNotFoundException: (to\.fenek\.compat\.Agent)\b",
+        )
     });
+    // A module is not among the jars of its layer. The game's own layer: a jar the
+    // launcher gave is unreadable for that Java (the phone's LWJGL with a module
+    // description for Java 25 under Forge 1.20.1's Java 17, fixed in 1.2.1). A layer
+    // ModLauncher builds holds the mods and the libraries inside them, so there a mod
+    // brought a library without what that one needs, and no repair helps.
+    static MODULE: LazyLock<Regex> = LazyLock::new(|| {
+        re(
+            r"java\.lang\.module\.FindException: Module ([A-Za-z][\w.]{0,80}) not found(?:, required by ([A-Za-z][\w.]{0,80}))?",
+        )
+    });
+    static MODS_LAYER: LazyLock<Regex> =
+        LazyLock::new(|| re(r"cpw\.mods\.modlauncher\.ModuleLayerHandler\.buildLayer"));
     if let Some((line, c)) = cx.find(&OPTION).or_else(|| cx.find(&EXPERIMENTAL)) {
         return Some(diagnosis(
             CrashKind::JvmOption,
@@ -213,6 +224,21 @@ fn jvm_setup(cx: &Context) -> Option<CoreDiagnosis> {
         ));
     }
     if let Some((line, c)) = cx.find(&MODULE) {
+        if cx.find(&MODS_LAYER).is_some() {
+            let mut d = diagnosis(
+                CrashKind::ModFailedToLoad,
+                &[
+                    ("module", c[1].to_owned()),
+                    (
+                        "requiredBy",
+                        c.get(2).map_or_else(String::new, |m| m.as_str().to_owned()),
+                    ),
+                ],
+                vec![line],
+            );
+            d.actions = vec![CrashAction::OpenMods];
+            return Some(d);
+        }
         let mut d = diagnosis(
             CrashKind::BrokenInstallation,
             &[("module", c[1].to_owned())],
@@ -222,9 +248,13 @@ fn jvm_setup(cx: &Context) -> Option<CoreDiagnosis> {
         return Some(d);
     }
     if let Some((line, c)) = cx.find(&MAIN) {
+        let file = c.get(1).or_else(|| c.get(2));
         let mut d = diagnosis(
             CrashKind::BrokenInstallation,
-            &[("file", c[1].to_owned())],
+            &[(
+                "file",
+                file.map_or_else(String::new, |f| f.as_str().to_owned()),
+            )],
             vec![line],
         );
         d.actions = vec![CrashAction::Repair];

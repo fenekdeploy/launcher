@@ -461,10 +461,9 @@ describe('Accounts: adding a player', () => {
   it('offers cancel while waiting for the browser', async () => {
     const { calls } = setup({ ...players, loginOperationId: 'op-7', loginState: 'signing_in' });
     expect(screen.getByText('Signing in to Microsoft…')).toBeVisible();
-    expect(screen.getByText(/Finish signing in using your browser\. This/)).toHaveAttribute(
-      'role',
-      'status',
-    );
+    expect(
+      screen.getByText(/Finish signing in using your browser\. This/).closest('[role="status"]'),
+    ).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel sign-in' }));
     await waitFor(() => {
       expect(payloads('cancel_login', calls)).toEqual([{ operationId: 'op-7' }]);

@@ -148,6 +148,37 @@ fn jarjar_paths<R: Read + Seek>(zip: &mut zip::ZipArchive<R>) -> Vec<String> {
         .collect()
 }
 
+/// Whether a mod's jar carries the library that is the Java module `module` among the
+/// jars inside it. The library goes by its file name, read as Java names a module after
+/// a file (`kotlin-stdlib-jdk7-2.0.0.jar` is `kotlin.stdlib.jdk7`); a build for one
+/// platform adds a word (`kotlinx-coroutines-core-jvm`).
+pub fn carries_module<R: Read + Seek>(reader: R, module: &str) -> bool {
+    let Ok(mut zip) = zip::ZipArchive::new(reader) else {
+        return false;
+    };
+    !module.is_empty()
+        && jarjar_paths(&mut zip).iter().any(|path| {
+            module_of_file(path)
+                .strip_prefix(module)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+        })
+}
+
+fn module_of_file(path: &str) -> String {
+    let file = path.rsplit('/').next().unwrap_or(path);
+    let stem = file.strip_suffix(".jar").unwrap_or(file);
+    let version = stem.match_indices('-').find_map(|(at, _)| {
+        stem[at + 1..]
+            .starts_with(|c: char| c.is_ascii_digit())
+            .then_some(at)
+    });
+    stem[..version.unwrap_or(stem.len())]
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<_>>()
+        .join(".")
+}
+
 /// Reads a Forge/NeoForge library container jar that has no root `mods.toml`
 /// (such as `kotlinforforge-5.x-all.jar`), collecting top-level mods from its
 /// `META-INF/jarjar/metadata.json` entries into NeoForge and/or Forge manifests.

@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import { Button } from '../../components/Button';
 import dialog from '../../components/Dialog.module.css';
+import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
 import type { ModsFix, ModsSetProblem } from '../../lib/contracts';
 import { strings } from '../../lib/strings';
+import { ProjectIcon } from './CatalogTile';
 import { describeProblem, isolate } from './helpers';
 import styles from './Mods.module.css';
 
@@ -35,6 +37,7 @@ export function Problems({
   plain = false,
   fixes,
   known = false,
+  asRows = false,
 }: {
   problems: ModsSetProblem[];
   plain?: boolean;
@@ -42,12 +45,91 @@ export function Problems({
    * alone, and the window's own button puts them right. */
   known?: boolean;
   fixes?: ProblemFixes | undefined;
+  /** The window before Play: each problem is a row, the mod that puts it right by its
+   * icon and name, what for under it, and a small button at the row's end. */
+  asRows?: boolean;
 }) {
   if (problems.length === 0) return null;
   const t = strings.mods.problems;
   const rest = problems.length - SHOWN;
   // One button per mod, on the first row that names it.
   const offered = new Set<string>();
+  if (asRows) {
+    return (
+      <>
+        <ul className={styles.needRows}>
+          {problems.slice(0, SHOWN).map((problem, index) => {
+            const fix =
+              problem.fix !== 'off' && !offered.has(problem.id)
+                ? fixes?.found.get(problem.id)
+                : undefined;
+            if (fix !== undefined) offered.add(problem.id);
+            const many = (fixes?.found.size ?? 0) > 1;
+            const off =
+              fix === undefined && problem.kind === 'other_loader' && problem.file !== undefined
+                ? fixes?.onTurnOff
+                : undefined;
+            const title = isolate(problem.titles[0] ?? '');
+            const versions = problem.versions.map((v) => ` ${isolate(v)}`).join(t.or.trimEnd());
+            const why =
+              fix === undefined
+                ? describeProblem(problem)
+                : problem.kind === 'missing'
+                  ? t.needed({ title })
+                  : problem.kind === 'wrong' && versions !== ''
+                    ? t.neededVersion({ title, versions, found: isolate(problem.found ?? '') })
+                    : describeProblem(problem);
+            const name =
+              fix === undefined
+                ? ''
+                : (fix.installed === null ? t.install : t.update)({ title: isolate(fix.title) });
+            return (
+              <li key={index} className={styles.needRow}>
+                {fix === undefined ? (
+                  <Icon name="warn" size={20} className={styles.needWarn} />
+                ) : (
+                  <ProjectIcon
+                    hit={{ icon: fix.icon, title: fix.title, slug: fix.modId }}
+                    className={styles.needIcon}
+                  />
+                )}
+                <span className={styles.needText}>
+                  {fix !== undefined && <strong>{fix.title}</strong>}
+                  <span>{why}</span>
+                </span>
+                {fix !== undefined && many && (
+                  <Button
+                    size="small"
+                    className={styles.needButton}
+                    aria-label={name}
+                    title={name}
+                    aria-disabled={fixes?.busy === true || undefined}
+                    onClick={() => {
+                      if (fixes?.busy !== true) fixes?.onFix(fix);
+                    }}
+                  >
+                    <Icon name={fix.installed === null ? 'downloads' : 'update'} size={18} />
+                  </Button>
+                )}
+                {off !== undefined && (
+                  <Button
+                    size="small"
+                    aria-disabled={fixes?.busy === true || undefined}
+                    onClick={() => {
+                      if (fixes?.busy !== true) off(problem);
+                    }}
+                  >
+                    {t.turnOff}
+                  </Button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        {rest > 0 && <p className={dialog.hint}>{t.more({ count: rest })}</p>}
+      </>
+    );
+  }
   const list = (
     <>
       {!known && (

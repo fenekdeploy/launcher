@@ -422,6 +422,22 @@ describe('Dialog close cross', () => {
   });
 });
 
+it('takes the focus itself when the button asked for is left out on a phone', () => {
+  function Delete() {
+    const cancel = useRef<HTMLButtonElement>(null);
+    return (
+      <Dialog title="Delete" initialFocus={cancel} onClose={vi.fn()}>
+        <button type="button">Delete it</button>
+        <button type="button" ref={cancel} style={{ display: 'none' }}>
+          Cancel
+        </button>
+      </Dialog>
+    );
+  }
+  render(<Delete />);
+  expect(screen.getByRole('dialog')).toHaveFocus();
+});
+
 describe('Dialog with a "?" beside its title', () => {
   it('lets Escape close the open tip first, and the dialog only after it', () => {
     const onClose = vi.fn();

@@ -447,10 +447,13 @@ pub fn seed_order(root: &DataRoot, current: InstanceId, now: i64) -> Vec<Instanc
     order
 }
 
-/// The installations played, most recently first.
+/// The installations played, most recently first; after them those whose every run ended
+/// before it came to play.
 pub fn played_order(root: &DataRoot, now: i64) -> Vec<InstanceId> {
+    let entries = crate::play_history::read(root, now);
+    let (unplayed, played): (Vec<_>, Vec<_>) = entries.iter().rev().partition(|e| e.unplayed);
     let mut order: Vec<InstanceId> = Vec::new();
-    for entry in crate::play_history::read(root, now).iter().rev() {
+    for entry in played.into_iter().chain(unplayed) {
         if !order.contains(&entry.instance_id) {
             order.push(entry.instance_id);
         }

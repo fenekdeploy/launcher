@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import dialog from '../../components/Dialog.module.css';
@@ -49,7 +49,7 @@ export function LaunchCheck({
   };
   if (known && instance !== undefined) {
     return (
-      <Dialog title={t.knownTitle} onClose={decline} help={t.knownHelp}>
+      <Dialog title={t.knownTitle} onClose={decline} help={t.knownHelp} sheet>
         <FixableProblems
           instance={instance}
           problems={problems}
@@ -79,40 +79,57 @@ export function LaunchCheck({
       </Dialog>
     );
   }
-  return (
-    <Dialog title={clear ? t.fixedTitle : t.title} onClose={decline}>
-      {clear ? (
-        <p className={dialog.hint}>{t.fixed}</p>
-      ) : instance === undefined ? (
-        <Problems problems={problems} plain />
-      ) : (
-        <FixableProblems instance={instance} problems={problems} plain onChanged={recheck} />
-      )}
+  // The way that puts it right leads; starting anyway is there, but never the green one.
+  const answers = (fix: ReactNode) => {
+    const look = () => {
+      question.answer(false);
+      onOpenMods(question.instanceId);
+    };
+    return (
       <div className={dialog.actions}>
-        <Button
-          variant="primary"
-          size="small"
-          onClick={() => {
-            question.answer(true);
-          }}
-        >
-          {clear ? t.play : t.start}
-        </Button>
-        {!clear && (
-          <Button
-            size="small"
-            onClick={() => {
-              question.answer(false);
-              onOpenMods(question.instanceId);
-            }}
-          >
+        {fix ?? (
+          <Button variant="primary" size="small" onClick={look}>
             {t.openMods}
           </Button>
         )}
-        <Button variant="ghost" size="small" onClick={decline}>
-          {t.cancel}
+        <Button size="small" onClick={start}>
+          {t.start}
         </Button>
+        {fix !== null && (
+          <Button variant="ghost" size="small" onClick={look}>
+            {t.openMods}
+          </Button>
+        )}
       </div>
+    );
+  };
+  if (clear) {
+    return (
+      <Dialog title={t.fixedTitle} onClose={decline} sheet>
+        <p className={dialog.hint}>{t.fixed}</p>
+        <div className={dialog.actions}>
+          <Button variant="primary" size="small" onClick={start}>
+            {t.play}
+          </Button>
+        </div>
+      </Dialog>
+    );
+  }
+  return (
+    <Dialog title={t.title} onClose={decline} help={t.help} sheet>
+      {instance === undefined ? (
+        <>
+          <Problems problems={problems} plain asRows />
+          {answers(null)}
+        </>
+      ) : (
+        <FixableProblems
+          instance={instance}
+          problems={problems}
+          onChanged={recheck}
+          foot={answers}
+        />
+      )}
     </Dialog>
   );
 }

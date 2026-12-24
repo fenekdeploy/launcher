@@ -6,6 +6,7 @@ import type { AppInfo, AppSnapshot, InstanceSummary, MutationRequest } from '../
 import { accountFixture, appInfoFixture, instanceFixture, snapshotFixture } from '../test/fixtures';
 import { setLanguage } from '../lib/strings';
 import { App } from './App';
+import { openCrashSheet } from '../features/instances/crashSheetOpen';
 import { openReview } from '../features/reviews/openReview';
 
 // Test-only fake backend. Production code always talks to the real Rust core.
@@ -913,6 +914,14 @@ describe('App', () => {
     expect(within(window).getByRole('button', { name: 'Memory settings' })).toBeVisible();
     fireEvent.click(within(window).getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
+    // Opened again from another screen, its settings are the installation's.
+    fireEvent.click(screen.getByRole('button', { name: 'Feed' }));
+    act(() => {
+      openCrashSheet();
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Memory settings' }));
+    expect(await screen.findByRole('slider', { name: 'Memory' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Installations' }));
     // Behind it, the installation with its crash card.
     expect(screen.getByRole('heading', { name: 'Why the game stopped' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Installations' })).toHaveAttribute(

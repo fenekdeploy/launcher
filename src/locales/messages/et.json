@@ -2773,7 +2773,7 @@
       "cause": "Põhjus",
       "fix": "Mida teha",
       "known": "Käivitaja tiimi lahendus",
-      "evidence": "Seda näitavad read",
+      "evidence": "Veaga logiread",
       "suspects": "Modid, millele viitab krahhiaruanne: {mods}",
       "report": "Krahhiaruanne: {file}",
       "exitCode": "Väljumiskood {code}",
@@ -2785,16 +2785,16 @@
       "updateMod": "Uuenda {title}",
       "unpinAndUpdate": "Vabasta ja uuenda {title}",
       "installMod": "Paigalda {title}",
-      "tellMore": "Räägi lähemalt",
+      "tellMore": "Kirjuta meile",
       "moreOnSite": "Lähemalt veebilehel",
       "afterUpdate": "Mäng peatus pärast modide muutmist.",
       "disableMod": "Lülita {name} välja",
       "raiseMemory": "Anna mängule {memory}",
       "installJava": "Paigalda Java {major}",
-      "modOff": "{name} on välja lülitatud. Käivita mäng uuesti. Modi saad uuesti sisse lülitada siin või modide loendis.",
+      "modOff": "{name} on välja lülitatud. Modi saad uuesti sisse lülitada siin või modide loendis.",
       "modOn": "Lülita uuesti sisse",
       "modBackOn": "{name} on taas sisse lülitatud.",
-      "memoryRaised": "Mängul on nüüd {memory} mälu. Käivita see uuesti.",
+      "memoryRaised": "Mängul on nüüd {memory} mälu.",
       "javaChosen": "Käivitaja paigaldab Java {major}. Käivitage mäng, kui paigaldamine on lõppenud.",
       "switchGraphics": "Käivita: {backend}",
       "graphicsChosen": "Paigaldus kasutab nüüd käivitamisel renderdajat {backend}. Selle seadetes saad taastada valiku „Nagu mängus“.",
@@ -3057,7 +3057,7 @@
         "start": "Leia süüdlane",
         "estimate": "umbes {runs, plural, one {# käivitus} other {# käivitust}}, ~{minutes} min",
         "worldTitle": "Leia süüdlane selles maailmas",
-        "worldOffer": "Käivitaja lülitab pooled modid välja ja laseb maailma {world} koopial iga kord mõne minuti töötada. Seda korratakse, kuni alles jääb üks mod või modipaar. Sinu algset maailma ei avata ja kõik modid taastatakse endisel kujul.",
+        "worldOffer": "Käivitaja lülitab pooled modid välja ja laseb maailma {world} koopial iga kord mõne minuti töötada. Seda korratakse, kuni alles jääb üks mod või modipaar. Teie algset maailma ei avata ja kõik modid taastatakse endisel kujul.",
         "worldStart": "Otsi selles maailmas",
         "askingWorld": "Kas mäng töötas selles maailmas mõne minuti ilma kokku jooksmata?",
         "heading": "Süüdlase otsing",
@@ -3096,9 +3096,10 @@
         "close": "Sulge",
         "unfinished": "Süüdlase otsing on pooleli ja osa mode on endiselt välja lülitatud.",
         "resume": "Jätka",
-        "putBack": "Taasta endine seis",
+        "putBack": "Taasta modid",
         "damaged": "Otsingu salvestis on kahjustatud ja käivitaja ei saa mode ise taastada. Väljalülitatud modide failinimede lõpus on .disabled. Saad need uuesti sisse lülitada vahekaardil „Modid“.",
-        "forget": "Unusta otsing"
+        "forget": "Unusta otsing",
+        "begin": "Alusta otsingut"
       },
       "changes": {
         "title": "Mis on pärast mängu viimast töötamist muutunud",
@@ -3204,7 +3205,9 @@
         "fix": "Ärge järgmine kord modide loendis otsingut ega sortimist kasutage. Teie modide ja maailmadega on kõik korras."
       },
       "memorySaveFix": "Vajutage „Vähenda mälukasutust“, et paigaldada mod {mod}. See mod vähendab mängu mälukasutust ega muuda teie maailma. Kui mäng ikka sulgub, vähendage renderduskaugust või eemaldage osa modidest.",
-      "memorySaved": "Mod {mod} on lisatud. Mäng kasutab nüüd vähem mälu. Käivitage mäng uuesti. Modi saate eemaldada modide loendist."
+      "memorySaved": "Mod {mod} on lisatud. Mäng kasutab nüüd vähem mälu. Käivitage mäng uuesti. Modi saate eemaldada modide loendist.",
+      "moreShort": "Lähemalt",
+      "playAgain": "Mängi uuesti"
     },
     "reports": {
       "offer": "Saada aruanne arendajatele",
@@ -3212,14 +3215,13 @@
       "intro": "Aruanded aitavad meil kokkujooksmisi parandada ja paremini selgitada. Enne saatmist saad allpool kogu saadetava sisu üle vaadata.",
       "privacy": "Aruandest eemaldatakse vestlus, mängijate nimed, IP- ja serveriaadressid, maailmade nimed, ID-d ja sinu kodukausta asukoht. Modide nimed ja versioonid jäävad alles.",
       "loading": "Aruande koostamine…",
-      "removed": "Eemaldatud: vestlusridu – {chatLines, number}, nimesid – {names, number}, aadresse – {addresses, number}, maailmade nimesid – {worlds, number}, ID-sid – {ids, number}.",
+      "removed": "Eemaldatud: {chatLines, plural, one {# vestlusrida} other {# vestlusrida}}, {names, plural, one {# nimi} other {# nime}}, {addresses, plural, one {# aadress} other {# aadressi}}, {worlds, plural, one {# maailma nimi} other {# maailma nime}}, {ids, plural, one {# ID} other {# ID-d}}.",
       "files": "Saadetavad failid",
       "show": "Näita saadetavat sisu",
       "note": "Mida sa tegid? (valikuline)",
       "noteHint": "Näiteks: pärast modide lisamist jooksis mäng maailma avamisel kokku.",
       "send": "Saada",
       "sending": "Saatmine…",
-      "cancel": "Loobu",
       "sent": "Aitäh! Aruanne on saadetud.",
       "queued": "Teenus pole praegu saadaval. Aruanne on salvestatud ja saadetakse hiljem automaatselt.",
       "helped": "Kas sellest selgitusest oli abi?",
@@ -3228,7 +3230,7 @@
       "thanks": "Aitäh vastuse eest.",
       "failureTitle": "Käivitajas tekkis viga",
       "failureKinds": {
-        "panic": "Sisemise vea tõttu lakkas osa käivitajast töötamast.",
+        "panic": "Sisemise vea tõttu lakkas osa käivitaja funktsioone töötamast.",
         "frontend": "Käivitaja aknas tekkis viga.",
         "unclean_exit": "Eelmisel korral ei sulgunud käivitaja korralikult.",
         "hang": "Käivitaja ei reageerinud mõnda aega."
@@ -3238,10 +3240,11 @@
       "dismiss": "Ära saada",
       "tellMore": "Räägi lähemalt",
       "reportShown": "Teata veast",
-      "brokenTitle": "See vaade lakkas töötamast",
+      "brokenTitle": "Seda vaadet ei saa kuvada",
       "brokenBody": "Käivitaja aknas tekkis viga, kuid ülejäänud käivitaja töötab endiselt. Proovi uuesti, laadi aken uuesti või saada aruanne.",
       "tryAgain": "Proovi uuesti",
-      "reload": "Laadi aken uuesti"
+      "reload": "Laadi aken uuesti",
+      "offerShort": "Saada aruanne"
     },
     "logShare": {
       "action": "Jaga logi linki",
@@ -3257,7 +3260,6 @@
       "tail": "Fail on suurem kui {size}, seega näeb lingilt ainult selle lõpuosa, kus tavaliselt viga kirjas on.",
       "make": "Loo link",
       "making": "Lingi loomine…",
-      "cancel": "Loobu",
       "made": "Link on kopeeritud. Kleebi see sinna, kus sinult logi küsiti.",
       "madeNotCopied": "Link on valmis. Kopeeri see ja kleebi sinna, kus sinult logi küsiti.",
       "copy": "Kopeeri",
@@ -5013,7 +5015,10 @@
         "updateTo": "Uuenda versioonile {number}",
         "rollBack": "Taasta versioon {number}",
         "turnOff": "Lülita välja",
-        "replace": "Asenda {loader} versiooniga"
+        "replace": "Asenda {loader} versiooniga",
+        "needed": "{title} vajab seda, kuid see pole paigaldatud.",
+        "neededVersion": "{title} vajab versiooni{versions}, kuid paigaldatud on {found}.",
+        "looking": "Otsin kataloogist…"
       },
       "launchCheck": {
         "title": "Mäng ei pruugi käivituda",
@@ -5033,7 +5038,8 @@
         "driverHelp": "Teistel mängijatel jookseb mäng selle draiveriversiooniga sageli kokku. Kui käivitad mängu ikkagi, ei küsi me selle versiooni kohta enam uuesti.",
         "driverText": "Draiveriga {maker} {version} jookseb mäng sageli kokku. Uuem draiver võib probleemi lahendada.",
         "driverTextFix": "Draiveriga {maker} {version} jookseb mäng sageli kokku. Versioonis {fix} on see parandatud.",
-        "driverUpdate": "Uuenda graafikadraiverit"
+        "driverUpdate": "Uuenda graafikadraiverit",
+        "help": "Käivitaja luges modide faile ja leidis, mis neil puudu on. Mõnikord käivitub mäng ka nii."
       },
       "world": {
         "title": "Lisa kaart {title} paigaldusse {name}",
@@ -5483,7 +5489,7 @@
         "fewerCollections": "Vähem kogumikke",
         "previousCollections": "Eelmised kogumikud",
         "nextCollections": "Järgmised kogumikud",
-        "fitsInstallation": "Sobib sinu paigaldusega",
+        "fitsInstallation": "Sobib teie paigaldusega",
         "andMore": "{names} ja veel {count}",
         "presets": {
           "popular-week": "Nädala populaarsed",
@@ -5495,7 +5501,7 @@
           "popular-week": "Projektid, mille allalaadimiste arv kasvas sel nädalal kõige rohkem",
           "new": "Kataloogi lisatud viimase {days, plural, one {# päeva} other {# päeva}} jooksul",
           "players-packs": "Modipakid, mille mängijad on kataloogis avaldanud",
-          "by-players": "Käivitaja mängijate loodud"
+          "by-players": "Fenek Launcherit kasutavate mängijate loodud"
         },
         "add": "Lisa",
         "open": "Ava",
@@ -5503,7 +5509,7 @@
         "resume": "Jäid siin pooleli {when}",
         "nothingHint": "Proovi teisi sõnu või vähem filtreid.",
         "showAll": "Näita ka sobimatuid",
-        "askCatalog": "Taotle kataloogi lisamist",
+        "askCatalog": "Soovita kataloogi lisamist",
         "categoryNames": {
           "mod": {
             "optimization": "Jõudlus",
@@ -5568,9 +5574,9 @@
             "technology": "Tehnika ja ulme",
             "magic": "Maagia",
             "quests": "Ülesanded",
-            "challenging": "Rasked ja eksperdile",
+            "challenging": "Ülirasked ja edasijõudnutele mõeldud modipakid",
             "combat": "Võitlus ja PvP",
-            "kitchen-sink": "Kõike sisaldavad",
+            "kitchen-sink": "Kõik ühes",
             "lightweight": "Kerged",
             "vanilla-plus": "Vanilla+",
             "optimization": "Jõudlus",
@@ -5588,7 +5594,9 @@
           }
         },
         "ownVersion": "see paigaldus",
-        "versionList": "Mängu versioonid"
+        "versionList": "Mängu versioonid",
+        "leftOut": "Kõigile otsingusõnadele vastavat ei leitud. Siin on tulemused ilma sõnadeta: {words}.",
+        "anyWords": "Kõigile otsingusõnadele vastavat ei leitud. Siin on lähimad vasted."
       },
       "share": {
         "button": "Jaga",
@@ -6247,7 +6255,7 @@
         "restartMod": "Selle võis põhjustada mod „{mod}”.",
         "restartCount": "Taaskäivitusi sel tunnil: {count} / {limit}.",
         "rescue": {
-          "title": "{count, plural, one {Server jooksis tunni jooksul # korra kokku, nii et maailm suleti. Maailm on salvestatud.} other {Server jooksis tunni jooksul # korda kokku, nii et maailm suleti. Maailm on salvestatud.}}",
+          "title": "{count, plural, one {Server jooksis tunni jooksul # korra kokku, nii et maailm suleti.} other {Server jooksis tunni jooksul # korda kokku, nii et maailm suleti.}}",
           "mod": "Põhjuseks võib olla mod „{mod}”.",
           "modShared": "Seda modi vajavad ka sõbrad, nii et selle saab välja lülitada ainult kõigi jaoks korraga maailma modide alt.",
           "restore": "Taasta varukoopia ajast {time}",
@@ -6257,9 +6265,11 @@
           "report": "Saada aruanne",
           "reportHint": "Uurime, miks server pidevalt kokku jookseb. Aruanne sisaldab serveri logi ja modide loendit, kuid mitte kasutajanimesid ega aadresse.",
           "restoreConfirm": "Kas taastada maailm varukoopiast, mis tehti {time}? Kõik pärast seda ehitatu läheb kaotsi. Maailma praegusest seisust salvestatakse samuti varukoopia.",
-          "restored": "Maailm on varukoopiast taastatud. Uuesti avamiseks vajuta „Mängi”.",
+          "restored": "Maailm on varukoopiast taastatud. Uuesti avamiseks vajutage „Mängi“.",
           "disabled": "Mod „{mod}” on serveris välja lülitatud. Maailma uuesti avamiseks vajuta „Mängi”.",
-          "sent": "Aruanne on saadetud. Aitäh!"
+          "sent": "Aruanne on saadetud. Aitäh!",
+          "saved": "Maailm on salvestatud.",
+          "lastMinutes": "Viimased minutid võisid jääda salvestamata."
         },
         "memory": "Mälu: {used} / {max}"
       },
@@ -6713,7 +6723,7 @@
         "spare": "Varuks",
         "silent": "Ei vasta",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Selle arvuti pingid, mõõdetud {when}.",
+        "measured": "Ping mõõdetud {when}.",
         "notMeasured": "Pingi pole veel mõõdetud.",
         "measuring": "Mõõdan pinge…",
         "map": "Meie vahendusserverite kaart",
@@ -6722,18 +6732,18 @@
         "europe": "Euroopa",
         "why": "Miks mitte otse",
         "whyRouter": "Sinu ruuter annab mängule iga aadressi jaoks uue pordi, mistõttu võõrustaja arvuti ei saa otse vastata. Sageli aitab UPnP sisselülitamine ruuteri seadetes või teise võrgu kasutamine.",
-        "whyUdp": "Sinu võrk blokeerib UDP-d, kuid otseühendus töötab ainult UDP kaudu. Seda juhtub töö- ja koolivõrkudes ning mõne VPN-iga.",
+        "whyUdp": "Teie võrk blokeerib UDP-d, kuid otseühendus töötab ainult UDP kaudu. Seda juhtub töö- ja koolivõrkudes ning mõne VPN-iga.",
         "whyCaptive": "Võrk nõuab sisselogimist brauseris avaneval lehel, nagu hotellis või kohvikus. Kuni sa pole sisse loginud, on otseühendus blokeeritud.",
         "whyHost": "Sinu poolel on võrguga kõik korras. Tõenäoliselt blokeerib otseühendust võõrustaja ruuter või võrk.",
         "whyUnknown": "Arvutite vahel ei leitud otseühendust. Võrgu kontrollimine pole veel lõppenud.",
         "reserve": "Meie vahendusserverid on valmis: kui otseühendus katkeb, lülitub mäng automaatselt lähimale vahendusserverile.",
-        "hostLead": "Maailm on salvestatud sinu arvutisse. Siin näed, kuidas iga külaline sellega ühendub ja milline on tema ping.",
+        "hostLead": "Maailm on salvestatud teie arvutisse. Siin näete, kuidas iga külaline sellega ühendub ja milline on tema ping.",
         "hostClosed": "Maailm on suletud. Külaliste ühendusteid näed siis, kui maailm on avatud. All on näha selle arvuti pingid meie vahendusserveriteni.",
         "hostEmpty": "Praegu pole maailmas külalisi. Nende ühendusteed ilmuvad, kui keegi liitub. All on näha selle arvuti pingid meie vahendusserveriteni.",
         "guests": "Külalised maailmas",
         "searchingGuest": "Otsin ühendusteed",
         "hostWhy": "Miks mõni kasutab vahendusserverit",
-        "hostWhyRouter": "Sinu ruuter annab maailmale iga aadressi jaoks uue pordi, mistõttu külaliste arvutid ei saa sellega otse ühenduda. Sageli aitab UPnP sisselülitamine ruuteri seadetes või teise võrgu kasutamine.",
+        "hostWhyRouter": "Teie ruuter annab maailmale iga aadressi jaoks uue pordi, mistõttu külaliste arvutid ei saa sellega otse ühenduda. Sageli aitab UPnP sisselülitamine ruuteri seadetes või teise võrgu kasutamine.",
         "hostWhyGuest": "Sinu poolel on võrguga kõik korras. Tõenäoliselt blokeerib otseühendust külalise ruuter või võrk.",
         "again": "Kontrolli uuesti",
         "copy": "Kopeeri aruanne",
@@ -7787,14 +7797,14 @@
       "title": "Sõbrad",
       "close": "Sulge",
       "allChats": "Kõik vestlused",
-      "signedOut": "Sõprade, vestluste ja maailmakutsete jaoks on vaja käivitaja kontot. Nii on need sinuga igas arvutis kaasas. Konto on tasuta.",
+      "signedOut": "Sõprade lisamiseks, vestlemiseks ja maailmakutsete saatmiseks on vaja käivitaja tasuta kontot. Logige sisse mis tahes arvutis, et näha oma sõpru, vestlusi ja kutseid.",
       "offline": "Ühendus puudub. Proovime uuesti…",
       "noFriends": "Sul pole veel sõpru. Lisa keegi kasutajanime järgi.",
       "noRequests": "Kutseid pole.",
       "incoming": "Soovivad sõbraks saada",
       "outgoing": "Saadetud",
       "addLabel": "Lisa sõber kasutajanime järgi",
-      "addHint": "Täpne kasutajanimi, nagu see käivitajas on.",
+      "addHint": "Sisestage kasutajanimi täpselt nii, nagu see on käivitajas kirjas.",
       "add": "Saada kutse",
       "sent": "Sõbrakutse saadetud: {nick}.",
       "nowFriends": "Sina ja {nick} olete nüüd sõbrad.",
@@ -7829,7 +7839,7 @@
       "reportReason": "Mis sellega valesti on?",
       "linkWarning": "Selles sõnumis on link, mis viib käivitajast välja. Ära sisesta seal kunagi oma konto parooli ja paigalda mode ainult kataloogist.",
       "spreadWarning": "See link saadeti mõne minuti jooksul paljudele sõpradele. Nii tehakse kaaperdatud kontodelt, seega ära seda ava.",
-      "spreadBanner": "Kasutaja {nick} konto võib olla kaaperdatud: sellelt saadeti sama link paljudele sõpradele. Ära ava seda ega saada koode. Küsi sõbralt mõne muu kanali kaudu üle.",
+      "spreadBanner": "Kasutaja {nick} konto võib olla kaaperdatud: sellelt saadeti sama link paljudele sõpradele. Ärge avage seda ega saatke mingeid koode. Võtke sõbraga ühendust väljaspool seda vestlust ja küsige, kas tema saatis selle lingi.",
       "secretWarning": "Selles sõnumis küsitakse parooli või koodi. Ära jaga neid kellegagi, isegi sõbraga: nii varastatakse kontosid. Kui see pole sinu sõbra moodi, võib tema konto olla kaaperdatud.",
       "secretGive": "Paistab, et saadad parooli või sisselogimiskoodi. Petturid küsivad neid ka sõpradena esinedes.",
       "secretGiveSend": "Saada ikkagi",
@@ -7847,8 +7857,8 @@
       "showOnline": "Näita sõpradele, et olen võrgus",
       "muted": "Moderaator vaigistas sind. Sa ei saa sõnumeid saata kuni {until}.",
       "mutedForGood": "Moderaator vaigistas sind. Sa ei saa sõnumeid saata.",
-      "banned": "Moderaator keelas sul sõprade ja vestluste kasutamise kuni {until}.",
-      "bannedForGood": "Moderaator keelas sul sõprade ja vestluste kasutamise.",
+      "banned": "Moderaator blokeeris teie juurdepääsu sõpradele ja vestlustele kuni {until}.",
+      "bannedForGood": "Moderaator blokeeris teie juurdepääsu sõpradele ja vestlustele.",
       "spam": "Rämpspost",
       "declineAll": "Keeldu kõigist",
       "emailNeeded": "Sõbrad ja vestlused avanevad, kui kinnitad oma e-posti aadressi. Ava link meie saadetud kirjas ja vajuta „Kontrolli uuesti“.",
@@ -7918,7 +7928,7 @@
       "nobodyOnline": "Ühelgi su sõbral pole praegu käivitaja avatud.",
       "moreOnline": "{count, plural, one {Veel # võrgus} other {Veel # võrgus}}",
       "wantsToBeFriends": "Tahab olla sinu sõber",
-      "allRequests": "{count, plural, one {Ava kutse} other {Kõik # kutset}}",
+      "allRequests": "{count, plural, one {Ava sõbrataotlus} other {Kõik # sõbrataotlust}}",
       "onlineCount": "Võrgus · {count, number}",
       "noChatYet": "Vestlust veel pole",
       "yourNick": "Sinu kasutajanimi",
@@ -8224,7 +8234,6 @@
         "suggested": "Aitäh! Tiim vaatab, mida abilehtedele lisada.",
         "suggestedMark": "Tiimile saadetud",
         "show": "Näita: {place}",
-        "openProject": "Ava „{title}“",
         "act": {
           "doIt": "Tee ära",
           "undo": "Võta tagasi",
@@ -8241,7 +8250,6 @@
           "installNoFit": "{title}: selle paigaldusega sobivat versiooni pole",
           "place": "Paigaldus „{name}“ · Minecraft {version}",
           "into": "Paigaldusse „{name}“ · Minecraft {version}",
-          "openProject": "Ava leht",
           "installDone": "{title} on paigaldatud",
           "already": "Siin on juba nii",
           "memory": "Mängule eraldatud mälu: {amount}",
@@ -8374,7 +8382,9 @@
           "askAgain": "Sellest polnud abi. Vasta teisiti."
         }
       },
-      "safetyTipShort": "Ärge jagage kellegagi oma parooli ega e-kirjade ja SMS-ide koode, isegi mitte sõpradega."
+      "safetyTipShort": "Ärge jagage kellegagi oma parooli ega e-kirjade ja SMS-ide koode, isegi mitte sõpradega.",
+      "askTitle": "Fenekilt küsimiseks logige sisse",
+      "askSignedOut": "Salvestasime teie küsimuse. Pärast sisselogimist näete seda siin. Konto on tasuta."
     },
     "voice": {
       "call": "Helista",
@@ -11009,8 +11019,6 @@
     "The request to the game is too long.": "Mängule mõeldud päring on liiga pikk.",
     "The review is too big. Remove a picture or a long file.": "Tagasiside on liiga mahukas. Eemalda mõni pilt või pikk fail.",
     "The room ID isn’t valid.": "Toa tunnus on vigane.",
-    "The room uses a different Minecraft version than its installation.": "Tuba kasutab teist Minecrafti versiooni kui selle paigaldus.",
-    "The room uses a different mod loader than its installation.": "Tuba kasutab teist modilaadurit kui selle paigaldus.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "Toa modid on muutunud või pole veel valmis. Proovi veidi hiljem uuesti.",
     "The game session disappeared.": "Käivituse andmed on kadunud.",
     "The run folder path isn’t valid.": "Käivituskausta failitee on vigane.",

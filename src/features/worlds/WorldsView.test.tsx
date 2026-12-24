@@ -589,7 +589,7 @@ describe('WorldsView', () => {
     });
     const band = within(await screen.findByRole('region', { name: 'World state' }));
     expect(await band.findByText(/crashed 3 times in an hour/)).toBeInTheDocument();
-    fireEvent.click(band.getByRole('button', { name: /Turn off/ }));
+    fireEvent.click(band.getByRole('button', { name: /^Turn off/ }));
     await waitFor(() => {
       expect(called(calls, 'worlds_server_mod')[0]?.args).toEqual({
         world: WORLD,
@@ -598,7 +598,7 @@ describe('WorldsView', () => {
       });
     });
     expect(await band.findByText(/turned off on the server/)).toBeInTheDocument();
-    fireEvent.click(band.getByRole('button', { name: /Restore backup/ }));
+    fireEvent.click(band.getByRole('button', { name: /^Restore backup/ }));
     fireEvent.click(await band.findByRole('button', { name: 'Restore' }));
     await waitFor(() => {
       expect(called(calls, 'worlds_restore')[0]?.args).toEqual({ world: WORLD, backup: 'b-1' });

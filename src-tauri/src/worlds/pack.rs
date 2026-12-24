@@ -53,7 +53,7 @@ use super::world::WorldFile;
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::loader::{LoaderChoice, LoaderKind};
 use crate::mods::content::Target;
-use crate::mods::pack::{ExportChoice, gather, hashes_of, loader_dependency, pack_path};
+use crate::mods::pack::{ExportChoice, gather, hashes_of, known_path, loader_dependency};
 use crate::mods::publish::{MAX_OVERRIDE, MAX_OVERRIDES, Published, overridable};
 use crate::mods::{CDN_HOST, Catalog, FILES_HOST, Project};
 use crate::storage::paths::{DataRoot, InstanceId, Sha1, Sha256, WorldId};
@@ -250,7 +250,7 @@ pub(super) fn setting(path: &str) -> bool {
 
 /// Whether a generation may hold this path: a mod jar or a setting.
 fn allowed(path: &str) -> bool {
-    pack_path(path) && (mod_name(path).is_some() || setting(path))
+    known_path(path) && (mod_name(path).is_some() || setting(path))
 }
 
 /// What a mod's jar says about its side.

@@ -16,10 +16,12 @@ export function WhatsNew({ update }: { update: UpdateView }) {
   if (update.rolledBack !== null) {
     return (
       <Notice tone="warning">
-        <p>{t.rolledBack(update.rolledBack)}</p>
-        <Button disabled={dismiss.pending} onClick={() => void dismiss.run()}>
-          {t.gotIt}
-        </Button>
+        <div className={styles.news}>
+          <p>{t.rolledBack(update.rolledBack)}</p>
+          <Button disabled={dismiss.pending} onClick={() => void dismiss.run()}>
+            {t.gotIt}
+          </Button>
+        </div>
       </Notice>
     );
   }
@@ -27,15 +29,17 @@ export function WhatsNew({ update }: { update: UpdateView }) {
   const notes = notesFor(update.whatsNew.notes);
   return (
     <Notice tone="info">
-      <p>
-        <strong>{t.whatsNew({ version: update.whatsNew.version })}</strong>
-      </p>
-      <p className={styles.notes} dir="auto">
-        {notes ?? t.noNotes}
-      </p>
-      <Button disabled={dismiss.pending} onClick={() => void dismiss.run()}>
-        {t.gotIt}
-      </Button>
+      <div className={styles.news}>
+        <p>
+          <strong>{t.whatsNew({ version: update.whatsNew.version })}</strong>
+        </p>
+        <p className={styles.notes} dir="auto">
+          {notes ?? t.noNotes}
+        </p>
+        <Button disabled={dismiss.pending} onClick={() => void dismiss.run()}>
+          {t.gotIt}
+        </Button>
+      </div>
     </Notice>
   );
 }

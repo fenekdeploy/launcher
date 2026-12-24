@@ -2225,6 +2225,78 @@ describe('Catalog', () => {
     expect(screen.queryByRole('group', { name: 'Active filters' })).toBeNull();
   });
 
+  it('shows what a search understood, follows the words and takes a piece back', async () => {
+    const calls = setup({
+      mods_search: (args) => {
+        const { text } = args.query as { text: string };
+        if (!text.includes('furniture')) return page;
+        return {
+          ...page,
+          understood: {
+            any: false,
+            parts: [
+              { what: 'kind', id: 'mod', text: 'Mod', typed: 'mod', out: false },
+              { what: 'word', id: 'furniture', text: 'Furniture', typed: 'furniture', out: false },
+              ...(text.includes('quilt')
+                ? [{ what: 'loader', id: 'quilt', text: 'quilt', typed: 'quilt', out: true }]
+                : []),
+            ],
+          },
+        };
+      },
+    });
+    await screen.findByText('Sodium');
+    const box = screen.getByRole('searchbox', { name: 'Search' });
+    const sort = screen.getByRole('combobox', { name: 'Sort by' });
+    expect(sort).toHaveValue('downloads');
+    // No press of the button: the list follows the words, the best match first.
+    fireEvent.change(box, { target: { value: 'furniture mod quilt' } });
+    await waitFor(() => {
+      expect(named('mods_search', calls)).toHaveLength(2);
+    });
+    expect(named('mods_search', calls)[1]?.args.query).toMatchObject({
+      text: 'furniture mod quilt',
+      sort: 'relevance',
+    });
+    expect(sort).toHaveValue('relevance');
+    const chips = await screen.findByRole('group', { name: 'Active filters' });
+    // The kind is the tab's own, and what was left out is said in words.
+    expect(chips).toHaveTextContent(/^Furniture$/);
+    expect(screen.getByText(/found without .*Quilt/)).toBeVisible();
+
+    fireEvent.click(within(chips).getByRole('button', { name: 'Remove “Furniture”' }));
+    await waitFor(() => {
+      expect(named('mods_search', calls)).toHaveLength(3);
+    });
+    expect(box).toHaveValue('mod quilt');
+    expect(box).toHaveFocus();
+    expect(screen.queryByRole('group', { name: 'Active filters' })).toBeNull();
+    // Without words the list is by popularity again.
+    fireEvent.change(box, { target: { value: '' } });
+    await waitFor(() => {
+      expect(named('mods_search', calls)).toHaveLength(4);
+    });
+    expect(named('mods_search', calls)[3]?.args.query).toMatchObject({ sort: 'downloads' });
+  });
+
+  it('keeps the order the player picked while the words change', async () => {
+    const calls = setup();
+    await screen.findByText('Sodium');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), {
+      target: { value: 'new' },
+    });
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search' }), {
+      target: { value: 'sodium' },
+    });
+    await waitFor(() => {
+      expect(named('mods_search', calls)).toHaveLength(3);
+    });
+    expect(named('mods_search', calls)[2]?.args.query).toMatchObject({
+      text: 'sodium',
+      sort: 'new',
+    });
+  });
+
   it('takes eight categories at most', async () => {
     const calls = setup();
     const panel = await screen.findByRole('complementary', { name: 'Categories' });
@@ -2385,8 +2457,8 @@ describe('Catalog', () => {
     // The owner's title, as text, in the source language when there is none in the language.
     const mine = within(strip).getByRole('button', { name: 'x'.repeat(64) });
     // Whether it fits is read out too.
-    expect(mine).toHaveAccessibleDescription('Faster, same picture Fits your installation');
-    expect(within(mine).getByText('Fits your installation')).toBeVisible();
+    expect(mine).toHaveAccessibleDescription('Faster, same picture Works with your installation');
+    expect(within(mine).getByText('Works with your installation')).toBeVisible();
     // The owner's words take their own direction; the launcher's take the interface's.
     expect(within(mine).getByText('Faster, same picture')).toHaveAttribute('dir', 'auto');
     expect(within(popular).getByText(/Projects with/)).not.toHaveAttribute('dir');
@@ -2955,7 +3027,7 @@ describe('Catalog', () => {
     await waitFor(() => {
       expect(named('mods_search', calls)).toHaveLength(2);
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Ask the catalog to add it' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Suggest it for the catalog' }));
     expect(await screen.findByRole('dialog', { name: 'Add to the catalog' })).toBeVisible();
   });
 

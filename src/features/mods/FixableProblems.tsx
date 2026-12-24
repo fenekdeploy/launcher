@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import dialog from '../../components/Dialog.module.css';
 import { Button } from '../../components/Button';
+import rows from '../../components/ButtonRow.module.css';
 import { Icon } from '../../components/Icon';
 import type { InstanceSummary, ModsFix, ModsSetProblem } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
@@ -88,6 +89,7 @@ export function FixableProblems({
   plain = false,
   onChanged,
   known,
+  foot,
 }: {
   instance: InstanceSummary;
   problems: ModsSetProblem[];
@@ -96,6 +98,9 @@ export function FixableProblems({
   /** Only versions known to break the game, before Play: one button puts them
    * all right, beside the window's own `actions`. */
   known?: { actions: ReactNode } | undefined;
+  /** The window before Play: its buttons, led by the one that puts everything right (null
+   * when the catalog has nothing to offer), and the problems as rows. */
+  foot?: ((fix: ReactNode) => ReactNode) | undefined;
 }) {
   const t = strings.mods.problems;
   // Until the catalog answers, "put it right" would turn off what it could update.
@@ -106,6 +111,7 @@ export function FixableProblems({
   // Whether the dialog now open queued its mod.
   const done = useRef(false);
   const fixes = [...found.values()];
+  const first = fixes[0];
   const updates = fixes.some((fix) => fix.installed !== null);
   const start = (list: ModsFix[]) => {
     done.current = false;
@@ -155,6 +161,7 @@ export function FixableProblems({
         problems={problems}
         plain={plain}
         known={known !== undefined}
+        asRows={foot !== undefined}
         fixes={{
           found,
           busy: current !== undefined || turning,
@@ -172,11 +179,12 @@ export function FixableProblems({
           onFix: (fix) => {
             start([fix]);
           },
-          footer: known === undefined && fixes.length > 1 && (
+          footer: known === undefined && foot === undefined && fixes.length > 1 && (
             <div className={styles.problemActions}>
               <Button
                 size="small"
                 variant="secondary"
+                className={rows.fill}
                 aria-disabled={current !== undefined || undefined}
                 onClick={() => {
                   if (current === undefined) start(fixes);
@@ -189,6 +197,26 @@ export function FixableProblems({
           ),
         }}
       />
+      {foot?.(
+        loading ? (
+          <Button variant="primary" size="small" aria-disabled aria-busy>
+            {t.looking}
+          </Button>
+        ) : first === undefined ? null : (
+          <Button
+            variant="primary"
+            size="small"
+            aria-disabled={current !== undefined || turning || undefined}
+            onClick={() => {
+              if (current === undefined && !turning) start(fixes);
+            }}
+          >
+            {fixes.length > 1
+              ? (updates ? t.fixAll : t.installAll)({ count: fixes.length })
+              : (first.installed === null ? t.install : t.update)({ title: isolate(first.title) })}
+          </Button>
+        ),
+      )}
       {known !== undefined && (
         <div className={dialog.actions}>
           <Button

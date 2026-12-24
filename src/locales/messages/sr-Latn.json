@@ -2773,7 +2773,7 @@
       "cause": "Uzrok",
       "fix": "Šta da uradiš",
       "known": "Rešenje tima Launchera",
-      "evidence": "Redovi koji to pokazuju",
+      "evidence": "Redovi dnevnika sa greškom",
       "suspects": "Modovi na koje ukazuje izveštaj o padu: {mods}",
       "report": "Izveštaj o padu: {file}",
       "exitCode": "Izlazni kod {code}",
@@ -2785,16 +2785,16 @@
       "updateMod": "Ažuriraj {title}",
       "unpinAndUpdate": "Otkači i ažuriraj {title}",
       "installMod": "Instaliraj {title}",
-      "tellMore": "Reci nam više",
+      "tellMore": "Piši nam",
       "moreOnSite": "Više na sajtu",
       "afterUpdate": "Igra je stala nakon promene modova.",
       "disableMod": "Isključi {name}",
       "raiseMemory": "Dodeli igri {memory}",
       "installJava": "Instaliraj Java {major}",
-      "modOff": "Mod {name} je isključen. Ponovo pokreni igru. Mod možeš ponovo da uključiš ovde ili na listi modova.",
+      "modOff": "Mod {name} je isključen. Možeš ponovo da ga uključiš ovde ili na listi modova.",
       "modOn": "Ponovo uključi",
       "modBackOn": "Mod {name} je ponovo uključen.",
-      "memoryRaised": "Igri je sada dodeljeno {memory} memorije. Pokreni je ponovo.",
+      "memoryRaised": "Igri je sada dodeljeno {memory} memorije.",
       "javaChosen": "Launcher instalira Javu {major}. Pokreni igru kada se instalacija završi.",
       "switchGraphics": "Pokreni uz {backend}",
       "graphicsChosen": "Instalacija se sada pokreće uz {backend}. U njenim podešavanjima možeš da vratiš opciju „Kao u igri“.",
@@ -3063,7 +3063,7 @@
         "heading": "Potraga za krivcem",
         "reading": "Učitavanje modova…",
         "run": "Pokretanje {run} od ~{about}",
-        "suspects": "{suspects, plural, one {Još # mod je sumnjiv} few {Još # moda su sumnjiva} other {Još # modova je sumnjivo}}. Prozor igre se sam otvara i zatvara, ne moraš ništa da pritiskaš.",
+        "suspects": "{suspects, plural, one {Još uvek je sumnjiv # mod} few {Još uvek su sumnjiva # moda} other {Još uvek je sumnjivo # modova}}. Prozor igre se sam otvara i zatvara, ne moraš ništa da pritiskaš.",
         "stop": "Zaustavi i vrati",
         "asking": "Da li se igra otvorila?",
         "askingHint": "Mod za izglede nije mogao to da utvrdi. Pogledaj prozor igre.",
@@ -3096,9 +3096,10 @@
         "close": "Zatvori",
         "unfinished": "Potraga za krivcem nije završena, pa su neki modovi još isključeni.",
         "resume": "Nastavi",
-        "putBack": "Vrati kako je bilo",
+        "putBack": "Vrati modove",
         "damaged": "Zapis potrage je oštećen, pa Launcher ne može sam da vrati modove. Imena datoteka isključenih modova završavaju se sa .disabled. Uključi ih na kartici „Modovi“.",
-        "forget": "Zaboravi potragu"
+        "forget": "Obriši zapis potrage",
+        "begin": "Pokreni potragu"
       },
       "changes": {
         "title": "Šta se promenilo otkad je igra poslednji put radila",
@@ -3204,7 +3205,9 @@
         "fix": "Sledeći put nemoj da koristiš pretragu ni sortiranje u listi modova. Tvoji modovi i svetovi su u redu."
       },
       "memorySaveFix": "Pritisni „Smanji potrošnju memorije“ da instaliraš mod {mod}. Uz ovaj mod igra koristi manje memorije, a tvoj svet se ne menja. Ako se igra i dalje zatvara, smanji daljinu iscrtavanja ili ukloni neke modove.",
-      "memorySaved": "Dodat je mod {mod}. Igra će sada koristiti manje memorije. Pokreni je ponovo. Mod možeš da ukloniš na listi modova."
+      "memorySaved": "Dodat je mod {mod}. Igra će sada koristiti manje memorije. Pokreni je ponovo. Mod možeš da ukloniš na listi modova.",
+      "moreShort": "Saznaj više",
+      "playAgain": "Igraj ponovo"
     },
     "reports": {
       "offer": "Pošalji izveštaj programerima",
@@ -3212,14 +3215,13 @@
       "intro": "Izveštaji nam pomažu da otklonimo uzroke rušenja i bolje ih objasnimo. Pre slanja možeš ispod da vidiš sve što će biti poslato.",
       "privacy": "Iz izveštaja se uklanjaju poruke iz ćaskanja, imena igrača, IP adrese i adrese servera, nazivi svetova, identifikatori i putanja do tvoje lične fascikle. Nazivi i verzije modova ostaju.",
       "loading": "Priprema izveštaja…",
-      "removed": "Uklonjeno: redova ćaskanja — {chatLines, number}, imena — {names, number}, adresa — {addresses, number}, naziva svetova — {worlds, number}, identifikatora — {ids, number}.",
+      "removed": "Uklonjeno: {chatLines, plural, one {# red ćaskanja} few {# reda ćaskanja} other {# redova ćaskanja}}, {names, plural, one {# ime} few {# imena} other {# imena}}, {addresses, plural, one {# adresa} few {# adrese} other {# adresa}}, {worlds, plural, one {# naziv sveta} few {# naziva sveta} other {# naziva svetova}}, {ids, plural, one {# identifikator} few {# identifikatora} other {# identifikatora}}.",
       "files": "Datoteke za slanje",
       "show": "Prikaži šta će biti poslato",
       "note": "Šta se desilo? (neobavezno)",
       "noteHint": "Na primer: igra se srušila pri otvaranju sveta nakon dodavanja modova.",
       "send": "Pošalji",
       "sending": "Slanje…",
-      "cancel": "Otkaži",
       "sent": "Hvala! Izveštaj je poslat.",
       "queued": "Usluga trenutno nije dostupna. Izveštaj je sačuvan i biće automatski poslat kasnije.",
       "helped": "Da li je ovo objašnjenje pomoglo?",
@@ -3228,7 +3230,7 @@
       "thanks": "Hvala na odgovoru.",
       "failureTitle": "Greška u Launcheru",
       "failureKinds": {
-        "panic": "Unutrašnja greška je zaustavila deo Launchera.",
+        "panic": "Zbog unutrašnje greške deo funkcija Launchera je prestao da radi.",
         "frontend": "Došlo je do greške u prozoru Launchera.",
         "unclean_exit": "Launcher se prošli put nije pravilno zatvorio.",
         "hang": "Launcher neko vreme nije reagovao."
@@ -3241,7 +3243,8 @@
       "brokenTitle": "Ovaj ekran ne radi",
       "brokenBody": "Došlo je do greške u prozoru Launchera, ali ostatak Launchera i dalje radi. Pokušaj ponovo, ponovo učitaj prozor ili pošalji izveštaj.",
       "tryAgain": "Pokušaj ponovo",
-      "reload": "Ponovo učitaj prozor"
+      "reload": "Ponovo učitaj prozor",
+      "offerShort": "Pošalji izveštaj"
     },
     "logShare": {
       "action": "Podeli link do dnevnika",
@@ -3257,7 +3260,6 @@
       "tail": "Datoteka je veća od {size}, pa će link prikazivati samo njen poslednji deo, gde se obično nalazi greška.",
       "make": "Napravi link",
       "making": "Pravimo link…",
-      "cancel": "Otkaži",
       "made": "Link je kopiran. Nalepi ga tamo gde su ti zatražili dnevnik.",
       "madeNotCopied": "Link je spreman. Kopiraj ga i nalepi tamo gde su ti zatražili dnevnik.",
       "copy": "Kopiraj",
@@ -5013,7 +5015,10 @@
         "updateTo": "Ažuriraj na {number}",
         "rollBack": "Vrati na {number}",
         "turnOff": "Isključi",
-        "replace": "Zameni verzijom za {loader}"
+        "replace": "Zameni verzijom za {loader}",
+        "needed": "Potreban je za {title}, ali nije instaliran.",
+        "neededVersion": "{title} zahteva verziju{versions}, ali je instalirana {found}.",
+        "looking": "Pretražujem katalog…"
       },
       "launchCheck": {
         "title": "Igra se možda neće pokrenuti",
@@ -5033,7 +5038,8 @@
         "driverHelp": "Drugim igračima se igra često ruši sa ovom verzijom drajvera. Ako ipak pokreneš igru, nećemo te ponovo pitati za ovu verziju.",
         "driverText": "Igra se često ruši sa drajverom {maker} {version}. Noviji drajver bi mogao da reši problem.",
         "driverTextFix": "Igra se često ruši sa drajverom {maker} {version}. U verziji {fix} ovaj problem je rešen.",
-        "driverUpdate": "Ažuriraj grafički drajver"
+        "driverUpdate": "Ažuriraj grafički drajver",
+        "help": "Launcher je pročitao datoteke modova i pronašao šta im nedostaje. Ponekad se igra ipak pokrene."
       },
       "world": {
         "title": "Dodaj mapu {title} u {name}",
@@ -5466,7 +5472,7 @@
         "foundForLoader": "{count, plural, one {# projekat} few {# projekta} other {# projekata}} za {loader}",
         "loadingMore": "Učitavanje još projekata… {shown} od {total}",
         "capped": "Prikazano je prvih {count}. Suzi pretragu da vidiš ostale.",
-        "loadFailed": "Nije uspelo učitavanje sledećih projekata.",
+        "loadFailed": "Nije uspelo učitavanje ostalih projekata.",
         "tryAgain": "Pokušaj ponovo",
         "badGame": "Verzija igre može da sadrži samo slova, cifre i tačke, na primer 1.21.1.",
         "categories": "Kategorije",
@@ -5483,7 +5489,7 @@
         "fewerCollections": "Manje kolekcija",
         "previousCollections": "Prethodne kolekcije",
         "nextCollections": "Sledeće kolekcije",
-        "fitsInstallation": "Za tvoju instalaciju",
+        "fitsInstallation": "Odgovara tvojoj instalaciji",
         "andMore": "{names} i još {count}",
         "presets": {
           "popular-week": "Popularno ove nedelje",
@@ -5495,7 +5501,7 @@
           "popular-week": "Projekti s najvećim porastom preuzimanja ove nedelje",
           "new": "Dodato u katalog {days, plural, one {u poslednji # dan} few {u poslednja # dana} other {u poslednjih # dana}}",
           "players-packs": "Modpakovi koje su igrači objavili u katalogu",
-          "by-players": "Napravili igrači koji koriste Launcher"
+          "by-players": "Napravili igrači koji koriste Fenek Launcher"
         },
         "add": "Dodaj",
         "open": "Otvori",
@@ -5503,7 +5509,7 @@
         "resume": "Ovde je pretraga stala {when}",
         "nothingHint": "Probaj druge reči ili manje filtera.",
         "showAll": "Prikaži i nekompatibilne",
-        "askCatalog": "Zatraži dodavanje u katalog",
+        "askCatalog": "Predloži za katalog",
         "categoryNames": {
           "mod": {
             "optimization": "Optimizacija",
@@ -5568,7 +5574,7 @@
             "technology": "Tehnika i SF",
             "magic": "Magija",
             "quests": "Zadaci",
-            "challenging": "Za iskusne",
+            "challenging": "Hardkor i zahtevni",
             "combat": "Borba i PvP",
             "kitchen-sink": "Sve i svašta",
             "lightweight": "Lagani",
@@ -5588,7 +5594,9 @@
           }
         },
         "ownVersion": "ova instalacija",
-        "versionList": "Verzije igre"
+        "versionList": "Verzije igre",
+        "leftOut": "Nema rezultata za sve unete reči. Evo šta smo našli bez reči: {words}.",
+        "anyWords": "Nema rezultata za sve unete reči. Evo najsličnijih rezultata."
       },
       "share": {
         "button": "Podeli",
@@ -6247,7 +6255,7 @@
         "restartMod": "Izgleda da je uzrok mod „{mod}“.",
         "restartCount": "Ponovnih pokretanja ovog sata: {count} od {limit}.",
         "rescue": {
-          "title": "{count, plural, one {Server se srušio # put za sat vremena, pa je svet zatvoren. Svet je sačuvan.} few {Server se srušio # puta za sat vremena, pa je svet zatvoren. Svet je sačuvan.} other {Server se srušio # puta za sat vremena, pa je svet zatvoren. Svet je sačuvan.}}",
+          "title": "{count, plural, one {Server se srušio # put za sat vremena, pa je svet zatvoren.} few {Server se srušio # puta za sat vremena, pa je svet zatvoren.} other {Server se srušio # puta za sat vremena, pa je svet zatvoren.}}",
           "mod": "Izgleda da je kriv mod „{mod}“.",
           "modShared": "Ovaj mod je potreban i prijateljima, pa može da se isključi samo za sve odjednom, u modovima sveta.",
           "restore": "Vrati rezervu od {time}",
@@ -6256,10 +6264,12 @@
           "disableHint": "Ovaj mod radi samo na serveru, pa prijatelji ne moraju ništa da menjaju.",
           "report": "Pošalji izveštaj",
           "reportHint": "Istražićemo zašto se server stalno ruši. Izveštaj sadrži dnevnik servera i spisak modova, bez nadimaka i adresa.",
-          "restoreConfirm": "Vrati svet iz rezerve od {time}? Sve što je izgrađeno posle toga biće izgubljeno. I trenutno stanje sveta biće sačuvano kao rezerva.",
+          "restoreConfirm": "Da vratiš svet iz rezerve od {time}? Sve što je izgrađeno posle toga biće izgubljeno. I trenutno stanje sveta biće sačuvano kao rezerva.",
           "restored": "Svet je vraćen iz rezerve. Pritisni „Igraj“ da ga ponovo otvoriš.",
           "disabled": "Mod „{mod}“ je isključen na serveru. Pritisni „Igraj“ da ponovo otvoriš svet.",
-          "sent": "Izveštaj je poslat. Hvala!"
+          "sent": "Izveštaj je poslat. Hvala!",
+          "saved": "Tvoj svet je sačuvan.",
+          "lastMinutes": "Poslednjih nekoliko minuta možda nije sačuvano."
         },
         "memory": "Memorija: {used} od {max}"
       },
@@ -6713,7 +6723,7 @@
         "spare": "Rezervni",
         "silent": "Ne odgovara",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Ping sa ovog računara, izmeren {when}.",
+        "measured": "Ping izmeren {when}.",
         "notMeasured": "Ping još nije izmeren.",
         "measuring": "Merenje pinga…",
         "map": "Mapa naših releja",
@@ -6728,8 +6738,8 @@
         "whyUnknown": "Direktna veza između računara nije pronađena, a provera mreže još nije završena.",
         "reserve": "Naši releji su spremni: ako se direktna veza prekine, igra će automatski preći na najbliži relej.",
         "hostLead": "Svet se čuva na tvom računaru. Ovde možeš da vidiš kako se svaki gost povezuje s njim i koliki mu je ping.",
-        "hostClosed": "Svet je zatvoren. Putanje gostiju se prikazuju samo dok je otvoren. Ispod je ping sa ovog računara do naših releja.",
-        "hostEmpty": "Trenutno nema gostiju u svetu. Njihove putanje će se pojaviti kada neko uđe. Ispod je ping sa ovog računara do naših releja.",
+        "hostClosed": "Svet je zatvoren. Kako se gosti povezuju sa svetom možeš da vidiš samo dok je svet otvoren. Ispod je ping sa ovog računara do naših releja.",
+        "hostEmpty": "Trenutno nema gostiju u svetu. Kada se neko pridruži, videćeš kako se povezao. Ispod je ping sa ovog računara do naših releja.",
         "guests": "Gosti u svetu",
         "searchingGuest": "Traženje putanje",
         "hostWhy": "Zašto neki koriste relej",
@@ -7787,11 +7797,11 @@
       "title": "Prijatelji",
       "close": "Zatvori",
       "allChats": "Sva ćaskanja",
-      "signedOut": "Za prijatelje, ćaskanja i pozive u svetove potreban ti je nalog Launchera, pa su ti dostupni na svakom računaru. Nalog je besplatan.",
+      "signedOut": "Za dodavanje prijatelja, ćaskanje i slanje poziva u svetove potreban ti je besplatan nalog Launchera. Prijavi se na bilo kom računaru da vidiš svoje prijatelje, ćaskanja i pozive.",
       "offline": "Nema veze. Pokušavamo ponovo…",
       "noFriends": "Još nemaš prijatelje. Dodaj nekoga pomoću nadimka.",
       "noRequests": "Nema zahteva.",
-      "incoming": "Žele da ti budu prijatelji",
+      "incoming": "Zahtevi za prijateljstvo",
       "outgoing": "Poslati",
       "addLabel": "Dodaj prijatelja po nadimku",
       "addHint": "Tačan nadimak, onako kako piše u Launcheru.",
@@ -7828,8 +7838,8 @@
       "reported": "Prijava je poslata. Hvala.",
       "reportReason": "Šta nije u redu s porukom?",
       "linkWarning": "Ova poruka sadrži vezu koja vodi van Launchera. Tamo nikad ne unosi lozinku svog naloga, a modove instaliraj samo iz kataloga.",
-      "spreadWarning": "Ova veza je poslata mnogim prijateljima za nekoliko minuta. To se dešava s hakovanim nalozima, zato je ne otvaraj.",
-      "spreadBanner": "Nalog igrača {nick} je možda hakovan: s njega je ista veza poslata mnogim prijateljima. Ne otvaraj je i ne šalji nikakve kodove. Proveri s prijateljem na neki drugi način.",
+      "spreadWarning": "Ova veza je poslata mnogim prijateljima za nekoliko minuta. To se često dešava kada je nalog hakovan, zato je ne otvaraj.",
+      "spreadBanner": "Nalog igrača {nick} je možda hakovan: s njega je ista veza poslata mnogim prijateljima. Ne otvaraj je i ne šalji nikakve kodove. Pitaj prijatelja van ovog ćaskanja da li je poslao tu vezu.",
       "secretWarning": "U ovoj poruci se traži lozinka ili kod. Nikome ih ne daj, čak ni prijatelju: tako se kradu nalozi. Ako ovo ne liči na tvog prijatelja, možda mu je nalog hakovan.",
       "secretGive": "Izgleda da šalješ lozinku ili kod za prijavu. Prevaranti ih traže, čak se i predstavljaju kao prijatelji.",
       "secretGiveSend": "Ipak pošalji",
@@ -7847,7 +7857,7 @@
       "showOnline": "Pokaži prijateljima da sam na mreži",
       "muted": "Ne možeš da šalješ poruke do {until}: moderator ti je zabranio pisanje.",
       "mutedForGood": "Ne možeš da šalješ poruke: moderator ti je zabranio pisanje.",
-      "banned": "Moderator ti je onemogućio prijatelje i ćaskanja do {until}.",
+      "banned": "Moderator ti je onemogućio pristup prijateljima i ćaskanjima do {until}.",
       "bannedForGood": "Moderator ti je onemogućio pristup prijateljima i ćaskanjima.",
       "spam": "Neželjene poruke",
       "declineAll": "Odbij sve",
@@ -8125,7 +8135,7 @@
         "acceptSwitch": "Primaj zahteve za prijateljstvo",
         "sameList": "Ovo je ista lista kao u Minecraftu 26.2 i novijim verzijama. Prijatelji te ne vide na mreži samo zato što je launcher otvoren."
       },
-      "allRequests": "{count, plural, =1 {Otvori zahtev} one {Svi zahtevi (#)} few {Svi zahtevi (#)} other {Svi zahtevi (#)}}",
+      "allRequests": "{count, plural, =1 {Otvori zahtev} one {Svi zahtevi (#)} few {Sva # zahteva} other {Svih # zahteva}}",
       "emotes": {
         "open": "Emodžiji i stikeri",
         "stickersTab": "Fenek",
@@ -8224,7 +8234,6 @@
         "suggested": "Hvala! Tim će pogledati šta da doda na stranice za pomoć.",
         "suggestedMark": "Poslato timu",
         "show": "Pokaži: {place}",
-        "openProject": "Otvori {title}",
         "act": {
           "doIt": "Uradi",
           "undo": "Opozovi",
@@ -8241,7 +8250,6 @@
           "installNoFit": "Za {title} nema verzije za ovu instalaciju",
           "place": "Instalacija „{name}“ · Minecraft {version}",
           "into": "U „{name}“ · Minecraft {version}",
-          "openProject": "Otvori stranicu",
           "installDone": "{title}: instalirano",
           "already": "Ovde je već tako",
           "memory": "Memorija za igru: {amount}",
@@ -8374,7 +8382,9 @@
           "askAgain": "Ovo nije pomoglo. Odgovori drugačije."
         }
       },
-      "safetyTipShort": "Nikome ne otkrivaj lozinku ni kodove iz imejlova i SMS poruka, čak ni prijateljima."
+      "safetyTipShort": "Nikome ne otkrivaj lozinku ni kodove iz imejlova i SMS poruka, čak ni prijateljima.",
+      "askTitle": "Prijavi se da pitaš Feneka",
+      "askSignedOut": "Sačuvali smo tvoje pitanje. Biće ovde kada se prijaviš. Nalog je besplatan."
     },
     "voice": {
       "call": "Pozovi",
@@ -11009,8 +11019,6 @@
     "The request to the game is too long.": "Zahtev za igru je predugačak.",
     "The review is too big. Remove a picture or a long file.": "Recenzija je prevelika. Ukloni neku sliku ili veliku datoteku.",
     "The room ID isn’t valid.": "Identifikator sobe nije ispravan.",
-    "The room uses a different Minecraft version than its installation.": "Soba koristi drugu verziju Minecrafta od one u njenoj instalaciji.",
-    "The room uses a different mod loader than its installation.": "Soba koristi drugi učitavač modova od onog u njenoj instalaciji.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "Modovi sobe su promenjeni ili još nisu spremni. Pokušaj ponovo za koji trenutak.",
     "The game session disappeared.": "Pokretanje je nestalo.",
     "The run folder path isn’t valid.": "Putanja do fascikle pokretanja nije ispravna.",

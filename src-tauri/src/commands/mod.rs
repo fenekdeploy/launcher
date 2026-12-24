@@ -4068,6 +4068,9 @@ pub async fn crash_solution(
             &running,
             offered.as_deref(),
         ),
+        enough: list
+            .enough
+            .contains(&crate::reports::solutions::short_name(&kind, &signature)),
     })
     .await
     .map_err(|_| {
@@ -5154,7 +5157,6 @@ pub fn fenek_open_help<R: Runtime>(app: AppHandle<R>, path: String) -> LauncherR
     use tauri_plugin_opener::OpenerExt;
     let url = crate::fenek::help_url(&path)
         .ok_or_else(|| crate::error::LauncherError::internal("Couldn’t open your browser."))?;
-    let url = external::check_allowed(&url)?;
     let opened = app
         .opener()
         .open_url(url.as_str(), None::<&str>)
@@ -9153,7 +9155,9 @@ async fn pending_setup<R: Runtime>(
                     let root = root.clone();
                     blocking(app.clone(), move |_| apply_own_picks(&root, id, &picks)).await?
                 };
-                let before = crate::mods::content::load_lock(&root, id).pack;
+                let moves = pack_moves(&instance, info.game.as_deref(), loader.as_ref());
+                let (lock, unpinned) = lock_for_pack(&root, id, moves);
+                let before = lock.pack.clone();
                 let removed = match &before {
                     Some(before) => {
                         crate::mods::pack::removed_by_player(
@@ -9174,17 +9178,14 @@ async fn pending_setup<R: Runtime>(
                     chosen.as_ref(),
                 )
                 .await;
-                let held = crate::mods::pack::held_by_pins(
-                    &mods.client,
-                    &root.game_dir(id),
-                    &crate::mods::content::load_lock(&root, id),
-                    &info,
-                )
-                .await;
+                let held =
+                    crate::mods::pack::held_by_pins(&mods.client, &root.game_dir(id), &lock, &info)
+                        .await;
                 let picks = crate::mods::pack::PackPicks {
                     removed,
                     off: off_set,
                     held,
+                    moves,
                 };
                 let res = run_pack_with_sink(
                     app,
@@ -9202,6 +9203,7 @@ async fn pending_setup<R: Runtime>(
                 drop(claim);
                 count_pack(&state, &res, "updated");
                 let (report, downloads) = res?;
+                say_unpinned(&state, unpinned);
                 follow_pack_in_own_install(&state, &instance, info.game.as_deref(), loader)?;
                 update_own_mods(app, id, &own_updates, ctx.cancel).await?;
                 crate::mods::pending::clear(&root, id);
@@ -10104,8 +10106,10 @@ async fn pack_update<R: Runtime>(
 ) -> LauncherResult<crate::mods::pack::PackReport> {
     let id = instance.id;
     copy_whole(app, id, without_copy, false).await?;
+    let moves = pack_moves(instance, info.game.as_deref(), loader.as_ref());
+    let (lock, unpinned) = lock_for_pack(root, id, moves);
     // Mods the player removed from the previous version stay out.
-    let before = crate::mods::content::load_lock(root, id).pack;
+    let before = lock.pack.clone();
     let removed = match &before {
         Some(before) => {
             crate::mods::pack::removed_by_player(&mods.client, &root.game_dir(id), before, info)
@@ -10127,15 +10131,15 @@ async fn pack_update<R: Runtime>(
         }
         None => Default::default(),
     };
-    let held = crate::mods::pack::held_by_pins(
-        &mods.client,
-        &root.game_dir(id),
-        &crate::mods::content::load_lock(root, id),
-        info,
-    )
-    .await;
-    let picks = crate::mods::pack::PackPicks { removed, off, held };
+    let held = crate::mods::pack::held_by_pins(&mods.client, &root.game_dir(id), &lock, info).await;
+    let picks = crate::mods::pack::PackPicks {
+        removed,
+        off,
+        held,
+        moves,
+    };
     let report = run_pack(app, mods, root, id, info, meta, picks, cancel).await?;
+    say_unpinned(&app.state::<AppState>(), unpinned);
     match info.game.as_deref() {
         Some(game)
             if game != instance.version_id
@@ -10146,6 +10150,60 @@ async fn pack_update<R: Runtime>(
         _ => follow_loader(app, instance, loader).await?,
     }
     Ok(report)
+}
+
+/// Whether a pack version takes the installation to another Minecraft version or
+/// another loader.
+fn pack_moves(
+    instance: &crate::storage::models::InstanceFile,
+    game: Option<&str>,
+    loader: Option<&crate::loader::LoaderChoice>,
+) -> bool {
+    let kind = instance.loader.as_ref().map(|l| l.kind);
+    match game {
+        Some(game) => game != instance.version_id || loader.map(|l| l.kind) != kind,
+        // A pack that names no Minecraft version still brings its loader.
+        None => loader.is_some_and(|l| Some(l.kind) != kind),
+    }
+}
+
+/// The installation's lock as a pack's version meets it, and how many pins it leaves
+/// out: before a move to another Minecraft or loader the mods' pins hold nothing
+/// The saved lock keeps them until the pack is in ([`PackPicks::moves`]).
+///
+/// [`PackPicks::moves`]: crate::mods::pack::PackPicks::moves
+fn lock_for_pack(
+    root: &crate::storage::paths::DataRoot,
+    id: crate::storage::paths::InstanceId,
+    moves: bool,
+) -> (crate::mods::content::ContentLock, usize) {
+    let mut lock = crate::mods::content::load_lock(root, id);
+    let unpinned = if moves {
+        crate::mods::content::unpin_mods(&mut lock)
+    } else {
+        0
+    };
+    (lock, unpinned)
+}
+
+fn say_unpinned(state: &AppState, unpinned: usize) {
+    if unpinned > 0 {
+        state.console().info(
+            "Mods: pinned mods were unpinned, the modpack moved to another Minecraft or loader",
+        );
+    }
+}
+
+/// LiteLoader stays next to Forge only, and only with a build for the game version.
+fn liteloader_after_move(
+    liteloader: Option<String>,
+    game: &str,
+    loader: Option<&crate::loader::LoaderChoice>,
+) -> Option<String> {
+    liteloader.filter(|version| {
+        loader.is_some_and(|l| l.kind == crate::loader::LoaderKind::Forge)
+            && crate::loader::liteloader::build(game, version).is_ok()
+    })
 }
 
 /// The installation moved to the pack's Minecraft version and loader
@@ -10169,6 +10227,7 @@ fn follow_game<R: Runtime>(
     state.activity().ensure_instance_idle(instance.id)?;
     state.update_instance(instance.id, |i| {
         i.version_id = game.to_owned();
+        i.liteloader = liteloader_after_move(i.liteloader.take(), game, loader.as_ref());
         i.loader = loader;
         i.manifest_sha1 = None;
         i.health = crate::storage::models::InstallationHealth::NotInstalled;
@@ -10201,6 +10260,7 @@ fn follow_pack_in_own_install(
             }
             state.update_instance(instance.id, |i| {
                 i.version_id = game.to_owned();
+                i.liteloader = liteloader_after_move(i.liteloader.take(), game, loader.as_ref());
                 i.loader = loader;
                 i.manifest_sha1 = None;
                 i.health = crate::storage::models::InstallationHealth::NotInstalled;
@@ -10242,7 +10302,7 @@ async fn follow_loader<R: Runtime>(
                 instance_id: instance.id,
                 version: loader.version,
                 without_copy: false,
-                kind: None,
+                kind: Some(loader.kind),
             },
         };
         blocking(app.clone(), move |state| state.set_instance_loader(change)).await?;
@@ -11292,7 +11352,21 @@ pub async fn mods_pack_due<R: Runtime>(
     if crate::mods::online(&state).is_err() {
         return Ok(None);
     }
-    let found = crate::mods::pack::newest(&mods(&app).client, &pack, &instance.version_id).await?;
+    let client = &mods(&app).client;
+    let found = match crate::mods::pack::newest(client, &pack, &instance.version_id).await? {
+        // A version the catalog is still keeping, or holds back, is offered once it can
+        // go in: an update that can't would keep a friend with "Update without asking"
+        // from playing at all.
+        crate::mods::pack::Newest::Newer { version }
+            if !client
+                .pack(&version.id, false)
+                .await
+                .is_ok_and(|p| p.ready()) =>
+        {
+            crate::mods::pack::Newest::Latest
+        }
+        found => found,
+    };
     let revoked = found == crate::mods::pack::Newest::Revoked;
     let due = crate::mods::pack::due_of(&pack, found);
     // What Play found (stage 4): a version to offer, or the code taken
@@ -16022,6 +16096,35 @@ pub fn worlds_cancel<R: Runtime>(app: AppHandle<R>) {
     worlds(&app).cancel();
 }
 
+/// The host plays mods the catalog does not have: the guest joins with an installation
+/// of their own.
+fn host_mods_needed() -> LauncherError {
+    LauncherError::invalid_input(
+        "Choose one of your installations with the host’s mods to join this world.",
+    )
+}
+
+/// Before the room's installation follows its host to another Minecraft version or
+/// loader: work on its mods ends first, or nothing changes.
+fn room_mods_idle<R: Runtime>(
+    app: &AppHandle<R>,
+    room: &str,
+    version: &str,
+    loader: Option<&crate::loader::LoaderChoice>,
+) -> LauncherResult<()> {
+    let state = app.state::<AppState>();
+    let moved = state
+        .instance_ids()
+        .into_iter()
+        .filter_map(|id| state.instance(id))
+        .find(|i| i.world_room.as_deref() == Some(room))
+        .filter(|i| i.version_id != version || i.loader.as_ref() != loader);
+    match moved {
+        Some(instance) => mods(app).content.ensure_idle(instance.id),
+        None => Ok(()),
+    }
+}
+
 /// The installation a room plays, made on first use. A guest of a world
 /// with mods gets the room pack in it, once they agreed: `accept` is the
 /// SHA-256 of the room pack they were shown.
@@ -16042,7 +16145,16 @@ pub async fn worlds_instance<R: Runtime>(
     {
         return room_pack_instance(&app, &found, pack, accept.as_deref()).await;
     }
+    if local.is_none() && found.custom_mods {
+        return Err(host_mods_needed());
+    }
     let generation = local.as_ref().and_then(|w| w.pack.as_ref());
+    room_mods_idle(
+        &app,
+        &found.id,
+        &found.minecraft,
+        generation.map(|p| &p.loader),
+    )?;
     let instance = state.room_instance(
         &found.id,
         &found.name,
@@ -16050,6 +16162,21 @@ pub async fn worlds_instance<R: Runtime>(
         generation.map(|p| p.loader.clone()),
         generation.map_or(0, |p| u32::try_from(p.mods().count()).unwrap_or(u32::MAX)),
     )?;
+    if local.is_none()
+        && let Some(root) = state.data_root()
+        && crate::mods::content::load_lock(&root, instance.id)
+            .pack
+            .is_some()
+    {
+        // The host opened the world without mods since: the room's pack goes.
+        mods(&app).content.ensure_idle(instance.id)?;
+        state.activity().ensure_instance_idle(instance.id)?;
+        crate::mods::pending::clear(&root, instance.id);
+        let id = instance.id;
+        tauri::async_runtime::spawn_blocking(move || crate::mods::pack::take_out(&root, id))
+            .await
+            .map_err(|_| LauncherError::internal("A file check stopped unexpectedly."))??;
+    }
     if let Some(world) = local.filter(|w| w.pack.is_some()) {
         worlds.place_client(&world, instance.id).await?;
     }
@@ -16088,14 +16215,14 @@ pub async fn worlds_prepared<R: Runtime>(app: AppHandle<R>, room: String) -> Lau
     if worlds.local_world_of(&found).is_some() {
         return Ok(true);
     }
-    let Some(pack) = found.guest_pack() else {
-        return Ok(true);
-    };
     let Some(root) = state.data_root() else {
         return Ok(false);
     };
     let installed = crate::mods::content::load_lock(&root, instance.id).pack;
-    Ok(installed.is_some_and(|p| p.version_id == pack.version))
+    Ok(match found.guest_pack() {
+        Some(pack) => installed.is_some_and(|p| p.version_id == pack.version),
+        None => installed.is_none() && instance.loader.is_none(),
+    })
 }
 
 fn room_pack_changed() -> crate::error::LauncherError {
@@ -16135,6 +16262,7 @@ async fn room_pack_instance<R: Runtime>(
     if version.id != pack.version {
         return Err(room_pack_changed());
     }
+    room_mods_idle(app, &room.id, &room.minecraft, Some(&loader))?;
     let instance = state.room_instance(
         &room.id,
         &room.name,
@@ -16205,11 +16333,7 @@ pub async fn worlds_play<R: Runtime>(
     let nick = crate::worlds::app::nick_of(&state)?;
     let found = worlds(&app).client.room(&room).await?;
     let instance = if found.custom_mods && worlds(&app).local_world_of(&found).is_none() {
-        let id = request.payload.instance_id.ok_or_else(|| {
-            crate::error::LauncherError::invalid_input(
-                "Choose one of your installations with the host’s mods to join this world.",
-            )
-        })?;
+        let id = request.payload.instance_id.ok_or_else(host_mods_needed)?;
         let chosen = state
             .instance(id)
             .ok_or_else(crate::error::LauncherError::instance_not_found)?;
@@ -16250,7 +16374,9 @@ pub async fn worlds_play<R: Runtime>(
             let installed = crate::mods::content::load_lock(&root, instance.id)
                 .pack
                 .map(|p| p.version_id);
-            if installed.as_deref() != found.pack.as_ref().map(|p| p.version.as_str()) {
+            if instance.version_id != found.minecraft
+                || installed.as_deref() != found.pack.as_ref().map(|p| p.version.as_str())
+            {
                 return Err(crate::error::LauncherError::invalid_input(
                     "The host changed the room's mods. Press Play again to get them.",
                 ));
@@ -16334,6 +16460,61 @@ fn plain_version(text: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::{export_file_name, window_title};
+
+    #[test]
+    fn a_pack_moves_by_its_minecraft_or_its_loader() {
+        use crate::loader::{LoaderChoice, LoaderKind};
+        let loader = |kind| LoaderChoice {
+            kind,
+            version: "1.0".to_owned(),
+        };
+        let (forge, fabric) = (loader(LoaderKind::Forge), loader(LoaderKind::Fabric));
+        let mut on = crate::storage::reconcile::tests::summary(
+            crate::storage::models::InstallationHealth::Ready,
+        );
+        on.loader = Some(forge.clone());
+        let moves = |game, loader| super::pack_moves(&on, game, loader);
+        assert!(!moves(Some("1.21.1"), Some(&forge)));
+        assert!(moves(Some("1.21.4"), Some(&forge)));
+        assert!(moves(Some("1.21.1"), Some(&fabric)));
+        assert!(moves(Some("1.21.1"), None));
+        // Without a Minecraft version of its own the loader alone tells.
+        assert!(moves(None, Some(&fabric)));
+        assert!(!moves(None, Some(&forge)));
+        assert!(!moves(None, None));
+    }
+
+    #[test]
+    fn liteloader_follows_a_pack_only_to_forge_with_a_build_for_its_game() {
+        use crate::loader::{LoaderChoice, LoaderKind};
+        let forge = LoaderChoice {
+            kind: LoaderKind::Forge,
+            version: "1.12.2-14.23.5.2860".to_owned(),
+        };
+        let fabric = LoaderChoice {
+            kind: LoaderKind::Fabric,
+            version: "0.16.5".to_owned(),
+        };
+        let lite = || Some("1.12.2-SNAPSHOT".to_owned());
+        assert_eq!(
+            super::liteloader_after_move(lite(), "1.12.2", Some(&forge)),
+            lite()
+        );
+        // Another game with no such build, another loader, or none: it goes.
+        assert_eq!(
+            super::liteloader_after_move(lite(), "1.20.1", Some(&forge)),
+            None
+        );
+        assert_eq!(
+            super::liteloader_after_move(lite(), "1.12.2", Some(&fabric)),
+            None
+        );
+        assert_eq!(super::liteloader_after_move(lite(), "1.12.2", None), None);
+        assert_eq!(
+            super::liteloader_after_move(None, "1.12.2", Some(&forge)),
+            None
+        );
+    }
 
     #[test]
     fn a_safari_version_is_digits_and_dots() {

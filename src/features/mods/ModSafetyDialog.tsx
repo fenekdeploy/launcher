@@ -199,6 +199,7 @@ export function ModSafetyDialog(props: ModSafetyDialogProps) {
               {t.addWithoutSandbox}
             </Button>
             <Button
+              data-closes
               variant="ghost"
               size="small"
               disabled={busy}
@@ -312,6 +313,7 @@ export function ModSafetyDialog(props: ModSafetyDialogProps) {
             {/* With the sandbox beside them there are three already: the cross says no. */}
             {(blocked || !canOfflineSandbox) && (
               <Button
+                data-closes
                 variant="ghost"
                 size="small"
                 disabled={busy}

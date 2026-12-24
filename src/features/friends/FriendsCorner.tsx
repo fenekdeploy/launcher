@@ -39,7 +39,7 @@ import { PackDialog } from '../mods/PackDialog';
 import { bestPack, bestVersion } from '../mods/versions';
 import { FenekChat, FenekRow } from './FenekChat';
 import type { InstallEnd } from './fenekActions';
-import { FENEK } from './fenekStore';
+import { FENEK, handed } from './fenekStore';
 import { openCrashSheet } from '../instances/crashSheetOpen';
 import { focusLost } from './focus';
 import { openReview } from '../reviews/openReview';
@@ -679,7 +679,10 @@ function FriendsSheet({
         }
       />
     ) : (
-      <SignedOut onOpenAccounts={onOpenAccounts} />
+      <SignedOut
+        asking={place.room === FENEK && handed() !== null}
+        onOpenAccounts={onOpenAccounts}
+      />
     );
   } else {
     const label = (item: Tab) => {
@@ -822,7 +825,6 @@ function FriendsSheet({
                         openReview({ kind: 'question', message: question });
                       }
                     }}
-                    onProject={openProject}
                     actContext={{ settings, instance: chosenInstance, crashed, memoryMax }}
                     instances={game.instances}
                     hands={{

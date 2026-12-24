@@ -2773,7 +2773,7 @@
       "cause": "Sabab",
       "fix": "Nima qiliş kerak",
       "known": "Launcher jamoasidan yeçim",
-      "evidence": "Buni körsatuvçi satrlar",
+      "evidence": "Jurnaldagi xatolik satrlari",
       "suspects": "Xatolik hisobotida körsatilgan modlar: {mods}",
       "report": "Xatolik hisoboti: {file}",
       "exitCode": "Çiqiş kodi {code}",
@@ -2785,16 +2785,16 @@
       "updateMod": "{title} — yangilaş",
       "unpinAndUpdate": "{title} — mahkamlanişini oliş va yangilaş",
       "installMod": "{title} — örnatiş",
-      "tellMore": "Batafsil aytib beriş",
+      "tellMore": "Bizga yoziş",
       "moreOnSite": "Saytda batafsil",
       "afterUpdate": "Modlar özgargandan keyin öyin töxtadi.",
       "disableMod": "{name} — öçiriş",
       "raiseMemory": "Öyinga {memory} ajratiş",
       "installJava": "Java {major} örnatiş",
-      "modOff": "{name} öçirildi. Öyinni qayta işga tuşiring. Modni şu yerda yoki modlar röyxatida qayta yoqişingiz mumkin.",
+      "modOff": "{name} öçirildi. Uni şu yerda yoki modlar röyxatida qayta yoqişingiz mumkin.",
       "modOn": "Qayta yoqiş",
       "modBackOn": "{name} qayta yoqildi.",
-      "memoryRaised": "Endi öyinga {memory} xotira ajratildi. Uni qayta işga tuşiring.",
+      "memoryRaised": "Endi öyinga {memory} xotira ajratildi.",
       "javaChosen": "Launcher Java {major} örnatyapti. Örnatiş tugagaç, öyinni işga tuşiring.",
       "switchGraphics": "{backend} bilan boşlaş",
       "graphicsChosen": "Endi öyin nusxasi {backend} bilan işga tuşadi. Uning sozlamalarida «Öyindagidek» holatiga qaytişingiz mumkin.",
@@ -3053,17 +3053,17 @@
       },
       "search": {
         "title": "Aybdorni topiş",
-        "offer": "Launcher modlarning yarmini öçirib, öyinni boş menyugaça işga tuşiradi. Buni bitta yoki ikkita mod qolgunça takrorlaydi. Olamlar oçilmaydi, barça modlar avvalgi holatiga qaytariladi.",
+        "offer": "Launcher modlarning yarmini öçirib, öyinni işga tuşiradi va asosiy menyu oçilişini kutadi. Buni bitta yoki ikkita mod qolgunça takrorlaydi. Olamlar oçilmaydi, barça modlar avvalgi holatiga qaytariladi.",
         "start": "Aybdorni topiş",
         "estimate": "taxminan {runs, plural, one {# marta işga tuşiriş} other {# marta işga tuşiriş}}, ~{minutes} daq",
         "worldTitle": "Bu olamda aybdorni topiş",
-        "worldOffer": "Launcher modlarning yarmini öçirib, har safar {world} olamining nusxasida bir neça daqiqa öynaydi. Buni bitta yoki ikkita mod qolgunça takrorlaydi. Asl olamingiz oçilmaydi, barça modlar avvalgi holatiga qaytariladi.",
+        "worldOffer": "Launcher modlarning yarmini öçirib, {world} olamining nusxasini bir neça daqiqaga işga tuşiradi. Buni bitta yoki ikkita mod qolgunça takrorlaydi. Asl olamingiz oçilmaydi, barça modlar avvalgi holatiga qaytariladi.",
         "worldStart": "Bu olamda qidiriş",
         "askingWorld": "Öyin bu olamda bir neça daqiqa yopilib qolmay işladimi?",
         "heading": "Aybdorni qidiriş",
         "reading": "Modlar öqilmoqda…",
         "run": "~{about} tadan {run}-işga tuşiriş",
-        "suspects": "{suspects, plural, one {# ta mod hali ham şubha ostida.} other {# ta mod hali ham şubha ostida.}} Öyin oynasi özidan özi oçilib-yopiladi, heç narsani bosişingiz kerak emas.",
+        "suspects": "{suspects, plural, one {# ta mod hali ham şubha ostida} other {# ta mod hali ham şubha ostida}}. Öyin oynasi özidan özi oçilib-yopiladi, heç narsa bosişingiz şart emas.",
         "stop": "Töxtatiş va qaytariş",
         "asking": "Öyin oçildimi?",
         "askingHint": "Qiyofa modi buni aniqlay olmadi. Öyin oynasiga qarang.",
@@ -3096,9 +3096,10 @@
         "close": "Yopiş",
         "unfinished": "Aybdorni qidiriş tugamagan, ayrim modlar hali ham öçirilgan.",
         "resume": "Davom ettiriş",
-        "putBack": "Avvalgi holatga qaytariş",
+        "putBack": "Modlarni qaytariş",
         "damaged": "Qidiruv yozuvi buzilgan, şu sababli Launcher modlarni özi qaytara olmaydi. Öçirilgan modlarning fayl nomi .disabled bilan tugaydi. Ularni «Modlar» varaqasida qayta yoqişingiz mumkin.",
-        "forget": "Qidiruvni unutiş"
+        "forget": "Qidiruv yozuvini öçiriş",
+        "begin": "Qidiruvni boşlaş"
       },
       "changes": {
         "title": "Oxirgi muammosiz öyindan beri nima özgaribdi",
@@ -3204,22 +3205,23 @@
         "fix": "Keyingi safar modlar ro‘yxatida qidiruv va saralashdan foydalanmang. Modlaringiz va olamlaringiz joyida."
       },
       "memorySaveFix": "«Xotira sarfini kamaytiriş» tugmasini bosing: Launcher {mod} modini qöşadi. Bu mod bilan öyin kamroq xotira işlatadi, olamingiz esa özgarmaydi. Öyin baribir yopilib qolsa, köriniş masofasini kamaytiring yoki ayrim modlarni olib taşlang.",
-      "memorySaved": "{mod} modi qöşildi. Endi öyin kamroq xotira işlatadi. Uni qayta işga tuşiring. Modni modlar röyxatidan olib taşlaşingiz mumkin."
+      "memorySaved": "{mod} modi qöşildi. Endi öyin kamroq xotira işlatadi. Uni qayta işga tuşiring. Modni modlar röyxatidan olib taşlaşingiz mumkin.",
+      "moreShort": "Batafsil",
+      "playAgain": "Qayta öynaş"
     },
     "reports": {
       "offer": "Dasturchilarga hisobot yuboriş",
       "title": "Dasturchilarga hisobot",
-      "intro": "Hisobotlar öyinning kutilmaganda yopilişiga sabab bölgan xatolarni tuzatiş va yaxşiroq tuşuntirişga yordam beradi. Yuborişdan oldin yuboriladigan barça ma’lumotlarni quyida körişingiz mumkin.",
-      "privacy": "Hisobotdan çat, öyinçilar ismlari, IP va server manzillari, olam nomlari, identifikatorlar va şaxsiy papkangizga yöl olib taşlanadi. Mod nomlari va versiyalari qoladi.",
+      "intro": "Hisobotlar kutilmagan yopilişlarga sabab bölgan xatolarni tuzatiş va ularni yaxşiroq tuşuntirişga yordam beradi. Yuborişdan oldin yuboriladigan barça ma’lumotlarni quyida körişingiz mumkin.",
+      "privacy": "Hisobotdan çat, öyinçilar ismlari, IP va server manzillari, olam nomlari, identifikatorlar va uy papkangizga olib boruvçi yöl olib taşlanadi. Mod nomlari va versiyalari qoladi.",
       "loading": "Hisobot tayyorlanmoqda…",
-      "removed": "Olib taşlandi: {chatLines, number} ta çat satri, {names, number} ta ism, {addresses, number} ta manzil, {worlds, number} ta olam nomi, {ids, number} ta identifikator.",
+      "removed": "Olib taşlandi: {chatLines, plural, one {# ta çat satri} other {# ta çat satri}}, {names, plural, one {# ta ism} other {# ta ism}}, {addresses, plural, one {# ta manzil} other {# ta manzil}}, {worlds, plural, one {# ta olam nomi} other {# ta olam nomi}}, {ids, plural, one {# ta identifikator} other {# ta identifikator}}.",
       "files": "Yuboriladigan fayllar",
       "show": "Yuboriladigan ma’lumotlarni köriş",
       "note": "Nima qilayotgan edingiz? (ixtiyoriy)",
       "noteHint": "Masalan: modlar qöşgandan keyin olamni oçganimda öyin yopilib qoldi.",
       "send": "Yuboriş",
       "sending": "Yuborilmoqda…",
-      "cancel": "Bekor qiliş",
       "sent": "Rahmat! Hisobot yuborildi.",
       "queued": "Xizmat hozirça işlamayapti. Hisobot saqlandi va keyinroq avtomatik yuboriladi.",
       "helped": "Bu tuşuntiriş yordam berdimi?",
@@ -3228,7 +3230,7 @@
       "thanks": "Javobingiz uçun rahmat.",
       "failureTitle": "Launcherda xatolik yuz berdi",
       "failureKinds": {
-        "panic": "Içki xatolik tufayli Launcherning bir qismi işlaşdan töxtadi.",
+        "panic": "Içki xatolik tufayli Launcherning ayrim funksiyalari işlaşdan töxtadi.",
         "frontend": "Launcher oynasida xatolik yuz berdi.",
         "unclean_exit": "Ötgan safar Launcher töğri yopilmagan.",
         "hang": "Launcher bir muddat javob bermay qoldi."
@@ -3238,10 +3240,11 @@
       "dismiss": "Yubormaslik",
       "tellMore": "Batafsil aytiş",
       "reportShown": "Xato haqida xabar beriş",
-      "brokenTitle": "Bu ekran işlamay qoldi",
-      "brokenBody": "Launcher oynasida xatolik yuz berdi, lekin Launcherning qolgan qismi işlayapti. Qayta urinib köring, oynani qayta yuklang yoki hisobot yuboring.",
+      "brokenTitle": "Bu ekranni körsatib bölmadi",
+      "brokenBody": "Launcher oynasida xatolik yuz berdi, lekin Launcherning qolgan funksiyalari işlayapti. Qayta urinib köring, oynani qayta yuklang yoki hisobot yuboring.",
       "tryAgain": "Qayta uriniş",
-      "reload": "Oynani qayta yuklaş"
+      "reload": "Oynani qayta yuklaş",
+      "offerShort": "Hisobot yuboriş"
     },
     "logShare": {
       "action": "Jurnal havolasini ulashish",
@@ -3257,7 +3260,6 @@
       "tail": "Fayl {size} dan katta. Shuning uchun havolada faqat uning oxirgi qismi ko‘rinadi. Odatda xato shu qismda bo‘ladi.",
       "make": "Havola yaratiş",
       "making": "Havola yaratilmoqda…",
-      "cancel": "Bekor qiliş",
       "made": "Havoladan nusxa olindi. Uni jurnalni so‘rashgan joyga joylang.",
       "madeNotCopied": "Havola tayyor. Undan nusxa oling va jurnalni so‘rashgan joyga joylang.",
       "copy": "Nusxa oliş",
@@ -4954,7 +4956,10 @@
         "updateTo": "{number} gacha yangilash",
         "rollBack": "{number} ga qaytish",
         "turnOff": "O‘chirish",
-        "replace": "{loader}ga mos versiyaga almaştiriş"
+        "replace": "{loader}ga mos versiyaga almaştiriş",
+        "needed": "{title} uchun kerak, ammo o‘rnatilmagan.",
+        "neededVersion": "{title} uchun{versions} versiyasi kerak, ammo {found} o‘rnatilgan.",
+        "looking": "Katalogdan qidirilmoqda…"
       },
       "launchCheck": {
         "title": "Öyin işga tuşmasligi mumkin",
@@ -4974,7 +4979,8 @@
         "driverHelp": "Drayverning bu versiyasida boşqa öyinçilarning öyini tez-tez yopilib qolayotganini köryapmiz. Baribir işga tuşirsangiz, bu versiya haqida qayta söramaymiz.",
         "driverText": "{maker} drayverining {version} versiyasida öyin tez-tez yopilib qoladi. Yangiroq drayver bu muammoni hal qilişi mumkin.",
         "driverTextFix": "{maker} drayverining {version} versiyasida öyin tez-tez yopilib qoladi. {fix} versiyasida bu muammo tuzatilgan.",
-        "driverUpdate": "Videodrayverni yangilaş"
+        "driverUpdate": "Videodrayverni yangilaş",
+        "help": "Launcher mod fayllarini öqib, nima yetişmayotganini aniqladi. Ba’zan öyin şunday ham işga tuşadi."
       },
       "world": {
         "title": "{title} xaritasini {name} ga qöşiş",
@@ -5407,7 +5413,7 @@
         "foundForLoader": "{loader} uchun {count, plural, one {# ta loyiha} other {# ta loyiha}}",
         "loadingMore": "Yana yuklanmoqda… {total} tadan {shown} tasi",
         "capped": "Dastlabki {count} tasi ko‘rsatildi. Qolganlarini ko‘rish uchun qidiruvni aniqlashtiring.",
-        "loadFailed": "Keyingi loyihalarni yuklab bo‘lmadi.",
+        "loadFailed": "Qolgan loyihalarni yuklab bo‘lmadi.",
         "tryAgain": "Qayta urinish",
         "badGame": "O‘yin versiyasida faqat harflar, raqamlar va nuqtalar bo‘lishi mumkin, masalan, 1.21.1.",
         "categories": "Turkumlar",
@@ -5424,7 +5430,7 @@
         "fewerCollections": "Saralanmalarni yig‘ish",
         "previousCollections": "Oldingi saralanmalar",
         "nextCollections": "Keyingi saralanmalar",
-        "fitsInstallation": "O‘yin nusxangizga mos",
+        "fitsInstallation": "Öyin nusxangizga mos",
         "andMore": "{names} va yana {count} ta",
         "presets": {
           "popular-week": "Haftaning mashhurlari",
@@ -5436,7 +5442,7 @@
           "popular-week": "Bu hafta yuklab olishlar soni eng ko‘p oshgan loyihalar",
           "new": "Oxirgi {days, plural, one {# kunda} other {# kunda}} katalogga qo‘shilgan",
           "players-packs": "O‘yinchilar katalogda e’lon qilgan mod to‘plamlari",
-          "by-players": "Launcher o‘yinchilari yaratgan"
+          "by-players": "Fenek Launcher ishlatadigan o‘yinchilar yaratgan"
         },
         "add": "Qo‘shish",
         "open": "Ochish",
@@ -5444,7 +5450,7 @@
         "resume": "{when} shu yerda to‘xtagansiz",
         "nothingHint": "Boshqa so‘zlarni sinab ko‘ring yoki filtrlarni kamaytiring.",
         "showAll": "Mos kelmaganlar ham",
-        "askCatalog": "Katalogga qo‘shishni so‘rash",
+        "askCatalog": "Katalogga taklif qilish",
         "categoryNames": {
           "mod": {
             "optimization": "Optimallashtirish",
@@ -5509,9 +5515,9 @@
             "technology": "Texnika va fantastika",
             "magic": "Sehr-jodu",
             "quests": "Kvestlar",
-            "challenging": "Hardkor va ekspert",
+            "challenging": "Hardkor va murakkab",
             "combat": "Jang va PvP",
-            "kitchen-sink": "Katta töplamlar",
+            "kitchen-sink": "Hammasi bir töplamda",
             "lightweight": "Yengil",
             "vanilla-plus": "Vanilla+",
             "optimization": "Optimallashtirish",
@@ -5529,7 +5535,9 @@
           }
         },
         "ownVersion": "bu öyin nusxasi",
-        "versionList": "O‘yin versiyalari"
+        "versionList": "O‘yin versiyalari",
+        "leftOut": "Barcha so‘zlarga mos hech narsa topilmadi. {words} so‘zlarini hisobga olmasak, mana bu natijalar chiqadi.",
+        "anyWords": "Barcha so‘zlarga mos natija topilmadi. Mana eng yaqin natijalar."
       },
       "share": {
         "button": "Ulashish",
@@ -6188,7 +6196,7 @@
         "restartMod": "Bunga «{mod}» modi sabab bölgan bölishi mumkin.",
         "restartCount": "Shu soatdagi qayta ishga tushirishlar: {count}/{limit}.",
         "rescue": {
-          "title": "{count, plural, one {Server bir soatda # marta ishdan chiqdi, shuning uchun olam yopildi. Olam saqlangan.} other {Server bir soatda # marta ishdan chiqdi, shuning uchun olam yopildi. Olam saqlangan.}}",
+          "title": "{count, plural, one {Server bir soatda # marta ishdan chiqdi, shuning uchun olam yopildi.} other {Server bir soatda # marta ishdan chiqdi, shuning uchun olam yopildi.}}",
           "mod": "Muammoga «{mod}» modi sabab bölayotgan bölishi mumkin.",
           "modShared": "Bu mod döstlaringizga ham kerak, shuning uchun uni olam modlari bölimida faqat hamma uchun birdaniga öchirish mumkin.",
           "restore": "{time} dagi zaxira nusxasini tiklash",
@@ -6200,7 +6208,9 @@
           "restoreConfirm": "Olam {time} dagi zaxira nusxasidan tiklansinmi? Undan keyin qurilgan narsalar yöqoladi. Olamning hozirgi holati ham zaxira nusxasi qilib saqlanadi.",
           "restored": "Olam zaxira nusxasidan tiklandi. Uni qayta ochish uchun «Öynash»ni bosing.",
           "disabled": "Serverda «{mod}» modi öchirildi. Olamni qayta ochish uchun «Öynash»ni bosing.",
-          "sent": "Hisobot yuborildi. Rahmat!"
+          "sent": "Hisobot yuborildi. Rahmat!",
+          "saved": "Olamingiz saqlangan.",
+          "lastMinutes": "Oxirgi bir necha daqiqadagi özgarishlar saqlanmagan bölishi mumkin."
         },
         "memory": "Xotira: {used}/{max}"
       },
@@ -6654,7 +6664,7 @@
         "spare": "Zaxirada",
         "silent": "Javob yo‘q",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Shu kompyuterdan o‘lchangan ping. O‘lchangan vaqt: {when}.",
+        "measured": "Ping {when} o‘lchangan.",
         "notMeasured": "Ping hali o‘lchanmagan.",
         "measuring": "Ping o‘lchanmoqda…",
         "map": "Vositachi serverlar xaritasi",
@@ -6673,7 +6683,7 @@
         "hostEmpty": "Hozir olamda mehmon yo‘q. Kimdir kirganda uning ulanish yo‘li ko‘rinadi. Quyida shu kompyuterdan vositachi serverlarimizgacha bo‘lgan ping ko‘rsatilgan.",
         "guests": "Olamdagi mehmonlar",
         "searchingGuest": "Ulanish yo‘li qidirilmoqda",
-        "hostWhy": "Nega ayrimlar vositachi orqali ulanadi",
+        "hostWhy": "Nega ayrim mehmonlar vositachi orqali ulanadi",
         "hostWhyRouter": "Routeringiz olamga har bir manzil uchun yangi port beradi, shuning uchun mehmonlarning kompyuterlari unga bevosita ulana olmaydi. Router sozlamalarida UPnP’ni yoqish yoki boshqa tarmoqqa ulanish ko‘pincha yordam beradi.",
         "hostWhyGuest": "Siz tomonda tarmoq yaxshi ishlayapti. Bevosita ulanishni mehmonning routeri yoki tarmog‘i bloklayotgan bo‘lishi mumkin.",
         "again": "Qayta tekshirish",
@@ -7728,14 +7738,14 @@
       "title": "Döstlar",
       "close": "Yopiş",
       "allChats": "Barça çatlar",
-      "signedOut": "Döstlar, çatlar va olamlarga takliflar uçun Launcher akkaunti kerak. Şunda ular istalgan kompyuterda siz bilan böladi. Akkaunt bepul.",
+      "signedOut": "Döst qöşiş, çatlarda yozişiş va olamlarga taklif qiliş uçun bepul Launcher akkaunti kerak. Istalgan kompyuterda akkauntingizga kiring — döstlaringiz, çatlaringiz va takliflaringiz körinadi.",
       "offline": "Aloqa yöq. Qayta urinyapmiz…",
       "noFriends": "Hali döstlar yöq. Nik orqali döst qöşing.",
       "noRequests": "Sörovlar yöq.",
-      "incoming": "Döst bölmoqçi",
+      "incoming": "Döstlik sörovlari",
       "outgoing": "Yuborilgan",
       "addLabel": "Nik orqali döst qöşiş",
-      "addHint": "Nikni Launcherda qanday körinsa, şunday yozing.",
+      "addHint": "Nik Launcherda qanday körinsa, uni aynan şunday yozing.",
       "add": "Sörov yuboriş",
       "sent": "{nick} uçun sörov yuborildi.",
       "nowFriends": "Endi siz va {nick} döstsiz.",
@@ -7769,8 +7779,8 @@
       "reported": "Şikoyat yuborildi. Rahmat.",
       "reportReason": "Unda nima muammo bor?",
       "linkWarning": "Bu xabarda havola bor. U Launcherdan taşqariga olib ötadi. U yerda akkaunt parolingizni kiritmang, modlarni esa faqat katalogdan örnating.",
-      "spreadWarning": "Bu havola bir neça daqiqada köp döstlarga yuborilgan. Buzib kirilgan akkauntlar şunday qiladi. Uni oçmang.",
-      "spreadBanner": "{nick} akkaunti buzib kirilgan bo‘lishi mumkin: undan ko‘p do‘stlarga bir xil havola yuborilgan. Uni ochmang va hech qanday kod yubormang. Do‘stingiz bilan boshqa yo‘l orqali bog‘lanib, aniqlashtiring.",
+      "spreadWarning": "Bu havola bir neça daqiqada köp döstlarga yuborilgan. Akkauntga buzib kirilganda köpinça şunday böladi, şuning uçun uni oçmang.",
+      "spreadBanner": "{nick}ning akkauntiga buzib kirilgan bölişi mumkin: undan köp döstlarga bir xil havola yuborilgan. Uni oçmang va heç qanday kod yubormang. Döstingiz bilan bu çatdan taşqarida bog‘lanib, havolani özi yuborganmi, deb sörang.",
       "secretWarning": "Bu xabarda parol yoki kod söralyapti. Ularni heç kimga, hatto döstingizga ham aytmang: akkauntlar şunday o‘g‘irlanadi. Döstingiz odatda bunday yozmasa, uning akkauntiga buzib kirilgan bölişi mumkin.",
       "secretGive": "Parol yoki kiriş kodini yuborayotganga öxşaysiz. Firibgarlar hatto özini döstingiz deb taniştirib ham ularni söraşadi.",
       "secretGiveSend": "Baribir yuboriş",
@@ -7788,8 +7798,8 @@
       "showOnline": "Tarmoqdaligimni döstlarga körsatiş",
       "muted": "{until} gacha xabar yubora olmaysiz: moderator sizga çeklov qöygan.",
       "mutedForGood": "Xabar yubora olmaysiz: moderator sizga çeklov qöygan.",
-      "banned": "Moderator siz uçun döstlar va çatlarni {until} gacha yopgan.",
-      "bannedForGood": "Moderator siz uçun döstlar va çatlarni yopgan.",
+      "banned": "Moderator döstlar va çatlardan foydalanishingizni {until} gacha cheklagan.",
+      "bannedForGood": "Moderator döstlar va çatlardan foydalanishingizni cheklagan.",
       "spam": "Spam",
       "declineAll": "Barçasini rad etiş",
       "emailNeeded": "Email manzilingizni tasdiqlasangiz, döstlar va çatlar oçiladi. Biz yuborgan xatdagi havolani oçing, söng «Qayta tekşiriş»ni bosing.",
@@ -8165,7 +8175,6 @@
         "suggested": "Rahmat! Jamoa yordam sahifalariga nima qo‘shish kerakligini ko‘rib chiqadi.",
         "suggestedMark": "Jamoaga yuborildi",
         "show": "Ko‘rsatish: {place}",
-        "openProject": "{title} — ochish",
         "act": {
           "doIt": "Bajarish",
           "undo": "Bekor qilish",
@@ -8182,7 +8191,6 @@
           "installNoFit": "{title} uchun bu o‘yin nusxasiga mos versiya yo‘q",
           "place": "«{name}» o‘yin nusxasi · Minecraft {version}",
           "into": "«{name}» ichiga · Minecraft {version}",
-          "openProject": "Sahifasini ochish",
           "installDone": "{title} o‘rnatildi",
           "already": "Bu yerda allaqachon shunday",
           "memory": "O‘yin uchun xotira: {amount}",
@@ -8315,7 +8323,9 @@
           "askAgain": "Bu yordam bermadi. Boshqacha javob ber."
         }
       },
-      "safetyTipShort": "Parolingizni, elektron xatlar va SMS orqali kelgan kodlarni heç kimga, hatto döstlaringizga ham aytmang."
+      "safetyTipShort": "Parolingizni, elektron xatlar va SMS orqali kelgan kodlarni heç kimga, hatto döstlaringizga ham aytmang.",
+      "askTitle": "Fenekdan söraş uçun kiring",
+      "askSignedOut": "Savolingizni saqlab qöydik. Akkauntingizga kirganingizdan keyin uni şu yerda körasiz. Akkaunt bepul."
     },
     "windowTitles": {
       "pickJava": "Java dasturini tanlang (java yoki javaw.exe)",
@@ -11001,8 +11011,6 @@
     "The request to the game is too long.": "Öyin uçun sörov juda uzun.",
     "The review is too big. Remove a picture or a long file.": "Fikr hajmi juda katta. Rasm yoki uzun faylni olib taşlang.",
     "The room ID isn’t valid.": "Xona identifikatori notöğri.",
-    "The room uses a different Minecraft version than its installation.": "Xonadagi Minecraft versiyasi uning öyin nusxasidagidan farq qiladi.",
-    "The room uses a different mod loader than its installation.": "Xonadagi mod yuklagiç uning öyin nusxasidagidan farq qiladi.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "Xona modlari özgargan yoki hali tayyor emas. Birozdan keyin qayta urinib köring.",
     "The game session disappeared.": "İşga tuşirilgan jarayon yöqoldi.",
     "The run folder path isn’t valid.": "İşga tuşiriş jildining yöli notöğri.",

@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
 import { HelpTip } from '../../components/HelpTip';
-import { Icon } from '../../components/Icon';
+import { Icon, type IconName } from '../../components/Icon';
 import { LogLines } from '../../components/LogLines';
 import { Notice } from '../../components/Notice';
 import { Panel } from '../../components/Panel';
 import { StatusBadge } from '../../components/StatusBadge';
-import { type MenuItem, MoreMenu } from '../../app/MoreMenu';
 import type {
   CrashAction,
   CrashDiagnosis,
@@ -36,17 +35,45 @@ import { DriverDialog } from './DriverButton';
 import { LogShareDialog } from '../logShare/LogShareDialog';
 import { ExplanationFeedback } from '../reports/ExplanationFeedback';
 import { ReportDialog } from '../reports/ReportDialog';
-import { openReview } from '../reviews/openReview';
 import { openUpdate } from '../updates/openUpdate';
 import { useRestorePoint } from '../undo/restorePoint';
 import { UndoChange } from '../undo/UndoChange';
+import { onPhone } from './onPhone';
 import styles from './CrashHelp.module.css';
-import instanceStyles from './Instances.module.css';
 
 const t = strings.crash;
 
 /** The causes the AI helper takes (`src-tauri/src/reports/help.rs`). */
 const HELPER_KINDS: readonly string[] = ['unknown', 'game_crash', 'mod_failed_to_load'];
+
+/** Causes a report teaches us about: where the game says what went wrong but not
+ * why. The others the window explains whole (a missing mod, a full disk, old Java). */
+const REPORT_KINDS: readonly string[] = [
+  'game_crash',
+  'mod_failed_to_load',
+  'mixin_failed',
+  'native_crash',
+  'phone_crash',
+  'phone_graphics',
+  'missing_native_library',
+  'broken_installation',
+  'world_load_failed',
+  'server_hang',
+  'file_access',
+  'sandbox_denied',
+];
+
+/** Actions that only open a place to look in; the rest do something about the crash. */
+const OPENS: readonly CrashAction[] = [
+  'open_mods',
+  'open_config',
+  'open_crash_reports',
+  'open_game_folder',
+  'memory_settings',
+  'java_settings',
+  'loader_settings',
+  'backups',
+];
 
 const folders: Partial<Record<CrashAction, GameFolder | null>> = {
   open_mods: 'mods',
@@ -54,6 +81,45 @@ const folders: Partial<Record<CrashAction, GameFolder | null>> = {
   open_crash_reports: 'crash-reports',
   open_game_folder: null,
 };
+
+const actionIcons: Partial<Record<CrashAction, IconName>> = {
+  open_mods: 'folder',
+  open_config: 'folder',
+  open_crash_reports: 'folder',
+  open_game_folder: 'folder',
+  memory_settings: 'memory',
+  java_settings: 'java',
+  loader_settings: 'sliders',
+  backups: 'clock',
+  repair: 'refresh',
+  update_driver: 'downloads',
+  update_mod: 'mods',
+};
+
+/** One more thing to do about the crash: a quiet word under the card's buttons, or a row of
+ * "Details". */
+interface Way {
+  key: string;
+  icon: IconName;
+  label: string;
+  disabled?: boolean;
+  onClick: () => void;
+}
+
+function Ways({ ways }: { ways: readonly Way[] }) {
+  return ways.map((way) => (
+    <Button
+      key={way.key}
+      variant="ghost"
+      size="small"
+      className={styles.way}
+      disabled={way.disabled}
+      onClick={way.onClick}
+    >
+      <Icon name={way.icon} size={18} /> {way.label}
+    </Button>
+  ));
+}
 
 interface CrashHelpProps {
   instance: InstanceSummary;
@@ -65,10 +131,21 @@ interface CrashHelpProps {
   busy: boolean;
   /** Plays the installation, as Play on the launch bar does. */
   onPlay?: ((instanceId: string) => void) | undefined;
+  /** A search for the culprit began: the window makes way for its progress. */
+  onSearch?: (() => void) | undefined;
   /** Without its own frame and title: the window after a crash is the card. */
   bare?: boolean;
+  /** The bare card's first line: the installation. */
+  head?: ReactNode;
   /** Opens the mod the game needs once the catalog finds it. */
   install?: boolean;
+}
+
+/** A line without its last word, and that word; a word too long for a phone's line stays
+ * with the rest, where it may break. */
+function lastWordOf(line: string): [string, string] {
+  const cut = line.lastIndexOf(' ') + 1;
+  return line.length - cut > 32 ? [line, ''] : [line.slice(0, cut), line.slice(cut)];
 }
 
 /** The maker whose page "Update the graphics driver" opens; others get Windows Update. */
@@ -84,7 +161,9 @@ export function CrashHelp({
   onOpenBackups,
   busy,
   onPlay,
+  onSearch,
   bare = false,
+  head,
   install = false,
 }: CrashHelpProps) {
   const diagnosis = run.diagnosis;
@@ -160,6 +239,7 @@ export function CrashHelp({
     run: string;
     solution: KnownSolution | null;
     fixedIn: string | null;
+    enough: boolean;
   } | null>(null);
   useEffect(() => {
     if (signature === '') return;
@@ -172,6 +252,7 @@ export function CrashHelp({
             run: run.runId,
             solution: answer.known ?? null,
             fixedIn: answer.fixedIn ?? null,
+            enough: answer.enough === true,
           });
       })
       .catch(() => {
@@ -183,7 +264,7 @@ export function CrashHelp({
   }, [instance.id, run.runId, diagnosis.kind, signature]);
   const solution = known !== null && known.run === run.runId ? known.solution : null;
   // The crash is fixed in the update the launcher offers: taking it comes first,
-  // the crash's own fixes wait in "⋯".
+  // the crash's own fixes wait under the buttons.
   const fixedIn = known !== null && known.run === run.runId ? known.fixedIn : null;
   // The AI helper (stage 3): for a crash without a known solution, only
   // on the player's press.
@@ -208,6 +289,7 @@ export function CrashHelp({
   const [working, setWorking] = useState<CrashAction | null>(null);
   const [fixError, setFixError] = useState<string | null>(null);
   const [driver, setDriver] = useState(false);
+  const [more, setMore] = useState(false);
   const done = fixed !== null && fixed.run === run.runId ? fixed.action : null;
   const solved = solution?.disable !== undefined;
   const answered = !solved && answer?.disable !== undefined;
@@ -431,13 +513,21 @@ export function CrashHelp({
     return t.actions[action];
   };
 
-  // The row shows one main action and one more; the rest, telling us
-  // included, waits in the card's "⋯" menu.
-  // So does a game crash without mods: the player has nothing to remove,
-  // so the cause is almost always ours or the device's. 26.4 on phones closed at start
-  // ("Loading JNA") for days, and with the report in "⋯" nobody sent one.
-  // So does a crash in our own code, whatever the game was running: only we can fix it,
-  // and 1.2.3's crashes drawing an entity through the skins mod came with no report.
+  // Fixed: the next step is the game again, so Play is the one main button and the report
+  // goes down to the quiet words.
+  const fixedNow =
+    onPlay !== undefined &&
+    (done === 'disable_mod' || done === 'raise_memory' || done === 'save_memory');
+
+  // Two buttons, the main action and Fenek, and one line of quiet words under them (the owner,
+  // 2026-12-24): players passed a "⋯" by, and a list of every action was too much. The
+  // folders, the log and the site's page open from "Details".
+  // The report is the main action where the analysis has no cause.
+  // So it is for a game crash without mods: the player has nothing to
+  // remove, so the cause is almost always ours or the device's. 26.4 on phones closed at
+  // start ("Loading JNA") for days, and with the report in a "⋯" nobody sent one.
+  // So it is for a crash in our own code, whatever the game was running: only we can fix
+  // it, and 1.2.3's crashes drawing an entity through the skins mod came with no report.
   const reportFirst =
     fixedIn === null &&
     (unexplained ||
@@ -445,56 +535,71 @@ export function CrashHelp({
       (diagnosis.kind === 'game_crash' && instance.loader === null));
   // A crash in a world: its own fixes (stop the broken thing, the world's copy) come first.
   const worldFirst = diagnosis.inWorld?.world !== undefined;
-  const visible = reportFirst || worldFirst || fixedIn !== null ? [] : shown.slice(0, 2);
-  const tucked = reportFirst || worldFirst || fixedIn !== null ? shown : shown.slice(2);
-  const menu: MenuItem[] = [
-    ...tucked.map((action) => ({
-      kind: 'item' as const,
-      key: action,
-      label: label(action),
-      onSelect: () => {
-        if (!blocked(action)) act(action);
-      },
-    })),
-    ...(reportFirst
+  // A crash we have few reports of asks for one: with the main button, unless an
+  // action fixes something; then the report is the first of the quiet words.
+  const wanted =
+    !reportFirst &&
+    !worldFirst &&
+    REPORT_KINDS.includes(diagnosis.kind) &&
+    fixedIn === null &&
+    solution === null &&
+    !(known !== null && known.run === run.runId && known.enough);
+  const repairs = shown.filter((action) => !OPENS.includes(action)).slice(0, 1);
+  // A folder fixes nothing: it waits with the log's lines.
+  const steps = shown.filter((action) => !(action in folders));
+  const main = steps.slice(0, 1);
+  // Fenek's answer brings its own button, the main one.
+  const answerActs = answer?.action !== undefined && available(answer.action);
+  const visible =
+    reportFirst || worldFirst || fixedIn !== null || answer !== null || fixedNow
       ? []
-      : [
-          {
-            kind: 'item' as const,
-            key: 'report',
-            label: strings.reports.offer,
-            onSelect: () => {
-              setReporting(true);
-            },
-          },
-        ]),
+      : wanted
+        ? repairs
+        : main;
+  // The main one, unless a button that fixes something is there; turning the sandbox off
+  // never is that.
+  const reportMain = !visible.some((action) => action !== 'without_sandbox');
+  const tucked = shown.filter((action) => !visible.includes(action));
+  const wayOf = (action: CrashAction): Way => ({
+    key: action,
+    icon: actionIcons[action] ?? 'wrench',
+    label: label(action),
+    disabled: blocked(action),
+    onClick: () => {
+      act(action);
+    },
+  });
+  const others = tucked.filter((action) => !(action in folders)).map(wayOf);
+  const report: Way = {
+    key: 'report',
+    icon: 'send',
+    label: strings.reports.offerShort,
+    onClick: () => {
+      setReporting(true);
+    },
+  };
+  const reported = (reportFirst || wanted) && !answerActs && !fixedNow && reportMain;
+  // The two buttons are taken by a broken world's own fixes, or by "Play again" and what
+  // it goes back on: Fenek is a word under them then, and the report waits in "Details".
+  const taken = worldFirst || fixedNow;
+  const ways: Way[] = taken ? [] : [...others.slice(0, 1), ...(reported ? [] : [report])];
+  const files: Way[] = [
+    ...(taken && !reported ? [report] : []),
+    ...others.slice(taken ? 0 : 1),
+    ...tucked.filter((action) => action in folders).map(wayOf),
     {
-      kind: 'item',
       key: 'log',
+      icon: 'link',
       label: strings.logShare.action,
-      onSelect: () => {
+      onClick: () => {
         setSharing(true);
       },
     },
     {
-      kind: 'item',
-      key: 'tell',
-      label: t.tellMore,
-      onSelect: () => {
-        openReview({
-          kind: 'bug',
-          category: 'launch',
-          subcategory: 'crashes',
-          instanceId: instance.id,
-          runId: run.runId,
-        });
-      },
-    },
-    {
-      kind: 'item',
       key: 'site',
+      icon: 'help',
       label: t.moreOnSite,
-      onSelect: () => {
+      onClick: () => {
         setLinkError(null);
         ipc.openCrashHelp(diagnosis.kind, language()).catch((e: unknown) => {
           setLinkError(describeIpcError(e));
@@ -540,28 +645,120 @@ export function CrashHelp({
     .filter(Boolean)
     .join(' · ');
 
-  const more = (
-    <MoreMenu
-      label={strings.instances.actions}
-      ariaLabel={strings.instances.actions}
-      icon={<Icon name="more" />}
-      caret={false}
-      current={false}
-      buttonClassName={instanceStyles.moreButton}
-      entries={menu}
+  const again = fixedNow ? (
+    <Button
+      variant="primary"
+      size="small"
+      disabled={busy || fixing}
+      onClick={() => {
+        onPlay(instance.id);
+      }}
+    >
+      <Icon name="play" size={14} /> {t.playAgain}
+    </Button>
+  ) : undefined;
+  const phone = onPhone();
+  const [lead, lastWord] = lastWordOf(text.cause);
+  const reportButton = (reportFirst || wanted) && !fixedNow && reportMain && (
+    <Button
+      variant="primary"
+      size="small"
+      onClick={() => {
+        setReporting(true);
+      }}
+    >
+      {wanted ? strings.reports.offerShort : strings.reports.offer}
+    </Button>
+  );
+
+  // A crash nothing here fixes has Fenek alone.
+  const fenekLook = taken
+    ? 'ghost'
+    : fixedIn === null && visible.length === 0 && !reportFirst && !wanted
+      ? 'primary'
+      : 'secondary';
+  const helperCard = offersHelper && (
+    <CrashHelper
+      key={`helper ${run.runId}`}
+      instanceId={instance.id}
+      runId={run.runId}
+      kind={diagnosis.kind}
+      signature={signature}
+      outcome={helper}
+      onOutcome={(outcome) => {
+        setHelped({ run: run.runId, outcome });
+      }}
+      action={
+        answer?.action !== undefined && answerActs ? (
+          <Button
+            variant="primary"
+            size="small"
+            onClick={() => {
+              if (answer.action !== undefined) act(answer.action);
+            }}
+            disabled={blocked(answer.action)}
+            aria-busy={working === answer.action || undefined}
+          >
+            {label(answer.action)}
+          </Button>
+        ) : (
+          reportButton
+        )
+      }
+      look={fenekLook}
+      onMore={askAboutCrash}
     />
   );
+  // Its answer stands over the buttons; the offer to ask is one of them.
+  const helperSaid =
+    helper?.outcome === 'answer' || helper?.outcome === 'report' || helper?.outcome === 'limit';
+
+  // One Fenek on the card: where the helper is offered it is Fenek, until it can answer
+  // no more; none until the known solutions were looked in, so the button does not
+  // change under the player's press.
+  const askButton = (
+    <>
+      {((looked && !offersHelper) ||
+        helper?.outcome === 'report' ||
+        helper?.outcome === 'limit') && (
+        <Button size="small" variant={fenekLook} onClick={askAboutCrash}>
+          {fenekLook !== 'ghost' && <FenekAvatar size={phone ? 22 : 18} />}
+          {strings.friends.fenek.crashAsk}
+        </Button>
+      )}
+      {!helperSaid && helperCard}
+    </>
+  );
+
+  const search = (
+    <CrashSearchOffer
+      instanceId={instance.id}
+      runId={run.runId}
+      busy={busy}
+      world={diagnosis.inWorld?.folder}
+      worldName={diagnosis.inWorld?.world}
+      onStarted={onSearch}
+    />
+  );
+
   const content = (
     <>
       {/* One line: the cause; what to do waits behind "?". */}
       <p className={styles.lead}>
-        {text.cause}{' '}
-        <HelpTip label={t.fix}>
-          <span lang={solution?.lang} dir="auto">
-            {fixText}
-          </span>
-          {solution !== null && <span className={styles.tipNote}> {t.known}</span>}
-        </HelpTip>
+        {lead}
+        {/* The "?" never stands alone on a line: it wraps with the last word. */}
+        <span className={styles.lastWord}>
+          {lastWord}{' '}
+          <HelpTip label={t.fix}>
+            <span lang={solution?.lang} dir="auto">
+              {fixText}
+            </span>
+            {solution !== null && <span className={styles.tipNote}> {t.known}</span>}
+            {offersHelper && answer === null && (
+              <p className={styles.tipNote}>{t.helper.privacy}</p>
+            )}
+          </HelpTip>
+        </span>
       </p>
       {fixedIn !== null && <p className={styles.fixedIn}>{t.fixedIn({ version: fixedIn })}</p>}
       {run.untrusted === true && (
@@ -595,120 +792,22 @@ export function CrashHelp({
         busy={busy}
         onOpenBackups={onOpenBackups}
       />
-      {offersHelper && (
-        <CrashHelper
-          key={`helper ${run.runId}`}
-          instanceId={instance.id}
-          runId={run.runId}
-          kind={diagnosis.kind}
-          signature={signature}
-          outcome={helper}
-          onOutcome={(outcome) => {
-            setHelped({ run: run.runId, outcome });
-          }}
-          action={
-            answer?.action !== undefined && available(answer.action) ? (
-              <Button
-                variant="primary"
-                size="small"
-                onClick={() => {
-                  if (answer.action !== undefined) act(answer.action);
-                }}
-                disabled={blocked(answer.action)}
-                aria-busy={working === answer.action || undefined}
-              >
-                {label(answer.action)}
-              </Button>
-            ) : null
-          }
-          onMore={askAboutCrash}
-        />
-      )}
-      {/* Turning the sandbox off is never the main action: a harmful mod could
-            crash the game on purpose to make a child press it. Fenek is always there to ask. */}
-      <div className={styles.actions}>
-        {fixedIn !== null && (
-          <Button variant="primary" size="small" onClick={openUpdate}>
-            {t.updateLauncher}
-          </Button>
-        )}
-        {visible.map((action, index) => (
-          <Button
-            key={action}
-            variant={index === 0 && action !== 'without_sandbox' ? 'primary' : 'secondary'}
-            size="small"
-            onClick={() => {
-              act(action);
-            }}
-            disabled={blocked(action)}
-            aria-busy={working === action || undefined}
-          >
-            {label(action)}
-          </Button>
-        ))}
-        {reportFirst && (
-          <Button
-            variant="primary"
-            size="small"
-            onClick={() => {
-              setReporting(true);
-            }}
-          >
-            {strings.reports.offer}
-          </Button>
-        )}
-        {/* One Fenek on the card: where the helper is offered it is Fenek, until it can
-            answer no more; none until the known solutions were looked in, so the button
-            does not change under the player's press. */}
-        {((looked && !offersHelper) ||
-          helper?.outcome === 'report' ||
-          helper?.outcome === 'limit') && (
-          <Button size="small" onClick={askAboutCrash}>
-            <FenekAvatar size={18} />
-            {strings.friends.fenek.crashAsk}
-          </Button>
-        )}
-        {bare && <span className={styles.menuEnd}>{more}</span>}
-      </div>
-      {/* "Find the culprit" and the technical facts: folded. */}
-      <CrashSearchOffer
-        instanceId={instance.id}
-        runId={run.runId}
-        busy={busy}
-        world={diagnosis.inWorld?.folder}
-        worldName={diagnosis.inWorld?.world}
-      />
-      <details className={styles.fold}>
-        <summary>{t.details}</summary>
-        {(place.what !== null || place.where !== null) && (
-          <p className={styles.muted} dir="auto">
-            {[place.what, place.where].filter((v) => v !== null).join(' · ')}
-          </p>
-        )}
-        {diagnosis.suspects.length > 0 && (
-          <p className={styles.muted} dir="auto">
-            {t.suspects({ mods: diagnosis.suspects.join(', ') })}
-          </p>
-        )}
-        {facts !== '' && <p className={styles.muted}>{facts}</p>}
-        {diagnosis.evidence.length > 0 && (
-          <LogLines lines={diagnosis.evidence} className={styles.evidence} />
-        )}
-      </details>
-      {point !== null && (
-        <Notice tone="warning">
-          <p>{t.afterUpdate}</p>
-          <UndoChange instanceId={instance.id} point={point} held={busy} />
-        </Notice>
-      )}
+      {helperSaid && helperCard}
+      {/* What a button did stands by the buttons, not below the list: on a phone that is
+          past the screen's edge. */}
       {done === 'disable_mod' && turnedOff !== null && (
-        <Notice tone="info">
+        <Notice
+          tone="info"
+          actions={
+            <>
+              {again}
+              <Button size="small" disabled={busy || fixing} onClick={turnBackOn}>
+                {t.modOn}
+              </Button>
+            </>
+          }
+        >
           <p dir="auto">{t.modOff({ name: modName })}</p>
-          <p>
-            <Button size="small" disabled={busy || fixing} onClick={turnBackOn}>
-              {t.modOn}
-            </Button>
-          </p>
         </Notice>
       )}
       {backOn && (
@@ -717,12 +816,12 @@ export function CrashHelp({
         </Notice>
       )}
       {done === 'raise_memory' && oneClick.memoryMib !== undefined && (
-        <Notice tone="info">
+        <Notice tone="info" actions={again}>
           {t.memoryRaised({ memory: formatBytes(oneClick.memoryMib * 1024 * 1024) })}
         </Notice>
       )}
       {done === 'save_memory' && saver !== null && (
-        <Notice tone="info">
+        <Notice tone="info" actions={again}>
           <span dir="auto">{t.memorySaved({ mod: saver.title })}</span>
         </Notice>
       )}
@@ -743,6 +842,83 @@ export function CrashHelp({
       {repairing && <Notice tone="info">{t.repairStarted}</Notice>}
       {error !== null && <Notice tone="danger">{error}</Notice>}
       {linkError !== null && <Notice tone="danger">{linkError}</Notice>}
+      {/* Turning the sandbox off is never the main action: a harmful mod could
+            crash the game on purpose to make a child press it. Fenek is always there to ask. */}
+      <div className={styles.actions}>
+        {fixedIn !== null && (
+          <Button variant="primary" size="small" onClick={openUpdate}>
+            {t.updateLauncher}
+          </Button>
+        )}
+        {answer === null && reportMain && reportButton}
+        {visible.map((action, index) => (
+          <Button
+            key={action}
+            variant={index === 0 && action !== 'without_sandbox' ? 'primary' : 'secondary'}
+            size="small"
+            onClick={() => {
+              act(action);
+            }}
+            disabled={blocked(action)}
+            aria-busy={working === action || undefined}
+          >
+            {label(action)}
+          </Button>
+        ))}
+        {!taken && askButton}
+      </div>
+      <div className={styles.links}>
+        {taken && askButton}
+        {ways.map((way) => (
+          <Button
+            key={way.key}
+            variant="ghost"
+            size="small"
+            disabled={way.disabled}
+            onClick={way.onClick}
+          >
+            {way.label}
+          </Button>
+        ))}
+        {search}
+        <Button
+          variant="ghost"
+          size="small"
+          aria-expanded={more}
+          onClick={() => {
+            setMore(!more);
+          }}
+        >
+          {t.details} <Icon name="chev" size={14} />
+        </Button>
+      </div>
+      {more && (
+        <div className={styles.details}>
+          {(place.what !== null || place.where !== null) && (
+            <p className={styles.muted} dir="auto">
+              {[place.what, place.where].filter((v) => v !== null).join(' · ')}
+            </p>
+          )}
+          {diagnosis.suspects.length > 0 && (
+            <p className={styles.muted} dir="auto">
+              {t.suspects({ mods: diagnosis.suspects.join(', ') })}
+            </p>
+          )}
+          {facts !== '' && <p className={styles.muted}>{facts}</p>}
+          {diagnosis.evidence.length > 0 && (
+            <LogLines lines={diagnosis.evidence} className={styles.evidence} />
+          )}
+          <div className={styles.ways}>
+            <Ways ways={files} />
+          </div>
+        </div>
+      )}
+      {point !== null && (
+        <Notice tone="warning">
+          <p>{t.afterUpdate}</p>
+          <UndoChange instanceId={instance.id} point={point} held={busy} />
+        </Notice>
+      )}
       {/* The helper's answer asks "Did it help?" itself. */}
       {answer === null && done !== null && (
         <ExplanationFeedback key={run.runId} diagnosis={diagnosis} />
@@ -796,19 +972,20 @@ export function CrashHelp({
     </>
   );
   // In the window after a crash the window itself is the card: its title says the cause.
-  if (bare) return <div className={styles.bare}>{content}</div>;
+  if (bare)
+    return (
+      <div className={styles.bare}>
+        {head !== undefined && <div className={styles.head}>{head}</div>}
+        {content}
+      </div>
+    );
   return (
     // Inside the installation's section, under its name (h3).
     <Panel
       title={t.title}
       level={4}
       asideAtTitle
-      aside={
-        <span className={styles.aside}>
-          <StatusBadge tone="danger" label={text.title} dot={false} />
-          {more}
-        </span>
-      }
+      aside={<StatusBadge tone="danger" label={text.title} dot={false} />}
     >
       {content}
     </Panel>

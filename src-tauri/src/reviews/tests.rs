@@ -579,7 +579,7 @@ async fn zero_network_calls_when_no_open_reviews() {
 }
 
 #[tokio::test]
-async fn poll_answers_fetches_open_review_once_and_stops_after_answered() {
+async fn poll_answers_fetches_open_review_and_a_second_reply_after_it() {
     let (_dir, state, reviews, fake) = setup(201);
     reviews
         .send(&state, &NoAccount, draft(Vec::new()), None)
@@ -589,7 +589,7 @@ async fn poll_answers_fetches_open_review_once_and_stops_after_answered() {
 
     // First poll runs immediately (checked is None) and sees a new reply.
     *fake.statuses.lock().unwrap() = json!({ "reviews": [
-        { "id": 7, "received": 1_700_000_000, "status": "answered", "reply": "Fixed in 1.0.6", "replied": 1_800_000_000 }
+        { "id": 7, "received": 1_700_000_000, "status": "answered", "reply": "Fixed in 1.0.6", "replied": Utc::now().timestamp() }
     ]});
     let outcome = reviews
         .poll_answers(&state, &NoAccount)
@@ -605,17 +605,34 @@ async fn poll_answers_fetches_open_review_once_and_stops_after_answered() {
     );
     assert_eq!(fake.calls.lock().unwrap().len(), calls_after_send + 1);
 
-    // Marking notified prevents duplicate OS toasts; and because status is now
-    // `answered` (no open reviews), even forcing an old `checked` timestamp sends 0 calls.
+    // Marking notified prevents duplicate OS toasts; an answered review is asked about
+    // rarely, and long after its answer never.
     reviews.mark_notified(&state, &[7]).unwrap();
     let root = state.data_root().unwrap();
-    let mut file = read_sent(&root);
-    file.checked = Some(Utc::now() - chrono::Duration::hours(24));
-    write_sent(&root, &file).unwrap();
-
+    let checked_ago = |hours: i64, replied_days: i64| {
+        let mut file = read_sent(&root);
+        file.checked = Some(Utc::now() - chrono::Duration::hours(hours));
+        file.reviews[0].replied = Some(Utc::now() - chrono::Duration::days(replied_days));
+        write_sent(&root, &file).unwrap();
+    };
+    *fake.statuses.lock().unwrap() = json!({ "reviews": [
+        { "id": 7, "received": 1_700_000_000, "status": "answered", "reply": "1.0.6 is out", "replied": Utc::now().timestamp() }
+    ]});
     let calls_before = fake.calls.lock().unwrap().len();
-    assert!(reviews.poll_answers(&state, &NoAccount).await.is_none());
+    for (hours, replied_days) in [(3, 1), (24, 31)] {
+        checked_ago(hours, replied_days);
+        assert!(reviews.poll_answers(&state, &NoAccount).await.is_none());
+    }
     assert_eq!(fake.calls.lock().unwrap().len(), calls_before);
+
+    checked_ago(7, 1);
+    let outcome = reviews
+        .poll_answers(&state, &NoAccount)
+        .await
+        .expect("second reply reported");
+    assert_eq!(outcome.unseen, 1);
+    assert_eq!(outcome.fresh_replies[0].reply, "1.0.6 is out");
+    assert_eq!(fake.calls.lock().unwrap().len(), calls_before + 1);
 }
 
 #[tokio::test]

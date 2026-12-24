@@ -1,5 +1,5 @@
 import { Loading } from '../../components/Loading';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import dialog from '../../components/Dialog.module.css';
@@ -7,6 +7,8 @@ import { Notice } from '../../components/Notice';
 import type { Delivery, ReportPreview, ReportSubject } from '../../lib/contracts';
 import { describeIpcError, ipc } from '../../lib/ipc';
 import { strings } from '../../lib/strings';
+import { emoteUrl } from '../friends/emotes';
+import { openReview } from '../reviews/openReview';
 import styles from './Reports.module.css';
 
 const t = strings.reports;
@@ -33,7 +35,6 @@ export function ReportDialog({ subject, onClose, onSent }: ReportDialogProps) {
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [delivery, setDelivery] = useState<Delivery | null>(null);
-  const cancelRef = useRef<HTMLButtonElement>(null);
   const subjectKey = JSON.stringify(subject);
 
   useEffect(() => {
@@ -82,22 +83,74 @@ export function ReportDialog({ subject, onClose, onSent }: ReportDialogProps) {
   };
 
   return (
-    // Cancel takes the focus: only a press of Send sends anything.
-    <Dialog title={t.title} wide initialFocus={cancelRef} closable={!sending} onClose={onClose}>
+    // The window itself takes the focus: only a press of Send sends anything.
+    <Dialog
+      title={t.title}
+      wide
+      sheet
+      help={t.intro}
+      initialFocus="dialog"
+      closable={!sending}
+      onClose={onClose}
+    >
       {delivery !== null ? (
         <>
-          <Notice tone="info">{delivery === 'sent' ? t.sent : t.queued}</Notice>
+          <div className={styles.sent} role="status">
+            <img
+              src={emoteUrl(delivery === 'sent' ? 'fenek_love_hands' : 'fenek_salute')}
+              alt=""
+              draggable={false}
+            />
+            <p>{delivery === 'sent' ? t.sent : t.queued}</p>
+          </div>
+          <div className={dialog.actions}>
+            <Button variant="primary" size="small" onClick={onClose}>
+              {strings.logShare.done}
+            </Button>
+            {/* A report has no answer: who wants one writes to us. */}
+            {subject.type === 'game' && (
+              <Button
+                variant="ghost"
+                size="small"
+                onClick={() => {
+                  onClose();
+                  openReview({
+                    kind: 'bug',
+                    category: 'launch',
+                    subcategory: 'crashes',
+                    instanceId: subject.instanceId,
+                    runId: subject.runId,
+                  });
+                }}
+              >
+                {strings.crash.tellMore}
+              </Button>
+            )}
+          </div>
         </>
       ) : (
         <>
-          <p>{t.intro}</p>
+          <label htmlFor={noteId} className={styles.label}>
+            {t.note}
+          </label>
+          <textarea
+            id={noteId}
+            className={styles.note}
+            value={note}
+            maxLength={MAX_NOTE}
+            rows={3}
+            placeholder={t.noteHint}
+            disabled={sending}
+            onChange={(event) => {
+              setNote(event.target.value);
+            }}
+          />
           <p className={dialog.hint}>{t.privacy}</p>
           {preview === null && error === null && <Loading label={t.loading} />}
           {preview !== null && (
-            <>
-              <p className={dialog.hint}>{t.removed(preview.removed)}</p>
-              <fieldset className={styles.files} disabled={sending}>
-                <legend>{t.files}</legend>
+            <details className={styles.fold}>
+              <summary>{t.files}</summary>
+              <fieldset className={styles.files} disabled={sending} aria-label={t.files}>
                 {preview.files.map((file) => (
                   <div key={file.name} className={styles.file}>
                     <label className={styles.check}>
@@ -121,22 +174,8 @@ export function ReportDialog({ subject, onClose, onSent }: ReportDialogProps) {
                   </div>
                 ))}
               </fieldset>
-              <label htmlFor={noteId} className={styles.label}>
-                {t.note}
-              </label>
-              <textarea
-                id={noteId}
-                className={styles.note}
-                value={note}
-                maxLength={MAX_NOTE}
-                rows={3}
-                placeholder={t.noteHint}
-                disabled={sending}
-                onChange={(event) => {
-                  setNote(event.target.value);
-                }}
-              />
-            </>
+              <p className={dialog.hint}>{t.removed(preview.removed)}</p>
+            </details>
           )}
           {error !== null && <Notice tone="danger">{error}</Notice>}
           <div className={dialog.actions}>
@@ -147,15 +186,6 @@ export function ReportDialog({ subject, onClose, onSent }: ReportDialogProps) {
               disabled={preview === null || chosen.size === 0 || sending}
             >
               {sending ? t.sending : t.send}
-            </Button>
-            <Button
-              ref={cancelRef}
-              variant="ghost"
-              size="small"
-              onClick={onClose}
-              disabled={sending}
-            >
-              {t.cancel}
             </Button>
           </div>
         </>

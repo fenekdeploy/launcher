@@ -170,7 +170,14 @@ class ShotsTest {
 
     @Test
     void noAnswerInTimeIsSilence() {
-        assertNull(Shots.answer(share, 7, 100, 20));
+        assertEquals(Shots.Answer.SILENT, Shots.answer(share, 7, 100, 20));
+    }
+
+    @Test
+    void aPassedClickIsToldApartFromSilence() throws Exception {
+        long first = Shots.write(share, new Shots.Ask("invite", null, "en_us"), System.currentTimeMillis());
+        Shots.write(share, new Shots.Ask("invite", null, "en_us"), System.currentTimeMillis());
+        assertEquals(Shots.Answer.PASSED, Shots.answer(share, first, 100, 20));
     }
 
     @Test

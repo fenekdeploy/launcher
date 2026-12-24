@@ -12,6 +12,8 @@ import java.io.File;
  * integrity ({@link LowWrites}); {@code spawn=<radius>} lowers a new world's spawn
  * chunks on a weak phone ({@link SpawnChunks}); {@code ticks=<ms>} limits how
  * long a weak phone catches its world up before a frame ({@link CatchUp});
+ * {@code flywheel} gives Create's drawing library room for all it writes on a phone
+ * ({@link FlywheelLevel});
  * anything else is compatibility mode's.
  *
  * <p>Compatibility mode: Mesa's OpenGL for a graphics card whose driver gives
@@ -63,6 +65,10 @@ public final class Agent {
             CatchUp.install(options.substring(CatchUp.OPTION.length()), inst);
             return;
         }
+        if (FlywheelLevel.OPTION.equals(options)) {
+            FlywheelLevel.install(inst);
+            return;
+        }
         premain(options);
     }
 
@@ -90,6 +96,10 @@ public final class Agent {
         }
         if (options != null && options.startsWith(CatchUp.OPTION)) {
             System.out.println(CatchUp.FAILED + "no instrumentation");
+            return;
+        }
+        if (FlywheelLevel.OPTION.equals(options)) {
+            System.out.println(FlywheelLevel.FAILED + "no instrumentation");
             return;
         }
         String failed = load(options);

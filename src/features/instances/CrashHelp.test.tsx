@@ -6,11 +6,12 @@ import type {
   ContentJobView,
   CrashDiagnosis,
   CrashKind,
+  InstanceSummary,
   ModsFix,
   RunSummary,
 } from '../../lib/contracts';
 import { appStore } from '../../lib/store';
-import { loadLanguage, setLanguage } from '../../lib/strings';
+import { loadLanguage, setLanguage, strings } from '../../lib/strings';
 import { instanceFixture, snapshotFixture } from '../../test/fixtures';
 import { crashText } from '../diagnostics/crashText';
 import { onShowChat } from '../friends/showChat';
@@ -23,18 +24,20 @@ function whatToDo(): void {
   fireEvent.click(screen.getByRole('button', { name: 'Help: What to do' }));
 }
 
-/** The card's actions in order, without its "⋯" and the "?" buttons. */
+/** The card's actions in order, without the "?" buttons. */
 function actionNames(): string[] {
   return screen
     .getAllByRole('button')
     .map((b) => b.textContent)
-    .filter((name) => name.trim() !== '' && name !== 'Installation actions');
+    .map((name) => name.trim())
+    .filter((name) => name !== '');
 }
 
-/** Presses an entry of the crash card's "⋯". */
-function fromMenu(name: string): void {
-  fireEvent.click(screen.getByRole('button', { name: 'Installation actions' }));
-  fireEvent.click(screen.getByRole('menuitem', { name }));
+/** Presses a row of the crash card's "Details". */
+function pressRow(name: string): void {
+  const details = screen.getByRole('button', { name: 'Details' });
+  if (details.getAttribute('aria-expanded') !== 'true') fireEvent.click(details);
+  fireEvent.click(screen.getByRole('button', { name }));
 }
 
 const diagnosis: CrashDiagnosis = {
@@ -178,6 +181,10 @@ describe('CrashHelp', () => {
     expect(screen.queryByText(/4096 MiB is a good start/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Help: What to do' }));
     expect(screen.getByRole('tooltip')).toHaveTextContent('4096 MiB is a good start');
+    // The evidence, the folders and the log wait in "Details".
+    expect(region).not.toHaveTextContent('Mods the crash report points to');
+    expect(screen.queryByRole('button', { name: 'Open crash reports' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
     expect(region).toHaveTextContent('Mods the crash report points to: Alex’s Mobs (alexsmobs)');
     expect(region).toHaveTextContent(
       'sodium-fabric-0.5.13.jar is a Fabric mod, so this installation’s loader can’t run it.',
@@ -194,9 +201,8 @@ describe('CrashHelp', () => {
     });
     // "Did it help?" waits for a fix the launcher made itself.
     expect(region).not.toHaveTextContent('Did this explanation help?');
-    // The report to the developers is in the card's "⋯".
-    fireEvent.click(within(region).getByRole('button', { name: 'Installation actions' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Send a report to the developers' }));
+    // The report to the developers is in sight, under the buttons.
+    fireEvent.click(within(region).getByRole('button', { name: 'Send a report' }));
     expect(screen.getByRole('dialog', { name: 'Report to the developers' })).toBeVisible();
     expect(calls.find((c) => c.cmd === 'preview_crash_report')?.args).toEqual({
       subject: { type: 'game', runId: 'run-1', instanceId: 'i-1' },
@@ -248,13 +254,13 @@ describe('CrashHelp', () => {
         busy={false}
       />,
     );
-    fromMenu('More on the site');
+    pressRow('More on the site');
     expect(calls.find((c) => c.cmd === 'open_crash_help')?.args).toEqual({
       kind: 'out_of_memory',
       language: 'en',
     });
     // A refusal shows, not a silent button.
-    fromMenu('More on the site');
+    pressRow('More on the site');
     expect(await screen.findByRole('alert')).toBeVisible();
   });
 
@@ -360,8 +366,9 @@ describe('CrashHelp', () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(screen.getByRole('button', { name: 'Open mods folder' })).toBeVisible();
     expect(screen.queryByRole('button', { name: /^(Update|Install) / })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+    expect(screen.getByRole('button', { name: 'Open mods folder' })).toBeVisible();
   });
 
   it('offers to put back the mods and worlds from before a change', async () => {
@@ -398,6 +405,42 @@ describe('CrashHelp', () => {
     };
     expect(undo.request.payload).toEqual({ instanceId: 'i-1', worlds: true });
     expect(screen.queryByRole('button', { name: 'Put back as it was' })).toBeNull();
+  });
+
+  it('offers the game again once a mod is off: two buttons, Fenek and Details in words', async () => {
+    mockIPC(() => null);
+    const onPlay = vi.fn();
+    render(
+      <CrashHelp
+        instance={instanceFixture({ id: 'i-1' })}
+        run={{
+          ...run,
+          diagnosis: {
+            ...diagnosis,
+            kind: 'mixin_failed',
+            details: { modId: 'broken' },
+            notes: [],
+            actions: ['disable_mod', 'open_mods'],
+            fix: { disable: 'broken-1.0.jar' },
+          },
+        }}
+        onEditSettings={() => undefined}
+        onOpenBackups={() => undefined}
+        onPlay={onPlay}
+        busy={false}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Turn off broken-1.0.jar' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Play again' }));
+    expect(onPlay).toHaveBeenCalledWith('i-1');
+    expect(actionNames().slice(0, 4)).toEqual([
+      'Play again',
+      'Turn it back on',
+      'Ask Fenek',
+      'Details',
+    ]);
+    pressRow('Send a report');
+    expect(screen.getByRole('dialog', { name: 'Report to the developers' })).toBeVisible();
   });
 
   it('fixes in one click: turns the mod off and back on, gives memory, puts in Java', async () => {
@@ -613,13 +656,13 @@ describe('CrashHelp', () => {
       />,
     );
     // One Fenek on the card: his button asks about the error lines, and what is sent is
-    // behind its "?".
+    // behind the card's one "?".
     const ask = await screen.findByRole('button', { name: 'Ask Fenek' });
     expect(screen.getAllByRole('button', { name: 'Ask Fenek' })).toHaveLength(1);
     const sent =
       'Only the error lines from the log and your mod list are sent. Your nick and file paths aren’t.';
     expect(screen.queryByText(sent)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Help: Fenek' }));
+    whatToDo();
     expect(await screen.findByText(sent)).toBeVisible();
     expect(calls.some((c) => c.cmd === 'crash_ask')).toBe(false);
     fireEvent.click(ask);
@@ -705,40 +748,46 @@ describe('CrashHelp', () => {
     expect(calls.some((c) => c.cmd === 'crash_ask')).toBe(false);
   });
 
-  it('puts the report first for a game crash without mods, not with them', () => {
+  it('puts the report first for a game crash without mods, and in sight with them until there are enough', async () => {
     mockIPC(() => null);
-    const crashed = {
-      ...run,
-      diagnosis: {
-        ...diagnosis,
-        kind: 'game_crash' as const,
-        notes: [],
-        signature: 'game_crash:x',
-      },
+    const crashed: CrashDiagnosis = {
+      ...diagnosis,
+      kind: 'game_crash',
+      notes: [],
+      signature: 'game_crash:x',
     };
-    const { unmount } = render(
+    const card = (loader: InstanceSummary['loader'], over: Partial<CrashDiagnosis> = {}) => (
       <CrashHelp
-        instance={instanceFixture({ id: 'i-1', loader: null })}
-        run={crashed}
+        instance={instanceFixture({ id: 'i-1', loader })}
+        run={{ ...run, diagnosis: { ...crashed, ...over } }}
         onEditSettings={() => undefined}
         onOpenBackups={() => undefined}
         busy={false}
-      />,
+      />
     );
+    const fabric = { kind: 'fabric', version: '0.16.14' } as const;
+    const first = render(card(null));
     expect(screen.getByRole('button', { name: 'Send a report to the developers' })).toBeVisible();
-    unmount();
-    render(
-      <CrashHelp
-        instance={instanceFixture({ id: 'i-1', loader: { kind: 'fabric', version: '0.16.14' } })}
-        run={crashed}
-        onEditSettings={() => undefined}
-        onOpenBackups={() => undefined}
-        busy={false}
-      />,
-    );
-    expect(
-      screen.queryByRole('button', { name: 'Send a report to the developers' }),
-    ).not.toBeInTheDocument();
+    first.unmount();
+    // With mods it is the main button, and what only opens a folder is in "Details".
+    const modded = render(card(fabric, { actions: ['open_mods'] }));
+    expect(actionNames()[0]).toBe('Send a report');
+    expect(screen.queryByText(strings.crash.actions.open_mods)).toBeNull();
+    modded.unmount();
+    // A fix stays the main one, the report in words under it.
+    const fixable = render(card(fabric, { actions: ['open_mods', 'repair'] }));
+    expect(actionNames().slice(0, 2)).toEqual([strings.crash.actions.repair, 'Send a report']);
+    fixable.unmount();
+    // A cause the window explains whole does not ask for a report first.
+    const plain = render(card(fabric, { kind: 'missing_dependency' }));
+    expect(actionNames()[0]).not.toBe('Send a report');
+    plain.unmount();
+    // Enough reports came and nothing here fixes it: Fenek is the main button.
+    mockIPC((cmd) => (cmd === 'crash_solution' ? { enough: true } : null));
+    render(card(fabric, { actions: ['open_mods'] }));
+    await waitFor(() => {
+      expect(actionNames().slice(0, 2)).toEqual(['Ask Fenek', 'Send a report']);
+    });
   });
 
   it('puts the report first for a crash in our own code, with mods too', () => {
@@ -1054,13 +1103,13 @@ describe('CrashHelp', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name })).toBeEnabled();
     });
-    expect(screen.queryByText(/FerriteCore was added/)).toBeNull();
+    expect(screen.queryByText(/Added the FerriteCore mod/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name }));
     await waitFor(() => {
       expect(queued).toHaveLength(2);
     });
     await jobIs({ state: 'done' });
-    expect(await screen.findByText(/FerriteCore was added/)).toBeVisible();
+    expect(await screen.findByText(/Added the FerriteCore mod/)).toBeVisible();
     expect(screen.queryByRole('button', { name })).toBeNull();
   });
 
@@ -1091,8 +1140,10 @@ describe('CrashHelp', () => {
     );
     whatToDo();
     expect(screen.getByText(/Install the latest driver from your graphics/)).toBeVisible();
-    expect(actionNames().slice(0, 2)).toEqual([
+    // One button that fixes and Fenek; the other fix is in the quiet line under them.
+    expect(actionNames().slice(0, 3)).toEqual([
       'Update the graphics driver',
+      'Ask Fenek',
       'Launch in compatibility mode',
     ]);
     fireEvent.click(screen.getByRole('button', { name: 'Update the graphics driver' }));

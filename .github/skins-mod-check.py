@@ -15,9 +15,11 @@ mod/ code:
 
 The frame counter (fenekskins-frames) is in no list: the launcher pins its file, SHA-256
 and size in src-tauri/src/skins_mod.rs (`FRAMES`), and it is checked the same way. So is
-the LabyMod jar it pins (the `Target::LabyMod` rows of `JARS`). When the list has a newer
-jar of that build, players get the list's, which is compared; the older pinned one is a
-fallback made from an older tag's code, so only its download is checked against the pin.
+the LabyMod jar it pins (the `Target::LabyMod` rows of `JARS`). When the list's jar of that
+build is newer than the pin, players get the list's, which is compared; the older pinned one
+is a fallback made from an older tag's code, so only its download is checked against the
+pin. Older is judged against the list's jar of that build, which may itself be carried from
+an older release, not against the list's version.
 
 Anything else, a jar missing on either side, or a download that does not match the list
 fails. Prints jar names, fixed words and counts only.
@@ -116,7 +118,8 @@ def older(release, version):
 def check(built_folder, list_path, download_folder, pinned=(), fetch=download):
     """`(same, same_but_version, fallbacks, problems)`, each problem a line to print."""
     version, jars = read_list(list_path)
-    in_list = {jar[0] for jar in jars}
+    # Each build's release in the list: a carried jar keeps an older one.
+    in_list = {jar[0]: carry_over.build_and_version(jar[1])[1] for jar in jars}
     jars += list(pinned)
     built = {}
     for path in sorted(built_folder.glob("*.jar")):
@@ -140,7 +143,7 @@ def check(built_folder, list_path, download_folder, pinned=(), fetch=download):
         served = fetch(file, release, size, download_folder)
         if hashlib.sha256(served.read_bytes()).hexdigest() != sha:
             problems.append(f"{file}: the download does not match the list")
-        elif fallback and older(release, version):
+        elif fallback and older(release, in_list[build]):
             fallbacks += 1
         elif served.read_bytes() == ours.read_bytes():
             same += 1

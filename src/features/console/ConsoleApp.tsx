@@ -480,7 +480,12 @@ export function ConsoleApp({ onBack }: { onBack?: () => void } = {}) {
           />
         </main>
       )}
-      {inSteps && stop === 'running' && <footer className={styles.status}>{stopButton}</footer>}
+      {inSteps && (stop === 'running' || stop === 'closing') && (
+        <footer className={styles.status}>
+          {closing}
+          {stopButton}
+        </footer>
+      )}
       {!inSteps && (
         <LinesView
           rows={shown}

@@ -2773,7 +2773,7 @@
       "cause": "Shkaku",
       "fix": "Çfarë të bësh",
       "known": "Zgjidhje nga ekipi i Launcher-it",
-      "evidence": "Rreshtat që e tregojnë",
+      "evidence": "Rreshtat e regjistrit me gabimin",
       "suspects": "Modet që tregon raporti i ndërprerjes: {mods}",
       "report": "Raporti i ndërprerjes: {file}",
       "exitCode": "Kodi i daljes {code}",
@@ -2785,19 +2785,19 @@
       "updateMod": "Përditëso {title}",
       "unpinAndUpdate": "Çliro dhe përditëso {title}",
       "installMod": "Instalo {title}",
-      "tellMore": "Na trego më shumë",
+      "tellMore": "Na shkruaj",
       "moreOnSite": "Më shumë në faqe",
       "afterUpdate": "Loja u ndal pas ndryshimit të modeve.",
       "disableMod": "Çaktivizo {name}",
       "raiseMemory": "Jepi lojës {memory}",
       "installJava": "Instalo Java {major}",
-      "modOff": "{name} u çaktivizua. Nise lojën përsëri. Mund ta riaktivizosh modin këtu ose te lista e modeve.",
+      "modOff": "{name} u çaktivizua. Mund ta riaktivizosh këtu ose te lista e modeve.",
       "modOn": "Riaktivizoje",
       "modBackOn": "{name} u riaktivizua.",
-      "memoryRaised": "Loja tani ka {memory} memorie. Nise përsëri.",
+      "memoryRaised": "Loja tani ka {memory} memorie.",
       "javaChosen": "Launcher-i po instalon Java {major}. Niseni lojën kur të përfundojë instalimi.",
       "switchGraphics": "Nis me {backend}",
-      "graphicsChosen": "Instalimi tani niset me {backend}. Mund të kthehesh te \"Si në lojë\" në cilësimet e tij.",
+      "graphicsChosen": "Instalimi tani niset me {backend}. Mund të kthehesh te “Si në lojë” në cilësimet e tij.",
       "compatFix": "Instalo drejtuesin më të ri nga faqja e prodhuesit të kartës grafike. Nëse nuk ka më të ri, aktivizo modalitetin e përputhshmërisë. Loja do të jetë më e ngadaltë, por do të hapet.",
       "compatOn": "Modaliteti i përputhshmërisë është aktiv. Mund ta çaktivizosh te cilësimet e instalimit.",
       "compatRetry": "Loja nuk u hap me renderim të shpejtë, ndaj Launcher-i po e nis përsëri me renderim softuerik. Është më i ngadaltë, por funksionon me çdo kartë grafike.",
@@ -3053,7 +3053,7 @@
       },
       "search": {
         "title": "Gjej fajtorin",
-        "offer": "Launcher-i çaktivizon gjysmën e modeve dhe nis lojën deri te menyja kryesore, disa herë radhazi, derisa të mbetet vetëm një mod ose një çift modesh. Asnjë botë nuk hapet dhe të gjitha modet kthehen siç ishin.",
+        "offer": "Launcher-i çaktivizon gjysmën e modeve dhe nis lojën deri te menyja kryesore, disa herë radhazi, derisa të mbeten vetëm një ose dy mode. Asnjë botë nuk hapet dhe të gjitha modet rikthehen siç ishin.",
         "start": "Gjej fajtorin",
         "estimate": "rreth {runs, plural, one {# nisje} other {# nisje}}, ~{minutes} min",
         "worldTitle": "Gjej fajtorin në këtë botë",
@@ -3091,14 +3091,15 @@
           "changed": "Modet ndryshuan gjatë kërkimit",
           "failed": "Kërkimi nuk mund të vazhdonte"
         },
-        "stoppedText": "Të gjitha modet u kthyen siç ishin.",
+        "stoppedText": "Të gjitha modet u rikthyen siç ishin.",
         "notBack": "Disa skedarë nuk u rikthyen: {files}. Kontrollo dosjen e modeve.",
         "close": "Mbyll",
         "unfinished": "Kërkimi i fajtorit nuk ka përfunduar dhe disa mode janë ende të çaktivizuara.",
         "resume": "Vazhdo",
-        "putBack": "Rikthe siç ishte",
+        "putBack": "Rikthe modet",
         "damaged": "Regjistri i kërkimit është dëmtuar, ndaj Launcher-i nuk mund t'i rikthejë vetë modet. Skedarët e modeve të çaktivizuara mbarojnë me .disabled. Mund t'i aktivizosh sërish te skeda «Modet».",
-        "forget": "Harro kërkimin"
+        "forget": "Fshi kërkimin",
+        "begin": "Nis kërkimin"
       },
       "changes": {
         "title": "Çfarë ka ndryshuar që kur loja punonte pa probleme",
@@ -3204,22 +3205,23 @@
         "fix": "Herën tjetër, mos përdorni kërkimin ose renditjen në listën e modeve. Modet dhe botët tuaja janë në rregull."
       },
       "memorySaveFix": "Shtypni “Përdor më pak memorie” për të instaluar modin {mod}. Ky mod ul përdorimin e memories nga loja pa ndryshuar botën tuaj. Nëse loja vazhdon të mbyllet, ulni largësinë e renderimit ose hiqni disa mode.",
-      "memorySaved": "U shtua modi {mod}. Loja tani do të përdorë më pak memorie. Niseni përsëri. Modin mund ta hiqni te lista e modeve."
+      "memorySaved": "U shtua modi {mod}. Loja tani do të përdorë më pak memorie. Niseni përsëri. Modin mund ta hiqni te lista e modeve.",
+      "moreShort": "Më shumë",
+      "playAgain": "Luaj përsëri"
     },
     "reports": {
       "offer": "Dërgo raport te zhvilluesit",
       "title": "Raport për zhvilluesit",
       "intro": "Raportet na ndihmojnë të rregullojmë mbylljet e papritura dhe t'i shpjegojmë më qartë. Para dërgimit, mund të shohësh më poshtë gjithçka që do të dërgohet.",
-      "privacy": "Nga raporti hiqen bisedat, emrat e lojtarëve, IP-të dhe adresat e serverëve, emrat e botëve, identifikuesit dhe shtegu i dosjes sate personale. Emrat dhe versionet e modeve mbeten.",
+      "privacy": "Nga raporti hiqen bisedat, emrat e lojtarëve, adresat IP dhe adresat e serverëve, emrat e botëve, identifikuesit dhe shtegu i dosjes sate personale. Emrat dhe versionet e modeve mbeten.",
       "loading": "Po përgatitet raporti…",
-      "removed": "U hoqën: rreshta bisede — {chatLines, number}, emra — {names, number}, adresa — {addresses, number}, emra botësh — {worlds, number}, identifikues — {ids, number}.",
+      "removed": "U hoqën: {chatLines, plural, one {# rresht bisede} other {# rreshta bisede}}, {names, plural, one {# emër} other {# emra}}, {addresses, plural, one {# adresë} other {# adresa}}, {worlds, plural, one {# emër bote} other {# emra botësh}}, {ids, plural, one {# identifikues} other {# identifikues}}.",
       "files": "Skedarët për dërgim",
       "show": "Shfaq çfarë do të dërgohet",
       "note": "Çfarë po bëje? (opsionale)",
       "noteHint": "Për shembull: loja u mbyll papritur kur hapa një botë pasi shtova mode.",
       "send": "Dërgo",
       "sending": "Po dërgohet…",
-      "cancel": "Anulo",
       "sent": "Faleminderit! Raporti u dërgua.",
       "queued": "Shërbimi nuk është i disponueshëm tani. Raporti u ruajt dhe do të dërgohet automatikisht më vonë.",
       "helped": "Të ndihmoi ky shpjegim?",
@@ -3228,7 +3230,7 @@
       "thanks": "Faleminderit për përgjigjen.",
       "failureTitle": "Launcher pati një problem",
       "failureKinds": {
-        "panic": "Një gabim i brendshëm ndaloi një pjesë të Launcher.",
+        "panic": "Disa funksione të Launcher-it nuk punojnë më për shkak të një gabimi të brendshëm.",
         "frontend": "Ndodhi një gabim në dritaren e Launcher.",
         "unclean_exit": "Herën e fundit, Launcher nuk u mbyll siç duhet.",
         "hang": "Launcher nuk u përgjigj për pak kohë."
@@ -3239,9 +3241,10 @@
       "tellMore": "Na trego më shumë",
       "reportShown": "Raporto këtë gabim",
       "brokenTitle": "Ky ekran nuk punon më",
-      "brokenBody": "Ndodhi një gabim në dritaren e Launcher, por pjesa tjetër ende punon. Provo sërish, ringarko dritaren ose dërgo një raport.",
+      "brokenBody": "Ndodhi një gabim në dritaren e Launcher-it, por funksionet e tjera të tij ende punojnë. Provoni sërish, ringarkoni dritaren ose dërgoni një raport.",
       "tryAgain": "Provo sërish",
-      "reload": "Ringarko dritaren"
+      "reload": "Ringarko dritaren",
+      "offerShort": "Dërgo raport"
     },
     "logShare": {
       "action": "Ndaj lidhjen e regjistrit",
@@ -3257,7 +3260,6 @@
       "tail": "Skedari është më i madh se {size}, ndaj lidhja do të shfaqë vetëm pjesën e fundit, ku zakonisht gjendet gabimi.",
       "make": "Krijo lidhje",
       "making": "Po krijohet lidhja…",
-      "cancel": "Anulo",
       "made": "Lidhja u kopjua. Ngjite aty ku të kërkuan regjistrin.",
       "madeNotCopied": "Lidhja është gati. Kopjoje dhe ngjite aty ku të kërkuan regjistrin.",
       "copy": "Kopjo",
@@ -5013,7 +5015,10 @@
         "updateTo": "Përditëso në {number}",
         "rollBack": "Kthehu te {number}",
         "turnOff": "Çaktivizoje",
-        "replace": "Zëvendëso me versionin për {loader}"
+        "replace": "Zëvendëso me versionin për {loader}",
+        "needed": "{title} e kërkon, por nuk është i instaluar.",
+        "neededVersion": "{title} kërkon versionin{versions}, por ke {found}.",
+        "looking": "Duke kërkuar në katalog…"
       },
       "launchCheck": {
         "title": "Loja mund të mos nisë",
@@ -5033,7 +5038,8 @@
         "driverHelp": "Kemi vënë re se me këtë version të drejtuesit, loja u mbyllet shpesh papritur lojtarëve të tjerë. Nëse e nisni gjithsesi, nuk do t’ju pyesim më për këtë version.",
         "driverText": "Me drejtuesin {maker} {version}, loja mbyllet shpesh papritur. Një drejtues më i ri mund ta zgjidhë këtë problem.",
         "driverTextFix": "Me drejtuesin {maker} {version}, loja mbyllet shpesh papritur. Versioni {fix} e zgjidh këtë problem.",
-        "driverUpdate": "Përditëso drejtuesin grafik"
+        "driverUpdate": "Përditëso drejtuesin grafik",
+        "help": "Launcher-i lexoi skedarët e modeve dhe gjeti çfarë u mungon. Ndonjëherë loja nis edhe kështu."
       },
       "world": {
         "title": "Shto hartën {title} te {name}",
@@ -5466,7 +5472,7 @@
         "foundForLoader": "{count, plural, one {# projekt} other {# projekte}} për {loader}",
         "loadingMore": "Po ngarkohen të tjera… {shown} nga {total}",
         "capped": "Shfaqen {count} të parat. Saktëso kërkimin për të parë të tjerat.",
-        "loadFailed": "Projektet e radhës nuk u ngarkuan.",
+        "loadFailed": "Projektet e tjera nuk u ngarkuan.",
         "tryAgain": "Provo sërish",
         "badGame": "Versioni i lojës mund të ketë vetëm shkronja, shifra dhe pika, si 1.21.1.",
         "categories": "Kategori",
@@ -5483,7 +5489,7 @@
         "fewerCollections": "Më pak koleksione",
         "previousCollections": "Koleksionet e mëparshme",
         "nextCollections": "Koleksionet e radhës",
-        "fitsInstallation": "Të përshtatshme për instalimin tënd",
+        "fitsInstallation": "Të përshtatshme për instalimin tuaj",
         "andMore": "{names} dhe {count} të tjera",
         "presets": {
           "popular-week": "Popullore këtë javë",
@@ -5495,7 +5501,7 @@
           "popular-week": "Projektet me rritjen më të madhe të shkarkimeve këtë javë",
           "new": "Shtuar në katalog gjatë {days, plural, one {# dite të fundit} other {# ditëve të fundit}}",
           "players-packs": "Paketa modesh që lojtarët kanë publikuar në katalog",
-          "by-players": "Krijuar nga lojtarët e Launcher-it"
+          "by-players": "Krijuar nga lojtarët që përdorin Fenek Launcher"
         },
         "add": "Shto",
         "open": "Hap",
@@ -5503,7 +5509,7 @@
         "resume": "U ndale këtu {when}",
         "nothingHint": "Provo fjalë të tjera ose më pak filtra.",
         "showAll": "Shfaq edhe të papërshtatshmet",
-        "askCatalog": "Kërko shtimin në katalog",
+        "askCatalog": "Propozo për katalogun",
         "categoryNames": {
           "mod": {
             "optimization": "Optimizim",
@@ -5568,9 +5574,9 @@
             "technology": "Teknologji dhe fantastikë",
             "magic": "Magji",
             "quests": "Misione",
-            "challenging": "Hardcore dhe ekspert",
+            "challenging": "Hardcore dhe të vështira",
             "combat": "Luftime dhe PvP",
-            "kitchen-sink": "Paketa të mëdha",
+            "kitchen-sink": "Gjithçka në një paketë",
             "lightweight": "Të lehta",
             "vanilla-plus": "Vanilla+",
             "optimization": "Optimizim",
@@ -5588,7 +5594,9 @@
           }
         },
         "ownVersion": "ky instalim",
-        "versionList": "Versionet e lojës"
+        "versionList": "Versionet e lojës",
+        "leftOut": "Nuk u gjet asgjë me të gjitha fjalët që shkrove. Ja çfarë gjetëm pa fjalët: {words}.",
+        "anyWords": "Nuk u gjet asgjë me të gjitha fjalët që shkrove. Ja rezultatet më të afërta."
       },
       "share": {
         "button": "Ndaj",
@@ -6247,7 +6255,7 @@
         "restartMod": "Shkaku mund të jetë modi «{mod}».",
         "restartCount": "Rinisje këtë orë: {count} nga {limit}.",
         "rescue": {
-          "title": "{count, plural, one {Serveri u rrëzua # herë brenda një ore, ndaj bota u mbyll. Bota është ruajtur.} other {Serveri u rrëzua # herë brenda një ore, ndaj bota u mbyll. Bota është ruajtur.}}",
+          "title": "{count, plural, one {Serveri u rrëzua # herë brenda një ore, ndaj bota u mbyll.} other {Serveri u rrëzua # herë brenda një ore, ndaj bota u mbyll.}}",
           "mod": "Shkaku mund të jetë modi «{mod}».",
           "modShared": "Ky mod u duhet edhe miqve të tu, ndaj mund ta çaktivizosh vetëm për të gjithë, te modet e botës.",
           "restore": "Rikthe kopjen rezervë të {time}",
@@ -6256,10 +6264,12 @@
           "disableHint": "Ky mod punon vetëm në server, ndaj miqtë e tu nuk kanë nevojë të ndryshojnë asgjë.",
           "report": "Dërgo raport",
           "reportHint": "Do të hetojmë pse serveri rrëzohet vazhdimisht. Raporti përfshin regjistrin e serverit dhe listën e modeve, por jo nofka apo adresa.",
-          "restoreConfirm": "Ta rikthejmë botën te kopja rezervë e {time}? Gjithçka e ndërtuar pas saj do të humbasë. Edhe bota siç është tani do të ruhet si kopje rezervë.",
-          "restored": "Bota u rikthye nga kopja rezervë. Shtyp «Luaj» për ta hapur sërish.",
+          "restoreConfirm": "Ta rikthejmë botën nga kopja rezervë e {time}? Gjithçka e ndërtuar pas saj do të humbasë. Edhe bota siç është tani do të ruhet si kopje rezervë.",
+          "restored": "Bota u rikthye nga kopja rezervë. Shtypni «Luaj» për ta hapur sërish.",
           "disabled": "Modi «{mod}» u çaktivizua në server. Shtyp «Luaj» për ta hapur sërish botën.",
-          "sent": "Raporti u dërgua. Faleminderit!"
+          "sent": "Raporti u dërgua. Faleminderit!",
+          "saved": "Bota jote është ruajtur.",
+          "lastMinutes": "Minutat e fundit mund të mos jenë ruajtur."
         },
         "memory": "Memoria: {used} nga {max}"
       },
@@ -6713,7 +6723,7 @@
         "spare": "Rezervë",
         "silent": "Pa përgjigje",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Ping-et nga ky kompjuter, të matura {when}.",
+        "measured": "Ping-u u mat {when}.",
         "notMeasured": "Ping-et nuk janë matur ende.",
         "measuring": "Po maten ping-et…",
         "map": "Harta e ndërmjetësve tanë",
@@ -6722,18 +6732,18 @@
         "europe": "Evropë",
         "why": "Pse jo drejtpërdrejt",
         "whyRouter": "Ruteri yt i jep lojës një portë të re për çdo adresë, ndaj kompjuteri i pritësit nuk mund të përgjigjet drejtpërdrejt. Shpesh ndihmon aktivizimi i UPnP te cilësimet e ruterit ose përdorimi i një rrjeti tjetër.",
-        "whyUdp": "Rrjeti yt bllokon UDP, ndërsa lidhja e drejtpërdrejtë funksionon vetëm përmes UDP. Kjo ndodh në rrjetet e punës dhe të shkollës, si edhe me disa VPN.",
+        "whyUdp": "Rrjeti juaj bllokon UDP, ndërsa lidhja e drejtpërdrejtë funksionon vetëm përmes UDP. Kjo ndodh në rrjetet e punës dhe të shkollës, si edhe me disa VPN.",
         "whyCaptive": "Rrjeti kërkon që të identifikohesh në një faqe në shfletues, si në hotel ose kafene. Deri atëherë, lidhja e drejtpërdrejtë është e bllokuar.",
         "whyHost": "Rrjeti nga ana jote është në rregull. Me shumë gjasë, ruteri ose rrjeti i pritësit po bllokon lidhjen e drejtpërdrejtë.",
         "whyUnknown": "Nuk u gjet një lidhje e drejtpërdrejtë mes kompjuterëve dhe kontrolli i rrjetit nuk ka përfunduar ende.",
         "reserve": "Ndërmjetësit tanë janë gati: nëse ndërpritet lidhja e drejtpërdrejtë, loja kalon automatikisht te më i afërti.",
-        "hostLead": "Bota ruhet në kompjuterin tënd. Këtu mund të shohësh si lidhet çdo mysafir me të dhe sa është ping-u i tij.",
+        "hostLead": "Bota ruhet në kompjuterin tuaj. Këtu mund të shihni si lidhet çdo mysafir me të dhe sa është ping-u i tij.",
         "hostClosed": "Bota është e mbyllur. Rrugët e lidhjes së mysafirëve shfaqen vetëm kur ajo është e hapur. Më poshtë janë ping-et nga ky kompjuter te ndërmjetësit tanë.",
         "hostEmpty": "Për momentin nuk ka mysafirë në botë. Rrugët e tyre të lidhjes do të shfaqen kur të hyjë dikush. Më poshtë janë ping-et nga ky kompjuter te ndërmjetësit tanë.",
         "guests": "Mysafirët në botë",
         "searchingGuest": "Po kërkohet një lidhje",
         "hostWhy": "Pse disa përdorin ndërmjetës",
-        "hostWhyRouter": "Ruteri yt i jep botës një portë të re për çdo adresë, ndaj kompjuterët e mysafirëve nuk mund të lidhen drejtpërdrejt me të. Shpesh ndihmon aktivizimi i UPnP te cilësimet e ruterit ose përdorimi i një rrjeti tjetër.",
+        "hostWhyRouter": "Ruteri juaj i jep botës një portë të re për çdo adresë, ndaj kompjuterët e mysafirëve nuk mund të lidhen drejtpërdrejt me të. Shpesh ndihmon aktivizimi i UPnP te cilësimet e ruterit ose përdorimi i një rrjeti tjetër.",
         "hostWhyGuest": "Rrjeti nga ana jote është në rregull. Me shumë gjasë, ruteri ose rrjeti i mysafirit po bllokon lidhjen e drejtpërdrejtë.",
         "again": "Kontrollo sërish",
         "copy": "Kopjo raportin",
@@ -7787,14 +7797,14 @@
       "title": "Miqtë",
       "close": "Mbyll",
       "allChats": "Të gjitha bisedat",
-      "signedOut": "Për miqtë, bisedat dhe ftesat në botë të duhet një llogari e Launcher-it, që t'i kesh me vete në çdo kompjuter. Llogaria është falas.",
+      "signedOut": "Për të shtuar miq, për të biseduar dhe për të dërguar ftesa në botë, ju duhet një llogari falas e Launcher-it. Hyni në të nga çdo kompjuter për të parë miqtë, bisedat dhe ftesat tuaja.",
       "offline": "Pa lidhje. Po provojmë sërish…",
       "noFriends": "Ende s'ke miq. Shto dikë me nofkën e tij.",
       "noRequests": "S'ka kërkesa.",
-      "incoming": "Duan të bëheni miq",
+      "incoming": "Kërkesa miqësie",
       "outgoing": "Të dërguara",
       "addLabel": "Shto mik me nofkë",
-      "addHint": "Nofka e saktë, siç shfaqet në Launcher.",
+      "addHint": "Shkruajeni nofkën saktësisht siç shfaqet në Launcher.",
       "add": "Dërgo kërkesë",
       "sent": "Kërkesa iu dërgua {nick}.",
       "nowFriends": "Ti dhe {nick} tani jeni miq.",
@@ -7828,8 +7838,8 @@
       "reported": "Raporti u dërgua. Faleminderit.",
       "reportReason": "Çfarë nuk shkon me të?",
       "linkWarning": "Ky mesazh ka një lidhje që të çon jashtë Launcher-it. Mos e shkruaj kurrë atje fjalëkalimin e llogarisë dhe instalo mode vetëm nga katalogu.",
-      "spreadWarning": "Kjo lidhje iu dërgua shumë miqve brenda pak minutash. Kështu veprojnë llogaritë e hakuara, ndaj mos e hap.",
-      "spreadBanner": "Llogaria e {nick} mund të jetë hakuar: prej saj u është dërguar e njëjta lidhje shumë miqve. Mos e hap dhe mos dërgo kode. Pyete mikun në një mënyrë tjetër.",
+      "spreadWarning": "Kjo lidhje iu dërgua shumë miqve brenda pak minutash. Kështu veprojnë llogaritë e hakuara, ndaj mos e hapni.",
+      "spreadBanner": "Llogaria e {nick} mund të jetë hakuar: prej saj u është dërguar e njëjta lidhje shumë miqve. Mos e hapni dhe mos dërgoni asnjë kod. Kontaktojeni mikun jashtë kësaj bisede dhe pyeteni nëse e ka dërguar ai.",
       "secretWarning": "Ky mesazh kërkon një fjalëkalim ose kod. Mos ia jep askujt, as edhe një miku: kështu vidhen llogaritë. Nëse kjo nuk ngjan me mënyrën si shkruan miku yt, llogaria e tij mund të jetë hakuar.",
       "secretGive": "Duket se po dërgon një fjalëkalim ose kod hyrjeje. Mashtruesit i kërkojnë këto, madje duke u shtirur si miq.",
       "secretGiveSend": "Dërgo gjithsesi",
@@ -7847,8 +7857,8 @@
       "showOnline": "Tregoju miqve kur jam në linjë",
       "muted": "Një moderator të ka ndaluar të shkruash. Nuk mund të dërgosh mesazhe deri më {until}.",
       "mutedForGood": "Një moderator të ka ndaluar të shkruash. Nuk mund të dërgosh mesazhe.",
-      "banned": "Një moderator të ka çaktivizuar miqtë dhe bisedat deri më {until}.",
-      "bannedForGood": "Një moderator të ka bllokuar qasjen te miqtë dhe bisedat.",
+      "banned": "Një moderator ju ka bllokuar qasjen te miqtë dhe bisedat deri më {until}.",
+      "bannedForGood": "Një moderator ju ka bllokuar qasjen te miqtë dhe bisedat.",
       "spam": "Mesazhe të padëshiruara",
       "declineAll": "Refuzo të gjitha",
       "emailNeeded": "Miqtë dhe bisedat do të hapen pasi të konfirmosh email-in. Hap lidhjen në email-in që të dërguam, pastaj shtyp “Kontrollo sërish”.",
@@ -8224,7 +8234,6 @@
         "suggested": "Faleminderit! Ekipi do të shohë çfarë të shtojë në faqet e ndihmës.",
         "suggestedMark": "Iu dërgua ekipit",
         "show": "Shfaq: {place}",
-        "openProject": "Hap {title}",
         "act": {
           "doIt": "Bëjeni",
           "undo": "Zhbëni",
@@ -8241,7 +8250,6 @@
           "installNoFit": "{title} nuk ka version për këtë instalim",
           "place": "Instalimi «{name}» · Minecraft {version}",
           "into": "Në «{name}» · Minecraft {version}",
-          "openProject": "Hapni faqen",
           "installDone": "{title}: u instalua",
           "already": "Këtu është tashmë kështu",
           "memory": "Memorja për lojën: {amount}",
@@ -8374,7 +8382,9 @@
           "askAgain": "Kjo nuk më ndihmoi. Përgjigju ndryshe."
         }
       },
-      "safetyTipShort": "Mos ia jepni askujt fjalëkalimin apo kodet nga email-et dhe SMS-të, as miqve."
+      "safetyTipShort": "Mos ia jepni askujt fjalëkalimin apo kodet nga email-et dhe SMS-të, as miqve.",
+      "askTitle": "Hyni për të pyetur Fenek-un",
+      "askSignedOut": "E kemi ruajtur pyetjen tuaj. Do ta gjeni këtu pasi të hyni. Llogaria është falas."
     },
     "voice": {
       "call": "Telefono",
@@ -11011,8 +11021,6 @@
     "The request to the game is too long.": "Kërkesa për lojën është tepër e gjatë.",
     "The review is too big. Remove a picture or a long file.": "Vlerësimi është tepër i madh. Hiq një figurë ose një skedar të gjatë.",
     "The room ID isn’t valid.": "Identifikuesi i dhomës nuk është i vlefshëm.",
-    "The room uses a different Minecraft version than its installation.": "Dhoma përdor një version tjetër të Minecraft nga ai i instalimit të saj.",
-    "The room uses a different mod loader than its installation.": "Dhoma përdor një ngarkues tjetër modesh nga ai i instalimit të saj.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "Modet e dhomës kanë ndryshuar ose nuk janë ende gati. Provo sërish pas pak.",
     "The game session disappeared.": "Nisja është zhdukur.",
     "The run folder path isn’t valid.": "Shtegu i dosjes së nisjes nuk është i vlefshëm.",

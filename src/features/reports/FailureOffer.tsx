@@ -59,13 +59,6 @@ export function FailureOffer() {
           </Button>
           <Button
             onClick={() => {
-              openReview({ kind: 'bug', category: 'launcher', diagnosticId: failure.id });
-            }}
-          >
-            {t.tellMore}
-          </Button>
-          <Button
-            onClick={() => {
               ipc
                 .dismissLauncherFailure(failure.id)
                 .then(reload)
@@ -75,6 +68,17 @@ export function FailureOffer() {
             }}
           >
             {t.dismiss}
+          </Button>
+        </div>
+        <div className={styles.links}>
+          <Button
+            variant="ghost"
+            size="small"
+            onClick={() => {
+              openReview({ kind: 'bug', category: 'launcher', diagnosticId: failure.id });
+            }}
+          >
+            {t.tellMore}
           </Button>
         </div>
       </div>

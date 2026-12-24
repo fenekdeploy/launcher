@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { Button } from '../../components/Button';
 import { Confirm } from '../../components/Confirm';
+import dialog from '../../components/Dialog.module.css';
 import { HelpTip } from '../../components/HelpTip';
+import { Icon } from '../../components/Icon';
 import { Notice } from '../../components/Notice';
 import { ProgressBar } from '../../components/ProgressBar';
 import { Dot, type DotTone } from '../../components/StateDot';
@@ -124,12 +126,14 @@ export function WorldsStatus({ state, rooms, actions, bandRef, buttons = true, p
 
   const name = room === null ? null : isolate(room.name);
   const tone = bandTone(state);
+  // Closed for good, with why and what to do about it: a card, not a tinted band.
+  const closed = hosting !== null && hosting.ended !== null && !hosting.reopening;
 
   return (
     <>
       <section
         ref={bandRef}
-        className={[styles.band, BAND[tone]].filter(Boolean).join(' ')}
+        className={[styles.band, closed ? undefined : BAND[tone]].filter(Boolean).join(' ')}
         aria-label={t.state.label}
         tabIndex={-1}
       >
@@ -171,7 +175,7 @@ export function WorldsStatus({ state, rooms, actions, bandRef, buttons = true, p
             )}
           </div>
         )}
-        {hosting !== null && (
+        {hosting !== null && !closed && (
           <div className={styles.bandRow}>
             <Dot tone={tone} />
             <div className={styles.bandText}>
@@ -214,25 +218,21 @@ export function WorldsStatus({ state, rooms, actions, bandRef, buttons = true, p
                 />
               </div>
             )}
-            {hosting.reopening ? (
+            {hosting.reopening && (
               <div className={styles.bandWide}>
                 <Notice tone="warning">{t.hosting.reopening}</Notice>
               </div>
-            ) : (
-              hosting.ended !== null && (
-                <div className={styles.bandWide}>
-                  {hosting.ended === 'gave_up' && hosting.rescue != null ? (
-                    <Rescue world={hosting.world} rescue={hosting.rescue} />
-                  ) : (
-                    <Notice tone={hosting.ended === 'stopped' ? 'info' : 'warning'}>
-                      {t.hosting.ended[hosting.ended]}
-                    </Notice>
-                  )}
-                  {hosting.clean === false && <Notice tone="warning">{t.hosting.unclean}</Notice>}
-                </div>
-              )
             )}
           </div>
+        )}
+        {closed && (
+          <Closed
+            hosting={hosting}
+            title={hostingTitle(hosting, name)}
+            titleId={titleId}
+            onClose={buttons ? actions.stopHosting : null}
+            closing={actions.leaving}
+          />
         )}
         {guest !== null && (
           <div className={styles.bandRow}>
@@ -351,7 +351,76 @@ function RestartLines({ restart, now }: { restart: WorldsRestart | null; now: bo
   );
 }
 
-/** After too many crashes in an hour: what the owner can do about it. */
+/** The hosted world closed: why, the cross that puts the card away and, after too many
+ * crashes in an hour, what the owner can do about it. */
+function Closed({
+  hosting,
+  title,
+  titleId,
+  onClose,
+  closing,
+}: {
+  hosting: NonNullable<WorldsState['hosting']>;
+  title: string;
+  titleId: string;
+  /** Null on the room's own page, whose head has the button. */
+  onClose: (() => void) | null;
+  closing: boolean;
+}) {
+  const r = t.hosting.rescue;
+  const ended = hosting.ended ?? 'stopped';
+  const rescue = ended === 'gave_up' ? (hosting.rescue ?? null) : null;
+  const mod = rescue?.mod == null ? null : isolate(rescue.mod);
+  const words = [
+    rescue === null ? t.hosting.ended[ended] : r.title({ count: rescue.crashes }),
+    mod !== null && r.mod({ mod }),
+    mod !== null && rescue?.modServerOnly === false && r.modShared,
+    rescue === null
+      ? hosting.clean === false && t.hosting.unclean
+      : hosting.clean === false
+        ? r.lastMinutes
+        : r.saved,
+  ].filter((line) => typeof line === 'string');
+  return (
+    <div className={styles.closed}>
+      <div className={styles.closedHead}>
+        <Icon
+          name={ended === 'stopped' ? 'info' : 'warn'}
+          size={20}
+          className={ended === 'stopped' ? undefined : styles.closedWarn}
+        />
+        <p id={titleId} className={styles.closedTitle}>
+          {title}
+        </p>
+        {onClose !== null && (
+          <button
+            type="button"
+            className={dialog.cross}
+            aria-label={t.close}
+            title={t.close}
+            aria-disabled={closing || undefined}
+            onClick={onClose}
+          >
+            <Icon name="x" size={18} />
+          </button>
+        )}
+      </div>
+      <p role="status" className={styles.closedWhy}>
+        {words.join(' ')}{' '}
+        {rescue !== null && (
+          <HelpTip label={title}>
+            {rescue.mod !== null && rescue.modServerOnly && <p>{r.disableHint}</p>}
+            {rescue.backup !== null && <p>{r.restoreHint}</p>}
+            <p>{r.reportHint}</p>
+          </HelpTip>
+        )}
+      </p>
+      {rescue !== null && <Rescue world={hosting.world} rescue={rescue} />}
+    </div>
+  );
+}
+
+/** What the owner can do about a world whose server gave up: the likely fix first. */
 function Rescue({ world, rescue }: { world: string; rescue: WorldsRescue }) {
   const r = t.hosting.rescue;
   const mod = rescue.mod === null ? null : isolate(rescue.mod);
@@ -374,40 +443,57 @@ function Rescue({ world, rescue }: { world: string; rescue: WorldsRescue }) {
       });
   };
   const pending = working || undefined;
+  const { backup } = rescue;
+  const canTurnOff = rescue.mod !== null && rescue.modServerOnly;
+  const report = () => {
+    setReporting(true);
+  };
   return (
-    <div className={styles.rescue}>
-      <Notice tone="warning">
-        {r.title({ count: rescue.crashes })}
-        {mod !== null && ` ${r.mod({ mod })}`}
-        {mod !== null && !rescue.modServerOnly && ` ${r.modShared}`}
-      </Notice>
+    <>
       {done !== null && <Notice tone="info">{done}</Notice>}
       {error !== null && <Notice tone="danger">{error}</Notice>}
-      <ul className={styles.rescueList}>
-        {rescue.backup !== null && (
-          <li className={styles.rescueItem}>
-            {asking ? (
-              <Confirm
-                label={r.restore({ time: clock(rescue.backup.at) })}
-                text={r.restoreConfirm({ time: clock(rescue.backup.at) })}
-                action={strings.backups.restore}
-                actionVariant="primary"
-                cancel={t.cancel}
-                pending={working}
-                onYes={() => {
-                  const backup = rescue.backup;
-                  setAsking(false);
-                  if (backup === null) return;
+      {asking && backup !== null ? (
+        <Confirm
+          label={r.restore({ time: clock(backup.at) })}
+          text={r.restoreConfirm({ time: clock(backup.at) })}
+          action={strings.backups.restore}
+          actionVariant="primary"
+          cancel={t.cancel}
+          pending={working}
+          onYes={() => {
+            setAsking(false);
+            run(async () => {
+              await ipc.worldsRestore(world, backup.id);
+              return r.restored;
+            });
+          }}
+          onNo={() => {
+            setAsking(false);
+          }}
+        />
+      ) : (
+        <div className={styles.ways}>
+          {canTurnOff && (
+            <span className={styles.way}>
+              <Button
+                size="small"
+                variant="primary"
+                aria-disabled={pending}
+                onClick={() => {
+                  const name = rescue.mod;
+                  if (name === null) return;
                   run(async () => {
-                    await ipc.worldsRestore(world, backup.id);
-                    return r.restored;
+                    await ipc.worldsServerMod(world, name, false);
+                    return r.disabled({ mod: isolate(name) });
                   });
                 }}
-                onNo={() => {
-                  setAsking(false);
-                }}
-              />
-            ) : (
+              >
+                {r.disable({ mod: mod ?? '' })}
+              </Button>
+            </span>
+          )}
+          {backup !== null && (
+            <span className={styles.way}>
               <Button
                 size="small"
                 aria-disabled={pending}
@@ -415,43 +501,21 @@ function Rescue({ world, rescue }: { world: string; rescue: WorldsRescue }) {
                   if (!working) setAsking(true);
                 }}
               >
-                {r.restore({ time: clock(rescue.backup.at) })}
+                {r.restore({ time: clock(backup.at) })}
               </Button>
-            )}
-            <p className={styles.bandHint}>{r.restoreHint}</p>
-          </li>
-        )}
-        {mod !== null && rescue.mod !== null && rescue.modServerOnly && (
-          <li className={styles.rescueItem}>
+            </span>
+          )}
+          <span className={styles.way}>
             <Button
               size="small"
-              aria-disabled={pending}
-              onClick={() => {
-                const name = rescue.mod;
-                if (name === null) return;
-                run(async () => {
-                  await ipc.worldsServerMod(world, name, false);
-                  return r.disabled({ mod: isolate(name) });
-                });
-              }}
+              variant={canTurnOff || backup !== null ? 'ghost' : 'primary'}
+              onClick={report}
             >
-              {r.disable({ mod })}
+              {r.report}
             </Button>
-            <p className={styles.bandHint}>{r.disableHint}</p>
-          </li>
-        )}
-        <li className={styles.rescueItem}>
-          <Button
-            size="small"
-            onClick={() => {
-              setReporting(true);
-            }}
-          >
-            {r.report}
-          </Button>
-          <p className={styles.bandHint}>{r.reportHint}</p>
-        </li>
-      </ul>
+          </span>
+        </div>
+      )}
       {reporting && (
         <ReportDialog
           subject={{ type: 'world', worldId: world }}
@@ -463,6 +527,6 @@ function Rescue({ world, rescue }: { world: string; rescue: WorldsRescue }) {
           }}
         />
       )}
-    </div>
+    </>
   );
 }

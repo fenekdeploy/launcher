@@ -123,6 +123,7 @@ export function QuitControl({
               {stop}
             </Button>
             <Button
+              data-closes
               variant="ghost"
               size="small"
               onClick={() => {

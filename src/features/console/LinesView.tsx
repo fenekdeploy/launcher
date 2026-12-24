@@ -115,11 +115,19 @@ export function LinesView({
   const aim = useRef<number | null>(null);
   // Whether the drawn rows were just measured, so the next render moves them once more.
   const settling = useRef(false);
+  // Where this view itself last scrolled to: only the player's own scroll to the end
+  // follows the newest line again.
+  const moved = useRef<number | null>(null);
+  const scrollTo = (element: HTMLElement, top: number) => {
+    const was = element.scrollTop;
+    element.scrollTop = top;
+    if (element.scrollTop !== was) moved.current = element.scrollTop;
+  };
   useLayoutEffect(() => {
     const element = list.current;
     const by = shift.current;
     shift.current = 0;
-    if (element !== null && by !== 0 && !follow) element.scrollTop += by;
+    if (element !== null && by !== 0 && !follow) scrollTo(element, element.scrollTop + by);
   }, [heights, follow]);
   useLayoutEffect(() => {
     const element = list.current;
@@ -178,13 +186,18 @@ export function LinesView({
     const element = list.current;
     const seq = aim.current;
     if (element === null || seq === null) return;
+    // Filtered out or dropped on the way: there is nowhere to go.
+    if (!keys.includes(seq)) {
+      aim.current = null;
+      return;
+    }
     const row = element.querySelector<HTMLElement>(`[data-seq="${String(seq)}"]`);
     const was = element.scrollTop;
     const offset =
       row === null
         ? offsetOf(keys, heights, seq)
         : was + row.getBoundingClientRect().top - element.getBoundingClientRect().top;
-    element.scrollTop = Math.round(offset - element.clientHeight * ABOVE);
+    scrollTo(element, Math.round(offset - element.clientHeight * ABOVE));
     if (!settling.current && Math.abs(element.scrollTop - was) <= 1) aim.current = null;
     // The scroll event draws the rows there and comes back here.
   }, [drawn, heights, keys, current]);
@@ -321,7 +334,9 @@ export function LinesView({
           onScroll={(event) => {
             const element = event.currentTarget;
             const atBottom = element.scrollHeight - element.scrollTop - element.clientHeight < 24;
-            if (atBottom !== follow) onFollow(atBottom);
+            const own = moved.current === element.scrollTop;
+            moved.current = null;
+            if (!own && atBottom !== follow) onFollow(atBottom);
             setView((was) => (was.top === element.scrollTop ? was : readView(element, was)));
           }}
         >

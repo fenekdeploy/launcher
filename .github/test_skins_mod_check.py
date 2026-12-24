@@ -105,6 +105,22 @@ class SkinsModCheck(unittest.TestCase):
         *_, problems = check.check(self.built, self.list, self.down, [same], fetch=self.fetch)
         self.assertIn(f"{new}: differs from the jar built here", problems)
 
+    def test_a_pin_newer_than_the_lists_carried_jar_is_no_fallback(self):
+        # The list of 1.0.12 carries the jar of 1.0.10; a pin of 1.0.11 is newer than what
+        # players get from the list, so it is compared, not passed as a fallback.
+        built, carried = "fenekskins-labymod-1.21.4-1.0.12.jar", "fenekskins-labymod-1.21.4-1.0.10.jar"
+        pinned = "fenekskins-labymod-1.21.4-1.0.11.jar"
+        jar(self.built / built, "1.0.12", b"code")
+        jar(self.served / carried, "1.0.10", b"code")
+        jar(self.served / pinned, "1.0.11", b"other")
+        self.write_list("1.0.12", [carried])
+        data = (self.served / pinned).read_bytes()
+        pin = ("fenekskins-labymod-1.21.4", pinned, hashlib.sha256(data).hexdigest(), len(data))
+        self.assertEqual(
+            check.check(self.built, self.list, self.down, [pin], fetch=self.fetch),
+            (0, 1, 0, [f"{pinned}: differs from the jar built here"]),
+        )
+
     def test_a_pinned_jar_newer_than_the_tag_is_no_fallback(self):
         new, newer = "fenekskins-labymod-1.21.4-1.0.9.jar", "fenekskins-labymod-1.21.4-1.0.10.jar"
         jar(self.built / new, "1.0.9", b"new")

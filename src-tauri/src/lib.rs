@@ -928,7 +928,10 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         state.console().attach_file(journal::LogFile::open(&logs));
         let warn_handle = app.handle().clone();
         console::set_warn_hook(move |line| {
-            warn_handle.state::<AppState>().console().warn(line);
+            // A warning may come from another thread before the app state is managed.
+            if let Some(state) = warn_handle.try_state::<AppState>() {
+                state.console().warn(line);
+            }
         });
         // Signs of life for the next start, and a launcher that stops answering.
         watchdog::start(app.handle().clone());
@@ -940,12 +943,6 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         // model come from the app's Kotlin side, so they are asked once off the main thread.
         #[cfg(target_os = "android")]
         std::thread::spawn(phone_mesa::remember_phone);
-        // A WebView too old for the page leaves it white: a native screen says what to update.
-        #[cfg(target_os = "android")]
-        {
-            let handle = app.handle().clone();
-            std::thread::spawn(move || phone_webview::check(handle));
-        }
         #[cfg(target_os = "android")]
         if let Err(problem) = &tls {
             state.console().warn(problem);
@@ -1004,18 +1001,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(opened::Opened::default());
     app.manage(commands::Metadata(metadata.clone()));
     app.manage(commands::Sources(source.clone()));
-    // Queued installs and repairs start as soon as nothing else runs.
-    if let Some(queue) = installer.clone() {
-        tauri::async_runtime::spawn(async move {
-            let left = Arc::clone(&queue);
-            let _ =
-                tauri::async_runtime::spawn_blocking(move || left.repair_replaced_javas()).await;
-            loop {
-                tokio::time::sleep(std::time::Duration::from_millis(500)).await;
-                queue.start_queued();
-            }
-        });
-    }
+    let queue = installer.clone();
     app.manage(commands::Installer(installer));
     // Counted traffic is written every few seconds.
     if let Some(root) = state.data_root() {
@@ -1032,6 +1018,12 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         commands::saves::prune_later(root);
     }
     app.manage(state);
+    // A WebView too old for the page leaves it white: a native screen says what to update.
+    #[cfg(target_os = "android")]
+    if app.state::<AppState>().data_root().is_some() {
+        let handle = app.handle().clone();
+        std::thread::spawn(move || phone_webview::check(handle));
+    }
     // The tray icon, then the main window once the settings give its first look
     // (lifecycle::look). A start with the system opens only the tray.
     tray::start(app.handle());
@@ -1406,8 +1398,9 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     }
     // Reviews to the developers: sent only when the player presses
     // Send; those that could not go yet wait in the outbox. When the player has
-    // an open review (`sent` or `read`), poll for replies every 30 min (zero
-    // network calls when no review is open) and push updates to the UI / OS.
+    // an open review (`sent` or `read`), poll for replies every 30 min, and for a
+    // second reply to one answered lately every 6 hours (zero network calls when
+    // there is neither), and push updates to the UI / OS.
     {
         let reviews = Arc::new(reviews::Reviews::new(Box::new(reviews::Http::new(
             &version,
@@ -1640,6 +1633,20 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             monitor.next(state.network()).await;
         }
     });
+    // Queued installs and repairs start as soon as nothing else runs.
+    // Last in setup, once everything an install asks for is managed: this runs on other
+    // threads, and a release build ends on a panic there.
+    if let Some(queue) = queue {
+        tauri::async_runtime::spawn(async move {
+            let left = Arc::clone(&queue);
+            let _ =
+                tauri::async_runtime::spawn_blocking(move || left.repair_replaced_javas()).await;
+            loop {
+                tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+                queue.start_queued();
+            }
+        });
+    }
     Ok(())
 }
 

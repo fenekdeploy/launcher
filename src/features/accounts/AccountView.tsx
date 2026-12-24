@@ -10,6 +10,7 @@ import forms from '../../components/forms.module.css';
 import { Button } from '../../components/Button';
 import type { AppSnapshot, ErrorCode, SettingsPatch } from '../../lib/contracts';
 import { ipc } from '../../lib/ipc';
+import { scrollPageTo } from '../../lib/pageScroll';
 import { localizeError, strings } from '../../lib/strings';
 import { focusLost } from '../../lib/focus';
 import { useCommand } from '../../lib/useCommand';
@@ -118,6 +119,32 @@ const phoneHelps = new Set<ErrorCode>([
   'NETWORK_ERROR',
 ]);
 
+/** Sign-in failures that another try can get past. */
+const againHelps = new Set<ErrorCode>([
+  ...phoneHelps,
+  'AUTH_FORBIDDEN',
+  'AUTH_PROTOCOL_ERROR',
+  'SERVICE_UNAVAILABLE',
+]);
+
+/** How long a browser sign-in waits before the notice offers the phone more plainly. */
+const STUCK_AFTER_MS = 60_000;
+
+/** True once the sign-in `operationId` has waited a minute. */
+function useStuck(operationId: string | null): boolean {
+  const [stuckFor, setStuckFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (operationId === null) return undefined;
+    const timer = window.setTimeout(() => {
+      setStuckFor(operationId);
+    }, STUCK_AFTER_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [operationId]);
+  return operationId !== null && stuckFor === operationId;
+}
+
 export function AccountView({
   snapshot,
   onOpenSkins,
@@ -153,6 +180,11 @@ export function AccountView({
   const [editingNick, setEditingNick] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const signingIn = account.loginOperationId !== null;
+  const stuck = useStuck(account.loginOperationId);
+  // The wait and its way out are on top; the button pressed may be far down.
+  useEffect(() => {
+    if (signingIn) scrollPageTo(0);
+  }, [signingIn]);
   const canSignIn = configured && !signingIn && !signIn.pending;
   const startSignIn = () => {
     if (canSignIn) void signIn.run();
@@ -191,6 +223,32 @@ export function AccountView({
     if (focusLost()) heading.current?.focus();
   });
 
+  // What gets past a failed sign-in stands at the notice's end; the page about it and the
+  // report are quiet words under the text.
+  const ways = account.loginError !== null && (
+    <>
+      {canSignIn && againHelps.has(account.loginError.code) && (
+        <Button variant="primary" size="small" onClick={startSignIn}>
+          {t.signInAgain}
+        </Button>
+      )}
+      {openPhone !== undefined && phoneHelps.has(account.loginError.code) && (
+        <Button size="small" onClick={openPhone}>
+          <Icon name="phone" size={16} />
+          {strings.phoneSignIn.tryPhone}
+        </Button>
+      )}
+    </>
+  );
+  const about = account.loginError !== null && (
+    <ErrorHelp
+      code={account.loginError.code}
+      diagnosticId={account.loginError.diagnosticId}
+      category="accounts"
+      quiet
+    />
+  );
+
   const notices = (
     <>
       {account.pendingSignOuts.map((pending) => (
@@ -211,22 +269,54 @@ export function AccountView({
       ))}
       {!configured && <Notice tone="info">{t.notConfigured}</Notice>}
       {account.sessionOnly && <Notice tone="info">{t.sessionOnly}</Notice>}
-      {account.loginError !== null && !signingIn && account.nickSetup === null && (
-        <Notice tone={account.loginState === 'signed_out' ? 'info' : 'warning'}>
-          <p>{localizeError(account.loginError)}</p>
-          {openPhone !== undefined && phoneHelps.has(account.loginError.code) && (
-            <div className={forms.actions}>
-              <Button size="small" onClick={openPhone}>
-                <Icon name="phone" size={16} />
-                {strings.phoneSignIn.tryPhone}
+      {/* Where the failed sign-in's words stood: at the foot of the players' list the wait was
+          past the screen's edge, and "Sign in again" looked as if it did nothing. */}
+      {signingIn && (
+        <Notice
+          tone="info"
+          actions={
+            <>
+              {openPhone !== undefined && (
+                <Button size="small" onClick={openPhone}>
+                  <Icon name="phone" size={16} />
+                  {strings.phoneSignIn.pendingPhone}
+                </Button>
+              )}
+              <Button
+                size="small"
+                aria-disabled={cancel.pending || undefined}
+                onClick={() => {
+                  if (account.loginOperationId !== null && !cancel.pending)
+                    void cancel.run(account.loginOperationId);
+                }}
+              >
+                {t.cancel}
               </Button>
-            </div>
-          )}
-          <ErrorHelp
-            code={account.loginError.code}
-            diagnosticId={account.loginError.diagnosticId}
-            category="accounts"
-          />
+            </>
+          }
+        >
+          <p>
+            <strong>{a.signingInTitle}</strong>
+          </p>
+          <p>{stuck && openPhone !== undefined ? strings.phoneSignIn.browserStuck : t.waiting}</p>
+        </Notice>
+      )}
+      {account.loginError !== null && !signingIn && account.nickSetup === null && (
+        <Notice
+          tone={account.loginState === 'signed_out' ? 'info' : 'warning'}
+          actions={
+            onPhone() ? (
+              <>
+                {ways}
+                {about}
+              </>
+            ) : (
+              ways
+            )
+          }
+        >
+          <p>{localizeError(account.loginError)}</p>
+          {!onPhone() && about}
         </Notice>
       )}
       {(signIn.error ?? cancel.error ?? retry.error ?? launcherWindow.error) !== null && (
@@ -337,10 +427,6 @@ export function AccountView({
             onSignIn={startSignIn}
             onPhone={openPhone}
             signInPending={signIn.pending}
-            onCancelSignIn={() => {
-              if (account.loginOperationId !== null && !cancel.pending)
-                void cancel.run(account.loginOperationId);
-            }}
             cancelPending={cancel.pending}
             onOpenSkins={onOpenSkins}
             onEditNick={() => {

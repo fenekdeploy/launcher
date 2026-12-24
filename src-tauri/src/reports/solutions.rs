@@ -39,6 +39,8 @@ pub const MAX_TEXT: usize = 300;
 pub const MAX_SOLUTIONS: usize = 500;
 /// Fixed marks in the list at most, as the service sends them.
 pub const MAX_FIXED: usize = 500;
+/// Groups with enough reports in the list at most, as the service sends them.
+pub const MAX_ENOUGH: usize = 1000;
 /// The list at most: 500 solutions of three languages each fit well within.
 /// (Three: the originals and the player's.)
 const MAX_BYTES: usize = 2 * 1024 * 1024;
@@ -69,15 +71,18 @@ pub struct FixedIn {
     pub version: String,
 }
 
-/// The list: the owner's solutions and the fixed marks.
+/// The list: the owner's solutions, the fixed marks and the groups with enough reports.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Listed {
     pub solutions: Vec<Solution>,
     pub fixed: Vec<FixedIn>,
+    /// [`short_name`]s of the groups the service has enough reports of.
+    pub enough: Vec<String>,
 }
 
-/// What the crash window is told about its crash: the owner's solution, and the
-/// launcher version the crash is fixed in when the update to it is offered.
+/// What the crash window is told about its crash: the owner's solution, the launcher
+/// version the crash is fixed in when the update to it is offered, and whether
+/// the developers have enough reports of it.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CrashSolution {
@@ -85,6 +90,8 @@ pub struct CrashSolution {
     pub known: Option<Known>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fixed_in: Option<String>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub enough: bool,
 }
 
 /// What the crash window shows: the words in the player's language (or the
@@ -119,6 +126,18 @@ struct Kept {
     solutions: Vec<Solution>,
     #[serde(default)]
     fixed: Vec<FixedIn>,
+    #[serde(default)]
+    enough: Vec<String>,
+}
+
+impl Kept {
+    fn listed(&self) -> Listed {
+        Listed {
+            solutions: self.solutions.clone(),
+            fixed: self.fixed.clone(),
+            enough: self.enough.clone(),
+        }
+    }
 }
 
 /// Plain words for a player: one line, no control or direction characters, no
@@ -201,10 +220,24 @@ pub fn fixed_fine(f: &FixedIn) -> bool {
         && !f.version.contains('+')
 }
 
+/// A crash's group as the list names those with enough reports: 16 hex of a SHA-256, as
+/// the service makes it (`services/crash/src/solutions.rs`).
+pub fn short_name(kind: &str, signature: &str) -> String {
+    use sha2::Digest;
+    hex::encode(&sha2::Sha256::digest(format!("{kind}|{signature}"))[..8])
+}
+
+fn short_ok(name: &str) -> bool {
+    name.len() == 16
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
 /// The list from the service's answer:
-/// `{"schema":1,"solutions":[…],"fixed":[…]}`, only the solutions and marks that
-/// may be used, at most [`MAX_SOLUTIONS`] and [`MAX_FIXED`]. None when the
-/// answer is not the list at all.
+/// `{"schema":1,"solutions":[…],"fixed":[…],"enough":[…]}`, only the solutions, marks
+/// and short names that may be used, at most [`MAX_SOLUTIONS`], [`MAX_FIXED`] and
+/// [`MAX_ENOUGH`]. None when the answer is not the list at all.
 pub fn parse(body: &[u8]) -> Option<Listed> {
     #[derive(Deserialize)]
     struct List {
@@ -212,6 +245,8 @@ pub fn parse(body: &[u8]) -> Option<Listed> {
         solutions: Vec<serde_json::Value>,
         #[serde(default)]
         fixed: Vec<serde_json::Value>,
+        #[serde(default)]
+        enough: Vec<serde_json::Value>,
     }
     let list: List = serde_json::from_slice(body).ok()?;
     if list.schema != 1 {
@@ -231,6 +266,13 @@ pub fn parse(body: &[u8]) -> Option<Listed> {
             .take(MAX_FIXED)
             .filter_map(|v| serde_json::from_value::<FixedIn>(v).ok())
             .filter(fixed_fine)
+            .collect(),
+        enough: list
+            .enough
+            .into_iter()
+            .take(MAX_ENOUGH)
+            .filter_map(|v| serde_json::from_value::<String>(v).ok())
+            .filter(|name| short_ok(name))
             .collect(),
     })
 }
@@ -316,6 +358,8 @@ fn read_kept(path: &Path) -> Option<Kept> {
     kept.solutions.retain(fine);
     kept.fixed.truncate(MAX_FIXED);
     kept.fixed.retain(fixed_fine);
+    kept.enough.truncate(MAX_ENOUGH);
+    kept.enough.retain(|name| short_ok(name));
     Some(kept)
 }
 
@@ -354,10 +398,7 @@ pub async fn list(
         && same_lang
         && (0..FRESH).contains(&(now - kept.fetched))
     {
-        return Listed {
-            solutions: kept.solutions.clone(),
-            fixed: kept.fixed.clone(),
-        };
+        return kept.listed();
     }
     let tag = kept
         .as_ref()
@@ -375,20 +416,13 @@ pub async fn list(
             tag,
             solutions: listed.solutions,
             fixed: listed.fixed,
+            enough: listed.enough,
         },
         (_, kept) => {
-            return kept
-                .map(|k| Listed {
-                    solutions: k.solutions,
-                    fixed: k.fixed,
-                })
-                .unwrap_or_default();
+            return kept.map(|k| k.listed()).unwrap_or_default();
         }
     };
-    let listed = Listed {
-        solutions: fresh.solutions.clone(),
-        fixed: fresh.fixed.clone(),
-    };
+    let listed = fresh.listed();
     let _ = tauri::async_runtime::spawn_blocking(move || write_kept(&path, &fresh)).await;
     listed
 }
@@ -624,6 +658,38 @@ mod tests {
     }
 
     #[test]
+    fn groups_with_enough_reports_are_known_by_their_short_names() {
+        // The service's test holds the same pair.
+        let name = short_name("game_crash", "game_crash:x");
+        assert_eq!(name, "2e816b4b88bc4c07");
+        // An older service sends none.
+        let old = parse(br#"{"schema":1,"solutions":[]}"#).unwrap();
+        assert!(old.enough.is_empty());
+        let body = json!({ "schema": 1, "solutions": [], "enough": [
+            name, "ABCDEF0123456789", "abc", "../../../../etc/pw", 42, { "x": 1 },
+        ]});
+        assert_eq!(
+            parse(body.to_string().as_bytes()).unwrap().enough,
+            [name.as_str()]
+        );
+        let many: Vec<_> = (0..MAX_ENOUGH + 50).map(|n| format!("{n:016x}")).collect();
+        let body = json!({ "schema": 1, "solutions": [], "enough": many });
+        let listed = parse(body.to_string().as_bytes()).unwrap();
+        assert_eq!(listed.enough.len(), MAX_ENOUGH);
+        // Kept on disk with the rest; a list kept before it had them reads as none.
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("solutions.json");
+        let kept = Kept {
+            enough: vec![name.clone(), "junk".into()],
+            ..Kept::default()
+        };
+        write_kept(&path, &kept);
+        assert_eq!(read_kept(&path).unwrap().listed().enough, [name.as_str()]);
+        std::fs::write(&path, br#"{"fetched":1}"#).unwrap();
+        assert!(read_kept(&path).unwrap().listed().enough.is_empty());
+    }
+
+    #[test]
     fn the_crash_finds_its_solution_in_the_players_language() {
         let list = vec![
             one(
@@ -726,6 +792,7 @@ mod tests {
                     one(&[("en", "Fine words.")], None, None),
                     one(&[("en", "see http://x")], None, None),
                 ],
+                enough: Vec::new(),
                 fixed: vec![
                     FixedIn {
                         kind: "unknown".into(),

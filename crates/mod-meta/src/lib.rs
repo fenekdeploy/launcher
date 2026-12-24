@@ -21,7 +21,9 @@ pub mod risk;
 mod version;
 
 pub use check::{CLASHES, Clash, Jar, Problem, Setup, check, check_with, clashes, for_loader};
-pub use jar::{Budget, LANGUAGE_PROVIDERS, OPTIFINE, read, read_bytes, read_bytes_within};
+pub use jar::{
+    Budget, LANGUAGE_PROVIDERS, OPTIFINE, carries_module, read, read_bytes, read_bytes_within,
+};
 pub use natives::{
     AndroidArch, HostTarget, NativeCompat, Natives, OVERRIDE_TARGETS, Platform, natives,
     natives_bytes,

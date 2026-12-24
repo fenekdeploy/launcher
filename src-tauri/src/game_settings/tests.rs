@@ -1486,3 +1486,27 @@ fn a_games_links_and_pipes_are_never_read_as_its_files() {
         Some("fov:0.5\n")
     );
 }
+
+#[test]
+fn installations_that_never_came_to_play_go_last() {
+    let (_dir, root) = root();
+    let now = chrono::Utc::now().timestamp();
+    let game = |id, back: i64, unplayed| crate::play_history::Entry {
+        instance_id: id,
+        started_at: now - back,
+        seconds: 600,
+        new_worlds: 0,
+        with_friends: false,
+        advancements: 0,
+        unplayed,
+    };
+    for entry in [
+        game(id(1), 9000, false),
+        game(id(2), 7000, false),
+        game(id(3), 5000, true),
+        game(id(1), 3000, true),
+    ] {
+        crate::play_history::add(&root, entry, now);
+    }
+    assert_eq!(played_order(&root, now), [id(2), id(1), id(3)]);
+}

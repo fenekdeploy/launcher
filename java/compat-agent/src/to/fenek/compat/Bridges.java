@@ -66,8 +66,8 @@ final class Bridges {
     /** What the game's output says when a program was not started. */
     static final String NO_PROGRAM = LabyModGuard.REFUSED + "program";
 
-    /** What it says when a call of {@link #FOREIGN} was refused. */
-    static final String NO_FOREIGN = LabyModGuard.REFUSED + "native by address";
+    /** What it says when a call of {@link #FOREIGN} was refused, before the class. */
+    static final String NO_FOREIGN = LabyModGuard.REFUSED + "native by address, ";
 
     private Bridges() {}
 
@@ -212,7 +212,7 @@ final class Bridges {
                 if (retargetStatic(c, found[0], bridge) == 0) {
                     continue;
                 }
-                refuse(c, name, descriptor, onInterface, NO_FOREIGN,
+                refuse(c, name, descriptor, onInterface, NO_FOREIGN + Agent.safe(c.className(c.thisClass).replace("/", ".")),
                         "java/lang/UnsupportedOperationException", "not allowed by the launcher");
                 made++;
             }

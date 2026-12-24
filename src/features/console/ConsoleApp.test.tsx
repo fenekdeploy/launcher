@@ -165,6 +165,57 @@ describe('ConsoleApp, all lines', () => {
     expect(screen.queryByText(/deep\.Inside/)).toBeNull();
   });
 
+  it('stays at an error near the end while the game goes on writing', async () => {
+    const game = (seq: number, level: ConsoleEntry['level'] = 'info') =>
+      ({ seq, at, source: 'game', level, text: `line ${String(seq)}` }) satisfies ConsoleEntry;
+    const core = { entries: [game(1), game(2, 'error'), game(3)] };
+    mockIPC((cmd, args) => {
+      if (cmd !== 'read_console') return null;
+      const { after } = args as { after: number };
+      const entries = core.entries.filter((entry) => entry.seq > after);
+      return { entries, lastSeq: core.entries.length, missed: 0 } satisfies ConsolePage;
+    });
+    render(<ConsoleApp />);
+    const log = await screen.findByRole('log', { name: 'Launcher and game output' });
+    await within(log).findByText('line 3');
+    // A log 1000 high in a view of 200, as a browser keeps its scroll.
+    let height = 1000;
+    let top = 700;
+    Object.defineProperties(log, {
+      scrollHeight: { configurable: true, get: () => height },
+      clientHeight: { configurable: true, get: () => 200 },
+      scrollTop: {
+        configurable: true,
+        get: () => top,
+        set: (to: number) => {
+          top = Math.max(0, Math.min(to, height - 200));
+        },
+      },
+    });
+    fireEvent.scroll(log);
+    const error = within(log).getByText('line 2').closest<HTMLElement>('[data-seq]');
+    if (error === null) throw new Error('no row');
+    // Its place in the view moves as the view does.
+    error.getBoundingClientRect = () => new DOMRect(0, 900 - top, 100, 20);
+    fireEvent.click(screen.getByRole('button', { name: 'Previous error' }));
+    expect(top).toBe(800);
+    fireEvent.scroll(log);
+    height = 2000;
+    core.entries.push(game(4));
+    await within(log).findByText('line 4');
+    expect(top).toBe(800);
+    // The player's own scroll to the end follows the newest line again.
+    top = 1800;
+    fireEvent.scroll(log);
+    height = 3000;
+    core.entries.push(game(5));
+    await within(log).findByText('line 5');
+    // The view follows a moment after the line is drawn.
+    await waitFor(() => {
+      expect(top).toBe(2800);
+    });
+  });
+
   it('bounds the filter text', async () => {
     mockIPC((cmd, args) =>
       cmd === 'read_console' ? firstPage((args as { after: number }).after, 0) : null,

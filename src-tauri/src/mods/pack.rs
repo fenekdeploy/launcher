@@ -138,6 +138,42 @@ pub const MOD_DATA_ROOTS: &[&str] = &[
     "styles",
 ];
 
+/// Folders of the game folder no pack fills, in lower case: what the game, the
+/// loaders and the launcher write or run themselves, and leftovers of the
+/// author's own game. The other side has the same list.
+pub const CLOSED_FOLDERS: &[&str] = &[
+    "bin",
+    "lib",
+    "libs",
+    "libraries",
+    "natives",
+    "runtime",
+    "versions",
+    // The launcher's own: RTX and LabyMod.
+    "remix-sdk",
+    "rtx-remix",
+    "textures",
+    "labymod",
+    "labymod-neo",
+    // lwjgl3ify's libraries, put there by the launcher.
+    "falsepattern",
+    // Class files laid over other mods' classes.
+    "bansoukou",
+    // Minescript's settings name programs and commands to run.
+    "minescript",
+    // Leftovers.
+    "logs",
+    "crash-reports",
+    "screenshots",
+    "downloads",
+    "backups",
+    "simplebackups",
+    "server-resource-packs",
+    "licenses",
+    "changelogs",
+    "pcl",
+];
+
 /// Forge before 1.6 reads coremods from their own folder: jars, one level.
 pub const COREMODS: &str = "coremods";
 
@@ -153,6 +189,15 @@ pub const ROOT_FILES: &[&str] = &[
     "knownkeys.txt",
     "version_info.json",
 ];
+
+/// More of them that only a catalog's or a file's pack brings ([`pack_path`]):
+/// PerfectSpawn's settings, and the pictures and sounds a pack's menu shows from
+/// the game folder itself.
+const ROOT_DATA: &[&str] = &["PerfectSpawn.json", "perfectspawn.json"];
+const ROOT_MEDIA: &[&str] = &["png", "jpg", "jpeg", "gif", "ogg"];
+
+/// Memory dumps and recordings of the author's own Java: gigabytes no game reads.
+const DUMPS: &[&str] = &["hprof", "jfr", "dmp", "mdmp"];
 
 /// Programs a pack never brings, wherever they would go.
 pub(crate) const PROGRAMS: &[&str] = &[
@@ -178,33 +223,88 @@ pub(super) fn plain(part: &str) -> bool {
         && !reserved
 }
 
-/// A path a pack may write, relative to the game folder: `/` between plain
-/// names that are safe on every system, in a folder of [`ROOTS`] or one of
-/// [`ROOT_FILES`] (or one of [`MOD_DATA_ROOTS`]), no program, and a `.jar` or
-/// LiteLoader's `.litemod` only in `mods/`, but for the jars right in
-/// `coremods/`, which holds nothing else.
-pub fn pack_path(path: &str) -> bool {
+/// Whether a folder without a name in our lists may hold a mod's data: any plain
+/// ASCII name (other letters have more than one form that a file system takes for
+/// the same) that is not in [`CLOSED_FOLDERS`], has no dot (hidden folders, `.staging`),
+/// and is not a known folder in other letters (`Mods` is `mods` on Windows).
+fn data_folder(root: &str) -> bool {
+    let lower = root.to_ascii_lowercase();
+    root.is_ascii()
+        && !root.contains('.')
+        && !CLOSED_FOLDERS.contains(&lower.as_str())
+        && lower != COREMODS
+        && !ROOTS
+            .iter()
+            .chain(MOD_DATA_ROOTS)
+            .any(|known| known.eq_ignore_ascii_case(root))
+}
+
+/// The names of a path and its extension without any `.disabled`, in lower case:
+/// `/` between plain names that are safe on every system. `None` for any other.
+fn parts_of(path: &str) -> Option<(Vec<&str>, String)> {
     if path.is_empty() || path.len() > MAX_PATH || path.starts_with('/') {
-        return false;
+        return None;
     }
     let parts: Vec<&str> = path.split('/').collect();
     if parts.len() > MAX_DEPTH || !parts.iter().all(|p| plain(p)) {
-        return false;
+        return None;
     }
+    let name = parts[parts.len() - 1].to_ascii_lowercase();
+    let name = name.trim_end_matches(DISABLED);
+    let extension = name.rsplit_once('.').map_or("", |(_, e)| e).to_owned();
+    Some((parts, extension))
+}
+
+/// A path of the folders and files we know by name, relative to the game
+/// folder: in a folder of [`ROOTS`] or [`MOD_DATA_ROOTS`] or one of
+/// [`ROOT_FILES`], no program, and a `.jar` or LiteLoader's `.litemod` only in
+/// `mods/`, but for the jars right in `coremods/`, which holds nothing else.
+/// What players send each other (own packs, room packs, the move to a phone)
+/// keeps to it; both sides check it, so a new name here is refused by the
+/// launchers from before it.
+pub fn known_path(path: &str) -> bool {
+    let Some((parts, extension)) = parts_of(path) else {
+        return false;
+    };
+    let extension = extension.as_str();
     let placed = match parts.as_slice() {
         [file] => ROOT_FILES.contains(file),
         [root, ..] => ROOTS.contains(root) || MOD_DATA_ROOTS.contains(root) || *root == COREMODS,
         [] => false,
     };
-    let name = parts[parts.len() - 1].to_ascii_lowercase();
-    let name = name.strip_suffix(DISABLED).unwrap_or(&name);
-    let extension = name.rsplit_once('.').map_or("", |(_, e)| e);
     placed
         && !PROGRAMS.contains(&extension)
         && (!matches!(extension, "jar" | "litemod")
             || parts[0] == "mods"
             || (parts[0] == COREMODS && extension == "jar"))
         && (parts[0] != COREMODS || (parts.len() == 2 && extension == "jar"))
+}
+
+/// A path a pack may write, relative to the game folder: a [`known_path`], or
+/// data in any other folder a mod may read ([`data_folder`]) and beside it
+/// ([`ROOT_DATA`], [`ROOT_MEDIA`]), where no code and no program goes. A pack
+/// leaves a folder out only when it is one of [`CLOSED_FOLDERS`], so a mod we
+/// never heard of still finds its files. Never a memory dump.
+pub fn pack_path(path: &str) -> bool {
+    let Some((parts, extension)) = parts_of(path) else {
+        return false;
+    };
+    let extension = extension.as_str();
+    let data = match parts.as_slice() {
+        [file] => ROOT_DATA.contains(file) || ROOT_MEDIA.contains(&extension),
+        [root, ..] => data_folder(root),
+        [] => false,
+    };
+    // `libx.so.61` is a library whatever its number.
+    let library = parts
+        .last()
+        .is_some_and(|name| name.to_ascii_lowercase().contains(".so."));
+    !library
+        && !DUMPS.contains(&extension)
+        && (known_path(path)
+            || (data
+                && !PROGRAMS.contains(&extension)
+                && !matches!(extension, "jar" | "litemod" | "class")))
 }
 
 fn bad_pack() -> LauncherError {
@@ -711,6 +811,9 @@ pub struct PackPicks {
     pub off: HashSet<String>,
     /// Files of the new version that are another copy of a pinned project.
     pub held: HashSet<String>,
+    /// The pack takes the installation to another Minecraft or loader: the mods' pins
+    /// hold nothing and go with it ([`super::content::unpin_mods`]).
+    pub moves: bool,
 }
 
 // ----- applying -----
@@ -960,6 +1063,22 @@ fn remove_dropped(game: &Path, before: &[PackEntry], now: &HashSet<String>) -> u
     removed
 }
 
+/// Takes the pack out of an installation (blocking): a room its host opened again without
+/// mods. What the player changed, added or pinned stays.
+pub fn take_out(root: &DataRoot, id: InstanceId) -> LauncherResult<()> {
+    let mut lock = load_lock(root, id);
+    let Some(pack) = lock.pack.take() else {
+        return Ok(());
+    };
+    let game = root.game_dir(id);
+    let pinned = super::content::pinned_now(&game, &lock)
+        .into_iter()
+        .collect();
+    remove_dropped(&game, &pack.files, &pinned);
+    remove_dropped(&game, &pack.overrides, &pinned);
+    save_lock(root, id, &lock)
+}
+
 impl Installer {
     /// Puts a ready pack into an installation: its files, then its
     /// overrides, then the record. A new installation and an update alike.
@@ -1002,7 +1121,10 @@ impl Installer {
         let archive = info.archive.clone().ok_or_else(not_ready)?;
         let game = root.game_dir(id);
         fs::create_dir_all(&game).map_err(|e| disk(&e))?;
-        let lock = load_lock(root, id);
+        let mut lock = load_lock(root, id);
+        if picks.moves {
+            super::content::unpin_mods(&mut lock);
+        }
         let before = lock.pack.clone();
         // Pinned files stay as they are, and so does what would bring
         // another copy of a pinned project.
@@ -1233,6 +1355,9 @@ impl Installer {
         let unfollowed = same.is_some_and(|b| b.unfollowed);
         let listed = same.and_then(|b| b.listed);
         let mut lock = load_lock(root, id);
+        if picks.moves {
+            super::content::unpin_mods(&mut lock);
+        }
         lock.pack = Some(PackLock {
             project_id: meta.project_id,
             version_id: meta.version_id,
@@ -2073,7 +2198,7 @@ pub(crate) fn gather(game: &Path, choice: ExportChoice) -> LauncherResult<Vec<Ga
     let mut out = Vec::new();
     let mut total = 0u64;
     let mut add = |path: String, full: PathBuf, size: u64| -> LauncherResult<()> {
-        if path.ends_with(DISABLED) || !pack_path(&path) || private_file(&path) {
+        if path.ends_with(DISABLED) || !known_path(&path) || private_file(&path) {
             return Ok(());
         }
         total = total.saturating_add(size);

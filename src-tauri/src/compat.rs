@@ -476,6 +476,15 @@ pub fn catch_up_option(root: &DataRoot, ms: u16) -> Option<String> {
     Some(format!("-javaagent:{jar}=ticks={ms}{say}"))
 }
 
+/// Room for what Create's drawing library writes past its memory:
+/// `-javaagent:<agent>=flywheel` (`FlywheelLevel.java`). `None` when the agent cannot be
+/// written or its path does not fit an option.
+pub fn flywheel_option(root: &DataRoot) -> Option<String> {
+    let jar = agent_jar(root).ok()?;
+    let jar = agent_text(&jar)?;
+    Some(format!("-javaagent:{jar}=flywheel"))
+}
+
 /// LabyMod's guard: `-javaagent:<agent>=labymod=<file>`, which keeps LabyMod to
 /// the files the launcher pinned, and the agent jar itself (one of the run's verified
 /// jars). `None` when the agent cannot be written or a path does not fit an option:

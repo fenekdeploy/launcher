@@ -916,6 +916,14 @@ impl Worker {
             counters: &self.counters,
             best: 0,
         };
+        // In a later round each source is asked once.
+        let asked = |rounds: u32| {
+            if rounds > 0 {
+                self.config.max_retries
+            } else {
+                0
+            }
+        };
         let mut transient = 0u32;
         let mut integrity_retried = false;
         let mut piece = Piece::default();
@@ -1091,7 +1099,7 @@ impl Worker {
                         .download_part(self.job, request.digest.label(), request.digest.hex());
                 let _ = tokio::fs::remove_file(&part).await;
                 route = to;
-                transient = 0;
+                transient = asked(rounds);
                 self.counters.retries.fetch_add(1, Ordering::Relaxed);
                 continue;
             }
@@ -1102,7 +1110,7 @@ impl Worker {
             {
                 origin_slow = false;
                 route = Route::Origin;
-                transient = 0;
+                transient = asked(rounds);
                 self.counters.retries.fetch_add(1, Ordering::Relaxed);
                 continue;
             }
@@ -1211,12 +1219,7 @@ impl Worker {
                     origin_slow = slow;
                 }
                 route = to;
-                // In a later round each source is asked once.
-                transient = if rounds > 0 {
-                    self.config.max_retries
-                } else {
-                    0
-                };
+                transient = asked(rounds);
             }
             if again {
                 rounds += 1;

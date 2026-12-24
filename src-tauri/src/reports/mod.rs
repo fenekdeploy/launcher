@@ -456,7 +456,19 @@ fn mod_list(
     lines
 }
 
-/// How the launcher starts this installation's game: Java, memory, the
+/// The catalog's modpack the installation was made from: it crashes the same way
+/// for everyone who plays it. A pack by a share code is a player's own, so it is not named.
+fn pack_facts(root: &DataRoot, id: crate::storage::paths::InstanceId) -> Value {
+    crate::mods::content::catalog_pack(root, id).map_or(Value::Null, |pack| {
+        json!({
+            "title": pack.title,
+            "number": pack.version_number,
+            "version": pack.version_id,
+        })
+    })
+}
+
+/// How the launcher starts this installation's game: its modpack, Java, memory, the
 /// player's own options and the launcher's own parts that were on.
 fn launch_facts(state: &AppState, instance: &crate::storage::models::InstanceFile) -> Value {
     let java = match (&instance.custom_java, &instance.java) {
@@ -471,6 +483,7 @@ fn launch_facts(state: &AppState, instance: &crate::storage::models::InstanceFil
     };
     let facts = crate::stats::system::facts();
     json!({
+        "pack": state.data_root().map_or(Value::Null, |root| pack_facts(&root, instance.id)),
         "java": java,
         "javaForMods": instance.java_major,
         "memoryMib": state.heap_for_launch(instance),
@@ -693,8 +706,6 @@ struct Pending {
     created: DateTime<Utc>,
     attempts: u32,
     next: DateTime<Utc>,
-    #[serde(default)]
-    failure_id: Option<String>,
     /// The bits the service last asked for, when more than `WORK_BITS`.
     #[serde(default)]
     work_bits: Option<u32>,
@@ -1093,7 +1104,6 @@ impl Reports {
             created: Utc::now(),
             attempts: 0,
             next: Utc::now(),
-            failure_id: preview.failure_id.clone(),
             work_bits: None,
         };
         crate::storage::atomic::write(
@@ -1101,6 +1111,10 @@ impl Reports {
             &serde_json::to_vec(&pending).unwrap_or_default(),
         )
         .map_err(|e| LauncherError::from_io(&e, "Saving the report"))?;
+        // Saved is answered: without internet it goes later, and is not offered again.
+        if let Some(failure) = &preview.failure_id {
+            let _ = crate::journal::mark_reported(&root.logs_dir(), failure);
+        }
         state.console().info(format!(
             "Crash report about {} ({}) saved for sending",
             preview.kind, preview.source
@@ -1172,9 +1186,6 @@ impl Reports {
         let done = match result.map(|a| a.status) {
             Ok(201) => {
                 console.info("Crash report sent to the developers");
-                if let Some(failure) = &meta.failure_id {
-                    let _ = crate::journal::mark_reported(&root.logs_dir(), failure);
-                }
                 true
             }
             Ok(status @ (400 | 413 | 415 | 422)) => {

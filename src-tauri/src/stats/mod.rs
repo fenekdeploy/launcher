@@ -45,7 +45,8 @@ use crate::sync::lock;
 
 pub use run::AdRun;
 pub use usage::{
-    Area, Ending, FileSource, Note, Section, TOUCH, Usage, crash_game_word, phone_title_range,
+    Area, Ending, FileSource, Note, PackGame, Section, TOUCH, Usage, crash_game_word,
+    phone_title_range,
 };
 
 /// stats.lapi.sh on the way in use.
@@ -1448,6 +1449,13 @@ pub fn count(note: &Note) {
 /// One of an area's words (stage 3), unless the statistics are off.
 pub fn event(state: &AppState, area: Area, word: &str) {
     note(state, &Note::Event { area, word });
+}
+
+/// How a catalog's modpack went, by its version's ID in the catalog.
+pub fn pack_game(state: &AppState, version_id: &str, step: usage::PackGame<'_>) {
+    if let Some(word) = usage::pack_game_word(version_id, step) {
+        event(state, Area::PackGame, &word);
+    }
 }
 
 /// A single-player world opened to friends, as its host's launcher

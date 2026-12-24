@@ -1534,7 +1534,13 @@ fn a_room_gets_one_installation_of_its_own() {
         .room_instance(room, "Renamed", "1.21.1", None, 0)
         .unwrap();
     assert_eq!(again.id, first.id, "joining twice reuses it");
-    assert!(state.room_instance(room, "x", "1.20.4", None, 0).is_err());
+    // The host's world moved to another Minecraft version: the installation follows.
+    let moved = state.room_instance(room, "x", "1.21.4", None, 0).unwrap();
+    assert_eq!(moved.id, first.id);
+    assert_eq!(moved.version_id, "1.21.4");
+    assert_eq!(moved.health, InstallationHealth::NotInstalled);
+    assert!(state.room_instance(room, "x", "../1.21", None, 0).is_err());
+    assert_eq!(state.instance(first.id).unwrap().version_id, "1.21.4");
     let other = state
         .room_instance(
             "7f1d3b8e-2c4a-4f7e-9b1a-0c2d3e4f5a6b",
@@ -1556,16 +1562,21 @@ fn a_room_gets_one_installation_of_its_own() {
         .room_instance(modded_room, "Mods", "1.21.1", Some(fabric.clone()), 12)
         .unwrap();
     assert_eq!(modded.loader.as_ref(), Some(&fabric));
-    assert!(
-        state
-            .room_instance(modded_room, "Mods", "1.21.1", None, 0)
-            .is_err()
-    );
-    assert!(
-        state
-            .room_instance(room, "x", "1.21.1", Some(fabric), 0)
-            .is_err()
-    );
+    // The host updated the loader, then opened the world without mods: the guest's
+    // installation follows, and needs an install.
+    let newer = crate::loader::LoaderChoice {
+        kind: crate::loader::LoaderKind::Fabric,
+        version: "0.18.1".into(),
+    };
+    for loader in [Some(newer), None, Some(fabric)] {
+        let followed = state
+            .room_instance(modded_room, "Mods", "1.21.1", loader.clone(), 12)
+            .unwrap();
+        assert_eq!(followed.id, modded.id);
+        assert_eq!(followed.loader, loader);
+        assert_eq!(followed.health, InstallationHealth::NotInstalled);
+        assert_eq!(state.instance(modded.id).unwrap().loader, loader);
+    }
     for junk in ["", "../x", "6F1D3B8E-2C4A-4F7E-9B1A-0C2D3E4F5A6B"] {
         assert!(state.room_instance(junk, "x", "1.21.1", None, 0).is_err());
     }

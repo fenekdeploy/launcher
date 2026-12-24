@@ -73,3 +73,38 @@
   align-items: center;
   gap: var(--space-1);
 }
+
+/* On a phone a row's button stands under its words, in one line with them, and the
+   buttons under the list are as wide as the window. */
+:root[data-android] .rows li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0 var(--space-2);
+}
+
+:root[data-android] .rows li > button {
+  grid-column: 2;
+  justify-self: start;
+  margin-block-end: var(--space-1);
+}
+
+:root[data-android] .rows .quiet {
+  margin-inline-start: calc(-1 * var(--space-3));
+}
+
+:root[data-android] .actions > button,
+:root[data-android] .actions > .withTip {
+  flex: 1 1 100%;
+}
+
+:root[data-android] .withTip > button {
+  flex: 1 1 auto;
+}
+
+:root[data-android] .actions button {
+  min-height: 2.75rem;
+}
+
+:root[data-android] .withTip > span button {
+  min-height: 0;
+}

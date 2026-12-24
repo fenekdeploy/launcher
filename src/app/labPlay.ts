@@ -9,7 +9,9 @@ import { invoke } from '@tauri-apps/api/core';
 import type { AppSnapshot, InstanceSummary, OperationStarted, RunSummary } from '../lib/contracts';
 
 const WORLD = 'lab';
-const INSTALL_MINUTES = 8;
+// Two phones of Test Lab got 0.5 and 1.2 MB a second for the game's 522 MB (2026-12-24):
+// at 0.5 the download alone takes 17 minutes.
+const INSTALL_MINUTES = 22;
 /** How long the game is left to start and play: the title, the world's first load and
  * about two minutes in it on a slow phone. */
 const PLAY_MINUTES = 7;

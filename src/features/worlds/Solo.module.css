@@ -11,6 +11,10 @@
   border-radius: var(--radius-sm);
 }
 
+:root[data-android] .bandIcon {
+  align-self: start;
+}
+
 .bandIcon {
   inline-size: 2.5rem;
   block-size: 2.5rem;

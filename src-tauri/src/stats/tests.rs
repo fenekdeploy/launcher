@@ -1569,6 +1569,7 @@ fn the_words_are_the_services() {
     for (ours, name) in [
         (usage::MAX_UPDATE_PATHS, "MAX_UPDATE_PATHS"),
         (usage::MAX_EVENT_KEYS, "MAX_EVENT_KEYS"),
+        (usage::MAX_PACK_GAME, "MAX_PACK_GAME"),
         (usage::MAX_CRASH_KEYS, "MAX_CRASH_KEYS"),
         (usage::MAX_SIGNATURE, "MAX_SIGNATURE"),
     ] {
@@ -3295,5 +3296,48 @@ fn a_game_crash_counts_by_the_games_version_cause_and_system() {
         "crash_game:C:\\x/fabric/phone_memory/android",
     ] {
         assert_eq!(usage::event_cap(junk), None, "{junk}");
+    }
+}
+
+#[test]
+fn a_catalog_pack_counts_once_a_day_by_its_version_system_and_cause() {
+    use usage::PackGame;
+    const PACK: &str = "0B7E3C1A-2f4d-4c5e-8a9b-1c2d3e4f5a6b";
+    let os = usage::OSES
+        .iter()
+        .find(|o| **o == std::env::consts::OS)
+        .unwrap_or(&"other");
+    let id = PACK.to_ascii_lowercase();
+    for (step, word) in [
+        (PackGame::Run, format!("run/{id}/{os}")),
+        (PackGame::Menu, format!("menu/{id}/{os}")),
+        (
+            PackGame::Crash("out_of_memory"),
+            format!("crash/{id}/{os}/out_of_memory"),
+        ),
+    ] {
+        assert_eq!(usage::pack_game_word(PACK, step).unwrap(), word);
+        assert_eq!(usage::event_cap(&format!("pack_game:{word}")), Some(1));
+    }
+    assert_eq!(usage::pack_game_word("My pack", PackGame::Run), None);
+    assert_eq!(
+        usage::pack_game_word(PACK, PackGame::Crash("Out Of Memory")),
+        None
+    );
+    for junk in [
+        format!("run/{id}"),
+        format!("run/{id}/{os}/out_of_memory"),
+        format!("crash/{id}/{os}"),
+        format!("crash/{id}/{os}/a/b"),
+        format!("crash/{id}/haiku/a"),
+        format!("stop/{id}/{os}"),
+        format!("run/{PACK}/{os}"),
+        format!("run/../{os}"),
+    ] {
+        assert_eq!(
+            usage::event_cap(&format!("pack_game:{junk}")),
+            None,
+            "{junk}"
+        );
     }
 }

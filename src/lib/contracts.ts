@@ -7,6 +7,7 @@
 // the version rather than being checked at run time.
 
 import type { GuideRing, GuideStep } from '../app/guideWords';
+import type { Understood } from './understood';
 
 export const API_SCHEMA_VERSION = 1;
 
@@ -1607,8 +1608,10 @@ export interface FenekAnswer {
   /** The launcher's screen and part a step of the answer's help page shows ("Show me"),
    * only one the core shows. */
   show?: FenekShot | null;
-  /** The catalog project the player asked about: its page opens in Mods. */
+  /** The catalog project the player asked about, shown as a card. */
   project?: FenekProject | null;
+  /** The projects Fenek recommends when the player named none, at most three. */
+  cards?: FenekProject[];
   /** What the launcher may do on the player's press (`shared/fenek-actions.json`). */
   act?: FenekAct | null;
 }
@@ -3172,6 +3175,8 @@ export interface CrashSolution {
   known?: KnownSolution;
   /** The launcher version the crash is fixed in, when the update offered reaches it. */
   fixedIn?: string;
+  /** The developers have enough reports of it: the window does not ask for one more. */
+  enough?: boolean;
 }
 
 /** The crash helper's answer, checked by the core. */
@@ -4870,6 +4875,8 @@ export interface FavPlan {
 export interface ModsSearchPage {
   total: number;
   hits: ModsHit[];
+  /** What the catalog read from the words, when that is more than the words. */
+  understood?: Understood | null;
 }
 
 /**

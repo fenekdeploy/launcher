@@ -2773,7 +2773,7 @@
       "cause": "Příčina",
       "fix": "Co dělat",
       "known": "Řešení od týmu launcheru",
-      "evidence": "Řádky, které to ukazují",
+      "evidence": "Řádky protokolu s chybou",
       "suspects": "Mody, na které ukazuje hlášení o pádu: {mods}",
       "report": "Hlášení o pádu: {file}",
       "exitCode": "Návratový kód {code}",
@@ -2785,19 +2785,19 @@
       "updateMod": "Aktualizovat {title}",
       "unpinAndUpdate": "Odepnout a aktualizovat {title}",
       "installMod": "Nainstalovat {title}",
-      "tellMore": "Popsat podrobněji",
+      "tellMore": "Napsat nám",
       "moreOnSite": "Více na webu",
       "afterUpdate": "Hra se zastavila po změně modů.",
       "disableMod": "Vypnout {name}",
       "raiseMemory": "Přidělit hře {memory}",
       "installJava": "Nainstalovat Javu {major}",
-      "modOff": "Mod {name} je vypnutý. Spusť hru znovu. Mod můžeš znovu zapnout tady nebo v seznamu modů.",
+      "modOff": "Mod {name} je vypnutý. Znovu ho můžete zapnout tady nebo v seznamu modů.",
       "modOn": "Znovu zapnout",
       "modBackOn": "Mod {name} je znovu zapnutý.",
-      "memoryRaised": "Hra má nyní přiděleno {memory} paměti. Spusť ji znovu.",
+      "memoryRaised": "Hra má nyní přiděleno {memory} paměti.",
       "javaChosen": "Launcher instaluje Javu {major}. Až bude instalace hotová, spusťte hru.",
       "switchGraphics": "Spustit s {backend}",
-      "graphicsChosen": "Instalace se nyní spouští s {backend}. V jejím nastavení se můžeš vrátit k možnosti „Jako ve hře“.",
+      "graphicsChosen": "Instalace se nyní spouští s {backend}. V jejím nastavení se můžete vrátit k možnosti „Jako ve hře“.",
       "compatFix": "Nainstaluj nejnovější ovladač z webu výrobce své grafické karty. Pokud novější není, zapni režim kompatibility: hra poběží pomaleji, ale spustí se.",
       "compatOn": "Režim kompatibility je zapnutý. Vypnout ho můžeš v nastavení instalace.",
       "compatRetry": "S rychlým vykreslováním se hra nespustila, proto ji Launcher spouští znovu se softwarovým vykreslováním. To je pomalejší, ale funguje na každé grafické kartě.",
@@ -3053,11 +3053,11 @@
       },
       "search": {
         "title": "Najít viníka",
-        "offer": "Launcher opakovaně vypne polovinu modů a spustí hru do hlavní nabídky, dokud nezbude jediný mod nebo dvojice modů. Žádný svět se neotevře a všechny mody se vrátí do původního stavu.",
+        "offer": "Launcher opakovaně vypne polovinu modů a spustí hru do hlavní nabídky, dokud nezbude jediný mod nebo dvojice modů. Žádný svět se neotevře a všechny mody se pak vrátí do původního stavu.",
         "start": "Najít viníka",
         "estimate": "asi {runs, plural, one {# spuštění} few {# spuštění} many {# spuštění} other {# spuštění}}, ~{minutes} min",
         "worldTitle": "Najít viníka v tomto světě",
-        "worldOffer": "Launcher opakovaně vypne polovinu modů a nechá několik minut běžet kopii světa {world}, dokud nezbude jediný mod nebo dvojice modů. Původní svět se neotevře a všechny mody se vrátí do původního stavu.",
+        "worldOffer": "Launcher opakovaně vypne polovinu modů a nechá několik minut běžet kopii světa {world}, dokud nezbude jediný mod nebo dvojice modů. Původní svět se neotevře a všechny mody se pak vrátí do původního stavu.",
         "worldStart": "Hledat v tomto světě",
         "askingWorld": "Běžel svět několik minut bez pádu?",
         "heading": "Hledání viníka",
@@ -3096,9 +3096,10 @@
         "close": "Zavřít",
         "unfinished": "Hledání viníka není dokončené a některé mody jsou stále vypnuté.",
         "resume": "Pokračovat",
-        "putBack": "Vrátit původní stav",
+        "putBack": "Obnovit mody",
         "damaged": "Záznam hledání je poškozený, takže Launcher nemůže mody sám vrátit do původního stavu. Vypnuté mody mají na konci názvu souboru .disabled. Můžeš je znovu zapnout na kartě Mody.",
-        "forget": "Zapomenout hledání"
+        "forget": "Smazat záznam hledání",
+        "begin": "Spustit hledání"
       },
       "changes": {
         "title": "Co se změnilo od doby, kdy hra fungovala",
@@ -3204,22 +3205,23 @@
         "fix": "Příště v seznamu modů nepoužívejte vyhledávání ani řazení. Vaše mody i světy jsou v pořádku."
       },
       "memorySaveFix": "Klikněte na „Snížit spotřebu paměti“: Launcher přidá mod {mod}. S ním hra spotřebuje méně paměti a váš svět se nezmění. Pokud se hra dál zavírá, snižte vykreslovací vzdálenost nebo odeberte některé mody.",
-      "memorySaved": "Mod {mod} byl přidán. Hra teď spotřebuje méně paměti. Spusťte ji znovu. Mod můžete odebrat v seznamu modů."
+      "memorySaved": "Mod {mod} byl přidán. Hra teď spotřebuje méně paměti. Spusťte ji znovu. Mod můžete odebrat v seznamu modů.",
+      "moreShort": "Více informací",
+      "playAgain": "Hrát znovu"
     },
     "reports": {
       "offer": "Odeslat hlášení vývojářům",
       "title": "Hlášení vývojářům",
-      "intro": "Hlášení nám pomáhají opravovat pády a lépe vysvětlovat jejich příčiny. Před odesláním si níže můžeš prohlédnout vše, co se odešle.",
-      "privacy": "Z hlášení se odstraní chat, jména hráčů, IP adresy a adresy serverů, názvy světů, identifikátory a cesta k tvé domovské složce. Názvy a verze modů zůstanou.",
+      "intro": "Hlášení nám pomáhají opravovat pády a lépe vysvětlovat jejich příčiny. Před odesláním si níže můžete prohlédnout vše, co se odešle.",
+      "privacy": "Z hlášení se odstraní chat, jména hráčů, IP adresy a adresy serverů, názvy světů, identifikátory a cesta k vaší domovské složce. Názvy a verze modů zůstanou.",
       "loading": "Připravujeme hlášení…",
-      "removed": "Odstraněno: řádky chatu – {chatLines, number}, jména – {names, number}, adresy – {addresses, number}, názvy světů – {worlds, number}, identifikátory – {ids, number}.",
+      "removed": "Odstraněno: {chatLines, plural, one {# řádek chatu} few {# řádky chatu} many {# řádku chatu} other {# řádků chatu}}, {names, plural, one {# jméno} few {# jména} many {# jména} other {# jmen}}, {addresses, plural, one {# adresa} few {# adresy} many {# adresy} other {# adres}}, {worlds, plural, one {# název světa} few {# názvy světů} many {# názvu světa} other {# názvů světů}}, {ids, plural, one {# identifikátor} few {# identifikátory} many {# identifikátoru} other {# identifikátorů}}.",
       "files": "Soubory k odeslání",
       "show": "Ukázat, co se odešle",
       "note": "Co se dělo? (nepovinné)",
       "noteHint": "Například: Po přidání modů hra spadla při otevírání světa.",
       "send": "Odeslat",
       "sending": "Odesílání…",
-      "cancel": "Zrušit",
       "sent": "Děkujeme! Hlášení bylo odesláno.",
       "queued": "Služba teď není dostupná. Hlášení je uložené a odešle se automaticky později.",
       "helped": "Pomohlo ti toto vysvětlení?",
@@ -3228,7 +3230,7 @@
       "thanks": "Děkujeme za odpověď.",
       "failureTitle": "V launcheru došlo k chybě",
       "failureKinds": {
-        "panic": "Kvůli vnitřní chybě přestala část launcheru fungovat.",
+        "panic": "Kvůli vnitřní chybě přestala část funkcí launcheru fungovat.",
         "frontend": "V okně launcheru došlo k chybě.",
         "unclean_exit": "Launcher se minule neukončil správně.",
         "hang": "Launcher na chvíli přestal reagovat."
@@ -3239,9 +3241,10 @@
       "tellMore": "Popsat podrobnosti",
       "reportShown": "Nahlásit chybu",
       "brokenTitle": "Tato obrazovka nefunguje",
-      "brokenBody": "V okně launcheru došlo k chybě, ale zbytek launcheru stále funguje. Zkus to znovu, znovu načti okno nebo odešli hlášení.",
+      "brokenBody": "V okně launcheru došlo k chybě, ale zbytek launcheru stále funguje. Zkuste to ještě jednou, znovu načtěte okno nebo odešlete hlášení.",
       "tryAgain": "Zkusit znovu",
-      "reload": "Znovu načíst okno"
+      "reload": "Znovu načíst okno",
+      "offerShort": "Odeslat hlášení"
     },
     "logShare": {
       "action": "Sdílet odkaz na protokol",
@@ -3257,7 +3260,6 @@
       "tail": "Soubor je větší než {size}, takže po otevření odkazu bude vidět jen jeho poslední část, kde obvykle bývá chyba.",
       "make": "Vytvořit odkaz",
       "making": "Vytváření odkazu…",
-      "cancel": "Zrušit",
       "made": "Odkaz je zkopírovaný. Vlož ho tam, kde tě požádali o protokol.",
       "madeNotCopied": "Odkaz je připravený. Zkopíruj ho a vlož tam, kde tě požádali o protokol.",
       "copy": "Kopírovat",
@@ -5013,7 +5015,10 @@
         "updateTo": "Aktualizovat na {number}",
         "rollBack": "Vrátit se k {number}",
         "turnOff": "Vypnout",
-        "replace": "Nahradit verzí pro {loader}"
+        "replace": "Nahradit verzí pro {loader}",
+        "needed": "{title} ho vyžaduje, ale není nainstalovaný.",
+        "neededVersion": "{title} vyžaduje verzi{versions}, ale máte {found}.",
+        "looking": "Hledám v katalogu…"
       },
       "launchCheck": {
         "title": "Hra se nemusí spustit",
@@ -5033,7 +5038,8 @@
         "driverHelp": "S touto verzí ovladače hra ostatním hráčům často padá. Pokud hru přesto spustíte, na tuto verzi už se vás nebudeme ptát.",
         "driverText": "S ovladačem {maker} {version} hra často padá. Novější ovladač to může vyřešit.",
         "driverTextFix": "S ovladačem {maker} {version} hra často padá. Ve verzi {fix} je to opravené.",
-        "driverUpdate": "Aktualizovat grafický ovladač"
+        "driverUpdate": "Aktualizovat grafický ovladač",
+        "help": "Launcher zkontroloval soubory modů a zjistil, co jim chybí. Někdy se hra spustí i tak."
       },
       "world": {
         "title": "Přidat mapu {title} do {name}",
@@ -5483,7 +5489,7 @@
         "fewerCollections": "Méně kolekcí",
         "previousCollections": "Předchozí kolekce",
         "nextCollections": "Další kolekce",
-        "fitsInstallation": "Pro tvou instalaci",
+        "fitsInstallation": "Kompatibilní s vaší instalací",
         "andMore": "{names} a {count} dalších",
         "presets": {
           "popular-week": "Populární tento týden",
@@ -5495,7 +5501,7 @@
           "popular-week": "Projekty s největším nárůstem počtu stažení za tento týden",
           "new": "Přidáno do katalogu za {days, plural, one {poslední # den} few {poslední # dny} many {posledního # dne} other {posledních # dní}}",
           "players-packs": "Modpacky, které hráči zveřejnili v katalogu",
-          "by-players": "Vytvořili hráči Launcheru"
+          "by-players": "Vytvořili hráči, kteří používají Fenek Launcher"
         },
         "add": "Přidat",
         "open": "Otevřít",
@@ -5503,7 +5509,7 @@
         "resume": "Tady jsi skončil {when}",
         "nothingHint": "Zkus jiná slova nebo méně filtrů.",
         "showAll": "Zobrazit i nekompatibilní",
-        "askCatalog": "Požádat o přidání do katalogu",
+        "askCatalog": "Navrhnout do katalogu",
         "categoryNames": {
           "mod": {
             "optimization": "Optimalizace",
@@ -5568,7 +5574,7 @@
             "technology": "Technika a sci-fi",
             "magic": "Magie",
             "quests": "Úkoly",
-            "challenging": "Pro náročné",
+            "challenging": "Hardcore a náročné",
             "combat": "Boj a PvP",
             "kitchen-sink": "Od všeho něco",
             "lightweight": "Nenáročné",
@@ -5588,7 +5594,9 @@
           }
         },
         "ownVersion": "tato instalace",
-        "versionList": "Verze hry"
+        "versionList": "Verze hry",
+        "leftOut": "Všem zadaným slovům nic neodpovídá. Tohle jsme našli bez slov: {words}.",
+        "anyWords": "Všem zadaným slovům nic neodpovídá. Tady jsou nejbližší výsledky."
       },
       "share": {
         "button": "Sdílet",
@@ -6247,7 +6255,7 @@
         "restartMod": "Vypadá to, že to způsobil mod „{mod}“.",
         "restartCount": "Restarty za poslední hodinu: {count} z {limit}.",
         "rescue": {
-          "title": "{count, plural, one {Server za hodinu spadl #krát, proto se svět zavřel. Svět je uložený.} few {Server za hodinu spadl #krát, proto se svět zavřel. Svět je uložený.} many {Server za hodinu spadl #krát, proto se svět zavřel. Svět je uložený.} other {Server za hodinu spadl #krát, proto se svět zavřel. Svět je uložený.}}",
+          "title": "{count, plural, one {Server za hodinu spadl #krát, proto se svět zavřel.} few {Server za hodinu spadl #krát, proto se svět zavřel.} many {Server za hodinu spadl #krát, proto se svět zavřel.} other {Server za hodinu spadl #krát, proto se svět zavřel.}}",
           "mod": "Vypadá to, že je na vině mod „{mod}“.",
           "modShared": "Tento mod potřebují i kamarádi, takže ho lze vypnout jen pro všechny najednou, v modech světa.",
           "restore": "Obnovit zálohu z {time}",
@@ -6257,9 +6265,11 @@
           "report": "Odeslat hlášení",
           "reportHint": "Podíváme se, proč server opakovaně padá. Hlášení obsahuje protokol serveru a seznam modů, ale žádné přezdívky ani adresy.",
           "restoreConfirm": "Obnovit svět ze zálohy z {time}? Vše postavené po jejím vytvoření se ztratí. Současný stav světa se také uloží jako záloha.",
-          "restored": "Svět byl obnoven ze zálohy. Stisknutím „Hrát“ ho znovu otevřeš.",
+          "restored": "Svět byl obnoven ze zálohy. Stisknutím tlačítka „Hrát“ ho znovu otevřete.",
           "disabled": "Mod „{mod}“ je na serveru vypnutý. Stisknutím „Hrát“ svět znovu otevřeš.",
-          "sent": "Hlášení bylo odesláno. Děkujeme!"
+          "sent": "Hlášení bylo odesláno. Děkujeme!",
+          "saved": "Váš svět je uložený.",
+          "lastMinutes": "Posledních pár minut se možná neuložilo."
         },
         "memory": "Paměť: {used} z {max}"
       },
@@ -6713,7 +6723,7 @@
         "spare": "Záložní",
         "silent": "Neodpovídá",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Ping z tohoto počítače, změřeno {when}.",
+        "measured": "Ping změřen {when}.",
         "notMeasured": "Ping zatím nebyl změřen.",
         "measuring": "Měření pingu…",
         "map": "Mapa našich přenosových serverů",
@@ -6722,18 +6732,18 @@
         "europe": "Evropa",
         "why": "Proč ne přímo",
         "whyRouter": "Tvůj router přiděluje hře pro každou adresu nový port, takže počítač hostitele nemůže odpovědět přímo. Často pomůže zapnout UPnP v nastavení routeru nebo použít jinou síť.",
-        "whyUdp": "Tvá síť blokuje UDP a přímé spojení funguje jen přes UDP. To se stává v pracovních a školních sítích a u některých VPN.",
+        "whyUdp": "Vaše síť blokuje UDP a přímé spojení funguje jen přes UDP. To se stává v pracovních a školních sítích a u některých VPN.",
         "whyCaptive": "Síť vyžaduje přihlášení přes stránku v prohlížeči, jako třeba v hotelu nebo kavárně. Dokud se nepřihlásíš, přímé spojení je blokované.",
         "whyHost": "Na tvé straně je síť v pořádku. Přímé spojení nejspíš blokuje router nebo síť hostitele.",
         "whyUnknown": "Přímé spojení mezi počítači se nenašlo. Kontrola sítě ještě není dokončená.",
         "reserve": "Naše přenosové servery jsou připravené: pokud přímé spojení vypadne, hra se automaticky přepne na nejbližší z nich.",
-        "hostLead": "Svět je uložený na tvém počítači. Tady uvidíš, jak se k němu jednotliví hosté připojují a jaký mají ping.",
+        "hostLead": "Svět je uložený na vašem počítači. Tady uvidíte, jak se k němu jednotliví hosté připojují a jaký mají ping.",
         "hostClosed": "Svět je zavřený. Cesty připojení hostů se zobrazují, jen když je otevřený. Níže je ping z tohoto počítače k našim přenosovým serverům.",
         "hostEmpty": "Ve světě teď nejsou žádní hosté. Jejich cesty připojení se zobrazí, až se někdo připojí. Níže je ping z tohoto počítače k našim přenosovým serverům.",
         "guests": "Hosté ve světě",
         "searchingGuest": "Hledání cesty",
         "hostWhy": "Proč někdo hraje přes přenosový server",
-        "hostWhyRouter": "Tvůj router přiděluje světu pro každou adresu nový port, takže se k němu počítače hostů nemohou připojit přímo. Často pomůže zapnout UPnP v nastavení routeru nebo použít jinou síť.",
+        "hostWhyRouter": "Váš router přiděluje světu pro každou adresu nový port, takže se k němu počítače hostů nemohou připojit přímo. Často pomůže zapnout UPnP v nastavení routeru nebo použít jinou síť.",
         "hostWhyGuest": "Na tvé straně je síť v pořádku. Přímé spojení nejspíš blokuje router nebo síť hosta.",
         "again": "Znovu ověřit",
         "copy": "Kopírovat zprávu",
@@ -7787,14 +7797,14 @@
       "title": "Přátelé",
       "close": "Zavřít",
       "allChats": "Všechny chaty",
-      "signedOut": "Pro přátele, chaty a pozvánky do světů potřebuješ účet Launcheru. Díky němu je budeš mít na každém počítači. Účet je zdarma.",
+      "signedOut": "K přidávání přátel, chatování a posílání pozvánek do světů potřebujete bezplatný účet Launcheru. Přihlaste se k němu na libovolném počítači a uvidíte své přátele, chaty i pozvánky.",
       "offline": "Bez připojení. Zkoušíme to znovu…",
       "noFriends": "Zatím nemáš žádné přátele. Přidej si někoho podle přezdívky.",
       "noRequests": "Žádné žádosti.",
-      "incoming": "Chtějí být přátelé",
+      "incoming": "Žádosti o přátelství",
       "outgoing": "Odeslané",
       "addLabel": "Přidat přítele podle přezdívky",
-      "addHint": "Přesná přezdívka, jak je uvedená v Launcheru.",
+      "addHint": "Zadejte přezdívku přesně tak, jak je uvedená v Launcheru.",
       "add": "Odeslat žádost",
       "sent": "Žádost pro {nick} byla odeslána.",
       "nowFriends": "Teď jste s hráčem {nick} přátelé.",
@@ -7828,8 +7838,8 @@
       "reported": "Hlášení odesláno. Děkujeme.",
       "reportReason": "Co je na tom špatně?",
       "linkWarning": "Tato zpráva obsahuje odkaz, který vede mimo Launcher. Nikdy tam nezadávej heslo ke svému účtu a mody instaluj jen z katalogu.",
-      "spreadWarning": "Tento odkaz byl během pár minut rozeslán mnoha přátelům. Tak se chovají napadené účty, proto ho neotvírej.",
-      "spreadBanner": "Účet hráče {nick} mohl někdo napadnout: rozeslal se z něj stejný odkaz mnoha přátelům. Neotvírej ho a neposílej žádné kódy. Ověř si to u přítele jiným způsobem.",
+      "spreadWarning": "Tento odkaz byl během pár minut rozeslán mnoha přátelům. Tak se chovají napadené účty, proto ho neotvírejte.",
+      "spreadBanner": "Účet hráče {nick} mohl někdo napadnout: rozeslal se z něj stejný odkaz mnoha přátelům. Neotvírejte ho a neposílejte žádné kódy. Spojte se s přítelem mimo tento chat a zeptejte se, jestli odkaz poslal opravdu on.",
       "secretWarning": "V této zprávě tě někdo žádá o heslo nebo kód. Nikomu je nesděluj, ani přátelům: takhle se kradou účty. Pokud se tvůj přítel takhle běžně nevyjadřuje, mohl někdo napadnout jeho účet.",
       "secretGive": "Vypadá to, že posíláš heslo nebo přihlašovací kód. Podvodníci je z lidí lákají a přitom se vydávají i za přátele.",
       "secretGiveSend": "Přesto odeslat",
@@ -7847,8 +7857,8 @@
       "showOnline": "Ukazovat přátelům, že jsem online",
       "muted": "Do {until} nemůžeš posílat zprávy: moderátor ti zakázal psát.",
       "mutedForGood": "Nemůžeš posílat zprávy: moderátor ti zakázal psát.",
-      "banned": "Moderátor ti do {until} zablokoval přátele a chaty.",
-      "bannedForGood": "Moderátor ti zablokoval přístup k přátelům a chatům.",
+      "banned": "Moderátor vám do {until} zablokoval přístup k přátelům a chatům.",
+      "bannedForGood": "Moderátor vám zablokoval přístup k přátelům a chatům.",
       "spam": "Spam",
       "declineAll": "Odmítnout vše",
       "emailNeeded": "Přátelé a chaty se zpřístupní po potvrzení e-mailu. Otevři odkaz v e-mailu, který jsme ti poslali, a pak stiskni „Zkontrolovat znovu“.",
@@ -7918,7 +7928,7 @@
       "nobodyOnline": "Nikdo z tvých přátel teď nemá otevřený Launcher.",
       "moreOnline": "{count, plural, one {A # další online} few {A # další online} many {A # dalšího online} other {A # dalších online}}",
       "wantsToBeFriends": "Chce si tě přidat do přátel",
-      "allRequests": "{count, plural, one {Otevřít žádost} few {Všechny # žádosti} many {Všech # žádosti} other {Všech # žádostí}}",
+      "allRequests": "{count, plural, one {Otevřít žádost} few {Všechny # žádosti} many {Všechny # žádosti} other {Všech # žádostí}}",
       "onlineCount": "Online · {count, number}",
       "noChatYet": "Zatím bez zpráv",
       "yourNick": "Tvoje přezdívka",
@@ -8224,7 +8234,6 @@
         "suggested": "Děkujeme! Tým se podívá, co do nápovědy doplnit.",
         "suggestedMark": "Odesláno týmu",
         "show": "Zobrazit: {place}",
-        "openProject": "Otevřít {title}",
         "act": {
           "doIt": "Provést",
           "undo": "Vrátit zpět",
@@ -8241,7 +8250,6 @@
           "installNoFit": "Pro tuto instalaci není dostupná verze {title}",
           "place": "Instalace „{name}“ · Minecraft {version}",
           "into": "Do „{name}“ · Minecraft {version}",
-          "openProject": "Otevřít stránku",
           "installDone": "{title}: nainstalováno",
           "already": "Tady už to tak je",
           "memory": "Paměť pro hru: {amount}",
@@ -8374,7 +8382,9 @@
           "askAgain": "Tohle nepomohlo. Zkus odpovědět jinak."
         }
       },
-      "safetyTipShort": "Nikomu neprozrazujte své heslo ani kódy z e-mailů a SMS, ani přátelům."
+      "safetyTipShort": "Nikomu neprozrazujte své heslo ani kódy z e-mailů a SMS, ani přátelům.",
+      "askTitle": "Přihlaste se a zeptejte se Feneka",
+      "askSignedOut": "Vaši otázku jsme uložili. Po přihlášení ji najdete tady. Účet je zdarma."
     },
     "voice": {
       "call": "Zavolat",
@@ -11011,8 +11021,6 @@
     "The request to the game is too long.": "Požadavek pro hru je příliš dlouhý.",
     "The review is too big. Remove a picture or a long file.": "Zpětná vazba je příliš velká. Odeber obrázek nebo dlouhý soubor.",
     "The room ID isn’t valid.": "Identifikátor místnosti není platný.",
-    "The room uses a different Minecraft version than its installation.": "Místnost používá jinou verzi Minecraftu než její instalace.",
-    "The room uses a different mod loader than its installation.": "Místnost používá jiný mod loader než její instalace.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "Mody místnosti se změnily nebo ještě nejsou připravené. Zkus to za chvíli znovu.",
     "The game session disappeared.": "Záznam spuštění zmizel.",
     "The run folder path isn’t valid.": "Cesta ke složce spuštění není platná.",

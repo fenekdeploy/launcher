@@ -2760,7 +2760,7 @@
       "cause": "Səbəb",
       "fix": "Nə etməli",
       "known": "Launcher komandasının həlli",
-      "evidence": "Bunu göstərən sətirlər",
+      "evidence": "Xətanın olduğu jurnal sətirləri",
       "suspects": "Xəta hesabatının göstərdiyi modlar: {mods}",
       "report": "Xəta hesabatı: {file}",
       "exitCode": "Çıxış kodu {code}",
@@ -2772,19 +2772,19 @@
       "updateMod": "{title} yenilə",
       "unpinAndUpdate": "{title} sabitləməsini ləğv et və yenilə",
       "installMod": "{title} quraşdır",
-      "tellMore": "Ətraflı danış",
+      "tellMore": "Bizə yazın",
       "moreOnSite": "Ətraflı saytda",
       "afterUpdate": "Modlar dəyişdirildikdən sonra oyun dayandı.",
       "disableMod": "{name} söndür",
       "raiseMemory": "Oyuna {memory} ayır",
       "installJava": "Java {major} quraşdır",
-      "modOff": "{name} söndürüldü. Oyunu yenidən başladın. Modu buradan və ya modlar siyahısından yenidən aktiv edə bilərsiniz.",
+      "modOff": "{name} söndürüldü. Modu buradan və ya modlar siyahısından yenidən aktiv edə bilərsiniz.",
       "modOn": "Yenidən aktiv et",
       "modBackOn": "{name} yenidən aktivdir.",
-      "memoryRaised": "İndi oyuna {memory} yaddaş ayrılıb. Oyunu yenidən başladın.",
+      "memoryRaised": "İndi oyuna {memory} yaddaş ayrılıb.",
       "javaChosen": "Launcher Java {major} quraşdırır. Quraşdırma bitdikdə oyunu başladın.",
       "switchGraphics": "{backend} ilə başlat",
-      "graphicsChosen": "Oyun nüsxəsi indi {backend} ilə başlayır. Onun ayarlarında yenidən \"Oyundakı kimi\" seçə bilərsiniz.",
+      "graphicsChosen": "Oyun nüsxəsi indi {backend} ilə başlayır. Onun ayarlarında yenidən “Oyundakı kimi” seçə bilərsiniz.",
       "compatFix": "Videokart istehsalçısının saytından ən yeni drayveri quraşdırın. Daha yeni drayver yoxdursa, uyğunluq rejimini aktiv edin: oyun daha yavaş işləyəcək, amma açılacaq.",
       "compatOn": "Uyğunluq rejimi aktivdir. Onu oyun nüsxəsinin ayarlarında söndürə bilərsiniz.",
       "compatRetry": "Sürətli renderlə oyun açıla bilmədi. Launcher onu proqram renderi ilə yenidən başladır. Bu, daha yavaşdır, amma istənilən videokartda işləyir.",
@@ -3040,11 +3040,11 @@
       },
       "search": {
         "title": "Səbəbkarı tap",
-        "offer": "Launcher modların yarısını söndürüb oyunu əsas menyuya qədər başladacaq. Bir və ya iki mod qalana qədər bunu təkrarlayacaq. Heç bir dünya açılmayacaq və bütün modlar əvvəlki vəziyyətinə qaytarılacaq.",
+        "offer": "Launcher modların yarısını söndürəcək, oyunu başladacaq və əsas menyunun açılmasını gözləyəcək. Bir və ya iki mod qalana qədər bunu təkrarlayacaq. Heç bir dünya açılmayacaq və bütün modlar əvvəlki vəziyyətinə qaytarılacaq.",
         "start": "Səbəbkarı tap",
         "estimate": "təxminən {runs, plural, one {# başlatma} other {# başlatma}}, ~{minutes} dəq",
         "worldTitle": "Bu dünyada səbəbkarı tap",
-        "worldOffer": "Launcher modların yarısını söndürüb {world} dünyasının surətində bir neçə dəqiqə oynayacaq. Bir və ya iki mod qalana qədər bunu təkrarlayacaq. Öz dünyanız açılmayacaq və bütün modlar əvvəlki vəziyyətinə qaytarılacaq.",
+        "worldOffer": "Launcher modların yarısını söndürüb {world} dünyasının surətini bir neçə dəqiqə işlədəcək. Bir və ya iki mod qalana qədər bunu təkrarlayacaq. Öz dünyanız açılmayacaq və bütün modlar əvvəlki vəziyyətinə qaytarılacaq.",
         "worldStart": "Bu dünyada axtar",
         "askingWorld": "Oyun bu dünyada bir neçə dəqiqə çökmədən işlədi?",
         "heading": "Səbəbkar axtarılır",
@@ -3083,9 +3083,10 @@
         "close": "Bağla",
         "unfinished": "Səbəbkarın axtarışı bitməyib və bəzi modlar hələ də söndürülüb.",
         "resume": "Davam et",
-        "putBack": "Əvvəlki kimi bərpa et",
+        "putBack": "Modları bərpa et",
         "damaged": "Axtarış qeydi zədələnib, buna görə Launcher modları özü bərpa edə bilmir. Söndürülmüş modların fayl adları .disabled ilə bitir. Onları «Modlar» bölməsində yenidən aktiv edə bilərsiniz.",
-        "forget": "Axtarışı unut"
+        "forget": "Axtarış qeydini sil",
+        "begin": "Axtarışa başla"
       },
       "changes": {
         "title": "Son problemsiz oyundan bəri nə dəyişib",
@@ -3191,7 +3192,9 @@
         "fix": "Növbəti dəfə mod siyahısında axtarış və sıralamadan istifadə etməyin. Modlarınız və dünyalarınız qaydasındadır."
       },
       "memorySaveFix": "{mod} modunu quraşdırmaq üçün “Yaddaş sərfiyyatını azalt” düyməsinə basın. Bu mod dünyanızı dəyişmədən oyunun yaddaş sərfiyyatını azaldır. Oyun yenə də bağlanırsa, render məsafəsini azaldın və ya modların bir qismini silin.",
-      "memorySaved": "{mod} modu əlavə edildi. Oyun indi daha az yaddaş sərf edəcək. Oyunu yenidən başladın. Modu modlar siyahısından silə bilərsiniz."
+      "memorySaved": "{mod} modu əlavə edildi. Oyun indi daha az yaddaş sərf edəcək. Oyunu yenidən başladın. Modu modlar siyahısından silə bilərsiniz.",
+      "moreShort": "Ətraflı",
+      "playAgain": "Yenidən oyna"
     },
     "reports": {
       "offer": "Tərtibatçılara hesabat göndər",
@@ -3199,14 +3202,13 @@
       "intro": "Hesabatlar qəfil bağlanma problemlərini düzəltməyə və səbəblərini daha yaxşı izah etməyə kömək edir. Göndəriləcək hər şeyi əvvəlcədən aşağıda görə bilərsiniz.",
       "privacy": "Çat, oyunçu adları, IP və server ünvanları, dünya adları, identifikatorlar və şəxsi qovluğunuzun yolu hesabatdan silinir. Modların adları və versiyaları qalır.",
       "loading": "Hesabat hazırlanır…",
-      "removed": "Silindi: {chatLines, number} çat sətri, {names, number} ad, {addresses, number} ünvan, {worlds, number} dünya adı, {ids, number} identifikator.",
+      "removed": "Silindi: {chatLines, plural, one {# çat sətri} other {# çat sətri}}, {names, plural, one {# ad} other {# ad}}, {addresses, plural, one {# ünvan} other {# ünvan}}, {worlds, plural, one {# dünya adı} other {# dünya adı}}, {ids, plural, one {# identifikator} other {# identifikator}}.",
       "files": "Göndəriləcək fayllar",
       "show": "Göndəriləcəkləri göstər",
       "note": "Nə edirdiniz? (istəyə bağlı)",
       "noteHint": "Məsələn: modlar əlavə etdikdən sonra dünyanı açanda oyun qəfil bağlandı.",
       "send": "Göndər",
       "sending": "Göndərilir…",
-      "cancel": "Ləğv et",
       "sent": "Təşəkkürlər! Hesabat göndərildi.",
       "queued": "Xidmət hazırda əlçatan deyil. Hesabat saxlanıldı və daha sonra avtomatik göndəriləcək.",
       "helped": "Bu izah kömək etdi?",
@@ -3215,7 +3217,7 @@
       "thanks": "Cavabınız üçün təşəkkürlər.",
       "failureTitle": "Launcher-də xəta baş verdi",
       "failureKinds": {
-        "panic": "Daxili xəta Launcher-in bir hissəsinin işini dayandırdı.",
+        "panic": "Daxili xəta səbəbindən Launcher-in bəzi funksiyaları işləməyi dayandırdı.",
         "frontend": "Launcher pəncərəsində xəta baş verdi.",
         "unclean_exit": "Launcher son dəfə düzgün bağlanmadı.",
         "hang": "Launcher bir müddət cavab vermədi."
@@ -3225,10 +3227,11 @@
       "dismiss": "Göndərmə",
       "tellMore": "Ətraflı danış",
       "reportShown": "Xətanı bildir",
-      "brokenTitle": "Bu ekranın işi dayandı",
-      "brokenBody": "Launcher pəncərəsində xəta baş verdi, amma Launcher-in qalan hissəsi işləyir. Yenidən cəhd edin, pəncərəni yeniləyin və ya hesabat göndərin.",
+      "brokenTitle": "Bu ekranı göstərmək olmadı",
+      "brokenBody": "Launcher pəncərəsində xəta baş verdi, amma Launcher-in digər funksiyaları hələ də işləyir. Yenidən cəhd edin, pəncərəni yeniləyin və ya hesabat göndərin.",
       "tryAgain": "Yenidən cəhd et",
-      "reload": "Pəncərəni yenilə"
+      "reload": "Pəncərəni yenilə",
+      "offerShort": "Hesabat göndər"
     },
     "logShare": {
       "action": "Jurnal keçidini paylaş",
@@ -3244,7 +3247,6 @@
       "tail": "Faylın ölçüsü {size} həddini keçdiyi üçün keçiddə yalnız son hissəsi görünəcək. Xəta adətən bu hissədə olur.",
       "make": "Keçid yarat",
       "making": "Keçid yaradılır…",
-      "cancel": "Ləğv et",
       "made": "Keçid kopyalandı. Onu jurnalınızın istənildiyi yerə yapışdırın.",
       "madeNotCopied": "Keçid hazırdır. Onu kopyalayıb jurnalınızın istənildiyi yerə yapışdırın.",
       "copy": "Kopyala",
@@ -5000,7 +5002,10 @@
         "updateTo": "{number} versiyasına yenilə",
         "rollBack": "{number} versiyasına qayıt",
         "turnOff": "Söndür",
-        "replace": "{loader} versiyası ilə əvəz et"
+        "replace": "{loader} versiyası ilə əvəz et",
+        "needed": "{title} üçün lazımdır, amma quraşdırılmayıb.",
+        "neededVersion": "{title} üçün{versions} versiyası lazımdır, amma {found} quraşdırılıb.",
+        "looking": "Kataloqda axtarılır…"
       },
       "launchCheck": {
         "title": "Oyun açılmaya bilər",
@@ -5020,7 +5025,8 @@
         "driverHelp": "Bu drayver versiyasında başqa oyunçuların oyunu tez-tez çökür. Oyun yenə də başladılarsa, bu versiya barədə bir daha soruşmayacağıq.",
         "driverText": "{maker} drayverinin {version} versiyası ilə oyun tez-tez çökür. Daha yeni drayver bunu düzəldə bilər.",
         "driverTextFix": "{maker} drayverinin {version} versiyası ilə oyun tez-tez çökür. {fix} versiyasında bu problem düzəldilib.",
-        "driverUpdate": "Qrafik drayverini yenilə"
+        "driverUpdate": "Qrafik drayverini yenilə",
+        "help": "Launcher mod fayllarını oxuyub nəyin çatışmadığını tapdı. Bəzən oyun belə də açılır."
       },
       "world": {
         "title": "{title} xəritəsini {name} nüsxəsinə əlavə et",
@@ -5453,7 +5459,7 @@
         "foundForLoader": "{loader} üçün {count, plural, one {# layihə} other {# layihə}}",
         "loadingMore": "Daha çox yüklənir… {total} nəticədən {shown} göstərilir",
         "capped": "İlk {count} nəticə göstərilir. Qalanlarını görmək üçün axtarışı dəqiqləşdirin.",
-        "loadFailed": "Növbəti layihələri yükləmək mümkün olmadı.",
+        "loadFailed": "Qalan layihələri yükləmək mümkün olmadı.",
         "tryAgain": "Yenidən cəhd et",
         "badGame": "Oyun versiyasında yalnız hərf, rəqəm və nöqtə ola bilər, məsələn, 1.21.1.",
         "categories": "Kateqoriyalar",
@@ -5482,7 +5488,7 @@
           "popular-week": "Bu həftə yükləmə sayı ən çox artan layihələr",
           "new": "Son {days, plural, one {# gündə} other {# gündə}} kataloqa əlavə edilənlər",
           "players-packs": "Oyunçuların kataloqda paylaşdığı mod paketləri",
-          "by-players": "Launcher oyunçularının hazırladıqları"
+          "by-players": "Fenek Launcher-dən istifadə edən oyunçular hazırlayıb"
         },
         "add": "Əlavə et",
         "open": "Aç",
@@ -5490,7 +5496,7 @@
         "resume": "{when} burada dayanmısınız",
         "nothingHint": "Başqa sözlər sınayın və ya filtrləri azaldın.",
         "showAll": "Uyğun olmayanları da göstər",
-        "askCatalog": "Kataloqa əlavə edilməsini istə",
+        "askCatalog": "Kataloq üçün təklif et",
         "categoryNames": {
           "mod": {
             "optimization": "Optimallaşdırma",
@@ -5555,9 +5561,9 @@
             "technology": "Texnologiya və fantastika",
             "magic": "Sehr",
             "quests": "Tapşırıqlar",
-            "challenging": "Hardkor və ekspert",
+            "challenging": "Hardkor və çətin",
             "combat": "Döyüş və PvP",
-            "kitchen-sink": "Geniş mod paketləri",
+            "kitchen-sink": "Hamısı bir paketdə",
             "lightweight": "Yüngül",
             "vanilla-plus": "Vanilla+",
             "optimization": "Optimallaşdırma",
@@ -5575,7 +5581,9 @@
           }
         },
         "ownVersion": "bu oyun nüsxəsi",
-        "versionList": "Oyun versiyaları"
+        "versionList": "Oyun versiyaları",
+        "leftOut": "Yazdığınız bütün sözlərə uyğun heç nə tapılmadı. {words} sözlərini çıxardıqda bu nəticələr tapıldı.",
+        "anyWords": "Bütün sözlərə uyğun nəticə tapılmadı. Ən yaxın nəticələr bunlardır."
       },
       "share": {
         "button": "Paylaş",
@@ -6229,12 +6237,12 @@
         "titleUnknownStopping": "Dünyanız saxlanır və bağlanır",
         "titleUnknownClosed": "Dünyanız bağlıdır",
         "titleRestarting": "“{room}” yenidən başladılır",
-        "restarting": "{why, select, hung {Server {time} vaxtında dondu} other {Server {time} vaxtında çökdü}}. Launcher onu yenidən başladır. Dostlarınız oyunda gözləyə bilər, onlar avtomatik qoşulacaq.",
+        "restarting": "{why, select, hung {Server dondu (saat {time})} other {Server çökdü (saat {time})}}. Launcher onu yenidən başladır. Dostlarınız oyunda gözləyə bilər, onlar avtomatik qoşulacaq.",
         "restarted": "{why, select, hung {Server {time} vaxtında dondu və yenidən başladıldı.} other {Server {time} vaxtında çökdü və yenidən başladıldı.}}",
         "restartMod": "Buna “{mod}” modu səbəb olmuş ola bilər.",
         "restartCount": "Bu saat ərzində yenidən başlatmalar: {count} / {limit}.",
         "rescue": {
-          "title": "{count, plural, one {Server bir saatda # dəfə çökdüyü üçün dünya bağlandı. Dünyanız saxlanılıb.} other {Server bir saatda # dəfə çökdüyü üçün dünya bağlandı. Dünyanız saxlanılıb.}}",
+          "title": "{count, plural, one {Server bir saatda # dəfə çökdüyü üçün dünya bağlandı.} other {Server bir saatda # dəfə çökdüyü üçün dünya bağlandı.}}",
           "mod": "Səbəb “{mod}” modu ola bilər.",
           "modShared": "Bu mod dostlarınıza da lazımdır. Ona görə də onu yalnız dünyanın modlarında hamı üçün söndürmək olar.",
           "restore": "{time} ehtiyat nüsxəsini bərpa et",
@@ -6246,7 +6254,9 @@
           "restoreConfirm": "Dünya {time} ehtiyat nüsxəsindən bərpa edilsin? Ondan sonra tikilən hər şey itəcək. Dünyanın indiki halı da ehtiyat nüsxə kimi saxlanılacaq.",
           "restored": "Dünya ehtiyat nüsxədən bərpa edildi. Yenidən açmaq üçün “Oyna” düyməsinə basın.",
           "disabled": "“{mod}” modu serverdə söndürüldü. Dünyanı yenidən açmaq üçün “Oyna” düyməsinə basın.",
-          "sent": "Hesabat göndərildi. Təşəkkür edirik!"
+          "sent": "Hesabat göndərildi. Təşəkkür edirik!",
+          "saved": "Dünyanız saxlanılıb.",
+          "lastMinutes": "Son bir neçə dəqiqədəki dəyişikliklər saxlanılmamış ola bilər."
         },
         "memory": "Yaddaş: {used} / {max}"
       },
@@ -6700,7 +6710,7 @@
         "spare": "Ehtiyat",
         "silent": "Cavab yoxdur",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Bu kompüterdən ölçülən pinq. Ölçmə vaxtı: {when}.",
+        "measured": "Pinqin ölçülmə vaxtı: {when}.",
         "notMeasured": "Pinq hələ ölçülməyib.",
         "measuring": "Pinq ölçülür…",
         "map": "Ötürücülərimizin xəritəsi",
@@ -6719,7 +6729,7 @@
         "hostEmpty": "Hazırda dünyada qonaq yoxdur. Kimsə qoşulduqda bağlantı yolu görünəcək. Aşağıda bu kompüterdən ötürücülərimizə olan pinq göstərilir.",
         "guests": "Dünyadakı qonaqlar",
         "searchingGuest": "Bağlantı yolu axtarılır",
-        "hostWhy": "Niyə bəziləri ötürücü ilə qoşulur",
+        "hostWhy": "Niyə bəzi qonaqlar ötürücü ilə qoşulur",
         "hostWhyRouter": "Routeriniz hər ünvan üçün dünyaya yeni port ayırır, buna görə qonaqların kompüterləri ona birbaşa qoşula bilmir. Router ayarlarında UPnP-ni aktivləşdirmək və ya başqa şəbəkəyə keçmək çox vaxt kömək edir.",
         "hostWhyGuest": "Sizin tərəfdə şəbəkə qaydasındadır. Çox güman ki, birbaşa bağlantını qonağın routeri və ya şəbəkəsi bloklayır.",
         "again": "Yenidən yoxla",
@@ -7774,7 +7784,7 @@
       "title": "Dostlar",
       "close": "Bağla",
       "allChats": "Bütün çatlar",
-      "signedOut": "Dostlar, çatlar və dünyalara dəvətlər üçün Launcher hesabı lazımdır. Beləcə, onlar istənilən kompüterdə sizinlə olacaq. Hesab pulsuzdur.",
+      "signedOut": "Dost əlavə etmək, çatlarda yazışmaq və dünyalara dəvət göndərmək üçün pulsuz Launcher hesabı lazımdır. İstənilən kompüterdə hesabınıza daxil olun, dostlarınızı, çatlarınızı və dəvətlərinizi görəcəksiniz.",
       "offline": "Bağlantı yoxdur. Yenidən cəhd edilir…",
       "noFriends": "Hələ dostunuz yoxdur. Kimisə niki ilə əlavə edin.",
       "noRequests": "Sorğu yoxdur.",
@@ -7815,8 +7825,8 @@
       "reported": "Şikayət göndərildi. Təşəkkürlər.",
       "reportReason": "Bu mesajda nə problem var?",
       "linkWarning": "Bu mesajdakı keçid Launcher-dən kənara aparır. Orada heç vaxt hesab parolunuzu yazmayın və modları yalnız kataloqdan quraşdırın.",
-      "spreadWarning": "Bu keçid bir neçə dəqiqə ərzində çoxlu dosta göndərilib. Bunu ələ keçirilmiş hesablardan edirlər, ona görə də keçidi açmayın.",
-      "spreadBanner": "{nick} adlı oyunçunun hesabı ələ keçirilmiş ola bilər: bu hesabdan eyni keçid çoxlu dosta göndərilib. Keçidi açmayın və heç bir kod göndərməyin. Dostunuzla başqa yolla əlaqə saxlayın.",
+      "spreadWarning": "Bu keçid bir neçə dəqiqə ərzində çoxlu dosta göndərilib. Hesab ələ keçiriləndə belə hallar tez-tez olur, ona görə də keçidi açmayın.",
+      "spreadBanner": "{nick} adlı oyunçunun hesabı ələ keçirilmiş ola bilər: bu hesabdan eyni keçid çoxlu dosta göndərilib. Keçidi açmayın və heç bir kod göndərməyin. Dostunuzla bu çatdan kənar əlaqə saxlayıb keçidi onun göndərib-göndərmədiyini soruşun.",
       "secretWarning": "Bu mesajda parol və ya kod istənilir. Onları heç kimə, hətta dostunuza da verməyin: hesablar belə oğurlanır. Dostunuz adətən belə yazmırsa, hesabı ələ keçirilmiş ola bilər.",
       "secretGive": "Deyəsən, parol və ya giriş kodu göndərirsiniz. Dələduzlar özlərini hətta dostunuz kimi təqdim edərək bunları istəyirlər.",
       "secretGiveSend": "Yenə də göndər",
@@ -8211,7 +8221,6 @@
         "suggested": "Təşəkkürlər! Komanda kömək səhifələrinə nə əlavə edə biləcəyinə baxacaq.",
         "suggestedMark": "Komandaya göndərildi",
         "show": "Göstər: {place}",
-        "openProject": "«{title}» aç",
         "act": {
           "doIt": "İcra et",
           "undo": "Geri al",
@@ -8228,7 +8237,6 @@
           "installNoFit": "{title} üçün bu oyun nüsxəsinə uyğun versiya yoxdur",
           "place": "«{name}» oyun nüsxəsi · Minecraft {version}",
           "into": "«{name}» nüsxəsinə · Minecraft {version}",
-          "openProject": "Səhifəsini aç",
           "installDone": "{title} quraşdırıldı",
           "already": "Burada artıq belədir",
           "memory": "Oyun üçün yaddaş: {amount}",
@@ -8361,7 +8369,9 @@
           "askAgain": "Bu, kömək etmədi. Başqa cavab ver."
         }
       },
-      "safetyTipShort": "Şifrənizi, e-poçt və SMS ilə gələn kodları heç kimə, hətta dostlarınıza da deməyin."
+      "safetyTipShort": "Şifrənizi, e-poçt və SMS ilə gələn kodları heç kimə, hətta dostlarınıza da deməyin.",
+      "askTitle": "Fenekdən soruşmaq üçün daxil olun",
+      "askSignedOut": "Sualınızı yadda saxladıq. Hesabınıza daxil olduqdan sonra onu burada görəcəksiniz. Hesab pulsuzdur."
     },
     "voice": {
       "call": "Zəng et",
@@ -11010,8 +11020,6 @@
     "The request to the game is too long.": "Oyun üçün sorğu çox uzundur.",
     "The review is too big. Remove a picture or a long file.": "Rəyin həcmi çox böyükdür. Şəkli və ya uzun faylı çıxarın.",
     "The room ID isn’t valid.": "Otağın identifikatoru yanlışdır.",
-    "The room uses a different Minecraft version than its installation.": "Otağın Minecraft versiyası onun oyun nüsxəsindəki versiyadan fərqlidir.",
-    "The room uses a different mod loader than its installation.": "Otağın mod yükləyicisi onun oyun nüsxəsindəki yükləyicidən fərqlidir.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "Otağın modları dəyişib və ya hələ hazır deyil. Bir az sonra yenidən cəhd edin.",
     "The game session disappeared.": "Başladılma qeydi yoxa çıxıb.",
     "The run folder path isn’t valid.": "Başlatma qovluğunun yolu yanlışdır.",

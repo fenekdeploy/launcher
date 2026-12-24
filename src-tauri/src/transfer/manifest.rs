@@ -2,7 +2,7 @@
 //! checks before it takes anything.
 //!
 //! - The computer walks the game folder, never through a link, and lists
-//!   every file the import's path rules accept ([`pack_path`]) except those
+//!   every file of the folders known by name ([`known_path`]) except those
 //!   that belong to the computer: `options.txt` and its siblings, a world's
 //!   `session.lock`, unfinished downloads and the launcher's own skins mod.
 //! - The phone checks the list again as it would a stranger's zip: those
@@ -22,7 +22,7 @@ use super::wire::{clean_name, sha256_text};
 use crate::download::CancelToken;
 use crate::error::{ErrorCode, LauncherError, LauncherResult};
 use crate::loader::{LoaderChoice, valid_version};
-use crate::mods::pack::pack_path;
+use crate::mods::pack::known_path;
 
 /// Files a list holds at most.
 pub const MAX_FILES: usize = 20_000;
@@ -31,7 +31,7 @@ pub const MAX_TOTAL: u64 = 32 * 1024 * 1024 * 1024;
 /// The icon and the content lock.
 pub const MAX_ICON: u64 = 1024 * 1024;
 pub const MAX_LOCK: u64 = 4 * 1024 * 1024;
-/// Folders walked at most deep, as [`pack_path`] allows.
+/// Folders walked at most deep, as [`known_path`] allows.
 const MAX_DEPTH: usize = 16;
 /// Entries looked at on the computer, files or not.
 const MAX_WALKED: usize = 200_000;
@@ -103,7 +103,7 @@ fn bad_list() -> LauncherError {
 /// Whether the computer offers a file at `path` of its game folder.
 pub fn offered(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
-    pack_path(path)
+    known_path(path)
         && !STAYS.contains(&path)
         && !stays_inside(name)
         && !(path.starts_with("mods/") && crate::skins_mod::is_ours(name))

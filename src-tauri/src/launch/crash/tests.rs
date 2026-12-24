@@ -79,6 +79,25 @@ fn a_module_the_loader_needs_is_missing() {
 }
 
 #[test]
+fn a_library_inside_a_mod_lacks_its_own() {
+    // Forge 1.20.1 with a mod that carries `kotlin-stdlib-jdk7` alone, as the game wrote
+    // it: a repair changes nothing, the mod is at fault.
+    let d = run(
+        1,
+        "Exception in thread \"main\" java.lang.module.FindException: Module kotlin.stdlib not found, required by kotlin.stdlib.jdk7\n\
+         \tat java.base/java.lang.module.Resolver.findFail(Resolver.java:893)\n\
+         \tat java.base/java.lang.module.Configuration.resolveAndBind(Configuration.java:492)\n\
+         \tat MC-BOOTSTRAP/cpw.mods.modlauncher@10.0.9/cpw.mods.modlauncher.ModuleLayerHandler.buildLayer(ModuleLayerHandler.java:75)\n\
+         \tat MC-BOOTSTRAP/cpw.mods.modlauncher@10.0.9/cpw.mods.modlauncher.Launcher.main(Launcher.java:78)\n\
+         \tat cpw.mods.bootstraplauncher@1.1.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:141)",
+    );
+    assert_eq!(d.kind, CrashKind::ModFailedToLoad);
+    assert_eq!(detail(&d, "module"), "kotlin.stdlib");
+    assert_eq!(detail(&d, "requiredBy"), "kotlin.stdlib.jdk7");
+    assert_eq!(d.actions, vec![CrashAction::OpenMods]);
+}
+
+#[test]
 fn android_glibc_mod_native_library_failure() {
     let d = run(
         1,

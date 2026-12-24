@@ -1703,7 +1703,9 @@ impl AppState {
     /// The room instance of a world with friends: the one made for
     /// `room` before, or a new installation of `version` with `loader` (not
     /// installed yet), with memory for `mods`. Joining twice reuses it;
-    /// other installations are never used for a room.
+    /// other installations are never used for a room. When the room plays another
+    /// loader than before (its host updated it, or opened the world with or without
+    /// mods), the room's installation takes that loader and needs an install.
     pub fn room_instance(
         &self,
         room: &str,
@@ -1718,21 +1720,35 @@ impl AppState {
             .ok_or_else(|| LauncherError::invalid_input("This is not a room."))?;
         let room = room_id.hyphenated().to_string();
         let memory = self.memory.clone();
+        let activity = self.activity.clone();
         self.change(|data, store, changes| {
             if let Some(found) = data
                 .instances
                 .values()
                 .find(|i| i.world_room.as_deref() == Some(room.as_str()))
             {
-                if found.version_id != version {
-                    return Err(LauncherError::invalid_input(
-                        "The room uses a different Minecraft version than its installation.",
-                    ));
-                }
-                if found.loader != loader {
-                    return Err(LauncherError::invalid_input(
-                        "The room uses a different mod loader than its installation.",
-                    ));
+                if found.version_id != version || found.loader != loader {
+                    let id = found.id;
+                    activity.ensure_instance_idle(id)?;
+                    if let Some(loader) = &loader {
+                        loader.validate()?;
+                    }
+                    let version =
+                        crate::storage::paths::SafeName::parse(version).map_err(|_| {
+                            LauncherError::invalid_input("This is not a valid Minecraft version.")
+                        })?;
+                    let mut updated = found.clone();
+                    if updated.version_id != version.as_str() {
+                        updated.version_id = version.as_str().to_owned();
+                        updated.manifest_sha1 = None;
+                    }
+                    updated.loader = loader;
+                    updated.liteloader = None;
+                    updated.health = InstallationHealth::NotInstalled;
+                    store.save_instance(&updated)?;
+                    data.instances.insert(id, updated.clone());
+                    changes.push(Change::Instance(id));
+                    return Ok(updated);
                 }
                 return Ok(found.clone());
             }

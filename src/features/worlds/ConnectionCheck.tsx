@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Button } from '../../components/Button';
+import a11y from '../../components/a11y.module.css';
 import { Dialog } from '../../components/Dialog';
 import dialog from '../../components/Dialog.module.css';
 import { Icon } from '../../components/Icon';
@@ -101,7 +102,14 @@ function Route({ guest, relay, host }: { guest: Guest; relay: Look | null; host:
   const rest = total !== null && toRelay !== null && total >= toRelay ? total - toRelay : null;
   const lost = guest.lostTenths !== null && guest.lostTenths > 0 ? guest.lostTenths / 10 : null;
   const viaRelay = path === 'relay';
-  return (
+  const phone = onPhone();
+  // A phone has no room for words under the marks: they make one line below.
+  const facts = [
+    path === 'direct' && t.direct,
+    viaRelay && total !== null && t.total({ ms: total }),
+    lost !== null && t.lost({ percent: lost }),
+  ].filter((fact) => typeof fact === 'string');
+  const route = (
     <ol className={styles.route} data-path={path ?? 'searching'}>
       <li className={styles.node}>
         <span className={styles.nodeMark}>
@@ -116,7 +124,8 @@ function Route({ guest, relay, host }: { guest: Guest; relay: Look | null; host:
             t.searching
           ) : path === 'direct' ? (
             <>
-              {t.direct} · <Ms ms={total} />
+              {!phone && `${t.direct} · `}
+              <Ms ms={total} />
             </>
           ) : (
             <Ms ms={toRelay} />
@@ -150,12 +159,21 @@ function Route({ guest, relay, host }: { guest: Guest; relay: Look | null; host:
           <Icon name="house" />
         </span>
         <span className={styles.nodeName}>{t.host({ nick: isolate(host) })}</span>
-        {total !== null && path !== null && (
+        {!phone && total !== null && path !== null && (
           <span className={styles.nodeHint}>{t.total({ ms: total })}</span>
         )}
-        {lost !== null && <span className={styles.nodeHint}>{t.lost({ percent: lost })}</span>}
+        {!phone && lost !== null && (
+          <span className={styles.nodeHint}>{t.lost({ percent: lost })}</span>
+        )}
       </li>
     </ol>
+  );
+  if (!phone) return route;
+  return (
+    <div className={styles.routeCard}>
+      {route}
+      {facts.length > 0 && <p className={styles.routeFacts}>{facts.join(' · ')}</p>}
+    </div>
   );
 }
 
@@ -452,7 +470,9 @@ function RelayList({ relays, used, hot, onHot, onPick, stateOf }: Omit<PinsProps
                 ) : (
                   <>
                     <span dir="auto">{cityOf(relay.place)}</span>
-                    <span className={styles.country}>{countryOf(relay.place)}</span>
+                    {countryOf(relay.place) !== cityOf(relay.place) && (
+                      <span className={styles.country}>{countryOf(relay.place)}</span>
+                    )}
                   </>
                 )}
               </span>
@@ -463,7 +483,7 @@ function RelayList({ relays, used, hot, onHot, onPick, stateOf }: Omit<PinsProps
                 className={styles.bar}
               />
               <span className={styles.relayMs}>{ms === null ? '' : <Ms ms={ms} />}</span>
-              <span className={styles.relayState}>
+              <span className={styles.relayState} data-spare={(!inUse && ms !== null) || undefined}>
                 <StateDot
                   tone={inUse ? 'success' : ms === null ? 'warning' : 'neutral'}
                   label={stateOf(relay)}
@@ -564,10 +584,17 @@ export function ConnectionCheck({
   const pick = (place: WorldsPlace) => {
     setView((now) => (now === 'world' ? viewOf(place) : now));
   };
+  const phone = onPhone();
   const pins = { relays, used, hot, onHot: setHot, onPick: pick, stateOf };
 
   return (
-    <Dialog title={t.title} onClose={onClose} wide>
+    <Dialog
+      title={t.title}
+      onClose={onClose}
+      wide
+      screen
+      initialFocus={phone ? 'dialog' : undefined}
+    >
       {seen === null ? (
         <Loading label={t.measuring} />
       ) : (
@@ -607,9 +634,16 @@ export function ConnectionCheck({
           <Icon name="refresh" className={measuring ? styles.spinning : undefined} />
           {t.again}
         </Button>
-        <Button variant="ghost" title={t.copyHint} onClick={copy} disabled={seen === null}>
+        <Button
+          variant={phone ? 'secondary' : 'ghost'}
+          title={t.copyHint}
+          onClick={copy}
+          disabled={seen === null}
+        >
           <Icon name={copied ? 'check' : 'copy'} />
-          <span role="status">{copied ? t.copied : t.copy}</span>
+          <span role="status" className={phone ? a11y.visuallyHidden : undefined}>
+            {copied ? t.copied : t.copy}
+          </span>
         </Button>
       </div>
     </Dialog>

@@ -522,7 +522,7 @@ export function PackDialog({
               </Button>
             )}
             {!busy && (
-              <Button variant="secondary" onClick={onClose}>
+              <Button data-closes variant="secondary" onClick={onClose}>
                 {strings.mods.add.cancel}
               </Button>
             )}

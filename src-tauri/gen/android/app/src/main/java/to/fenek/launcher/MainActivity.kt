@@ -117,6 +117,14 @@ class MainActivity : TauriActivity() {
     LauncherBack.waiting = false
   }
 
+  // The same, for a screen that was never stopped: a link or the app's icon in the first
+  // moments of a game's start, or beside the game in split screen, comes as a new intent
+  // with no restart, and the LauncherBack under the game is gone as well.
+  override fun onNewIntent(intent: android.content.Intent) {
+    LauncherBack.waiting = false
+    super.onNewIntent(intent)
+  }
+
   // Closes this screen while a game plays (game/GamePlugin.kt, leaveLauncher): its renderer
   // first stops being one Android keeps, then the screen and its web view end.
   fun closeForGame() {

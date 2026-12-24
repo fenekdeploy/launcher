@@ -1,0 +1,69 @@
+/* A row of answers or fixes. On a phone it is even from edge to edge, never a ladder of
+   buttons of different widths: two short buttons share the line, and
+   longer ones, or three and more, each take a line of their own. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Quiet buttons under a text: their words start where the text does. */
+:root:not([data-android]) .words {
+  padding-block-start: var(--space-1);
+}
+
+:root:not([data-android]) .words > button {
+  min-height: 0;
+  margin-inline-end: var(--space-4);
+  padding: 0;
+}
+
+/* The answer that only closes the window: on a phone the cross says it, once two others
+   are there. */
+:root[data-android] .row:has(> button:nth-of-type(3)) > button[data-closes] {
+  display: none;
+}
+
+:root[data-android] .row > button[data-closes]:only-child {
+  flex: 1 1 100%;
+  min-height: 2.75rem;
+}
+
+/* What else can be done, under the buttons: quiet words in one line. */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin-inline-start: calc(-1 * var(--space-2));
+}
+
+.links > button {
+  padding-inline: var(--space-2);
+}
+
+/* Buttons among words: in a row only on a phone. */
+:root[data-android] .phoneRow {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+:root[data-android] :is(.row, .phoneRow) > button:not(:only-child) {
+  flex: 1 1 0;
+  min-width: fit-content;
+  min-height: 2.75rem;
+}
+
+:root[data-android] :is(.row, .phoneRow):has(> button:nth-of-type(3)) > button {
+  flex-basis: 100%;
+}
+
+/* One button of several under one another, each with its own words between them. */
+:root[data-android] .fill {
+  flex: 1 1 100%;
+  inline-size: 100%;
+  min-height: 2.75rem;
+  margin-block: var(--space-1);
+}

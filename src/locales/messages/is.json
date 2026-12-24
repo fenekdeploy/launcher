@@ -231,7 +231,7 @@
         "cancelled": "Afturkallað",
         "to": "Til {address}",
         "fee": "Netgjald: {fee}",
-        "sentAmount": "{amount} {coin} sent",
+        "sentAmount": "Sent: {amount} {coin}",
         "waitingNote": "Bíður eftir að einhver úr teyminu okkar sendi greiðsluna. Þangað til geturðu afturkallað hana.",
         "sendingNote": "Verið er að senda greiðsluna, svo ekki er lengur hægt að afturkalla hana.",
         "refusedNote": "Peningarnir eru komnir aftur á inneignina þína. Ástæða: {note}",
@@ -2773,7 +2773,7 @@
       "cause": "Ástæða",
       "fix": "Hvað er til ráða",
       "known": "Lausn frá teymi ræsiforritsins",
-      "evidence": "Línur sem sýna vandann",
+      "evidence": "Línur úr annál með villunni",
       "suspects": "Mod sem villuskýrslan bendir á: {mods}",
       "report": "Villuskýrsla: {file}",
       "exitCode": "Lokakóði {code}",
@@ -2785,16 +2785,16 @@
       "updateMod": "Uppfæra {title}",
       "unpinAndUpdate": "Losa og uppfæra {title}",
       "installMod": "Setja upp {title}",
-      "tellMore": "Segðu okkur meira",
+      "tellMore": "Skrifa okkur",
       "moreOnSite": "Meira á vefsíðunni",
       "afterUpdate": "Leikurinn stöðvaðist eftir að modum var breytt.",
       "disableMod": "Slökkva á {name}",
       "raiseMemory": "Úthluta leiknum {memory}",
       "installJava": "Setja upp Java {major}",
-      "modOff": "Slökkt er á {name}. Ræstu leikinn aftur. Þú getur kveikt aftur á modinu hér eða í modalistanum.",
+      "modOff": "Slökkt er á {name}. Þú getur kveikt aftur á modinu hér eða í modalistanum.",
       "modOn": "Kveikja aftur",
       "modBackOn": "Kveikt er aftur á {name}.",
-      "memoryRaised": "Leikurinn hefur nú {memory} af minni. Ræstu hann aftur.",
+      "memoryRaised": "Leikurinn hefur nú {memory} af minni.",
       "javaChosen": "Ræsiforritið er að setja upp Java {major}. Ræstu leikinn þegar uppsetningunni er lokið.",
       "switchGraphics": "Ræsa með {backend}",
       "graphicsChosen": "Uppsetningin ræsist nú með {backend}. Þú getur valið aftur „Eins og í leiknum“ í stillingum hennar.",
@@ -3057,7 +3057,7 @@
         "start": "Finna sökudólginn",
         "estimate": "um {runs, plural, one {# ræsing} other {# ræsingar}}, ~{minutes} mín.",
         "worldTitle": "Finna sökudólg í þessum heimi",
-        "worldOffer": "Ræsiforritið slekkur á helmingi modanna og keyrir afrit af heiminum {world} í nokkrar mínútur í senn. Þetta er endurtekið þar til eitt mod eða tvö eru eftir. Upprunalegi heimurinn þinn er ekki opnaður og öll mod verða sett aftur eins og þau voru.",
+        "worldOffer": "Ræsiforritið slekkur á helmingi modanna og keyrir afrit af heiminum {world} í nokkrar mínútur í senn. Þetta er endurtekið þar til eitt mod eða tvö eru eftir. Upprunalegi heimurinn þinn er ekki opnaður og öll mod verða færð aftur í fyrra horf.",
         "worldStart": "Leita í þessum heimi",
         "askingWorld": "Keyrði heimurinn í nokkrar mínútur án þess að leikurinn hryndi?",
         "heading": "Leit að sökudólgi",
@@ -3096,9 +3096,10 @@
         "close": "Loka",
         "unfinished": "Leitinni að sökudólgnum er ekki lokið og enn er slökkt á sumum modum.",
         "resume": "Halda áfram",
-        "putBack": "Setja aftur eins og áður",
+        "putBack": "Endurheimta mod",
         "damaged": "Leitarskráin er skemmd og ræsiforritið getur því ekki endurheimt modin sjálfkrafa. Skráarnöfn moda sem slökkt er á enda á .disabled. Þú getur kveikt aftur á þeim í Mod-flipanum.",
-        "forget": "Gleyma leitinni"
+        "forget": "Eyða leitarskrá",
+        "begin": "Hefja leit"
       },
       "changes": {
         "title": "Hvað breyttist frá því leikurinn virkaði síðast",
@@ -3204,22 +3205,23 @@
         "cause": "Villa kom upp í modlista {loader}. Villan er í modhleðaranum sjálfum, ekki í modunum sem eru uppsett."
       },
       "memorySaveFix": "Ýttu á „Nota minna minni“ til að setja upp modið {mod}. Það minnkar minnisnotkun leiksins án þess að breyta heiminum þínum. Ef leikurinn lokast enn skaltu minnka sjónlengdina eða fjarlægja einhver mod.",
-      "memorySaved": "Modinu {mod} hefur verið bætt við. Leikurinn mun nú nota minna minni. Ræstu hann aftur. Þú getur fjarlægt modið í modalistanum."
+      "memorySaved": "Modinu {mod} hefur verið bætt við. Leikurinn mun nú nota minna minni. Ræstu hann aftur. Þú getur fjarlægt modið í modalistanum.",
+      "moreShort": "Nánar",
+      "playAgain": "Spila aftur"
     },
     "reports": {
       "offer": "Senda skýrslu til þróunarteymis",
       "title": "Skýrsla til þróunarteymis",
-      "intro": "Skýrslur hjálpa okkur að laga hrun og útskýra þau betur. Hér fyrir neðan geturðu skoðað allt sem verður sent áður en þú sendir það.",
+      "intro": "Skýrslur hjálpa okkur að laga hrun og útskýra þau betur. Hér fyrir neðan geturðu skoðað alla skýrsluna áður en þú sendir hana.",
       "privacy": "Spjall, nöfn spilara, IP-tölur og vistföng netþjóna, heiti heima, auðkenni og slóðin að heimamöppunni þinni eru fjarlægð úr skýrslunni. Nöfn og útgáfur moda haldast.",
       "loading": "Undirbý skýrsluna…",
-      "removed": "Fjarlægt: spjalllínur: {chatLines, number}, nöfn: {names, number}, vistföng: {addresses, number}, heiti heima: {worlds, number}, auðkenni: {ids, number}.",
+      "removed": "Fjarlægt: {chatLines, plural, one {# spjalllína} other {# spjalllínur}}, {names, plural, one {# nafn} other {# nöfn}}, {addresses, plural, one {# vistfang} other {# vistföng}}, {worlds, plural, one {# heiti heims} other {# heiti heima}}, {ids, plural, one {# auðkenni} other {# auðkenni}}.",
       "files": "Skrár til sendingar",
       "show": "Sýna hvað verður sent",
       "note": "Hvað varstu að gera? (valfrjálst)",
       "noteHint": "Til dæmis: Leikurinn hrundi þegar ég opnaði heim eftir að hafa bætt við modum.",
       "send": "Senda",
       "sending": "Sendi…",
-      "cancel": "Hætta við",
       "sent": "Takk! Skýrslan var send.",
       "queued": "Þjónustan er ekki tiltæk í augnablikinu. Skýrslan hefur verið vistuð og verður send sjálfkrafa síðar.",
       "helped": "Hjálpaði þessi útskýring?",
@@ -3228,7 +3230,7 @@
       "thanks": "Takk fyrir svarið.",
       "failureTitle": "Villa kom upp í ræsiforritinu",
       "failureKinds": {
-        "panic": "Innri villa stöðvaði hluta ræsiforritsins.",
+        "panic": "Sumir hlutar ræsiforritsins hættu að virka vegna innri villu.",
         "frontend": "Villa kom upp í glugga ræsiforritsins.",
         "unclean_exit": "Ræsiforritið lokaðist ekki rétt síðast.",
         "hang": "Ræsiforritið hætti að svara um stund."
@@ -3238,10 +3240,11 @@
       "dismiss": "Ekki senda",
       "tellMore": "Segja nánar frá",
       "reportShown": "Tilkynna þessa villu",
-      "brokenTitle": "Þessi síða hætti að virka",
-      "brokenBody": "Villa kom upp í glugga ræsiforritsins en aðrir hlutar þess virka enn. Reyndu aftur, endurhladdu glugganum eða sendu skýrslu.",
+      "brokenTitle": "Ekki tókst að birta síðuna",
+      "brokenBody": "Villa kom upp í glugga ræsiforritsins en aðrir hlutar þess virka enn. Reyndu aftur, endurhladdu gluggann eða sendu skýrslu.",
       "tryAgain": "Reyna aftur",
-      "reload": "Endurhlaða gluggann"
+      "reload": "Endurhlaða gluggann",
+      "offerShort": "Senda skýrslu"
     },
     "logShare": {
       "action": "Deila annálstengli",
@@ -3257,7 +3260,6 @@
       "tail": "Skráin er stærri en {size}, svo tengillinn sýnir aðeins síðasta hlutann. Þar er villan yfirleitt.",
       "make": "Búa til tengil",
       "making": "Bý til tengil…",
-      "cancel": "Hætta við",
       "made": "Tengillinn hefur verið afritaður. Límdu hann þar sem beðið var um annálinn þinn.",
       "madeNotCopied": "Tengillinn er tilbúinn. Afritaðu hann og límdu þar sem beðið var um annálinn þinn.",
       "copy": "Afrita",
@@ -4793,7 +4795,10 @@
         "updateTo": "Uppfæra í {number}",
         "rollBack": "Fara aftur í {number}",
         "turnOff": "Slökkva",
-        "replace": "Skipta út fyrir útgáfu fyrir {loader}"
+        "replace": "Skipta út fyrir útgáfu fyrir {loader}",
+        "needed": "{title} þarf þetta mod, en það er ekki uppsett.",
+        "neededVersion": "{title} þarf útgáfu{versions}, en uppsett er {found}.",
+        "looking": "Leita í skránni…"
       },
       "launchCheck": {
         "title": "Leikurinn ræsist kannski ekki",
@@ -4813,7 +4818,8 @@
         "driverHelp": "Leikurinn hrynur oft hjá öðrum spilurum með þessari útgáfu rekilsins. Ef þú ræsir samt spyrjum við ekki aftur um þessa útgáfu.",
         "driverText": "Leikurinn hrynur oft með {maker}-reklinum í útgáfu {version}. Nýrri rekill gæti lagað það.",
         "driverTextFix": "Leikurinn hrynur oft með {maker}-reklinum í útgáfu {version}. Það hefur verið lagað í útgáfu {fix}.",
-        "driverUpdate": "Uppfæra skjárekil"
+        "driverUpdate": "Uppfæra skjárekil",
+        "help": "Ræsiforritið las skrár modanna og fann hvað vantar. Stundum ræsist leikurinn samt."
       },
       "world": {
         "title": "Bæta kortinu {title} við {name}",
@@ -5275,7 +5281,7 @@
           "popular-week": "Verkefni þar sem niðurhölum fjölgaði mest í vikunni",
           "new": "Bætt í safnið {days, plural, one {síðasta # dag} other {síðustu # daga}}",
           "players-packs": "Modpakkar sem spilarar hafa birt í safninu",
-          "by-players": "Gert af spilurum sem nota ræsiforritið"
+          "by-players": "Gert af spilurum sem nota Fenek Launcher"
         },
         "add": "Bæta við",
         "open": "Opna",
@@ -5283,7 +5289,7 @@
         "resume": "Þú stoppaðir hér {when}",
         "nothingHint": "Prófaðu önnur orð eða færri síur.",
         "showAll": "Sýna líka ósamhæft",
-        "askCatalog": "Biðja um að bæta í safnið",
+        "askCatalog": "Leggja til að þessu verði bætt við safnið",
         "categoryNames": {
           "mod": {
             "optimization": "Afköst",
@@ -5348,7 +5354,7 @@
             "technology": "Tækni og vísindaskáldskapur",
             "magic": "Galdrar",
             "quests": "Ævintýraverkefni",
-            "challenging": "Fyrir harðhausa",
+            "challenging": "Harðkjarna og erfiðir",
             "combat": "Bardagar og PvP",
             "kitchen-sink": "Allt í einum pakka",
             "lightweight": "Léttir",
@@ -5368,7 +5374,9 @@
           }
         },
         "ownVersion": "þessi uppsetning",
-        "versionList": "Leikjaútgáfur"
+        "versionList": "Leikjaútgáfur",
+        "leftOut": "Ekkert fannst sem passaði við öll leitarorðin. Þetta fannst án orðanna: {words}.",
+        "anyWords": "Ekkert fannst sem passaði við öll leitarorðin. Hér eru líkustu niðurstöðurnar."
       },
       "share": {
         "button": "Deila",
@@ -6247,9 +6255,9 @@
         "restartMod": "Modið „{mod}“ virðist hafa valdið þessu.",
         "restartCount": "Endurræsingar á þessari klukkustund: {count} af {limit}.",
         "rescue": {
-          "title": "{count, plural, one {Netþjónninn hrundi # sinni á klukkustund og því var heiminum lokað. Heimurinn er vistaður.} other {Netþjónninn hrundi # sinnum á klukkustund og því var heiminum lokað. Heimurinn er vistaður.}}",
+          "title": "{count, plural, one {Netþjónninn hrundi # sinni á klukkustund og því var heiminum lokað.} other {Netþjónninn hrundi # sinnum á klukkustund og því var heiminum lokað.}}",
           "mod": "Modið „{mod}“ virðist vera sökudólgurinn.",
-          "modShared": "Vinir þínir þurfa líka þetta mod. Því er aðeins hægt að slökkva á því fyrir alla í einu, í modum heimsins.",
+          "modShared": "Vinir þínir þurfa líka þetta mod. Því þarftu að opna modalista heimsins og slökkva á því fyrir alla í einu.",
           "restore": "Endurheimta afrit frá {time}",
           "restoreHint": "Þetta afrit var tekið áður en netþjónninn hrundi fyrst. Allt sem var byggt eftir það glatast.",
           "disable": "Slökkva á „{mod}“",
@@ -6259,7 +6267,9 @@
           "restoreConfirm": "Endurheimta heiminn úr afritinu frá {time}? Allt sem var byggt eftir það glatast. Heimurinn eins og hann er núna verður líka vistaður sem afrit.",
           "restored": "Heimurinn hefur verið endurheimtur úr afritinu. Ýttu á „Spila“ til að opna hann aftur.",
           "disabled": "Slökkt er á modinu „{mod}“ á netþjóninum. Ýttu á „Spila“ til að opna heiminn aftur.",
-          "sent": "Skýrslan var send. Takk fyrir!"
+          "sent": "Skýrslan var send. Takk fyrir!",
+          "saved": "Heimurinn þinn er vistaður.",
+          "lastMinutes": "Það sem gerðist síðustu mínúturnar gæti ekki hafa vistast."
         },
         "memory": "Minni: {used} af {max}"
       },
@@ -6713,7 +6723,7 @@
         "spare": "Til vara",
         "silent": "Ekkert svar",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Svartími frá þessari tölvu, mældur {when}.",
+        "measured": "Svartími mældur {when}.",
         "notMeasured": "Svartíminn hefur ekki verið mældur enn.",
         "measuring": "Mæli svartíma…",
         "map": "Kort af milliliðum okkar",
@@ -6732,7 +6742,7 @@
         "hostEmpty": "Engir gestir eru í heiminum núna. Tengileiðir þeirra birtast þegar einhver tengist. Hér fyrir neðan sést svartíminn frá þessari tölvu til milliliða okkar.",
         "guests": "Gestir í heiminum",
         "searchingGuest": "Leita að leið",
-        "hostWhy": "Af hverju um millilið?",
+        "hostWhy": "Af hverju tengjast sumir um millilið?",
         "hostWhyRouter": "Beinirinn þinn úthlutar heiminum nýju tengi fyrir hvert vistfang, svo tölvur gestanna geta ekki tengst honum beint. Oft hjálpar að kveikja á UPnP í stillingum beinisins eða nota annað net.",
         "hostWhyGuest": "Netið þín megin er í lagi. Líklega er beinir eða net gestsins að loka á beina tengingu.",
         "again": "Prófa aftur",
@@ -7787,14 +7797,14 @@
       "title": "Vinir",
       "close": "Loka",
       "allChats": "Öll spjöll",
-      "signedOut": "Þú þarft aðgang í ræsiforritinu til að eiga vini, spjalla og fá boð í heima. Þannig fylgir þetta þér á milli tölva. Aðgangurinn er ókeypis.",
+      "signedOut": "Þú þarft ókeypis aðgang í ræsiforritinu til að bæta við vinum, spjalla og bjóða öðrum í heima. Skráðu þig inn á hvaða tölvu sem er til að sjá vini þína, spjöll og boð.",
       "offline": "Engin tenging. Reyni aftur…",
       "noFriends": "Engir vinir enn. Bættu einhverjum við með notandanafni.",
       "noRequests": "Engar beiðnir.",
-      "incoming": "Vilja vingast",
+      "incoming": "Vinabeiðnir",
       "outgoing": "Sendar",
       "addLabel": "Bæta við vini eftir notandanafni",
-      "addHint": "Nákvæmt notandanafn, eins og það birtist í ræsiforritinu.",
+      "addHint": "Sláðu inn notandanafnið nákvæmlega eins og það birtist í ræsiforritinu.",
       "add": "Senda beiðni",
       "sent": "Vinabeiðni send til {nick}.",
       "nowFriends": "Þú og {nick} eruð nú vinir.",
@@ -7828,8 +7838,8 @@
       "reported": "Tilkynning send. Takk fyrir.",
       "reportReason": "Hvað er að þessu?",
       "linkWarning": "Þessi skilaboð innihalda tengil út fyrir ræsiforritið. Sláðu aldrei inn lykilorðið að aðganginum þínum þar og settu aðeins upp mod úr safninu.",
-      "spreadWarning": "Þessi tengill var sendur til margra vina á nokkrum mínútum. Þetta gerist þegar brotist er inn á aðganga, svo ekki opna hann.",
-      "spreadBanner": "Hugsanlega hefur verið brotist inn á aðganginn hjá {nick}: sami tengill var sendur þaðan til margra vina. Ekki opna hann eða senda neina kóða. Hafðu samband við vin þinn eftir annarri leið.",
+      "spreadWarning": "Þessi tengill var sendur til margra vina á nokkrum mínútum. Þetta gerist oft þegar brotist er inn á aðganga, svo ekki opna hann.",
+      "spreadBanner": "Hugsanlega hefur verið brotist inn á aðganginn hjá {nick}: sami tengill var sendur þaðan til margra vina. Ekki opna hann eða senda neina kóða. Hafðu samband við vin þinn utan þessa spjalls og spurðu hvort tengillinn hafi komið frá honum.",
       "secretWarning": "Hér er beðið um lykilorð eða kóða. Aldrei gefa neinum slíkt, ekki einu sinni vini. Þannig er aðgöngum stolið. Ef þetta er ólíkt vini þínum gæti hafa verið brotist inn á aðganginn hans.",
       "secretGive": "Þú virðist vera að senda lykilorð eða innskráningarkóða. Svindlarar biðja um slíkt og þykjast jafnvel vera vinir þínir.",
       "secretGiveSend": "Senda samt",
@@ -7918,7 +7928,7 @@
       "nobodyOnline": "Enginn af vinum þínum er með ræsiforritið opið núna.",
       "moreOnline": "{count, plural, one {Og # í viðbót á netinu} other {Og # í viðbót á netinu}}",
       "wantsToBeFriends": "Vill vera vinur þinn",
-      "allRequests": "{count, plural, one {Opna beiðni} other {Allar # beiðnirnar}}",
+      "allRequests": "{count, plural, =1 {Opna beiðni} one {Allar beiðnir (#)} other {Allar # beiðnirnar}}",
       "onlineCount": "Á netinu · {count, number}",
       "noChatYet": "Ekkert spjall enn",
       "yourNick": "Notandanafnið þitt",
@@ -8224,7 +8234,6 @@
         "suggested": "Takk! Teymið skoðar hverju má bæta við á hjálparsíðurnar.",
         "suggestedMark": "Sent til teymisins",
         "show": "Sýna: {place}",
-        "openProject": "Opna {title}",
         "act": {
           "doIt": "Gera það",
           "undo": "Afturkalla",
@@ -8241,7 +8250,6 @@
           "installNoFit": "Engin útgáfa af {title} passar við þessa uppsetningu",
           "place": "Uppsetningin „{name}“ · Minecraft {version}",
           "into": "Í „{name}“ · Minecraft {version}",
-          "openProject": "Opna síðuna",
           "installDone": "{title}: uppsett",
           "already": "Þetta er þegar svona hér",
           "memory": "Minni fyrir leikinn: {amount}",
@@ -8374,7 +8382,9 @@
           "askAgain": "Þetta hjálpaði ekki. Prófaðu að svara öðruvísi."
         }
       },
-      "safetyTipShort": "Aldrei gefa neinum upp lykilorðið þitt eða kóða úr tölvupósti og SMS-skilaboðum, ekki einu sinni vinum."
+      "safetyTipShort": "Aldrei gefa neinum upp lykilorðið þitt eða kóða úr tölvupósti og SMS-skilaboðum, ekki einu sinni vinum.",
+      "askTitle": "Skráðu þig inn til að spyrja Fenek",
+      "askSignedOut": "Við höfum vistað spurninguna þína. Hún birtist hér þegar þú skráir þig inn. Aðgangurinn er ókeypis."
     },
     "voice": {
       "call": "Hringja",
@@ -11010,8 +11020,6 @@
     "The request to the game is too long.": "Beiðnin til leiksins er of löng.",
     "The review is too big. Remove a picture or a long file.": "Umsögnin er of stór. Fjarlægðu mynd eða langa skrá.",
     "The room ID isn’t valid.": "Auðkenni herbergisins er ógilt.",
-    "The room uses a different Minecraft version than its installation.": "Herbergið notar aðra Minecraft-útgáfu en uppsetning þess.",
-    "The room uses a different mod loader than its installation.": "Herbergið notar annan modhleðara en uppsetning þess.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "Mod herbergisins hafa breyst eða eru ekki tilbúin enn. Reyndu aftur eftir smástund.",
     "The game session disappeared.": "Keyrslan er horfin.",
     "The run folder path isn’t valid.": "Slóðin að keyrslumöppunni er ógild.",

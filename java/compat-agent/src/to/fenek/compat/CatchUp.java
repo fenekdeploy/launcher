@@ -22,10 +22,11 @@ import java.util.function.IntBinaryOperator;
  * ,say} after the number prints every five seconds how many steps were due and done and
  * how long they took, for the phone lab.
  *
- * <p>The game's loop reads {@code bipush 10; iload <due>; invokestatic Math.min;
- * if_icmpge}, the same in 1.21.4 and 26.4.1. Only a class that names its counter
- * {@code clientTick} and holds that sequence once is changed: the call goes to a new
- * method of the same class, an instruction of the same length. The new method finds
+ * <p>The game's loop reads {@code iload <step>; bipush 10; iload <due>; invokestatic
+ * Math.min; if_icmpge}, the same in 1.21.4 and 26.4.1. Only a class that names its counter
+ * {@code clientTick} and holds that sequence once is changed: the step's number takes the
+ * place of the 10, and the call goes to a new method of the same class, both instructions
+ * of the same length. The new method finds
  * {@link #steps} through the system class loader, as {@link Bridges} finds the guard, so it is
  * reached from whatever class loader or module the game is in, and does the game's own
  * {@code Math.min} when anything there fails; any code of the game can ask for that object,
@@ -47,6 +48,9 @@ public final class CatchUp implements ClassFileTransformer {
     private static final String DESCRIPTOR = "(II)I";
     private static final byte[] COUNTER = "clientTick".getBytes(StandardCharsets.US_ASCII);
     private static final long EVERY = 5_000_000_000L;
+
+    /** The game's own most steps before a frame. */
+    private static final int MOST = 10;
 
     private static final int BIPUSH = 0x10;
     private static final int ILOAD = 0x15;
@@ -109,13 +113,15 @@ public final class CatchUp implements ClassFileTransformer {
 
     /**
      * The class with its loop's call sent to a new method, or {@code null} when the loop is
-     * not there once. The new method is {@code CatchUp.steps().applyAsInt(most, due)} by
-     * reflection, and {@code Math.min(most, due)} when that throws.
+     * not there once. The new method is {@code CatchUp.steps().applyAsInt(step, due)} by
+     * reflection, and {@code Math.min(10, due)} when that throws.
      */
     static byte[] limited(byte[] bytes) throws IOException {
         ClassFile c = new ClassFile(bytes);
         byte[] found = null;
         int at = -1;
+        int most = -1;
+        int step = -1;
         for (ClassFile.Method method : c.methods) {
             int attribute = c.codeOf(method);
             if (attribute < 0) {
@@ -124,19 +130,22 @@ public final class CatchUp implements ClassFileTransformer {
             byte[] code = method.attributes.get(attribute);
             // After max_stack, max_locals and the code's length, up to its end.
             int end = 8 + (u(code, 4) << 24 | u(code, 5) << 16 | u(code, 6) << 8 | u(code, 7));
+            int before = -1;
             for (int i = 8; i < end; i += ClassFile.instructionLength(code, 8, i - 8)) {
                 int call = callOf(c, code, i, end);
-                if (call < 0) {
-                    continue;
+                if (call >= 0) {
+                    if (found != null) {
+                        return null;
+                    }
+                    found = code;
+                    at = call;
+                    most = i;
+                    step = before < 0 ? -1 : loaded(code, before);
                 }
-                if (found != null) {
-                    return null;
-                }
-                found = code;
-                at = call;
+                before = i;
             }
         }
-        if (found == null) {
+        if (found == null || step < 0) {
             return null;
         }
         int loader = c.addClass("java/lang/ClassLoader");
@@ -171,7 +180,8 @@ public final class CatchUp implements ClassFileTransformer {
         code.write(0xAC); // ireturn
         int handler = code.size();
         code.write(0x57); // pop
-        code.write(ILOAD_0);
+        code.write(BIPUSH);
+        code.write(MOST);
         code.write(ILOAD_0 + 1);
         op(code, INVOKESTATIC, min);
         code.write(0xAC);
@@ -182,6 +192,8 @@ public final class CatchUp implements ClassFileTransformer {
         steps.attributeNames.add(new int[] {c.addUtf8("Code")});
         steps.attributes.add(ClassFile.guardedCode(3, 2, code.toByteArray(), handler, throwable, map));
         c.methods.add(steps);
+        found[most] = ILOAD;
+        found[most + 1] = (byte) step;
         found[at + 1] = (byte) (added >> 8);
         found[at + 2] = (byte) added;
         return c.bytes();
@@ -189,7 +201,7 @@ public final class CatchUp implements ClassFileTransformer {
 
     /** Where the loop's call is when its {@code bipush 10} is at {@code i}, or -1. */
     private static int callOf(ClassFile c, byte[] code, int i, int end) {
-        if (i + 7 >= end || u(code, i) != BIPUSH || code[i + 1] != 10) {
+        if (i + 7 >= end || u(code, i) != BIPUSH || code[i + 1] != MOST) {
             return -1;
         }
         List<Integer> min = c.findMethodRefs("java/lang/Math", "min", DESCRIPTOR);
@@ -202,6 +214,15 @@ public final class CatchUp implements ClassFileTransformer {
                         && u(code, call + 3) == IF_ICMPGE
                 ? call
                 : -1;
+    }
+
+    /** The variable that the instruction at {@code i} loads as a whole number, or -1. */
+    private static int loaded(byte[] code, int i) {
+        int load = u(code, i);
+        if (load >= ILOAD_0 && load < ILOAD_0 + 4) {
+            return load - ILOAD_0;
+        }
+        return load == ILOAD ? u(code, i + 1) : -1;
     }
 
     private static void op(ByteArrayOutputStream code, int opcode, int index) {
@@ -222,7 +243,6 @@ public final class CatchUp implements ClassFileTransformer {
         private final boolean says;
 
         // The render thread alone runs the loop.
-        private int left;
         private long before;
         private long inFrame;
         private long since;
@@ -239,23 +259,18 @@ public final class CatchUp implements ClassFileTransformer {
 
         /**
          * The game's {@code Math.min(10, due)}. The loop asks before every step and once more
-         * after the last, so the calls also tell a step's time; 0 ends the frame's steps.
+         * after the last, so the calls also tell a step's time; 0 ends the frame's steps. The
+         * step's number tells a new frame, also after one whose loop something else ended.
          */
         @Override
-        public int applyAsInt(int most, int waiting) {
+        public int applyAsInt(int step, int waiting) {
             long time = System.nanoTime();
-            int now = Math.min(most, waiting);
-            if (left > 0) {
+            if (step > 0) {
                 long took = time - before;
                 inFrame += took;
                 spent += took;
                 longest = Math.max(longest, took);
                 done++;
-                left--;
-                if (enough > 0 && inFrame >= enough) {
-                    left = 0;
-                    now = 0;
-                }
             } else {
                 if (since == 0) {
                     since = time;
@@ -265,11 +280,10 @@ public final class CatchUp implements ClassFileTransformer {
                 }
                 frames++;
                 due += Math.max(waiting, 0);
-                left = Math.max(now, 0);
                 inFrame = 0;
             }
             before = time;
-            return now;
+            return step > 0 && enough > 0 && inFrame >= enough ? 0 : Math.min(MOST, waiting);
         }
 
         private void say(long window) {

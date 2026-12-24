@@ -2773,7 +2773,7 @@
       "cause": "Ursache",
       "fix": "Was tun?",
       "known": "Lösung vom Launcher-Team",
-      "evidence": "Hinweise in diesen Zeilen",
+      "evidence": "Protokollzeilen mit dem Fehler",
       "suspects": "Der Absturzbericht weist auf diese Mods hin: {mods}",
       "report": "Absturzbericht: {file}",
       "exitCode": "Exit-Code {code}",
@@ -2785,16 +2785,16 @@
       "updateMod": "{title} aktualisieren",
       "unpinAndUpdate": "{title} lösen und aktualisieren",
       "installMod": "{title} installieren",
-      "tellMore": "Mehr erzählen",
+      "tellMore": "Schreib uns",
       "moreOnSite": "Mehr auf der Website",
       "afterUpdate": "Das Spiel wurde beendet, nachdem die Mods geändert wurden.",
       "disableMod": "{name} deaktivieren",
       "raiseMemory": "Dem Spiel {memory} geben",
       "installJava": "Java {major} installieren",
-      "modOff": "{name} ist deaktiviert. Starte das Spiel erneut. Du kannst die Mod hier oder in der Mod-Liste wieder aktivieren.",
+      "modOff": "{name} ist deaktiviert. Du kannst die Mod hier oder in der Mod-Liste wieder aktivieren.",
       "modOn": "Wieder aktivieren",
       "modBackOn": "{name} ist wieder aktiviert.",
-      "memoryRaised": "Dem Spiel sind jetzt {memory} Arbeitsspeicher zugewiesen. Starte es erneut.",
+      "memoryRaised": "Dem Spiel sind jetzt {memory} Arbeitsspeicher zugewiesen.",
       "javaChosen": "Der Launcher installiert Java {major}. Starte das Spiel, sobald die Installation abgeschlossen ist.",
       "switchGraphics": "Mit {backend} starten",
       "graphicsChosen": "Die Installation startet jetzt mit {backend}. In ihren Einstellungen kannst du wieder „Wie im Spiel“ auswählen.",
@@ -3053,24 +3053,24 @@
       },
       "search": {
         "title": "Verursacher finden",
-        "offer": "Der Launcher deaktiviert die Hälfte der Mods und startet das Spiel bis zum Hauptmenü. Das wiederholt er, bis nur noch ein Mod oder ein Mod-Paar übrig ist. Dabei werden keine Welten geöffnet. Danach werden alle Mods wieder so eingestellt wie vorher.",
+        "offer": "Der Launcher deaktiviert die Hälfte deiner Mods und startet das Spiel bis zum Hauptmenü. Das wiederholt er, bis nur noch ein oder zwei Mods übrig sind. Dabei werden keine Welten geöffnet. Danach werden alle Mods wieder so eingestellt wie vorher.",
         "start": "Verursacher finden",
         "estimate": "etwa {runs, plural, one {# Start} other {# Starts}}, ~{minutes} Min.",
         "worldTitle": "Verursacher in dieser Welt finden",
-        "worldOffer": "Der Launcher deaktiviert die Hälfte der Mods und lässt jeweils eine Kopie von {world} einige Minuten laufen. Das wiederholt er, bis nur noch ein Mod oder ein Mod-Paar übrig ist. Deine ursprüngliche Welt wird nicht geöffnet. Danach werden alle Mods wieder so eingestellt wie vorher.",
+        "worldOffer": "Der Launcher deaktiviert die Hälfte deiner Mods und lässt eine Kopie von {world} einige Minuten laufen. Das wiederholt er, bis nur noch ein oder zwei Mods übrig sind. Deine ursprüngliche Welt wird nicht geöffnet. Danach werden alle Mods wieder so eingestellt wie vorher.",
         "worldStart": "In dieser Welt suchen",
         "askingWorld": "Lief die Welt einige Minuten ohne Absturz?",
         "heading": "Suche nach dem Verursacher",
         "reading": "Mods werden gelesen…",
         "run": "Start {run} von ~{about}",
-        "suspects": "{suspects, plural, one {# Mod steht} other {# Mods stehen}} noch unter Verdacht. Das Spielfenster öffnet und schließt sich von selbst. Du musst nichts tun.",
+        "suspects": "{suspects, plural, one {# Mod steht noch unter Verdacht} other {# Mods stehen noch unter Verdacht}}. Das Spielfenster öffnet und schließt sich von selbst. Du musst nichts tun.",
         "stop": "Stopp & zurücksetzen",
         "asking": "Hat sich das Spiel geöffnet?",
         "askingHint": "Der Skin-Mod konnte das nicht erkennen. Schau dir das Spielfenster an.",
         "yes": "Ja, schließen",
         "no": "Nein",
         "found": "{name} verursacht den Absturz",
-        "foundPair": "Diese Mods lassen das Spiel zusammen abstürzen",
+        "foundPair": "Diese Mods bringen das Spiel zum Absturz, wenn sie gleichzeitig aktiviert sind",
         "foundBadge": "Gefunden",
         "notFoundBadge": "Nicht gefunden",
         "disable": "{name} deaktivieren",
@@ -3096,9 +3096,10 @@
         "close": "Schließen",
         "unfinished": "Die Suche nach dem Verursacher ist noch nicht abgeschlossen. Einige Mods sind deshalb noch deaktiviert.",
         "resume": "Fortsetzen",
-        "putBack": "Wiederherstellen",
+        "putBack": "Mods wiederherstellen",
         "damaged": "Die gespeicherten Suchdaten sind beschädigt. Der Launcher kann die Mods deshalb nicht automatisch wiederherstellen. Bei deaktivierten Mods endet der Dateiname auf .disabled. Du kannst sie im Tab „Mods“ wieder aktivieren.",
-        "forget": "Suche verwerfen"
+        "forget": "Suche verwerfen",
+        "begin": "Suche starten"
       },
       "changes": {
         "title": "Änderungen seit dem letzten fehlerfreien Spiel",
@@ -3204,7 +3205,9 @@
         "fix": "Verzichte beim nächsten Mal auf die Suche und Sortierung in der Mod-Liste. Deine Mods und Welten sind in Ordnung."
       },
       "memorySaveFix": "Klicke auf „Weniger Speicher nutzen“, um {mod} zu installieren. Mit dieser Mod braucht das Spiel weniger Arbeitsspeicher, ohne deine Welt zu verändern. Wenn sich das Spiel trotzdem schließt, verringere die Sichtweite oder entferne einige Mods.",
-      "memorySaved": "{mod} wurde hinzugefügt. Das Spiel braucht jetzt weniger Arbeitsspeicher. Starte es erneut. Du kannst die Mod in der Mod-Liste entfernen."
+      "memorySaved": "{mod} wurde hinzugefügt. Das Spiel braucht jetzt weniger Arbeitsspeicher. Starte es erneut. Du kannst die Mod in der Mod-Liste entfernen.",
+      "moreShort": "Mehr erfahren",
+      "playAgain": "Erneut spielen"
     },
     "reports": {
       "offer": "Bericht an Entwickler senden",
@@ -3212,14 +3215,13 @@
       "intro": "Berichte helfen uns, Abstürze zu beheben und besser zu erklären. Unten kannst du dir vor dem Senden alles ansehen, was gesendet wird.",
       "privacy": "Chat, Spielernamen, IP- und Serveradressen, Weltnamen, IDs und der Pfad zu deinem Benutzerordner werden entfernt. Namen und Versionen von Mods bleiben erhalten.",
       "loading": "Bericht wird vorbereitet…",
-      "removed": "Entfernt: {chatLines, number} Chatzeilen, {names, number} Namen, {addresses, number} Adressen, {worlds, number} Weltnamen, {ids, number} IDs.",
+      "removed": "Entfernt: {chatLines, plural, one {# Chatzeile} other {# Chatzeilen}}, {names, plural, one {# Name} other {# Namen}}, {addresses, plural, one {# Adresse} other {# Adressen}}, {worlds, plural, one {# Weltname} other {# Weltnamen}}, {ids, plural, one {# ID} other {# IDs}}.",
       "files": "Dateien zum Senden",
       "show": "Inhalt vor dem Senden ansehen",
       "note": "Was hast du gemacht? (optional)",
       "noteHint": "Zum Beispiel: Nach dem Hinzufügen von Mods ist das Spiel beim Öffnen einer Welt abgestürzt.",
       "send": "Senden",
       "sending": "Wird gesendet…",
-      "cancel": "Abbrechen",
       "sent": "Danke! Dein Bericht wurde gesendet.",
       "queued": "Der Dienst ist gerade nicht verfügbar. Dein Bericht wurde gespeichert und wird später automatisch gesendet.",
       "helped": "Hat dir diese Erklärung geholfen?",
@@ -3228,7 +3230,7 @@
       "thanks": "Danke für deine Antwort.",
       "failureTitle": "Problem im Launcher",
       "failureKinds": {
-        "panic": "Ein interner Fehler hat einen Teil des Launchers gestoppt.",
+        "panic": "Wegen eines internen Fehlers funktionieren einige Funktionen des Launchers nicht mehr.",
         "frontend": "Im Launcher-Fenster ist ein Fehler aufgetreten.",
         "unclean_exit": "Der Launcher wurde beim letzten Mal nicht richtig beendet.",
         "hang": "Der Launcher hat eine Zeit lang nicht reagiert."
@@ -3241,7 +3243,8 @@
       "brokenTitle": "Diese Ansicht funktioniert nicht mehr",
       "brokenBody": "Im Launcher-Fenster ist ein Fehler aufgetreten. Der Rest des Launchers funktioniert noch. Versuche es noch einmal, lade das Fenster neu oder sende einen Bericht.",
       "tryAgain": "Erneut versuchen",
-      "reload": "Fenster neu laden"
+      "reload": "Fenster neu laden",
+      "offerShort": "Bericht senden"
     },
     "logShare": {
       "action": "Log-Link teilen",
@@ -3257,7 +3260,6 @@
       "tail": "Die Datei ist größer als {size}. Deshalb zeigt der Link nur den letzten Teil, in dem meist auch der Fehler steht.",
       "make": "Link erstellen",
       "making": "Link wird erstellt…",
-      "cancel": "Abbrechen",
       "made": "Der Link wurde kopiert. Füge ihn dort ein, wo du nach deinem Log gefragt wurdest.",
       "madeNotCopied": "Der Link ist fertig. Kopiere ihn und füge ihn dort ein, wo du nach deinem Log gefragt wurdest.",
       "copy": "Kopieren",
@@ -5013,7 +5015,10 @@
         "updateTo": "Auf {number} aktualisieren",
         "rollBack": "Zurück zu {number}",
         "turnOff": "Deaktivieren",
-        "replace": "Durch die Version für {loader} ersetzen"
+        "replace": "Durch die Version für {loader} ersetzen",
+        "needed": "{title} benötigt diese Mod, aber sie ist nicht installiert.",
+        "neededVersion": "{title} braucht Version{versions}, aber installiert ist {found}.",
+        "looking": "Katalog wird durchsucht…"
       },
       "launchCheck": {
         "title": "Das Spiel startet vielleicht nicht",
@@ -5033,7 +5038,8 @@
         "driverHelp": "Mit dieser Treiberversion stürzt das Spiel bei anderen Spielern oft ab. Wenn du es trotzdem startest, fragen wir bei dieser Version nicht noch einmal nach.",
         "driverText": "Mit dem Treiber {version} von {maker} stürzt das Spiel oft ab. Ein neuerer Treiber könnte das Problem beheben.",
         "driverTextFix": "Mit dem Treiber {version} von {maker} stürzt das Spiel oft ab. Version {fix} behebt das Problem.",
-        "driverUpdate": "Grafiktreiber aktualisieren"
+        "driverUpdate": "Grafiktreiber aktualisieren",
+        "help": "Der Launcher hat die Mod-Dateien gelesen und erkannt, was fehlt. Manchmal startet das Spiel trotzdem."
       },
       "world": {
         "title": "Karte {title} zu {name} hinzufügen",
@@ -5495,7 +5501,7 @@
           "popular-week": "Projekte mit dem größten Download-Zuwachs diese Woche",
           "new": "{days, plural, one {Am letzten Tag} other {In den letzten # Tagen}} zum Katalog hinzugefügt",
           "players-packs": "Modpacks, die Spieler im Katalog veröffentlicht haben",
-          "by-players": "Von Spielern des Launchers erstellt"
+          "by-players": "Von Spielern erstellt, die Fenek Launcher nutzen"
         },
         "add": "Hinzufügen",
         "open": "Öffnen",
@@ -5588,7 +5594,9 @@
           }
         },
         "ownVersion": "diese Installation",
-        "versionList": "Spielversionen"
+        "versionList": "Spielversionen",
+        "leftOut": "Keine Treffer für alle Suchwörter zusammen. Das haben wir ohne diese Wörter gefunden: {words}.",
+        "anyWords": "Keine Treffer für alle Suchwörter zusammen. Hier sind die ähnlichsten Ergebnisse."
       },
       "share": {
         "button": "Teilen",
@@ -6236,7 +6244,7 @@
         "restartMod": "Die Mod „{mod}“ könnte die Ursache sein.",
         "restartCount": "Neustarts in dieser Stunde: {count} von {limit}.",
         "rescue": {
-          "title": "{count, plural, one {Der Server ist innerhalb einer Stunde # Mal abgestürzt. Deshalb wurde die Welt geschlossen. Deine Welt ist gespeichert.} other {Der Server ist innerhalb einer Stunde # Mal abgestürzt. Deshalb wurde die Welt geschlossen. Deine Welt ist gespeichert.}}",
+          "title": "{count, plural, one {Der Server ist innerhalb einer Stunde # Mal abgestürzt. Deshalb wurde die Welt geschlossen.} other {Der Server ist innerhalb einer Stunde # Mal abgestürzt. Deshalb wurde die Welt geschlossen.}}",
           "mod": "Die Mod „{mod}“ könnte schuld sein.",
           "modShared": "Deine Freunde brauchen diese Mod auch. Du kannst sie deshalb nur für alle gemeinsam in den Mods der Welt deaktivieren.",
           "restore": "Sicherung von {time} wiederherstellen",
@@ -6248,7 +6256,9 @@
           "restoreConfirm": "Die Welt aus der Sicherung von {time} wiederherstellen? Alles, was danach gebaut wurde, geht verloren. Der aktuelle Stand der Welt wird ebenfalls als Sicherung gespeichert.",
           "restored": "Die Welt wurde aus der Sicherung wiederhergestellt. Klicke auf „Spielen“, um sie erneut zu öffnen.",
           "disabled": "Die Mod „{mod}“ ist auf dem Server deaktiviert. Klicke auf „Spielen“, um die Welt erneut zu öffnen.",
-          "sent": "Der Bericht wurde gesendet. Danke!"
+          "sent": "Der Bericht wurde gesendet. Danke!",
+          "saved": "Deine Welt ist gespeichert.",
+          "lastMinutes": "Die letzten Minuten wurden möglicherweise nicht gespeichert."
         },
         "title": "„{room}“ ist offen",
         "titleStopping": "„{room}“ wird gespeichert und geschlossen",
@@ -6705,7 +6715,7 @@
         "spare": "Reserve",
         "silent": "Keine Antwort",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Pings von diesem Computer, gemessen {when}.",
+        "measured": "Ping gemessen {when}.",
         "notMeasured": "Die Pings wurden noch nicht gemessen.",
         "measuring": "Pings werden gemessen…",
         "map": "Karte unserer Relays",
@@ -7787,10 +7797,10 @@
       "title": "Freunde",
       "close": "Schließen",
       "allChats": "Alle Chats",
-      "signedOut": "Für Freunde, Chats und Welteinladungen brauchst du ein Launcher-Konto. So hast du sie auf jedem Computer dabei. Das Konto ist kostenlos.",
+      "signedOut": "Um Freunde hinzuzufügen, zu chatten und in deine Welten einzuladen, brauchst du ein kostenloses Launcher-Konto. Melde dich auf einem beliebigen Computer an, um deine Freunde, Chats und Einladungen zu sehen.",
       "offline": "Keine Verbindung. Neuer Versuch…",
       "noRequests": "Keine Anfragen.",
-      "incoming": "Möchten mit dir befreundet sein",
+      "incoming": "Freundschaftsanfragen",
       "outgoing": "Gesendet",
       "add": "Anfrage senden",
       "message": "Nachricht",
@@ -8111,7 +8121,7 @@
       "nowFriends": "Du und {nick} seid jetzt Freunde.",
       "confirmBlock": "{nick} blockieren? Die Person erfährt nichts davon.",
       "confirmRemove": "{nick} aus deiner Freundesliste entfernen?",
-      "spreadBanner": "Das Konto von {nick} wurde möglicherweise gehackt: Darüber wurde derselbe Link an viele Freunde geschickt. Öffne ihn nicht und verschicke keine Codes. Frag über einen anderen Weg bei {nick} nach.",
+      "spreadBanner": "Das Konto von {nick} wurde möglicherweise gehackt: Darüber wurde derselbe Link an viele Freunde geschickt. Öffne ihn nicht und verschicke keine Codes. Frag {nick} außerhalb dieses Chats, ob der Link wirklich von ihm kommt.",
       "invitedTo": "{nick} lädt dich auf einen Server ein",
       "inviteSent": "Einladung an {nick} gesendet.",
       "invitedToWorld": "{nick} lädt dich in eine Welt ein",
@@ -8224,7 +8234,6 @@
         "suggested": "Danke! Das Team schaut, was es auf den Hilfeseiten ergänzen kann.",
         "suggestedMark": "Ans Team gesendet",
         "show": "Anzeigen: {place}",
-        "openProject": "{title} öffnen",
         "act": {
           "doIt": "Ausführen",
           "undo": "Rückgängig",
@@ -8241,7 +8250,6 @@
           "installNoFit": "Für {title} gibt es keine passende Version für diese Installation",
           "place": "Installation „{name}“ · Minecraft {version}",
           "into": "In „{name}“ · Minecraft {version}",
-          "openProject": "Seite öffnen",
           "installDone": "{title} ist installiert",
           "already": "Das ist hier schon so eingestellt",
           "memory": "Arbeitsspeicher fürs Spiel: {amount}",
@@ -8374,7 +8382,9 @@
           "askAgain": "Das hat nicht geholfen. Versuch es mit einer anderen Antwort."
         }
       },
-      "safetyTipShort": "Verrate niemandem dein Passwort oder Codes aus E-Mails und SMS, auch nicht deinen Freunden."
+      "safetyTipShort": "Verrate niemandem dein Passwort oder Codes aus E-Mails und SMS, auch nicht deinen Freunden.",
+      "askTitle": "Anmelden, um Fenek zu fragen",
+      "askSignedOut": "Wir haben deine Frage gespeichert. Nach dem Anmelden findest du sie hier wieder. Ein Konto ist kostenlos."
     },
     "voice": {
       "call": "Anrufen",
@@ -10997,8 +11007,6 @@
     "The request to the game is too long.": "Die Anfrage an das Spiel ist zu lang.",
     "The review is too big. Remove a picture or a long file.": "Die Rückmeldung ist zu groß. Entferne ein Bild oder eine lange Datei.",
     "The room ID isn’t valid.": "Die Raum-ID ist ungültig.",
-    "The room uses a different Minecraft version than its installation.": "Der Raum verwendet eine andere Minecraft-Version als seine Installation.",
-    "The room uses a different mod loader than its installation.": "Der Raum verwendet einen anderen Mod-Loader als seine Installation.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "Die Mods des Raums haben sich geändert oder sind noch nicht bereit. Versuch es gleich noch einmal.",
     "The game session disappeared.": "Der gestartete Vorgang ist verschwunden.",
     "The run folder path isn’t valid.": "Der Pfad zum Startordner ist ungültig.",

@@ -1148,6 +1148,7 @@ impl WorldsClient {
         .await
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub async fn start_session(
         &self,
         room: &str,
@@ -1156,6 +1157,7 @@ impl WorldsClient {
         pack: Option<&SessionPack>,
         gates: &[Gate],
         custom_mods: bool,
+        minecraft: Option<&str>,
     ) -> Result<Session, Problem> {
         let mut body = json!({ "endpoint": endpoint, "maxPlayers": max_players });
         if let Some(pack) = pack {
@@ -1166,6 +1168,9 @@ impl WorldsClient {
         }
         if custom_mods {
             body["customMods"] = json!(true);
+        }
+        if let Some(minecraft) = minecraft {
+            body["minecraft"] = json!(minecraft);
         }
         self.call(
             reqwest::Method::POST,
@@ -2007,7 +2012,7 @@ mod tests {
         // by name.
         assert_eq!(
             other
-                .start_session(ROOM, &endpoint, 8, None, &[], false)
+                .start_session(ROOM, &endpoint, 8, None, &[], false, None)
                 .await
                 .unwrap_err(),
             Problem::Forbidden

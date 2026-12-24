@@ -921,6 +921,69 @@
   overflow-wrap: anywhere;
 }
 
+/* The window before Play: what is missing, a mod to a row. */
+.needRows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.needRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+}
+
+.needRow + .needRow {
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+.needIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.needWarn {
+  flex: none;
+  margin-inline: 0.625rem;
+  color: var(--color-warning-text);
+}
+
+.needText {
+  display: grid;
+  flex: 1 1 0;
+  gap: 0.125rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.needText > strong {
+  font-weight: 600;
+}
+
+.needText > strong + span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.needButton {
+  flex: none;
+  inline-size: 2.25rem;
+  padding: 0;
+}
+
+:root[data-android] .needButton {
+  inline-size: 2.75rem;
+  min-height: 2.75rem;
+}
+
 /* "Installed by" (stage 5): a friend's nick and version on one side, "Remove" on the other. */
 /* A jar's problem with the catalog's mod that puts it right (FixableProblems). */
 .problemRow {
@@ -931,6 +994,11 @@
   display: flex;
   inline-size: fit-content;
   margin-block-start: var(--space-1);
+}
+
+:root[data-android] .problemRow > button {
+  inline-size: 100%;
+  min-height: 2.75rem;
 }
 
 .problemActions {

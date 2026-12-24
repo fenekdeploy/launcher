@@ -3,20 +3,20 @@ import forms from '../../../components/forms.module.css';
 import type { MemoryPolicy } from '../../../lib/contracts';
 import { toInt } from '../../../lib/format';
 import { heapLabel } from './heapLabel';
+import { HEAP_STEP, scaleEnd } from './heapScale';
 import styles from './InstanceSettings.module.css';
 
-const STEP = 256;
 /** The most numbers under the scale. */
 const TICKS = 5;
 
 /**
  * Whole gibibytes along the scale, at most TICKS of them, both ends included; the two ends
- * themselves on a weak device whose scale has no whole gibibyte.
+ * themselves on a weak device whose scale has no whole gibibyte, none for one amount alone.
  */
 function ticks(min: number, max: number): number[] {
   const first = Math.ceil(min / 1024);
   const last = Math.floor(max / 1024);
-  if (last < first) return [min / 1024, max / 1024];
+  if (last < first) return min === max ? [] : [min / 1024, max / 1024];
   if (last === first) return [first];
   const every = Math.max(1, Math.ceil((last - first) / (TICKS - 1)));
   const found: number[] = [];
@@ -54,7 +54,7 @@ export function MemorySlider({
         className={[forms.input, styles.narrow].join(' ')}
         type="number"
         inputMode="numeric"
-        step={STEP}
+        step={HEAP_STEP}
         value={value}
         disabled={disabled}
         aria-describedby={describedBy}
@@ -70,8 +70,11 @@ export function MemorySlider({
   const max = Math.max(policy.maxHeapMib, min);
   const mib = toInt(value);
   const shown = Number.isNaN(mib) ? min : Math.min(Math.max(mib, min), max);
+  const end = scaleEnd(min, max);
   const at = (amount: number): CSSProperties =>
-    ({ '--at': String(max > min ? (amount - min) / (max - min) : 0) }) as CSSProperties;
+    ({
+      '--at': String(amount <= min ? 0 : amount >= max ? 1 : (amount - min) / (end - min)),
+    }) as CSSProperties;
   return (
     <div className={styles.scale}>
       <input
@@ -79,14 +82,14 @@ export function MemorySlider({
         type="range"
         className={styles.range}
         min={min}
-        max={max}
-        step={STEP}
-        value={shown}
+        max={end}
+        step={HEAP_STEP}
+        value={shown === max ? end : shown}
         disabled={disabled}
         aria-valuetext={heapLabel(shown)}
         aria-describedby={describedBy}
         onChange={(event) => {
-          onChange(event.target.value);
+          onChange(String(Math.min(Number(event.target.value), max)));
         }}
       />
       {recommendedMib !== null && recommendedMib >= min && recommendedMib <= max && (

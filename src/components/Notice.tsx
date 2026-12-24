@@ -96,15 +96,18 @@ export function ReportShown({
   diagnosticId,
   category,
   subcategory = '',
+  quiet = false,
 }: {
   diagnosticId: string;
   category: string;
   /** '' leaves the form's first subcategory of `category`. */
   subcategory?: string;
+  /** As plain words, beside another button of the kind. */
+  quiet?: boolean;
 }) {
   return (
     <Button
-      variant="secondary"
+      variant={quiet ? 'ghost' : 'secondary'}
       size="small"
       onClick={() => {
         openReview({

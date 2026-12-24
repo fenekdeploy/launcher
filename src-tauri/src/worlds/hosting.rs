@@ -841,6 +841,8 @@ struct Opening {
     pack: Option<SessionPack>,
     /// Single-player room opened with uncatalogued mods guests bring themselves.
     custom_mods: bool,
+    /// The Minecraft version a single-player world plays now, when the room says another.
+    minecraft: Option<String>,
     on_change: Arc<dyn Fn() + Send + Sync>,
     rebind: Rebind,
 }
@@ -937,13 +939,15 @@ pub async fn start(
         max_players,
         pack,
         false,
+        None,
         on_change,
     )
     .await
 }
 
 /// Like [`start`], with `custom_mods` for a single-player room whose guests
-/// launch their own modded installation instead of downloading a room pack.
+/// launch their own modded installation instead of downloading a room pack, and
+/// `minecraft` when its world plays another version than the room says.
 #[allow(clippy::too_many_arguments)]
 pub async fn start_with_mods(
     client: Arc<WorldsClient>,
@@ -954,6 +958,7 @@ pub async fn start_with_mods(
     max_players: u32,
     pack: Option<SessionPack>,
     custom_mods: bool,
+    minecraft: Option<String>,
     on_change: Arc<dyn Fn() + Send + Sync>,
 ) -> LauncherResult<RoomHost> {
     if !server.running() {
@@ -969,6 +974,7 @@ pub async fn start_with_mods(
         max_players: max_players.clamp(1, 20),
         pack,
         custom_mods,
+        minecraft,
         on_change,
         rebind,
     };
@@ -1016,6 +1022,7 @@ async fn open(opening: &Opening, gates: Vec<Gate>) -> Result<(Arc<Shared>, Grant
             opening.pack.as_ref(),
             &named,
             opening.custom_mods,
+            opening.minecraft.as_deref(),
         )
         .await
     {

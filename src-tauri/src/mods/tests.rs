@@ -3607,8 +3607,39 @@ mod packs {
             "patchouli_data.json",
             "knownkeys.txt",
             "version_info.json",
+            "thingpacks/skyfactory/block/a.json",
+            "CustomSkinLoader/CustomSkinLoader.json",
+            "groovy/postInit/recipes.groovy",
+            "building_gadgets_patterns/a.json",
+            "global_data_pack/a.zip",
+            "keybinding presets/a.txt",
+            "PerfectSpawn.json",
+            "background.png",
+            "break.ogg",
         ] {
             assert!(pack_path(path), "{path}");
+        }
+        // What players send each other keeps to the folders known by name: a
+        // launcher from before a new one refuses it.
+        for path in [
+            "thingpacks/block.json",
+            "PerfectSpawn.json",
+            "background.png",
+            "unknown-folder/x.txt",
+            "mods/run.exe",
+            "config/a.jar",
+            "mods/run.exe.disabled.disabled",
+            "config/a.jar.disabled.disabled",
+        ] {
+            assert!(!crate::mods::pack::known_path(path), "{path}");
+        }
+        for path in [
+            "config/a.toml",
+            "options.txt",
+            "tacz/gun.json",
+            "mods/a.jar",
+        ] {
+            assert!(crate::mods::pack::known_path(path), "{path}");
         }
         for path in [
             "",
@@ -3641,7 +3672,38 @@ mod packs {
             "fancymenu_data/a.sh",
             "essential/helper.jar",
             "PCL/config.json",
-            "CustomSkinLoader/CustomSkinLoader.json",
+            "thingpacks/evil.jar",
+            "thingpacks/evil.litemod",
+            "thingpacks/run.exe",
+            "thingpacks/A.class",
+            "thingpacks/evil.jar.disabled",
+            "bansoukou/mod/A.class",
+            "falsepattern/lwjgl.txt",
+            "FalsePattern/a.jar.sha512",
+            "minescript/config.txt",
+            "lib\u{17f}/a.txt",
+            "d\u{e4}ta/a.txt",
+            "thingpacks/libx.so.61",
+            "mods/libx.so.61",
+            "config/LibX.SO.6.disabled",
+            "bansoukou/mod/a.json",
+            "Mods/evil.zip",
+            "MODS/a.txt",
+            "Coremods/evil.zip",
+            "flan/a.txt",
+            "Natives/a.txt",
+            "libraries/a.zip",
+            "versions/1.12.2/1.12.2.json",
+            "Labymod-Neo/a.json",
+            "RTX-Remix/a.conf",
+            "Textures/a.dds",
+            "remix-sdk.old-1/a.txt",
+            ".cache/a.txt",
+            "screenshots/a.png",
+            "config/spark/heap.hprof",
+            "mods/hs.dmp",
+            "launcher_profiles.json",
+            "launch.png.exe",
             "server.properties",
             "licenses/a.txt",
         ] {
@@ -3900,6 +3962,10 @@ mod packs {
                 ("overrides/../escape.txt", b"no"),
                 ("overrides/run.exe", b"MZ"),
                 ("overrides/mods/native.dll", b"MZ"),
+                // A folder of a mod the launcher does not know, and its
+                // author's memory dump.
+                ("overrides/thingpacks/block.json", b"{}"),
+                ("overrides/config/spark/heap.hprof", b"JAVA PROFILE"),
                 ("server-overrides/config/s.toml", b"server"),
             ],
             Some("overrides/config/link"),
@@ -3929,11 +3995,13 @@ mod packs {
             )
             .await
             .unwrap();
-        assert_eq!(report.files, 5, "{report:?}");
+        assert_eq!(report.files, 6, "{report:?}");
         assert_eq!(fs::read(game.join("mods/b.jar")).unwrap(), b"B1 fixed");
         assert_eq!(report.kept_yours, 0);
-        // One from the catalog, four here.
-        assert_eq!(report.left_out, 5, "{report:?}");
+        // One from the catalog, five here.
+        assert_eq!(report.left_out, 6, "{report:?}");
+        assert_eq!(fs::read(game.join("thingpacks/block.json")).unwrap(), b"{}");
+        assert!(!game.join("config/spark").exists());
         assert_eq!(fs::read(game.join("config/x.toml")).unwrap(), b"x = client");
         assert_eq!(fs::read(game.join("options.txt")).unwrap(), b"fov:70");
         assert!(!dir.path().join("instances").join("escape.txt").exists());
@@ -3946,7 +4014,7 @@ mod packs {
         let pack = lock.pack.unwrap();
         assert_eq!(pack.version_id, super::id(10));
         assert_eq!(pack.files.len(), 2);
-        assert_eq!(pack.overrides.len(), 3);
+        assert_eq!(pack.overrides.len(), 4);
         assert!(seen.lock().unwrap().contains(&"done"));
         // The content view shows the pack and what it brought.
         let view = content::list(&root, id);
@@ -4002,11 +4070,12 @@ mod packs {
             .await
             .unwrap();
         assert_eq!(report.kept_yours, 1, "{report:?}");
-        assert_eq!(report.removed, 2, "{report:?}");
+        assert_eq!(report.removed, 3, "{report:?}");
         assert_eq!(fs::read(game.join("config/x.toml")).unwrap(), b"x = mine");
         assert_eq!(fs::read(game.join("config/new.toml")).unwrap(), b"new");
         assert!(!game.join("mods/b.jar.disabled").exists());
         assert!(!game.join("options.txt").exists());
+        assert!(!game.join("thingpacks/block.json").exists());
         let pack = content::load_lock(&root, id).pack.unwrap();
         assert_eq!(pack.version_id, super::id(11));
         // The pack's own config is recorded, so the next update still sees
@@ -4016,6 +4085,18 @@ mod packs {
                 .iter()
                 .any(|e| e.path == "config/x.toml" && e.sha256 == sha(b"x = 2"))
         );
+
+        // The room's host opened the world without mods: the pack goes, and what the
+        // player changed or added stays.
+        put(&game.join("mods/mine.jar"), b"mine");
+        crate::mods::pack::take_out(&root, id).unwrap();
+        assert!(!game.join("mods/a.jar").exists());
+        assert!(!game.join("mods/c.jar").exists());
+        assert!(!game.join("config/new.toml").exists());
+        assert_eq!(fs::read(game.join("config/x.toml")).unwrap(), b"x = mine");
+        assert!(game.join("mods/mine.jar").exists());
+        assert!(content::load_lock(&root, id).pack.is_none());
+        crate::mods::pack::take_out(&root, id).unwrap();
     }
 
     #[tokio::test]
@@ -4783,6 +4864,97 @@ mod packs {
         // Dropped by the pack, kept while pinned; the other one goes.
         assert_eq!(fs::read(game.join("mods/p.jar")).unwrap(), b"P1");
         assert!(!game.join("mods/b.jar").exists());
+    }
+
+    #[tokio::test]
+    async fn a_pack_moving_to_another_game_takes_the_mods_pins_off() {
+        use crate::mods::pack::held_by_pins;
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let id = InstanceId::generate();
+        let game = root.game_dir(id);
+        let installer = content::Installer::new("0.0.0-test").unwrap();
+        let mut fake = Fake::default();
+        let catalog_file = |bytes: &[u8], name: &str| {
+            json!({"files": [{"name": name, "size": bytes.len(), "sha256": sha(bytes),
+                              "primary": true, "url": url_of(bytes, name)}]})
+        };
+        fake.add_version(21, 5, "a.jar", catalog_file(b"A1", "a.jar"));
+        fake.add_version(22, 5, "a-2.jar", catalog_file(b"A2", "a-2.jar"));
+        let archive = mrpack(&[], None);
+        let v1 = PackInfo::from(&info(
+            vec![file_json("mods/a.jar", b"A1")],
+            &archive,
+            json!({ "kind": "fabric", "version": "0.16.5" }),
+        ));
+        put(&game.join("mods/a.jar"), b"A1");
+        put(&game.join("resourcepacks/r.zip"), b"R1");
+        put(&root.instance_dir(id).join("pack/archive.mrpack"), &archive);
+        installer
+            .apply_pack(
+                &root,
+                id,
+                &v1,
+                meta(10),
+                &Default::default(),
+                &CancelToken::new(),
+                &|_| {},
+            )
+            .await
+            .unwrap();
+        content::pin(&root, id, "mods/a.jar", true).unwrap();
+        content::pin(&root, id, "resourcepacks/r.zip", true).unwrap();
+
+        // Version 2 is for another Minecraft and brings a-2.jar for a.jar: the pin on
+        // the mod comes off, the resource pack keeps its own.
+        let mut lock = content::load_lock(&root, id);
+        assert_eq!(content::unpin_mods(&mut lock), 1);
+        let pins: Vec<&str> = lock.pinned.iter().map(|p| p.path.as_str()).collect();
+        assert_eq!(pins, ["resourcepacks/r.zip"]);
+        let v2 = PackInfo::from(&info(
+            vec![file_json("mods/a-2.jar", b"A2")],
+            &archive,
+            json!({ "kind": "fabric", "version": "0.16.5" }),
+        ));
+        let held = held_by_pins(&fake, &game, &lock, &v2).await;
+        assert!(held.is_empty(), "{held:?}");
+        // Already downloaded: the test runs without a network.
+        put(&game.join("mods/a-2.jar"), b"A2");
+        put(&root.instance_dir(id).join("pack/archive.mrpack"), &archive);
+        let picks = crate::mods::pack::PackPicks {
+            held,
+            moves: true,
+            ..Default::default()
+        };
+        // An update that does not go through leaves every pin.
+        let stopped = CancelToken::new();
+        stopped.cancel();
+        installer
+            .apply_pack(&root, id, &v2, meta(11), &picks, &stopped, &|_| {})
+            .await
+            .unwrap_err();
+        assert_eq!(content::load_lock(&root, id).pinned.len(), 2);
+        assert!(game.join("mods/a.jar").exists());
+        put(&game.join("mods/a-2.jar"), b"A2");
+        put(&root.instance_dir(id).join("pack/archive.mrpack"), &archive);
+        let report = installer
+            .apply_pack(
+                &root,
+                id,
+                &v2,
+                meta(11),
+                &picks,
+                &CancelToken::new(),
+                &|_| {},
+            )
+            .await
+            .unwrap();
+        assert_eq!(report.pinned, 0, "{report:?}");
+        assert_eq!(fs::read(game.join("mods/a-2.jar")).unwrap(), b"A2");
+        assert!(!game.join("mods/a.jar").exists(), "one copy only");
+        let pins = content::load_lock(&root, id).pinned;
+        let pins: Vec<&str> = pins.iter().map(|p| p.path.as_str()).collect();
+        assert_eq!(pins, ["resourcepacks/r.zip"]);
     }
 
     #[tokio::test]
@@ -7206,6 +7378,33 @@ mod shared_packs {
         }
     }
 
+    /// Only a pack of the catalog's own is counted, never one by a share code or
+    /// from a file.
+    #[test]
+    fn a_shared_pack_is_no_catalog_pack() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+        let of = |pack: Option<PackLock>| {
+            let instance: InstanceId = serde_json::from_value(json!(id(12))).unwrap();
+            fs::create_dir_all(root.instance_dir(instance)).unwrap();
+            let lock = ContentLock {
+                schema_version: crate::storage::document::SCHEMA_VERSION,
+                pack,
+                ..Default::default()
+            };
+            content::save_lock(&root, instance, &lock).unwrap();
+            content::catalog_pack(&root, instance).map(|pack| pack.version_id)
+        };
+        assert_eq!(of(None), None);
+        assert_eq!(of(Some(installed(None))), Some(id(11)));
+        assert_eq!(of(Some(installed(Some("K7Q2M9XA")))), None);
+        let from_file = PackLock {
+            version_id: "My pack 1.0".to_owned(),
+            ..installed(None)
+        };
+        assert_eq!(of(Some(from_file)), None);
+    }
+
     fn file(id: InstanceId) -> crate::storage::models::InstanceFile {
         use crate::storage::models::*;
         InstanceFile {
@@ -9249,4 +9448,30 @@ async fn a_shared_map_becomes_a_new_world_and_is_not_kept_in_the_lock() {
         .filter(|e| e.file_name().to_string_lossy().ends_with(".zip"))
         .collect();
     assert!(left.is_empty());
+}
+
+#[test]
+fn what_a_search_understood_is_checked_piece_by_piece() {
+    let answer = json!({ "parts": [
+        { "what": "word", "id": "furniture", "text": "Furniture", "typed": "furniture", "out": false },
+        { "what": "game", "id": "26.1", "text": "26.1", "typed": "26.1", "out": true },
+        { "what": "word", "id": "", "text": "xaeros\nminimap", "typed": "xaeros" },
+        { "what": "kind", "id": "virus", "text": "Virus", "typed": "virus" },
+        { "what": "loader", "id": "../fabric", "text": "Fabric", "typed": "fabric" },
+        { "what": "script", "id": "", "text": "x", "typed": "x" },
+        { "what": "word", "id": "<b>", "text": "x", "typed": "x" },
+        { "what": "word", "id": "", "text": "", "typed": "x" },
+        7,
+    ], "any": true });
+    let read = Understood::from(&answer).unwrap();
+    assert!(read.any);
+    let ids: Vec<&str> = read.parts.iter().map(|p| p.id.as_str()).collect();
+    assert_eq!(ids, ["furniture", "26.1", ""]);
+    assert!(!read.parts[0].out);
+    assert!(read.parts[1].out);
+    assert_eq!(read.parts[2].text, "xaeros minimap");
+    assert_eq!(Understood::from(&json!(null)), None);
+    assert_eq!(Understood::from(&json!({ "parts": [], "any": true })), None);
+    let many = json!({ "parts": vec![answer["parts"][0].clone(); 500] });
+    assert_eq!(Understood::from(&many).unwrap().parts.len(), MAX_UNDERSTOOD);
 }

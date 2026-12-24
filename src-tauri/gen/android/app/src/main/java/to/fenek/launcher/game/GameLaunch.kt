@@ -121,13 +121,15 @@ class GameLaunch(
     // with no options; and the compat agent with the game's closed servers, from
     // the launcher's shared folder, pointed at the run's own list and nothing else; and the
     // same compat agent lowering a new world's spawn chunks on a weak phone (spawn=0 or 1);
-    // and once more limiting how long such a phone catches its world up (ticks=<ms>).
+    // and once more limiting how long such a phone catches its world up (ticks=<ms>);
+    // and once more giving Create's drawing library room for all it writes (flywheel).
     private const val AGENT = "-javaagent:"
     private val AGENT_JAR = Regex("^fenekskins-agent-[A-Za-z0-9._-]{1,96}\\.jar$")
     private val COMPAT_JAR = Regex("^compat-agent-[0-9a-f]{16}\\.jar$")
     private const val SERVERS = "=servers="
     private val SPAWN = Regex("=spawn=[01]$")
     private val STEPS = Regex("=ticks=[0-9]{1,3}(,say)?$")
+    private val FLYWHEEL = Regex("=flywheel$")
     private const val CLOSED_SERVERS = "closed-servers"
 
     fun skinsAgent(context: Context, path: String): Boolean {
@@ -167,6 +169,9 @@ class GameLaunch(
 
     // The compat agent limiting how long the world is caught up before a frame.
     fun stepsAgent(context: Context, value: String) = compatAgent(context, value, STEPS)
+
+    // The compat agent giving Create's drawing library room for all it writes.
+    fun flywheelAgent(context: Context, value: String) = compatAgent(context, value, FLYWHEEL)
 
     private fun compatAgent(context: Context, value: String, option: Regex): Boolean {
       val found = option.find(value) ?: return false
@@ -238,6 +243,7 @@ class GameLaunch(
       var servers = 0
       var spawn = 0
       var steps = 0
+      var flywheel = 0
       for (option in jvm) {
         if (option.startsWith(AGENT)) {
           val value = option.removePrefix(AGENT)
@@ -246,9 +252,12 @@ class GameLaunch(
             serversAgent(context, value, run) -> servers += 1
             spawnAgent(context, value) -> spawn += 1
             stepsAgent(context, value) -> steps += 1
+            flywheelAgent(context, value) -> flywheel += 1
             else -> error("a refused agent")
           }
-          check(skins <= 1 && servers <= 1 && spawn <= 1 && steps <= 1) { "a refused agent" }
+          check(skins <= 1 && servers <= 1 && spawn <= 1 && steps <= 1 && flywheel <= 1) {
+            "a refused agent"
+          }
         } else {
           check(allowed(option)) { "a refused option" }
         }

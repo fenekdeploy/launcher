@@ -6,6 +6,7 @@ import { strings } from '../../lib/strings';
 import { ErrorBoundary } from './ErrorBoundary';
 import { ExplanationFeedback } from './ExplanationFeedback';
 import { FailureOffer } from './FailureOffer';
+import { onOpenReview } from '../reviews/openReview';
 import { ReportDialog } from './ReportDialog';
 
 const preview: ReportPreview = {
@@ -41,8 +42,10 @@ describe('ReportDialog', () => {
         onClose={() => undefined}
       />,
     );
+    // What goes is behind one press, before Send.
+    fireEvent.click(await screen.findByText('Files to send'));
     expect(
-      await screen.findByText('Removed: 2 chat lines, 1 names, 0 addresses, 1 world names, 0 IDs.'),
+      screen.getByText('Removed: 2 chat lines, 1 name, 0 addresses, 1 world name, 0 IDs.'),
     ).toBeVisible();
     expect(calls[0]).toMatchObject({
       cmd: 'preview_crash_report',
@@ -55,7 +58,7 @@ describe('ReportDialog', () => {
     const note = screen.getByLabelText('What were you doing? (optional)');
     note.focus();
     fireEvent.change(note, { target: { value: '  Opened a world  ' } });
-    // Each letter draws the dialog again: the focus stays in the note, not on Cancel.
+    // Each letter draws the dialog again: the focus stays in the note.
     expect(note).toHaveFocus();
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(await screen.findByText('Thanks! Your report was sent.')).toBeVisible();
@@ -64,6 +67,14 @@ describe('ReportDialog', () => {
       files: ['output.log'],
       note: 'Opened a world',
     });
+    // A report gets no answer: who wants one writes to us from here.
+    const opened: unknown[] = [];
+    const stop = onOpenReview((prefill) => opened.push(prefill));
+    fireEvent.click(screen.getByRole('button', { name: 'Write to us' }));
+    stop();
+    expect(opened).toEqual([
+      expect.objectContaining({ kind: 'bug', instanceId: 'i-1', runId: 'r-1' }),
+    ]);
   });
 
   it('cannot send without files and says when the report waits for the service', async () => {
@@ -79,7 +90,7 @@ describe('ReportDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(await screen.findByText(/The service isn’t available right now\. Your/)).toBeVisible();
   });
-  it('starts on Cancel, and cannot be left while it sends', async () => {
+  it('starts on no button, and cannot be left while it sends', async () => {
     let finish: (value: string) => void = () => undefined;
     const calls: Call[] = [];
     mockIPC((cmd, args) => {
@@ -101,10 +112,10 @@ describe('ReportDialog', () => {
       />,
     );
     const dialog = screen.getByRole('dialog', { name: 'Report to the developers' });
-    // Nothing is sent but by a press of Send: a stray Enter lands on Cancel.
-    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    // Nothing is sent but by a press of Send: a stray Enter lands on the window itself.
+    expect(dialog).toHaveFocus();
     await screen.findByRole('checkbox', { name: 'output.log' });
-    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    expect(dialog).toHaveFocus();
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(await screen.findByRole('button', { name: 'Sending…' })).toBeDisabled();
     fireEvent.keyDown(dialog, { key: 'Escape' });
@@ -149,6 +160,31 @@ describe('FailureOffer', () => {
       expect(screen.queryByText('Something went wrong in the launcher')).toBeNull();
     });
     expect(calls.find((c) => c.cmd === 'dismiss_launcher_failure')?.args).toEqual({ id: 'f-1' });
+  });
+
+  it('is gone once a report was sent, with nothing older in its place', async () => {
+    let failures = [failure({ id: 'f-2' }), failure({ id: 'f-1', kind: 'unclean_exit' })];
+    mockIPC((cmd) => {
+      if (cmd === 'list_launcher_failures') return failures;
+      if (cmd === 'preview_crash_report') return preview;
+      if (cmd === 'send_crash_report') {
+        // The core settles the older failures with the one answered (journal.rs).
+        failures = failures.map((f) => ({ ...f, reported: true }));
+        return 'queued';
+      }
+      return null;
+    });
+    render(<FailureOffer />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Review and send' }));
+    const send = await screen.findByRole('button', { name: 'Send' });
+    await waitFor(() => {
+      expect(send).toBeEnabled();
+    });
+    fireEvent.click(send);
+    fireEvent.click(await screen.findByRole('button', { name: 'Done' }));
+    await waitFor(() => {
+      expect(screen.queryByText('Something went wrong in the launcher')).toBeNull();
+    });
   });
 
   it('shows nothing when every failure is old or handled', async () => {

@@ -428,6 +428,38 @@ fn mods_are_listed_with_hashes_and_the_launchers_own_marked() {
     );
 }
 
+#[test]
+fn a_report_names_the_catalogs_modpack_and_never_a_players_own() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = DataRoot::new(dir.path().to_path_buf()).unwrap();
+    let id: crate::storage::paths::InstanceId = uuid::Uuid::new_v4().to_string().parse().unwrap();
+    fs::create_dir_all(root.instance_dir(id)).unwrap();
+    let version = uuid::Uuid::new_v4().to_string();
+    let named = |share: Option<&str>| {
+        let pack = serde_json::from_value(json!({
+            "projectId": uuid::Uuid::new_v4().to_string(),
+            "versionId": version,
+            "title": "Cozy Valley",
+            "versionNumber": "1.7.0",
+            "installedAt": 1,
+            "share": share,
+        }))
+        .unwrap();
+        let lock = crate::mods::content::ContentLock {
+            schema_version: crate::storage::document::SCHEMA_VERSION,
+            pack: Some(pack),
+            ..Default::default()
+        };
+        crate::mods::content::save_lock(&root, id, &lock).unwrap();
+        pack_facts(&root, id)
+    };
+    assert_eq!(
+        named(None),
+        json!({ "title": "Cozy Valley", "number": "1.7.0", "version": version })
+    );
+    assert_eq!(named(Some("K7Q2M9XA")), Value::Null);
+}
+
 #[tokio::test]
 async fn a_report_names_the_system_and_the_window_engine() {
     let (_dir, state, reports, fake) = setup(201);

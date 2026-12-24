@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
 import btn from '../../components/Button.module.css';
 import { Dialog } from '../../components/Dialog';
@@ -50,7 +50,6 @@ export function LogShareDialog({
   const [pending, setPending] = useState(false);
   const [deleted, setDeleted] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const cancelRef = useRef<HTMLButtonElement>(null);
   const subjectKey = JSON.stringify(subject);
 
   useEffect(() => {
@@ -120,98 +119,96 @@ export function LogShareDialog({
 
   if (link !== null)
     return (
-      <Dialog title={t.title} wide onClose={onClose} closable={!pending}>
+      <Dialog title={t.title} wide sheet onClose={onClose} closable={!pending}>
         {deleted ? (
           <Notice tone="info">{t.deleted}</Notice>
         ) : (
           <>
             <p className={styles.lead}>{copied === 'failed' ? t.madeNotCopied : t.made}</p>
-            <div className={styles.card}>
-              <output className={styles.link} dir="ltr" aria-live="polite">
-                {shownLink(link.url)}
-              </output>
-              <div className={styles.row}>
-                <Button
-                  variant="primary"
-                  size="small"
-                  onClick={() => {
-                    copy(link.url);
+            <output className={styles.link} dir="ltr" aria-live="polite">
+              {shownLink(link.url)}
+            </output>
+            <div className={dialog.actions}>
+              <Button
+                variant="primary"
+                size="small"
+                onClick={() => {
+                  copy(link.url);
+                }}
+              >
+                <Icon name={copied === 'yes' ? 'check' : 'copy'} size={16} />
+                {copied === 'yes' ? t.copied : t.copy}
+              </Button>
+              {friends && (
+                <ShareWithFriends
+                  labelled
+                  className={[btn.button, btn.secondary, btn.small].join(' ')}
+                  share={{
+                    body: link.url,
+                    url: link.url,
+                    name: t.friendName,
+                    detail: shownLink(link.url),
+                    detailLtr: true,
+                    icon: (
+                      <span className={shareStyles.groupTile} aria-hidden="true">
+                        <Icon name="console" size={16} />
+                      </span>
+                    ),
+                    words: {
+                      ...strings.servers.share,
+                      button: t.toFriend,
+                      title: t.toFriendTitle,
+                      lead: t.toFriendLead,
+                    },
                   }}
-                >
-                  <Icon name={copied === 'yes' ? 'check' : 'copy'} size={16} />
-                  {copied === 'yes' ? t.copied : t.copy}
-                </Button>
-                <Button
-                  size="small"
-                  onClick={() => {
-                    ipc.openLogShare(link.id).catch((reason: unknown) => {
-                      setError(describeIpcError(reason));
-                    });
-                  }}
-                >
-                  <Icon name="link" size={16} />
-                  {t.open}
-                </Button>
-                {friends && (
-                  <ShareWithFriends
-                    labelled
-                    className={[btn.button, btn.secondary, btn.small].join(' ')}
-                    share={{
-                      body: link.url,
-                      url: link.url,
-                      name: t.friendName,
-                      detail: shownLink(link.url),
-                      detailLtr: true,
-                      icon: (
-                        <span className={shareStyles.groupTile} aria-hidden="true">
-                          <Icon name="console" size={16} />
-                        </span>
-                      ),
-                      words: {
-                        ...strings.servers.share,
-                        button: t.toFriend,
-                        title: t.toFriendTitle,
-                        lead: t.toFriendLead,
-                      },
-                    }}
-                  />
-                )}
-              </div>
-              <p className={styles.muted}>{t.expires({ date: goneOn(link.expiresAt) })}</p>
+                />
+              )}
+              <Button
+                size="small"
+                onClick={() => {
+                  ipc.openLogShare(link.id).catch((reason: unknown) => {
+                    setError(describeIpcError(reason));
+                  });
+                }}
+              >
+                <Icon name="link" size={16} />
+                {t.open}
+              </Button>
             </div>
+            <p className={styles.gone}>
+              {t.expires({ date: goneOn(link.expiresAt) })}
+              <Button
+                variant="ghost"
+                size="small"
+                aria-disabled={pending}
+                onClick={() => {
+                  remove(link.id);
+                }}
+              >
+                {t.deleteNow}
+              </Button>
+            </p>
           </>
         )}
         {error !== null && <Notice tone="danger">{error}</Notice>}
-        <div className={dialog.actions}>
-          <Button variant="primary" size="small" onClick={onClose} disabled={pending}>
-            {t.done}
-          </Button>
-          {!deleted && (
-            <Button
-              variant="ghost"
-              size="small"
-              aria-disabled={pending}
-              onClick={() => {
-                remove(link.id);
-              }}
-            >
-              <Icon name="trash" size={16} />
-              {t.deleteNow}
-            </Button>
-          )}
-        </div>
       </Dialog>
     );
 
   return (
-    // Cancel takes the focus: only "Make a link" sends anything.
-    <Dialog title={t.title} wide initialFocus={cancelRef} closable={!pending} onClose={onClose}>
+    // The window itself takes the focus: only "Make a link" sends anything.
+    <Dialog
+      title={t.title}
+      wide
+      sheet
+      help={t.privacy}
+      initialFocus="dialog"
+      closable={!pending}
+      onClose={onClose}
+    >
       <p>{t.intro({ days: 30 })}</p>
-      <p className={dialog.hint}>{t.privacy}</p>
       {preview === null && error === null && <Loading label={t.loading} />}
       {preview !== null && (
         <>
-          <p className={dialog.hint}>{strings.reports.removed(preview.removed)}</p>
           {preview.files.length > 1 && (
             <fieldset className={reports.files} disabled={pending}>
               <legend>{t.file}</legend>
@@ -234,7 +231,7 @@ export function LogShareDialog({
             </fieldset>
           )}
           {chosen !== null && (
-            <details>
+            <details className={reports.fold}>
               <summary>
                 {preview.files.length > 1 ? t.show : t.showOne({ name: chosen.name })}
               </summary>
@@ -243,6 +240,7 @@ export function LogShareDialog({
                   ? `${chosen.text.slice(0, SHOWN_CHARS)}\n…`
                   : chosen.text}
               </pre>
+              <p className={dialog.hint}>{strings.reports.removed(preview.removed)}</p>
             </details>
           )}
           {chosen !== null && chosen.bytes > preview.maxBytes && (
@@ -255,9 +253,6 @@ export function LogShareDialog({
         <Button variant="primary" size="small" onClick={make} disabled={chosen === null || pending}>
           <Icon name="link" size={16} />
           {pending ? t.making : t.make}
-        </Button>
-        <Button ref={cancelRef} variant="ghost" size="small" onClick={onClose} disabled={pending}>
-          {t.cancel}
         </Button>
       </div>
     </Dialog>

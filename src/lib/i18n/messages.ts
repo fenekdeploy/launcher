@@ -3136,6 +3136,7 @@ export type Messages = {
     };
     readonly tellMore: string;
     readonly moreOnSite: string;
+    readonly moreShort: string;
     readonly phoneModNative: {
       readonly title: string;
       readonly cause: (values: {
@@ -3179,6 +3180,7 @@ export type Messages = {
     readonly disableMod: (values: { name: string | number }) => string;
     readonly raiseMemory: (values: { memory: string | number }) => string;
     readonly installJava: (values: { major: string | number }) => string;
+    readonly playAgain: string;
     readonly modOff: (values: { name: string | number }) => string;
     readonly modOn: string;
     readonly modBackOn: (values: { name: string | number }) => string;
@@ -3261,6 +3263,7 @@ export type Messages = {
       readonly putBack: string;
       readonly damaged: string;
       readonly forget: string;
+      readonly begin: string;
     };
     readonly changes: {
       readonly title: string;
@@ -3344,6 +3347,7 @@ export type Messages = {
   };
   readonly reports: {
     readonly offer: string;
+    readonly offerShort: string;
     readonly title: string;
     readonly intro: string;
     readonly privacy: string;
@@ -3361,7 +3365,6 @@ export type Messages = {
     readonly noteHint: string;
     readonly send: string;
     readonly sending: string;
-    readonly cancel: string;
     readonly sent: string;
     readonly queued: string;
     readonly helped: string;
@@ -3399,7 +3402,6 @@ export type Messages = {
     readonly tail: (values: { size: string | number }) => string;
     readonly make: string;
     readonly making: string;
-    readonly cancel: string;
     readonly made: string;
     readonly madeNotCopied: string;
     readonly copy: string;
@@ -5264,6 +5266,13 @@ export type Messages = {
       readonly install: (values: { title: string | number }) => string;
       readonly update: (values: { title: string | number }) => string;
       readonly replace: (values: { loader: string | number }) => string;
+      readonly needed: (values: { title: string | number }) => string;
+      readonly neededVersion: (values: {
+        title: string | number;
+        versions: string | number;
+        found: string | number;
+      }) => string;
+      readonly looking: string;
       readonly installAll: (values: { count: string | number }) => string;
       readonly fixAll: (values: { count: string | number }) => string;
       readonly names: {
@@ -5297,6 +5306,7 @@ export type Messages = {
     };
     readonly launchCheck: {
       readonly title: string;
+      readonly help: string;
       readonly start: string;
       readonly openMods: string;
       readonly cancel: string;
@@ -6015,6 +6025,8 @@ export type Messages = {
       readonly backToTop: string;
       readonly resume: (values: { when: string | number }) => string;
       readonly nothingHint: string;
+      readonly leftOut: (values: { words: string | number }) => string;
+      readonly anyWords: string;
       readonly showAll: string;
       readonly askCatalog: string;
       readonly categoryNames: {
@@ -6559,6 +6571,8 @@ export type Messages = {
       readonly restartCount: (values: { count: string | number; limit: string | number }) => string;
       readonly rescue: {
         readonly title: (values: { count: number }) => string;
+        readonly saved: string;
+        readonly lastMinutes: string;
         readonly mod: (values: { mod: string | number }) => string;
         readonly modShared: string;
         readonly restore: (values: { time: string | number }) => string;
@@ -8581,6 +8595,8 @@ export type Messages = {
       };
     };
     readonly signedOutTitle: string;
+    readonly askTitle: string;
+    readonly askSignedOut: string;
     readonly signIn: string;
     readonly createAccount: string;
     readonly first: {
@@ -8803,7 +8819,6 @@ export type Messages = {
       readonly fenekAt: (values: { time: string | number }) => string;
       readonly help: (values: { title: string | number }) => string;
       readonly show: (values: { place: string | number }) => string;
-      readonly openProject: (values: { title: string | number }) => string;
       readonly actions: {
         readonly open_mods: string;
         readonly open_installations: string;
@@ -8877,7 +8892,6 @@ export type Messages = {
         readonly installNoFit: (values: { title: string | number }) => string;
         readonly place: (values: { name: string | number; version: string | number }) => string;
         readonly into: (values: { name: string | number; version: string | number }) => string;
-        readonly openProject: string;
         readonly already: string;
         readonly memory: (values: { amount: string | number }) => string;
         readonly memoryAuto: string;

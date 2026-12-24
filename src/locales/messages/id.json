@@ -2773,7 +2773,7 @@
       "cause": "Penyebab",
       "fix": "Solusi",
       "known": "Solusi dari tim Launcher",
-      "evidence": "Baris yang menunjukkannya",
+      "evidence": "Baris log dengan kesalahan",
       "suspects": "Mod yang diduga menyebabkan game berhenti berdasarkan laporan crash: {mods}",
       "report": "Laporan kerusakan: {file}",
       "exitCode": "Kode keluar {code}",
@@ -2784,16 +2784,16 @@
       "updateMod": "Perbarui {title}",
       "unpinAndUpdate": "Lepas sematan dan perbarui {title}",
       "installMod": "Pasang {title}",
-      "tellMore": "Ceritakan detailnya",
+      "tellMore": "Hubungi kami",
       "moreOnSite": "Detail di situs",
       "afterUpdate": "Game berhenti setelah Mod diubah.",
       "disableMod": "Matikan {name}",
       "raiseMemory": "Beri game {memory}",
       "installJava": "Pasang Java {major}",
-      "modOff": "{name} dimatikan. Jalankan game lagi. Kamu bisa mengaktifkan kembali Mod di sini atau di daftar Mod.",
+      "modOff": "{name} dimatikan. Kamu bisa mengaktifkannya lagi di sini atau di daftar Mod.",
       "modOn": "Aktifkan lagi",
       "modBackOn": "{name} aktif lagi.",
-      "memoryRaised": "Game kini mendapat memori sebesar {memory}. Jalankan lagi.",
+      "memoryRaised": "Game kini mendapat memori sebesar {memory}.",
       "javaChosen": "Launcher sedang memasang Java {major}. Jalankan game setelah selesai.",
       "switchGraphics": "Jalankan di {backend}",
       "graphicsChosen": "Instalasi kini dijalankan di {backend}. Kamu bisa kembali memilih \"Seperti di game\" di pengaturannya.",
@@ -3056,19 +3056,19 @@
         "start": "Cari penyebab",
         "estimate": "sekitar {runs, plural, other {# kali percobaan}}, ~{minutes} mnt",
         "worldTitle": "Cari penyebab di Dunia ini",
-        "worldOffer": "Launcher akan menonaktifkan separuh Mod lalu memainkan salinan Dunia {world} selama beberapa menit, berulang kali hingga tersisa satu atau dua Mod. Dunia aslimu tidak akan dibuka, dan semua Mod akan dikembalikan seperti semula.",
+        "worldOffer": "Launcher akan menonaktifkan separuh Mod lalu menjalankan salinan Dunia {world} selama beberapa menit, berulang kali hingga tersisa satu atau dua Mod. Dunia asli kamu tidak akan dibuka, dan semua Mod akan dikembalikan seperti semula.",
         "worldStart": "Cari di Dunia ini",
         "askingWorld": "Apakah Dunia bisa dimainkan beberapa menit tanpa crash?",
         "heading": "Pencarian penyebab",
         "reading": "Membaca Mod…",
         "run": "Percobaan {run} dari ~{about}",
-        "suspects": "{suspects, plural, other {# Mod}} masih dicurigai. Jendela game akan terbuka dan tertutup sendiri, jadi kamu tidak perlu melakukan apa pun.",
+        "suspects": "{suspects, plural, other {# Mod masih dicurigai}}. Jendela game akan terbuka dan tertutup sendiri, jadi kamu tidak perlu melakukan apa pun.",
         "stop": "Hentikan dan pulihkan",
         "asking": "Apakah game terbuka?",
         "yes": "Ya, tutup",
         "no": "Tidak",
         "found": "Crash disebabkan oleh {name}",
-        "foundPair": "Game crash saat Mod ini aktif bersamaan",
+        "foundPair": "Game crash saat kedua Mod ini aktif bersamaan",
         "foundBadge": "Ditemukan",
         "notFoundBadge": "Tidak ditemukan",
         "disable": "Nonaktifkan {name}",
@@ -3094,10 +3094,11 @@
         "close": "Tutup",
         "unfinished": "Pencarian penyebab belum selesai, dan beberapa Mod masih nonaktif.",
         "resume": "Lanjutkan",
-        "putBack": "Pulihkan seperti semula",
+        "putBack": "Pulihkan Mod",
         "damaged": "Catatan pencarian rusak, jadi Launcher tidak bisa memulihkan Mod secara otomatis. Nama file Mod yang dinonaktifkan berakhiran .disabled. Aktifkan kembali Mod tersebut di tab Mod.",
-        "forget": "Lupakan pencarian",
-        "askingHint": "Mod Skin tidak bisa memastikannya. Cek jendela game."
+        "forget": "Hapus catatan pencarian",
+        "askingHint": "Mod Skin tidak bisa memastikannya. Cek jendela game.",
+        "begin": "Mulai pencarian"
       },
       "changes": {
         "title": "Perubahan sejak game terakhir berjalan normal",
@@ -3204,22 +3205,23 @@
         "fix": "Lain kali, jangan gunakan pencarian atau pengurutan di daftar Mod. Mod dan Dunia kamu aman."
       },
       "memorySaveFix": "Tekan “Kurangi penggunaan memori” untuk memasang {mod}. Mod ini mengurangi penggunaan memori game tanpa mengubah Duniamu. Jika game masih menutup sendiri, kurangi jarak render atau hapus beberapa Mod.",
-      "memorySaved": "{mod} ditambahkan. Game kini akan memakai lebih sedikit memori. Jalankan lagi. Kamu bisa menghapus Mod ini di daftar Mod."
+      "memorySaved": "{mod} ditambahkan. Game kini akan memakai lebih sedikit memori. Jalankan lagi. Kamu bisa menghapus Mod ini di daftar Mod.",
+      "moreShort": "Selengkapnya",
+      "playAgain": "Main lagi"
     },
     "reports": {
       "offer": "Kirim laporan ke pengembang",
       "title": "Laporan ke pengembang",
       "intro": "Laporan membantu kami memperbaiki masalah game yang tertutup tiba-tiba dan menjelaskan penyebabnya dengan lebih baik. Sebelum dikirim, kamu bisa melihat seluruh isinya di bawah.",
-      "privacy": "Chat, nama pemain, IP dan alamat Server, nama Dunia, ID, serta lokasi folder pengguna kamu dihapus dari laporan. Nama dan versi Mod tetap disertakan.",
+      "privacy": "Chat, nama pemain, alamat IP dan Server, nama Dunia, ID, serta lokasi folder pengguna kamu dihapus dari laporan. Nama dan versi Mod tetap disertakan.",
       "loading": "Menyiapkan laporan…",
-      "removed": "Dihapus: {chatLines, number} baris chat, {names, number} nama, {addresses, number} alamat, {worlds, number} nama Dunia, {ids, number} ID.",
+      "removed": "Dihapus: {chatLines, plural, other {# baris chat}}, {names, plural, other {# nama}}, {addresses, plural, other {# alamat}}, {worlds, plural, other {# nama Dunia}}, {ids, plural, other {# ID}}.",
       "files": "File yang akan dikirim",
       "show": "Lihat yang akan dikirim",
       "note": "Tadi sedang apa? (opsional)",
       "noteHint": "Contoh: game tertutup tiba-tiba saat membuka Dunia setelah menambahkan Mod.",
       "send": "Kirim",
       "sending": "Mengirim…",
-      "cancel": "Batal",
       "sent": "Terima kasih! Laporan sudah dikirim.",
       "queued": "Layanan sedang tidak tersedia. Laporan sudah disimpan dan akan dikirim otomatis nanti.",
       "helped": "Apakah penjelasan ini membantu?",
@@ -3228,7 +3230,7 @@
       "thanks": "Terima kasih atas jawabanmu.",
       "failureTitle": "Launcher mengalami masalah",
       "failureKinds": {
-        "panic": "Kesalahan internal membuat sebagian Launcher berhenti bekerja.",
+        "panic": "Kesalahan internal membuat sebagian fungsi Launcher berhenti bekerja.",
         "frontend": "Terjadi kesalahan di jendela Launcher.",
         "unclean_exit": "Launcher tidak ditutup dengan benar terakhir kali.",
         "hang": "Launcher sempat tidak merespons."
@@ -3238,10 +3240,11 @@
       "dismiss": "Jangan kirim",
       "tellMore": "Ceritakan lebih lanjut",
       "reportShown": "Laporkan kesalahan ini",
-      "brokenTitle": "Layar ini berhenti bekerja",
+      "brokenTitle": "Layar ini tidak bisa ditampilkan",
       "brokenBody": "Terjadi kesalahan di jendela Launcher, tetapi bagian Launcher lainnya masih berfungsi. Coba lagi, muat ulang jendela, atau kirim laporan.",
       "tryAgain": "Coba lagi",
-      "reload": "Muat ulang jendela"
+      "reload": "Muat ulang jendela",
+      "offerShort": "Kirim laporan"
     },
     "logShare": {
       "action": "Bagikan tautan log",
@@ -3257,7 +3260,6 @@
       "tail": "File ini lebih besar dari {size}, jadi tautan hanya akan menampilkan bagian terakhir. Biasanya kesalahan ada di bagian itu.",
       "make": "Buat tautan",
       "making": "Membuat tautan…",
-      "cancel": "Batal",
       "made": "Tautan disalin. Tempelkan di tempat kamu diminta mengirim log.",
       "madeNotCopied": "Tautan siap. Salin lalu tempelkan di tempat kamu diminta mengirim log.",
       "copy": "Salin",
@@ -5013,7 +5015,10 @@
         "updateTo": "Perbarui ke {number}",
         "rollBack": "Kembali ke {number}",
         "turnOff": "Nonaktifkan",
-        "replace": "Ganti ke versi {loader}"
+        "replace": "Ganti ke versi {loader}",
+        "needed": "Dibutuhkan oleh {title}, tetapi belum terpasang.",
+        "neededVersion": "{title} membutuhkan versi{versions}, tetapi yang terpasang adalah {found}.",
+        "looking": "Memeriksa katalog…"
       },
       "launchCheck": {
         "title": "Game mungkin tidak bisa dimulai",
@@ -5033,7 +5038,8 @@
         "driverHelp": "Game pemain lain sering crash saat memakai versi driver ini. Kalau kamu tetap main, kami tidak akan menanyakan lagi soal versi ini.",
         "driverText": "Game sering crash saat memakai driver {maker} {version}. Driver yang lebih baru mungkin bisa mengatasinya.",
         "driverTextFix": "Game sering crash saat memakai driver {maker} {version}. Masalah ini sudah diperbaiki di versi {fix}.",
-        "driverUpdate": "Perbarui driver grafis"
+        "driverUpdate": "Perbarui driver grafis",
+        "help": "Launcher sudah membaca file Mod dan menemukan apa yang kurang. Kadang game tetap bisa dimulai."
       },
       "world": {
         "title": "Tambahkan peta {title} ke {name}",
@@ -5495,7 +5501,7 @@
           "popular-week": "Proyek dengan kenaikan unduhan terbanyak minggu ini",
           "new": "Ditambahkan ke katalog dalam {days, plural, other {# hari terakhir}}",
           "players-packs": "Modpack yang diterbitkan pemain di katalog",
-          "by-players": "Dibuat oleh pemain pengguna Launcher"
+          "by-players": "Dibuat oleh pemain pengguna Fenek Launcher"
         },
         "add": "Tambah",
         "open": "Buka",
@@ -5503,7 +5509,7 @@
         "resume": "Kamu berhenti di sini {when}",
         "nothingHint": "Coba kata lain atau kurangi filter.",
         "showAll": "Tampilkan juga yang tidak cocok",
-        "askCatalog": "Minta ditambahkan ke katalog",
+        "askCatalog": "Usulkan ke katalog",
         "categoryNames": {
           "mod": {
             "optimization": "Performa",
@@ -5568,7 +5574,7 @@
             "technology": "Teknologi & fiksi ilmiah",
             "magic": "Sihir",
             "quests": "Misi",
-            "challenging": "Hardcore & ahli",
+            "challenging": "Hardcore & sulit",
             "combat": "Pertarungan & PvP",
             "kitchen-sink": "Serbaada",
             "lightweight": "Ringan",
@@ -5588,7 +5594,9 @@
           }
         },
         "ownVersion": "Instalasi ini",
-        "versionList": "Versi game"
+        "versionList": "Versi game",
+        "leftOut": "Tidak ada yang cocok dengan semua kata pencarianmu. Ini hasil tanpa kata: {words}.",
+        "anyWords": "Tidak ada yang cocok dengan semua kata pencarianmu. Ini hasil yang paling mendekati."
       },
       "share": {
         "button": "Bagikan",
@@ -6217,7 +6225,7 @@
         "title": "{room} terbuka",
         "players": "{count, plural, =0 {Belum ada yang bermain} other {# pemain: {names}}}",
         "health": "{tps} TPS, {ms} ms per tick",
-        "behind": "{count, plural, other {Server tertinggal # kali dalam 10 menit terakhir}}",
+        "behind": "{count, plural, other {Server mengalami lag # kali dalam 10 menit terakhir}}",
         "phases": {
           "starting": "Memulai",
           "ready": "Terbuka",
@@ -6235,7 +6243,7 @@
         },
         "unclean": "Server Dunia tidak berhenti dengan benar, jadi beberapa menit terakhir mungkin belum tersimpan.",
         "hostPlays": "Tekan Main untuk masuk ke Duniamu. Teman bisa bergabung selama Dunia terbuka.",
-        "reopening": "Koneksi ke Server Dunia kami terputus selama 30 detik (komputer masuk mode tidur atau Server tidak merespons), jadi koneksi teman-temanmu terputus. Ruang sedang dibuka lagi, dan mereka akan terhubung kembali secara otomatis.",
+        "reopening": "Koneksi ke Server Dunia kami terputus selama 30 detik (komputermu masuk mode tidur atau Server tidak merespons), jadi koneksi teman-temanmu terputus. Ruang sedang dibuka lagi, dan mereka akan terhubung kembali secara otomatis.",
         "titleUnknown": "Duniamu terbuka",
         "titleStopping": "{room} sedang disimpan dan ditutup",
         "titleClosed": "{room} ditutup",
@@ -6247,19 +6255,21 @@
         "restartMod": "Mod “{mod}” mungkin penyebabnya.",
         "restartCount": "Mulai ulang dalam satu jam ini: {count} dari {limit}.",
         "rescue": {
-          "title": "{count, plural, other {Server mengalami crash # kali dalam satu jam, jadi Dunia ditutup. Duniamu sudah disimpan.}}",
+          "title": "{count, plural, other {Server mengalami crash # kali dalam satu jam, jadi Dunia ditutup.}}",
           "mod": "Mod “{mod}” mungkin penyebabnya.",
-          "modShared": "Teman-temanmu juga membutuhkan Mod ini, jadi Mod ini hanya bisa dinonaktifkan untuk semua orang lewat daftar Mod Dunia.",
+          "modShared": "Teman-temanmu juga membutuhkan Mod ini, jadi kamu perlu membuka daftar Mod Dunia dan menonaktifkannya untuk semua orang.",
           "restore": "Pulihkan Cadangan dari {time}",
           "restoreHint": "Cadangan ini dibuat sebelum Server pertama kali mengalami crash. Semua yang dibangun setelahnya akan hilang.",
           "disable": "Nonaktifkan “{mod}”",
           "disableHint": "Mod ini hanya berjalan di Server, jadi teman-temanmu tidak perlu mengubah apa pun.",
           "report": "Kirim laporan",
           "reportHint": "Kami akan mencari tahu penyebab Server terus mengalami crash. Laporan berisi log Server dan daftar Mod, tanpa Nama Pemain atau alamat.",
-          "restoreConfirm": "Pulihkan Dunia ke Cadangan dari {time}? Semua yang dibangun setelahnya akan hilang. Dunia saat ini juga akan disimpan sebagai Cadangan.",
+          "restoreConfirm": "Pulihkan Dunia dari Cadangan dari {time}? Semua yang dibangun setelahnya akan hilang. Dunia saat ini juga akan disimpan sebagai Cadangan.",
           "restored": "Dunia telah dipulihkan dari Cadangan. Tekan Main untuk membukanya lagi.",
           "disabled": "Mod “{mod}” dinonaktifkan di Server. Tekan Main untuk membuka Dunia lagi.",
-          "sent": "Laporan terkirim. Terima kasih!"
+          "sent": "Laporan terkirim. Terima kasih!",
+          "saved": "Duniamu sudah disimpan.",
+          "lastMinutes": "Beberapa menit terakhir mungkin belum tersimpan."
         },
         "memory": "Memori: {used} dari {max}"
       },
@@ -6713,7 +6723,7 @@
         "spare": "Cadangan",
         "silent": "Tak merespons",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Ping dari komputer ini, diukur {when}.",
+        "measured": "Ping diukur {when}.",
         "notMeasured": "Ping belum diukur.",
         "measuring": "Mengukur ping…",
         "map": "Peta relai kami",
@@ -7787,11 +7797,11 @@
       "title": "Teman",
       "close": "Tutup",
       "allChats": "Semua chat",
-      "signedOut": "Teman, chat, dan undangan Dunia perlu Akun Launcher agar bisa diakses dari komputer mana pun. Akunnya gratis.",
+      "signedOut": "Kamu perlu Akun Launcher gratis untuk menambah teman, chat, dan mengirim undangan ke Dunia. Masuk di komputer mana pun untuk melihat teman, chat, dan undanganmu.",
       "offline": "Tidak terhubung. Mencoba lagi…",
       "noFriends": "Belum ada teman. Tambahkan lewat Nama Pemain.",
       "noRequests": "Tidak ada permintaan.",
-      "incoming": "Ingin berteman",
+      "incoming": "Permintaan pertemanan",
       "outgoing": "Terkirim",
       "addLabel": "Tambah teman lewat Nama Pemain",
       "addHint": "Nama Pemain harus persis seperti yang terlihat di Launcher.",
@@ -7829,7 +7839,7 @@
       "reportReason": "Apa masalahnya?",
       "linkWarning": "Pesan ini berisi tautan ke luar Launcher. Jangan pernah memasukkan kata sandi Akun di sana, dan pasang Mod hanya dari katalog.",
       "spreadWarning": "Tautan ini dikirim ke banyak teman dalam beberapa menit. Akun yang diretas sering melakukan ini, jadi jangan buka tautannya.",
-      "spreadBanner": "Akun {nick} mungkin diretas: tautan yang sama dikirim dari Akunnya ke banyak teman. Jangan buka tautannya atau kirim kode apa pun. Hubungi temanmu lewat cara lain.",
+      "spreadBanner": "Akun {nick} mungkin diretas: tautan yang sama dikirim dari Akunnya ke banyak teman. Jangan buka tautannya atau kirim kode apa pun. Hubungi temanmu di luar chat ini dan tanyakan apakah dia yang mengirimnya.",
       "secretWarning": "Pesan ini meminta kata sandi atau kode. Jangan berikan kepada siapa pun, termasuk teman. Begitulah cara orang mencuri Akun. Jika pesannya tidak seperti temanmu biasanya, Akunnya mungkin diretas.",
       "secretGive": "Sepertinya kamu akan mengirim kata sandi atau kode masuk. Penipu meminta hal ini, bahkan dengan menyamar sebagai teman.",
       "secretGiveSend": "Tetap kirim",
@@ -8224,7 +8234,6 @@
         "suggested": "Terima kasih! Tim akan melihat apa yang perlu ditambahkan ke halaman bantuan.",
         "suggestedMark": "Terkirim ke tim",
         "show": "Tampilkan: {place}",
-        "openProject": "Buka {title}",
         "act": {
           "doIt": "Lakukan",
           "undo": "Urungkan",
@@ -8241,7 +8250,6 @@
           "installNoFit": "Tidak ada versi {title} yang cocok untuk Instalasi ini",
           "place": "Instalasi {name} · Minecraft {version}",
           "into": "Ke {name} · Minecraft {version}",
-          "openProject": "Buka halamannya",
           "installDone": "{title} sudah terpasang",
           "already": "Di sini sudah begitu",
           "memory": "Memori untuk game: {amount}",
@@ -8374,7 +8382,9 @@
           "askAgain": "Itu tidak membantu. Coba beri jawaban lain."
         }
       },
-      "safetyTipShort": "Jangan pernah beri tahu siapa pun kata sandi atau kode dari email dan SMS, bahkan temanmu."
+      "safetyTipShort": "Jangan pernah beri tahu siapa pun kata sandi atau kode dari email dan SMS, bahkan temanmu.",
+      "askTitle": "Masuk untuk tanya Fenek",
+      "askSignedOut": "Pertanyaanmu sudah disimpan. Setelah masuk, kamu bisa melihatnya di sini. Akunnya gratis."
     },
     "voice": {
       "call": "Telepon",
@@ -11011,8 +11021,6 @@
     "The request to the game is too long.": "Permintaan untuk game terlalu panjang.",
     "The review is too big. Remove a picture or a long file.": "Ukuran ulasan terlalu besar. Hapus gambar atau file yang panjang.",
     "The room ID isn’t valid.": "ID Ruang tidak valid.",
-    "The room uses a different Minecraft version than its installation.": "Versi Minecraft di Ruang berbeda dari versi di Installasinya.",
-    "The room uses a different mod loader than its installation.": "Mod Loader di Ruang berbeda dari Mod Loader di Installasinya.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "Mod di Ruang telah berubah atau belum siap. Coba lagi sebentar.",
     "The game session disappeared.": "Sesi game hilang.",
     "The run folder path isn’t valid.": "Jalur folder peluncuran tidak valid.",

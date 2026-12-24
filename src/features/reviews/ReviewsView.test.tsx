@@ -72,7 +72,7 @@ describe('ReviewsView', () => {
     // Logs are attached to a problem unless the player says otherwise.
     expect(await screen.findByText('launcher.log')).toBeVisible();
     expect(
-      screen.getByText('Removed: 0 chat lines, 1 names, 0 addresses, 0 world names, 0 IDs.'),
+      screen.getByText('Removed: 0 chat lines, 1 name, 0 addresses, 0 world names, 0 IDs.'),
     ).toBeVisible();
     const send = screen.getByRole('button', { name: 'Send' });
     // Send says what is missing instead of staying grey without a word.

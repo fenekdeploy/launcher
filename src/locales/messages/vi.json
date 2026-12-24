@@ -2773,7 +2773,7 @@
       "cause": "Nguyên nhân",
       "fix": "Cách xử lý",
       "known": "Giải pháp từ nhóm phát triển trình khởi chạy",
-      "evidence": "Các dòng cho thấy lỗi",
+      "evidence": "Các dòng nhật ký có lỗi",
       "suspects": "Theo báo cáo sự cố, các mod sau có thể là nguyên nhân: {mods}",
       "report": "Báo cáo sự cố: {file}",
       "exitCode": "Mã thoát {code}",
@@ -2785,19 +2785,19 @@
       "updateMod": "Cập nhật {title}",
       "unpinAndUpdate": "Bỏ ghim và cập nhật {title}",
       "installMod": "Cài đặt {title}",
-      "tellMore": "Cho chúng tôi biết thêm",
+      "tellMore": "Nhắn cho chúng tôi",
       "moreOnSite": "Xem thêm trên web",
       "afterUpdate": "Trò chơi đã dừng sau khi các mod được thay đổi.",
       "disableMod": "Tắt {name}",
       "raiseMemory": "Cấp {memory} cho trò chơi",
       "installJava": "Cài Java {major}",
-      "modOff": "Đã tắt {name}. Hãy khởi động lại trò chơi. Bạn có thể bật lại mod tại đây hoặc trong danh sách mod.",
+      "modOff": "Đã tắt {name}. Bạn có thể bật lại mod tại đây hoặc trong danh sách mod.",
       "modOn": "Bật lại",
       "modBackOn": "Đã bật lại {name}.",
-      "memoryRaised": "Trò chơi hiện được cấp {memory} bộ nhớ. Hãy khởi động lại trò chơi.",
+      "memoryRaised": "Trò chơi hiện được cấp {memory} bộ nhớ.",
       "javaChosen": "Trình khởi chạy đang cài Java {major}. Hãy khởi động trò chơi khi cài xong.",
       "switchGraphics": "Chạy bằng {backend}",
-      "graphicsChosen": "Bản cài đặt hiện chạy bằng {backend}. Bạn có thể chuyển lại sang \"Như trong trò chơi\" trong phần cài đặt của bản này.",
+      "graphicsChosen": "Bản cài đặt hiện chạy bằng {backend}. Bạn có thể chuyển lại sang “Như trong trò chơi” trong phần cài đặt của bản này.",
       "compatFix": "Hãy cài trình điều khiển mới nhất từ trang web của nhà sản xuất card đồ họa. Nếu không có bản mới hơn, hãy bật chế độ tương thích: trò chơi sẽ chạy chậm hơn nhưng vẫn mở được.",
       "compatOn": "Đã bật chế độ tương thích. Bạn có thể tắt trong phần cài đặt của bản cài đặt này.",
       "compatRetry": "Trò chơi không mở được khi dùng kết xuất nhanh, nên trình khởi chạy đang thử lại bằng kết xuất phần mềm. Cách này chậm hơn nhưng dùng được với mọi card đồ họa.",
@@ -3096,9 +3096,10 @@
         "close": "Đóng",
         "unfinished": "Việc tìm mod gây lỗi chưa hoàn tất nên một số mod vẫn đang bị tắt.",
         "resume": "Tiếp tục",
-        "putBack": "Khôi phục như cũ",
+        "putBack": "Khôi phục mod",
         "damaged": "Bản ghi tìm kiếm bị hỏng nên trình khởi chạy không thể tự khôi phục các mod. Mod đang tắt có tên tệp kết thúc bằng .disabled. Bạn có thể bật lại trong thẻ Mod.",
-        "forget": "Xóa lần tìm kiếm"
+        "forget": "Xóa bản ghi tìm kiếm",
+        "begin": "Bắt đầu tìm kiếm"
       },
       "changes": {
         "title": "Thay đổi từ lần chơi ổn định gần nhất",
@@ -3204,22 +3205,23 @@
         "fix": "Lần sau, bạn đừng tìm kiếm hay sắp xếp trong danh sách mod. Các mod và thế giới của bạn vẫn ổn."
       },
       "memorySaveFix": "Nhấn “Dùng ít bộ nhớ hơn” để cài mod {mod}. Mod này giúp trò chơi dùng ít bộ nhớ hơn mà không thay đổi thế giới của bạn. Nếu trò chơi vẫn tự đóng, hãy giảm khoảng cách kết xuất hoặc gỡ bớt mod.",
-      "memorySaved": "Đã thêm mod {mod}. Trò chơi sẽ dùng ít bộ nhớ hơn. Hãy khởi động lại trò chơi. Bạn có thể gỡ mod trong danh sách mod."
+      "memorySaved": "Đã thêm mod {mod}. Trò chơi sẽ dùng ít bộ nhớ hơn. Hãy khởi động lại trò chơi. Bạn có thể gỡ mod trong danh sách mod.",
+      "moreShort": "Xem thêm",
+      "playAgain": "Chơi lại"
     },
     "reports": {
       "offer": "Gửi báo cáo cho nhà phát triển",
       "title": "Báo cáo cho nhà phát triển",
-      "intro": "Báo cáo giúp chúng tôi khắc phục lỗi văng game và giải thích rõ hơn. Bạn có thể xem toàn bộ nội dung bên dưới trước khi gửi.",
-      "privacy": "Nội dung trò chuyện, tên người chơi, IP và địa chỉ máy chủ, tên thế giới, ID và đường dẫn thư mục cá nhân của bạn đều được xóa khỏi báo cáo. Tên và phiên bản mod vẫn được giữ lại.",
+      "intro": "Báo cáo giúp chúng tôi khắc phục lỗi văng ứng dụng và giải thích rõ hơn. Bạn có thể xem toàn bộ nội dung bên dưới trước khi gửi.",
+      "privacy": "Nội dung trò chuyện, tên người chơi, địa chỉ IP và địa chỉ máy chủ, tên thế giới, ID và đường dẫn thư mục cá nhân của bạn đều được xóa khỏi báo cáo. Tên và phiên bản mod vẫn được giữ lại.",
       "loading": "Đang chuẩn bị báo cáo…",
-      "removed": "Đã xóa: {chatLines, number} dòng trò chuyện, {names, number} tên, {addresses, number} địa chỉ, {worlds, number} tên thế giới, {ids, number} ID.",
+      "removed": "Đã xóa: {chatLines, plural, other {# dòng trò chuyện}}, {names, plural, other {# tên}}, {addresses, plural, other {# địa chỉ}}, {worlds, plural, other {# tên thế giới}}, {ids, plural, other {# ID}}.",
       "files": "Tệp sẽ gửi",
       "show": "Xem nội dung sẽ gửi",
       "note": "Lúc đó bạn đang làm gì? (không bắt buộc)",
       "noteHint": "Ví dụ: Game bị văng khi tôi mở một thế giới sau khi cài thêm mod.",
       "send": "Gửi",
       "sending": "Đang gửi…",
-      "cancel": "Hủy",
       "sent": "Cảm ơn bạn! Đã gửi báo cáo.",
       "queued": "Dịch vụ hiện không khả dụng. Báo cáo đã được lưu và sẽ tự động gửi sau.",
       "helped": "Lời giải thích này có hữu ích không?",
@@ -3228,7 +3230,7 @@
       "thanks": "Cảm ơn bạn đã phản hồi.",
       "failureTitle": "Trình khởi chạy gặp lỗi",
       "failureKinds": {
-        "panic": "Một lỗi nội bộ khiến một phần trình khởi chạy ngừng hoạt động.",
+        "panic": "Một lỗi nội bộ khiến một số chức năng của trình khởi chạy ngừng hoạt động.",
         "frontend": "Đã xảy ra lỗi trong cửa sổ trình khởi chạy.",
         "unclean_exit": "Lần trước, trình khởi chạy đã không đóng đúng cách.",
         "hang": "Trình khởi chạy đã ngừng phản hồi trong một lúc."
@@ -3238,10 +3240,11 @@
       "dismiss": "Không gửi",
       "tellMore": "Kể thêm",
       "reportShown": "Báo lỗi này",
-      "brokenTitle": "Màn hình này đã ngừng hoạt động",
-      "brokenBody": "Đã xảy ra lỗi trong cửa sổ trình khởi chạy, nhưng các phần khác vẫn hoạt động. Hãy thử lại, tải lại cửa sổ hoặc gửi báo cáo.",
+      "brokenTitle": "Không thể hiển thị màn hình này",
+      "brokenBody": "Đã xảy ra lỗi trong cửa sổ trình khởi chạy, nhưng các chức năng khác vẫn hoạt động. Hãy thử lại, tải lại cửa sổ hoặc gửi báo cáo.",
       "tryAgain": "Thử lại",
-      "reload": "Tải lại cửa sổ"
+      "reload": "Tải lại cửa sổ",
+      "offerShort": "Gửi báo cáo"
     },
     "logShare": {
       "action": "Chia sẻ liên kết nhật ký",
@@ -3257,7 +3260,6 @@
       "tail": "Tệp lớn hơn {size}, nên liên kết sẽ chỉ hiển thị phần cuối, cũng là nơi thường có lỗi.",
       "make": "Tạo liên kết",
       "making": "Đang tạo liên kết…",
-      "cancel": "Hủy",
       "made": "Đã sao chép liên kết. Hãy dán vào nơi bạn được yêu cầu gửi nhật ký.",
       "madeNotCopied": "Liên kết đã sẵn sàng. Hãy sao chép và dán vào nơi bạn được yêu cầu gửi nhật ký.",
       "copy": "Sao chép",
@@ -5013,7 +5015,10 @@
         "updateTo": "Cập nhật lên {number}",
         "rollBack": "Quay về {number}",
         "turnOff": "Tắt",
-        "replace": "Thay bằng bản cho {loader}"
+        "replace": "Thay bằng bản cho {loader}",
+        "needed": "Mod này cần thiết cho {title} nhưng chưa được cài đặt.",
+        "neededVersion": "{title} cần phiên bản{versions}, nhưng đang có {found}.",
+        "looking": "Đang tìm trong danh mục…"
       },
       "launchCheck": {
         "title": "Trò chơi có thể không khởi động",
@@ -5033,7 +5038,8 @@
         "driverHelp": "Những người chơi khác thường bị văng khỏi trò chơi khi dùng phiên bản trình điều khiển này. Nếu bạn vẫn khởi động trò chơi, chúng tôi sẽ không hỏi lại về phiên bản này nữa.",
         "driverText": "Trò chơi thường bị văng khi dùng trình điều khiển {maker} phiên bản {version}. Trình điều khiển mới hơn có thể khắc phục lỗi này.",
         "driverTextFix": "Trò chơi thường bị văng khi dùng trình điều khiển {maker} phiên bản {version}. Phiên bản {fix} đã khắc phục lỗi này.",
-        "driverUpdate": "Cập nhật trình điều khiển đồ họa"
+        "driverUpdate": "Cập nhật trình điều khiển đồ họa",
+        "help": "Trình khởi chạy đã đọc các tệp mod và tìm ra những gì còn thiếu. Đôi khi trò chơi vẫn khởi động được dù thiếu những thứ này."
       },
       "world": {
         "title": "Thêm bản đồ {title} vào {name}",
@@ -5466,7 +5472,7 @@
         "foundForLoader": "{count, plural, other {# dự án}} cho {loader}",
         "loadingMore": "Đang tải thêm… {shown}/{total}",
         "capped": "Đang hiện {count} mục đầu tiên. Hãy thu hẹp tìm kiếm để xem các mục còn lại.",
-        "loadFailed": "Không tải được các dự án tiếp theo.",
+        "loadFailed": "Không tải được các dự án còn lại.",
         "tryAgain": "Thử lại",
         "badGame": "Phiên bản trò chơi chỉ được chứa chữ cái, chữ số và dấu chấm, ví dụ 1.21.1.",
         "categories": "Thể loại",
@@ -5495,7 +5501,7 @@
           "popular-week": "Các dự án có lượt tải tăng nhiều nhất tuần này",
           "new": "Được thêm vào danh mục trong {days, plural, other {# ngày qua}}",
           "players-packs": "Các modpack do người chơi đăng lên danh mục",
-          "by-players": "Do người chơi dùng trình khởi chạy tạo ra"
+          "by-players": "Do người chơi dùng Fenek Launcher tạo ra"
         },
         "add": "Thêm",
         "open": "Mở",
@@ -5503,7 +5509,7 @@
         "resume": "Bạn đã dừng ở đây {when}",
         "nothingHint": "Thử từ khóa khác hoặc bớt bộ lọc.",
         "showAll": "Hiện cả mục không tương thích",
-        "askCatalog": "Yêu cầu thêm vào danh mục",
+        "askCatalog": "Đề xuất cho danh mục",
         "categoryNames": {
           "mod": {
             "optimization": "Hiệu năng",
@@ -5568,9 +5574,9 @@
             "technology": "Công nghệ & viễn tưởng",
             "magic": "Phép thuật",
             "quests": "Nhiệm vụ",
-            "challenging": "Siêu khó & chuyên gia",
+            "challenging": "Siêu khó & nâng cao",
             "combat": "Chiến đấu & PvP",
-            "kitchen-sink": "Tổng hợp nhiều mod",
+            "kitchen-sink": "Tất cả trong một",
             "lightweight": "Nhẹ",
             "vanilla-plus": "Vanilla+",
             "optimization": "Hiệu năng",
@@ -5588,7 +5594,9 @@
           }
         },
         "ownVersion": "bản cài đặt này",
-        "versionList": "Phiên bản trò chơi"
+        "versionList": "Phiên bản trò chơi",
+        "leftOut": "Không có kết quả khớp với tất cả từ bạn nhập. Đây là kết quả khi bỏ các từ: {words}.",
+        "anyWords": "Không có kết quả khớp với tất cả từ bạn nhập. Đây là những kết quả gần nhất."
       },
       "share": {
         "button": "Chia sẻ",
@@ -6247,7 +6255,7 @@
         "restartMod": "Mod “{mod}” có thể là nguyên nhân.",
         "restartCount": "Số lần khởi động lại trong giờ qua: {count}/{limit}.",
         "rescue": {
-          "title": "{count, plural, other {Máy chủ gặp sự cố # lần trong một giờ nên thế giới đã đóng. Thế giới đã được lưu.}}",
+          "title": "{count, plural, other {Máy chủ gặp sự cố # lần trong một giờ nên thế giới đã đóng.}}",
           "mod": "Mod “{mod}” có thể là nguyên nhân.",
           "modShared": "Bạn bè cũng cần mod này, nên bạn chỉ có thể tắt nó cho tất cả mọi người trong mục mod của thế giới.",
           "restore": "Khôi phục bản sao lưu từ {time}",
@@ -6259,7 +6267,9 @@
           "restoreConfirm": "Khôi phục thế giới về bản sao lưu từ {time}? Mọi thứ xây sau đó sẽ bị mất. Thế giới hiện tại cũng sẽ được lưu thành một bản sao lưu.",
           "restored": "Thế giới đã được khôi phục từ bản sao lưu. Nhấn Chơi để mở lại.",
           "disabled": "Mod “{mod}” đã được tắt trên máy chủ. Nhấn Chơi để mở lại thế giới.",
-          "sent": "Đã gửi báo cáo. Cảm ơn bạn!"
+          "sent": "Đã gửi báo cáo. Cảm ơn bạn!",
+          "saved": "Thế giới của bạn đã được lưu.",
+          "lastMinutes": "Vài phút cuối có thể chưa được lưu."
         },
         "memory": "Bộ nhớ: {used}/{max}"
       },
@@ -6713,7 +6723,7 @@
         "spare": "Dự phòng",
         "silent": "Không phản hồi",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Ping từ máy tính này, đo {when}.",
+        "measured": "Ping được đo {when}.",
         "notMeasured": "Chưa đo ping.",
         "measuring": "Đang đo ping…",
         "map": "Bản đồ trạm chuyển tiếp",
@@ -7787,11 +7797,11 @@
       "title": "Bạn bè",
       "close": "Đóng",
       "allChats": "Mọi cuộc trò chuyện",
-      "signedOut": "Bạn cần tài khoản trình khởi chạy để bạn bè, trò chuyện và lời mời vào thế giới luôn theo bạn trên mọi máy tính. Tài khoản hoàn toàn miễn phí.",
+      "signedOut": "Bạn cần tài khoản trình khởi chạy miễn phí để thêm bạn bè, trò chuyện và gửi lời mời vào thế giới. Đăng nhập trên bất kỳ máy tính nào để xem bạn bè, các cuộc trò chuyện và lời mời của bạn.",
       "offline": "Mất kết nối. Đang thử lại…",
       "noFriends": "Chưa có bạn bè. Hãy thêm bạn bằng tên người chơi.",
       "noRequests": "Không có lời mời kết bạn.",
-      "incoming": "Muốn kết bạn",
+      "incoming": "Lời mời kết bạn",
       "outgoing": "Đã gửi",
       "addLabel": "Kết bạn bằng tên người chơi",
       "addHint": "Nhập chính xác tên người chơi hiển thị trong trình khởi chạy.",
@@ -7829,7 +7839,7 @@
       "reportReason": "Tin nhắn này có vấn đề gì?",
       "linkWarning": "Tin nhắn này có liên kết dẫn ra ngoài trình khởi chạy. Đừng bao giờ nhập mật khẩu tài khoản ở đó và chỉ cài mod từ danh mục.",
       "spreadWarning": "Liên kết này đã được gửi cho nhiều bạn bè chỉ trong vài phút. Tài khoản bị hack thường làm vậy, nên đừng mở liên kết.",
-      "spreadBanner": "Tài khoản của {nick} có thể đã bị hack: cùng một liên kết đã được gửi từ tài khoản này cho nhiều bạn bè. Đừng mở liên kết hay gửi bất kỳ mã nào. Hãy hỏi lại người bạn đó bằng cách khác.",
+      "spreadBanner": "Tài khoản của {nick} có thể đã bị hack: cùng một liên kết đã được gửi từ tài khoản này cho nhiều bạn bè. Đừng mở liên kết hay gửi bất kỳ mã nào. Hãy liên lạc với người bạn đó ngoài cuộc trò chuyện này để hỏi xem có đúng là họ đã gửi liên kết không.",
       "secretWarning": "Tin nhắn này đang xin mật khẩu hoặc mã. Đừng đưa cho bất kỳ ai, kể cả bạn bè. Kẻ xấu dùng cách này để đánh cắp tài khoản. Nếu cách nhắn không giống bạn của bạn, tài khoản của họ có thể đã bị hack.",
       "secretGive": "Có vẻ bạn đang gửi mật khẩu hoặc mã đăng nhập. Kẻ lừa đảo thường xin những thông tin này, thậm chí giả làm bạn bè.",
       "secretGiveSend": "Vẫn gửi",
@@ -7918,7 +7928,7 @@
       "nobodyOnline": "Hiện không có bạn bè nào đang mở trình khởi chạy.",
       "moreOnline": "{count, plural, other {Và # người khác đang trực tuyến}}",
       "wantsToBeFriends": "Muốn kết bạn với bạn",
-      "allRequests": "{count, plural, =1 {Mở yêu cầu} other {Tất cả # yêu cầu}}",
+      "allRequests": "{count, plural, =1 {Mở lời mời} other {Tất cả # lời mời}}",
       "onlineCount": "Trực tuyến · {count, number}",
       "noChatYet": "Chưa trò chuyện",
       "yourNick": "Tên người chơi của bạn",
@@ -8224,7 +8234,6 @@
         "suggested": "Cảm ơn bạn! Đội ngũ hỗ trợ sẽ xem cần bổ sung gì vào các trang trợ giúp.",
         "suggestedMark": "Đã gửi đến đội ngũ hỗ trợ",
         "show": "Hiển thị: {place}",
-        "openProject": "Mở {title}",
         "act": {
           "doIt": "Thực hiện",
           "undo": "Hoàn tác",
@@ -8241,7 +8250,6 @@
           "installNoFit": "{title} không có phiên bản phù hợp với bản cài đặt này",
           "place": "Bản cài đặt {name} · Minecraft {version}",
           "into": "Vào {name} · Minecraft {version}",
-          "openProject": "Mở trang",
           "installDone": "Đã cài đặt {title}",
           "already": "Ở đây đã thiết lập như vậy rồi",
           "memory": "Bộ nhớ cho game: {amount}",
@@ -8374,7 +8382,9 @@
           "askAgain": "Câu trả lời này chưa giúp được tôi. Hãy thử trả lời theo cách khác."
         }
       },
-      "safetyTipShort": "Đừng cho ai biết mật khẩu hay mã trong email và tin nhắn SMS, kể cả bạn bè."
+      "safetyTipShort": "Đừng cho ai biết mật khẩu hay mã trong email và tin nhắn SMS, kể cả bạn bè.",
+      "askTitle": "Đăng nhập để hỏi Fenek",
+      "askSignedOut": "Câu hỏi của bạn đã được lưu. Bạn sẽ thấy câu hỏi ở đây sau khi đăng nhập. Tài khoản hoàn toàn miễn phí."
     },
     "voice": {
       "call": "Gọi",
@@ -11011,8 +11021,6 @@
     "The request to the game is too long.": "Yêu cầu gửi đến trò chơi quá dài.",
     "The review is too big. Remove a picture or a long file.": "Bài đánh giá quá lớn. Hãy bỏ bớt ảnh hoặc tệp dài.",
     "The room ID isn’t valid.": "Mã định danh phòng không hợp lệ.",
-    "The room uses a different Minecraft version than its installation.": "Phòng dùng phiên bản Minecraft khác với bản cài đặt của phòng.",
-    "The room uses a different mod loader than its installation.": "Phòng dùng trình tải mod khác với bản cài đặt của phòng.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "Các mod của phòng đã thay đổi hoặc chưa sẵn sàng. Hãy thử lại sau giây lát.",
     "The game session disappeared.": "Không còn tìm thấy lần chạy này.",
     "The run folder path isn’t valid.": "Đường dẫn thư mục chạy không hợp lệ.",

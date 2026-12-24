@@ -32,8 +32,14 @@ describe('CrashSearchOffer', () => {
   it('offers a search only when the core says it can help, and starts it', async () => {
     const calls = backend({ bisect_offer: { mods: 42, runs: 8, minutes: 6 } });
     render(<CrashSearchOffer instanceId={ID} runId={RUN} busy={false} />);
-    expect(await screen.findByText('about 8 runs, ~6 min')).toBeVisible();
+    fireEvent.click(await screen.findByRole('button', { name: 'Find the culprit' }));
+    // The game will open and close by itself: the player hears of it before it starts.
+    expect(screen.getByText('about 8 runs, ~6 min')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByText('about 8 runs, ~6 min')).toBeNull();
+    expect(calls.some((c) => c.cmd === 'bisect_start')).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Find the culprit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start the search' }));
     await waitFor(() => {
       expect(sent(calls, 'bisect_start')).toEqual([
         expect.objectContaining({ instanceId: ID, runId: RUN }),
@@ -55,10 +61,10 @@ describe('CrashSearchOffer', () => {
     render(
       <CrashSearchOffer instanceId={ID} runId={RUN} busy={false} world="home" worldName="Home" />,
     );
-    expect(await screen.findByText('about 6 runs, ~14 min')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: /Help: .*Find the culprit in this world/ }));
-    expect(screen.getByText(/plays a copy of .*Home/)).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Search in this world' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Search in this world' }));
+    expect(screen.getByText('about 6 runs, ~14 min')).toBeVisible();
+    expect(screen.getByText(/runs a copy of .*Home/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Start the search' }));
     await waitFor(() => {
       expect(sent(calls, 'bisect_start')).toEqual([
         expect.objectContaining({ instanceId: ID, runId: RUN, world: 'home' }),
@@ -78,8 +84,9 @@ describe('CrashSearchOffer', () => {
       return null;
     });
     render(<CrashSearchOffer instanceId={ID} runId={RUN} busy={false} world="home" />);
-    expect(await screen.findByText('about 6 runs, ~3 min')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Find the culprit' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Find the culprit' }));
+    expect(screen.getByText('about 6 runs, ~3 min')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Start the search' }));
     await waitFor(() => {
       expect(sent(calls, 'bisect_start')).toHaveLength(1);
     });
@@ -178,6 +185,6 @@ describe('CrashSearch', () => {
     backend();
     show({ state: 'unfinished', runs: 4 }, true);
     expect(screen.getByRole('button', { name: 'Resume' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Put back as it was' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Restore mods' })).toBeDisabled();
   });
 });

@@ -2773,7 +2773,7 @@
       "cause": "Orsak",
       "fix": "Vad du kan göra",
       "known": "Lösning från launcherteamet",
-      "evidence": "Rader som visar det",
+      "evidence": "Loggrader med felet",
       "suspects": "Moddar som kraschrapporten pekar ut: {mods}",
       "report": "Kraschrapport: {file}",
       "exitCode": "Avslutningskod {code}",
@@ -2785,16 +2785,16 @@
       "updateMod": "Uppdatera {title}",
       "unpinAndUpdate": "Lossa och uppdatera {title}",
       "installMod": "Installera {title}",
-      "tellMore": "Berätta mer",
+      "tellMore": "Skriv till oss",
       "moreOnSite": "Mer på webbplatsen",
       "afterUpdate": "Spelet stannade efter att moddarna ändrades.",
       "disableMod": "Stäng av {name}",
       "raiseMemory": "Ge spelet {memory}",
       "installJava": "Installera Java {major}",
-      "modOff": "{name} är avstängd. Starta spelet igen. Du kan slå på modden igen här eller i modlistan.",
+      "modOff": "{name} är avstängd. Du kan slå på modden igen här eller i modlistan.",
       "modOn": "Slå på igen",
       "modBackOn": "{name} är på igen.",
-      "memoryRaised": "Spelet har nu {memory} minne. Starta det igen.",
+      "memoryRaised": "Spelet har nu {memory} minne.",
       "javaChosen": "Launchern installerar Java {major}. Starta spelet när installationen är klar.",
       "switchGraphics": "Starta med {backend}",
       "graphicsChosen": "Installationen startar nu med {backend}. Du kan byta tillbaka till ”Som i spelet” i dess inställningar.",
@@ -3053,7 +3053,7 @@
       },
       "search": {
         "title": "Hitta boven",
-        "offer": "Launchern stänger av hälften av moddarna och startar spelet till huvudmenyn, om och om igen, tills bara en mod eller ett par moddar återstår. Inga världar öppnas och alla moddar återställs som de var.",
+        "offer": "Launchern stänger av hälften av moddarna, startar spelet och väntar tills huvudmenyn visas, om och om igen, tills bara en mod eller ett par moddar återstår. Inga världar öppnas och alla moddar återställs som de var.",
         "start": "Hitta boven",
         "estimate": "cirka {runs, plural, one {# start} other {# starter}}, ~{minutes} min",
         "worldTitle": "Hitta boven i den här världen",
@@ -3096,9 +3096,10 @@
         "close": "Stäng",
         "unfinished": "Sökningen efter boven är inte klar, så vissa moddar är fortfarande avstängda.",
         "resume": "Fortsätt",
-        "putBack": "Återställ som förut",
+        "putBack": "Återställ moddar",
         "damaged": "Sökinformationen är skadad, så launchern kan inte återställa moddarna automatiskt. Avstängda moddar har .disabled i slutet av filnamnet. Slå på dem igen på fliken Moddar.",
-        "forget": "Glöm sökningen"
+        "forget": "Ta bort sökningen",
+        "begin": "Starta sökningen"
       },
       "changes": {
         "title": "Vad har ändrats sedan spelet senast fungerade?",
@@ -3204,7 +3205,9 @@
         "fix": "Undvik att söka eller sortera i modlistan nästa gång. Dina moddar och världar är oskadda."
       },
       "memorySaveFix": "Tryck på ”Använd mindre minne” för att installera {mod}. Modden minskar spelets minnesanvändning utan att ändra din värld. Om spelet ändå stängs, sänk renderingsavståndet eller ta bort några moddar.",
-      "memorySaved": "{mod} har lagts till. Spelet använder nu mindre minne. Starta det igen. Du kan ta bort modden i modlistan."
+      "memorySaved": "{mod} har lagts till. Spelet använder nu mindre minne. Starta det igen. Du kan ta bort modden i modlistan.",
+      "moreShort": "Läs mer",
+      "playAgain": "Spela igen"
     },
     "reports": {
       "offer": "Skicka en rapport till utvecklarna",
@@ -3212,14 +3215,13 @@
       "intro": "Rapporter hjälper oss att fixa krascher och förklara dem bättre. Nedan kan du se allt som skickas innan du skickar rapporten.",
       "privacy": "Chatt, spelarnamn, IP- och serveradresser, världsnamn, ID:n och sökvägen till din hemmapp tas bort. Moddarnas namn och versioner finns kvar.",
       "loading": "Förbereder rapporten…",
-      "removed": "Borttaget: chattrader: {chatLines, number}, namn: {names, number}, adresser: {addresses, number}, världsnamn: {worlds, number}, ID:n: {ids, number}.",
+      "removed": "Borttaget: {chatLines, plural, one {# chattrad} other {# chattrader}}, {names, plural, one {# namn} other {# namn}}, {addresses, plural, one {# adress} other {# adresser}}, {worlds, plural, one {# världsnamn} other {# världsnamn}}, {ids, plural, one {# ID} other {# ID:n}}.",
       "files": "Filer att skicka",
       "show": "Visa vad som skickas",
       "note": "Vad gjorde du? (valfritt)",
       "noteHint": "Till exempel: spelet kraschade när jag öppnade en värld efter att ha lagt till moddar.",
       "send": "Skicka",
       "sending": "Skickar…",
-      "cancel": "Avbryt",
       "sent": "Tack! Rapporten har skickats.",
       "queued": "Tjänsten är inte tillgänglig just nu. Rapporten har sparats och skickas automatiskt senare.",
       "helped": "Var förklaringen till hjälp?",
@@ -3228,7 +3230,7 @@
       "thanks": "Tack för ditt svar.",
       "failureTitle": "Ett problem uppstod i launchern",
       "failureKinds": {
-        "panic": "Ett internt fel stoppade en del av launchern.",
+        "panic": "Ett internt fel gjorde att vissa funktioner i launchern slutade fungera.",
         "frontend": "Ett fel uppstod i launcherns fönster.",
         "unclean_exit": "Launchern stängdes inte korrekt förra gången.",
         "hang": "Launchern slutade svara en stund."
@@ -3238,10 +3240,11 @@
       "dismiss": "Skicka inte",
       "tellMore": "Berätta mer",
       "reportShown": "Rapportera felet",
-      "brokenTitle": "Den här vyn slutade fungera",
+      "brokenTitle": "Den här vyn kunde inte visas",
       "brokenBody": "Ett fel uppstod i launcherns fönster, men resten av launchern fungerar fortfarande. Försök igen, ladda om fönstret eller skicka en rapport.",
       "tryAgain": "Försök igen",
-      "reload": "Ladda om fönstret"
+      "reload": "Ladda om fönstret",
+      "offerShort": "Skicka en rapport"
     },
     "logShare": {
       "action": "Dela logglänk",
@@ -3257,7 +3260,6 @@
       "tail": "Filen är större än {size}, så länken visar bara den sista delen. Det är oftast där felet finns.",
       "make": "Skapa länk",
       "making": "Skapar länken…",
-      "cancel": "Avbryt",
       "made": "Länken har kopierats. Klistra in den där du blev ombedd att dela din logg.",
       "madeNotCopied": "Länken är klar. Kopiera den och klistra in den där du blev ombedd att dela din logg.",
       "copy": "Kopiera",
@@ -5013,7 +5015,10 @@
         "updateTo": "Uppdatera till {number}",
         "rollBack": "Gå tillbaka till {number}",
         "turnOff": "Stäng av",
-        "replace": "Byt till versionen för {loader}"
+        "replace": "Byt till versionen för {loader}",
+        "needed": "Krävs av {title}, men är inte installerad.",
+        "neededVersion": "{title} kräver version{versions}, men du har {found}.",
+        "looking": "Söker i katalogen…"
       },
       "launchCheck": {
         "title": "Spelet kanske inte startar",
@@ -5033,7 +5038,8 @@
         "driverHelp": "Spelet kraschar ofta för andra spelare med den här drivrutinsversionen. Om du startar ändå frågar vi inte om den här versionen igen.",
         "driverText": "Spelet kraschar ofta med grafikdrivrutinen {version} från {maker}. En nyare drivrutin kan lösa problemet.",
         "driverTextFix": "Spelet kraschar ofta med grafikdrivrutinen {version} från {maker}. I version {fix} är problemet löst.",
-        "driverUpdate": "Uppdatera grafikdrivrutinen"
+        "driverUpdate": "Uppdatera grafikdrivrutinen",
+        "help": "Launchern har läst moddarnas filer och hittat vad som saknas. Ibland startar spelet ändå."
       },
       "world": {
         "title": "Lägg till kartan {title} i {name}",
@@ -5495,7 +5501,7 @@
           "popular-week": "Projekt där antalet nedladdningar ökade mest den här veckan",
           "new": "Tillagda i katalogen under {days, plural, one {det senaste dygnet} other {de senaste # dagarna}}",
           "players-packs": "Modpaket som spelare har publicerat i katalogen",
-          "by-players": "Skapade av spelare som använder launchern"
+          "by-players": "Skapade av spelare som använder Fenek Launcher"
         },
         "add": "Lägg till",
         "open": "Öppna",
@@ -5503,7 +5509,7 @@
         "resume": "Du stannade här {when}",
         "nothingHint": "Prova andra ord eller färre filter.",
         "showAll": "Visa även inkompatibla",
-        "askCatalog": "Be katalogen lägga till det",
+        "askCatalog": "Föreslå för katalogen",
         "categoryNames": {
           "mod": {
             "optimization": "Prestanda",
@@ -5588,7 +5594,9 @@
           }
         },
         "ownVersion": "den här installationen",
-        "versionList": "Spelversioner"
+        "versionList": "Spelversioner",
+        "leftOut": "Inget matchade alla sökord. Här är det vi hittade utan orden: {words}.",
+        "anyWords": "Inget matchade alla sökord. Här är de närmaste träffarna."
       },
       "share": {
         "button": "Dela",
@@ -6247,7 +6255,7 @@
         "restartMod": "Det verkar vara modden ”{mod}” som orsakade det.",
         "restartCount": "Omstarter den senaste timmen: {count} av {limit}.",
         "rescue": {
-          "title": "{count, plural, one {Servern kraschade # gång på en timme, så världen stängdes. Världen är sparad.} other {Servern kraschade # gånger på en timme, så världen stängdes. Världen är sparad.}}",
+          "title": "{count, plural, one {Servern kraschade # gång på en timme, så världen stängdes.} other {Servern kraschade # gånger på en timme, så världen stängdes.}}",
           "mod": "Det verkar vara modden ”{mod}” som är orsaken.",
           "modShared": "Dina vänner behöver också den här modden, så den kan bara stängas av för alla samtidigt, bland världens moddar.",
           "restore": "Återställ säkerhetskopia från {time}",
@@ -6259,7 +6267,9 @@
           "restoreConfirm": "Återställa världen från säkerhetskopian från {time}? Allt som byggts sedan dess går förlorat. Världen som den ser ut nu sparas också som en säkerhetskopia.",
           "restored": "Världen har återställts från säkerhetskopian. Tryck på Spela för att öppna den igen.",
           "disabled": "Modden ”{mod}” är avstängd på servern. Tryck på Spela för att öppna världen igen.",
-          "sent": "Rapporten har skickats. Tack!"
+          "sent": "Rapporten har skickats. Tack!",
+          "saved": "Din värld är sparad.",
+          "lastMinutes": "De senaste minuterna kanske inte har sparats."
         },
         "memory": "Minne: {used} av {max}"
       },
@@ -6713,7 +6723,7 @@
         "spare": "Reserv",
         "silent": "Inget svar",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Pingtider från den här datorn, uppmätta {when}.",
+        "measured": "Pingtiden mättes {when}.",
         "notMeasured": "Pingtiderna har inte mätts än.",
         "measuring": "Mäter pingtider…",
         "map": "Karta över våra reläservrar",
@@ -7787,14 +7797,14 @@
       "title": "Vänner",
       "close": "Stäng",
       "allChats": "Alla chattar",
-      "signedOut": "Vänner, chattar och världsinbjudningar kräver ett konto i launchern, så att de följer med dig till alla datorer. Kontot är gratis.",
+      "signedOut": "Du behöver ett gratis konto i Launcher för att lägga till vänner, chatta och bjuda in till världar. Logga in på vilken dator som helst för att se dina vänner, chattar och inbjudningar.",
       "offline": "Ingen anslutning. Försöker igen…",
       "noFriends": "Inga vänner än. Lägg till någon via deras spelarnamn.",
       "noRequests": "Inga förfrågningar.",
-      "incoming": "Vill bli vän",
+      "incoming": "Vänförfrågningar",
       "outgoing": "Skickade",
       "addLabel": "Lägg till vän via spelarnamn",
-      "addHint": "Exakt det spelarnamn som visas i launchern.",
+      "addHint": "Skriv spelarnamnet exakt som det visas i Launcher.",
       "add": "Skicka förfrågan",
       "sent": "Vänförfrågan skickad till {nick}.",
       "nowFriends": "Du och {nick} är nu vänner.",
@@ -7828,8 +7838,8 @@
       "reported": "Anmälan skickad. Tack.",
       "reportReason": "Vad är fel här?",
       "linkWarning": "Det här meddelandet innehåller en länk som leder utanför launchern. Skriv aldrig in ditt kontolösenord där och installera bara moddar från katalogen.",
-      "spreadWarning": "Den här länken skickades till många vänner på några minuter. Så gör kapade konton, så öppna den inte.",
-      "spreadBanner": "Kontot som tillhör {nick} kan ha blivit kapat: samma länk har skickats från det till många vänner. Öppna inte länken och skicka inga koder. Kontakta din vän på något annat sätt.",
+      "spreadWarning": "Den här länken skickades till många vänner på några minuter. Det händer ofta när ett konto har kapats, så öppna inte länken.",
+      "spreadBanner": "Kontot som tillhör {nick} kan ha blivit kapat: samma länk har skickats från det till många vänner. Öppna inte länken och skicka inga koder. Kontakta din vän utanför den här chatten och fråga om det var din vän som skickade länken.",
       "secretWarning": "Det här meddelandet ber om ett lösenord eller en kod. Ge aldrig ut dem till någon, inte ens en vän. Det är så konton blir stulna. Om det inte låter som din vän kan kontot ha blivit kapat.",
       "secretGive": "Det ser ut som att du skickar ett lösenord eller en inloggningskod. Bedragare ber om sådant och kan låtsas vara dina vänner.",
       "secretGiveSend": "Skicka ändå",
@@ -7847,8 +7857,8 @@
       "showOnline": "Visa för vänner när jag är online",
       "muted": "En moderator har tystat dig. Du kan inte skicka meddelanden förrän {until}.",
       "mutedForGood": "En moderator har tystat dig. Du kan inte skicka meddelanden.",
-      "banned": "En moderator har spärrat vänner och chattar för dig till {until}.",
-      "bannedForGood": "En moderator har spärrat vänner och chattar för dig.",
+      "banned": "En moderator har spärrat er åtkomst till vänner och chattar till {until}.",
+      "bannedForGood": "En moderator har spärrat er åtkomst till vänner och chattar.",
       "spam": "Skräppost",
       "declineAll": "Avböj alla",
       "emailNeeded": "Vänner och chattar blir tillgängliga när du har bekräftat din e-postadress. Öppna länken i mejlet vi skickade och tryck sedan på ”Kontrollera igen”.",
@@ -8224,7 +8234,6 @@
         "suggested": "Tack! Teamet ska se vad som kan läggas till på hjälpsidorna.",
         "suggestedMark": "Skickat till teamet",
         "show": "Visa: {place}",
-        "openProject": "Öppna {title}",
         "act": {
           "doIt": "Gör det",
           "undo": "Ångra",
@@ -8241,7 +8250,6 @@
           "installNoFit": "Det finns ingen version av {title} för den här installationen",
           "place": "Installationen {name} · Minecraft {version}",
           "into": "I {name} · Minecraft {version}",
-          "openProject": "Öppna sidan",
           "installDone": "{title} har installerats",
           "already": "Det är redan så här",
           "memory": "Minne för spelet: {amount}",
@@ -8374,7 +8382,9 @@
           "askAgain": "Det hjälpte inte. Ge ett annat svar."
         }
       },
-      "safetyTipShort": "Lämna aldrig ut ditt lösenord eller koder från mejl och sms till någon, inte ens till vänner."
+      "safetyTipShort": "Lämna aldrig ut ditt lösenord eller koder från mejl och sms till någon, inte ens till vänner.",
+      "askTitle": "Logga in för att fråga Fenek",
+      "askSignedOut": "Vi har sparat din fråga. Den finns här när du loggar in. Ett konto är gratis."
     },
     "voice": {
       "call": "Ring",
@@ -11011,8 +11021,6 @@
     "The request to the game is too long.": "Begäran till spelet är för lång.",
     "The review is too big. Remove a picture or a long file.": "Omdömet är för stort. Ta bort en bild eller en stor fil.",
     "The room ID isn’t valid.": "Rummets ID är ogiltigt.",
-    "The room uses a different Minecraft version than its installation.": "Rummet använder en annan Minecraft-version än installationen.",
-    "The room uses a different mod loader than its installation.": "Rummet använder en annan modladdare än installationen.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "Rummets moddar har ändrats eller är inte redo än. Försök igen om en stund.",
     "The game session disappeared.": "Körningen försvann.",
     "The run folder path isn’t valid.": "Sökvägen till körningsmappen är ogiltig.",

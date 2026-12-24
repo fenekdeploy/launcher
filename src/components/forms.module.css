@@ -96,10 +96,8 @@ select.select {
 }
 
 .actions {
-  display: flex;
-  flex-wrap: wrap;
+  composes: row from './ButtonRow.module.css';
   gap: var(--space-3);
-  align-items: center;
 }
 
 .form {

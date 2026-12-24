@@ -807,6 +807,8 @@ pub const MAX_RUNS: u32 = 100;
 pub const MAX_PHONE_VULKAN: u32 = 20;
 /// Distinct `phone_mod_crash` keys counted per launcher-day (Layer 4).
 pub const MAX_PHONE_MOD_CRASH: usize = 20;
+/// Distinct `pack_game` keys of one launcher in a day.
+pub const MAX_PACK_GAME: usize = 40;
 pub const MAX_RUN_KEYS: usize = 30;
 pub const MAX_MINUTES: u32 = 24 * 60;
 pub const MAX_INSTALLS: u32 = 100;
@@ -988,6 +990,8 @@ pub enum Area {
     /// A game crash by the game's version and loader, its cause and the system:
     /// `crash_game_word`, so an alert on a version's crashes can name the cause.
     CrashGame,
+    /// How a catalog's modpack went: `pack_game_word`.
+    PackGame,
     /// How a phone's 26.2+ game drew: `phone_vulkan::count::key`.
     PhoneVulkan,
     PhonePace,
@@ -1085,6 +1089,7 @@ impl Area {
             Self::PcFps => "pc_fps",
             Self::PcDriver => "pc_driver",
             Self::CrashGame => "crash_game",
+            Self::PackGame => "pack_game",
             Self::PhoneVulkan => "phone_vulkan",
             Self::PhonePace => "phone_pace",
             Self::Report => "report",
@@ -1192,6 +1197,51 @@ fn crash_game_fine(word: &str) -> bool {
         && OSES.contains(&os)
 }
 
+/// How far a catalog's modpack came: the game started, its window showed the
+/// game, or it crashed with a cause.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PackGame<'a> {
+    Run,
+    Menu,
+    Crash(&'a str),
+}
+
+/// `run/<version>/windows`, `crash/<version>/android/out_of_memory`: a modpack by its
+/// version's ID in the catalog, the same for every player who has it, and this system;
+/// `None` for an ID that is not the catalog's or a cause outside the words.
+pub fn pack_game_word(version_id: &str, step: PackGame<'_>) -> Option<String> {
+    let version = project_key(version_id)?;
+    let os = OSES
+        .iter()
+        .find(|o| **o == std::env::consts::OS)
+        .unwrap_or(&"other");
+    match step {
+        PackGame::Run => Some(format!("run/{version}/{os}")),
+        PackGame::Menu => Some(format!("menu/{version}/{os}")),
+        PackGame::Crash(kind) => kind_word(kind).then(|| format!("crash/{version}/{os}/{kind}")),
+    }
+}
+
+/// Whether `word` is one `pack_game_word` makes.
+fn pack_game_fine(word: &str) -> bool {
+    let mut parts = word.split('/');
+    let (Some(step), Some(version), Some(os), kind, None) = (
+        parts.next(),
+        parts.next(),
+        parts.next(),
+        parts.next(),
+        parts.next(),
+    ) else {
+        return false;
+    };
+    fine_project(version)
+        && OSES.contains(&os)
+        && match kind {
+            Some(kind) => step == "crash" && kind_word(kind),
+            None => matches!(step, "run" | "menu"),
+        }
+}
+
 /// What one launcher counts of an `events` key in a day, or `None` for a
 /// key that is not one of the service's.
 pub fn event_cap(key: &str) -> Option<u32> {
@@ -1217,6 +1267,9 @@ pub fn event_cap(key: &str) -> Option<u32> {
         "pc_driver" => crate::pc_driver::fine(word).then_some(crate::pc_driver::MAX_A_DAY),
         // A game crash by the game's version, its cause and the system.
         "crash_game" => crash_game_fine(word).then_some(MAX_CRASH_GAME),
+        // A catalog's modpack, once a launcher-day per key: ten tries of one player are
+        // not ten players.
+        "pack_game" => pack_game_fine(word).then_some(1),
         // How a phone's 26.2+ game drew: eight plain words, 20 a day.
         "phone_vulkan" => crate::phone_vulkan::count::fine(word).then_some(MAX_PHONE_VULKAN),
         // Android per-GPU mod crash (Layer 4): counted at most once per launcher-day per key.
@@ -1308,17 +1361,13 @@ fn event_room(events: &BTreeMap<String, u32>, key: &str) -> bool {
     if events.contains_key(key) {
         return true;
     }
-    let paths = events
-        .keys()
-        .filter(|k| k.starts_with("update_path:"))
-        .count();
-    let phone_mod_crashes = events
-        .keys()
-        .filter(|k| k.starts_with("phone_mod_crash:"))
-        .count();
+    let full = |area: &str, max: usize| {
+        key.starts_with(area) && events.keys().filter(|k| k.starts_with(area)).count() >= max
+    };
     events.len() < MAX_EVENT_KEYS
-        && (!key.starts_with("update_path:") || paths < MAX_UPDATE_PATHS)
-        && (!key.starts_with("phone_mod_crash:") || phone_mod_crashes < MAX_PHONE_MOD_CRASH)
+        && !full("update_path:", MAX_UPDATE_PATHS)
+        && !full("phone_mod_crash:", MAX_PHONE_MOD_CRASH)
+        && !full("pack_game:", MAX_PACK_GAME)
 }
 
 /// Adds `n` to an `events` key within its cap: what was added. `phone_vulkan`'s

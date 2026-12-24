@@ -1568,6 +1568,9 @@ impl LaunchService {
                     crate::stats::Area::Game,
                     if modded { "modded" } else { "plain" },
                 );
+                if let Some(pack) = crate::mods::content::catalog_pack(&root, instance_id) {
+                    crate::stats::pack_game(state, &pack.version_id, crate::stats::PackGame::Run);
+                }
                 if instance.gamepad.is_some() {
                     crate::stats::event(state, crate::stats::Area::Gamepad, "played");
                 }
@@ -2319,6 +2322,14 @@ impl LaunchService {
             if let Some(option) = catch_up.and_then(|ms| crate::compat::catch_up_option(root, ms)) {
                 launch.jvm.push(option);
             }
+            // Create's drawing library writes past its memory, which on a phone is Java's
+            // too (`FlywheelLevel.java`).
+            if plan.loader.is_some()
+                && has_mods(&game_dir)
+                && let Some(option) = crate::compat::flywheel_option(root)
+            {
+                launch.jvm.push(option);
+            }
             // The launcher's screen closes while the game plays on such a phone, leaving the
             // game its web view's memory (`phone_pace::leave_launcher`).
             launch.leave_launcher = crate::phone_pace::leave_launcher(tier);
@@ -2497,6 +2508,12 @@ impl LaunchService {
         }
         if let Some(rtx) = &rtx_launch {
             command.envs(rtx.env.iter().map(|(k, v)| (*k, v.as_str())));
+        }
+        // LabyMod's guard lets no library in that the launcher did not pin, the system's
+        // Direct3D among them: the game (26.x, Vulkan on Windows) then shows its picture
+        // through Vulkan alone. Its own switch keeps it from trying.
+        if cfg!(windows) && labymod_guard.is_some() {
+            command.env("RENDERPEARL_DISABLE_DXGI_PRESENT", "1");
         }
         // Java before 17 can't load a library from a path the system's code page lacks
         // (JDK-8195129), and LWJGL and JNA unpack theirs into the temporary folder: under
@@ -2871,6 +2888,11 @@ impl LaunchService {
         let (graphics_instance, mut graphics_seen) = (instance_id, false);
         // The game's window in compatibility mode, once a run.
         let mut compat_opened = compat.filter(|_| !probe);
+        // The same for a catalog's modpack.
+        let mut pack_opened = (!probe)
+            .then(|| crate::mods::content::catalog_pack(root, instance_id))
+            .flatten()
+            .map(|pack| pack.version_id);
         let invite_game = root.game_dir(instance_id);
         // The player's own advancements, for the Discord status; a probe
         // run is never shown.
@@ -2963,6 +2985,16 @@ impl LaunchService {
                 crate::stats::compat(
                     console_host.app_state(),
                     crate::stats::CompatStep::opened(driver),
+                );
+            }
+            if pack_opened.is_some()
+                && super::logs::shows_game_window(&line.text)
+                && let Some(pack) = pack_opened.take()
+            {
+                crate::stats::pack_game(
+                    console_host.app_state(),
+                    &pack,
+                    crate::stats::PackGame::Menu,
                 );
             }
             if !titled && super::logs::shows_game_window(&line.text) {
@@ -3307,6 +3339,14 @@ impl LaunchService {
                     )
                 }) {
                     crate::stats::event(state, crate::stats::Area::CrashGame, &word);
+                }
+                if let Some(pack) = crate::mods::content::catalog_pack(&finish_root, instance_id) {
+                    let kind = crate::console::name(&d.kind);
+                    crate::stats::pack_game(
+                        state,
+                        &pack.version_id,
+                        crate::stats::PackGame::Crash(&kind),
+                    );
                 }
                 crate::reports::count(
                     state,

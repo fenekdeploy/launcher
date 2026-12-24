@@ -1,6 +1,7 @@
 /* "Connection check", variant "Route" ( concept A). */
 .body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 
@@ -460,6 +461,7 @@
 /* The relays: nearest first, two to a row. */
 .side {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
 }
 
@@ -568,6 +570,94 @@
   color: var(--color-text-2);
   background: var(--color-surface-sunken);
   border-radius: var(--radius-md);
+}
+
+/* A phone: the check is a screen of its own, the route's marks stand at the card's ends
+   with the ping between them, and a relay is one line. */
+:root[data-android] .routeCard {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+:root[data-android] .route {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+:root[data-android] .node {
+  inline-size: 5.5rem;
+  min-inline-size: 0;
+}
+
+:root[data-android] .node.fold[data-folded],
+:root[data-android] .leg.fold[data-folded] {
+  display: none;
+}
+
+:root[data-android] .leg {
+  margin-inline: -1.375rem;
+}
+
+/* Two marks alone: at the card's ends, the line from one to the other. */
+:root[data-android] .route:has(.node[data-folded]) .node {
+  inline-size: 6.5rem;
+}
+
+.routeFacts {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+:root[data-android] .relays {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-android] .relay {
+  border-inline-end: 0;
+}
+
+:root[data-android] .relay + .relay {
+  border-block-start: 1px solid var(--color-border-soft);
+}
+
+:root[data-android] .relayButton {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: 'name state ms';
+  min-block-size: 2.75rem;
+}
+
+:root[data-android] .relayName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+}
+
+:root[data-android] .bar,
+:root[data-android] .relayState[data-spare] {
+  display: none;
+}
+
+:root[data-android] .actions {
+  position: sticky;
+  inset-block-end: calc(-1 * var(--space-4));
+  flex-wrap: nowrap;
+  margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-4));
+  padding: var(--space-3) var(--space-4);
+  border-block-start: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+}
+
+:root[data-android] .actions > button:last-child {
+  flex: none;
+  inline-size: 2.75rem;
+  padding: 0;
 }
 
 /* Still when the system asks for less motion or animations are off: no packets,

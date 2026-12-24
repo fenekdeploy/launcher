@@ -152,6 +152,26 @@ describe('ConsoleApp, steps', () => {
     ]);
   });
 
+  it('says that the game is closing under the steps too', async () => {
+    const start = (state: 'running' | 'stopping') =>
+      install({
+        kind: 'start',
+        steps: [],
+        run: { runId: 'r', kind: 'game', instanceId: 'a', state } as unknown as RunSummary,
+      });
+    core.tasks = [start('running')];
+    render(<ConsoleApp />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Stop game' }));
+    core.tasks = [start('stopping')];
+    core.revision += 1;
+    expect(
+      await screen.findByText('The game is saving the world and closing', undefined, {
+        timeout: STEPS_POLL_MS * 3,
+      }),
+    ).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Stop game' })).toBeNull();
+  });
+
   it('animates no grid beside a file, and none at all on a phone', () => {
     const grids = (phone: boolean, now: number) => {
       const { container, unmount } = render(

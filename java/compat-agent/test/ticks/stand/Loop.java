@@ -59,6 +59,8 @@ public final class Loop {
     }
 
     public static final class Frame {
+        private static final int CUT = 6;
+
         static int steps;
 
         static void frame(int due, long wait) throws InterruptedException {
@@ -69,6 +71,10 @@ public final class Loop {
                 }
                 steps++;
                 Thread.sleep(wait);
+                if (due == CUT) {
+                    // A mod that leaves the loop after a step.
+                    return;
+                }
             }
         }
 
@@ -77,6 +83,13 @@ public final class Loop {
             frame(7, wait);
             frame(30, wait);
             System.out.println("steps " + steps);
+            steps = 0;
+            frame(CUT, 0);
+            // The time between two frames is no step's.
+            Thread.sleep(2 * wait);
+            frame(CUT, wait);
+            frame(4, 0);
+            System.out.println("after a cut " + steps);
         }
     }
 }

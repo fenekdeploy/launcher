@@ -28,6 +28,7 @@ import { describeIpcError, ipc } from '../../lib/ipc';
 import { siteLinkOf } from '../../lib/siteLinks';
 import { numberLocale, strings } from '../../lib/strings';
 import { daysAgo } from '../../lib/time';
+import { withoutPart, type UnderstoodPart } from '../../lib/understood';
 import { BackToTop } from './BackToTop';
 import { CatalogTile, TileSkeletons } from './CatalogTile';
 import { GameVersionInput } from './GameVersionInput';
@@ -54,6 +55,8 @@ const onPhone = () => typeof navigator !== 'undefined' && navigator.userAgent.in
 const PAGE = 20;
 /** The list stops here; a narrower search shows the rest. */
 const MAX_HITS = 500;
+/** The list follows the words this long after the last letter typed. */
+const TYPING_MS = 400;
 /** How far below the screen the next page is asked for. */
 const AHEAD = '600px';
 const SORTS: ModsSort[] = ['relevance', 'downloads', 'trending', 'updated', 'new', 'title'];
@@ -78,6 +81,17 @@ function capOf(collection: ModsCollection | null): number | null {
 function onlyOrder(collection: ModsCollection): boolean {
   const { sort, since, source, collection: key } = collection.query;
   return sort !== null && since === null && source === null && key === null;
+}
+
+/** The order once the words change: how well projects fit while there are words, and by
+ * popularity without any. An order the player picked stays. */
+function sortFor(before: Committed, text: string, collection: ModsCollection | null): ModsSort {
+  const had = before.text.trim() !== '';
+  const has = text.trim() !== '';
+  if (has && !had && before.sort === 'downloads') return 'relevance';
+  // A collection's own order is `relevance` too.
+  if (had && !has && before.sort === 'relevance' && collection === null) return 'downloads';
+  return before.sort;
 }
 
 /** The search for one page of the list. */
@@ -225,10 +239,22 @@ export function SearchSection({
           setError(null);
           setPage((before) => {
             if (offset === 0 || before === null) {
-              return { total, hits: found.hits.slice(0, total), for: next, ended: false };
+              return {
+                total,
+                hits: found.hits.slice(0, total),
+                understood: found.understood ?? null,
+                for: next,
+                ended: false,
+              };
             }
             const hits = merged(before.hits, found.hits).slice(0, total);
-            return { total, hits, for: next, ended: hits.length === before.hits.length };
+            return {
+              ...before,
+              total,
+              hits,
+              for: next,
+              ended: hits.length === before.hits.length,
+            };
           });
           if (next.categories.length === 0 && offset === 0) {
             setBaseTotal({ key: searchKey(kind, next), total });
@@ -290,6 +316,7 @@ export function SearchSection({
 
   const commit = (patch: Partial<Committed>) => {
     const next: Committed = { ...committed, ...draft, ...patch };
+    if (patch.sort === undefined) next.sort = sortFor(committed, next.text, next.collection);
     if (!validGame(next.game.trim())) {
       setBadGame(true);
       return;
@@ -299,6 +326,22 @@ export function SearchSection({
     setDraft({ text: next.text, game: next.game, loader: next.loader, sort: next.sort });
     search(next);
   };
+
+  // The list follows the words as they are typed. A half-written game version waits for
+  // the button, and letters still being composed for their end.
+  const [composing, setComposing] = useState(false);
+  useEffect(() => {
+    if (composing || draft.text.trim() === committed.text.trim()) return;
+    if (draft.game !== committed.game) return;
+    const timer = window.setTimeout(() => {
+      commit({});
+    }, TYPING_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+    // `commit` is made anew on every render, from these.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [composing, draft, committed]);
 
   // The next page comes as the end of the list nears the screen.
   const more = page !== null && !page.ended && page.hits.length < Math.min(page.total, MAX_HITS);
@@ -344,7 +387,7 @@ export function SearchSection({
       remember(placeKey, {
         draft: d,
         committed: now,
-        page: answers ? { total: p.total, hits: p.hits } : null,
+        page: answers ? { total: p.total, hits: p.hits, understood: p.understood ?? null } : null,
         scrollY: answers ? pageScrollTop() : 0,
       });
     },
@@ -440,6 +483,21 @@ export function SearchSection({
           ? c.foundForLoader({ count: shown.total, loader: loaderName(l) })
           : t.results({ count: shown.total });
   };
+  // What the search on screen understood; the kind is the tab's own.
+  const understood =
+    page !== null && page.for.text === committed.text ? (page.understood ?? null) : null;
+  const read = (understood?.parts ?? []).filter((part) => part.what !== 'kind');
+  const partName = (part: UnderstoodPart) =>
+    part.what === 'loader' ? loaderName(part.id) : part.text;
+  const used = read.filter((part) => !part.out);
+  const leftOut = read.filter((part) => part.out).map((part) => `⁨${partName(part)}⁩`);
+  const searchNote =
+    understood?.any === true
+      ? c.anyWords
+      : leftOut.length > 0
+        ? c.leftOut({ words: leftOut.join(', ') })
+        : null;
+  const picked = committed.categories.length > 0 || committed.collection !== null;
   const status = pending === 'first' ? t.loading : page === null ? '' : foundOf(page);
   const number = (value: number) => value.toLocaleString(numberLocale());
   // Where an earlier run stopped, on the same search, past its first page.
@@ -563,6 +621,12 @@ export function SearchSection({
               value={draft.text}
               maxLength={200}
               placeholder={phone ? t.search : t.searchPlaceholder}
+              onCompositionStart={() => {
+                setComposing(true);
+              }}
+              onCompositionEnd={() => {
+                setComposing(false);
+              }}
               onChange={(event) => {
                 const link = siteLinkOf(event.target.value);
                 if (link !== null) {
@@ -622,8 +686,26 @@ export function SearchSection({
           </div>
         )}
         {!phone && switches}
-        {(committed.categories.length > 0 || committed.collection !== null) && (
+        {(used.length > 0 || picked) && (
           <div className={styles.applied} role="group" aria-label={c.applied}>
+            {used.map((part, index) => (
+              <span key={`${String(index)} ${part.typed}`} className={styles.appliedChip}>
+                <bdi>{partName(part)}</bdi>
+                <button
+                  type="button"
+                  className={styles.chipRemove}
+                  aria-label={c.remove({ name: partName(part) })}
+                  title={c.remove({ name: partName(part) })}
+                  onClick={() => {
+                    commit({ text: withoutPart(committed.text, part.typed) });
+                    // Focus in the field would open a phone's keyboard.
+                    (phone ? heading : searchBox).current?.focus();
+                  }}
+                >
+                  <Icon name="x" size={14} />
+                </button>
+              </span>
+            ))}
             {committed.collection !== null && (
               <span className={styles.appliedChip}>
                 <bdi>{collectionTitle(committed.collection)}</bdi>
@@ -669,11 +751,14 @@ export function SearchSection({
                 </span>
               );
             })}
-            <button type="button" className={styles.linkButton} onClick={reset}>
-              {c.reset}
-            </button>
+            {picked && (
+              <button type="button" className={styles.linkButton} onClick={reset}>
+                {c.reset}
+              </button>
+            )}
           </div>
         )}
+        {searchNote !== null && <p className={styles.muted}>{searchNote}</p>}
 
         {browsing && (
           <CollectionsStrip

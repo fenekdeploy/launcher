@@ -109,6 +109,13 @@ export interface ActHands {
   openWorlds: () => void;
 }
 
+/** A project's name without its tagline: "Fenek Horror" of "Fenek Horror: The Mirage
+ * Stalker — Survival Horror" (Fenek shortens it the same way in his words). */
+export function shortTitle(title: string): string {
+  const head = (/^(.*?)(?:: | — | – | \| | - )/.exec(title)?.[1] ?? title).trim();
+  return Array.from(head).length < 3 ? title : head;
+}
+
 interface Row {
   pick: (ctx: ActContext) => ActPick;
   look: (value: string, ctx: ActContext) => ActLook;
@@ -841,7 +848,7 @@ const ROWS: Record<FenekActKind, Row> = {
       project?.kind === 'modpack' || project?.kind === 'world' ? null : 'fitting',
     look: (_value, { instance, project }) => ({
       icon: 'mods',
-      what: t.install({ title: project?.title ?? '' }),
+      what: t.install({ title: shortTitle(project?.title ?? '') }),
       where:
         project?.kind === 'modpack'
           ? t.packWhere
@@ -862,11 +869,11 @@ const ROWS: Record<FenekActKind, Row> = {
           ? await hands.installPack(project)
           : await hands.install(project, instance);
       if (end === 'closed') return null;
-      if (end === 'nofit') throw new Error(t.installNoFit({ title: project.title }));
-      if (end === 'failed') throw new Error(t.installFailed({ title: project.title }));
+      if (end === 'nofit') throw new Error(t.installNoFit({ title: shortTitle(project.title) }));
+      if (end === 'failed') throw new Error(t.installFailed({ title: shortTitle(project.title) }));
       // Undone by turning the mod off: nothing is deleted.
       return {
-        what: t.installDone({ title: project.title }),
+        what: t.installDone({ title: shortTitle(project.title) }),
         undo:
           project.kind === 'mod' && instance !== null
             ? () => switchMod(instance, project.title, false)

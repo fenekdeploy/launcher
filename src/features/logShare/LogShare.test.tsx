@@ -50,7 +50,8 @@ describe('LogShareDialog', () => {
         onClose={() => undefined}
       />,
     );
-    expect(await screen.findByText(/Removed: 3 chat lines/)).toBeVisible();
+    fireEvent.click(await screen.findByText(/^Preview what the link will show/));
+    expect(screen.getByText(/Removed: 3 chat lines/)).toBeVisible();
     expect(calls.some((c) => c.cmd === 'create_log_share')).toBe(false);
     fireEvent.click(screen.getByRole('radio', { name: /latest\.log/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Create link' }));

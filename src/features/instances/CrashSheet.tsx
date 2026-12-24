@@ -4,8 +4,10 @@ import type { CrashDiagnosis, InstanceSummary, RunSummary } from '../../lib/cont
 import { crashText } from '../diagnostics/crashText';
 import { emoteUrl } from '../friends/emotes';
 import { onShowChat } from '../friends/showChat';
+import { onOpenReview } from '../reviews/openReview';
 import { onOpenUpdateAsked } from '../updates/openUpdate';
 import { CrashHelp } from './CrashHelp';
+import { onPhone } from './onPhone';
 import styles from './CrashSheet.module.css';
 
 interface CrashSheetProps {
@@ -17,6 +19,8 @@ interface CrashSheetProps {
   onEditSettings: () => void;
   onOpenBackups: () => void;
   onPlay: (instanceId: string) => void;
+  /** A search for the culprit began: the window closes onto its progress. */
+  onSearch: () => void;
   onClose: () => void;
 }
 
@@ -30,12 +34,18 @@ export function CrashSheet({
   onEditSettings,
   onOpenBackups,
   onPlay,
+  onSearch,
   onClose,
 }: CrashSheetProps) {
   // Asking Fenek opens the friends sheet on its chat: the window gives way to it.
   useEffect(() => onShowChat(onClose), [onClose]);
   // So it does to the update's dialog.
   useEffect(() => onOpenUpdateAsked(onClose), [onClose]);
+  // And to "Write to us", a screen of its own.
+  useEffect(() => onOpenReview(onClose), [onClose]);
+  const picture = (
+    <img className={styles.picture} src={emoteUrl('fenek_dizzy')} alt="" draggable={false} />
+  );
   return (
     <Dialog
       title={crashText(run.diagnosis).title}
@@ -45,11 +55,8 @@ export function CrashSheet({
       onClose={onClose}
     >
       <div className={styles.body}>
-        <img className={styles.picture} src={emoteUrl('fenek_dizzy')} alt="" draggable={false} />
+        {!onPhone() && picture}
         <div className={styles.text}>
-          <p className={styles.name} dir="auto">
-            {instance.displayName} · Minecraft {instance.versionId}
-          </p>
           <CrashHelp
             instance={instance}
             run={run}
@@ -57,7 +64,16 @@ export function CrashSheet({
             onOpenBackups={onOpenBackups}
             busy={busy}
             onPlay={onPlay}
+            onSearch={onSearch}
             bare
+            head={
+              <>
+                {onPhone() && picture}
+                <p className={styles.name} dir="auto">
+                  {instance.displayName} · Minecraft {instance.versionId}
+                </p>
+              </>
+            }
             install={install}
           />
         </div>

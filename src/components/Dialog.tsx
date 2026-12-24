@@ -121,7 +121,9 @@ export function Dialog({
     const box = ref.current;
     if (box === null) return;
     const wanted = initialRef.current;
-    const chosen = wanted === 'dialog' ? box : wanted?.current;
+    const asked = wanted === 'dialog' ? box : wanted?.current;
+    // A Cancel the phone leaves out (`data-closes`): nothing is chosen in its place.
+    const chosen = asked && getComputedStyle(asked).display === 'none' ? box : asked;
     const target =
       chosen instanceof HTMLElement && box.contains(chosen) && !chosen.matches(':disabled')
         ? chosen

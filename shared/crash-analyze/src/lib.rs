@@ -573,6 +573,25 @@ FATAL ERROR in native method: [LWJGL] Thread[#40,Worker,5,main]: No context is c
     }
 
     #[test]
+    fn a_java_that_cannot_read_our_helper_is_a_broken_installation() {
+        let log = "\
+Exception in thread \"main\" java.lang.ClassNotFoundException: to.fenek.compat.Agent
+\tat java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:641)
+FATAL ERROR in native method: processing of -javaagent failed, processJavaStart failed
+";
+        let d = analyze_log(log).diagnosis.expect("a known cause");
+        assert_eq!(d.kind, "broken_installation");
+        assert_eq!(d.details["file"], "to.fenek.compat.Agent");
+        // A mod's own missing class is not this.
+        let other = "java.lang.ClassNotFoundException: to.fenek.compat.AgentOfAMod";
+        assert!(
+            analyze_log(other)
+                .diagnosis
+                .is_none_or(|d| d.kind != "broken_installation")
+        );
+    }
+
+    #[test]
     fn a_second_game_host_has_its_own_signature() {
         let log = "\
 [Render thread/INFO] fuu: Created: 128x128x0 minecraft:textures/atlas/mob_effects.png-atlas

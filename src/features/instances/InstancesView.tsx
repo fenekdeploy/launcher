@@ -159,6 +159,14 @@ export function InstancesView({
     if (revealAt !== null && card !== null && typeof card.scrollIntoView === 'function')
       card.scrollIntoView({ block: 'start' });
   }, [revealAt]);
+  // So is a search that begins: its progress is why the crash's window closed.
+  const searchCard = useRef<HTMLDivElement>(null);
+  const searching = bisect.state === 'reading' || bisect.state === 'running';
+  useEffect(() => {
+    const card = searchCard.current;
+    if (searching && card !== null && typeof card.scrollIntoView === 'function')
+      card.scrollIntoView({ block: 'nearest' });
+  }, [searching]);
   const settingsOpen = editing && selected !== null;
   // The button pressed goes with the view it opened: the settings' title takes the focus,
   // and Back gives it to Installation settings.
@@ -432,12 +440,16 @@ export function InstancesView({
                     (run.graphicsRetry === true || run.graphicsRestarted === true),
                 )}
               />
-              <CrashSearch
-                key={`search-${selected.id}`}
-                instanceId={selected.id}
-                status={bisect}
-                busy={snapshot.activeOperation !== null}
-              />
+              {bisect.state !== 'idle' && (
+                <div ref={searchCard}>
+                  <CrashSearch
+                    key={`search-${selected.id}`}
+                    instanceId={selected.id}
+                    status={bisect}
+                    busy={snapshot.activeOperation !== null}
+                  />
+                </div>
+              )}
               <GuardPanel
                 key={`guard-${selected.id}`}
                 instance={selected}

@@ -9,7 +9,8 @@ name: Build
 # afterwards by the launcher's developers, and VERIFY.md shows how to compare a signed
 # file with its unsigned build. The steps are the build/ scripts, the same the developers' own builds
 # run. The skins mod is built here too and compared with the jars players download
-# (skins-mod-check).
+# (skins-mod-check). A version named in release-notes/without-mac.json is an urgent fix
+# that leaves the Mac on the version before: it has no Mac builds here either.
 
 on:
   push:
@@ -52,6 +53,7 @@ jobs:
       contents: write
     outputs:
       tag: ${{ steps.version.outputs.tag }}
+      mac: ${{ steps.mac.outputs.mac }}
     steps:
       - name: The version
         id: version
@@ -63,19 +65,42 @@ jobs:
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] ||
             { echo "::error::not a version tag"; exit 1; }
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ steps.version.outputs.tag }}
+          sparse-checkout: release-notes
+      - name: Whether this version has Mac builds
+        id: mac
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          ONLY_MAC: ${{ inputs.only_mac }}
+        run: |
+          set -euo pipefail
+          mac=$(jq -r --arg v "${TAG#v}" 'if type != "array" then error("no list") elif index($v) == null then "true" else "false" end' \
+            release-notes/without-mac.json)
+          [[ "$mac" =~ ^(true|false)$ ]] || { echo "::error::without-mac.json is no list"; exit 1; }
+          if [ "$mac" = false ] && [ "$ONLY_MAC" = true ]; then
+            echo "::error::this version leaves the Mac out (release-notes/without-mac.json)"
+            exit 1
+          fi
+          echo "mac=$mac" >> "$GITHUB_OUTPUT"
       # A draft until every package is in it; a release made before stays and gets the
       # new files.
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
+          MAC: ${{ steps.mac.outputs.mac }}
         run: |
+          left=
+          [ "$MAC" = true ] || left=" This version is an urgent fix without Mac builds: Macs stay on the version before and get the fix with the next one."
           if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             pre=()
             [[ "$TAG" == *-* ]] && pre=(--prerelease)
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag --draft "${pre[@]}" \
               --title "Fenek Launcher ${TAG#v}" \
-              --notes "Fenek Launcher ${TAG#v}, built here from this tag. Download the launcher from https://fenek.to. The files here are for comparing: the Linux ones are the site's own, byte for byte; the Mac's, the Windows ones and the phone's carry the developers' signature, and VERIFY.md shows how to compare them with their unsigned builds (the ones named unsigned). SHA256SUMS lists the site's files."
+              --notes "Fenek Launcher ${TAG#v}, built here from this tag. Download the launcher from https://fenek.to. The files here are for comparing: the Linux ones are the site's own, byte for byte; the Mac's, the Windows ones and the phone's carry the developers' signature, and VERIFY.md shows how to compare them with their unsigned builds (the ones named unsigned). SHA256SUMS lists the site's files.$left"
           fi
 
   linux:
@@ -261,6 +286,7 @@ jobs:
   macos:
     name: ${{ matrix.name }}
     needs: release
+    if: needs.release.outputs.mac == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -553,9 +579,11 @@ jobs:
     name: Publish the release
     needs: [release, linux, flatpak, windows, macos, android]
     # A Mac-only run opens the release once its Mac builds are in; the other jobs are
-    # skipped there and done by the run before.
+    # skipped there and done by the run before. A version without Mac builds
+    # (release-notes/without-mac.json) opens without them; a failed Mac build never does.
     if: >-
-      ${{ !cancelled() && needs.release.result == 'success' && needs.macos.result == 'success' &&
+      ${{ !cancelled() && needs.release.result == 'success' &&
+      (needs.macos.result == 'success' || needs.release.outputs.mac == 'false') &&
       (inputs.only_mac || (needs.linux.result == 'success' && needs.flatpak.result == 'success' &&
       needs.windows.result == 'success' && needs.android.result == 'success')) }}
     runs-on: ubuntu-24.04

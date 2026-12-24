@@ -2773,7 +2773,7 @@
       "cause": "Punca",
       "fix": "Cara mengatasi",
       "known": "Penyelesaian daripada pasukan pelancar",
-      "evidence": "Baris yang menunjukkannya",
+      "evidence": "Baris log dengan ralat",
       "suspects": "Mod yang ditunjukkan oleh laporan ranap: {mods}",
       "report": "Laporan ranap: {file}",
       "exitCode": "Kod keluar {code}",
@@ -2784,19 +2784,19 @@
       "updateMod": "Kemas kini {title}",
       "unpinAndUpdate": "Nyahpin dan kemas kini {title}",
       "installMod": "Pasang {title}",
-      "tellMore": "Ceritakan lagi",
+      "tellMore": "Hubungi kami",
       "moreOnSite": "Lagi di laman web",
       "afterUpdate": "Permainan terhenti selepas mod diubah.",
       "disableMod": "Matikan {name}",
       "raiseMemory": "Beri permainan {memory}",
       "installJava": "Pasang Java {major}",
-      "modOff": "{name} dimatikan. Mulakan permainan semula. Anda boleh menghidupkan semula mod ini di sini atau dalam senarai mod.",
+      "modOff": "{name} dimatikan. Anda boleh menghidupkan semula mod ini di sini atau dalam senarai mod.",
       "modOn": "Hidupkan semula",
       "modBackOn": "{name} dihidupkan semula.",
-      "memoryRaised": "Permainan kini diberi memori sebanyak {memory}. Mulakannya semula.",
+      "memoryRaised": "Permainan kini diberi memori sebanyak {memory}.",
       "javaChosen": "Pelancar sedang memasang Java {major}. Mulakan permainan selepas pemasangan selesai.",
       "switchGraphics": "Mula dengan {backend}",
-      "graphicsChosen": "Pemasangan kini bermula dengan {backend}. Anda boleh menukarnya semula kepada \"Seperti dalam permainan\" dalam tetapannya.",
+      "graphicsChosen": "Pemasangan kini bermula dengan {backend}. Anda boleh menukarnya semula kepada “Seperti dalam permainan” dalam tetapannya.",
       "compatFix": "Pasang pemacu terkini dari laman web pengeluar kad grafik anda. Jika tiada yang lebih baharu, hidupkan mod keserasian. Permainan akan berjalan lebih perlahan, tetapi boleh dibuka.",
       "compatOn": "Mod keserasian dihidupkan. Anda boleh mematikannya dalam tetapan pemasangan.",
       "compatRetry": "Permainan tidak dapat dimulakan dengan pemaparan pantas, jadi pelancar sedang memulakannya semula dengan pemaparan perisian. Ia lebih perlahan, tetapi berfungsi dengan mana-mana kad grafik.",
@@ -3052,7 +3052,7 @@
       },
       "search": {
         "title": "Cari punca",
-        "offer": "Pelancar akan menyahaktifkan separuh mod dan membuka permainan hingga menu utama, berulang kali sehingga hanya satu atau dua mod tinggal. Tiada dunia akan dibuka, dan semua mod akan dikembalikan seperti asal.",
+        "offer": "Pelancar akan menyahaktifkan separuh daripada mod anda, melancarkan permainan dan menunggu sehingga menu utama muncul. Proses ini akan diulang sehingga hanya tinggal satu atau dua mod. Tiada dunia akan dibuka, dan semua mod akan dikembalikan seperti asal.",
         "start": "Cari punca",
         "estimate": "kira-kira {runs, plural, other {# kali pelancaran}}, ~{minutes} min",
         "worldTitle": "Cari punca dalam dunia ini",
@@ -3062,13 +3062,13 @@
         "heading": "Mencari punca",
         "reading": "Membaca mod…",
         "run": "Pelancaran {run} daripada ~{about}",
-        "suspects": "{suspects, plural, other {# mod}} masih disyaki. Tetingkap permainan akan terbuka dan tertutup sendiri, jadi anda tidak perlu menekan apa-apa.",
+        "suspects": "{suspects, plural, other {# mod masih disyaki}}. Tetingkap permainan akan terbuka dan tertutup sendiri, jadi anda tidak perlu menekan apa-apa.",
         "stop": "Henti dan pulihkan",
         "asking": "Adakah permainan terbuka?",
         "yes": "Ya, tutup",
         "no": "Tidak",
         "found": "{name} menyebabkan permainan ranap",
-        "foundPair": "Permainan ranap apabila mod ini aktif bersama",
+        "foundPair": "Permainan ranap apabila kedua-dua mod ini diaktifkan serentak",
         "foundBadge": "Ditemui",
         "notFoundBadge": "Tidak ditemui",
         "disable": "Nyahaktifkan {name}",
@@ -3094,10 +3094,11 @@
         "close": "Tutup",
         "unfinished": "Carian punca belum selesai, dan sesetengah mod masih dinyahaktifkan.",
         "resume": "Sambung",
-        "putBack": "Pulihkan seperti asal",
+        "putBack": "Pulihkan mod",
         "damaged": "Rekod carian rosak, jadi Pelancar tidak dapat memulihkan mod secara automatik. Mod yang dinyahaktifkan mempunyai .disabled di hujung nama failnya. Aktifkan semula mod tersebut dalam tab Mod.",
-        "forget": "Lupakan carian",
-        "askingHint": "Mod skin tidak dapat memastikannya. Lihat tetingkap permainan."
+        "forget": "Padam rekod carian",
+        "askingHint": "Mod skin tidak dapat memastikannya. Lihat tetingkap permainan.",
+        "begin": "Mulakan carian"
       },
       "changes": {
         "title": "Perubahan sejak kali terakhir bermain tanpa masalah",
@@ -3204,22 +3205,23 @@
         "fix": "Lain kali, jangan gunakan carian atau pengisihan dalam senarai Mod. Mod dan dunia anda tidak terjejas."
       },
       "memorySaveFix": "Tekan “Kurangkan penggunaan memori” untuk memasang {mod}. Mod ini mengurangkan penggunaan memori permainan tanpa mengubah dunia anda. Jika permainan masih tertutup sendiri, kurangkan jarak pemaparan atau buang beberapa mod.",
-      "memorySaved": "{mod} telah ditambah. Permainan kini akan menggunakan kurang memori. Mulakannya semula. Anda boleh membuang mod ini dalam senarai mod."
+      "memorySaved": "{mod} telah ditambah. Permainan kini akan menggunakan kurang memori. Mulakannya semula. Anda boleh membuang mod ini dalam senarai mod.",
+      "moreShort": "Ketahui lagi",
+      "playAgain": "Main semula"
     },
     "reports": {
       "offer": "Hantar laporan kepada pembangun",
       "title": "Laporan kepada pembangun",
-      "intro": "Laporan membantu kami membaiki masalah ranap dan menerangkannya dengan lebih jelas. Anda boleh menyemak semua yang akan dihantar di bawah sebelum menghantarnya.",
-      "privacy": "Sembang, nama pemain, alamat IP dan pelayan, nama dunia, ID serta laluan ke folder utama anda dibuang daripada laporan. Nama dan versi mod dikekalkan.",
+      "intro": "Laporan membantu kami membaiki masalah ranap dan menerangkannya dengan lebih jelas. Anda boleh menyemak keseluruhan laporan di bawah sebelum menghantarnya.",
+      "privacy": "Sembang, nama pemain, alamat IP dan alamat pelayan, nama dunia, ID serta laluan ke folder utama anda dibuang daripada laporan. Nama dan versi mod dikekalkan.",
       "loading": "Menyediakan laporan…",
-      "removed": "Dibuang: {chatLines, number} baris sembang, {names, number} nama, {addresses, number} alamat, {worlds, number} nama dunia, {ids, number} ID.",
+      "removed": "Dibuang: {chatLines, plural, other {# baris sembang}}, {names, plural, other {# nama}}, {addresses, plural, other {# alamat}}, {worlds, plural, other {# nama dunia}}, {ids, plural, other {# ID}}.",
       "files": "Fail untuk dihantar",
       "show": "Lihat kandungan yang akan dihantar",
       "note": "Apa yang anda sedang buat? (pilihan)",
       "noteHint": "Contohnya: permainan ranap semasa saya membuka dunia selepas menambah mod.",
       "send": "Hantar",
       "sending": "Menghantar…",
-      "cancel": "Batal",
       "sent": "Terima kasih! Laporan anda telah dihantar.",
       "queued": "Perkhidmatan tidak tersedia sekarang. Laporan anda telah disimpan dan akan dihantar secara automatik kemudian.",
       "helped": "Adakah penerangan ini membantu?",
@@ -3228,7 +3230,7 @@
       "thanks": "Terima kasih atas jawapan anda.",
       "failureTitle": "Pelancar mengalami masalah",
       "failureKinds": {
-        "panic": "Ralat dalaman menyebabkan sebahagian pelancar berhenti berfungsi.",
+        "panic": "Ralat dalaman menyebabkan sebahagian fungsi pelancar berhenti berfungsi.",
         "frontend": "Ralat berlaku dalam tetingkap pelancar.",
         "unclean_exit": "Pelancar tidak ditutup dengan betul pada kali terakhir.",
         "hang": "Pelancar berhenti memberikan respons buat seketika."
@@ -3238,10 +3240,11 @@
       "dismiss": "Jangan hantar",
       "tellMore": "Ceritakan lagi",
       "reportShown": "Laporkan ralat ini",
-      "brokenTitle": "Skrin ini berhenti berfungsi",
+      "brokenTitle": "Skrin ini tidak dapat dipaparkan",
       "brokenBody": "Ralat berlaku dalam tetingkap pelancar, tetapi bahagian lain masih berfungsi. Cuba lagi, muat semula tetingkap atau hantar laporan.",
       "tryAgain": "Cuba lagi",
-      "reload": "Muat semula tetingkap"
+      "reload": "Muat semula tetingkap",
+      "offerShort": "Hantar laporan"
     },
     "logShare": {
       "action": "Kongsi pautan log",
@@ -3257,7 +3260,6 @@
       "tail": "Fail ini lebih besar daripada {size}, jadi pautan hanya akan memaparkan bahagian akhirnya, yang biasanya mengandungi ralat.",
       "make": "Cipta pautan",
       "making": "Mencipta pautan…",
-      "cancel": "Batal",
       "made": "Pautan telah disalin. Tampalkannya di tempat anda diminta berkongsi log.",
       "madeNotCopied": "Pautan sudah sedia. Salin dan tampalkannya di tempat anda diminta berkongsi log.",
       "copy": "Salin",
@@ -5013,7 +5015,10 @@
         "updateTo": "Kemas kini ke {number}",
         "rollBack": "Kembali ke {number}",
         "turnOff": "Nyahaktifkan",
-        "replace": "Ganti dengan versi untuk {loader}"
+        "replace": "Ganti dengan versi untuk {loader}",
+        "needed": "{title} memerlukannya, tetapi ia belum dipasang.",
+        "neededVersion": "{title} memerlukan versi{versions}, tetapi versi yang dipasang ialah {found}.",
+        "looking": "Menyemak katalog…"
       },
       "launchCheck": {
         "title": "Permainan mungkin gagal bermula",
@@ -5033,7 +5038,8 @@
         "driverHelp": "Permainan pemain lain sering ranap apabila menggunakan versi pemacu ini. Jika anda tetap melancarkan permainan, kami tidak akan bertanya lagi tentang versi ini.",
         "driverText": "Permainan sering ranap apabila menggunakan pemacu {maker} {version}. Pemacu yang lebih baharu mungkin dapat mengatasinya.",
         "driverTextFix": "Permainan sering ranap apabila menggunakan pemacu {maker} {version}. Versi {fix} mengatasi masalah ini.",
-        "driverUpdate": "Kemas kini pemacu grafik"
+        "driverUpdate": "Kemas kini pemacu grafik",
+        "help": "Pelancar telah membaca fail Mod dan mengenal pasti apa yang diperlukan tetapi tiada. Kadangkala permainan masih boleh bermula."
       },
       "world": {
         "title": "Tambah peta {title} ke {name}",
@@ -5466,7 +5472,7 @@
         "foundForLoader": "{count, plural, other {# projek}} untuk {loader}",
         "loadingMore": "Memuatkan lagi… {shown} daripada {total}",
         "capped": "{count} yang pertama dipaparkan. Perincikan carian untuk melihat yang lain.",
-        "loadFailed": "Projek seterusnya gagal dimuatkan.",
+        "loadFailed": "Projek selebihnya gagal dimuatkan.",
         "tryAgain": "Cuba lagi",
         "badGame": "Versi permainan hanya boleh mengandungi huruf, angka dan titik, seperti 1.21.1.",
         "categories": "Kategori",
@@ -5495,7 +5501,7 @@
           "popular-week": "Projek dengan peningkatan muat turun tertinggi minggu ini",
           "new": "Ditambah ke katalog dalam {days, plural, other {# hari}} yang lalu",
           "players-packs": "Pek Mod yang diterbitkan oleh pemain dalam katalog",
-          "by-players": "Dibuat oleh pemain yang menggunakan Pelancar"
+          "by-players": "Dibuat oleh pemain yang menggunakan Fenek Launcher"
         },
         "add": "Tambah",
         "open": "Buka",
@@ -5503,7 +5509,7 @@
         "resume": "Anda berhenti di sini {when}",
         "nothingHint": "Cuba perkataan lain atau kurangkan penapis.",
         "showAll": "Tunjuk yang tidak serasi juga",
-        "askCatalog": "Minta katalog tambahkannya",
+        "askCatalog": "Cadangkan untuk katalog",
         "categoryNames": {
           "mod": {
             "optimization": "Prestasi",
@@ -5568,7 +5574,7 @@
             "technology": "Teknologi & sains fiksyen",
             "magic": "Sihir",
             "quests": "Misi",
-            "challenging": "Tegar & pakar",
+            "challenging": "Hardcore & mencabar",
             "combat": "Pertempuran & PvP",
             "kitchen-sink": "Serba-serbi",
             "lightweight": "Ringan",
@@ -5588,7 +5594,9 @@
           }
         },
         "ownVersion": "Pemasangan ini",
-        "versionList": "Versi permainan"
+        "versionList": "Versi permainan",
+        "leftOut": "Tiada hasil yang sepadan dengan semua perkataan carian anda. Ini hasil tanpa perkataan: {words}.",
+        "anyWords": "Tiada hasil yang sepadan dengan semua perkataan carian anda. Ini hasil yang paling hampir."
       },
       "share": {
         "button": "Kongsi",
@@ -6217,7 +6225,7 @@
         "title": "{room} dibuka",
         "players": "{count, plural, =0 {Belum ada sesiapa bermain} other {# pemain: {names}}}",
         "health": "{tps} TPS, {ms} ms setiap detik",
-        "behind": "{count, plural, other {Pelayan ketinggalan # kali dalam 10 minit terakhir}}",
+        "behind": "{count, plural, other {Pelayan mengalami kelengahan sebanyak # kali dalam 10 minit terakhir}}",
         "phases": {
           "starting": "Memulakan",
           "ready": "Dibuka",
@@ -6242,12 +6250,12 @@
         "titleUnknownStopping": "Dunia anda sedang disimpan dan ditutup",
         "titleUnknownClosed": "Dunia anda ditutup",
         "titleRestarting": "“{room}” sedang dimulakan semula",
-        "restarting": "{why, select, hung {Pelayan tergantung pada {time}} other {Pelayan ranap pada {time}}}. Pelancar sedang memulakannya semula. Rakan anda boleh menunggu dalam permainan dan akan masuk semula secara automatik.",
+        "restarting": "{why, select, hung {Pelayan tergantung pada {time}} other {Pelayan ranap pada {time}}}. Pelancar sedang memulakannya semula. Rakan anda boleh menunggu dalam permainan dan akan disambungkan semula secara automatik.",
         "restarted": "{why, select, hung {Pelayan tergantung pada {time} dan telah dimulakan semula.} other {Pelayan ranap pada {time} dan telah dimulakan semula.}}",
         "restartMod": "Mod “{mod}” mungkin menjadi puncanya.",
         "restartCount": "Mula semula jam ini: {count} daripada {limit}.",
         "rescue": {
-          "title": "{count, plural, other {Pelayan ranap # kali dalam sejam, jadi dunia ditutup. Dunia anda telah disimpan.}}",
+          "title": "{count, plural, other {Pelayan ranap # kali dalam sejam, jadi dunia ditutup.}}",
           "mod": "Mod “{mod}” mungkin menjadi puncanya.",
           "modShared": "Rakan anda juga memerlukan mod ini, jadi ia hanya boleh dimatikan untuk semua orang melalui senarai mod dunia.",
           "restore": "Pulihkan sandaran dari {time}",
@@ -6259,7 +6267,9 @@
           "restoreConfirm": "Pulihkan dunia daripada sandaran dari {time}? Apa-apa yang dibina selepas itu akan hilang. Dunia semasa juga akan disimpan sebagai sandaran.",
           "restored": "Dunia telah dipulihkan daripada sandaran. Tekan Main untuk membukanya semula.",
           "disabled": "Mod “{mod}” telah dimatikan pada pelayan. Tekan Main untuk membuka dunia semula.",
-          "sent": "Laporan telah dihantar. Terima kasih!"
+          "sent": "Laporan telah dihantar. Terima kasih!",
+          "saved": "Dunia anda telah disimpan.",
+          "lastMinutes": "Kemajuan beberapa minit terakhir mungkin tidak disimpan."
         },
         "memory": "Memori: {used} daripada {max}"
       },
@@ -6713,7 +6723,7 @@
         "spare": "Simpanan",
         "silent": "Tiada respons",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Ping dari komputer ini, diukur {when}.",
+        "measured": "Ping diukur {when}.",
         "notMeasured": "Ping belum diukur.",
         "measuring": "Mengukur ping…",
         "map": "Peta geganti kami",
@@ -6729,7 +6739,7 @@
         "reserve": "Geganti kami sedia digunakan: jika laluan terus terputus, permainan akan beralih ke geganti terdekat secara automatik.",
         "hostLead": "Dunia ini disimpan pada komputer anda. Di sini anda boleh melihat cara setiap tetamu menyambung kepadanya serta ping mereka.",
         "hostClosed": "Dunia ini ditutup. Laluan tetamu hanya dipaparkan semasa dunia dibuka. Di bawah ialah ping dari komputer ini ke geganti kami.",
-        "hostEmpty": "Tiada tetamu dalam dunia ini sekarang. Laluan mereka akan muncul apabila seseorang menyertai. Di bawah ialah ping dari komputer ini ke geganti kami.",
+        "hostEmpty": "Tiada tetamu dalam dunia ini sekarang. Laluan sambungan tetamu akan dipaparkan apabila seseorang menyertai dunia ini. Di bawah ialah ping dari komputer ini ke geganti kami.",
         "guests": "Tetamu dalam dunia",
         "searchingGuest": "Mencari laluan",
         "hostWhy": "Mengapa ada yang melalui geganti",
@@ -7787,14 +7797,14 @@
       "title": "Rakan",
       "close": "Tutup",
       "allChats": "Semua sembang",
-      "signedOut": "Rakan, sembang dan jemputan ke dunia memerlukan akaun pelancar supaya semuanya boleh diakses dari mana-mana komputer. Akaun ini percuma.",
+      "signedOut": "Anda perlukan akaun Pelancar percuma untuk menambah rakan, bersembang dan menghantar jemputan ke dunia. Log masuk pada mana-mana komputer untuk melihat rakan, sembang dan jemputan anda.",
       "offline": "Tiada sambungan. Mencuba lagi…",
       "noFriends": "Belum ada rakan. Tambah seseorang menggunakan nama panggilannya.",
       "noRequests": "Tiada permintaan.",
-      "incoming": "Mahu berkawan",
+      "incoming": "Permintaan rakan",
       "outgoing": "Dihantar",
       "addLabel": "Tambah rakan ikut nama panggilan",
-      "addHint": "Nama panggilan yang tepat, seperti yang tertera dalam pelancar.",
+      "addHint": "Masukkan nama panggilan yang tepat, seperti yang tertera dalam Pelancar.",
       "add": "Hantar permintaan",
       "sent": "Permintaan dihantar kepada {nick}.",
       "nowFriends": "Anda dan {nick} kini berkawan.",
@@ -7829,7 +7839,7 @@
       "reportReason": "Apa masalahnya?",
       "linkWarning": "Mesej ini mengandungi pautan ke luar pelancar. Jangan sesekali masukkan kata laluan akaun anda di sana, dan pasang mod hanya daripada katalog.",
       "spreadWarning": "Pautan ini dihantar kepada ramai rakan dalam beberapa minit. Akaun yang digodam sering berbuat begini, jadi jangan buka pautan itu.",
-      "spreadBanner": "Akaun {nick} mungkin telah digodam: pautan yang sama dihantar daripadanya kepada ramai rakan. Jangan buka pautan itu atau hantar sebarang kod. Hubungi rakan anda melalui cara lain untuk bertanya.",
+      "spreadBanner": "Akaun {nick} mungkin telah digodam: pautan yang sama dihantar daripadanya kepada ramai rakan. Jangan buka pautan itu atau hantar sebarang kod. Hubungi rakan anda di luar sembang ini dan tanya sama ada dia yang menghantarnya.",
       "secretWarning": "Mesej ini meminta kata laluan atau kod. Jangan berikannya kepada sesiapa, walaupun rakan. Begitulah akaun dicuri. Jika mesej ini tidak seperti yang biasa ditulis oleh rakan anda, akaunnya mungkin telah digodam.",
       "secretGive": "Nampaknya anda sedang menghantar kata laluan atau kod log masuk. Penipu meminta maklumat ini, malah dengan menyamar sebagai rakan.",
       "secretGiveSend": "Hantar juga",
@@ -8224,7 +8234,6 @@
         "suggested": "Terima kasih! Pasukan kami akan semak apa yang boleh ditambah dalam panduan.",
         "suggestedMark": "Dihantar kepada pasukan",
         "show": "Tunjukkan: {place}",
-        "openProject": "Buka {title}",
         "act": {
           "doIt": "Lakukan",
           "undo": "Buat Asal",
@@ -8241,7 +8250,6 @@
           "installNoFit": "Tiada versi {title} yang sesuai untuk pemasangan ini",
           "place": "Pemasangan {name} · Minecraft {version}",
           "into": "Ke {name} · Minecraft {version}",
-          "openProject": "Buka halamannya",
           "installDone": "{title} sudah dipasang",
           "already": "Tetapan di sini sudah begitu",
           "memory": "Memori untuk permainan: {amount}",
@@ -8374,7 +8382,9 @@
           "askAgain": "Itu tak membantu. Cuba beri jawapan lain."
         }
       },
-      "safetyTipShort": "Jangan beritahu sesiapa kata laluan atau kod daripada e-mel dan SMS anda, walaupun rakan sendiri."
+      "safetyTipShort": "Jangan beritahu sesiapa kata laluan atau kod daripada e-mel dan SMS anda, walaupun rakan sendiri.",
+      "askTitle": "Log masuk untuk tanya Fenek",
+      "askSignedOut": "Soalan anda telah disimpan. Anda akan melihatnya di sini selepas log masuk. Akaun adalah percuma."
     },
     "voice": {
       "call": "Panggil",
@@ -11011,8 +11021,6 @@
     "The request to the game is too long.": "Permintaan kepada permainan terlalu panjang.",
     "The review is too big. Remove a picture or a long file.": "Ulasan terlalu besar. Buang gambar atau fail yang panjang.",
     "The room ID isn’t valid.": "Pengecam bilik tidak sah.",
-    "The room uses a different Minecraft version than its installation.": "Bilik ini menggunakan versi Minecraft yang berbeza daripada pemasangannya.",
-    "The room uses a different mod loader than its installation.": "Bilik ini menggunakan pemuat mod yang berbeza daripada pemasangannya.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "Mod bilik telah berubah atau belum sedia. Cuba lagi sebentar nanti.",
     "The game session disappeared.": "Sesi pelancaran telah hilang.",
     "The run folder path isn’t valid.": "Laluan folder pelancaran tidak sah.",

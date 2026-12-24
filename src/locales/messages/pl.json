@@ -2468,7 +2468,7 @@
       "cause": "Przyczyna",
       "fix": "Co zrobić",
       "known": "Rozwiązanie od twórców launchera",
-      "evidence": "Wiersze, które na to wskazują",
+      "evidence": "Wiersze dziennika z błędem",
       "suspects": "Mody wskazane w raporcie o awarii: {mods}",
       "report": "Raport o awarii: {file}",
       "exitCode": "Kod wyjścia {code}",
@@ -2480,16 +2480,16 @@
       "updateMod": "Zaktualizuj {title}",
       "unpinAndUpdate": "Odepnij i zaktualizuj {title}",
       "installMod": "Zainstaluj {title}",
-      "tellMore": "Opowiedz więcej",
+      "tellMore": "Napisz do nas",
       "moreOnSite": "Więcej na stronie",
       "afterUpdate": "Gra zatrzymała się po zmianie modów.",
       "disableMod": "Wyłącz {name}",
       "raiseMemory": "Przydziel grze {memory}",
       "installJava": "Zainstaluj Java {major}",
-      "modOff": "Mod {name} jest wyłączony. Uruchom grę ponownie. Możesz go znów włączyć tutaj lub na liście modów.",
+      "modOff": "Mod {name} jest wyłączony. Możesz go znów włączyć tutaj lub na liście modów.",
       "modOn": "Włącz ponownie",
       "modBackOn": "Mod {name} jest znów włączony.",
-      "memoryRaised": "Gra ma teraz {memory} pamięci. Uruchom ją ponownie.",
+      "memoryRaised": "Gra ma teraz {memory} pamięci.",
       "javaChosen": "Launcher instaluje środowisko Java {major}. Po zakończeniu instalacji proszę uruchomić grę.",
       "switchGraphics": "Uruchom na {backend}",
       "graphicsChosen": "Instalacja uruchamia się teraz na {backend}. W jej ustawieniach możesz wrócić do opcji „Tak jak w grze”.",
@@ -2818,7 +2818,7 @@
       },
       "search": {
         "title": "Znajdź winowajcę",
-        "offer": "Launcher wyłączy połowę modów i uruchomi grę do menu głównego. Powtórzy to kilka razy, aż zostanie jeden mod lub para modów. Nie otworzy żadnego świata, a na koniec przywróci wszystkie mody do poprzedniego stanu.",
+        "offer": "Launcher wyłączy połowę modów, uruchomi grę i poczeka, aż pojawi się menu główne. Powtórzy to kilka razy, aż zostanie jeden mod lub para modów. Nie otworzy żadnego świata, a na koniec przywróci wszystkie mody do poprzedniego stanu.",
         "start": "Znajdź winowajcę",
         "estimate": "około {runs, plural, one {# uruchomienia} few {# uruchomień} many {# uruchomień} other {# uruchomienia}}, ~{minutes} min",
         "worldTitle": "Znajdź winowajcę w tym świecie",
@@ -2861,9 +2861,10 @@
         "close": "Zamknij",
         "unfinished": "Szukanie winowajcy nie zostało zakończone, więc część modów jest nadal wyłączona.",
         "resume": "Wznów",
-        "putBack": "Przywróć stan",
+        "putBack": "Przywróć mody",
         "damaged": "Zapis szukania jest uszkodzony, więc Launcher nie może sam przywrócić modów. Pliki wyłączonych modów mają na końcu nazwy .disabled. Możesz je ponownie włączyć w zakładce „Mody”.",
-        "forget": "Zapomnij szukanie"
+        "forget": "Usuń zapis szukania",
+        "begin": "Rozpocznij szukanie"
       },
       "phoneModNative": {
         "title": "Mod jest niezgodny z Androidem",
@@ -2899,7 +2900,9 @@
         "cause": "W {loader} wystąpił błąd na liście modów. To błąd samego loadera, a nie zainstalowanych modów."
       },
       "memorySaveFix": "Proszę kliknąć „Zmniejsz zużycie pamięci”, aby zainstalować mod {mod}. Dzięki niemu gra zużywa mniej pamięci, a świat pozostaje bez zmian. Jeśli gra nadal się zamyka, proszę zmniejszyć zasięg renderowania lub usunąć część modów.",
-      "memorySaved": "Dodano mod {mod}. Gra będzie teraz zużywać mniej pamięci. Proszę uruchomić ją ponownie. Mod można usunąć z listy modów."
+      "memorySaved": "Dodano mod {mod}. Gra będzie teraz zużywać mniej pamięci. Proszę uruchomić ją ponownie. Mod można usunąć z listy modów.",
+      "moreShort": "Więcej",
+      "playAgain": "Zagraj ponownie"
     },
     "reports": {
       "offer": "Wyślij raport twórcom",
@@ -2907,14 +2910,13 @@
       "intro": "Raporty pomagają nam naprawiać awarie i lepiej je wyjaśniać. Przed wysłaniem możesz przejrzeć poniżej całą zawartość raportu.",
       "privacy": "Z raportu usuwamy czat, nazwy graczy, adresy IP i serwerów, nazwy światów, identyfikatory i ścieżkę do twojego folderu domowego. Nazwy i wersje modów zostają.",
       "loading": "Przygotowujemy raport…",
-      "removed": "Usunięto: wiersze czatu — {chatLines, number}, nazwy — {names, number}, adresy — {addresses, number}, nazwy światów — {worlds, number}, identyfikatory — {ids, number}.",
+      "removed": "Usunięto: {chatLines, plural, one {# wiersz czatu} few {# wiersze czatu} many {# wierszy czatu} other {# wiersza czatu}}, {names, plural, one {# nazwę} few {# nazwy} many {# nazw} other {# nazwy}}, {addresses, plural, one {# adres} few {# adresy} many {# adresów} other {# adresu}}, {worlds, plural, one {# nazwę świata} few {# nazwy światów} many {# nazw światów} other {# nazwy świata}}, {ids, plural, one {# identyfikator} few {# identyfikatory} many {# identyfikatorów} other {# identyfikatora}}.",
       "files": "Pliki do wysłania",
       "show": "Pokaż zawartość raportu",
       "note": "Co się działo? (opcjonalnie)",
       "noteHint": "Na przykład: po dodaniu modów gra wyłączyła się przy otwieraniu świata.",
       "send": "Wyślij",
       "sending": "Wysyłanie…",
-      "cancel": "Anuluj",
       "sent": "Dziękujemy! Raport został wysłany.",
       "queued": "Usługa jest teraz niedostępna. Raport został zapisany i zostanie wysłany automatycznie później.",
       "helped": "Czy to wyjaśnienie pomogło?",
@@ -2923,7 +2925,7 @@
       "thanks": "Dzięki za odpowiedź.",
       "failureTitle": "Wystąpił błąd Launchera",
       "failureKinds": {
-        "panic": "Błąd wewnętrzny zatrzymał część Launchera.",
+        "panic": "Z powodu błędu wewnętrznego część funkcji Launchera przestała działać.",
         "frontend": "W oknie Launchera wystąpił błąd.",
         "unclean_exit": "Ostatnim razem Launcher nie zamknął się prawidłowo.",
         "hang": "Launcher na chwilę przestał odpowiadać."
@@ -2933,10 +2935,11 @@
       "dismiss": "Nie wysyłaj",
       "tellMore": "Opowiedz więcej",
       "reportShown": "Zgłoś ten błąd",
-      "brokenTitle": "Ten ekran przestał działać",
-      "brokenBody": "W oknie Launchera wystąpił błąd, ale reszta Launchera nadal działa. Spróbuj ponownie, odśwież okno lub wyślij raport.",
+      "brokenTitle": "Ten ekran nie działa",
+      "brokenBody": "W oknie Launchera wystąpił błąd, ale reszta Launchera nadal działa. Proszę spróbować ponownie, odświeżyć okno lub wysłać raport.",
       "tryAgain": "Spróbuj ponownie",
-      "reload": "Odśwież okno"
+      "reload": "Odśwież okno",
+      "offerShort": "Wyślij raport"
     },
     "logShare": {
       "action": "Udostępnij link do dziennika",
@@ -2951,7 +2954,6 @@
       "tail": "Plik jest większy niż {size}, więc pod linkiem będzie tylko jego końcowa część. To tam zwykle znajduje się błąd.",
       "make": "Utwórz link",
       "making": "Tworzenie linku…",
-      "cancel": "Anuluj",
       "made": "Link skopiowany. Wklej go tam, gdzie poproszono cię o dziennik.",
       "madeNotCopied": "Link jest gotowy. Skopiuj go i wklej tam, gdzie poproszono cię o dziennik.",
       "copy": "Kopiuj",
@@ -4428,7 +4430,10 @@
         "updateTo": "Zaktualizuj do {number}",
         "rollBack": "Wróć do {number}",
         "turnOff": "Wyłącz",
-        "replace": "Zamień na wersję dla {loader}"
+        "replace": "Zamień na wersję dla {loader}",
+        "needed": "Jest wymagany przez {title}, ale nie jest zainstalowany.",
+        "neededVersion": "{title} wymaga wersji{versions}, ale masz {found}.",
+        "looking": "Szukam w katalogu…"
       },
       "launchCheck": {
         "title": "Gra może się nie uruchomić",
@@ -4448,7 +4453,8 @@
         "driverHelp": "U innych graczy ta wersja sterownika często powoduje awarie gry. Jeśli mimo to uruchomisz grę, nie zapytamy już o tę wersję.",
         "driverText": "Ze sterownikiem {maker} w wersji {version} gra często ulega awarii. Nowszy sterownik może rozwiązać ten problem.",
         "driverTextFix": "Ze sterownikiem {maker} w wersji {version} gra często ulega awarii. W wersji {fix} ten problem został naprawiony.",
-        "driverUpdate": "Zaktualizuj sterownik graficzny"
+        "driverUpdate": "Zaktualizuj sterownik graficzny",
+        "help": "Launcher sprawdził pliki modów i znalazł brakujące elementy. Czasem gra uruchamia się mimo tych braków."
       },
       "world": {
         "title": "Dodaj mapę {title} do {name}",
@@ -4898,7 +4904,7 @@
         "fewerCollections": "Zwiń kolekcje",
         "previousCollections": "Poprzednie kolekcje",
         "nextCollections": "Następne kolekcje",
-        "fitsInstallation": "Pasuje do twojej instalacji",
+        "fitsInstallation": "Zgodne z używaną instalacją",
         "andMore": "{names} i jeszcze {count}",
         "presets": {
           "popular-week": "Popularne w tym tygodniu",
@@ -4910,7 +4916,7 @@
           "popular-week": "Projekty z największym wzrostem liczby pobrań w tym tygodniu",
           "new": "Dodane do katalogu {days, plural, one {w ciągu ostatniego # dnia} few {w ciągu ostatnich # dni} many {w ciągu ostatnich # dni} other {w ciągu ostatnich # dnia}}",
           "players-packs": "Modpacki opublikowane w katalogu przez graczy",
-          "by-players": "Stworzone przez graczy korzystających z Launchera"
+          "by-players": "Stworzone przez graczy korzystających z programu Fenek Launcher"
         },
         "add": "Dodaj",
         "open": "Otwórz",
@@ -4918,7 +4924,7 @@
         "resume": "Tu skończyło się przeglądanie {when}",
         "nothingHint": "Spróbuj innych słów lub mniejszej liczby filtrów.",
         "showAll": "Pokaż też niepasujące",
-        "askCatalog": "Poproś o dodanie do katalogu",
+        "askCatalog": "Zaproponuj do katalogu",
         "categoryNames": {
           "mod": {
             "optimization": "Wydajność",
@@ -4983,7 +4989,7 @@
             "technology": "Technika i sci-fi",
             "magic": "Magia",
             "quests": "Zadania",
-            "challenging": "Hardcore i ekspert",
+            "challenging": "Hardcore i trudne",
             "combat": "Walka i PvP",
             "kitchen-sink": "Wszystko w jednym",
             "lightweight": "Lekkie",
@@ -5003,7 +5009,9 @@
           }
         },
         "ownVersion": "ta instalacja",
-        "versionList": "Wersje gry"
+        "versionList": "Wersje gry",
+        "leftOut": "Brak wyników pasujących do wszystkich słów. Oto wyniki bez słów: {words}.",
+        "anyWords": "Brak wyników pasujących do wszystkich słów. Oto najbardziej zbliżone wyniki."
       },
       "share": {
         "button": "Udostępnij",
@@ -5665,7 +5673,7 @@
         "restartMod": "Przyczyną mógł być mod „{mod}”.",
         "restartCount": "Ponowne uruchomienia w ciągu godziny: {count} z {limit}.",
         "rescue": {
-          "title": "{count, plural, one {Serwer uległ awarii # raz w ciągu godziny, więc świat został zamknięty. Świat został zapisany.} few {Serwer uległ awarii # razy w ciągu godziny, więc świat został zamknięty. Świat został zapisany.} many {Serwer uległ awarii # razy w ciągu godziny, więc świat został zamknięty. Świat został zapisany.} other {Serwer uległ awarii # raza w ciągu godziny, więc świat został zamknięty. Świat został zapisany.}}",
+          "title": "{count, plural, one {Serwer uległ awarii # raz w ciągu godziny, więc świat został zamknięty.} few {Serwer uległ awarii # razy w ciągu godziny, więc świat został zamknięty.} many {Serwer uległ awarii # razy w ciągu godziny, więc świat został zamknięty.} other {Serwer uległ awarii # raza w ciągu godziny, więc świat został zamknięty.}}",
           "mod": "Przyczyną może być mod „{mod}”.",
           "modShared": "Znajomi też potrzebują tego moda, więc można go wyłączyć tylko dla wszystkich naraz, w modach świata.",
           "restore": "Przywróć kopię z {time}",
@@ -5675,9 +5683,11 @@
           "report": "Wyślij raport",
           "reportHint": "Sprawdzimy, dlaczego serwer ulega awariom. Raport zawiera dziennik serwera i listę modów, ale nie zawiera nicków ani adresów.",
           "restoreConfirm": "Przywrócić świat z kopii z {time}? Wszystko, co zbudowano później, przepadnie. Obecny stan świata też zostanie zapisany jako kopia zapasowa.",
-          "restored": "Świat został przywrócony z kopii. Kliknij „Graj”, aby otworzyć go ponownie.",
+          "restored": "Świat został przywrócony z kopii. Aby otworzyć go ponownie, proszę kliknąć „Graj”.",
           "disabled": "Mod „{mod}” został wyłączony na serwerze. Kliknij „Graj”, aby ponownie otworzyć świat.",
-          "sent": "Raport został wysłany. Dziękujemy!"
+          "sent": "Raport został wysłany. Dziękujemy!",
+          "saved": "Świat został zapisany.",
+          "lastMinutes": "Ostatnie kilka minut gry mogło się nie zapisać."
         },
         "memory": "Pamięć: {used} z {max}"
       },
@@ -5993,7 +6003,7 @@
         "spare": "Zapasowy",
         "silent": "Brak odpowiedzi",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Pingi z tego komputera. Czas pomiaru: {when}.",
+        "measured": "Ping zmierzono {when}.",
         "notMeasured": "Pingi nie zostały jeszcze zmierzone.",
         "measuring": "Pomiar pingów…",
         "map": "Mapa naszych przekaźników",
@@ -6002,18 +6012,18 @@
         "europe": "Europa",
         "why": "Czemu nie bezpośrednio",
         "whyRouter": "Twój router przydziela grze nowy port dla każdego adresu, więc komputer gospodarza nie może odpowiedzieć bezpośrednio. Często pomaga włączenie UPnP w ustawieniach routera lub zmiana sieci.",
-        "whyUdp": "Twoja sieć blokuje UDP, a połączenie bezpośrednie działa tylko przez UDP. Zdarza się to w sieciach firmowych i szkolnych oraz przy niektórych VPN-ach.",
+        "whyUdp": "Używana sieć blokuje UDP, a połączenie bezpośrednie działa tylko przez UDP. Zdarza się to w sieciach firmowych i szkolnych oraz przy niektórych VPN-ach.",
         "whyCaptive": "Sieć wymaga zalogowania się na stronie w przeglądarce, jak w hotelu czy kawiarni. Dopóki się nie zalogujesz, połączenie bezpośrednie będzie zablokowane.",
         "whyHost": "Po twojej stronie sieć działa prawidłowo. Najpewniej to router lub sieć gospodarza blokuje połączenie bezpośrednie.",
         "whyUnknown": "Nie znaleziono bezpośredniego połączenia między komputerami. Sprawdzanie sieci jeszcze trwa.",
         "reserve": "Nasze przekaźniki są gotowe: jeśli połączenie bezpośrednie zostanie zerwane, gra automatycznie przełączy się na najbliższy przekaźnik.",
-        "hostLead": "Świat jest zapisany na twoim komputerze. Tutaj zobaczysz, jak łączy się z nim każdy gość i jaki ma ping.",
-        "hostClosed": "Świat jest zamknięty. Trasy gości są widoczne tylko wtedy, gdy świat jest otwarty. Poniżej znajdziesz pingi z tego komputera do naszych przekaźników.",
-        "hostEmpty": "Teraz w świecie nie ma gości. Ich trasy pojawią się, gdy ktoś dołączy. Poniżej znajdziesz pingi z tego komputera do naszych przekaźników.",
+        "hostLead": "Świat jest zapisany na tym komputerze. Tutaj widać, jak łączy się z nim każdy gość i jaki ma ping.",
+        "hostClosed": "Świat jest zamknięty. Tylko gdy świat jest otwarty, widać, jak łączą się z nim goście. Poniżej podano pingi z tego komputera do naszych przekaźników.",
+        "hostEmpty": "Teraz w świecie nie ma gości. Gdy ktoś dołączy, będzie tu widać, jak się połączył. Poniżej podano pingi z tego komputera do naszych przekaźników.",
         "guests": "Goście w świecie",
         "searchingGuest": "Szukanie trasy",
-        "hostWhy": "Czemu przez przekaźnik",
-        "hostWhyRouter": "Twój router przydziela światu nowy port dla każdego adresu, więc komputery gości nie mogą połączyć się z nim bezpośrednio. Często pomaga włączenie UPnP w ustawieniach routera lub zmiana sieci.",
+        "hostWhy": "Czemu część gości łączy się przez przekaźnik",
+        "hostWhyRouter": "Router przydziela światu nowy port dla każdego adresu, więc komputery gości nie mogą połączyć się z nim bezpośrednio. Często pomaga włączenie UPnP w ustawieniach routera lub zmiana sieci.",
         "hostWhyGuest": "Po twojej stronie sieć działa prawidłowo. Najpewniej to router lub sieć gościa blokuje połączenie bezpośrednie.",
         "again": "Sprawdź ponownie",
         "copy": "Kopiuj raport",
@@ -7340,14 +7350,14 @@
       "title": "Znajomi",
       "close": "Zamknij",
       "allChats": "Wszystkie czaty",
-      "signedOut": "Znajomi, czaty i zaproszenia do światów wymagają konta Launchera. Dzięki temu masz do nich dostęp na każdym komputerze. Konto jest darmowe.",
+      "signedOut": "Aby dodawać znajomych, rozmawiać na czatach i zapraszać do światów, trzeba mieć darmowe konto Launchera. Po zalogowaniu się na to konto na dowolnym komputerze można zobaczyć swoich znajomych, czaty i zaproszenia.",
       "offline": "Brak połączenia. Próbujemy ponownie…",
       "noFriends": "Nie masz jeszcze znajomych. Dodaj kogoś po nicku.",
       "noRequests": "Brak zaproszeń.",
-      "incoming": "Chcą cię dodać",
+      "incoming": "Zaproszenia do znajomych",
       "outgoing": "Wysłane",
       "addLabel": "Dodaj znajomego po nicku",
-      "addHint": "Dokładny nick, taki jak w Launcherze.",
+      "addHint": "Proszę wpisać nick dokładnie tak, jak widnieje w Launcherze.",
       "add": "Wyślij zaproszenie",
       "sent": "Wysłano zaproszenie do {nick}.",
       "nowFriends": "Ty i {nick} jesteście teraz znajomymi.",
@@ -7381,8 +7391,8 @@
       "reported": "Zgłoszenie wysłane. Dziękujemy.",
       "reportReason": "Co jest nie tak?",
       "linkWarning": "Ta wiadomość zawiera link prowadzący poza Launcher. Nigdy nie wpisuj tam hasła do konta, a mody instaluj tylko z katalogu.",
-      "spreadWarning": "Ten link wysłano do wielu znajomych w ciągu kilku minut. Tak działają przejęte konta — nie otwieraj go.",
-      "spreadBanner": "Konto {nick} mogło zostać przejęte: wysłano z niego ten sam link do wielu znajomych. Nie otwieraj go ani nie wysyłaj żadnych kodów. Skontaktuj się ze znajomym w inny sposób.",
+      "spreadWarning": "Ten link wysłano do wielu znajomych w ciągu kilku minut. Tak często się dzieje, gdy ktoś przejmie konto — nie otwieraj go.",
+      "spreadBanner": "Konto {nick} mogło zostać przejęte: wysłano z niego ten sam link do wielu znajomych. Proszę nie otwierać linku ani nie wysyłać żadnych kodów. Proszę skontaktować się ze znajomym poza tym czatem i zapytać, czy to on wysłał ten link.",
       "secretWarning": "Ta wiadomość zawiera prośbę o hasło lub kod. Nie podawaj ich nikomu, nawet znajomym — tak kradnie się konta. Jeśli to nie brzmi jak twój znajomy, jego konto mogło zostać przejęte.",
       "secretGive": "Wygląda na to, że wysyłasz hasło lub kod logowania. Oszuści proszą o nie, podszywając się nawet pod znajomych.",
       "secretGiveSend": "Wyślij mimo to",
@@ -7400,8 +7410,8 @@
       "showOnline": "Pokazuj znajomym, że jestem w sieci",
       "muted": "Moderator cię wyciszył. Nie możesz wysyłać wiadomości do {until}.",
       "mutedForGood": "Moderator cię wyciszył. Nie możesz wysyłać wiadomości.",
-      "banned": "Moderator zablokował ci dostęp do znajomych i czatów do {until}.",
-      "bannedForGood": "Moderator zablokował ci dostęp do znajomych i czatów.",
+      "banned": "Moderator zablokował dostęp do znajomych i czatów na tym koncie do {until}.",
+      "bannedForGood": "Moderator zablokował dostęp do znajomych i czatów na tym koncie.",
       "spam": "Spam",
       "declineAll": "Odrzuć wszystkie",
       "emailNeeded": "Znajomi i czaty będą dostępne po potwierdzeniu adresu e-mail. Otwórz link w wysłanej przez nas wiadomości, a potem naciśnij „Sprawdź ponownie”.",
@@ -7471,7 +7481,7 @@
       "nobodyOnline": "Żaden ze znajomych nie ma teraz otwartego launchera.",
       "moreOnline": "{count, plural, one {Jeszcze # w sieci} few {Jeszcze # w sieci} many {Jeszcze # w sieci} other {Jeszcze # w sieci}}",
       "wantsToBeFriends": "Chce dodać cię do znajomych",
-      "allRequests": "{count, plural, one {Otwórz zaproszenie} few {Wszystkie # zaproszenia} many {Wszystkie # zaproszeń} other {Wszystkie # zaproszenia}}",
+      "allRequests": "{count, plural, one {Otwórz zaproszenie} few {Wszystkie # zaproszenia} many {Wszystkie zaproszenia (#)} other {Wszystkie zaproszenia (#)}}",
       "onlineCount": "W sieci · {count, number}",
       "noChatYet": "Brak rozmowy",
       "yourNick": "Twój nick",
@@ -7592,7 +7602,6 @@
         "suggested": "Dziękujemy! Zespół sprawdzi, co warto dodać do pomocy.",
         "suggestedMark": "Wysłano do zespołu",
         "show": "Pokaż: {place}",
-        "openProject": "Otwórz: {title}",
         "act": {
           "doIt": "Wykonaj",
           "undo": "Cofnij",
@@ -7609,7 +7618,6 @@
           "installNoFit": "Brak wersji {title} pasującej do tej instalacji",
           "place": "Instalacja „{name}” · Minecraft {version}",
           "into": "W instalacji „{name}” · Minecraft {version}",
-          "openProject": "Otwórz stronę",
           "installDone": "{title}: zainstalowano",
           "already": "Już tak jest",
           "memory": "Pamięć dla gry: {amount}",
@@ -7742,7 +7750,9 @@
           "askAgain": "To nie pomogło. Odpowiedz inaczej."
         }
       },
-      "safetyTipShort": "Proszę nikomu nie podawać hasła ani kodów z e-maili i SMS-ów, nawet znajomym."
+      "safetyTipShort": "Proszę nikomu nie podawać hasła ani kodów z e-maili i SMS-ów, nawet znajomym.",
+      "askTitle": "Aby zapytać Fenka, proszę się zalogować",
+      "askSignedOut": "Zapisaliśmy pytanie. Po zalogowaniu będzie je tutaj widać. Konto jest darmowe."
     },
     "voice": {
       "call": "Zadzwoń",
@@ -10949,8 +10959,6 @@
     "The request to the game is too long.": "Żądanie do gry jest za długie.",
     "The review is too big. Remove a picture or a long file.": "Opinia jest za duża. Usuń obraz lub długi plik.",
     "The room ID isn’t valid.": "Identyfikator pokoju jest nieprawidłowy.",
-    "The room uses a different Minecraft version than its installation.": "Pokój używa innej wersji Minecraft niż jego instalacja.",
-    "The room uses a different mod loader than its installation.": "Pokój używa innego loadera modów niż jego instalacja.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "Mody pokoju zmieniły się lub nie są jeszcze gotowe. Spróbuj ponownie za chwilę.",
     "The game session disappeared.": "Uruchomienie zniknęło.",
     "The run folder path isn’t valid.": "Ścieżka do folderu uruchomienia jest nieprawidłowa.",

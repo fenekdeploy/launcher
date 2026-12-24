@@ -6,6 +6,7 @@ import {
   type ActContext,
   type ActHands,
   actLook,
+  shortTitle,
   actOf,
   actPick,
   namedInstance,
@@ -133,6 +134,17 @@ describe("Fenek's actions", () => {
       { instanceId: instance.id, maxHeapMib: 4096, memoryAuto: false },
       { instanceId: instance.id, maxHeapMib: 2048, memoryAuto: false },
     ]);
+  });
+
+  it("leaves the tagline out of a project's name", () => {
+    for (const [title, name] of [
+      ['Fenek Horror: The Mirage Stalker — Survival Horror', 'Fenek Horror'],
+      ['Fenek Zoom — Smooth Optical Zoom', 'Fenek Zoom'],
+      ['Sodium', 'Sodium'],
+      ['X - Y', 'X - Y'],
+    ] as const) {
+      expect(shortTitle(title)).toBe(name);
+    }
   });
 
   it('installs into a fitting installation, installs a pack through its dialog, opens the page of a map and turns a mod off on undo', async () => {

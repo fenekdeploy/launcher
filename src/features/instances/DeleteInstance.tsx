@@ -140,6 +140,7 @@ export function DeleteInstance({
         )}
         <Button
           ref={cancelRef}
+          data-closes
           variant="ghost"
           size="small"
           disabled={remove.pending}

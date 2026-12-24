@@ -161,7 +161,10 @@ function Prompt({ question, instance }: { question: PackQuestion; instance: Inst
         <Button size="small" onClick={playAsIs}>
           {t.playAsIs}
         </Button>
+      </div>
+      <div className={dialog.links}>
         <Button
+          variant="ghost"
           size="small"
           onClick={() => {
             setOnDuplicate(true);

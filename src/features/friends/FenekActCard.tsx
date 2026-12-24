@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { MoreMenu } from '../../app/MoreMenu';
 import { Button } from '../../components/Button';
 import buttonStyles from '../../components/Button.module.css';
@@ -33,8 +33,8 @@ type Stage =
  * done says why, without a button.
  *
  * An action about an installation starts on the one chosen by Play; its name on the card
- * opens the others to choose from. An install offers only the installations the project
- * fits, and asks to choose one when the chosen one is not among them.
+ * opens the others to choose from. An install is not here but on the project's own card
+ * (FenekProjects.tsx).
  */
 export function FenekActCard({
   act,
@@ -51,33 +51,12 @@ export function FenekActCard({
   const [stage, setStage] = useState<Stage>({ step: 'ready' });
   const [picked, setPicked] = useState(() => namedInstance(act, instances, context.instance));
   const pick = actPick(act, context);
-  const [fitting, setFitting] = useState<readonly InstanceSummary[] | null>(null);
-  const { project } = context;
-  useEffect(() => {
-    if (pick !== 'fitting' || project === null) return;
-    let live = true;
-    hands.fitting(project).then(
-      (found) => {
-        if (live) setFitting(found);
-      },
-      () => {
-        if (live) setFitting([]);
-      },
-    );
-    return () => {
-      live = false;
-    };
-    // Looked up once for the card.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const choices = pick === 'any' ? instances : pick === 'fitting' ? (fitting ?? []) : [];
+  const choices = pick === 'any' ? instances : [];
   const instance =
     pick === null ? context.instance : (choices.find((i) => i.id === picked?.id) ?? null);
   const ctx = { ...context, instance };
   const look = actLook(act, ctx);
-  const looking = pick === 'fitting' && fitting === null;
-  const busy = stage.step === 'busy' || looking;
+  const busy = stage.step === 'busy';
 
   const run = () => {
     setStage({ step: 'busy' });
@@ -134,12 +113,7 @@ export function FenekActCard({
     );
   }
 
-  const none =
-    pick === null || looking || choices.length > 0
-      ? null
-      : pick === 'fitting'
-        ? t.installNoneFits({ title: project?.title ?? '' })
-        : t.noInstallations;
+  const none = pick === null || choices.length > 0 ? null : t.noInstallations;
   const blocked = stage.step === 'failed' ? stage.why : (none ?? look.blocked);
   const entries = choices.map((choice) => ({
     kind: 'item' as const,
@@ -152,7 +126,7 @@ export function FenekActCard({
       setStage({ step: 'ready' });
     },
   }));
-  const choosing = pick !== null && !looking && instance === null && choices.length > 0;
+  const choosing = pick !== null && instance === null && choices.length > 0;
   // The installation's name opens the others when there are others.
   const switchable =
     stage.step !== 'failed' && none === null && instance !== null && choices.length > 1;
@@ -187,16 +161,6 @@ export function FenekActCard({
           </span>
         )}
       </span>
-      {none !== null && pick === 'fitting' && project !== null && (
-        <Button
-          size="small"
-          onClick={() => {
-            hands.openProject(project);
-          }}
-        >
-          {t.openProject}
-        </Button>
-      )}
       {choosing && (
         <MoreMenu
           label={t.chooseInstallation}

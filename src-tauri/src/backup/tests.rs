@@ -754,9 +754,13 @@ fn going_back_after_a_loader_change_brings_the_loader_back() {
         .id;
     let root = state.data_root().unwrap();
     world(&state, id, "Home", "before");
+    state
+        .update_instance(id, |i| i.liteloader = Some("1.0".into()))
+        .unwrap();
     rollback::save_game(&root, &state.instance(id).unwrap(), true).unwrap();
     state
         .update_instance(id, |i| {
+            i.liteloader = None;
             i.loader = Some(crate::loader::LoaderChoice {
                 kind: crate::loader::LoaderKind::Fabric,
                 version: "0.17.0".into(),
@@ -764,10 +768,9 @@ fn going_back_after_a_loader_change_brings_the_loader_back() {
         })
         .unwrap();
     undo_change(&state, id, true).unwrap();
-    assert_eq!(
-        state.instance(id).unwrap().loader.unwrap().version,
-        "0.16.0"
-    );
+    let instance = state.instance(id).unwrap();
+    assert_eq!(instance.loader.unwrap().version, "0.16.0");
+    assert_eq!(instance.liteloader.as_deref(), Some("1.0"));
 }
 
 /// A game in the sandbox may put a link in place of its saves folder or of a world:

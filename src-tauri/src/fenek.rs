@@ -109,10 +109,16 @@ pub struct FenekAnswer {
     /// The catalog project the player asked about: its page opens in Mods.
     #[serde(default)]
     pub project: Option<FenekProject>,
+    /// The projects Fenek recommends, at most [`CARDS`], shown as cards.
+    #[serde(default)]
+    pub cards: Vec<FenekProject>,
     /// What the launcher may do on the player's press (`shared/fenek-actions.json`).
     #[serde(default)]
     pub act: Option<fenek_act::Act>,
 }
+
+/// Recommended projects in an answer at most.
+const CARDS: usize = 3;
 
 /// A catalog project an answer offers.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -184,9 +190,12 @@ pub fn help_path(path: &str) -> bool {
     })
 }
 
-/// The page's address on our site.
-pub fn help_url(path: &str) -> Option<String> {
-    help_path(path).then(|| format!("https://fenek.to{path}"))
+/// The page's address on our site. Any help page opens: the host is fixed here and
+/// [`help_path`] takes nothing but a page under `/help/`.
+pub fn help_url(path: &str) -> Option<url::Url> {
+    help_path(path)
+        .then(|| url::Url::parse(&format!("https://fenek.to{path}")).ok())
+        .flatten()
 }
 
 /// Text without control or direction characters (line breaks kept), trimmed, within
@@ -249,6 +258,13 @@ pub fn answer_of(value: &Value) -> FenekAnswer {
                 show: shot_of(&value["show"]),
                 act: act_of(&value["act"], project.is_some()),
                 project,
+                cards: value["cards"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .take(CARDS)
+                    .filter_map(project_of)
+                    .collect(),
             }
         }
         _ => fallback,
@@ -488,7 +504,10 @@ mod tests {
             "/pt-br/help/crash/out-of-memory/",
         ] {
             assert!(help_path(good), "{good}");
-            assert_eq!(help_url(good).unwrap(), format!("https://fenek.to{good}"));
+            assert_eq!(
+                help_url(good).unwrap().as_str(),
+                format!("https://fenek.to{good}")
+            );
         }
         for bad in [
             "",
@@ -542,6 +561,12 @@ mod tests {
             "action": "open_mods", "mark": mark,
             "show": { "screen": "instance-settings", "ring": "memory" },
             "project": { "kind": "modpack", "slug": "rlcraft", "title": "RLCraft" },
+            "cards": [
+                { "kind": "world", "slug": "fenek-land", "title": "Fenek Land" },
+                { "kind": "mod", "slug": "../x", "title": "X" },
+                { "kind": "mod", "slug": "a", "title": "A\nB" },
+                { "kind": "mod", "slug": "fourth", "title": "Fourth" },
+            ],
             "act": { "kind": "install", "value": "" },
         }));
         assert_eq!(
@@ -562,6 +587,12 @@ mod tests {
                     slug: "rlcraft".into(),
                     title: "RLCraft".into(),
                 }),
+                // At most three are read, and an odd one is dropped.
+                cards: vec![FenekProject {
+                    kind: "world".into(),
+                    slug: "fenek-land".into(),
+                    title: "Fenek Land".into(),
+                }],
                 act: Some(fenek_act::Act {
                     kind: "install".into(),
                     value: String::new(),

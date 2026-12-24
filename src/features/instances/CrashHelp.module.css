@@ -5,6 +5,10 @@
   gap: var(--space-2);
 }
 
+.actions:empty {
+  display: none;
+}
+
 .muted {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
@@ -17,13 +21,11 @@
   border-color: var(--color-border);
 }
 
-/* The crash helper: a framed block between the advice and the actions. */
+/* The crash helper's answer, between the advice and the actions: no frame, the
+   card is one already. */
 .helper {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
 }
 
 .helper p {
@@ -46,25 +48,17 @@
   gap: var(--space-1) var(--space-2);
 }
 
-/* The badge and the card's "⋯" menu beside the title. */
-.aside {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-/* The "⋯" at the card's far end, as on the installation's own header. */
-.aside > :last-child {
-  margin-inline-start: auto;
-}
-
 /* A cause can quote a long path or class name with no space in it: it breaks anywhere
    rather than widen the card past a phone's screen. */
 .lead {
   margin: 0;
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+/* The last word and its "?" wrap together. */
+.lastWord {
+  white-space: nowrap;
 }
 
 /* The crash is fixed in the offered update: said plainly, before the buttons. */
@@ -77,29 +71,108 @@
   color: var(--color-text-muted);
 }
 
-/* "Details": the exit code, the report's file and the log's lines, folded. */
-.fold summary {
-  cursor: pointer;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+/* What else can be done, under the buttons: quiet words in one line. */
+.links {
+  composes: links from '../../components/ButtonRow.module.css';
 }
 
-.fold[open] {
+.links > button[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+
+/* The question before a search, or an error, takes its own line. */
+.links > :not(button) {
+  flex: 1 1 100%;
+  order: 1;
+}
+
+:root:not([data-android]) .links > :not(button) {
+  margin-block-start: var(--space-2);
+  margin-inline-start: var(--space-2);
+}
+
+.details {
   display: grid;
   gap: var(--space-2);
 }
 
-/* A quiet text button lines its words up with the buttons above it. */
-.flush {
-  margin-inline-start: calc(-1 * var(--space-3));
+/* Under "Details": the folders, the log's link and the site's page, plain rows with their
+   pictures. */
+.ways {
+  display: grid;
+  justify-items: start;
 }
 
-/* In the window after a crash: no frame of its own, the "⋯" at the end of the buttons. */
+.way {
+  justify-content: flex-start;
+  margin-inline-start: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  color: var(--color-text);
+  font-weight: 500;
+  text-align: start;
+}
+
+.way > svg {
+  flex: none;
+  color: var(--color-text-2);
+}
+
+/* On a computer the rows stand in two columns where they fit. */
+:root:not([data-android]) .details > .ways {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, max-content));
+  column-gap: var(--space-6);
+}
+
+/* In the window after a crash: no frame of its own. */
 .bare {
   display: grid;
   gap: var(--space-3);
 }
 
-.menuEnd {
-  margin-inline-start: auto;
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.head > p {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* On a phone the buttons that fix or report are as wide as the window,
+   one under another, and the quiet words share the line under them. */
+
+:root[data-android] .actions > button {
+  flex: 1 1 100%;
+  min-height: 2.75rem;
+}
+
+:root[data-android] .way {
+  gap: var(--space-3);
+  min-height: 3rem;
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-size-md);
+}
+
+:root[data-android] .way > svg {
+  width: 1.5rem;
+}
+
+:root[data-android] .ways {
+  justify-items: stretch;
+}
+
+:root[data-android] .links {
+  gap: var(--space-2);
+  margin: 0;
+}
+
+:root[data-android] .links > button {
+  flex: 1 1 0;
+  padding-inline: var(--space-1);
+  min-width: fit-content;
+  min-height: 2.75rem;
 }

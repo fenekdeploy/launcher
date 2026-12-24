@@ -60,6 +60,8 @@ export interface FenekLine {
   show: FenekShot | null;
   /** The catalog project the answer offers, or null. */
   project: FenekProject | null;
+  /** The projects Fenek recommends, at most three. */
+  cards: FenekProject[];
   /** What the answer offers to do in the launcher, or null. */
   act: FenekAct | null;
 }
@@ -86,6 +88,8 @@ const PROJECT_KINDS: readonly ModsKind[] = [
   'datapack',
   'world',
 ];
+/** Recommended projects in an answer at most. */
+const MAX_CARDS = 3;
 const SLUG = /^[a-z0-9_-]{1,64}$/;
 
 /** A catalog project to open, or null for anything else. */
@@ -102,6 +106,16 @@ export function projectOf(value: unknown): FenekProject | null {
     !named.includes('\n')
     ? { kind: known, slug, title: named }
     : null;
+}
+
+/** The projects an answer recommends, those that fit. */
+export function cardsOf(value: unknown): FenekProject[] {
+  return Array.isArray(value)
+    ? value
+        .slice(0, MAX_CARDS)
+        .map(projectOf)
+        .filter((p) => p !== null)
+    : [];
 }
 
 /** A screen to show, or null for anything else. */
@@ -156,6 +170,7 @@ function lineOf(value: unknown): FenekLine | null {
     suggested: who === 'fenek' && v.suggested === true,
     show: who === 'fenek' && kind === 'words' ? shotOf(v.show) : null,
     project: who === 'fenek' && kind === 'words' ? projectOf(v.project) : null,
+    cards: who === 'fenek' && kind === 'words' ? cardsOf(v.cards) : [],
     act: who === 'fenek' && kind === 'words' ? actOf(v.act, projectOf(v.project) !== null) : null,
   };
 }
@@ -238,6 +253,7 @@ export function answerLine(answer: FenekAnswer, at: number): FenekLine {
     suggested: false,
     show: words ? shotOf(answer.show) : null,
     project: words ? projectOf(answer.project) : null,
+    cards: words ? cardsOf(answer.cards) : [],
     act: words ? actOf(answer.act, projectOf(answer.project) !== null) : null,
   };
 }

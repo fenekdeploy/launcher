@@ -271,10 +271,16 @@
 }
 
 .bandActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  composes: row from '../../components/ButtonRow.module.css';
+}
+
+:root[data-android] .bandActions {
+  flex: 1 1 100%;
+}
+
+:root[data-android] .bandActions > button {
+  flex-grow: 1;
+  min-height: 2.75rem;
 }
 
 .bandActions:empty {
@@ -294,42 +300,64 @@
   background: var(--color-surface);
 }
 
-/* After too many crashes: the notice, then each way out with its button. */
-.rescue {
+/* A world that closed: why, then the ways out, the likely fix first. */
+.closed {
   display: grid;
+  gap: var(--space-3);
+}
+
+.closedHead {
+  display: flex;
+  align-items: center;
   gap: var(--space-2);
 }
 
-.bandWarning .bandWide > .rescue {
-  border: 0;
-  background: none;
+.closedHead > svg {
+  flex: none;
 }
 
-.bandWarning .rescue > * {
-  border-color: var(--color-border);
-  background: var(--color-surface);
+.closedWarn {
+  color: var(--color-warning-text);
 }
 
-.rescueList {
-  display: grid;
-  gap: var(--space-2);
+.closedTitle {
+  flex: 1 1 auto;
+  min-inline-size: 0;
   margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  list-style: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-.rescueItem {
+.closedHead > button {
+  margin-block: 0;
+}
+
+.closedWhy {
+  margin: 0;
+  color: var(--color-text-2);
+}
+
+.ways {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-2);
 }
 
-.rescueItem > p {
-  flex: 1 1 16rem;
+.way {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+:root[data-android] .ways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:root[data-android] .way > button:first-child {
+  flex: 1 1 auto;
+  min-height: 2.75rem;
 }
 
 /* Rooms and single-player worlds: the name and its facts, the meta under them, the

@@ -158,14 +158,25 @@ jar --create --file "$lwjgl/2/lwjgl-2.jar" -C "$t/f" . -C "$t/m" .
 { list; for each in "$lwjgl"/*/*.jar; do printf 'allow\t%s\n' "$(sum "$each")"; done; } > "$t/listforeign"
 for each in 1/other.jar 2/lwjgl-2.jar; do
   jopt="--enable-preview -Dtest.foreign=$lwjgl/$each" run "$t/listforeign" pinned.jar
-  has '[launcher-labymod] refused: native by address'
+  has '[launcher-labymod] refused: native by address, org.lwjgl.system.ffm.Foreign'
   has 'linker refused'
   has 'lookup refused'
 done
 jopt="--enable-preview -Dtest.foreign=$lwjgl/1/lwjgl-1.jar" run "$t/listforeign" pinned.jar
-hasnt '[launcher-labymod] refused: native by address'
+hasnt '[launcher-labymod] refused: native by address, org.lwjgl.system.ffm.Foreign'
 has 'linker made'
 has 'lookup tried'
+
+# LWJGL's own jar outside that folder counts only while held by the guard's own lock (see pinned.jar above).
+own="$t/lib/org/lwjgl/lwjgl/1/lwjgl-1.jar"
+mkdir -p "$(dirname "$own")"
+cp "$lwjgl/1/lwjgl-1.jar" "$own"
+{ list; printf 'laby\t%s\n' "$own"; } > "$t/listown"
+jopt="-Dos.name=Windows --enable-preview -Dtest.foreign=$own" run "$t/listown" pinned.jar
+has 'linker made'
+jopt="-Dos.name=Windows --enable-preview -Dtest.foreign=$own -Dtest.locked=$own" run "$t/listown" pinned.jar
+has '[launcher-labymod] refused: native by address, org.lwjgl.system.ffm.Foreign'
+has 'linker refused'
 
 # A plain name JNA would find as an unpinned file in jna.library.path is refused.
 printf 'not a library' > "$t/root/vlc/libvlc.so"

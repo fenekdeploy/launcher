@@ -2773,7 +2773,7 @@
       "cause": "Årsak",
       "fix": "Hva du kan gjøre",
       "known": "Løsning fra launcher-teamet",
-      "evidence": "Linjer som viser det",
+      "evidence": "Logglinjer med feilen",
       "suspects": "Mods som krasjrapporten peker på: {mods}",
       "report": "Krasjrapport: {file}",
       "exitCode": "Avslutningskode {code}",
@@ -2784,16 +2784,16 @@
       "updateMod": "Oppdater {title}",
       "unpinAndUpdate": "Løsne og oppdater {title}",
       "installMod": "Installer {title}",
-      "tellMore": "Fortell oss mer",
+      "tellMore": "Skriv til oss",
       "moreOnSite": "Mer på nettsiden",
       "afterUpdate": "Spillet stoppet etter at modene ble endret.",
       "disableMod": "Slå av {name}",
       "raiseMemory": "Gi spillet {memory}",
       "installJava": "Installer Java {major}",
-      "modOff": "{name} er slått av. Start spillet på nytt. Du kan slå på moden igjen her eller i modlisten.",
+      "modOff": "{name} er slått av. Du kan slå den på igjen her eller i modlisten.",
       "modOn": "Slå på igjen",
       "modBackOn": "{name} er slått på igjen.",
-      "memoryRaised": "Spillet har nå {memory} minne. Start det på nytt.",
+      "memoryRaised": "Spillet har nå {memory} minne.",
       "javaChosen": "Launcheren installerer Java {major}. Start spillet når installasjonen er ferdig.",
       "switchGraphics": "Start med {backend}",
       "graphicsChosen": "Installasjonen starter nå med {backend}. Du kan bytte tilbake til «Som i spillet» i innstillingene for installasjonen.",
@@ -3052,23 +3052,23 @@
       },
       "search": {
         "title": "Finn synderen",
-        "offer": "Launcheren slår av halvparten av modene og starter spillet til hovedmenyen, om og om igjen, til bare én mod eller et par moder er igjen. Ingen verdener åpnes, og alle modene settes tilbake slik de var.",
+        "offer": "Launcheren slår av halvparten av moddene, starter spillet og venter på hovedmenyen. Dette gjentas til bare én eller to mods er igjen. Ingen verdener åpnes, og alle moddene settes tilbake slik de var.",
         "start": "Finn synderen",
         "estimate": "omtrent {runs, plural, one {# oppstart} other {# oppstarter}}, ~{minutes} min",
         "worldTitle": "Finn synderen i denne verdenen",
-        "worldOffer": "Launcheren slår av halvparten av modene og spiller i en kopi av {world} i noen minutter hver gang, om og om igjen, til bare én mod eller et par moder er igjen. Selve verdenen din åpnes ikke, og alle modene settes tilbake slik de var.",
+        "worldOffer": "Launcheren slår av halvparten av moddene og kjører en kopi av {world} i noen minutter. Dette gjentas til bare én eller to mods er igjen. Selve verdenen din åpnes ikke, og alle moddene settes tilbake slik de var.",
         "worldStart": "Søk i denne verdenen",
         "askingWorld": "Kjørte spillet i denne verdenen i noen minutter uten å krasje?",
         "heading": "Søker etter synderen",
         "reading": "Leser modene…",
         "run": "Oppstart {run} av ~{about}",
-        "suspects": "{suspects, plural, one {# mod er fortsatt mistenkt} other {# moder er fortsatt mistenkte}}. Spillvinduet åpnes og lukkes av seg selv, så du trenger ikke å gjøre noe.",
+        "suspects": "{suspects, plural, one {# mod er fortsatt mistenkt} other {# modder er fortsatt mistenkt}}. Spillvinduet åpnes og lukkes av seg selv, så du trenger ikke å gjøre noe.",
         "stop": "Stopp og tilbakestill",
         "asking": "Åpnet spillet seg?",
         "yes": "Ja, lukk det",
         "no": "Nei",
         "found": "{name} får spillet til å krasje",
-        "foundPair": "Spillet krasjer når disse modene er på samtidig",
+        "foundPair": "Spillet krasjer når disse moddene er på samtidig",
         "foundBadge": "Funnet",
         "notFoundBadge": "Ikke funnet",
         "disable": "Slå av {name}",
@@ -3089,15 +3089,16 @@
           "changed": "Modene ble endret under søket",
           "failed": "Søket kunne ikke fortsette"
         },
-        "stoppedText": "Alle modene er satt tilbake slik de var.",
+        "stoppedText": "Alle moddene er satt tilbake slik de var.",
         "notBack": "Noen filer ble ikke satt tilbake: {files}. Sjekk modmappen.",
         "close": "Lukk",
         "unfinished": "Søket etter synderen er ikke ferdig, og noen moder er fortsatt slått av.",
         "resume": "Fortsett",
-        "putBack": "Sett tilbake som før",
+        "putBack": "Gjenopprett mods",
         "damaged": "Søkeloggen er skadet, så launcheren kan ikke sette modene tilbake automatisk. Moder som er slått av, har .disabled på slutten av filnavnet. Du kan slå dem på igjen i fanen Moder.",
-        "forget": "Glem søket",
-        "askingHint": "Skinmoden kunne ikke avgjøre det. Sjekk spillvinduet."
+        "forget": "Slett dette søket",
+        "askingHint": "Skinmoden kunne ikke avgjøre det. Sjekk spillvinduet.",
+        "begin": "Start søket"
       },
       "changes": {
         "title": "Endringer siden spillet sist fungerte",
@@ -3204,22 +3205,23 @@
         "fix": "Unngå å søke eller sortere i modlisten neste gang. Moddene og verdenene dine er i orden."
       },
       "memorySaveFix": "Trykk på «Bruk mindre minne» for å installere {mod}. Denne modden gjør at spillet bruker mindre minne uten å endre verdenen din. Hvis spillet fortsatt lukker seg, kan du redusere gjengivelsesavstanden eller fjerne noen mods.",
-      "memorySaved": "{mod} er lagt til. Spillet vil nå bruke mindre minne. Start det på nytt. Du kan fjerne modden i modlisten."
+      "memorySaved": "{mod} er lagt til. Spillet vil nå bruke mindre minne. Start det på nytt. Du kan fjerne modden i modlisten.",
+      "moreShort": "Les mer",
+      "playAgain": "Spill igjen"
     },
     "reports": {
       "offer": "Send rapport til utviklerne",
       "title": "Rapport til utviklerne",
-      "intro": "Rapporter hjelper oss med å fikse krasj og forklare dem bedre. Nedenfor kan du se alt som blir sendt, før du sender det.",
-      "privacy": "Chat, spillernavn, IP- og serveradresser, verdensnavn, ID-er og stien til hjemmemappen din fjernes. Navn og versjoner på modene beholdes.",
+      "intro": "Rapporter hjelper oss med å fikse krasj og forklare dem bedre. Nedenfor kan du se gjennom hele rapporten før du sender den.",
+      "privacy": "Chat, spillernavn, IP- og serveradresser, verdensnavn, ID-er og stien til hjemmemappen din fjernes. Navn og versjonsnumre på moddene beholdes.",
       "loading": "Klargjør rapporten…",
-      "removed": "Fjernet: {chatLines, number} chatlinjer, {names, number} navn, {addresses, number} adresser, {worlds, number} verdensnavn, {ids, number} ID-er.",
+      "removed": "Fjernet: {chatLines, plural, one {# chatlinje} other {# chatlinjer}}, {names, plural, one {# navn} other {# navn}}, {addresses, plural, one {# adresse} other {# adresser}}, {worlds, plural, one {# verdensnavn} other {# verdensnavn}}, {ids, plural, one {# ID} other {# ID-er}}.",
       "files": "Filer som sendes",
       "show": "Vis hva som sendes",
       "note": "Hva gjorde du? (valgfritt)",
       "noteHint": "For eksempel: Spillet krasjet da jeg åpnet en verden etter å ha lagt til moder.",
       "send": "Send",
       "sending": "Sender…",
-      "cancel": "Avbryt",
       "sent": "Takk! Rapporten er sendt.",
       "queued": "Tjenesten er ikke tilgjengelig akkurat nå. Rapporten er lagret og blir sendt automatisk senere.",
       "helped": "Var denne forklaringen til hjelp?",
@@ -3228,7 +3230,7 @@
       "thanks": "Takk for svaret.",
       "failureTitle": "Det oppstod en feil i launcheren",
       "failureKinds": {
-        "panic": "En intern feil stoppet en del av launcheren.",
+        "panic": "En intern feil gjorde at noen av funksjonene i launcheren sluttet å virke.",
         "frontend": "Det oppstod en feil i launchervinduet.",
         "unclean_exit": "Launcheren ble ikke avsluttet riktig sist.",
         "hang": "Launcheren sluttet å svare en stund."
@@ -3238,10 +3240,11 @@
       "dismiss": "Ikke send",
       "tellMore": "Fortell mer",
       "reportShown": "Rapporter feilen",
-      "brokenTitle": "Denne siden sluttet å fungere",
+      "brokenTitle": "Denne siden kunne ikke vises",
       "brokenBody": "Det oppstod en feil i launchervinduet, men resten av launcheren fungerer fortsatt. Prøv igjen, last inn vinduet på nytt eller send en rapport.",
       "tryAgain": "Prøv igjen",
-      "reload": "Last inn vinduet på nytt"
+      "reload": "Last inn vinduet på nytt",
+      "offerShort": "Send rapport"
     },
     "logShare": {
       "action": "Del logglenke",
@@ -3257,7 +3260,6 @@
       "tail": "Filen er større enn {size}, så lenken viser bare den siste delen. Det er vanligvis der feilen er.",
       "make": "Opprett lenke",
       "making": "Oppretter lenken…",
-      "cancel": "Avbryt",
       "made": "Lenken er kopiert. Lim den inn der du ble bedt om loggen din.",
       "madeNotCopied": "Lenken er klar. Kopier den og lim den inn der du ble bedt om loggen din.",
       "copy": "Kopier",
@@ -5013,7 +5015,10 @@
         "updateTo": "Oppdater til {number}",
         "rollBack": "Gå tilbake til {number}",
         "turnOff": "Slå av",
-        "replace": "Bytt til versjonen for {loader}"
+        "replace": "Bytt til versjonen for {loader}",
+        "needed": "{title} trenger den, men den er ikke installert.",
+        "neededVersion": "{title} trenger versjon{versions}, men du har {found}.",
+        "looking": "Søker i katalogen…"
       },
       "launchCheck": {
         "title": "Spillet starter kanskje ikke",
@@ -5033,7 +5038,8 @@
         "driverHelp": "Spillet krasjer ofte hos andre spillere med denne driverversjonen. Hvis du starter likevel, spør vi ikke om denne versjonen igjen.",
         "driverText": "Spillet krasjer ofte med driver {version} fra {maker}. En nyere driver kan løse problemet.",
         "driverTextFix": "Spillet krasjer ofte med driver {version} fra {maker}. Problemet er løst i versjon {fix}.",
-        "driverUpdate": "Oppdater grafikkdriveren"
+        "driverUpdate": "Oppdater grafikkdriveren",
+        "help": "Launcheren har lest modfilene og funnet ut hva som mangler. Noen ganger starter spillet likevel."
       },
       "world": {
         "title": "Legg til kartet {title} i {name}",
@@ -5495,7 +5501,7 @@
           "popular-week": "Prosjekter med størst økning i nedlastinger denne uken",
           "new": "Lagt til i katalogen {days, plural, one {det siste døgnet} other {de siste # dagene}}",
           "players-packs": "Modpakker som spillere har publisert i katalogen",
-          "by-players": "Laget av spillere som bruker launcheren"
+          "by-players": "Laget av spillere som bruker Fenek Launcher"
         },
         "add": "Legg til",
         "open": "Åpne",
@@ -5503,7 +5509,7 @@
         "resume": "Du stoppet her {when}",
         "nothingHint": "Prøv andre søkeord eller færre filtre.",
         "showAll": "Vis også inkompatible",
-        "askCatalog": "Be om å få det lagt til",
+        "askCatalog": "Foreslå til katalogen",
         "categoryNames": {
           "mod": {
             "optimization": "Ytelse",
@@ -5588,7 +5594,9 @@
           }
         },
         "ownVersion": "denne installasjonen",
-        "versionList": "Spillversjoner"
+        "versionList": "Spillversjoner",
+        "leftOut": "Ingen treff på alle søkeordene. Her er det vi fant uten: {words}.",
+        "anyWords": "Ingen treff på alle søkeordene. Her er de nærmeste treffene."
       },
       "share": {
         "button": "Del",
@@ -6247,9 +6255,9 @@
         "restartMod": "Det ser ut til at moden «{mod}» var årsaken.",
         "restartCount": "Omstarter denne timen: {count} av {limit}.",
         "rescue": {
-          "title": "{count, plural, one {Serveren krasjet # gang på en time, så verdenen ble lukket. Verdenen er lagret.} other {Serveren krasjet # ganger på en time, så verdenen ble lukket. Verdenen er lagret.}}",
+          "title": "{count, plural, one {Serveren krasjet # gang på en time, så verdenen ble lukket.} other {Serveren krasjet # ganger på en time, så verdenen ble lukket.}}",
           "mod": "Det ser ut til at moden «{mod}» er årsaken.",
-          "modShared": "Vennene dine trenger også denne moden, så den kan bare slås av for alle samtidig, i modlisten til verdenen.",
+          "modShared": "Vennene dine trenger også denne modden, så den kan bare slås av for alle samtidig, i modlisten til verdenen.",
           "restore": "Gjenopprett sikkerhetskopi fra {time}",
           "restoreHint": "Denne sikkerhetskopien ble laget før det første serverkrasjet. Alt som ble bygd etter at kopien ble laget, går tapt.",
           "disable": "Slå av «{mod}»",
@@ -6259,7 +6267,9 @@
           "restoreConfirm": "Gjenopprette verdenen fra sikkerhetskopien fra {time}? Alt som ble bygd etter at kopien ble laget, går tapt. Verdenen slik den er nå, blir også lagret som en sikkerhetskopi.",
           "restored": "Verdenen er gjenopprettet fra sikkerhetskopien. Trykk på Spill for å åpne den igjen.",
           "disabled": "Moden «{mod}» er slått av på serveren. Trykk på Spill for å åpne verdenen igjen.",
-          "sent": "Rapporten er sendt. Takk!"
+          "sent": "Rapporten er sendt. Takk!",
+          "saved": "Verdenen din er lagret.",
+          "lastMinutes": "De siste minuttene er kanskje ikke lagret."
         },
         "memory": "Minne: {used} av {max}"
       },
@@ -6713,7 +6723,7 @@
         "spare": "Reserve",
         "silent": "Svarer ikke",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Ping fra denne datamaskinen, målt {when}.",
+        "measured": "Ping målt {when}.",
         "notMeasured": "Ping er ikke målt ennå.",
         "measuring": "Måler ping …",
         "map": "Kart over reléene våre",
@@ -7787,11 +7797,11 @@
       "title": "Venner",
       "close": "Lukk",
       "allChats": "Alle chatter",
-      "signedOut": "Venner, chatter og invitasjoner til verdener krever en Launcher-konto, slik at du har dem med deg på alle datamaskiner. Kontoen er gratis.",
+      "signedOut": "Du trenger en gratis Launcher-konto for å legge til venner, chatte og invitere til verdener. Logg inn på en hvilken som helst datamaskin for å se vennene, chattene og invitasjonene dine.",
       "offline": "Ingen tilkobling. Prøver igjen…",
       "noFriends": "Ingen venner ennå. Legg til noen med kallenavnet deres.",
       "noRequests": "Ingen forespørsler.",
-      "incoming": "Vil bli venn med deg",
+      "incoming": "Venneforespørsler",
       "outgoing": "Sendt",
       "addLabel": "Legg til venn med kallenavn",
       "addHint": "Skriv kallenavnet nøyaktig slik det vises i Launcheren.",
@@ -7828,8 +7838,8 @@
       "reported": "Rapport sendt. Takk.",
       "reportReason": "Hva er galt med meldingen?",
       "linkWarning": "Denne meldingen har en lenke som fører ut av Launcheren. Skriv aldri inn kontopassordet ditt der, og installer bare moder fra katalogen.",
-      "spreadWarning": "Denne lenken ble sendt til mange venner i løpet av få minutter. Slikt skjer med hackede kontoer, så ikke åpne den.",
-      "spreadBanner": "Kontoen til {nick} kan ha blitt hacket: Den samme lenken er sendt til mange venner fra kontoen. Ikke åpne lenken eller send noen koder. Kontakt vennen din på en annen måte.",
+      "spreadWarning": "Denne lenken ble sendt til mange venner i løpet av få minutter. Slikt skjer ofte når en konto er hacket, så ikke åpne den.",
+      "spreadBanner": "Kontoen til {nick} kan ha blitt hacket: Den samme lenken er sendt til mange venner fra kontoen. Ikke åpne lenken eller send noen koder. Kontakt vennen din utenfor denne chatten og spør om det var de som sendte lenken.",
       "secretWarning": "Denne meldingen ber om et passord eller en kode. Del aldri dette med noen, heller ikke venner. Slik blir kontoer stjålet. Hvis dette ikke høres ut som vennen din, kan kontoen deres ha blitt hacket.",
       "secretGive": "Det ser ut som du sender et passord eller en innloggingskode. Svindlere ber om slike opplysninger, og kan utgi seg for å være venner.",
       "secretGiveSend": "Send likevel",
@@ -8224,7 +8234,6 @@
         "suggested": "Takk! Teamet vil se hva de kan legge til i hjelpesidene.",
         "suggestedMark": "Sendt til teamet",
         "show": "Vis meg: {place}",
-        "openProject": "Åpne {title}",
         "act": {
           "doIt": "Gjør det",
           "undo": "Angre",
@@ -8241,7 +8250,6 @@
           "installNoFit": "{title} har ingen versjon som passer til denne installasjonen",
           "place": "Installasjonen «{name}» · Minecraft {version}",
           "into": "I «{name}» · Minecraft {version}",
-          "openProject": "Åpne siden",
           "installDone": "{title} er installert",
           "already": "Det er allerede slik her",
           "memory": "Minne til spillet: {amount}",
@@ -8374,7 +8382,9 @@
           "askAgain": "Det hjalp ikke. Prøv et annet svar."
         }
       },
-      "safetyTipShort": "Ikke del passordet ditt eller koder fra e-post og SMS med noen, ikke engang venner."
+      "safetyTipShort": "Ikke del passordet ditt eller koder fra e-post og SMS med noen, ikke engang venner.",
+      "askTitle": "Logg inn for å spørre Fenek",
+      "askSignedOut": "Vi har lagret spørsmålet ditt. Du finner det her når du har logget inn. Det er gratis å ha en konto."
     },
     "voice": {
       "call": "Ring",
@@ -11011,8 +11021,6 @@
     "The request to the game is too long.": "Forespørselen til spillet er for lang.",
     "The review is too big. Remove a picture or a long file.": "Tilbakemeldingen er for stor. Fjern et bilde eller en lang fil.",
     "The room ID isn’t valid.": "Rommets ID er ugyldig.",
-    "The room uses a different Minecraft version than its installation.": "Rommet bruker en annen Minecraft-versjon enn installasjonen sin.",
-    "The room uses a different mod loader than its installation.": "Rommet bruker en annen modlaster enn installasjonen sin.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "Rommets mods har endret seg eller er ikke klare ennå. Prøv igjen om litt.",
     "The game session disappeared.": "Spilløkten forsvant.",
     "The run folder path isn’t valid.": "Filbanen til oppstartsmappen er ugyldig.",

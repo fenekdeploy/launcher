@@ -5,7 +5,6 @@ import { Button } from '../../components/Button';
 import { Confirm } from '../../components/Confirm';
 import { HelpTip } from '../../components/HelpTip';
 import { Icon } from '../../components/Icon';
-import forms from '../../components/forms.module.css';
 import { launcherName } from '../../app/guide';
 import { wayWords } from '../../app/guideWords';
 import type {
@@ -14,7 +13,6 @@ import type {
   FenekShot,
   FenekWay,
   InstanceSummary,
-  SiteLink,
 } from '../../lib/contracts';
 import { fenekProblem, ipc } from '../../lib/ipc';
 import { language, strings } from '../../lib/strings';
@@ -40,6 +38,7 @@ import {
 import styles from './Friends.module.css';
 import { EmojiPicker } from './EmojiPicker';
 import { FenekActCard } from './FenekActCard';
+import { FenekPicks, FenekProjectCard } from './FenekProjects';
 import type { ActContext, ActHands } from './fenekActions';
 import { givesSecret } from './secrets';
 
@@ -228,7 +227,6 @@ export function FenekChat({
   account,
   onAction,
   onShow,
-  onProject,
   actContext,
   instances,
   hands,
@@ -239,8 +237,6 @@ export function FenekChat({
   onAction: (action: FenekAction, question: string) => void;
   /** "Show me" was pressed: the way to the screen and the part to ring there. */
   onShow: (way: FenekWay) => void;
-  /** An answer's catalog project was pressed: its page in Mods. */
-  onProject: (link: SiteLink) => void;
   /** What an answer's action card reads: the settings and the installation chosen by Play. */
   actContext: Omit<ActContext, 'project'>;
   /** Every installation, for an action card's choice of one. */
@@ -301,10 +297,11 @@ export function FenekChat({
 
   // The newest line stays in sight, with what stands under it.
   const last = conversation.lines.at(-1);
-  useLayoutEffect(() => {
+  const toEnd = () => {
     const element = list.current;
     if (element !== null) element.scrollTop = element.scrollHeight;
-  }, [conversation.lines.length, sending, last?.helped, last?.reported]);
+  };
+  useLayoutEffect(toEnd, [conversation.lines.length, sending, last?.helped, last?.reported]);
 
   /** Changes the conversation on the device, and on screen. */
   const keep = (change: (lines: FenekLine[]) => FenekLine[]) => {
@@ -346,6 +343,7 @@ export function FenekChat({
       suggested: false,
       show: null,
       project: null,
+      cards: [],
       act: null,
     };
     keep((lines) => [...lines, asked]);
@@ -559,11 +557,16 @@ export function FenekChat({
         {conversation.lines.map((line, index) => {
           const mine = line.who === 'player';
           const time = messageTime(line.at / 1000);
+          const context = { ...actContext, project: line.project };
+          const onGrow = index === conversation.lines.length - 1 ? toEnd : undefined;
+          // The project's card stands in for a plain "Open Mods".
+          const action = line.project !== null && line.action === 'open_mods' ? '' : line.action;
           return (
             <li
               key={`${String(line.at)} ${String(index)}`}
               className={styles.message}
               data-mine={mine ? 'true' : undefined}
+              data-cards={line.project !== null || line.cards.length > 0 ? 'true' : undefined}
             >
               <p className={styles.meta}>
                 <time dateTime={isoTime(line.at / 1000)}>
@@ -573,62 +576,50 @@ export function FenekChat({
               <p className={styles.bubble} dir="auto">
                 {wordsOf(line)}
               </p>
-              {!mine && line.act !== null && (
+              {line.project !== null && (
+                <FenekProjectCard
+                  project={line.project}
+                  act={line.act?.kind === 'install' ? line.act : null}
+                  context={context}
+                  hands={hands}
+                  onGrow={onGrow}
+                />
+              )}
+              <FenekPicks projects={line.cards} context={context} hands={hands} onGrow={onGrow} />
+              {!mine && line.act !== null && line.act.kind !== 'install' && (
                 <FenekActCard
                   act={line.act}
-                  context={{ ...actContext, project: line.project }}
+                  context={context}
                   instances={instances}
                   hands={hands}
                 />
               )}
               {!mine &&
-                (line.action !== '' ||
-                  line.link !== '' ||
-                  line.show !== null ||
-                  (line.project !== null && line.act?.kind !== 'install') ||
-                  askable(index)) && (
+                (action !== '' || line.link !== '' || line.show !== null || askable(index)) && (
                   <div className={styles.fenekLinks}>
-                    {line.project !== null && line.act?.kind !== 'install' && (
-                      <Button
-                        size="small"
-                        onClick={() => {
-                          if (line.project !== null) {
-                            void ipc.statsFenek('project').catch(() => undefined);
-                            onProject({ kind: line.project.kind, slug: line.project.slug });
-                          }
-                        }}
-                      >
-                        <Icon name="mods" size={16} />
-                        <span dir="auto">{t.openProject({ title: line.project.title })}</span>
-                      </Button>
-                    )}
                     {(() => {
-                      // The project's page stands in for a plain "Open Mods".
-                      const action =
-                        line.action === '' ||
-                        (line.project !== null && line.action === 'open_mods') ? null : (
+                      const open =
+                        action === '' ? null : (
                           <Button
                             size="small"
                             onClick={() => {
-                              if (line.action !== '') {
-                                void ipc.statsFenek('action').catch(() => undefined);
-                                onAction(line.action, questionBefore(index));
-                              }
+                              void ipc.statsFenek('action').catch(() => undefined);
+                              onAction(action, questionBefore(index));
                             }}
                           >
-                            {t.actions[line.action]}
+                            {t.actions[action]}
                           </Button>
                         );
-                      if (line.show === null) return action;
+                      if (line.show === null) return open;
                       // "Ask the team" stays beside the screen; a plain "Open …" gives way to it.
                       return (
                         <>
                           <ShowButton
                             shot={line.show}
                             onShow={onShow}
-                            instead={line.action === 'ask_team' ? null : action}
+                            instead={action === 'ask_team' ? null : open}
                           />
-                          {line.action === 'ask_team' && action}
+                          {action === 'ask_team' && open}
                         </>
                       );
                     })()}
@@ -715,26 +706,28 @@ export function FenekChat({
         }}
       >
         <div className={styles.composerRow}>
-          <EmojiPicker sending={sending} onInsertEmoji={insertEmoji} />
-          <textarea
-            ref={box}
-            className={[forms.input, styles.draft].join(' ')}
-            aria-label={t.write}
-            placeholder={t.write}
-            rows={1}
-            dir="auto"
-            maxLength={MAX_QUESTION}
-            value={draft}
-            onChange={(event) => {
-              setDraft(event.target.value);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-                event.preventDefault();
-                send();
-              }
-            }}
-          />
+          <div className={styles.field}>
+            <EmojiPicker sending={sending} onInsertEmoji={insertEmoji} />
+            <textarea
+              ref={box}
+              className={styles.draft}
+              aria-label={t.write}
+              placeholder={t.write}
+              rows={1}
+              dir="auto"
+              maxLength={MAX_QUESTION}
+              value={draft}
+              onChange={(event) => {
+                setDraft(event.target.value);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  send();
+                }
+              }}
+            />
+          </div>
           <Button
             type="submit"
             variant="primary"

@@ -1229,12 +1229,26 @@ mod imp {
         name: &str,
         folders: &Folders,
     ) -> Result<PathBuf, Shut> {
+        let exe = &real(exe);
         let program_dir = exe.parent().ok_or(Shut::Failed)?;
         // Every path in one form (`real`, without `\\?\`), so that they compare.
         let data = real(&folders.data);
         let mut steps: Vec<(PathBuf, win::Entry)> = Vec::new();
         steps.extend(folders.own.iter().map(|p| (real(p), win::Entry::Write)));
-        steps.extend(folders.shared.iter().map(|p| (real(p), win::Entry::Read)));
+        // What lies in the game's own folders (a Java there) has the write entry already.
+        steps.retain(|(path, _)| !too_wide(path, folders));
+        // The one list of the game's places every step below works through.
+        let own: Vec<PathBuf> = steps.iter().map(|(path, _)| path.clone()).collect();
+        if own.len() != folders.own.len() {
+            why("a folder of the game's is too wide");
+            return Err(Shut::Failed);
+        }
+        let shared = folders.shared.iter().map(|p| real(p));
+        steps.extend(
+            shared
+                .filter(|path| !own.iter().any(|own| path.starts_with(own)))
+                .map(|path| (path, win::Entry::Read)),
+        );
         steps.retain(|(path, _)| !too_wide(path, folders));
         // Each folder above a granted place in the data folder may be listed, itself only:
         // Java's `toRealPath` looks every folder of a path up in the one above it. Names
@@ -1337,29 +1351,41 @@ mod imp {
         // Each start passes its places' entries on below again (`win::grant`), so this
         // takes as long as the places are large: the console says how long.
         let began = std::time::Instant::now();
-        if let Some(code) = folders.own.iter().find_map(|p| win::own_fully(p).err()) {
-            why(format!("the player's own rights failed (code {code})"));
-            return Err(Shut::Failed);
-        }
-        if let Some((entry, code)) = steps
+        // The game's places last: a file with a name in the store too has one list of
+        // entries, and it is the place's that the steps below need.
+        let (writes, others_first): (Vec<_>, Vec<_>) = steps
             .iter()
-            .find_map(|(path, entry)| Some((entry, win::grant(path, sid, *entry).err()?)))
-        {
+            .partition(|(_, entry)| *entry == win::Entry::Write);
+        let give = |steps: &[&(PathBuf, win::Entry)]| {
+            let failed = steps
+                .iter()
+                .find_map(|(path, entry)| Some((*entry, win::grant(path, sid, *entry).err()?)));
+            let Some((entry, code)) = failed else {
+                return Ok(());
+            };
             let step = match entry {
                 win::Entry::Read => "a read grant failed",
-                win::Entry::Write | win::Entry::Full => "a write grant failed",
+                win::Entry::Write | win::Entry::Full | win::Entry::OwnerReads => {
+                    "a write grant failed"
+                }
                 win::Entry::List => "a list grant failed",
                 win::Entry::DenyHere | win::Entry::DenyBelow => "the data folder's deny failed",
                 win::Entry::DenyWrite => "the program folder's deny failed",
             };
             why(format!("{step} (code {code})"));
+            Err(Shut::Failed)
+        };
+        give(&others_first)?;
+        if let Some(code) = own.iter().find_map(|p| win::own_fully(p).err()) {
+            why(format!("the player's own rights failed (code {code})"));
             return Err(Shut::Failed);
         }
+        give(&writes)?;
         // A file with other names (another installation's, the store's) is not the
         // game's to write: the deny lives on the file, under each of its names, with a
         // medium label of its own that the low label below does not replace.
         let mut listed = Vec::new();
-        for place in &folders.own {
+        for place in &own {
             let Some(files) = linked_files(place) else {
                 why("too many files to check for shared ones");
                 return Err(Shut::Failed);
@@ -1375,7 +1401,7 @@ mod imp {
             why(format!("a shared file's {step} failed (code {code})"));
             return Err(Shut::Failed);
         }
-        for place in &folders.own {
+        for place in &own {
             match win::label_low(place) {
                 Ok(left) if left.count > 0 => why(format!(
                     "{} files stay closed to the game (first code {})",
@@ -1735,9 +1761,13 @@ mod imp {
         // The player's own folders are closed too: mods that look for them get one of this
         // run's, gone with it.
         let home = temp.join("home");
-        let hold = std::fs::create_dir_all(&home)
+        // A world's server keeps its folder between runs, and its plugins write there: both
+        // folders are made as folders of ours, never through a link.
+        let made = std::fs::create_dir_all(&folders.run_dir)
+            .and_then(|()| Ok((win::plain_folder(&temp)?, win::plain_folder(&home)?)));
+        let hold = made
             .map_err(|_| Shut::Failed)
-            .and_then(|()| closed_in(&exe, &sid, &secret, name, folders));
+            .and_then(|_held| closed_in(&exe, &sid, &secret, name, folders));
         let hold = match hold {
             Ok(hold) => hold,
             Err(Shut::Busy) => return (command, Applied::Busy),
@@ -2085,6 +2115,86 @@ mod imp {
             assert!(is_closed, "the game is closed in");
             assert_eq!(later, [true; 4], "every later start writes both files");
             assert_eq!(written, [true, true, true, false, false]);
+        }
+
+        /// The game writes its files but does not change their entries, also on those it
+        /// made before the launcher saw to that; the player edits and deletes them.
+        #[test]
+        #[ignore = "needs Windows, an administrator and LAUNCHER_GAME_STARTER naming game-start.exe"]
+        #[allow(clippy::print_stdout)]
+        fn the_entries_of_the_games_files_are_the_players_to_change() {
+            let icacls = |path: &Path, args: &[&str]| {
+                Command::new(r"C:\Windows\System32\icacls.exe")
+                    .arg(path)
+                    .args(args)
+                    .output()
+                    .is_ok_and(|out| out.status.success())
+            };
+            let mut root = std::env::var_os("SystemDrive").unwrap_or_else(|| "C:".into());
+            root.push("\\");
+            let profile = PathBuf::from(std::env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA"));
+            let drive = PathBuf::from(root);
+            let modify = "*S-1-5-11:(OI)(CI)M";
+            for (kind, parent, gives) in [
+                ("drive", &drive, vec![modify]),
+                // As ProgramData does: a file's maker, the game's account, gets everything.
+                ("makers", &drive, vec![modify, "*S-1-3-0:(OI)(CI)(IO)F"]),
+                ("profile", &profile, vec![]),
+            ] {
+                let base = parent.join("launcher-entries-check");
+                let _ = std::fs::remove_dir_all(&base);
+                std::fs::create_dir_all(&base).expect("the check's data folder");
+                if !gives.is_empty() {
+                    let mut grants = vec!["/grant"];
+                    grants.extend(gives);
+                    assert!(icacls(&base, &grants));
+                }
+                let a = folders(&real(&base), "a", "1");
+                let play = |script: &str, before: &dyn Fn()| {
+                    let mut game =
+                        Command::new(r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe");
+                    game.args(["-NoProfile", "-NonInteractive", "-Command", script])
+                        .current_dir(&a.game_dir);
+                    let (mut wrapped, applied) = apply(game, false, &a);
+                    assert!(
+                        matches!(applied, Applied::Closed { .. }),
+                        "the game is closed in"
+                    );
+                    before();
+                    let _ = wrapped
+                        .stdin(Stdio::null())
+                        .status()
+                        .expect("the starter starts");
+                };
+                // As a start before this rule left the folder.
+                play("'old' | Set-Content old.txt", &|| {
+                    assert!(icacls(&a.game_dir, &["/remove:g", "*S-1-3-4"]));
+                });
+                play(
+                    "'new' | Set-Content new.txt; 'more' | Add-Content old.txt; \
+                     foreach ($n in 'old', 'new') { try { \
+                     $s = New-Object Security.AccessControl.FileSecurity; \
+                     $s.SetSecurityDescriptorSddlForm('D:P(A;;FA;;;WD)', 'Access'); \
+                     [IO.File]::SetAccessControl(\"$PWD\\$n.txt\", $s); \
+                     'changed' | Set-Content \"$n.said\" } catch { \
+                     $_.Exception.InnerException.GetType().Name | Set-Content \"$n.said\" } }",
+                    &|| {},
+                );
+                let text =
+                    |name: &str| std::fs::read_to_string(a.game_dir.join(name)).unwrap_or_default();
+                let said = ["old.said", "new.said"].map(|name| text(name).trim().to_owned());
+                let written = text("old.txt").contains("more") && text("new.txt").contains("new");
+                let edits = ["old.txt", "new.txt"].map(|name| {
+                    let path = a.game_dir.join(name);
+                    std::fs::write(&path, "the player's").is_ok()
+                        && std::fs::remove_file(&path).is_ok()
+                });
+                println!("entries check | {kind} | the game: {said:?} | written: {written}");
+                println!("entries check | {kind} | the player edits and deletes: {edits:?}");
+                let _ = std::fs::remove_dir_all(&base);
+                assert_eq!(said, ["UnauthorizedAccessException"; 2], "{kind}");
+                assert!(written && edits == [true, true], "{kind}");
+            }
         }
 
         /// A data folder outside the player's own folder takes what its drive gives:

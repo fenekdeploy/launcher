@@ -1630,9 +1630,7 @@ button.cardTry:hover .cardPicture {
 }
 
 .reportChoices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  composes: row from '../../components/ButtonRow.module.css';
 }
 
 /* "Create" (stage 3): the site's variant A in the wardrobe. One framed box

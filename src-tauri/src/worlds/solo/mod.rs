@@ -697,6 +697,11 @@ impl Worlds {
             guest_limit(state),
             pack,
             custom_mods,
+            // The installation may have moved to another version with its modpack.
+            state
+                .instance(seen.instance)
+                .map(|i| i.version_id)
+                .filter(|v| *v != room.minecraft),
             self.on_change(),
         )
         .await?;

@@ -301,9 +301,20 @@ pub fn settle_uncounted(logs_dir: &Path) {
     }
 }
 
-/// Marks a failure as sent or declined, so the launcher stops offering it.
+/// The player answered the offer to send a failure: it and every failure before it are
+/// not offered again. One answer is enough, or the next old failure comes up at once in
+/// the same words and looks as if nothing was sent.
 pub fn mark_reported(logs_dir: &Path, id: &str) -> io::Result<()> {
-    update(logs_dir, id, |f| f.reported = true)
+    let list = failures(logs_dir);
+    let answered = list
+        .iter()
+        .find(|f| f.id == id)
+        .ok_or(io::ErrorKind::NotFound)?
+        .at;
+    for failure in list.iter().filter(|f| !f.reported && f.at <= answered) {
+        update(logs_dir, &failure.id, |f| f.reported = true)?;
+    }
+    Ok(())
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1050,8 +1061,12 @@ mod tests {
         let list = failures(dir.path());
         assert_eq!(list.len(), MAX_FAILURES);
         assert_eq!(list[0].message, format!("error {}", MAX_FAILURES + 2));
-        mark_reported(dir.path(), &list[0].id).unwrap();
-        assert!(failures(dir.path())[0].reported);
+        // An answer about one failure settles the older ones too, never a newer one.
+        mark_reported(dir.path(), &list[1].id).unwrap();
+        let marked: Vec<bool> = failures(dir.path()).iter().map(|f| f.reported).collect();
+        assert!(!marked[0]);
+        assert!(marked[1..].iter().all(|m| *m));
+        assert!(mark_reported(dir.path(), "none").is_err());
         assert_eq!(list[0].signature(), "frontend:error ");
     }
 

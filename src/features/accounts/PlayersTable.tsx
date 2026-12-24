@@ -574,7 +574,6 @@ export interface PlayersTableProps {
   /** Sign-in from a phone; absent where it is not offered. */
   onPhone?: (() => void) | undefined;
   signInPending: boolean;
-  onCancelSignIn: () => void;
   cancelPending: boolean;
   onOpenSkins: (() => void) | undefined;
   onEditNick: () => void;
@@ -592,7 +591,6 @@ export function PlayersTable({
   onNamingEnd,
   onSignIn,
   signInPending,
-  onCancelSignIn,
   cancelPending,
   onOpenSkins,
   onEditNick,
@@ -606,7 +604,6 @@ export function PlayersTable({
     ipc.setDefaultProfile(profile, requestId),
   );
   const signingIn = account.loginOperationId !== null;
-  const stuck = useStuck(account.loginOperationId);
   const allowed = account.fullGameAllowed;
   const own = account.launcherAccount;
   const ownIn = own.id !== null && own.nick !== null;
@@ -739,54 +736,10 @@ export function PlayersTable({
             />
           ))}
           {!signingIn && account.nickSetup !== null && <SetupRow setup={account.nickSetup} />}
-          {signingIn && (
-            <li className={[styles.row, styles.pendingRow].join(' ')}>
-              <span className={styles.ghostHead} aria-hidden="true" />
-              <div className={styles.pendingText}>
-                <strong>{a.signingInTitle}</strong>
-                <span className={styles.hint} role="status">
-                  {stuck && onPhone !== undefined ? strings.phoneSignIn.browserStuck : t.waiting}
-                </span>
-                <div className={forms.actions}>
-                  {onPhone !== undefined && (
-                    <Button size="small" onClick={onPhone}>
-                      <Icon name="phone" size={16} />
-                      {strings.phoneSignIn.pendingPhone}
-                    </Button>
-                  )}
-                  <Button
-                    size="small"
-                    aria-disabled={cancelPending || undefined}
-                    onClick={onCancelSignIn}
-                  >
-                    {t.cancel}
-                  </Button>
-                </div>
-              </div>
-            </li>
-          )}
           {naming && <NewName mode={modeOf(settings.notokenOffline)} onClose={onNamingEnd} />}
         </ul>
       </div>
       {setDefault.error !== null && <Notice tone="danger">{setDefault.error}</Notice>}
     </Panel>
   );
-}
-
-/** How long a browser sign-in waits before the row offers the phone more plainly. */
-const STUCK_AFTER_MS = 60_000;
-
-/** True once the sign-in `operationId` has waited a minute. */
-function useStuck(operationId: string | null): boolean {
-  const [stuckFor, setStuckFor] = useState<string | null>(null);
-  useEffect(() => {
-    if (operationId === null) return undefined;
-    const timer = window.setTimeout(() => {
-      setStuckFor(operationId);
-    }, STUCK_AFTER_MS);
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [operationId]);
-  return operationId !== null && stuckFor === operationId;
 }

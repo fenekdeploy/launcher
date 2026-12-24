@@ -1,8 +1,9 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { mockIPC } from '@tauri-apps/api/mocks';
 import { describe, expect, it, vi } from 'vitest';
 import type { CrashDiagnosis, RunSummary } from '../../lib/contracts';
 import { instanceFixture } from '../../test/fixtures';
+import { openReview } from '../reviews/openReview';
 import { showChat } from '../friends/showChat';
 import { CrashSheet } from './CrashSheet';
 
@@ -35,8 +36,9 @@ const run: RunSummary & { diagnosis: CrashDiagnosis } = {
   server: null,
 };
 
-function show(onClose = vi.fn(), onEditSettings = vi.fn()) {
-  mockIPC(() => null);
+function show(onClose = vi.fn(), onEditSettings = vi.fn(), offer: unknown = null) {
+  const onSearch = vi.fn();
+  mockIPC((cmd) => (cmd === 'bisect_offer' ? offer : null));
   render(
     <CrashSheet
       instance={instanceFixture({ id: 'i-1', displayName: 'Survival', versionId: '1.21.4' })}
@@ -45,10 +47,11 @@ function show(onClose = vi.fn(), onEditSettings = vi.fn()) {
       onEditSettings={onEditSettings}
       onOpenBackups={() => undefined}
       onPlay={() => undefined}
+      onSearch={onSearch}
       onClose={onClose}
     />,
   );
-  return { onClose, onEditSettings };
+  return { onClose, onEditSettings, onSearch };
 }
 
 describe('CrashSheet', () => {
@@ -61,7 +64,27 @@ describe('CrashSheet', () => {
     expect(within(window).queryByText('Why the game stopped')).toBeNull();
     fireEvent.click(within(window).getByRole('button', { name: 'Memory settings' }));
     expect(onEditSettings).toHaveBeenCalledOnce();
-    expect(within(window).getByRole('button', { name: 'Installation actions' })).toBeVisible();
+    // Nothing waits in a "⋯": the report stands in words under the buttons.
+    expect(within(window).queryByRole('button', { name: 'Installation actions' })).toBeNull();
+    expect(within(window).getByRole('button', { name: 'Send a report' })).toBeVisible();
+    expect(within(window).getByRole('button', { name: 'Details' })).toBeVisible();
+  });
+
+  it('gives way to a review’s form', () => {
+    const { onClose } = show();
+    act(() => {
+      openReview({ kind: 'bug' });
+    });
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('gives way to the search it starts', async () => {
+    const { onSearch } = show(vi.fn(), vi.fn(), { mods: 14, runs: 6, minutes: 3 });
+    fireEvent.click(await screen.findByRole('button', { name: 'Find the culprit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start the search' }));
+    await waitFor(() => {
+      expect(onSearch).toHaveBeenCalledOnce();
+    });
   });
 
   it('gives way when Fenek’s chat opens', () => {

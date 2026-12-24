@@ -1138,6 +1138,7 @@
     },
     "chat-report": {
       "launcher": "friends",
+      "scroll": "reason",
       "open": [
         { "nav": "worlds" },
         { "button": "accounts.launcherSignIn", "within": "signInHere", "optional": true },

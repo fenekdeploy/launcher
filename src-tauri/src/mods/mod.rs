@@ -487,6 +487,70 @@ fn status(value: &Value) -> String {
 pub struct SearchPage {
     pub total: i64,
     pub hits: Vec<Hit>,
+    /// What the catalog read from the words, when that is more than the words.
+    pub understood: Option<Understood>,
+}
+
+/// What a search understood of its words: shown piece by piece, each with a cross
+/// that takes it back.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Understood {
+    pub parts: Vec<UnderstoodPart>,
+    /// Nothing had all the words: these have some of them.
+    pub any: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnderstoodPart {
+    /// `kind`, `loader`, `game` or `word`.
+    pub what: String,
+    /// The kind, the loader or the game version; for a word, the idea it stands for, or
+    /// nothing.
+    pub id: String,
+    pub text: String,
+    /// The piece of the typed text it was read from.
+    pub typed: String,
+    /// Left out, because nothing had it together with the rest.
+    pub out: bool,
+}
+
+/// The most pieces of a search shown.
+const MAX_UNDERSTOOD: usize = 16;
+
+impl Understood {
+    fn from(value: &Value) -> Option<Self> {
+        let parts: Vec<UnderstoodPart> = value["parts"]
+            .as_array()?
+            .iter()
+            .take(MAX_UNDERSTOOD)
+            .filter_map(|p| {
+                let what = p["what"].as_str()?;
+                let id = p["id"].as_str().unwrap_or_default();
+                let ok = match what {
+                    "kind" => KINDS.contains(&id),
+                    "loader" => loader(id),
+                    "game" => game_version(id),
+                    "word" => id.is_empty() || collection_key(id),
+                    _ => false,
+                };
+                let text = line(p["text"].as_str().unwrap_or_default(), 40);
+                let typed = line(p["typed"].as_str().unwrap_or_default(), 200);
+                (ok && !text.is_empty() && !typed.is_empty()).then(|| UnderstoodPart {
+                    what: what.to_owned(),
+                    id: id.to_owned(),
+                    text,
+                    typed,
+                    out: p["out"] == true,
+                })
+            })
+            .collect();
+        (!parts.is_empty()).then(|| Self {
+            parts,
+            any: value["any"] == true,
+        })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -1891,6 +1955,7 @@ impl Client {
                 .take(50)
                 .filter_map(Hit::from)
                 .collect(),
+            understood: Understood::from(&value["understood"]),
         })
     }
 

@@ -53,10 +53,10 @@ const CODE: &[&str] = &[
     "jar", "class", "jnilib", "litemod", "zip-mod", "js", "jse", "wsh", "ws", "zs", "lua", "groovy",
 ];
 
-/// A path the catalog takes in an own pack's overrides: one a pack may
-/// write, not in `mods/`, and no code or program under any extension.
+/// A path the catalog takes in an own pack's overrides: one of the known
+/// folders, not in `mods/`, and no code or program under any extension.
 pub fn overridable(path: &str) -> bool {
-    if !pack::pack_path(path) || path.split('/').next() == Some("mods") {
+    if !pack::known_path(path) || path.split('/').next() == Some("mods") {
         return false;
     }
     let name = path

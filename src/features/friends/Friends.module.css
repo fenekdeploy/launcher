@@ -2604,6 +2604,124 @@ button.shotPicture:focus-visible {
   margin-inline-start: auto;
 }
 
+/* A project Fenek offers: a big picture, its name, what it is and its buttons, or up to
+   three in a list. As wide as the chat, past the bubbles' 85%. */
+.message[data-cards] {
+  inline-size: 85%;
+}
+
+.fenekCard,
+.fenekPicks {
+  box-sizing: border-box;
+  inline-size: calc(100% / 0.85);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.fenekCardCover {
+  aspect-ratio: 16 / 9;
+  background: var(--color-surface-sunken);
+}
+
+.fenekCardCover > img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.fenekCardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.fenekCardHead,
+.fenekPick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.fenekPick {
+  padding: var(--space-3);
+}
+
+.fenekPick + .fenekPick {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.fenekPickIcon {
+  flex: none;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.fenekPickText {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.fenekPickName {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.fenekPickName:hover {
+  text-decoration: underline;
+}
+
+.fenekCardAbout {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.fenekPick .fenekCardAbout {
+  color: var(--color-text-muted);
+}
+
+.fenekPickAdd {
+  flex: none;
+}
+
+.fenekCardNote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.fenekCardButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 /* A phone on its side: the screen is low, not narrow. One column as on a phone held
    upright, and an open chat takes the whole height: the sheet's own head and tabs step
    aside until its back arrow returns to the list. */

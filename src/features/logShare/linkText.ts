@@ -8,9 +8,12 @@ export function goneOn(at: string, now = Date.now()): string {
   const moment = Date.parse(at);
   if (Number.isNaN(moment)) return '';
   const date = new Date(moment);
-  return new Intl.DateTimeFormat(numberLocale(), {
+  const day = new Intl.DateTimeFormat(numberLocale(), {
     ...(date.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' as const }),
     month: 'long',
     day: 'numeric',
   }).format(date);
+  // Some languages end the year with a shortened word and its dot, which would stand
+  // before the sentence's own.
+  return day.replace(/\s\p{L}{1,3}\.$/u, '');
 }

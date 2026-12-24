@@ -4,6 +4,7 @@ import { Button } from '../../components/Button';
 import { Icon, type IconName } from '../../components/Icon';
 import { strings } from '../../lib/strings';
 import { AddFriend } from './AddFriend';
+import { FenekAvatar } from './FenekChat';
 import styles from './Friends.module.css';
 
 const t = strings.friends;
@@ -87,21 +88,40 @@ function Benefits() {
   );
 }
 
-/** Signed out: why to sign in, and the way to Accounts. */
-export function SignedOut({ onOpenAccounts }: { onOpenAccounts: () => void }) {
+/** Signed out: why to sign in, and the way to Accounts. Someone who came to ask Fenek
+ * (`asking`) reads that, not what friends give. */
+export function SignedOut({
+  asking,
+  onOpenAccounts,
+}: {
+  asking: boolean;
+  onOpenAccounts: () => void;
+}) {
+  const ways = (
+    <div className={styles.inline}>
+      <Button variant="primary" onClick={onOpenAccounts}>
+        <Icon name="account" size={18} />
+        {t.signIn}
+      </Button>
+      <Button onClick={onOpenAccounts}>{t.createAccount}</Button>
+    </div>
+  );
+  if (asking)
+    return (
+      <div className={styles.welcome}>
+        <FenekAvatar size={48} />
+        <h3 className={styles.welcomeTitle}>{t.askTitle}</h3>
+        <p className={styles.muted}>{t.askSignedOut}</p>
+        {ways}
+      </div>
+    );
   return (
     <div className={styles.split}>
       <div className={styles.side}>
         <div className={styles.welcome}>
           <h3 className={styles.welcomeTitle}>{t.signedOutTitle}</h3>
           <p className={styles.muted}>{t.signedOut}</p>
-          <div className={styles.inline}>
-            <Button variant="primary" onClick={onOpenAccounts}>
-              <Icon name="account" size={18} />
-              {t.signIn}
-            </Button>
-            <Button onClick={onOpenAccounts}>{t.createAccount}</Button>
-          </div>
+          {ways}
         </div>
       </div>
       <div className={styles.pane}>

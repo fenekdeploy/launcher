@@ -2773,7 +2773,7 @@
       "cause": "Priežastis",
       "fix": "Ką daryti",
       "known": "Paleidiklio komandos sprendimas",
-      "evidence": "Tai rodančios eilutės",
+      "evidence": "Žurnalo eilutės su klaida",
       "suspects": "Strigties ataskaitoje nurodyti modai: {mods}",
       "report": "Strigties ataskaita: {file}",
       "exitCode": "Išėjimo kodas {code}",
@@ -2784,16 +2784,16 @@
       "updateMod": "Atnaujinti {title}",
       "unpinAndUpdate": "Atsegti ir atnaujinti {title}",
       "installMod": "Įdiegti {title}",
-      "tellMore": "Papasakoti daugiau",
+      "tellMore": "Parašyti mums",
       "moreOnSite": "Daugiau svetainėje",
       "afterUpdate": "Žaidimas sustojo pakeitus modus.",
       "disableMod": "Išjungti {name}",
       "raiseMemory": "Skirti žaidimui {memory}",
       "installJava": "Įdiegti Java {major}",
-      "modOff": "{name} išjungtas. Paleisk žaidimą iš naujo. Modą vėl įjungti gali čia arba modų sąraše.",
+      "modOff": "{name} išjungtas. Modą vėl įjungti gali čia arba modų sąraše.",
       "modOn": "Vėl įjungti",
       "modBackOn": "{name} vėl įjungtas.",
-      "memoryRaised": "Dabar žaidimui skirta {memory} atminties. Paleisk jį iš naujo.",
+      "memoryRaised": "Dabar žaidimui skirta {memory} atminties.",
       "javaChosen": "Paleidiklis diegia Java {major}. Kai diegimas baigsis, paleisk žaidimą.",
       "switchGraphics": "Paleisti su {backend}",
       "graphicsChosen": "Dabar įdiegtis paleidžiama su {backend}. Jos nustatymuose gali grąžinti „Kaip žaidime“.",
@@ -3069,7 +3069,7 @@
         "yes": "Taip, uždaryti",
         "no": "Ne",
         "found": "Žaidimas užstringa dėl {name}",
-        "foundPair": "Žaidimas užstringa, kai šie modai įjungti kartu",
+        "foundPair": "Žaidimas netikėtai išsijungia, kai šie modai įjungti kartu",
         "foundBadge": "Rasta",
         "notFoundBadge": "Nerasta",
         "disable": "Išjungti {name}",
@@ -3095,9 +3095,10 @@
         "close": "Uždaryti",
         "unfinished": "Kaltininko paieška nebaigta, o dalis modų vis dar išjungti.",
         "resume": "Tęsti",
-        "putBack": "Atkurti ankstesnę būseną",
+        "putBack": "Atkurti modus",
         "damaged": "Paieškos įrašas sugadintas, todėl paleidiklis negali pats atkurti modų būsenos. Išjungtų modų failų pavadinimai baigiasi .disabled. Gali juos vėl įjungti kortelėje „Modai“.",
-        "forget": "Pamiršti paiešką"
+        "forget": "Ištrinti paieškos įrašą",
+        "begin": "Pradėti paiešką"
       },
       "changes": {
         "title": "Kas pasikeitė nuo tada, kai žaidimas dar veikė",
@@ -3204,22 +3205,23 @@
         "fix": "Kitą kartą modų sąraše nenaudok paieškos ir rūšiavimo. Tavo modams ir pasauliams nieko nenutiko."
       },
       "memorySaveFix": "Paspausk „Naudoti mažiau atminties“, kad įdiegtum {mod}. Šis modas sumažina žaidimo atminties naudojimą nekeisdamas tavo pasaulio. Jei žaidimas vis tiek užsidaro, sumažink atvaizdavimo atstumą arba pašalink dalį modų.",
-      "memorySaved": "Pridėtas modas {mod}. Dabar žaidimas naudos mažiau atminties. Paleisk jį iš naujo. Modą gali pašalinti modų sąraše."
+      "memorySaved": "Pridėtas modas {mod}. Dabar žaidimas naudos mažiau atminties. Paleisk jį iš naujo. Modą gali pašalinti modų sąraše.",
+      "moreShort": "Sužinoti daugiau",
+      "playAgain": "Žaisti vėl"
     },
     "reports": {
       "offer": "Siųsti ataskaitą kūrėjams",
       "title": "Ataskaita kūrėjams",
-      "intro": "Ataskaitos padeda mums taisyti žaidimo strigtis ir geriau jas paaiškinti. Prieš siųsdami ataskaitą, žemiau galite peržiūrėti visą jos turinį.",
-      "privacy": "Iš ataskaitos pašalinami pokalbiai, žaidėjų vardai, IP ir serverių adresai, pasaulių pavadinimai, identifikatoriai ir jūsų namų aplanko kelias. Modų pavadinimai ir versijos paliekami.",
+      "intro": "Ataskaitos padeda mums taisyti žaidimo strigtis ir geriau jas paaiškinti. Prieš siųsdamas ataskaitą, žemiau gali peržiūrėti visą jos turinį.",
+      "privacy": "Iš ataskaitos pašalinami pokalbiai, žaidėjų vardai, IP ir serverių adresai, pasaulių pavadinimai, identifikatoriai ir kelias į tavo namų aplanką. Modų pavadinimai ir versijos paliekami.",
       "loading": "Ruošiama ataskaita…",
-      "removed": "Pašalinta: pokalbio eilučių – {chatLines, number}, vardų – {names, number}, adresų – {addresses, number}, pasaulių pavadinimų – {worlds, number}, identifikatorių – {ids, number}.",
+      "removed": "Pašalinta: {chatLines, plural, one {# pokalbio eilutė} few {# pokalbio eilutės} many {# pokalbio eilutės} other {# pokalbio eilučių}}, {names, plural, one {# vardas} few {# vardai} many {# vardo} other {# vardų}}, {addresses, plural, one {# adresas} few {# adresai} many {# adreso} other {# adresų}}, {worlds, plural, one {# pasaulio pavadinimas} few {# pasaulių pavadinimai} many {# pasaulio pavadinimo} other {# pasaulių pavadinimų}}, {ids, plural, one {# identifikatorius} few {# identifikatoriai} many {# identifikatoriaus} other {# identifikatorių}}.",
       "files": "Siunčiami failai",
       "show": "Rodyti, kas bus siunčiama",
       "note": "Ką darėte? (nebūtina)",
       "noteHint": "Pavyzdžiui: įdiegus modus ir atidarant pasaulį, žaidimas netikėtai užsidarė.",
       "send": "Siųsti",
       "sending": "Siunčiama…",
-      "cancel": "Atšaukti",
       "sent": "Ačiū! Ataskaita išsiųsta.",
       "queued": "Paslauga šiuo metu nepasiekiama. Ataskaita išsaugota ir vėliau bus išsiųsta automatiškai.",
       "helped": "Ar šis paaiškinimas padėjo?",
@@ -3228,7 +3230,7 @@
       "thanks": "Ačiū už atsakymą.",
       "failureTitle": "Paleidiklyje įvyko klaida",
       "failureKinds": {
-        "panic": "Dėl vidinės klaidos dalis paleidiklio nustojo veikti.",
+        "panic": "Dėl vidinės klaidos dalis paleidiklio funkcijų nustojo veikti.",
         "frontend": "Paleidiklio lange įvyko klaida.",
         "unclean_exit": "Praėjusį kartą paleidiklis užsidarė netinkamai.",
         "hang": "Paleidiklis kurį laiką neatsakė."
@@ -3239,9 +3241,10 @@
       "tellMore": "Papasakoti daugiau",
       "reportShown": "Pranešti apie klaidą",
       "brokenTitle": "Šis langas nebeveikia",
-      "brokenBody": "Paleidiklio lange įvyko klaida, bet likusi paleidiklio dalis vis dar veikia. Bandykite dar kartą, įkelkite langą iš naujo arba siųskite ataskaitą.",
+      "brokenBody": "Paleidiklio lange įvyko klaida, bet kitos paleidiklio funkcijos vis dar veikia. Bandyk dar kartą, įkelk langą iš naujo arba siųsk ataskaitą.",
       "tryAgain": "Bandyti dar kartą",
-      "reload": "Įkelti langą iš naujo"
+      "reload": "Įkelti langą iš naujo",
+      "offerShort": "Siųsti ataskaitą"
     },
     "logShare": {
       "action": "Dalintis žurnalo nuoroda",
@@ -3257,7 +3260,6 @@
       "tail": "Failas didesnis nei {size}, todėl atidarius nuorodą bus rodoma tik paskutinė jo dalis, kurioje paprastai būna klaida.",
       "make": "Sukurti nuorodą",
       "making": "Kuriama nuoroda…",
-      "cancel": "Atšaukti",
       "made": "Nuoroda nukopijuota. Įklijuok ją ten, kur tavęs paprašė žurnalo.",
       "madeNotCopied": "Nuoroda paruošta. Nukopijuok ją ir įklijuok ten, kur tavęs paprašė žurnalo.",
       "copy": "Kopijuoti",
@@ -5013,7 +5015,10 @@
         "updateTo": "Atnaujinti į {number}",
         "rollBack": "Grąžinti {number}",
         "turnOff": "Išjungti",
-        "replace": "Pakeisti į {loader} versiją"
+        "replace": "Pakeisti į {loader} versiją",
+        "needed": "{title}: reikia šio modo, bet jis neįdiegtas.",
+        "neededVersion": "{title}: reikia versijos{versions}, bet įdiegta {found}.",
+        "looking": "Ieškoma kataloge…"
       },
       "launchCheck": {
         "title": "Žaidimas gali nepasileisti",
@@ -5033,7 +5038,8 @@
         "driverHelp": "Kitiems žaidėjams žaidimas dažnai netikėtai užsidaro naudojant šią tvarkyklės versiją. Jei vis tiek paleisi žaidimą, apie šią versiją daugiau nebeklausime.",
         "driverText": "Naudojant {maker} tvarkyklės versiją {version}, žaidimas dažnai netikėtai užsidaro. Naujesnė tvarkyklė gali padėti.",
         "driverTextFix": "Naudojant {maker} tvarkyklės versiją {version}, žaidimas dažnai netikėtai užsidaro. Versijoje {fix} ši problema ištaisyta.",
-        "driverUpdate": "Atnaujinti vaizdo tvarkyklę"
+        "driverUpdate": "Atnaujinti vaizdo tvarkyklę",
+        "help": "Paleidiklis perskaitė modų failus ir nustatė, ko jiems trūksta. Kartais žaidimas pasileidžia ir be to."
       },
       "world": {
         "title": "Pridėti žemėlapį „{title}“ į „{name}“",
@@ -5495,7 +5501,7 @@
           "popular-week": "Projektai, kurių atsisiuntimų skaičius šią savaitę išaugo labiausiai",
           "players-packs": "Modų paketai, kuriuos žaidėjai paskelbė kataloge",
           "new": "Į katalogą įtraukta per {days, plural, one {pastarąją # dieną} few {pastarąsias # dienas} many {pastarąsias # dienos} other {pastarąsias # dienų}}",
-          "by-players": "Sukūrė paleidiklio žaidėjai"
+          "by-players": "Sukūrė žaidėjai, naudojantys Fenek Launcher"
         },
         "add": "Pridėti",
         "open": "Atverti",
@@ -5503,7 +5509,7 @@
         "resume": "Čia sustojai {when}",
         "nothingHint": "Pabandyk kitus žodžius arba mažiau filtrų.",
         "showAll": "Rodyti ir netinkamus",
-        "askCatalog": "Prašyti įtraukti į katalogą",
+        "askCatalog": "Siūlyti katalogui",
         "categoryNames": {
           "mod": {
             "optimization": "Našumas",
@@ -5568,7 +5574,7 @@
             "technology": "Technika ir fantastika",
             "magic": "Magija",
             "quests": "Užduotys",
-            "challenging": "Patyrusiems",
+            "challenging": "Užkietėjusiems žaidėjams ir ekspertams",
             "combat": "Kovos ir PvP",
             "kitchen-sink": "Visko po daug",
             "lightweight": "Lengvi",
@@ -5588,7 +5594,9 @@
           }
         },
         "ownVersion": "ši įdiegtis",
-        "versionList": "Žaidimo versijos"
+        "versionList": "Žaidimo versijos",
+        "leftOut": "Pagal visus įvestus žodžius nieko neradome. Štai ką radome be šių žodžių: {words}.",
+        "anyWords": "Pagal visus įvestus žodžius nieko neradome. Štai panašiausi rezultatai."
       },
       "share": {
         "button": "Dalintis",
@@ -6247,7 +6255,7 @@
         "restartMod": "Tai galėjo sukelti modas „{mod}“.",
         "restartCount": "Paleidimų iš naujo per šią valandą: {count} iš {limit}.",
         "rescue": {
-          "title": "{count, plural, one {Per valandą serveris netikėtai išsijungė # kartą, todėl pasaulis užvertas. Pasaulis išsaugotas.} few {Per valandą serveris netikėtai išsijungė # kartus, todėl pasaulis užvertas. Pasaulis išsaugotas.} many {Per valandą serveris netikėtai išsijungė # karto, todėl pasaulis užvertas. Pasaulis išsaugotas.} other {Per valandą serveris netikėtai išsijungė # kartų, todėl pasaulis užvertas. Pasaulis išsaugotas.}}",
+          "title": "{count, plural, one {Per valandą serveris netikėtai išsijungė # kartą, todėl pasaulis užvertas.} few {Per valandą serveris netikėtai išsijungė # kartus, todėl pasaulis užvertas.} many {Per valandą serveris netikėtai išsijungė # karto, todėl pasaulis užvertas.} other {Per valandą serveris netikėtai išsijungė # kartų, todėl pasaulis užvertas.}}",
           "mod": "Gali būti kaltas modas „{mod}“.",
           "modShared": "Šio modo reikia ir draugams, todėl jį galima išjungti tik visiems iš karto, pasaulio modų skiltyje.",
           "restore": "Atkurti {time} atsarginę kopiją",
@@ -6257,9 +6265,11 @@
           "report": "Siųsti ataskaitą",
           "reportHint": "Aiškinsimės, kodėl serveris vis netikėtai išsijungia. Ataskaitoje bus serverio žurnalas ir modų sąrašas, bet nebus slapyvardžių ar adresų.",
           "restoreConfirm": "Atkurti pasaulį iš {time} atsarginės kopijos? Viskas, kas pastatyta vėliau, bus prarasta. Dabartinė pasaulio būsena taip pat bus išsaugota kaip atsarginė kopija.",
-          "restored": "Pasaulis atkurtas iš atsarginės kopijos. Paspauskite „Žaisti“, kad vėl jį atvertumėte.",
+          "restored": "Pasaulis atkurtas iš atsarginės kopijos. Paspausk „Žaisti“, kad vėl jį atvertum.",
           "disabled": "Modas „{mod}“ serveryje išjungtas. Paspauskite „Žaisti“, kad vėl atvertumėte pasaulį.",
-          "sent": "Ataskaita išsiųsta. Ačiū!"
+          "sent": "Ataskaita išsiųsta. Ačiū!",
+          "saved": "Tavo pasaulis išsaugotas.",
+          "lastMinutes": "Paskutinės kelios žaidimo minutės galėjo būti neišsaugotos."
         },
         "memory": "Atmintis: {used} iš {max}"
       },
@@ -6713,7 +6723,7 @@
         "spare": "Atsarginis",
         "silent": "Neatsako",
         "pin": "{city}, {country}: {ping}, {state}",
-        "measured": "Ryšio delsa nuo šio kompiuterio, išmatuota {when}.",
+        "measured": "Ryšio delsa išmatuota {when}.",
         "notMeasured": "Ryšio delsa dar neišmatuota.",
         "measuring": "Matuojama ryšio delsa…",
         "map": "Mūsų retransliatorių žemėlapis",
@@ -6732,7 +6742,7 @@
         "hostEmpty": "Šiuo metu pasaulyje svečių nėra. Jų ryšio keliai bus rodomi, kai kas nors prisijungs. Žemiau – ryšio delsa nuo šio kompiuterio iki mūsų retransliatorių.",
         "guests": "Pasaulio svečiai",
         "searchingGuest": "Ieškoma ryšio",
-        "hostWhy": "Kodėl per retransliatorių",
+        "hostWhy": "Kodėl kai kurie jungiasi per retransliatorių",
         "hostWhyRouter": "Tavo maršrutizatorius kiekvienam adresui skiria vis kitą pasaulio prievadą, todėl svečių kompiuteriai negali prie jo prisijungti tiesiogiai. Dažnai padeda UPnP įjungimas maršrutizatoriaus nustatymuose arba prisijungimas prie kito tinklo.",
         "hostWhyGuest": "Tavo pusėje tinklas veikia gerai. Greičiausiai tiesioginį ryšį blokuoja svečio maršrutizatorius arba tinklas.",
         "again": "Tikrinti vėl",
@@ -7787,14 +7797,14 @@
       "title": "Draugai",
       "close": "Uždaryti",
       "allChats": "Visi pokalbiai",
-      "signedOut": "Draugams, pokalbiams ir kvietimams į pasaulius reikia paleidiklio paskyros – taip juos pasieksi bet kuriame kompiuteryje. Paskyra nemokama.",
+      "signedOut": "Kad galėtum pridėti draugų, bendrauti ir kviesti į pasaulius, reikia nemokamos paleidiklio paskyros. Prisijunk prie jos bet kuriame kompiuteryje ir matysi savo draugus, pokalbius bei kvietimus.",
       "offline": "Nėra ryšio. Bandoma dar kartą…",
       "noFriends": "Draugų dar nėra. Pridėk ką nors pagal slapyvardį.",
       "noRequests": "Užklausų nėra.",
-      "incoming": "Nori draugauti",
+      "incoming": "Draugystės užklausos",
       "outgoing": "Išsiųstos",
       "addLabel": "Pridėti draugą pagal slapyvardį",
-      "addHint": "Tikslus slapyvardis, kaip rodomas paleidiklyje.",
+      "addHint": "Įvesk slapyvardį tiksliai taip, kaip jis rodomas paleidiklyje.",
       "add": "Siųsti užklausą",
       "sent": "Draugystės užklausa išsiųsta: {nick}.",
       "nowFriends": "Dabar tu ir {nick} esate draugai.",
@@ -7828,8 +7838,8 @@
       "reported": "Pranešimas išsiųstas. Ačiū.",
       "reportReason": "Kas čia negerai?",
       "linkWarning": "Šioje žinutėje yra nuoroda. Ji veda už paleidiklio ribų: niekada ten neįvesk savo paskyros slaptažodžio, o modus diegk tik iš katalogo.",
-      "spreadWarning": "Ši nuoroda per kelias minutes išsiųsta daugeliui draugų. Taip daroma iš nulaužtų paskyrų, tad jos neatverk.",
-      "spreadBanner": "Gali būti, kad {nick} paskyra nulaužta: iš jos ta pati nuoroda išsiųsta daugeliui draugų. Neatverk jos ir nesiųsk jokių kodų. Susisiek su draugu kitu būdu.",
+      "spreadWarning": "Ši nuoroda per kelias minutes išsiųsta daugeliui draugų. Taip dažnai nutinka nulaužus paskyrą, tad jos neatverk.",
+      "spreadBanner": "Gali būti, kad {nick} paskyra nulaužta: iš jos ta pati nuoroda išsiųsta daugeliui draugų. Neatverk jos ir nesiųsk jokių kodų. Susisiek su draugu ne šiame pokalbyje ir paklausk, ar tikrai jis ją siuntė.",
       "secretWarning": "Šioje žinutėje prašoma slaptažodžio arba kodo. Niekam jų neatskleisk, net draugui: taip vagiamos paskyros. Jei tavo draugas paprastai taip nerašo, jo paskyra gali būti nulaužta.",
       "secretGive": "Panašu, kad siunti slaptažodį arba prisijungimo kodą. Jų prašo sukčiai, net apsimesdami draugais.",
       "secretGiveSend": "Vis tiek siųsti",
@@ -7847,7 +7857,7 @@
       "showOnline": "Rodyti draugams, kad esu prisijungęs",
       "muted": "Negali siųsti žinučių iki {until}: moderatorius uždraudė tau rašyti.",
       "mutedForGood": "Negali siųsti žinučių: moderatorius uždraudė tau rašyti.",
-      "banned": "Moderatorius uždraudė tau naudotis draugais ir pokalbiais iki {until}.",
+      "banned": "Moderatorius uždraudė tau naudotis draugų ir pokalbių skiltimi iki {until}.",
       "bannedForGood": "Moderatorius uždraudė tau naudotis draugų ir pokalbių skiltimi.",
       "spam": "Šlamštas",
       "declineAll": "Atmesti visas",
@@ -8125,7 +8135,7 @@
         "acceptSwitch": "Priimti kvietimus draugauti",
         "sameList": "Tai tas pats sąrašas kaip Minecraft 26.2 ir naujesnėse versijose. Draugams nebūsi rodomas kaip prisijungęs vien dėl to, kad atidarytas paleidiklis."
       },
-      "allRequests": "{count, plural, one {Atverti užklausą} few {Visos # užklausos} many {Visos # užklausos} other {Visos # užklausų}}",
+      "allRequests": "{count, plural, =1 {Atverti užklausą} one {Visos užklausos (#)} few {Visos # užklausos} many {Visos # užklausos} other {Visos # užklausų}}",
       "emotes": {
         "open": "Jaustukai ir lipdukai",
         "stickersTab": "Fenek",
@@ -8224,7 +8234,6 @@
         "suggested": "Ačiū! Komanda pažiūrės, kuo papildyti žinyną.",
         "suggestedMark": "Nusiųsta komandai",
         "show": "Rodyti: {place}",
-        "openProject": "Atverti „{title}“",
         "act": {
           "doIt": "Atlikti",
           "undo": "Atšaukti",
@@ -8241,7 +8250,6 @@
           "installNoFit": "{title} neturi šiai įdiegties versijai tinkamos versijos",
           "place": "Įdiegtis „{name}“ · Minecraft {version}",
           "into": "Į „{name}“ · Minecraft {version}",
-          "openProject": "Atverti puslapį",
           "installDone": "{title}: įdiegta",
           "already": "Čia jau taip nustatyta",
           "memory": "Atmintis žaidimui: {amount}",
@@ -8374,7 +8382,9 @@
           "askAgain": "Tai nepadėjo. Atsakyk kitaip."
         }
       },
-      "safetyTipShort": "Niekam neatskleisk savo slaptažodžio ar kodų iš el. laiškų ir SMS, net draugams."
+      "safetyTipShort": "Niekam neatskleisk savo slaptažodžio ar kodų iš el. laiškų ir SMS, net draugams.",
+      "askTitle": "Prisijunk ir klausk Fenek",
+      "askSignedOut": "Tavo klausimą išsaugojome. Prisijungęs jį matysi čia. Paskyra nemokama."
     },
     "voice": {
       "call": "Skambinti",
@@ -11011,8 +11021,6 @@
     "The request to the game is too long.": "Žaidimui skirta užklausa per ilga.",
     "The review is too big. Remove a picture or a long file.": "Atsiliepimas per didelis. Pašalinkite paveikslėlį arba ilgą failą.",
     "The room ID isn’t valid.": "Netinkamas kambario identifikatorius.",
-    "The room uses a different Minecraft version than its installation.": "Kambaryje naudojama kita Minecraft versija nei jo įdiegtyje.",
-    "The room uses a different mod loader than its installation.": "Kambaryje naudojamas kitas modų įkėliklis nei jo įdiegtyje.",
     "The room’s mods have changed or aren’t ready yet. Try again in a moment.": "Kambario modai pasikeitė arba dar neparuošti. Netrukus bandykite dar kartą.",
     "The game session disappeared.": "Paleidimas dingo.",
     "The run folder path isn’t valid.": "Netinkamas paleidimo aplanko kelias.",

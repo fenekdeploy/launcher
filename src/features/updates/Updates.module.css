@@ -1,3 +1,9 @@
+/* What a new version brings, or why the old one is back: the words, then the button. */
+.news {
+  composes: offer from '../reports/Reports.module.css';
+  justify-items: start;
+}
+
 .notes {
   white-space: pre-wrap;
   max-height: 12rem;

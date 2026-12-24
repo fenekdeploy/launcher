@@ -4,8 +4,8 @@ use std::io::Write;
 use serde_json::json;
 
 use crate::{
-    Clash, Jar, Loader, Manifest, Need, Problem, Setup, Side, allows, check, check_with, clashes,
-    compare, for_loader, read_bytes,
+    Clash, Jar, Loader, Manifest, Need, Problem, Setup, Side, allows, carries_module, check,
+    check_with, clashes, compare, for_loader, read_bytes,
 };
 
 fn zip_of(entries: &[(&str, &[u8])]) -> Vec<u8> {
@@ -2356,4 +2356,23 @@ version="1.7.5"
             loader: Loader::NeoForge,
         }]
     );
+}
+
+#[test]
+fn a_library_inside_a_mod_goes_by_its_file_name() {
+    let meta = json!({"jars": [
+        {"path": "META-INF/jarjar/kotlin-stdlib-jdk7-2.0.0.jar"},
+        {"path": "META-INF/jarjar/kotlinx-coroutines-core-jvm-1.8.1.jar"},
+    ]});
+    let jar = zip_of(&[("META-INF/jarjar/metadata.json", meta.to_string().as_bytes())]);
+    let carries = |module: &str| carries_module(std::io::Cursor::new(&jar), module);
+    assert!(carries("kotlin.stdlib.jdk7"));
+    assert!(carries("kotlinx.coroutines.core"));
+    assert!(!carries("kotlin.stdlib.jdk8"));
+    assert!(!carries("kotlinx.coroutines.co"));
+    assert!(!carries(""));
+    assert!(!carries_module(
+        std::io::Cursor::new(b"not a jar"),
+        "kotlin.stdlib"
+    ));
 }

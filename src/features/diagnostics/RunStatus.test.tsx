@@ -189,7 +189,8 @@ describe('RunStatus', () => {
     rerender(<RunStatus current={null} last={{ ...stopped, threadSnapshot: true }} />);
     expect(screen.getByText(/If it froze, send us a report/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Report a freeze' }));
-    expect(await screen.findByText('output.log')).toBeVisible();
+    fireEvent.click(await screen.findByText('Files to send'));
+    expect(screen.getByText('output.log')).toBeVisible();
     clearMocks();
   });
 
